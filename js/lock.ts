@@ -1,5 +1,5 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
-import { S, on, onInput, view, commit, render } from './app.ts';
+import { S, on, onBack, onInput, view, commit, render } from './app.ts';
 import { addDays, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t } from './i18n.ts';
@@ -75,6 +75,8 @@ on('lk-key', async (el) => {
 on('lk-del', () => { pin = pin.slice(0, -1); err = false; render(); });
 on('lk-bio', async () => { const st = await store.unlockBio(); if (st) unlocked(st); });
 on('lk-forgot', () => { forgot = true; render(); });
+onBack(() => (S.locked && forgot ? () => { forgot = false; render(); } : null));
+onBack(() => (!S.locked && S.state && !S.state.onboarded && !S.sheets.length && S.ob.step > 0 ? () => { S.ob.step--; render(); } : null));
 on('lk-back', () => { forgot = false; render(); });
 on('lk-wipe', async () => {
   if (!confirm(t('Effacer définitivement toutes les données de Nacre sur ce téléphone ?'))) return;

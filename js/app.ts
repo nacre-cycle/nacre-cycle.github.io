@@ -130,6 +130,7 @@ export function render() {
   }
   const auto = el.querySelector('[data-autofocus]') as HTMLElement | null;
   if (auto && !focusId) auto.focus();
+  scheduleBackSync();
 }
 
 export function scrollToId(id: string) {
@@ -166,6 +167,37 @@ export function listen() {
     }
   });
 }
+
+/* ---------- Bouton retour du téléphone ----------
+   Une « garde » dans l'historique du navigateur : tant qu'il y a quelque chose à fermer
+   (fiche, étape du premier lancement, autre onglet qu'Aujourd'hui), le retour ferme ça au lieu de quitter l'app. */
+const backFns: (() => (() => void) | null)[] = [];
+/** Les modules ajoutent leurs propres cas (écran verrouillé, premier lancement). */
+export const onBack = (f: () => (() => void) | null) => backFns.push(f);
+function backTarget(): (() => void) | null {
+  for (const f of backFns) { const r = f(); if (r) return r; }
+  if (S.locked || !S.state?.onboarded) return null;
+  if (S.sheets.length) return () => closeSheet();
+  if (S.tab !== 'today') return () => { S.tab = 'today' as Tab; render(); window.scrollTo(0, 0); };
+  return null;
+}
+let skipPop = 0;
+const hasGuard = () => { try { return !!history.state?.nacre; } catch { return false; } };
+function syncBack() {
+  try {
+    const need = !!backTarget();
+    if (need && !hasGuard()) history.pushState({ nacre: 1 }, '');
+    else if (!need && hasGuard()) { skipPop++; history.back(); }
+  } catch { /* historique indisponible */ }
+}
+window.addEventListener('popstate', () => {
+  if (skipPop) { skipPop--; return; }
+  const fn = backTarget();
+  if (fn) fn();
+  setTimeout(syncBack, 0);
+});
+let syncT: any = 0;
+export const scheduleBackSync = () => { clearTimeout(syncT); syncT = setTimeout(syncBack, 0); };
 
 on('sheet-close', () => closeSheet());
 on('tab', (el) => {
