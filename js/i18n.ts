@@ -36,6 +36,8 @@ export function t(key: string, p?: Record<string, string | number>): string {
   const d = LANGS[lang]?.dict;
   let s = (d && d[key]) || key;
   if (p) for (const k in p) s = s.split('{' + k + '}').join(String(p[k]));
+  // Typographie française : espace insécable avant « : ; ? ! » et à l'intérieur des guillemets.
+  if (lang === 'fr') s = s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');
   return s;
 }
 /** Pluriel simple : tn(3, '{n} jour', '{n} jours'). */

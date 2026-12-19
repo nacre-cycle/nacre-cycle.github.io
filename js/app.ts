@@ -56,12 +56,17 @@ export function commit(fn?: (s: State) => void) {
 
 export function applyTheme() {
   const st = S.state?.settings;
-  const th = st?.theme || 'auto';
+  // Écran verrouillé : les réglages sont chiffrés, on garde seulement le thème (non sensible) en clair.
+  let saved = 'auto';
+  try { saved = localStorage.getItem('nacre-t') || 'auto'; } catch {}
+  const th = st?.theme || saved;
+  try { if (st) localStorage.setItem('nacre-t', th); } catch {}
   const dark = th === 'dark' || (th === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121018' : '#F6F3F1');
-  document.title = st?.discreet ? 'Carnet' : 'Nacre';
-  try { localStorage.setItem('nacre-d', st?.discreet ? '1' : '0'); } catch {}
+  let discreet = !!st?.discreet;
+  try { if (st) localStorage.setItem('nacre-d', discreet ? '1' : '0'); else discreet = localStorage.getItem('nacre-d') === '1'; } catch {}
+  document.title = discreet ? 'Carnet' : 'Nacre';
 }
 
 const root = () => document.getElementById('app')!;
@@ -77,9 +82,9 @@ export function render() {
   const focusId = focus?.id;
   const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
 
+  applyTheme();
   if (S.state) {
     setLang(S.state.settings.lang);
-    applyTheme();
     if (!S.locked) S.a = analyze(S.state, today());
   }
   let html: string;
@@ -111,7 +116,7 @@ export function render() {
 }
 
 export function scrollToId(id: string) {
-  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
 }
 
 /** Branche les écouteurs une seule fois, sur le document. */
