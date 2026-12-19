@@ -17,6 +17,7 @@ export const S = {
   month: today().slice(0, 7),
   toast: '' as string,
   ob: { step: 0, draft: {} as any },
+  ringSel: '' as string, // jour choisi sur le cercle de l'accueil ('' = aujourd'hui)
   go: '' as string, // raccourci de l'icône (?go=log, ?go=start), appliqué une fois l'app ouverte
 };
 
@@ -255,6 +256,7 @@ export const scheduleBackSync = () => { clearTimeout(syncT); syncT = setTimeout(
 on('sheet-close', () => closeSheet());
 on('tab', (el) => {
   S.tab = el.dataset.tab as Tab;
+  S.ringSel = '';
   S.sheets = [];
   render();
   window.scrollTo(0, 0);

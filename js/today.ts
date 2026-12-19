@@ -11,6 +11,7 @@ import { contraReminders, habitsSoon, postpartumOvulation, pregnancyTools, yearC
 import { likeYesterday, moodList, symList } from './entry.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
 import { pillPack } from './tools.ts';
+import { daySlot, ringTouch } from './ringtouch.ts';
 import { dailyArticle } from './library.ts';
 import { chancesLine, forecastCard, selfCareCard } from './insights.ts';
 
@@ -43,18 +44,18 @@ function marker(pos: number, total: number) {
   const x = 125 + R * Math.cos(ang), y = 125 + R * Math.sin(ang);
   return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
 }
-function ring(inner: string, parts: string) {
-  return `<div class="ringwrap">
-  <svg viewBox="0 0 250 250" width="250" height="250" aria-hidden="true">
+function ring(inner: string, parts: string, touch: { attrs: string; mark: string } | null = null) {
+  return `<div class="ringwrap"${touch ? ' id="ring"' : ''}>
+  <svg viewBox="0 0 250 250" width="250" height="250" ${touch ? touch.attrs : 'aria-hidden="true"'}>
     <defs>
       <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A1B6"/><stop offset="1" stop-color="#CF6585"/></linearGradient>
       <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F2"/><stop offset="1" stop-color="#8F76DA"/></linearGradient>
     </defs>
     <circle cx="125" cy="125" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>
     <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>
-    ${parts}
+    ${parts}${touch ? touch.mark : ''}
   </svg>
-  <div class="disc glass">${inner}</div>
+  <div class="disc glass"${touch ? ' id="rdisc"' : ''}>${inner}</div>
 </div>`;
 }
 
@@ -86,7 +87,8 @@ function mainVisual() {
     if (a.fertile && a.lastStart) parts += arc(diff(a.lastStart, a.fertile.from) + 1, diff(a.lastStart, a.fertile.to) + 1, L, 'url(#gf)');
   }
   parts += marker(Math.min(a.cycleDay, L) - 0.5, L);
-  return ring(`<span class="k">${t('Jour')}</span><span class="n">${a.cycleDay}</span><span class="k">${t('de ton cycle')}</span>`, parts);
+  const touch = ringTouch(S.state, a);
+  return ring(touch?.disc ?? `<span class="k">${t('Jour')}</span><span class="n">${a.cycleDay}</span><span class="k">${t('de ton cycle')}</span>`, parts, touch);
 }
 
 const confBars = (c: string) => `<span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i < ({ high: 3, mid: 2, low: 1 } as any)[c] ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -201,7 +203,7 @@ screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
   const head = `<header class="top">${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
-  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>` : '';
+  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>${daySlot(S.state, a)}` : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod
@@ -209,7 +211,7 @@ screen('today', () => {
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
-  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${phaseCard(S.state, a)}${forecastCard(s, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */

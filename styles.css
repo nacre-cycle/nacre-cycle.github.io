@@ -394,3 +394,23 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .tab[aria-current="page"] { transition: background-color .25s; }
 .btn.pop { animation: pop .3s var(--spring); }
 @media (prefers-reduced-motion: reduce) { .tab-enter > *, .first-enter > *, .sheet .sheet-body > * { animation: none !important; } }
+
+/* ---------- Toucher le cercle (ringtouch.ts) ---------- */
+.ringwrap svg.rint { touch-action: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.ringwrap svg.rint:focus-visible { filter: drop-shadow(0 0 6px var(--lilac)); }
+.disc .kline { display: inline-flex; align-items: center; gap: 5px; }
+.kdot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.rback { margin-top: 6px; font-size: 12px; font-weight: 650; color: var(--lilac); padding: 4px 11px; border-radius: 12px; background: var(--lilac-t); }
+.rhint { margin: 10px 0 0; color: var(--ink3); }
+.daypanel { margin-top: 12px; }
+.daypanel .phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.daypanel .pdate { margin: 0; text-align: center; display: grid; gap: 1px; }
+.daypanel .pdate b { font-size: 14px; font-weight: 650; }
+.daypanel .pdate span { font-size: 12px; color: var(--ink3); }
+.daypanel .ptitle { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 18px; }
+.daypanel .ptitle .kdot { width: 12px; height: 12px; }
+.daypanel .plab { margin: 12px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; }
+.iconbtn.sm { width: 34px; height: 34px; }
+.iconbtn:disabled { opacity: .3; }
+.chip.sm { min-height: 32px; padding: 0 11px; font-size: 13px; }
+.disc:has(.rback) .n { font-size: 56px; } @media (max-width: 360px) { .disc:has(.rback) .n { font-size: 46px; } .rback { margin-top: 4px; padding: 3px 9px; font-size: 11.5px; } }

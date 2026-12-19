@@ -1,0 +1,197 @@
+// Toucher le cercle de l'accueil (0.16.2, 2026-12-19) : même cercle qu'avant, mais on peut glisser le doigt dessus
+// pour voir un autre jour du cycle en cours. Le centre montre la date et la phase, une carte juste dessous en dit plus.
+// Aucun calcul nouveau : tout vient de l'analyse du cycle (cycles.ts).
+import { S, on, render } from './app.ts';
+import { addDays, diff, esc, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtLong, fmtDMs } from './i18n.ts';
+import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
+import type { Analysis } from './cycles.ts';
+import { BLEED, type Day, type State } from './model.ts';
+import * as store from './store.ts';
+
+const C = 125, R = 100, VB = 250;
+type Kind = 'period' | 'predicted' | 'follicular' | 'fertile' | 'ovulation' | 'luteal' | 'none';
+
+function dayKind(s: State, a: Analysis, d: string): Kind {
+  if (!a.lastStart) return 'none';
+  const x = s.days[d];
+  if (x?.flow && BLEED.includes(x.flow)) return 'period';
+  const T = today();
+  const last = a.periods[a.periods.length - 1];
+  const curPer = last && last.start === a.lastStart ? last : null;
+  if (curPer && d >= curPer.start && d <= curPer.end) return 'period';
+  if (d > T && diff(a.lastStart, d) < Math.max(a.periodLen, a.inPeriod ? a.periodDay || 0 : 0) && (a.inPeriod || !curPer)) return 'predicted';
+  if (a.next && d >= a.next.from) return 'predicted';
+  if (a.ovuConfirmed && d === a.ovuConfirmed) return 'ovulation';
+  if (!a.ovuConfirmed && a.ovulation && d >= a.ovulation.from && d <= a.ovulation.to) return 'ovulation';
+  if (a.fertile && d >= a.fertile.from && d <= a.fertile.to) return 'fertile';
+  const ovEnd = a.ovuConfirmed || a.ovulation?.to;
+  if (ovEnd) return d > ovEnd ? 'luteal' : 'follicular';
+  return diff(a.lastStart, d) + 1 <= Math.round(a.len / 2) ? 'follicular' : 'luteal';
+}
+const KIND_NAME = (): Record<Kind, string> => ({
+  period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Phase folliculaire'), fertile: t('Fenêtre fertile estimée'),
+  ovulation: t('Ovulation estimée'), luteal: t('Phase lutéale'), none: '',
+});
+const SHORT = (): Record<Kind, string> => ({
+  period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Folliculaire'), fertile: t('Fertile'), ovulation: t('Ovulation'), luteal: t('Lutéale'), none: '',
+});
+const KIND_TEXT = (): Record<Kind, string> => ({
+  period: t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.'),
+  predicted: t('Tes règles pourraient arriver autour de ce jour. C\'est une estimation, avec une marge.'),
+  follicular: t('Les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.'),
+  fertile: t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.'),
+  ovulation: t('L\'ovule est libéré autour de ces jours : c\'est le moment le plus fertile du cycle, selon l\'estimation.'),
+  luteal: t('La progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
+  none: '',
+});
+const DOT: Record<Kind, string> = { period: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: '#B8AACB', luteal: '#D9A99A', none: '#B8AACB' };
+
+/* ---------- Modèle : les jours du cycle en cours, dans le même ordre que le cercle ---------- */
+interface Model { dates: string[]; kinds: Kind[]; todayIdx: number }
+function model(s: State, a: Analysis): Model | null {
+  if (a.kind !== 'normal' || a.cycleDay === null || !a.lastStart) return null;
+  const L = Math.min(90, Math.max(a.len, a.cycleDay)); // même longueur que le dessin du cercle (today.ts)
+  const dates: string[] = [], kinds: Kind[] = [];
+  for (let i = 0; i < L; i++) { const d = addDays(a.lastStart, i); dates.push(d); kinds.push(dayKind(s, a, d)); }
+  return { dates, kinds, todayIdx: Math.min(a.cycleDay, L) - 1 };
+}
+const selIndex = (m: Model) => { const i = S.ringSel ? m.dates.indexOf(S.ringSel) : -1; return i >= 0 ? i : m.todayIdx; };
+const pos = (i: number, n: number) => { const ang = ((i + 0.5) / n) * 2 * Math.PI - Math.PI / 2; return [C + R * Math.cos(ang), C + R * Math.sin(ang)]; };
+
+/* ---------- Ce que today.ts insère dans le cercle ---------- */
+function selMark(m: Model, i: number) {
+  if (i === m.todayIdx) return '';
+  const [x, y] = pos(i, m.dates.length);
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#fff" stroke="${DOT[m.kinds[i]]}" stroke-width="3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${DOT[m.kinds[i]]}"/>`;
+}
+/** Attributs du svg du cercle et repère du jour choisi ; null si le cercle n'est pas interactif. */
+export function ringTouch(s: State, a: Analysis): { attrs: string; mark: string; disc: string | null } | null {
+  const m = model(s, a);
+  if (!m) return null;
+  const i = selIndex(m);
+  return {
+    attrs: `class="rint" tabindex="0" role="slider" aria-label="${esc(t('Parcourir les jours du cycle'))}" aria-valuemin="1" aria-valuemax="${m.dates.length}" aria-valuenow="${i + 1}"`,
+    mark: `<g id="rsel">${selMark(m, i)}</g>`,
+    disc: i === m.todayIdx ? null : discSel(m, i),
+  };
+}
+function discSel(m: Model, i: number) {
+  const k = m.kinds[i];
+  return `<span class="k">${esc(fmtDMs(m.dates[i]))}</span><span class="n">${i + 1}</span><span class="k kline"><i class="kdot" style="background:${DOT[k]}"></i>${esc(SHORT()[k])}</span><button class="rback" data-a="ring-today">${t('Aujourd\'hui')}</button>`;
+}
+
+/* ---------- La carte sous le cercle ---------- */
+function usual(s: State, a: Analysis, d: string): string[] {
+  const cs = a.cycles.filter((c) => !c.excluded).slice(-6);
+  if (cs.length < 2 || !a.lastStart || !a.center) return [];
+  const cd = diff(a.lastStart, d) + 1, left = diff(d, a.center);
+  const first = cd <= Math.round(a.len / 2);
+  const count: Record<string, number> = {};
+  for (const c of cs) {
+    const ref = first ? addDays(c.start, cd - 1) : addDays(c.next, -left);
+    const seen = new Set<string>();
+    for (let k = -1; k <= 1; k++) { const x = s.days[addDays(ref, k)]; for (const v of x?.sym || []) seen.add('s:' + v); for (const v of x?.mood || []) seen.add('m:' + v); }
+    seen.forEach((v) => { count[v] = (count[v] || 0) + 1; });
+  }
+  const need = Math.max(2, Math.ceil(cs.length / 2));
+  return Object.entries(count).filter(([, n]) => n >= need).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k]) => (k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))));
+}
+function logged(x: Day | undefined): string[] {
+  if (!x) return [];
+  return [x.flow ? flowLabel(x.flow) : '', x.pain ? t('Douleur {p}', { p: painLabel(x.pain).toLowerCase() }) : '', ...(x.sym || []).map(symLabel), ...(x.mood || []).map(moodLabel), x.note ? t('une note') : ''].filter(Boolean);
+}
+function panelHtml(s: State, a: Analysis, m: Model, i: number) {
+  const d = m.dates[i], k = m.kinds[i], T = today();
+  const rel = d === T ? t('Aujourd\'hui') : d > T ? tn(diff(T, d), 'Dans {n} jour', 'Dans {n} jours') : tn(diff(d, T), 'Il y a {n} jour', 'Il y a {n} jours');
+  const done = logged(s.days[d]);
+  const us = d > T ? usual(s, a, d) : [];
+  const chips = (xs: string[]) => `<div class="chips">${xs.map((x) => `<span class="chip sm">${esc(x)}</span>`).join('')}</div>`;
+  const prov = (k === 'fertile' || k === 'ovulation') && a.fertileProvisional ? `<p class="small muted" style="margin:6px 0 0">${t('Fenêtre provisoire : elle s\'affinera après 2 cycles complets notés.')}</p>` : '';
+  return `<section class="card glass daypanel">
+    <div class="phead"><button class="iconbtn sm" data-a="ring-step" data-v="-1" aria-label="${t('Jour précédent')}" ${i === 0 ? 'disabled' : ''}>${icon('left', 18)}</button>
+      <p class="pdate"><b>${esc(fmtLong(d))}</b><span>${esc(rel)}</span></p>
+      <button class="iconbtn sm" data-a="ring-step" data-v="1" aria-label="${t('Jour suivant')}" ${i === m.dates.length - 1 ? 'disabled' : ''}>${icon('right', 18)}</button></div>
+    <h3 class="ptitle"><i class="kdot" style="background:${DOT[k]}"></i>${esc(KIND_NAME()[k])}</h3>
+    <p class="small" style="margin:0">${esc(KIND_TEXT()[k])}</p>${prov}
+    ${done.length ? `<p class="plab">${t('Noté ce jour-là')}</p>${chips(done)}` : ''}
+    ${us.length ? `<p class="plab">${t('Souvent à ce moment de ton cycle')}</p>${chips(us)}` : ''}
+    ${d <= T ? `<button class="link" style="margin-top:10px" data-a="open" data-sheet="day" data-date="${d}">${d === T ? t('Noter aujourd\'hui') : t('Compléter ce jour')}</button>` : ''}
+  </section>`;
+}
+const hintHtml = () => `<p class="small center rhint">${t('Touche le cercle pour voir un autre jour')}</p>`;
+/** L'emplacement sous la légende : astuce (une fois), ou la carte du jour choisi. */
+export function daySlot(s: State, a: Analysis): string {
+  const m = model(s, a);
+  if (!m) return '';
+  const i = selIndex(m);
+  return `<div id="dpanel" aria-live="polite">${i !== m.todayIdx ? panelHtml(s, a, m, i) : !s.settings.ringHint ? hintHtml() : ''}</div>`;
+}
+
+/* ---------- Gestes : toucher ou glisser sur l'anneau, flèches, clavier ---------- */
+let drag: { m: Model; i: number } | null = null;
+const todayDisc = (i: number) => `<span class="k">${t('Jour')}</span><span class="n">${i + 1}</span><span class="k">${t('de ton cycle')}</span>`;
+function idxAt(svg: SVGSVGElement, ev: PointerEvent, n: number) {
+  const r = svg.getBoundingClientRect();
+  const x = ev.clientX - (r.left + r.width / 2), y = ev.clientY - (r.top + r.height / 2);
+  let ang = Math.atan2(y, x) + Math.PI / 2;
+  if (ang < 0) ang += 2 * Math.PI;
+  return { i: Math.min(n - 1, Math.floor((ang / (2 * Math.PI)) * n)), dist: Math.hypot(x, y) / (r.width / VB) };
+}
+function live(m: Model, i: number) {
+  const svg = document.querySelector<SVGSVGElement>('#ring svg.rint');
+  const disc = document.getElementById('rdisc'), panel = document.getElementById('dpanel');
+  if (!svg || !disc) return;
+  const g = svg.querySelector('#rsel');
+  if (g) g.innerHTML = selMark(m, i);
+  disc.innerHTML = i === m.todayIdx ? todayDisc(i) : discSel(m, i);
+  if (panel) panel.innerHTML = i === m.todayIdx ? '' : panelHtml(S.state, S.a, m, i);
+  svg.setAttribute('aria-valuenow', String(i + 1));
+}
+document.addEventListener('pointerdown', (ev) => {
+  const svg = (ev.target as Element).closest?.('#ring svg.rint') as SVGSVGElement | null;
+  if (!svg || !S.state) return;
+  const m = model(S.state, S.a);
+  if (!m) return;
+  const { i, dist } = idxAt(svg, ev, m.dates.length);
+  if (dist < R - 34 || dist > R + 30) return; // seulement sur l'anneau : le centre garde son bouton
+  ev.preventDefault();
+  svg.setPointerCapture(ev.pointerId);
+  drag = { m, i };
+  live(m, i);
+  try { navigator.vibrate?.(6); } catch {}
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!drag) return;
+  const svg = document.querySelector<SVGSVGElement>('#ring svg.rint');
+  if (!svg) return;
+  const { i } = idxAt(svg, ev, drag.m.dates.length);
+  if (i !== drag.i) { drag.i = i; live(drag.m, i); try { navigator.vibrate?.(3); } catch {} }
+});
+const endDrag = () => {
+  if (!drag) return;
+  const { m, i } = drag;
+  drag = null;
+  S.ringSel = i === m.todayIdx ? '' : m.dates[i];
+  if (!S.state.settings.ringHint) { S.state.settings.ringHint = true; store.save(S.state); }
+  render();
+};
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+document.addEventListener('keydown', (ev) => {
+  if (!(ev.target as Element).closest?.('#ring svg.rint')) return;
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;
+  ev.preventDefault();
+  step(ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -1 : 1);
+  requestAnimationFrame(() => document.querySelector<SVGSVGElement>('#ring svg.rint')?.focus());
+});
+function step(dir: number) {
+  const m = model(S.state, S.a);
+  if (!m) return;
+  const i = Math.max(0, Math.min(m.dates.length - 1, selIndex(m) + dir));
+  S.ringSel = i === m.todayIdx ? '' : m.dates[i];
+  render();
+}
+on('ring-step', (el) => step(Number(el.dataset.v)));
+on('ring-today', () => { S.ringSel = ''; render(); });
