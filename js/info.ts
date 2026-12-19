@@ -5,7 +5,7 @@ import { APP_VERSION, addDays, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtRange } from './i18n.ts';
+import { t, tn, fmtShort, fmtRange, fmtNum } from './i18n.ts';
 import { confLabel, contraLabel, flowLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
 
 sheetView('why', () => {
@@ -106,7 +106,7 @@ function reportHtml() {
   <h2>${t('Contexte')}</h2>
   <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')} : ${modeLabel(p.mode)} · ${t('Contraception')} : ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
   <h2>${t('En résumé')}</h2>
-  <p>${t('Cycles complets notés')} : ${st.n} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod ?? '–'} ${t('jours')}</p>
+  <p>${t('Cycles complets notés')} : ${st.n} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   ${a.lastStart ? `<p>${t('Dernières règles le {d}.', { d: fmtShort(a.lastStart) })}</p>` : ''}
   <h2>${t('Derniers cycles')}</h2>
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>
