@@ -298,3 +298,10 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .pack i.gap{background:transparent;border:1.5px dashed var(--ink3)}
 .pack i.brk{background:transparent;border:1.5px solid var(--line)}
 .pack i.now{outline:2px solid var(--rose);outline-offset:2px}
+
+/* À lire aujourd'hui */
+.daily .dl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:6px 0;color:inherit;font:inherit;cursor:pointer}
+.daily .dl .lt{flex:1;display:grid;gap:2px}
+.daily .dl b{font-size:16px}
+.daily .dl small{color:var(--ink2);font-size:13px}
+.readmark{color:var(--lilac);display:grid;place-items:center}

@@ -71,7 +71,7 @@ screen('settings', () => {
   <p class="section-title">${t('Aide')}</p>
   <section class="list glass">
     ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
-    ${li('book', t('Fiches santé'), t('Règles douloureuses, SOPK, périménopause…'), 'data-a="open" data-sheet="info" data-page="health"')}
+    ${li('book', t('Bibliothèque'), t('Articles : cycle, douleurs, contraception, grossesse…'), 'data-a="open" data-sheet="library"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
     ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}

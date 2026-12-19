@@ -9,6 +9,7 @@ import { t, tn, fmtShort, fmtRange, fmtNum } from './i18n.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
+import { libPages } from './library.ts';
 import { confLabel, contraLabel, flowLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
 
 sheetView('why', () => {
@@ -86,7 +87,7 @@ const pages: Record<string, () => string> = {
     <p>${t('Version web de démonstration, en construction. Nacre est une aide au suivi, pas un dispositif médical, et ne doit pas servir de contraception.')}</p>
     <p class="small">${t('Police Sora (licence SIL Open Font License).')}</p></div>`,
 };
-Object.assign(pages, healthPages, morePages, toolPages);
+Object.assign(pages, healthPages, morePages, toolPages, libPages);
 sheetView('info', (sh) => (pages[sh.page] || pages.about)() + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
 
 sheetView('alertlog', () => {

@@ -85,6 +85,8 @@ export interface Settings {
   yearSeen?: string;
   lastExport?: number;
   exportSnooze?: number;
+  read?: string[]; // articles de la bibliothèque déjà lus
+  noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »
   notif?: boolean; // notifications (best effort)
   notifBg?: boolean; // rappels en arrière-plan acceptés par le navigateur
 }

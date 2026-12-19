@@ -1,0 +1,189 @@
+// Bloc 2 de la 0.13 (2026-12-19) : bibliothèque d'articles hors ligne, avec recherche, et « À lire aujourd'hui ».
+// Contenus généraux, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
+import { S, on, onInput, sheetView, commit, openSheet } from './app.ts';
+import { esc, today, parse } from './core.ts';
+import { icon } from './icons.ts';
+import { t } from './i18n.ts';
+import type { Analysis } from './cycles.ts';
+import type { State } from './model.ts';
+import { phaseOf } from './more.ts';
+
+const P = (s: string) => `<p>${s}</p>`;
+const UL = (xs: string[]) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+const H = (s: string) => `<h3>${s}</h3>`;
+const page = (title: string, body: string) => `<h2>${title}</h2><div class="prose">${body}</div>`;
+
+/** Nouveaux articles (les autres pages existent déjà dans info, extras, more, tools). */
+export const libPages: Record<string, () => string> = {
+  discharge: () => page(t('Les pertes vaginales'),
+    P(t('Les pertes sont normales : elles nettoient et protègent le vagin. Leur aspect change au fil du cycle.')) +
+    UL([t('Après les règles : peu de pertes, plutôt sèches ou collantes.'), t('Avant l\'ovulation : plus abondantes, crémeuses puis claires et filantes, comme du blanc d\'œuf cru.'), t('Après l\'ovulation : plus épaisses et moins abondantes.')]) +
+    H(t('Quand en parler à un ou une professionnelle de santé')) +
+    UL([t('une odeur forte et inhabituelle (par exemple de poisson) ;'), t('des pertes grises, vertes ou jaunes, ou qui ressemblent à du lait caillé ;'), t('des démangeaisons, des brûlures ou une douleur en urinant ;'), t('des saignements en dehors des règles ou après les rapports.')])),
+  infections: () => page(t('Mycose, vaginose, infections'),
+    P(t('Ces infections sont très fréquentes et se soignent bien. Elles ne sont pas un signe de manque d\'hygiène.')) +
+    H(t('Mycose')) + P(t('Démangeaisons, brûlures, pertes blanches et épaisses. Elle est favorisée par les antibiotiques, la grossesse ou l\'humidité. Des traitements existent en pharmacie ; si c\'est la première fois ou si ça revient souvent, consulte.')) +
+    H(t('Vaginose bactérienne')) + P(t('Pertes grisâtres avec une odeur de poisson, souvent plus forte après les rapports. Elle se traite avec un médicament sur ordonnance.')) +
+    H(t('Infections sexuellement transmissibles')) + P(t('Beaucoup ne donnent aucun symptôme. Un dépistage est conseillé après un rapport sans préservatif ou avec un nouveau ou une nouvelle partenaire ; en France, il est gratuit dans les CeGIDD et sans ordonnance en laboratoire.')) +
+    P(t('Évite les douches vaginales et les savons parfumés : ils déséquilibrent la flore et favorisent les infections.'))),
+  contraception: () => page(t('Choisir sa contraception'),
+    P(t('Il n\'y a pas de contraception idéale pour tout le monde. La meilleure est celle qui te convient, et que tu peux utiliser sans difficulté.')) +
+    UL([t('<b>Préservatif</b> : la seule méthode qui protège aussi des infections sexuellement transmissibles.'), t('<b>Pilule</b> : à prendre chaque jour ; efficace si on l\'oublie rarement.'), t('<b>Stérilet (DIU) hormonal ou au cuivre</b> : posé pour plusieurs années, très efficace, on n\'y pense plus.'), t('<b>Implant</b> : un petit bâtonnet sous la peau du bras, pour 3 ans environ.'), t('<b>Anneau, patch, injection</b> : des hormones, avec un rythme mensuel, hebdomadaire ou trimestriel.')]) +
+    P(t('Les méthodes basées sur le calendrier ou les applications sont beaucoup moins fiables. La fenêtre fertile de Nacre est une estimation : elle ne doit pas servir de contraception.')) +
+    P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, la contraception est gratuite jusqu\'à 26 ans.'))),
+  conceive: () => page(t('Essayer d\'avoir un bébé'),
+    P(t('Pour une personne en bonne santé de moins de 35 ans, environ 8 couples sur 10 obtiennent une grossesse en un an.')) +
+    UL([t('Les rapports tous les 2 à 3 jours tout au long du cycle suffisent : pas besoin de viser un jour précis.'), t('Les jours les plus favorables sont les 2 à 3 jours avant l\'ovulation.'), t('Commence l\'acide folique (vitamine B9) au moins un mois avant d\'essayer : il protège le développement du bébé.'), t('Arrêter le tabac et l\'alcool aide, pour les deux partenaires.')]) +
+    P(t('Les tests d\'ovulation, la glaire et la température (mode conception de Nacre) aident à repérer la période fertile.')) +
+    P(t('Consulte après un an d\'essais, ou après 6 mois à partir de 35 ans, ou plus tôt si tes cycles sont très irréguliers ou douloureux.'))),
+  earlypreg: () => page(t('Premiers signes de grossesse'),
+    P(t('Le signe le plus fréquent est un retard de règles. D\'autres signes peuvent apparaître : seins tendus, nausées, fatigue, envies fréquentes d\'uriner. Ils ressemblent souvent à ceux d\'avant les règles.')) +
+    P(t('Un test urinaire est fiable à partir du jour où les règles étaient attendues. S\'il est négatif mais que les règles n\'arrivent pas, refais-en un quelques jours plus tard.')) +
+    P(t('Un petit saignement peut arriver au début de la grossesse. Une douleur forte d\'un côté du ventre, avec ou sans saignement, doit faire consulter en urgence.')) +
+    P(t('Si la grossesse est confirmée, tu peux passer Nacre en mode grossesse dans Réglages, « Ma situation ».'))),
+  postpartum: () => page(t('Le retour des règles après l\'accouchement'),
+    P(t('Les saignements des premières semaines (lochies) ne sont pas des règles. Ils diminuent peu à peu pendant 4 à 6 semaines.')) +
+    P(t('Sans allaitement, les règles reviennent souvent 6 à 8 semaines après la naissance. Avec un allaitement, elles peuvent revenir bien plus tard, parfois après le sevrage.')) +
+    P(t('<b>L\'ovulation a lieu avant le retour des règles</b> : une grossesse est possible avant les premières règles. Parle de contraception lors de la consultation après l\'accouchement.')) +
+    P(t('Les premiers cycles sont souvent irréguliers. Note-les quand ils reviennent : Nacre réapprendra ton rythme.'))),
+  firstperiod: () => page(t('Les premières règles'),
+    P(t('Les premières règles arrivent en général entre 10 et 16 ans, environ deux ans après le début du développement des seins.')) +
+    P(t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, parfois plus. C\'est normal, le temps que le corps trouve son rythme.')) +
+    P(t('Garde une protection dans ton sac. Serviettes, culottes menstruelles, tampons ou coupe : choisis ce avec quoi tu es à l\'aise.')) +
+    P(t('Parles-en à un adulte de confiance ou à un ou une médecin si tu n\'as pas eu tes règles à 15 ans, si elles durent plus de 7 jours, ou si elles sont très douloureuses.'))),
+  protections: () => page(t('Bien choisir ses protections'),
+    UL([t('<b>Serviettes et protège-slips</b> : simples, à changer toutes les 4 à 6 heures.'), t('<b>Culottes menstruelles</b> : lavables, jusqu\'à 12 heures selon le flux.'), t('<b>Tampons</b> : à changer toutes les 4 à 6 heures, jamais plus de 8 heures ; prends l\'absorption la plus faible qui suffit.'), t('<b>Coupe et disque menstruels</b> : réutilisables, jusqu\'à 8 à 12 heures, à stériliser entre deux règles.')]) +
+    H(t('Le syndrome du choc toxique')) +
+    P(t('Rare mais grave, il est lié aux protections internes portées trop longtemps. Retire ta protection et consulte en urgence en cas de forte fièvre brutale, d\'éruption comme un coup de soleil, de vomissements, de diarrhée ou de malaise pendant tes règles.'))),
+  sport: () => page(t('Sport et cycle'),
+    P(t('Bouger pendant les règles est possible et peut même soulager les crampes. Écoute ton corps : marche, yoga ou étirements si tu manques d\'énergie, plus intense si tu en as envie.')) +
+    P(t('Certaines personnes se sentent plus fortes en première partie de cycle, d\'autres ne voient aucune différence. Les études ne permettent pas de dire qu\'il faut adapter son entraînement à sa phase.')) +
+    P(t('Des règles qui s\'arrêtent avec beaucoup d\'entraînement et peu d\'alimentation sont un signal d\'alerte (déficit énergétique) : parles-en à un ou une professionnelle de santé.'))),
+  food: () => page(t('Alimentation, fer et cycle'),
+    P(t('Des règles abondantes font perdre du fer. Un manque de fer donne fatigue, essoufflement, ongles cassants ou vertiges.')) +
+    UL([t('Le fer se trouve dans la viande, le poisson, les œufs, les légumineuses (lentilles, pois chiches), le tofu et les légumes verts.'), t('La vitamine C (agrumes, kiwi, poivron) aide à absorber le fer végétal ; le thé et le café au moment du repas le freinent.'), t('Les envies de sucré avant les règles sont fréquentes : des repas réguliers aident à les apaiser.')]) +
+    P(t('En cas de grande fatigue avec des règles abondantes, une simple prise de sang peut vérifier ton taux de fer.'))),
+  sleep: () => page(t('Sommeil et cycle'),
+    P(t('Juste avant et pendant les règles, le sommeil est souvent moins bon : la baisse des hormones, la température du corps et les douleurs y jouent.')) +
+    UL([t('Une chambre fraîche aide, surtout en fin de cycle quand la température du corps est plus haute.'), t('Une bouillotte ou un antidouleur avant de dormir peut éviter que la douleur te réveille.'), t('Des horaires réguliers et moins d\'écrans le soir aident tout au long du cycle.')]) +
+    P(t('En périménopause, les sueurs nocturnes gênent souvent le sommeil : il existe des solutions, parles-en.'))),
+  mood: () => page(t('Humeur et cycle'),
+    P(t('Les variations d\'humeur au fil du cycle sont fréquentes : irritabilité, tristesse ou anxiété en fin de cycle, plus d\'élan après les règles.')) +
+    P(t('Quand ces changements sont très forts, au point de gêner les relations, le travail ou les études, et qu\'ils disparaissent quelques jours après le début des règles, on parle de trouble dysphorique prémenstruel (TDPM). Il se soigne.')) +
+    P(t('Noter ton humeur dans Nacre pendant 2 ou 3 cycles aide à voir si elle suit ton cycle. L\'« Analyse par symptôme » le montre.')) +
+    P(t('<b>Si tu as des idées noires, n\'attends pas</b> : en France, le 3114 répond jour et nuit, gratuitement.'))),
+  menopause: () => page(t('La ménopause'),
+    P(t('On parle de ménopause après 12 mois consécutifs sans règles, en moyenne vers 51 ans. Les années d\'avant, la périménopause, les cycles deviennent irréguliers.')) +
+    UL([t('Bouffées de chaleur et sueurs nocturnes ;'), t('troubles du sommeil, de l\'humeur, de la concentration ;'), t('sécheresse vaginale, douleurs pendant les rapports ;'), t('douleurs articulaires.')]) +
+    P(t('Ces symptômes ne sont pas une fatalité : traitement hormonal, solutions non hormonales, hydratants vaginaux. Parles-en à un ou une médecin.')) +
+    P(t('Un saignement qui survient après la ménopause doit toujours être montré à un ou une médecin.'))),
+};
+
+/** Le sommaire : thèmes → [page, titre, résumé]. */
+const LIB = () => [
+  [t('Comprendre son cycle'), [
+    ['phases', t('Le cycle expliqué'), t('Les quatre phases et ce qu\'elles changent')],
+    ['discharge', t('Les pertes vaginales'), t('Ce qui est normal, ce qui doit alerter')],
+    ['late', t('Un retard de règles'), t('Les causes les plus fréquentes')],
+    ['firstperiod', t('Les premières règles'), t('À quoi s\'attendre les premières années')],
+  ]],
+  [t('Douleurs et santé'), [
+    ['pain', t('Règles douloureuses et endométriose'), t('Quand la douleur n\'est pas normale')],
+    ['heavy', t('Règles abondantes'), t('Comment savoir, que faire')],
+    ['pms', t('Syndrome prémenstruel'), t('Les jours avant les règles')],
+    ['pcos', t('Syndrome des ovaires polykystiques (SOPK)'), t('Cycles longs, acné, pilosité')],
+    ['infections', t('Mycose, vaginose, infections'), t('Fréquentes, et elles se soignent')],
+    ['emergency', t('Signes d\'urgence'), t('Quand consulter sans attendre')],
+  ]],
+  [t('Au quotidien'), [
+    ['protections', t('Bien choisir ses protections'), t('Et le syndrome du choc toxique')],
+    ['sport', t('Sport et cycle'), t('Bouger pendant les règles')],
+    ['food', t('Alimentation, fer et cycle'), t('Fatigue, envies de sucré')],
+    ['sleep', t('Sommeil et cycle'), t('Mieux dormir avant les règles')],
+    ['mood', t('Humeur et cycle'), t('Variations normales et TDPM')],
+  ]],
+  [t('Contraception'), [
+    ['contraception', t('Choisir sa contraception'), t('Les méthodes, en bref')],
+    ['missedpill', t('Oubli de pilule : que faire ?'), t('Les bons réflexes')],
+    ['strings', t('Vérifier les fils du stérilet'), t('Un geste une fois par mois')],
+  ]],
+  [t('Bébé, grossesse, après'), [
+    ['conceive', t('Essayer d\'avoir un bébé'), t('Ce qui aide vraiment')],
+    ['earlypreg', t('Premiers signes de grossesse'), t('Quand faire un test')],
+    ['postpartum', t('Le retour des règles après l\'accouchement'), t('Et l\'ovulation avant les règles')],
+  ]],
+  [t('Autres étapes de la vie'), [
+    ['peri', t('Périménopause'), t('Les années avant la ménopause')],
+    ['menopause', t('La ménopause'), t('Symptômes et solutions')],
+    ['breast', t('Autopalpation des seins'), t('Comment faire, une fois par mois')],
+  ]],
+] as [string, [string, string, string][]][];
+const allArticles = () => LIB().flatMap(([, xs]) => xs);
+
+const row = ([k, title, sub]: string[], read: string[]) =>
+  `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
+
+sheetView('library', (sh) => {
+  const q = String(sh.q || '').trim().toLowerCase();
+  const read = S.state.settings.read || [];
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let body: string;
+  if (q) {
+    const nq = norm(q);
+    const hits = allArticles().filter(([k, title, sub]) => {
+      const txt = norm(title + ' ' + sub + ' ' + ((libPages[k] || (() => ''))().replace(/<[^>]+>/g, ' ')));
+      return new RegExp('(^|[^a-z0-9])' + nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(txt);
+    });
+    body = hits.length ? `<section class="list glass" style="margin-top:12px">${hits.map((x) => row(x, read)).join('')}</section>` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
+  } else {
+    body = LIB().map(([theme, xs]) => `<p class="section-title">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
+  }
+  const off = S.state.settings.noDaily;
+  return `<h2>${t('Bibliothèque')}</h2>
+  <p class="muted">${t('Des repères simples, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>
+  <input class="field" type="search" id="lib-q" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off">
+  ${body}
+  ${off ? `<button class="link" data-a="lib-daily" style="margin-top:14px">${t('Proposer à nouveau un article chaque jour')}</button>` : ''}`;
+});
+onInput('lib-q', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.q = (el as HTMLInputElement).value; commit(); });
+on('art-open', (el) => {
+  const k = el.dataset.page!;
+  if (!(S.state.settings.read || []).includes(k)) commit((s) => { s.settings.read = [...(s.settings.read || []), k]; });
+  openSheet({ type: 'info', page: k });
+});
+on('lib-daily', () => commit((s) => { s.settings.noDaily = false; }));
+on('daily-off', () => commit((s) => { s.settings.noDaily = true; }));
+
+/* ---------- À lire aujourd'hui : un article choisi selon la phase ou la situation ---------- */
+const PICKS: Record<string, string[]> = {
+  period: ['pain', 'heavy', 'protections', 'food', 'sport'],
+  follicular: ['phases', 'sport', 'discharge', 'contraception'],
+  fertile: ['discharge', 'phases', 'conceive', 'contraception'],
+  luteal: ['pms', 'mood', 'sleep', 'food'],
+  pregnancy: ['earlypreg', 'food', 'sleep', 'emergency'],
+  postpartum: ['postpartum', 'mood', 'sleep', 'contraception'],
+  perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
+  conception: ['conceive', 'discharge', 'phases', 'food'],
+  other: ['phases', 'discharge', 'protections', 'mood', 'infections'],
+};
+let pickCache = { key: '', k: '' };
+export function dailyArticle(s: State, a: Analysis): string {
+  if (s.settings.noDaily) return '';
+  const mode = s.profile.mode;
+  const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' ? mode
+    : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
+  const list = PICKS[key];
+  const read = s.settings.read || [];
+  const unread = list.filter((k) => !read.includes(k));
+  const pool = unread.length ? unread : list;
+  const doy = Math.floor((parse(today()).getTime() - parse(today().slice(0, 4) + '-01-01').getTime()) / 864e5);
+  // Le même article toute la journée, même une fois lu.
+  const ck = today() + key;
+  if (pickCache.key !== ck || !list.includes(pickCache.k)) pickCache = { key: ck, k: pool[doy % pool.length] };
+  const k = pickCache.k;
+  const art = allArticles().find((x) => x[0] === k);
+  if (!art) return '';
+  return `<section class="card glass daily"><p class="eyebrow">${t('À lire aujourd\'hui')}</p>
+    <button class="dl" data-a="art-open" data-page="${k}"><span class="lt"><b>${esc(art[1])}</b><small>${esc(art[2])}</small></span>${icon('chev', 18, 'chev')}</button>
+    <div class="row between" style="margin-top:6px"><button class="link" data-a="open" data-sheet="library">${t('Toute la bibliothèque')}</button><button class="link" style="color:var(--ink3);font-weight:500" data-a="daily-off">${t('Ne plus proposer')}</button></div></section>`;
+}
