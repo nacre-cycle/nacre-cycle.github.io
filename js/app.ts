@@ -40,7 +40,18 @@ export const onRender = (f: () => void) => afterRender.push(f);
 export const sheet = () => S.sheets[S.sheets.length - 1] || null;
 export function openSheet(sh: Sheet) { S.sheets.push(sh); render(); }
 export function replaceSheet(sh: Sheet) { S.sheets[S.sheets.length - 1] = sh; render(); }
-export function closeSheet() { S.sheets.pop(); render(); }
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let closing = false;
+/** Ferme la fiche du dessus, avec une petite animation de sortie. */
+export function closeSheet() {
+  if (closing) return;
+  const el = document.querySelector('.sheet');
+  if (!el || reduced()) { S.sheets.pop(); render(); return; }
+  closing = true;
+  el.classList.add('leave');
+  if (S.sheets.length === 1) document.querySelector('.backdrop')?.classList.add('leave');
+  setTimeout(() => { closing = false; S.sheets.pop(); render(); }, 170);
+}
 export function closeAll() { S.sheets = []; render(); }
 
 let toastTimer: any = 0;
@@ -86,6 +97,16 @@ export function applyTheme() {
 
 const root = () => document.getElementById('app')!;
 
+/* ---------- Micro-animations ----------
+   Tout l'écran est redessiné à chaque changement : on n'anime que ce qui vient vraiment de changer
+   (onglet, fiche ouverte, mois, bloc qui se déplie, bouton touché), jamais à chaque saisie. */
+const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false };
+let lastTap: { sel: string; at: number } | null = null;
+const tapSig = (el: HTMLElement) => {
+  const keys = ['a', 'v', 'f', 'k', 'flow', 'tab', 'date', 'sheet', 'page', 'id', 'kind'];
+  return keys.filter((k) => el.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(el.dataset[k]!)}"]`).join('');
+};
+
 export function render() {
   const el = root();
   // Garde la position de défilement de la page et de la feuille ouverte.
@@ -119,8 +140,30 @@ export function render() {
     html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><div class="sheet-grip" aria-hidden="true"></div><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
   if (S.toast) html += `<div class="toast glass" role="status">${S.toast}</div>`;
+  const seenReveal = new Set<string>();
+  el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   el.innerHTML = html;
   document.body.classList.toggle('noscroll', !!top);
+  const shell = !!S.state && !S.locked && !!S.state.onboarded;
+  if (shell) {
+    const main = el.querySelector('#main');
+    if (main && prev.shell && prev.tab && prev.tab !== S.tab) main.classList.add('tab-enter');
+    if (main && !prev.shell) main.classList.add('first-enter');
+    if (S.tab === 'calendar' && prev.month && prev.month !== S.month && prev.tab === 'calendar') el.querySelector('.cal')?.classList.add(S.month > prev.month ? 'slide-l' : 'slide-r');
+  }
+  const animKey = top && !S.locked ? top.type + (top.key || '') + ':' + S.sheets.length : '';
+  const sameView = shell && prev.shell && animKey === prev.sheet && S.tab === prev.tab;
+  if (animKey && animKey !== prev.sheet) {
+    el.querySelector('.sheet')?.classList.add(S.sheets.length < prev.depth ? 'back' : 'enter');
+    if (!prev.sheet) el.querySelector('.backdrop')?.classList.add('enter');
+  }
+  if (S.toast && S.toast !== prev.toast) el.querySelector('.toast')?.classList.add('enter');
+  if (sameView) el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => { if (!seenReveal.has(x.dataset.reveal!)) x.classList.add('reveal'); });
+  if (lastTap && Date.now() - lastTap.at < 800) {
+    try { el.querySelectorAll(lastTap.sel).forEach((x) => x.classList.add('pop')); } catch {}
+    lastTap = null;
+  }
+  Object.assign(prev, { tab: S.tab, sheet: animKey, depth: S.sheets.length, month: S.month, toast: S.toast, shell });
 
   const nb = el.querySelector('.sheet-body') as HTMLElement | null;
   if (nb && nb.dataset.key === sheetKey) nb.scrollTop = sheetScroll;
@@ -153,6 +196,7 @@ export function listen() {
     if (!el) return;
     const fn = handlers[el.dataset.a!];
     if (fn) {
+      lastTap = { sel: tapSig(el), at: Date.now() };
       ev.preventDefault();
       await fn(el, ev);
     }

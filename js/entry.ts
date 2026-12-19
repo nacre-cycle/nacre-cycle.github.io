@@ -40,7 +40,7 @@ sheetView('day', (sh) => {
 
   const flows = FLOWS.map((f) => chip('d-flow', f, flowLabel(f), d.flow === f, '', 'rose')).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
-  const areas = (d.pain || 0) > 0 ? `<p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>` : '';
+  const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div></div>` : '';
   const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
   const moods = moodList(date).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const tags = tagList(date).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
@@ -200,7 +200,7 @@ sheetView('custom', (sh) => {
   ${kind === 'sym' ? `<h3>${t('Autres symptômes à suivre')}</h3><div class="chips">${SYMPTOMS_MORE.map((k) => chip('c-extra', k, lab(k), custom.includes(k))).join('')}</div>` : ''}
   ${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(k)}">${esc(k)} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
   <label class="lab" for="c-new">${t('Ajouter')}</label>
-  <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : motivée')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>
+  <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : voyage')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('c-hide', (el) => commit((s) => {

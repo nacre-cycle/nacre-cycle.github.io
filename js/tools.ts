@@ -88,7 +88,7 @@ export function notifSection(): string {
   return `<p class="section-title">${t('Sur ce téléphone')}</p><section class="list glass">
     <div class="li">${icon('bell')}<span class="lt"><b>${t('Notifications')}</b><small>${supported ? t('Expérimental : texte neutre, jamais de détail de santé') : t('Pas disponibles dans ce navigateur')}</small></span><button class="switch" role="switch" aria-checked="${!!st.notif}" data-a="notif-tog" ${supported ? '' : 'disabled'}><span class="sr">${st.notif ? t('Activé') : t('Désactivé')}</span></button></div>
     ${status}
-    ${st.notif ? `<div style="padding:0 16px 14px"><button class="btn soft" data-a="notif-test">${t('Essayer une notification')}</button></div>` : ''}
+    ${st.notif ? `<div data-reveal="ntest" style="padding:0 16px 14px"><button class="btn soft" data-a="notif-test">${t('Essayer une notification')}</button></div>` : ''}
   </section>`;
 }
 on('notif-tog', async () => {
@@ -166,7 +166,7 @@ sheetView('ics', (sh) => {
   if (!a.next) return `<h2>${t('Ajouter à mon agenda')}</h2><p class="muted">${t('Il faut une prévision pour l\'ajouter à ton agenda : note d\'abord tes règles.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const n = icsWindows(a, fert).length;
   return `<h2>${t('Ajouter à mon agenda')}</h2>
-  <p class="muted">${t('Nacre crée un fichier avec tes {n} prochaines périodes prévues. Ouvre-le avec l\'agenda de ton téléphone. Rien n\'est envoyé : c\'est toi qui l\'importes, et tu peux aussi le transmettre.', { n: a.upcoming.length + 1 })}</p>
+  <p class="muted">${t('Nacre crée un fichier avec tes {n} prochaines règles prévues. Ouvre-le avec l\'agenda de ton téléphone. Rien n\'est envoyé : c\'est toi qui l\'importes, et tu peux aussi le transmettre.', { n: a.upcoming.length + 1 })}</p>
   <h3>${t('Texte des événements')}</h3>
   <div class="seg"><button data-a="ics-set" data-k="clear" data-v="1" aria-pressed="${clear}">${t('Clair')}</button><button data-a="ics-set" data-k="clear" data-v="0" aria-pressed="${!clear}">${t('Discret (« Rappel »)')}</button></div>
   ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><div class="seg"><button data-a="ics-set" data-k="fert" data-v="0" aria-pressed="${!fert}">${t('Sans')}</button><button data-a="ics-set" data-k="fert" data-v="1" aria-pressed="${fert}">${t('Avec')}</button></div>` : ''}
@@ -204,7 +204,7 @@ sheetView('partner', (sh) => {
   return `<h2>${t('Partager avec un ou une partenaire')}</h2>
   <p class="muted">${t('Pas de compte, pas de serveur : Nacre prépare un petit message, et c\'est toi qui l\'envoies, à qui tu veux, quand tu veux.')}</p>
   <h3>${t('Ce que je partage')}</h3>
-  <div class="chips">${tog('next', t('Prochaines règles'), true)}${tog('phase', t('Phase du jour'), true)}${tog('help', t('Ce que je ressens souvent'), true)}${a.fertile ? tog('fert', t('Fenêtre fertile'), false) : ''}</div>
+  <div class="chips">${tog('next', t('Prochaines règles'), true)}${phaseOf(a) ? tog('phase', t('Phase du jour'), true) + tog('help', t('Ce que je ressens souvent'), true) : ''}${a.fertile ? tog('fert', t('Fenêtre fertile'), false) : ''}</div>
   <div class="card glass prose" style="white-space:pre-line;margin-top:12px">${esc(partnerText(norm))}</div>
   <div class="btns"><button class="btn" data-a="partner-go">${icon('share', 20)} ${t('Envoyer')}</button><button class="btn soft" data-a="partner-copy">${t('Copier')}</button></div>
   ${a.next ? `<button class="link" data-a="open" data-sheet="ics" style="margin-top:12px">${t('Partager aussi les dates en fichier agenda')}</button>` : ''}`;

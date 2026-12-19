@@ -41,7 +41,8 @@ export function t(key: string, p?: Record<string, string | number>): string {
   return s;
 }
 /** Pluriel simple : tn(3, '{n} jour', '{n} jours'). */
-export const tn = (n: number, one: string, many: string) => t(Math.abs(n) === 1 ? one : many, { n });
+/** En français, 0 et 1 prennent le singulier (« 0 message »). */
+export const tn = (n: number, one: string, many: string) => t((lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1) ? one : many, { n });
 
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang], o);
 /** « jeudi 19 décembre » */
@@ -49,6 +50,8 @@ export const fmtLong = (s: string) => cap(fmt({ weekday: 'long', day: 'numeric',
 /** « 19 décembre » */
 export const fmtDM = (s: string) => fmt({ day: 'numeric', month: 'long' }).format(parse(s));
 /** « 19 déc. 2026 » */
+/** « 17 sept. » */
+export const fmtDMs = (s: string) => fmt({ day: 'numeric', month: 'short' }).format(parse(s));
 export const fmtShort = (s: string) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(parse(s));
 export const fmtMonth = (s: string) => cap(fmt({ month: 'long', year: 'numeric' }).format(parse(s)));
 export const weekdaysShort = () => {

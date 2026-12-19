@@ -52,7 +52,7 @@ export const libPages: Record<string, () => string> = {
     P(t('Garde une protection dans ton sac. Serviettes, culottes menstruelles, tampons ou coupe : choisis ce avec quoi tu es à l\'aise.')) +
     P(t('Parles-en à un adulte de confiance ou à un ou une médecin si tu n\'as pas eu tes règles à 15 ans, si elles durent plus de 7 jours, ou si elles sont très douloureuses.'))),
   protections: () => page(t('Bien choisir ses protections'),
-    UL([t('<b>Serviettes et protège-slips</b> : simples, à changer toutes les 4 à 6 heures.'), t('<b>Culottes menstruelles</b> : lavables, jusqu\'à 12 heures selon le flux.'), t('<b>Tampons</b> : à changer toutes les 4 à 6 heures, jamais plus de 8 heures ; prends l\'absorption la plus faible qui suffit.'), t('<b>Coupe et disque menstruels</b> : réutilisables, jusqu\'à 8 à 12 heures, à stériliser entre deux règles.')]) +
+    UL([t('<b>Serviettes et protège-slips</b> : simples, à changer toutes les 4 à 6 heures.'), t('<b>Culottes menstruelles</b> : lavables, jusqu\'à 12 heures selon le flux.'), t('<b>Tampons</b> : à changer toutes les 4 à 6 heures, jamais plus de 8 heures ; prends l\'absorption la plus faible qui suffit.'), t('<b>Coupe et disque menstruels</b> : réutilisables, de 8 à 12 heures, à stériliser entre deux règles.')]) +
     H(t('Le syndrome du choc toxique')) +
     P(t('Rare mais grave, il est lié aux protections internes portées trop longtemps. Retire ta protection et consulte en urgence en cas de forte fièvre brutale, d\'éruption comme un coup de soleil, de vomissements, de diarrhée ou de malaise pendant tes règles.'))),
   sport: () => page(t('Sport et cycle'),
@@ -73,8 +73,8 @@ export const libPages: Record<string, () => string> = {
     P(t('Noter ton humeur dans Nacre pendant 2 ou 3 cycles aide à voir si elle suit ton cycle. L\'« Analyse par symptôme » le montre.')) +
     P(t('<b>Si tu as des idées noires, n\'attends pas</b> : en France, le 3114 répond jour et nuit, gratuitement.'))),
   menopause: () => page(t('La ménopause'),
-    P(t('On parle de ménopause après 12 mois consécutifs sans règles, en moyenne vers 51 ans. Les années d\'avant, la périménopause, les cycles deviennent irréguliers.')) +
-    UL([t('Bouffées de chaleur et sueurs nocturnes ;'), t('troubles du sommeil, de l\'humeur, de la concentration ;'), t('sécheresse vaginale, douleurs pendant les rapports ;'), t('douleurs articulaires.')]) +
+    P(t('On parle de ménopause après 12 mois consécutifs sans règles, en moyenne vers 51 ans. Dans les années qui précèdent (la périménopause), les cycles deviennent irréguliers.')) +
+    UL([t('bouffées de chaleur et sueurs nocturnes ;'), t('troubles du sommeil, de l\'humeur, de la concentration ;'), t('sécheresse vaginale, douleurs pendant les rapports ;'), t('douleurs articulaires.')]) +
     P(t('Ces symptômes ne sont pas une fatalité : traitement hormonal, solutions non hormonales, hydratants vaginaux. Parles-en à un ou une médecin.')) +
     P(t('Un saignement qui survient après la ménopause doit toujours être montré à un ou une médecin.'))),
 };

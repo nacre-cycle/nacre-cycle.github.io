@@ -10,7 +10,7 @@ export const symLabel = (k: string) => ({
   hotflash: t('Bouffées de chaleur'), constipation: t('Constipation'), diarrhea: t('Diarrhée'), dizziness: t('Vertiges'), oilyskin: t('Peau grasse'), hairloss: t('Chute de cheveux'), appetite: t('Plus d\'appétit'), migraine: t('Migraine'), spotting_pain: t('Douleur à l\'ovulation'), insomnia: t('Insomnie'), hair: t('Pilosité'), dryness: t('Sécheresse intime'), joints: t('Douleurs articulaires'),
 } as Record<string, string>)[k] ?? k;
 export const moodLabel = (k: string) => ({
-  calm: t('Calme'), happy: t('Joyeuse'), irritable: t('Irritable'), anxious: t('Anxieuse'), sad: t('Triste'), sensitive: t('Sensible'), low: t('Sans énergie'),
+  calm: t('Calme'), happy: t('Joie'), irritable: t('Irritable'), anxious: t('Anxiété'), sad: t('Triste'), sensitive: t('Sensible'), low: t('Sans énergie'),
 } as Record<string, string>)[k] ?? k;
 export const areaLabel = (k: string) => ({ belly: t('Ventre'), back: t('Dos'), head: t('Tête'), breasts: t('Poitrine'), legs: t('Jambes') } as Record<string, string>)[k] ?? k;
 export const disLabel = (k: string) => ({ dry: t('Sèches'), sticky: t('Collantes'), creamy: t('Crémeuses'), eggwhite: t('Filantes (blanc d\'œuf)'), unusual: t('Inhabituelles') } as Record<string, string>)[k] ?? k;

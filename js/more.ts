@@ -4,7 +4,7 @@
 import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtNum, fmtDM } from './i18n.ts';
+import { t, tn, fmtShort, fmtNum, fmtDMs } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import type { Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
@@ -69,7 +69,7 @@ export function phaseOf(a: Analysis, date = a.today): 'period' | 'follicular' | 
 }
 const PHASES = () => ({
   period: [t('Règles'), t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.')],
-  follicular: [t('Phase folliculaire'), t('Les œstrogènes remontent : beaucoup de personnes se sentent plus d\'énergie et de motivation.')],
+  follicular: [t('Phase folliculaire'), t('Les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.')],
   fertile: [t('Fenêtre fertile estimée'), t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.')],
   luteal: [t('Phase lutéale'), t('La progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.')],
 } as Record<string, string[]>);
@@ -104,7 +104,7 @@ sheetView('symstats', (sh) => {
       const on = j < len && !!s.days[d]?.[f]?.includes(k);
       cells += `<i class="${j >= len ? 'off' : on ? 'on' : ''}${s.days[d]?.flow && j < len ? ' fl' : ''}"></i>`;
     }
-    return `<div class="hrow"><span>${fmtDM(st)}</span><div class="hcells">${cells}</div></div>`;
+    return `<div class="hrow"><span>${fmtDMs(st)}</span><div class="hcells">${cells}</div></div>`;
   }).reverse().join('');
   // Jour du cycle le plus fréquent.
   const byDay: number[] = [];
@@ -210,13 +210,13 @@ on('year-share', async (el) => {
 /* ---------- Pages d'aide associées ---------- */
 export const morePages: Record<string, () => string> = {
   phases: () => `<h2>${t('Le cycle expliqué')}</h2>
-    <p>${t('Un cycle commence le premier jour des règles et se termine la veille des suivantes. Il dure le plus souvent entre 21 et 35 jours.')}</p>
+    <p>${t('Un cycle commence le premier jour des règles et se termine la veille des suivantes. Chez l\'adulte, il dure le plus souvent entre 24 et 38 jours.')}</p>
     <h3>${t('Règles')}</h3><p>${t('La muqueuse de l\'utérus s\'élimine. Elles durent en général de 3 à 7 jours.')}</p>
     <h3>${t('Phase folliculaire')}</h3><p>${t('Un follicule mûrit dans l\'ovaire et les œstrogènes augmentent. Sa durée varie beaucoup d\'une personne à l\'autre : c\'est elle qui rend les cycles plus ou moins longs.')}</p>
     <h3>${t('Ovulation')}</h3><p>${t('L\'ovule est libéré. La fenêtre fertile couvre environ les 5 jours avant et le jour de l\'ovulation. Nacre ne l\'estime qu\'en fourchette : ce n\'est pas une contraception.')}</p>
-    <h3>${t('Phase lutéale')}</h3><p>${t('La progestérone augmente puis chute si aucune grossesse ne commence, ce qui déclenche les règles. Elle dure souvent 12 à 14 jours. La température au réveil y est un peu plus haute.')}</p>`,
+    <h3>${t('Phase lutéale')}</h3><p>${t('La progestérone augmente puis chute si aucune grossesse ne commence, ce qui déclenche les règles. Cette phase dure souvent 12 à 14 jours. La température au réveil y est un peu plus haute.')}</p>`,
   strings: () => `<h2>${t('Vérifier les fils du stérilet')}</h2>
-    <p>${t('Après tes règles, lave-toi les mains, installe-toi accroupie ou un pied sur le rebord de la baignoire, et glisse un doigt dans le vagin jusqu\'au col de l\'utérus (il ressemble au bout du nez). Tu devrais sentir les fils, souples, sans sentir la partie dure du stérilet.')}</p>
+    <p>${t('Après tes règles, lave-toi les mains, installe-toi en position accroupie ou un pied sur le rebord de la baignoire, et glisse un doigt dans le vagin jusqu\'au col de l\'utérus (il ressemble au bout du nez). Tu devrais sentir les fils, souples, sans sentir la partie dure du stérilet.')}</p>
     <p>${t('Ne tire jamais sur les fils.')}</p>
     <p><b>${t('Prends rendez-vous')}</b> ${t('si tu ne sens plus les fils, s\'ils semblent plus longs ou plus courts, si tu sens le plastique du stérilet, ou en cas de douleur inhabituelle, de fièvre ou de saignements anormaux. En attendant, utilise un préservatif.')}</p>`,
   breast: () => `<h2>${t('Autopalpation des seins')}</h2>

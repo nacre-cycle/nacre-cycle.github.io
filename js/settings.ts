@@ -212,7 +212,7 @@ sheetView('categories', () => {
   ${row('dis', 'drop', t('Pertes'), '')}
   ${row('sex', 'heart', t('Rapports'), t('Masqué par défaut'))}
   ${row('temp', 'temp', t('Température, tests, glaire'), t('Toujours affichés en mode grossesse souhaitée'))}
-  <div class="btns"><button class="btn soft" data-a="open" data-sheet="custom" data-kind="sym">${t('Mes symptômes')}</button><button class="btn soft" data-a="open" data-sheet="custom" data-kind="mood">${t('Mes humeurs')}</button><button class="btn soft" data-a="open" data-sheet="custom" data-kind="tags">${t('Mes étiquettes')}</button></div>
+  <section class="list glass" style="margin-top:12px">${li('spark', t('Mes symptômes'), t('Masquer, ajouter, symptômes en plus'), 'data-a="open" data-sheet="custom" data-kind="sym"')}${li('smile', t('Mes humeurs'), t('Masquer, ajouter'), 'data-a="open" data-sheet="custom" data-kind="mood"')}${li('note', t('Mes étiquettes'), t('Tes propres mots-clés'), 'data-a="open" data-sheet="custom" data-kind="tags"')}</section>
   <button class="btn" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('cat', (el) => commit((s) => { const k = el.dataset.k as keyof typeof s.settings.show; s.settings.show[k] = !s.settings.show[k]; }));
@@ -235,8 +235,8 @@ sheetView('reminders', () => {
   return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Tu peux aussi activer les notifications, plus bas.')}</p>
   <section class="list glass" style="margin-top:12px">
     <div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
-    ${r.period ? `<div style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
-    <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Avec une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
+    ${r.period ? `<div data-reveal="pdays" style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
+    <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Pour une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
     <div class="li"><span class="lt"><b>${t('Contraception')}</b><small>${t('Anneau, patch, injection, stérilet, implant')}</small></span>${sw('rm', r.contra, 'data-k="contra"')}</div>
     <div class="li"><span class="lt"><b>${t('Tes habitudes')}</b><small>${t('Avant tes règles : ce que tu notes souvent')}</small></span>${sw('rm', r.habits, 'data-k="habits"')}</div>
     <div class="li"><span class="lt"><b>${t('Fils du stérilet')}</b><small>${t('Une fois par mois, après tes règles')}</small></span>${sw('rm', r.strings, 'data-k="strings"')}</div>
