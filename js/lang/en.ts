@@ -1,5 +1,13 @@
 // Traduction anglaise (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Nouvelle version prête": "New version ready",
+  "Mettre à jour": "Update",
+  "Rechercher une mise à jour": "Check for updates",
+  "Version {v}": "Version {v}",
+  "Recherche…": "Checking…",
+  "Installation…": "Installing…",
+  "Pas de connexion : réessaie plus tard.": "No connection: try again later.",
+  "Nacre est à jour (version {v}).": "Nacre is up to date (version {v}).",
   "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Code saved. Turn phone unlock back on in Settings.",
   "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Couldn't save on this phone (storage full?). Create a backup as soon as you can.",
   "Questions fréquentes": "Frequently asked questions",

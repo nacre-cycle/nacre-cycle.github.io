@@ -1,6 +1,6 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
-import { today } from './core.ts';
+import { APP_VERSION, today } from './core.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { t, LANGS } from './i18n.ts';
@@ -73,9 +73,18 @@ screen('settings', () => {
     ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}
     ${li('shield', t('Ce que Nacre voit et ne voit pas'), '', 'data-a="open" data-sheet="info" data-page="privacy"')}
     ${li('info', t('À propos'), '', 'data-a="open" data-sheet="info" data-page="about"')}
+    ${li('down', t('Rechercher une mise à jour'), t('Version {v}', { v: APP_VERSION }), 'data-a="check-update"', '')}
   </section>`;
 });
 
+on('check-update', async (el) => {
+  const sub = el.querySelector('small');
+  if (sub) sub.textContent = t('Recherche…');
+  const r = await (window as any).nacreCheckUpdate?.();
+  if (r === 'installing') { if (sub) sub.textContent = t('Installation…'); return; }
+  if (sub) sub.textContent = t('Version {v}', { v: APP_VERSION });
+  toast(r === 'offline' ? t('Pas de connexion : réessaie plus tard.') : t('Nacre est à jour (version {v}).', { v: APP_VERSION }));
+});
 on('set-fertile', () => commit((s) => { s.settings.fertile = !s.settings.fertile; }));
 on('set-discreet', () => commit((s) => { s.settings.discreet = !s.settings.discreet; }));
 on('set-theme', (el) => commit((s) => { s.settings.theme = el.dataset.v as any; }));

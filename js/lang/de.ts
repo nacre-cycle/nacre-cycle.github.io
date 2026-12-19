@@ -1,5 +1,13 @@
 // Traduction de (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Nouvelle version prête": "Neue Version bereit",
+  "Mettre à jour": "Aktualisieren",
+  "Rechercher une mise à jour": "Nach Updates suchen",
+  "Version {v}": "Version {v}",
+  "Recherche…": "Suche…",
+  "Installation…": "Installation…",
+  "Pas de connexion : réessaie plus tard.": "Keine Verbindung: versuche es später erneut.",
+  "Nacre est à jour (version {v}).": "Nacre ist aktuell (Version {v}).",
   "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Code gespeichert. Aktiviere das Entsperren per Handy in den Einstellungen erneut.",
   "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Speichern auf diesem Handy nicht möglich (Speicher voll?). Erstelle so bald wie möglich eine Sicherung.",
   "Questions fréquentes": "Häufige Fragen",

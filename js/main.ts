@@ -56,7 +56,50 @@ document.addEventListener('visibilitychange', async () => {
 window.addEventListener('pagehide', () => { store.flush(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
 
+// Mises à jour : quand une nouvelle version est téléchargée, une barre propose « Mettre à jour ».
+// On ne recharge jamais l'app sans le demander (une saisie pourrait être en cours).
+function applyUpdate(w: ServiceWorker) {
+  let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done) { done = true; location.reload(); } });
+  store.flush().finally(() => w.postMessage('skip'));
+  setTimeout(() => location.reload(), 10000); // filet
+}
+function showUpdate(w: ServiceWorker) {
+  if (document.getElementById('update')) return;
+  const el = document.createElement('div');
+  el.id = 'update';
+  el.className = 'update-bar';
+  el.innerHTML = `<span>${t('Nouvelle version prête')}</span><button type="button">${t('Mettre à jour')}</button>`;
+  const b = el.querySelector('button')!;
+  b.onclick = () => { b.textContent = '…'; b.disabled = true; applyUpdate(w); };
+  document.body.appendChild(el);
+}
+/** Réglages : cherche une nouvelle version tout de suite. */
+export async function checkUpdate(): Promise<'none' | 'installing' | 'offline' | 'unsupported'> {
+  if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return 'unsupported';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return 'unsupported';
+    await reg.update();
+    const w = reg.waiting || reg.installing;
+    if (!w) return 'none';
+    if (w.state === 'installed') applyUpdate(w);
+    else w.addEventListener('statechange', () => { if (w.state === 'installed') applyUpdate(w); });
+    return 'installing';
+  } catch {
+    return 'offline';
+  }
+}
+(window as any).nacreCheckUpdate = checkUpdate;
+
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const watch = (w: ServiceWorker | null) => w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(w); });
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+    watch(reg.installing);
+    reg.addEventListener('updatefound', () => watch(reg.installing));
+    // Revérifier au retour sur l'app (elle reste souvent ouverte des jours).
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
 }
 boot();

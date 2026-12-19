@@ -1,5 +1,13 @@
 // Traduction it (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Nouvelle version prête": "Nuova versione pronta",
+  "Mettre à jour": "Aggiorna",
+  "Rechercher une mise à jour": "Cerca aggiornamenti",
+  "Version {v}": "Versione {v}",
+  "Recherche…": "Ricerca…",
+  "Installation…": "Installazione…",
+  "Pas de connexion : réessaie plus tard.": "Nessuna connessione: riprova più tardi.",
+  "Nacre est à jour (version {v}).": "Nacre è aggiornata (versione {v}).",
   "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Codice salvato. Riattiva lo sblocco con il telefono nelle Impostazioni.",
   "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Impossibile salvare su questo telefono (memoria piena?). Crea un backup appena possibile.",
   "Questions fréquentes": "Domande frequenti",

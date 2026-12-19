@@ -75,7 +75,8 @@ function mainVisual() {
   let parts = '';
   if (a.kind === 'normal') {
     const curPer = a.periods.length && a.periods[a.periods.length - 1].start === a.lastStart ? a.periods[a.periods.length - 1].len : a.periodLen;
-    parts += arc(1, Math.max(curPer, a.inPeriod ? a.periodDay! : 0) || a.periodLen, L, 'url(#gr)');
+    // Pendant les règles : l'arc montre la durée habituelle (sinon, au jour 1, il ferait 1 jour, caché sous le repère).
+    parts += arc(1, Math.max(curPer, a.inPeriod ? Math.max(a.periodDay!, a.periodLen) : 0) || a.periodLen, L, 'url(#gr)');
     if (a.fertile && a.lastStart) parts += arc(diff(a.lastStart, a.fertile.from) + 1, diff(a.lastStart, a.fertile.to) + 1, L, 'url(#gf)');
   }
   parts += marker(Math.min(a.cycleDay, L) - 0.5, L);

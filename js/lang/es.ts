@@ -1,5 +1,13 @@
 // Traduction espagnole (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Nouvelle version prête": "Nueva versión lista",
+  "Mettre à jour": "Actualizar",
+  "Rechercher une mise à jour": "Buscar actualizaciones",
+  "Version {v}": "Versión {v}",
+  "Recherche…": "Buscando…",
+  "Installation…": "Instalando…",
+  "Pas de connexion : réessaie plus tard.": "Sin conexión: inténtalo más tarde.",
+  "Nacre est à jour (version {v}).": "Nacre está al día (versión {v}).",
   "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Código guardado. Vuelve a activar el desbloqueo con el teléfono en Ajustes.",
   "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "No se pudo guardar en este teléfono (¿almacenamiento lleno?). Haz una copia lo antes posible.",
   "Questions fréquentes": "Preguntas frecuentes",

@@ -1,5 +1,13 @@
 // Traduction portugaise (Brésil) (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Nouvelle version prête": "Nova versão pronta",
+  "Mettre à jour": "Atualizar",
+  "Rechercher une mise à jour": "Procurar atualização",
+  "Version {v}": "Versão {v}",
+  "Recherche…": "Procurando…",
+  "Installation…": "Instalando…",
+  "Pas de connexion : réessaie plus tard.": "Sem conexão: tente mais tarde.",
+  "Nacre est à jour (version {v}).": "O Nacre está atualizado (versão {v}).",
   "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Código salvo. Reative o desbloqueio pelo celular em Ajustes.",
   "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Não foi possível salvar neste celular (armazenamento cheio?). Faça um backup assim que possível.",
   "Questions fréquentes": "Perguntas frequentes",

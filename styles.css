@@ -237,3 +237,13 @@ label.lab { display: block; font-size: 13px; color: var(--ink2); margin: 14px 2p
 @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 360px) { .shortcut { font-size: 10.5px; } .disc .n { font-size: 54px; } .ringwrap { width: 226px; height: 226px; } .disc { inset: 40px; } }
+
+/* Barre « Nouvelle version prête » (au-dessus de la barre d'onglets) */
+.update-bar { position: fixed; z-index: 25; left: 16px; right: 16px; max-width: 400px; margin: 0 auto;
+  bottom: calc(env(safe-area-inset-bottom) + 100px);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 99px;
+  background: rgba(42, 37, 48, .94); color: #fff; font-size: 14px; font-weight: 600;
+  box-shadow: 0 14px 40px rgba(42, 37, 48, .28); animation: fade .3s; }
+.update-bar button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: #fff; color: #2A2530; font: inherit; font-weight: 650; cursor: pointer; }
+[data-theme="dark"] .update-bar { background: rgba(246, 243, 241, .95); color: #2A2530; }
+[data-theme="dark"] .update-bar button { background: #2A2530; color: #fff; }
