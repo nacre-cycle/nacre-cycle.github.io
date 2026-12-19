@@ -66,7 +66,11 @@ screen('calendar', () => {
     </div>
   </section>
   ${info.length ? `<section class="card glass small" style="display:grid;gap:10px;color:var(--ink2)">${info.join('')}</section>` : ''}
-  <p class="small center">${t('Touche un jour pour le compléter ou le corriger.')}</p>`;
+  <p class="small center">${t('Touche un jour pour le compléter ou le corriger.')}</p>
+  ${S.a.next ? `<section class="list glass" style="margin-top:14px">
+    <button class="li" data-a="open" data-sheet="ics">${icon('calendar')}<span class="lt"><b>${t('Ajouter à mon agenda')}</b><small>${t('Tes prochaines règles dans l\'agenda du téléphone')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="partner">${icon('heart')}<span class="lt"><b>${t('Partager avec un ou une partenaire')}</b><small>${t('Un message que tu envoies toi-même')}</small></span>${icon('chev', 18, 'chev')}</button>
+  </section>` : ''}`;
 });
 on('cal-go', (el) => { S.month = el.dataset.m!; render(); });
 on('cal-today', () => { S.month = today().slice(0, 7); render(); });

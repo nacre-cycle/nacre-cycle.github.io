@@ -12,6 +12,13 @@ import './info.ts';
 import './settings.ts';
 import './data.ts';
 import './lock.ts';
+import './tools.ts';
+
+// Raccourci de l'icône (appui long) : on retient l'action et on nettoie l'adresse.
+try {
+  const go = new URLSearchParams(location.search).get('go');
+  if (go === 'log' || go === 'start') { S.go = go; history.replaceState(null, '', location.pathname); }
+} catch {}
 
 store.setSaveErrorHandler((e) => {
   console.error(e);

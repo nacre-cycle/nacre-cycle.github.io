@@ -9,6 +9,7 @@ import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
 import { screen } from './today.ts';
 import * as store from './store.ts';
+import { notifSection } from './tools.ts';
 
 const sw = (act: string, on: boolean, extra = '') => `<button class="switch" role="switch" aria-checked="${on}" data-a="${act}" ${extra}><span class="sr">${on ? t('Activé') : t('Désactivé')}</span></button>`;
 const li = (ic: string, title: string, sub: string, attrs: string, right = icon('chev', 18, 'chev')) =>
@@ -40,7 +41,7 @@ screen('settings', () => {
     ${li('note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-a="open" data-sheet="categories"')}
     ${liSw('spark', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}
     ${li('bell', t('Alertes santé'), t('Activer ou désactiver chaque message'), 'data-a="open" data-sheet="alerts"')}
-    ${li('bell', t('Rappels'), t('Dans l\'app, à l\'ouverture'), 'data-a="open" data-sheet="reminders"')}
+    ${li('bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-a="open" data-sheet="reminders"')}
   </section>
   <p class="section-title">${t('Sécurité et discrétion')}</p>
   <section class="list glass">
@@ -62,6 +63,8 @@ screen('settings', () => {
     ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip'), 'data-a="open" data-sheet="import"')}
     ${li('file', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
     ${li('print', t('Rapport pour un ou une professionnelle de santé'), '', 'data-a="open" data-sheet="report"')}
+    ${li('calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-a="open" data-sheet="ics"')}
+    ${li('heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-a="open" data-sheet="partner"')}
     ${s.demo ? li('trash', t('Retirer les données de démonstration'), '', 'data-a="demo-off"') : ''}
     ${li('trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-a="open" data-sheet="wipe"')}
   </section>
@@ -229,7 +232,7 @@ on('al-tog', (el) => commit((s) => {
 }));
 sheetView('reminders', () => {
   const r = S.state.settings.remind;
-  return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Les vraies notifications arriveront avec la version des stores (contenu masqué sur l\'écran de verrouillage).')}</p>
+  return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Tu peux aussi activer les notifications, plus bas.')}</p>
   <section class="list glass" style="margin-top:12px">
     <div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
     ${r.period ? `<div style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
@@ -238,11 +241,13 @@ sheetView('reminders', () => {
     <div class="li"><span class="lt"><b>${t('Tes habitudes')}</b><small>${t('Avant tes règles : ce que tu notes souvent')}</small></span>${sw('rm', r.habits, 'data-k="habits"')}</div>
     <div class="li"><span class="lt"><b>${t('Fils du stérilet')}</b><small>${t('Une fois par mois, après tes règles')}</small></span>${sw('rm', r.strings, 'data-k="strings"')}</div>
     <div class="li"><span class="lt"><b>${t('Autopalpation des seins')}</b><small>${t('Une fois par mois, après tes règles')}</small></span>${sw('rm', r.breast, 'data-k="breast"')}</div>
+    <div class="li"><span class="lt"><b>${t('Noter ma journée')}</b><small>${t('Un rappel chaque jour, par notification seulement')}</small></span>${sw('rm', r.daily, 'data-k="daily"')}</div>
     <div class="li"><span class="lt"><b>${t('Sauvegarde mensuelle')}</b><small>${t('Recommandé : c\'est ton seul filet de sécurité')}</small></span>${sw('rm', r.export, 'data-k="export"')}</div>
   </section>
+  ${notifSection()}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
-on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export' | 'contra' | 'habits' | 'strings' | 'breast'; s.settings.remind[k] = !s.settings.remind[k]; }));
+on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export' | 'contra' | 'habits' | 'strings' | 'breast' | 'daily'; s.settings.remind[k] = !s.settings.remind[k]; }));
 on('rm-days', (el) => commit((s) => { s.settings.remind.periodDays = Number(el.dataset.v); }));
 
 /* ---------- Code, verrou du téléphone, verrouillage automatique ---------- */

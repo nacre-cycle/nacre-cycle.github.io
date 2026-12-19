@@ -289,3 +289,12 @@ h3 .count { display: inline-flex; align-items: center; justify-content: center; 
 i.lg { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--line); vertical-align: -1px; }
 i.lg.on { background: var(--lilac); }
 i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
+
+/* Plaquette de pilule */
+.pack{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.pack i{font-style:normal;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink3);background:var(--line)}
+.pack i.ok{background:var(--lilac);color:#fff}
+.pack i.miss{background:var(--amber);color:#fff}
+.pack i.gap{background:transparent;border:1.5px dashed var(--ink3)}
+.pack i.brk{background:transparent;border:1.5px solid var(--line)}
+.pack i.now{outline:2px solid var(--rose);outline-offset:2px}

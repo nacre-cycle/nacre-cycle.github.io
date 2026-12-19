@@ -17,6 +17,7 @@ export const S = {
   month: today().slice(0, 7),
   toast: '' as string,
   ob: { step: 0, draft: {} as any },
+  go: '' as string, // raccourci de l'icône (?go=log, ?go=start), appliqué une fois l'app ouverte
 };
 
 type Handler = (el: HTMLElement, ev: Event) => void | Promise<void>;
@@ -32,6 +33,9 @@ const views: Record<string, View> = {};
 const sheetViews: Record<string, (sh: Sheet) => string> = {};
 export const view = (name: string, fn: View) => { views[name] = fn; };
 export const sheetView = (name: string, fn: (sh: Sheet) => string) => { sheetViews[name] = fn; };
+const afterRender: (() => void)[] = [];
+/** Appelé après chaque affichage (tâches légères, différées). */
+export const onRender = (f: () => void) => afterRender.push(f);
 
 export const sheet = () => S.sheets[S.sheets.length - 1] || null;
 export function openSheet(sh: Sheet) { S.sheets.push(sh); render(); }
@@ -131,6 +135,11 @@ export function render() {
   const auto = el.querySelector('[data-autofocus]') as HTMLElement | null;
   if (auto && !focusId) auto.focus();
   scheduleBackSync();
+  if (S.go && S.state && !S.locked && S.state.onboarded) {
+    const g = S.go; S.go = '';
+    setTimeout(() => handlers['go-' + g]?.(document.body, new Event('go')), 0);
+  }
+  for (const f of afterRender) f();
 }
 
 export function scrollToId(id: string) {

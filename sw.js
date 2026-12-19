@@ -23,3 +23,38 @@ self.addEventListener('fetch', (e) => {
     caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).catch(() => caches.match('./')))
   );
 });
+
+// Rappels (best effort) : Android réveille l'app installée environ une fois par jour.
+// La liste vient de l'app (base « nacre-notif ») : des dates et un texte neutre, jamais de donnée de santé.
+function kv(mode, fn) {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('nacre-notif', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const db = r.result, tx = db.transaction('kv', mode), st = tx.objectStore('kv');
+      const out = fn(st);
+      tx.oncomplete = () => { db.close(); res(out && out.result); };
+      tx.onerror = () => { db.close(); rej(tx.error); };
+    };
+  });
+}
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function remind() {
+  const plan = await kv('readonly', (st) => st.get('plan'));
+  if (!plan || !plan.on) return;
+  const now = new Date();
+  if (now.getHours() < 8 || now.getHours() >= 22) return; // pas la nuit
+  const day = isoDay(now);
+  const shown = await kv('readonly', (st) => st.get('shown'));
+  if (shown === day) return;
+  const item = (plan.items || []).find((x) => x.d === day);
+  if (!item) return;
+  await self.registration.showNotification(plan.title || 'Nacre', { body: item.b, icon: 'icons/icon-192.png', tag: 'nacre' });
+  await kv('readwrite', (st) => st.put(day, 'shown'));
+}
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'nacre-rappel') e.waitUntil(remind().catch(() => {})); });
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => (cs.length ? cs[0].focus() : self.clients.openWindow('./'))));
+});

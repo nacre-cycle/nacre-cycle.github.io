@@ -85,6 +85,8 @@ export interface Settings {
   yearSeen?: string;
   lastExport?: number;
   exportSnooze?: number;
+  notif?: boolean; // notifications (best effort)
+  notifBg?: boolean; // rappels en arrière-plan acceptés par le navigateur
 }
 
 export interface State {

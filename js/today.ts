@@ -10,6 +10,7 @@ import { isEmptyDay, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
 import { likeYesterday, moodList, symList } from './entry.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
+import { pillPack } from './tools.ts';
 
 const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
@@ -165,8 +166,8 @@ function remindersHtml() {
   // Pilule du jour (plaquette en cours, hors pause).
   if (s.settings.remind.pill && a.kind === 'pack' && a.pack && !a.pack.inBreak && s.profile.contra === 'pill') {
     const v = s.days[T]?.pill;
-    out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde la notice de ta pilule pour savoir quoi faire.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
-    <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div></section>`;
+    out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
+    <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div>${pillPack(s, a)}</section>`;
   }
   // Règles bientôt.
   if (s.settings.remind.period && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
@@ -251,7 +252,7 @@ on('q-copy', () => {
 /* ---------- Actions ---------- */
 const touch = (d: string) => { S.state.days[d] = { ...(S.state.days[d] || {}), u: Date.now() }; return S.state.days[d]; };
 
-on('period-start', () => {
+function periodStart() {
   const T = today();
   commit((s) => {
     const d = touch(T);
@@ -260,12 +261,14 @@ on('period-start', () => {
     if (s.profile.mode === 'pregnancy') return;
   });
   toast(t('C\'est noté. Prends soin de toi.'));
-});
+}
+on('period-start', periodStart);
 on('flow-today', (el) => {
   const T = today();
   commit(() => { const d = touch(T); d.flow = el.dataset.flow as Flow; delete d.auto; });
 });
 on('period-end', () => openSheet({ type: 'endday' }));
+on('period-start-close', () => { S.sheets = []; periodStart(); });
 on('alert-close', (el) => commit((s) => { s.alerts.dismissed[el.dataset.id!] = el.dataset.key!; }));
 on('pill', (el) => commit(() => { const d = touch(today()); d.pill = el.dataset.v as any; }));
 on('export-snooze', () => commit((s) => { s.settings.exportSnooze = Date.now(); }));
