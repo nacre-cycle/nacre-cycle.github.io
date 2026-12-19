@@ -129,6 +129,11 @@ function nextCard() {
       ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
       : `<div class="sep small">${t('Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}</div>`;
   }
+  // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
+  if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
+    const why = ({ few: t('Fenêtre fertile : elle s\'affichera après 2 cycles complets notés.'), wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.') } as Record<string, string>)[a.fertileReason || ''];
+    if (why) fert = `<div class="sep small">${why}</div>`;
+  }
   let modeInfo = '';
   const pm = S.state.profile.mode;
   if (pm === 'perimenopause' && a.daysSinceLast !== null) {
