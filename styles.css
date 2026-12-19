@@ -103,7 +103,7 @@ a { color: var(--lilac); }
 
 /* Anneau du cycle */
 .ringwrap { position: relative; width: 250px; height: 250px; margin: 8px auto 4px; }
-.ringwrap svg { position: absolute; inset: 0; }
+.ringwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .disc { position: absolute; inset: 46px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .disc .k { font-size: 13px; color: var(--ink2); }
 .disc .n { font-size: 64px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin: 2px 0; font-feature-settings: 'tnum' 1; }
