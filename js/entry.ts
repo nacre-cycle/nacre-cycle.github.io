@@ -4,9 +4,10 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
-import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, isEmptyDay, type Day } from './model.ts';
+import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
+import { moreEntry } from './more.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
   `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
@@ -17,7 +18,7 @@ export function symList(date = today()) {
   const base = [...SYMPTOMS];
   if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
   if (S.state.profile.irregular) base.push('hair');
-  return byUsage([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym], usage(S.state, 'sym', date));
+  return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym])], usage(S.state, 'sym', date));
 }
 export const moodList = (date = today()) => byUsage([...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood], usage(S.state, 'mood', date));
 const tagList = (date = today()) => byUsage([...S.state.settings.tags], usage(S.state, 'tags', date));
@@ -50,6 +51,7 @@ sheetView('day', (sh) => {
     more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n, 'data-f="energy"')).join('')}</div>`;
     more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen'), t('Bon')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
   }
+  more += moreEntry(d);
   if (p.mode === 'perimenopause') {
     more += `<h3>${icon('temp', 18)}${t('Bouffées de chaleur')}</h3><div class="chips">${[0, 1, 3, 5].map((n) => chip('d-num', String(n), n === 0 ? t('Aucune') : n === 5 ? t('5 ou plus') : n === 3 ? t('2 à 4') : t('1'), d.hot === n, 'data-f="hot"')).join('')}${chip('d-bool', 'night', t('Sueurs nocturnes'), !!d.night, 'data-f="night"')}</div>`;
   }
@@ -118,7 +120,7 @@ on('d-pain', (el) => edit((d) => {
   if (!d.pain) delete d.painAreas;
 }));
 on('d-toggle', (el) => edit((d) => {
-  const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds' | 'tags';
+  const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds' | 'tags' | 'act' | 'prod';
   const v = el.dataset.v!;
   const list = new Set(d[f] || []);
   list.has(v) ? list.delete(v) : list.add(v);
@@ -126,7 +128,7 @@ on('d-toggle', (el) => edit((d) => {
   if (!d[f]!.length) delete d[f];
 }));
 on('d-num', (el) => edit((d) => {
-  const f = el.dataset.f as 'energy' | 'sleep' | 'hot' | 'sleepH';
+  const f = el.dataset.f as 'energy' | 'sleep' | 'hot' | 'sleepH' | 'libido' | 'stress';
   const v = Number(el.dataset.v);
   if (d[f] === v) delete d[f]; else d[f] = v;
 }));
@@ -154,6 +156,7 @@ onInput('d-note', (el) => {
   if (isEmptyDay(d)) delete S.state.days[date]; else S.state.days[date] = d;
   store.save(S.state);
 });
+on('d-water', (el) => edit((d) => { const n = Math.max(0, Math.min(30, (d.water || 0) + Number(el.dataset.v))); if (n) d.water = n; else delete d.water; }));
 on('d-copy', () => {
   const date = cur();
   const y = S.state.days[addDays(date, -1)] || {};
@@ -194,7 +197,8 @@ sheetView('custom', (sh) => {
   return `<h2>${kind === 'sym' ? t('Mes symptômes') : t('Mes humeurs')}</h2>
   <p class="muted">${t('Touche pour afficher ou masquer. Ajoute les tiens en bas.')}</p>
   <div class="chips" style="margin-top:12px">${base.map((k) => chip('c-hide', k, lab(k), !hidden.includes(k), `data-kind="${kind}"`)).join('')}</div>
-  ${custom.length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(k)}">${esc(k)} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
+  ${kind === 'sym' ? `<h3>${t('Autres symptômes à suivre')}</h3><div class="chips">${SYMPTOMS_MORE.map((k) => chip('c-extra', k, lab(k), custom.includes(k))).join('')}</div>` : ''}
+  ${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(k)}">${esc(k)} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
   <label class="lab" for="c-new">${t('Ajouter')}</label>
   <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : motivée')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
@@ -205,6 +209,7 @@ on('c-hide', (el) => commit((s) => {
   const i = arr.indexOf(v);
   i >= 0 ? arr.splice(i, 1) : arr.push(v);
 }));
+on('c-extra', (el) => commit((s) => { const v = el.dataset.v!; const a = s.settings.customSym; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); }));
 on('c-quick', (el) => commit((s) => { if (!s.settings.tags.includes(el.dataset.v!)) s.settings.tags.push(el.dataset.v!); }));
 on('c-del', (el) => commit((s) => {
   const k = el.dataset.kind === 'tags' ? 'tags' : el.dataset.kind === 'sym' ? 'customSym' : 'customMood';

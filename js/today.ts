@@ -9,6 +9,7 @@ import * as store from './store.ts';
 import { isEmptyDay, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
 import { likeYesterday, moodList, symList } from './entry.ts';
+import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
 
 const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
@@ -179,7 +180,7 @@ function remindersHtml() {
   if (s.settings.remind.export && !s.demo && days >= 10 && Date.now() - Math.max(last, snooze) > 30 * 864e5) {
     out += `<section class="card glass alert info"><b>${t('Pense à ta sauvegarde')}</b><p class="small" style="margin:4px 0 8px">${t('Tes données sont seulement sur ce téléphone. Une sauvegarde chiffrée te protège si tu le perds ou le changes.')}</p><div class="row"><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button><button class="link" style="color:var(--ink2)" data-a="export-snooze">${t('Plus tard')}</button></div></section>`;
   }
-  out += contraReminders(s, a) + habitsSoon(s, a) + postpartumOvulation(s) + yearCard(s, a);
+  out += contraReminders(s, a) + monthlyReminders(s, a) + habitsSoon(s, a) + postpartumOvulation(s) + yearCard(s, a);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
@@ -199,7 +200,7 @@ screen('today', () => {
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
-  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyTools() : ''}${quickCard()}${foot}`;
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${phaseCard(S.state, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${foot}`;
 });
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */

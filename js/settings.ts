@@ -200,6 +200,11 @@ sheetView('categories', () => {
   ${row('energy', 'sun', t('Énergie et sommeil'), '')}
   ${row('sleepH', 'moon', t('Heures de sommeil'), '')}
   ${row('weight', 'user', t('Poids'), t('Masqué par défaut'))}
+  ${row('water', 'drop', t('Eau'), t('Verres bus dans la journée'))}
+  ${row('act', 'pulse', t('Activité physique'), '')}
+  ${row('libido', 'heart', t('Libido'), '')}
+  ${row('stress', 'spark', t('Stress'), '')}
+  ${row('prod', 'drop', t('Protections'), t('Serviette, tampon, coupe… pendant les règles'))}
   ${row('meds', 'pill', t('Médicaments'), t('Antidouleurs, fer…'))}
   ${row('dis', 'drop', t('Pertes'), '')}
   ${row('sex', 'heart', t('Rapports'), t('Masqué par défaut'))}
@@ -231,11 +236,13 @@ sheetView('reminders', () => {
     <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Avec une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
     <div class="li"><span class="lt"><b>${t('Contraception')}</b><small>${t('Anneau, patch, injection, stérilet, implant')}</small></span>${sw('rm', r.contra, 'data-k="contra"')}</div>
     <div class="li"><span class="lt"><b>${t('Tes habitudes')}</b><small>${t('Avant tes règles : ce que tu notes souvent')}</small></span>${sw('rm', r.habits, 'data-k="habits"')}</div>
+    <div class="li"><span class="lt"><b>${t('Fils du stérilet')}</b><small>${t('Une fois par mois, après tes règles')}</small></span>${sw('rm', r.strings, 'data-k="strings"')}</div>
+    <div class="li"><span class="lt"><b>${t('Autopalpation des seins')}</b><small>${t('Une fois par mois, après tes règles')}</small></span>${sw('rm', r.breast, 'data-k="breast"')}</div>
     <div class="li"><span class="lt"><b>${t('Sauvegarde mensuelle')}</b><small>${t('Recommandé : c\'est ton seul filet de sécurité')}</small></span>${sw('rm', r.export, 'data-k="export"')}</div>
   </section>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
-on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export' | 'contra' | 'habits'; s.settings.remind[k] = !s.settings.remind[k]; }));
+on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export' | 'contra' | 'habits' | 'strings' | 'breast'; s.settings.remind[k] = !s.settings.remind[k]; }));
 on('rm-days', (el) => commit((s) => { s.settings.remind.periodDays = Number(el.dataset.v); }));
 
 /* ---------- Code, verrou du téléphone, verrouillage automatique ---------- */

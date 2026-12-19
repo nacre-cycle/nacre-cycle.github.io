@@ -31,6 +31,11 @@ export interface Day {
   weight?: number; // kg
   sleepH?: number; // heures de sommeil
   tags?: string[]; // étiquettes libres
+  water?: number; // verres d'eau
+  act?: string[]; // activité physique
+  libido?: number; // 1 basse · 2 normale · 3 haute
+  stress?: number; // 1 faible · 2 moyen · 3 élevé
+  prod?: string[]; // protections utilisées
   kicks?: { t: number; n: number; s: number }[]; // mouvements du bébé : début, nombre, durée (s)
   contr?: { s: number; e: number }[]; // contractions : début, fin (ms)
   u?: number; // dernière modification (fusion des imports)
@@ -66,7 +71,7 @@ export interface Settings {
   theme: 'auto' | 'light' | 'dark';
   fertile: boolean;
   fertileAck: boolean;
-  show: { dis: boolean; sex: boolean; temp: boolean; energy: boolean; meds: boolean; weight: boolean; sleepH: boolean };
+  show: { dis: boolean; sex: boolean; temp: boolean; energy: boolean; meds: boolean; weight: boolean; sleepH: boolean; water: boolean; act: boolean; libido: boolean; stress: boolean; prod: boolean };
   tags: string[]; // « Mes étiquettes »
   hiddenSym: string[];
   customSym: string[];
@@ -75,7 +80,9 @@ export interface Settings {
   disabledAlerts: string[];
   autolock: number; // secondes (0 = immédiat)
   discreet: boolean;
-  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean };
+  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean; strings: boolean; breast: boolean };
+  remDone?: Record<string, string>; // rappels mensuels déjà faits (clé → AAAA-MM)
+  yearSeen?: string;
   lastExport?: number;
   exportSnooze?: number;
 }
@@ -94,6 +101,8 @@ export interface State {
 }
 
 export const SYMPTOMS = ['cramps', 'headache', 'bloating', 'breasts', 'acne', 'fatigue', 'digestive', 'cravings', 'backache', 'nausea'];
+/** Symptômes en plus, masqués au départ (à afficher dans « Mes symptômes »). */
+export const SYMPTOMS_MORE = ['constipation', 'diarrhea', 'dizziness', 'insomnia', 'oilyskin', 'hairloss', 'appetite', 'migraine', 'hotflash', 'spotting_pain'];
 export const MOODS = ['calm', 'happy', 'irritable', 'anxious', 'sad', 'sensitive', 'low'];
 export const PAIN_AREAS = ['belly', 'back', 'head', 'breasts', 'legs'];
 export const DISCHARGE = ['dry', 'sticky', 'creamy', 'eggwhite', 'unusual'];
@@ -111,7 +120,7 @@ export function defaultState(lang = 'fr'): State {
       theme: 'auto',
       fertile: true,
       fertileAck: false,
-      show: { dis: false, sex: false, temp: false, energy: true, meds: true, weight: false, sleepH: false },
+      show: { dis: false, sex: false, temp: false, energy: true, meds: true, weight: false, sleepH: false, water: false, act: false, libido: false, stress: false, prod: false },
       tags: [],
       hiddenSym: [],
       customSym: [],
@@ -120,7 +129,7 @@ export function defaultState(lang = 'fr'): State {
       disabledAlerts: [],
       autolock: 60,
       discreet: false,
-      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false, contra: true, habits: true },
+      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false, contra: true, habits: true, strings: true, breast: false },
     },
     cycles: { excluded: [], kept: [] },
     alerts: { dismissed: {}, log: [] },

@@ -131,6 +131,8 @@ screen('history', () => {
   <p class="section-title">${t('Mes cycles')}</p>
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
   <section class="list glass">
+    <button class="li" data-a="open" data-sheet="symstats">${icon('spark')}<span class="lt"><b>${t('Analyse par symptôme')}</b><small>${t('À quel moment du cycle ça revient')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="alertlog">${icon('bell')}<span class="lt"><b>${t('Journal des alertes')}</b><small>${tn(s.alerts.log.length, '{n} message', '{n} messages')}</small></span>${icon('chev', 18, 'chev')}</button>

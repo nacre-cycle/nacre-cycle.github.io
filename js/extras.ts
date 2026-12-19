@@ -173,6 +173,8 @@ sheetView('year', (sh) => {
   ${st.sym.length ? `<h3>${t('Ce que tu as noté le plus')}</h3><div class="chips">${st.sym.map(([k, n]) => `<span class="chip">${esc(symLabel(k))} · ${n}</span>`).join('')}</div>` : ''}
   ${st.mood.length ? `<p class="muted" style="margin-top:12px">${t('Humeur la plus notée : {m}.', { m: esc(moodLabel(st.mood[0][0])) })}</p>` : ''}
   <p class="small" style="margin-top:14px">${t('Merci de prendre soin de toi. Ce résumé reste sur ton téléphone.')}</p>
+  <button class="btn soft" data-a="year-share" data-y="${y}">${icon('share', 18)} ${t('Partager une image')}</button>
+  <p class="small center" style="margin:0">${t('L\'image montre seulement le nombre de jours notés et de cycles suivis.')}</p>
   <button class="btn" data-a="year-done" data-y="${y}">${t('Fermer')}</button>`;
 });
 on('year-done', (el) => { commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }); S.sheets.pop(); render(); });
