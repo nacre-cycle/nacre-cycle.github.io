@@ -74,7 +74,7 @@ const pages: Record<string, () => string> = {
     <h3>${t('Mes données sont-elles sauvegardées ?')}</h3><p>${t('Elles sont enregistrées sur ce téléphone, chiffrées. Elles ne partent nulle part. Si tu perds ton téléphone ou si tu effaces les données du navigateur, elles disparaissent : crée régulièrement une sauvegarde chiffrée (Réglages, puis Sauvegarder).')}</p>
     <h3>${t('Comment changer de téléphone ?')}</h3><p>${t('Sur l\'ancien : Réglages, Sauvegarder. Sur le nouveau : ouvre Nacre, touche « J\'ai une sauvegarde » (ou Réglages, Restaurer), choisis le fichier et tape son mot de passe.')}</p>
     <h3>${t('Comment installer Nacre sur l\'écran d\'accueil ?')}</h3><p>${t('Dans Chrome sur Android : menu ⋮, puis « Ajouter à l\'écran d\'accueil » ou « Installer l\'application ». Sur iPhone, dans Safari : bouton Partager, puis « Sur l\'écran d\'accueil ». Nacre s\'ouvre ensuite comme une app, même sans connexion.')}</p>
-    <h3>${t('Je me suis trompée de jour')}</h3><p>${t('Ouvre le calendrier et touche le jour à corriger : tu peux changer ou effacer tout ce qui est noté.')}</p>
+    <h3>${t('Une erreur de saisie ?')}</h3><p>${t('Ouvre le calendrier et touche le jour à corriger : tu peux changer ou effacer tout ce qui est noté.')}</p>
     <h3>${t('Nacre peut-elle servir de contraception ?')}</h3><p>${t('Non. Les prévisions et la fenêtre fertile sont des estimations. Pour éviter une grossesse, parle de contraception avec un ou une professionnelle de santé.')}</p>
     </div>`,
   about: () => `<h2>${t('À propos')}</h2><div class="prose">
