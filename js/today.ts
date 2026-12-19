@@ -9,10 +9,11 @@ import * as store from './store.ts';
 import { isEmptyDay, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
 import { likeYesterday, moodList, symList } from './entry.ts';
-import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
+import { monthlyReminders, pregnancyWeek } from './more.ts';
+import { cycleRing, dayPanel, packRing, plainRing, weeksRing } from './ring.ts';
 import { pillPack } from './tools.ts';
 import { dailyArticle } from './library.ts';
-import { chancesLine, forecastCard, selfCareCard } from './insights.ts';
+import { chancesLine, selfCareCard } from './insights.ts';
 
 const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
@@ -30,63 +31,18 @@ view('shell', () => {
   return `${bg()}<main class="wrap" id="main">${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>`;
 });
 
-/* ---------- Anneau ---------- */
-const R = 100, CIRC = 2 * Math.PI * R;
-function arc(from: number, to: number, total: number, stroke: string, w = 14, dash = '') {
-  const a = Math.max(0, from - 1) / total, b = Math.min(total, to) / total;
-  if (b <= a) return '';
-  const len = (b - a) * CIRC;
-  return `<circle cx="125" cy="125" r="${R}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash || `${Math.max(1, len - 4)} ${CIRC}`}" stroke-dashoffset="${-a * CIRC - 2}" transform="rotate(-90 125 125)"/>`;
-}
-function marker(pos: number, total: number) {
-  const ang = (pos / total) * 2 * Math.PI - Math.PI / 2;
-  const x = 125 + R * Math.cos(ang), y = 125 + R * Math.sin(ang);
-  return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
-}
-function ring(inner: string, parts: string) {
-  return `<div class="ringwrap">
-  <svg viewBox="0 0 250 250" width="250" height="250" aria-hidden="true">
-    <defs>
-      <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A1B6"/><stop offset="1" stop-color="#CF6585"/></linearGradient>
-      <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F2"/><stop offset="1" stop-color="#8F76DA"/></linearGradient>
-    </defs>
-    <circle cx="125" cy="125" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>
-    <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>
-    ${parts}
-  </svg>
-  <div class="disc glass">${inner}</div>
-</div>`;
-}
-
+/* ---------- Anneau : voir ring.ts ---------- */
 function mainVisual() {
   const a = S.a;
   const p = S.state.profile;
-  if (a.kind === 'pregnancy') {
-    const w = a.pregnancyWeek;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse')}</span>` : `<span class="n sm">${t('Grossesse')}</span>`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
-  }
+  if (a.kind === 'pregnancy') return weeksRing(a.pregnancyWeek, a.pregnancyWeek !== null ? t('de grossesse') : t('Grossesse'));
   if (a.kind === 'postpartum') {
     const w = p.birth ? Math.floor(diff(p.birth, today()) / 7) : null;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('depuis la naissance')}</span>` : `<span class="n sm">${t('Post-partum')}</span>`, '');
+    return weeksRing(w, w !== null ? t('depuis la naissance') : t('Post-partum'), 12);
   }
-  if (a.kind === 'pack' && a.pack) {
-    const k = a.pack;
-    const parts = arc(k.active + 1, 28, 28, 'url(#gr)') + arc(1, k.active, 28, 'url(#gf)', 6) + marker(k.day - 0.5, 28);
-    return ring(k.inBreak ? `<span class="k">${t('Semaine')}</span><span class="n sm">${t('de pause')}</span><span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${t('Comprimé')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
-  }
-  if (a.cycleDay === null) {
-    return ring(`<span class="n sm">${t('Bienvenue')}</span><span class="k">${t('Note tes règles pour commencer')}</span>`, '');
-  }
-  const L = Math.max(a.len, a.cycleDay);
-  let parts = '';
-  if (a.kind === 'normal') {
-    const curPer = a.periods.length && a.periods[a.periods.length - 1].start === a.lastStart ? a.periods[a.periods.length - 1].len : a.periodLen;
-    // Pendant les règles : l'arc montre la durée habituelle (sinon, au jour 1, il ferait 1 jour, caché sous le repère).
-    parts += arc(1, Math.max(curPer, a.inPeriod ? Math.max(a.periodDay!, a.periodLen) : 0) || a.periodLen, L, 'url(#gr)');
-    if (a.fertile && a.lastStart) parts += arc(diff(a.lastStart, a.fertile.from) + 1, diff(a.lastStart, a.fertile.to) + 1, L, 'url(#gf)');
-  }
-  parts += marker(Math.min(a.cycleDay, L) - 0.5, L);
-  return ring(`<span class="k">${t('Jour')}</span><span class="n">${a.cycleDay}</span><span class="k">${t('de ton cycle')}</span>`, parts);
+  if (a.kind === 'pack' && a.pack) return packRing(a);
+  if (a.cycleDay === null) return plainRing(`<span class="n sm">${t('Bienvenue')}</span><span class="k">${t('Note tes règles pour commencer')}</span>`);
+  return cycleRing(S.state, a) ?? plainRing(`<span class="k">${t('Jour')}</span><span class="n">${a.cycleDay}</span><span class="k">${t('de ton cycle')}</span>`);
 }
 
 const confBars = (c: string) => `<span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i < ({ high: 3, mid: 2, low: 1 } as any)[c] ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -201,7 +157,7 @@ screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
   const head = `<header class="top">${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
-  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>` : '';
+  const legend = a.kind === 'normal' && a.cycleDay !== null ? dayPanel(s, a) : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod
@@ -209,7 +165,7 @@ screen('today', () => {
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
-  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${phaseCard(S.state, a)}${forecastCard(s, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */

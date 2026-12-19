@@ -85,6 +85,7 @@ export interface Settings {
   yearSeen?: string;
   lastExport?: number;
   exportSnooze?: number;
+  ringHint?: boolean; // l'astuce « fais glisser ton doigt sur le cercle » a servi
   read?: string[]; // articles de la bibliothèque déjà lus
   noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »
   notif?: boolean; // notifications (best effort)
