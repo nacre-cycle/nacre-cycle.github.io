@@ -1,5 +1,5 @@
 # Publication : à chaque envoi sur main, GitHub vérifie (TypeScript + tests), construit l'app (dist/)
-# et la publie sur GitHub Pages (https://towazerion.github.io/nacre/). Rien n'est publié si un test échoue.
+# et la publie sur GitHub Pages (https://nacre-cycle.github.io/). Rien n'est publié si un test échoue.
 name: Publier
 
 on:

@@ -1,5 +1,9 @@
 // Traduction de (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Nacre déménage": "Nacre zieht um",
+  "Nacre a maintenant sa propre adresse, séparée des autres apps, pour mieux protéger tes données. 1. Crée une sauvegarde. 2. Ouvre la nouvelle adresse et installe-la. 3. Restaure ta sauvegarde (« J'ai une sauvegarde »).": "Nacre hat jetzt eine eigene Adresse, getrennt von anderen Apps, um deine Daten besser zu schützen. 1. Erstelle eine Sicherung. 2. Öffne die neue Adresse und installiere sie. 3. Stelle deine Sicherung wieder her („Ich habe eine Sicherung“).",
+  "1. Sauvegarder": "1. Sichern",
+  "2. Ouvrir la nouvelle adresse": "2. Neue Adresse öffnen",
   "Nouvelle version prête": "Neue Version bereit",
   "Mettre à jour": "Aktualisieren",
   "Rechercher une mise à jour": "Nach Updates suchen",

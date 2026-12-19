@@ -2,6 +2,7 @@
 import '../styles.css';
 import { S, listen, render, lockApp, toast } from './app.ts';
 import { guessLang, setLang, t } from './i18n.ts';
+import { OLD_HOST, NEW_HOME } from './core.ts';
 import { defaultState } from './model.ts';
 import * as store from './store.ts';
 import './today.ts';
@@ -21,6 +22,8 @@ async function boot() {
   listen();
   try {
     const r = await store.boot();
+    // Ancienne adresse sans données : direction la nouvelle.
+    if (r.status === 'new' && OLD_HOST) { location.replace(NEW_HOME); return; }
     if (r.status === 'new') {
       let l = '';
       try { l = localStorage.getItem('nacre-l') || ''; } catch {}

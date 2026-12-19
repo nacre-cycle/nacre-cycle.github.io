@@ -1,6 +1,6 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
 import { S, on, view, commit, openSheet, toast } from './app.ts';
-import { addDays, diff, esc, today } from './core.ts';
+import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM } from './i18n.ts';
 import { confLabel, flowLabel } from './labels.ts';
@@ -154,6 +154,11 @@ function alertsHtml() {
 function remindersHtml() {
   const s = S.state, a = S.a, T = today();
   let out = '';
+  if (OLD_HOST) {
+    out += `<section class="card glass alert"><b>${t('Nacre déménage')}</b>
+      <p class="small" style="margin:6px 0 12px">${t('Nacre a maintenant sa propre adresse, séparée des autres apps, pour mieux protéger tes données. 1. Crée une sauvegarde. 2. Ouvre la nouvelle adresse et installe-la. 3. Restaure ta sauvegarde (« J\'ai une sauvegarde »).')}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="open" data-sheet="export">${t('1. Sauvegarder')}</button><a class="btn soft" style="text-decoration:none" href="${NEW_HOME}" target="_blank" rel="noopener">${t('2. Ouvrir la nouvelle adresse')}</a></div></section>`;
+  }
   // Pilule du jour (plaquette en cours, hors pause).
   if (s.settings.remind.pill && a.kind === 'pack' && a.pack && !a.pack.inBreak && s.profile.contra === 'pill') {
     const v = s.days[T]?.pill;

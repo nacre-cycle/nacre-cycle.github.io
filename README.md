@@ -8,7 +8,7 @@ Application de suivi des règles, **privée par conception**.
 - Alertes santé calmes et sourcées (FIGO 2018, ACOG, Bull 2019, Wilcox 1995), jamais de diagnostic.
 - Sauvegarde chiffrée `.nacre`, import depuis Flo, Clue et drip, export CSV, rapport pour un ou une professionnelle de santé.
 
-Version web en construction : https://towazerion.github.io/nacre/
+Version web en construction : https://nacre-cycle.github.io/
 
 Nacre est une aide au suivi, pas un dispositif médical, et ne doit pas servir de contraception.
 
