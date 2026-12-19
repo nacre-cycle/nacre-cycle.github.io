@@ -6,7 +6,7 @@ import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtShort } from './i18n.ts';
 import { mergeDays, parseImport, unzipTexts, type ImportResult } from './importers.ts';
-import { defaultState, normalize, type Day, type Flow, type State } from './model.ts';
+import { normalize, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
 
 /** Propose le fichier : partage natif du téléphone si possible, sinon téléchargement. */
@@ -145,18 +145,18 @@ on('im-restore', (el) => {
     S.state = { ...st, onboarded: true, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
   } else {
     commit((s) => {
+      dropDemo(s);
       s.days = mergeDays(s.days, st.days);
       s.cycles.excluded = [...new Set([...s.cycles.excluded, ...st.cycles.excluded])];
     });
   }
-  delete S.state.demo;
   store.save(S.state);
   closeAll();
   toast(t('Données restaurées.'));
 });
 on('im-other', () => {
   const r: ImportResult = S.sheets[S.sheets.length - 1].result;
-  commit((s) => { s.days = mergeDays(s.days, r.days); delete s.demo; });
+  commit((s) => { dropDemo(s); s.days = mergeDays(s.days, r.days); });
   closeAll();
   toast(t('Import terminé.'));
 });
@@ -187,14 +187,10 @@ sheetView('wipe', (sh) => `<h2>${t('Tout supprimer')}</h2>
 on('wipe-go', async () => {
   const v = (document.getElementById('wipe-in') as HTMLInputElement).value.trim().toUpperCase();
   if (v !== t('SUPPRIMER').toUpperCase() && v !== 'SUPPRIMER') return replaceSheet({ ...S.sheets[S.sheets.length - 1], err: t('Tape exactement SUPPRIMER.') });
-  await store.wipe();
   const lang = S.state.settings.lang;
-  S.state = defaultState(lang);
-  await store.create(S.state);
-  S.sheets = [];
-  S.tab = 'today';
-  S.ob = { step: 0, draft: {} };
-  render();
+  await store.wipe();
+  try { localStorage.setItem('nacre-l', lang); } catch {}
+  location.reload();
 });
 
 /* ---------- Données de démonstration ---------- */
@@ -221,6 +217,12 @@ export function demoDays(): Record<string, Day> {
     if (!L) break;
   }
   return days;
+}
+/** Les vraies données remplacent la démonstration : elle ne doit jamais se mêler aux prévisions. */
+function dropDemo(s: State) {
+  if (!s.demo) return;
+  s.days = {}; s.alerts = { dismissed: {}, log: [] }; s.cycles = { excluded: [], kept: [] };
+  delete s.demo; delete s.periodDone;
 }
 on('demo-on', () => commit((s) => { s.days = { ...demoDays(), ...s.days }; s.demo = true; }));
 on('demo-off', () => {

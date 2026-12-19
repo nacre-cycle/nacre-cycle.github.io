@@ -243,9 +243,9 @@ on('pin-next', async () => {
   }
   if (step === 'confirm') {
     if (v !== sh.first) return replaceSheet({ type: 'pin', step: 'new', err: t('Les deux codes ne correspondent pas. Recommence.') });
-    await store.setPin(S.state, v);
+    const bioLost = await store.setPin(S.state, v);
     closeSheet();
-    toast(t('Code activé. Tes données sont protégées par ton code.'));
+    toast(bioLost ? t('Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.') : t('Code activé. Tes données sont protégées par ton code.'));
     return;
   }
   if (step === 'old-change' || step === 'old-remove') {

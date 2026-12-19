@@ -1,5 +1,7 @@
 // Traduction de (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Code gespeichert. Aktiviere das Entsperren per Handy in den Einstellungen erneut.",
+  "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Speichern auf diesem Handy nicht möglich (Speicher voll?). Erstelle so bald wie möglich eine Sicherung.",
   "Questions fréquentes": "Häufige Fragen",
   "Pourquoi une fourchette et pas une date ?": "Warum ein Zeitraum und kein Datum?",
   "Aucun cycle n'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.": "Kein Zyklus läuft wie ein Uhrwerk. Ein genaues Datum wäre oft falsch; ein ehrlicher Zeitraum, der enger wird, wenn deine Zyklen regelmäßig sind, ist nützlicher.",

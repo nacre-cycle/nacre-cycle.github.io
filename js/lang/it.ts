@@ -1,5 +1,7 @@
 // Traduction it (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Codice salvato. Riattiva lo sblocco con il telefono nelle Impostazioni.",
+  "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Impossibile salvare su questo telefono (memoria piena?). Crea un backup appena possibile.",
   "Questions fréquentes": "Domande frequenti",
   "Pourquoi une fourchette et pas une date ?": "Perché un intervallo e non una data?",
   "Aucun cycle n'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.": "Nessun ciclo funziona come un orologio. Una data precisa sarebbe spesso sbagliata; un intervallo onesto, che si restringe quando i tuoi cicli sono regolari, è più utile.",

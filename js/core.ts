@@ -1,5 +1,5 @@
 // Outils communs : version, dates au format AAAA-MM-JJ (heure locale), petites aides.
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Date JS → « 2026-12-19 » (heure locale). */
@@ -22,7 +22,13 @@ let fixedToday: string | null = null;
 export const setToday = (s: string | null) => { fixedToday = s; };
 export const today = () => fixedToday ?? iso(new Date());
 
-export const isIso = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+/** Date AAAA-MM-JJ qui existe vraiment (refuse 2026-28-12 ou 2026-02-30). */
+export const isIso = (s: unknown): s is string => {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const t = new Date(y, m - 1, d);
+  return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
+};
 export const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export const median = (xs: number[]) => {
   if (!xs.length) return NaN;

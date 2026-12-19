@@ -109,15 +109,21 @@ export function tempShift(days: Record<string, Day>, from: string, to: string): 
 
 export function analyze(s: State, today: string): Analysis {
   const p = s.profile;
-  const ps = periods(s.days);
+  // Un saignement daté après aujourd'hui (import, horloge, fuseau horaire) ne compte pas.
+  const past: Record<string, Day> = {};
+  for (const k in s.days) if (k <= today) past[k] = s.days[k];
+  const ps = periods(past);
   const all = cycles(ps, s.cycles.excluded, s.cycles.kept);
   // Après un accouchement, seuls les cycles qui suivent comptent.
   const after = p.mode === 'postpartum' && p.birth ? p.birth : null;
-  const relevant = all.filter((c) => !after || c.start >= after);
-  const used = relevant.filter((c) => !c.excluded).slice(-12);
+  // Les saignements des 6 semaines qui suivent l'accouchement ne sont pas des règles.
+  const relevant = all.filter((c) => !after || c.start > addDays(after, 42));
+  // Un cycle inhabituel (règles oubliées ?) ne compte que si l'utilisatrice l'a confirmé.
+  const used = relevant.filter((c) => !c.excluded && !c.flagged).slice(-12);
   const lastP = ps.length ? ps[ps.length - 1] : null;
   let lastStart = lastP?.start ?? null;
-  if (p.lastStart && (!lastStart || p.lastStart > lastStart) && p.lastStart <= today) lastStart = p.lastStart;
+  // Date déclarée au premier lancement : seulement tant qu'aucune règle n'est notée.
+  if (p.lastStart && !lastStart && p.lastStart <= today) lastStart = p.lastStart;
 
   const a: Analysis = {
     today, periods: ps, cycles: all, used, lastStart,
@@ -244,9 +250,13 @@ export function analyze(s: State, today: string): Analysis {
         ov = { from: a.ovuConfirmed, to: a.ovuConfirmed };
       }
     }
-    if (ov.from <= cycleEnd && diff(lastStart, ov.from) >= 5) {
+    // Cycles courts : la fenêtre peut commencer juste après les règles ; on la raccourcit au lieu de la cacher.
+    const floor = addDays(lastStart, 1);
+    if (ov.from <= cycleEnd && ov.to > lastStart) {
+      if (ov.from < floor) ov = { from: floor, to: ov.to };
       a.ovulation = ov;
-      a.fertile = { from: addDays(ov.from, -5), to: ov.to };
+      const f = addDays(ov.from, -5);
+      a.fertile = { from: f < floor ? floor : f, to: ov.to };
     }
   }
   return a;

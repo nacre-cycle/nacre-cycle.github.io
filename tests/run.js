@@ -238,6 +238,54 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const m = mergeDays(mine, f.days);
   eq([m['2026-04-02'].flow, m['2026-04-02'].note, m['2026-04-03'].flow], ['heavy', 'à moi', 'medium'], 'fusion : les saisies existantes gagnent');
 }
+/* ---------- Cas trouvés à la relecture ---------- */
+{
+  const { toDate, toFlow } = await import('../js/importers.ts');
+  const { isIso } = await import('../js/core.ts');
+  eq([isIso('2026-02-30'), isIso('2026-28-12'), isIso('2026-12-28')], [false, false, true], 'isIso refuse les dates inexistantes');
+  eq([toDate('31/12/2026'), toDate('12/31/2026'), toDate('2026-13-01')], ['2026-12-31', '2026-12-31', null], 'dates jour/mois et mois/jour');
+  eq([toFlow('very light'), toFlow('no flow'), toFlow('none'), toFlow(0), toFlow(0, true), toFlow('heavy')], ['light', null, null, null, 'spotting', 'heavy'], 'lecture du flux importé');
+}
+{
+  // Saignement daté dans le futur : ignoré.
+  setToday('2026-06-01');
+  const { s } = make([28, 28, 28], { start: '2026-02-01' });
+  s.days['2026-12-01'] = { flow: 'heavy' };
+  const a = analyze(s, '2026-06-01');
+  ok(a.cycleDay > 0 && a.lastStart <= '2026-06-01', 'un saignement futur ne devient pas les dernières règles');
+}
+{
+  // Cycle inhabituel non confirmé : hors prévision et hors alerte « irréguliers ».
+  const { s } = make([28, 57, 28, 27, 28], { start: '2026-01-01' });
+  const a = analyze(s, addDays('2026-01-01', 28 + 57 + 28 + 27 + 28 + 3));
+  ok(a.used.every((c) => c.length < 40), 'cycle signalé exclu de la prévision');
+  ok(!computeAlerts(s, a).some((x) => x.id === 'A3'), 'pas d\'alerte « irréguliers » pour un oubli');
+}
+{
+  // Cycles courts et variables : la fenêtre fertile est raccourcie, jamais cachée sans raison.
+  const { s, last } = make([15, 21, 27, 21, 15, 27, 21], { start: '2026-01-01' });
+  const a = analyze(s, addDays(last, 2));
+  ok(a.fertile || a.fertileReason, 'fenêtre fertile affichée ou raison donnée');
+  if (a.fertile) ok(a.fertile.from > last, 'la fenêtre commence après le début des règles');
+}
+{
+  // Post-partum : les lochies notées comme flux ne font pas un cycle.
+  const s = defaultState(); s.onboarded = true;
+  Object.assign(s.profile, { mode: 'postpartum', birth: '2026-01-01' });
+  for (let i = 0; i < 20; i++) s.days[addDays('2026-01-01', i)] = { flow: 'medium' };
+  for (let i = 0; i < 5; i++) s.days[addDays('2026-03-17', i)] = { flow: 'medium' };
+  const a = analyze(s, '2026-04-01');
+  eq(a.used.length, 0, 'post-partum : pas de cycle de 75 jours');
+}
+{
+  // Ménopause : un spotting après plus d'un an compte.
+  const s = defaultState(); s.onboarded = true;
+  Object.assign(s.profile, { mode: 'perimenopause' });
+  for (let i = 0; i < 4; i++) s.days[addDays('2025-01-01', i)] = { flow: 'medium' };
+  s.days['2026-12-15'] = { flow: 'spotting' };
+  const a = analyze(s, '2026-12-19');
+  ok(computeAlerts(s, a).some((x) => x.id === 'A10'), 'A10 aussi pour un spotting');
+}
 /* ---------- Données ---------- */
 {
   const s = normalize({ settings: { theme: 'dark' }, days: { '2026-01-01': { flow: 'light' } } });

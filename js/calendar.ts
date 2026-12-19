@@ -1,6 +1,6 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
 import { S, on, commit, render, openSheet } from './app.ts';
-import { addDays, diff, parse, today } from './core.ts';
+import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain } from './cycles.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
@@ -122,7 +122,7 @@ screen('history', () => {
     for (let d = addDays(today(), -29); d <= today(); d = addDays(d, 1)) { const x = s.days[d]; if (x?.hot) { days++; total += x.hot; } if (x?.night) nights++; }
     hot = `<section class="card glass"><h3>${t('30 derniers jours')}</h3><p class="muted" style="margin:0">${tn(days, '{n} jour avec des bouffées de chaleur', '{n} jours avec des bouffées de chaleur')} · ${tn(nights, '{n} nuit avec des sueurs', '{n} nuits avec des sueurs')}</p><p class="small">${t('Si ces symptômes te gênent, il existe des solutions : tu peux en parler à un ou une professionnelle de santé.')}</p></section>`;
   }
-  const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="chips" style="margin-top:8px">${st.top.map(([k, n]) => `<span class="chip">${symLabel(k)} · ${n}</span>`).join('')}</div></section>` : '';
+  const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="chips" style="margin-top:8px">${st.top.map(([k, n]) => `<span class="chip">${esc(symLabel(k))} · ${n}</span>`).join('')}</div></section>` : '';
   return `<header class="top"><h1>${t('Historique')}</h1></header>
   ${statsHtml}
   ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px"><i class="dot rose"></i>${t('règles')} <i class="dot lilac" style="margin-left:10px"></i>${t('reste du cycle')}</p></section>` : ''}

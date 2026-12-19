@@ -54,6 +54,17 @@ export function commit(fn?: (s: State) => void) {
   render();
 }
 
+/** Verrouille : oublie la clé, les données déchiffrées et tout code tapé. */
+export async function lockApp() {
+  await store.lock();
+  S.locked = true;
+  S.sheets = [];
+  S.state = null as any;
+  S.a = null as any;
+  if (S.ob?.draft) delete S.ob.draft.pin;
+  render();
+}
+
 export function applyTheme() {
   const st = S.state?.settings;
   // Écran verrouillé : les réglages sont chiffrés, on garde seulement le thème (non sensible) en clair.

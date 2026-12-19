@@ -6,33 +6,48 @@ import { FLOW_RANK, type Day, type Flow } from './model.ts';
 
 export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number }
 
-const toDate = (v: unknown): string | null => {
+const pad = (n: number) => String(n).padStart(2, '0');
+const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** Lit une date ; toujours vérifiée (une date qui n'existe pas est ignorée). Les heures UTC sont ramenées à l'heure locale. */
+export const toDate = (v: unknown): string | null => {
   if (typeof v !== 'string' && typeof v !== 'number') return null;
-  const s = String(v);
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
-  const e = s.match(/^(\d{2})[./](\d{2})[./](\d{4})$/); // 31/12/2026
-  if (e) return `${e[3]}-${e[2]}-${e[1]}`;
-  if (typeof v === 'number' && v > 1e11) {
-    const d = new Date(v);
-    return isNaN(+d) ? null : d.toISOString().slice(0, 10);
+  const s = String(v).trim();
+  let out: string | null = null;
+  if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(s)) {
+    const d = new Date(s);
+    out = isNaN(+d) ? null : localIso(d);
+  } else if (/^\d{4}-\d{2}-\d{2}/.test(s)) out = s.slice(0, 10);
+  else {
+    const e = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if (e) {
+      let [a, b] = [Number(e[1]), Number(e[2])];
+      // 31/12/2026 (jour d'abord) par défaut ; 12/31/2026 reconnu quand le jour dépasse 12.
+      if (b > 12 && a <= 12) [a, b] = [b, a];
+      out = `${e[3]}-${pad(b)}-${pad(a)}`;
+    } else if (typeof v === 'number' && v > 1e11) {
+      const d = new Date(v);
+      out = isNaN(+d) ? null : localIso(d);
+    }
   }
-  return null;
+  return out && isIso(out) ? out : null;
 };
 
 /** Traduit une valeur de flux (texte ou nombre) vers les niveaux de Nacre. */
-export function toFlow(v: unknown): Flow | null {
+export function toFlow(v: unknown, dripScale = false): Flow | null {
   if (v === null || v === undefined || v === '' || v === false) return null;
   if (typeof v === 'number' || /^\d$/.test(String(v))) {
     const n = Number(v);
-    return (['spotting', 'light', 'medium', 'heavy', 'xheavy'] as Flow[])[n] ?? null; // drip : 0 spotting … 3 abondant
+    if (dripScale) return (['spotting', 'light', 'medium', 'heavy'] as Flow[])[n] ?? null; // drip : 0 spotting … 3 abondant
+    return n > 0 ? 'medium' : null; // échelle inconnue : 0 = rien
   }
-  const s = String(v).toLowerCase();
+  const s = String(v).toLowerCase().trim();
+  if (/^(none|no|non|aucun|false|0)$|\bno flow\b|\bnone\b|pas de/.test(s)) return null;
   if (/spot/.test(s)) return 'spotting';
+  if (/(very|super|très|tres)[ _-]?(light|léger|leger)/.test(s)) return 'light';
   if (/very|super|xheavy|très/.test(s)) return 'xheavy';
   if (/heavy|abond|strong/.test(s)) return 'heavy';
   if (/medium|moder|moyen|normal/.test(s)) return 'medium';
-  if (/light|léger|leger|low|weak/.test(s)) return 'light';
+  if (/light|léger|leger|\blow\b|weak/.test(s)) return 'light';
   if (s === 'true' || /period|bleed|menstru|règles/.test(s)) return 'medium';
   return null;
 }
@@ -80,7 +95,6 @@ function parseCsv(text: string): ImportResult {
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
   const iDate = col(/^(date|day|jour)$/) >= 0 ? col(/^(date|day|jour)$/) : col(/date|day/);
   const iFlow = col(/bleeding\.value|^flow|flux|^period|menstru|bleed/);
-  const iExcl = col(/bleeding\.exclude/);
   const iTemp = col(/temperature\.value|^temp/);
   const iNote = col(/note/);
   const iPain = head.findIndex((h) => /^pain/.test(h));
@@ -91,8 +105,8 @@ function parseCsv(text: string): ImportResult {
     const d = toDate(c[iDate]);
     if (!d) continue;
     const patch: Day = {};
-    if (iFlow >= 0 && c[iFlow] !== '' && !(iExcl >= 0 && c[iExcl] === 'true' && drip && Number(c[iFlow]) === 0 && false)) {
-      const f = toFlow(c[iFlow]);
+    if (iFlow >= 0 && c[iFlow] !== '') {
+      const f = toFlow(c[iFlow], drip);
       if (f) patch.flow = f;
     }
     if (iTemp >= 0 && c[iTemp]) {

@@ -1,5 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
-import { S, on, view, commit, openSheet, toast, render } from './app.ts';
+import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM } from './i18n.ts';
@@ -218,8 +218,8 @@ on('pill', (el) => commit(() => { const d = touch(today()); d.pill = el.dataset.
 on('export-snooze', () => commit((s) => { s.settings.exportSnooze = Date.now(); }));
 on('fertile-ack', () => commit((s) => { s.settings.fertileAck = true; }));
 on('fertile-off', () => commit((s) => { s.settings.fertile = false; s.settings.fertileAck = true; }));
-on('lock-now', async () => { await store.lock(); S.locked = true; S.sheets = []; render(); });
-import { onInput } from './app.ts';
+on('lock-now', () => lockApp());
+import { onInput, lockApp } from './app.ts';
 onInput('pack-start', (el) => {
   const v = (el as HTMLInputElement).value;
   if (v) commit((s) => { s.profile.packStart = v; });

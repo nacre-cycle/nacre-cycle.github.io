@@ -1,5 +1,7 @@
 // Traduction anglaise (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Code saved. Turn phone unlock back on in Settings.",
+  "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "Couldn't save on this phone (storage full?). Create a backup as soon as you can.",
   "Questions fréquentes": "Frequently asked questions",
   "Pourquoi une fourchette et pas une date ?": "Why a range and not a date?",
   "Aucun cycle n'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.": "No cycle runs like clockwork. A precise date would often be wrong; an honest range, which narrows when your cycles are regular, is more useful.",

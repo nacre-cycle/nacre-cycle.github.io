@@ -1,5 +1,7 @@
 // Traduction espagnole (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.": "Código guardado. Vuelve a activar el desbloqueo con el teléfono en Ajustes.",
+  "Impossible d'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.": "No se pudo guardar en este teléfono (¿almacenamiento lleno?). Haz una copia lo antes posible.",
   "Questions fréquentes": "Preguntas frecuentes",
   "Pourquoi une fourchette et pas une date ?": "¿Por qué un intervalo y no una fecha?",
   "Aucun cycle n'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.": "Ningún ciclo funciona como un reloj. Una fecha precisa a menudo sería errónea; un intervalo honesto, que se estrecha cuando tus ciclos son regulares, es más útil.",

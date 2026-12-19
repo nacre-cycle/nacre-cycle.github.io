@@ -32,10 +32,10 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const suppressed = a.kind === 'suppressed';
   const pp = p.mode === 'postpartum';
   const peri = p.mode === 'perimenopause';
-  const cs = a.cycles.filter((c) => !c.excluded);
+  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged);
   const last2 = cs.slice(-2);
   const keyLast = cs.length ? cs[cs.length - 1].start : 'none';
-  const ppFew = pp && cs.filter((c) => !p.birth || c.start >= p.birth).length < 3;
+  const ppFew = pp && cs.filter((c) => !p.birth || c.start > addDays(p.birth, 42)).length < 3;
 
   if (a.kind === 'normal' && !ppFew) {
     const short = teen ? 21 : 24;
@@ -111,16 +111,21 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Douleur forte pendant 3 règles de suite.
   const last3 = a.periods.slice(-3);
-  if (last3.length === 3 && last3.every((x) => maxPain(s, addDays(x.start, -1), x.end) >= 3)) {
+  if (last3.length === 3 && diff(last3[2].start, a.today) <= 60 && last3.every((x) => maxPain(s, addDays(x.start, -1), x.end) >= 3)) {
     out.push({ id: 'A9', key: last3[2].start, title: 'Douleurs fortes répétées', text: 'Tes règles sont souvent très douloureuses. Une douleur qui t\'empêche de vivre normalement n\'est pas « normale » : tu peux en parler à un ou une professionnelle de santé.' });
   }
 
   // Saignement après plus d'un an sans règles (périménopause déclarée).
-  if (peri && a.periods.length >= 2) {
-    const lp = a.periods[a.periods.length - 1];
-    const prev = a.periods[a.periods.length - 2];
-    if (diff(prev.end, lp.start) >= 365 && diff(lp.start, a.today) <= 60) {
-      out.push({ id: 'A10', key: lp.start, urgent: true, title: 'Saignement après la ménopause', text: 'Tu as noté un saignement après plus d\'un an sans règles. Même léger, ça mérite d\'en parler rapidement à un ou une professionnelle de santé.' });
+  // Compte aussi le spotting, et la date déclarée si rien d'autre n'est noté avant.
+  if (peri) {
+    const bl = Object.keys(s.days).filter((k) => k <= a.today && s.days[k].flow).sort();
+    let hit: string | null = null;
+    for (let i = bl.length - 1; i >= 0 && diff(bl[i], a.today) <= 60; i--) {
+      const prev = i > 0 ? bl[i - 1] : p.lastStart && p.lastStart < bl[i] ? p.lastStart : null;
+      if (prev && diff(prev, bl[i]) >= 365) { hit = bl[i]; break; }
+    }
+    if (hit) {
+      out.push({ id: 'A10', key: hit, urgent: true, title: 'Saignement après la ménopause', text: 'Tu as noté un saignement après plus d\'un an sans règles. Même léger, ça mérite d\'en parler rapidement à un ou une professionnelle de santé.' });
     }
   }
   return out;
