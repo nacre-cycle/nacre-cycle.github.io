@@ -2,6 +2,7 @@
 import { S, on, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain } from './cycles.ts';
+import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel } from './labels.ts';
@@ -126,11 +127,12 @@ screen('history', () => {
   return `<header class="top"><h1>${t('Historique')}</h1></header>
   ${statsHtml}
   ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px"><i class="dot rose"></i>${t('règles')} <i class="dot lilac" style="margin-left:10px"></i>${t('reste du cycle')}</p></section>` : ''}
-  ${tempChart}${hot}${top}
+  ${tempChart}${hot}${top}${habitsCard(s, a)}${painTrend(s, a)}
   <p class="section-title">${t('Mes cycles')}</p>
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
   <section class="list glass">
     <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="alertlog">${icon('bell')}<span class="lt"><b>${t('Journal des alertes')}</b><small>${tn(s.alerts.log.length, '{n} message', '{n} messages')}</small></span>${icon('chev', 18, 'chev')}</button>
   </section>`;
 });

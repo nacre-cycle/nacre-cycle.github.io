@@ -1,0 +1,294 @@
+// Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
+// rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
+import { S, on, sheetView, commit, render, toast } from './app.ts';
+import { addDays, diff, esc, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtDM, fmtShort, fmtNum } from './i18n.ts';
+import { moodLabel, symLabel, contraLabel } from './labels.ts';
+import { tempShift, type Analysis } from './cycles.ts';
+import type { Day, State } from './model.ts';
+
+/* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
+// Le jour en cours de saisie ne compte pas : sinon les boutons changeraient de place pendant qu'on touche.
+export function usage(s: State, field: 'sym' | 'mood' | 'tags', skip = today(), days = 180): Record<string, number> {
+  const out: Record<string, number> = {};
+  const from = addDays(today(), -days);
+  for (const d in s.days) if (d >= from && d !== skip) for (const k of (s.days[d][field] || [])) out[k] = (out[k] || 0) + 1;
+  return out;
+}
+/** Trie une liste par usage décroissant, en gardant l'ordre d'origine à égalité. */
+export const byUsage = (list: string[], u: Record<string, number>) => list.map((k, i) => [k, i] as const).sort((a, b) => (u[b[0]] || 0) - (u[a[0]] || 0) || a[1] - b[1]).map(([k]) => k);
+
+/* ---------- Rappels de contraception ---------- */
+const card = (title: string, text: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 0">${text}</p></section>`;
+export function contraReminders(s: State, a: Analysis): string {
+  if (!s.settings.remind.contra) return '';
+  const p = s.profile, T = today();
+  let out = '';
+  // Anneau et patch avec semaine de pause : suit le cycle de 28 jours.
+  if ((p.contra === 'ring' || p.contra === 'patch') && a.kind === 'pack' && a.pack) {
+    const d = a.pack.day, act = a.pack.active;
+    const say = (n: number) => {
+      if (p.contra === 'ring') return n === 1 ? t('Pose ton nouvel anneau') : n === act + 1 ? t('Retire ton anneau') : '';
+      return n === 1 ? t('Pose un nouveau patch') : n === 8 || n === 15 ? t('Change ton patch') : n === act + 1 ? t('Retire ton patch') : '';
+    };
+    const now = say(d), next = say((d % 28) + 1);
+    if (now) out += card(t('Aujourd\'hui'), now + '.');
+    else if (next) out += card(t('Demain'), next + '.');
+  }
+  // Anneau et patch en continu : changement toutes les 4 semaines (anneau) ou chaque semaine (patch).
+  if ((p.contra === 'ring' || p.contra === 'patch') && p.regimen === 'cont' && p.packStart) {
+    const every = p.contra === 'ring' ? 28 : 7;
+    const n = diff(p.packStart, T);
+    if (n >= 0) {
+      const left = (every - (n % every)) % every;
+      const what = p.contra === 'ring' ? t('Change ton anneau') : t('Change ton patch');
+      if (left === 0 && n > 0) out += card(t('Aujourd\'hui'), what + '.');
+      else if (left === 1) out += card(t('Demain'), what + '.');
+    }
+  }
+  // Injection : prochaine date.
+  if (p.contra === 'injection' && p.contraDate) {
+    const next = addDays(p.contraDate, (p.injWeeks || 12) * 7);
+    const left = diff(T, next);
+    if (left < 0) out += card(t('Injection'), t('Ta prochaine injection était prévue le {d}. Si ce n\'est pas fait, contacte ton ou ta professionnelle de santé : la protection peut ne plus être assurée.', { d: fmtDM(next) }));
+    else if (left <= 14) out += card(t('Injection'), tn(left, 'Prochaine injection dans {n} jour ({d}).', 'Prochaine injection dans {n} jours ({d}).').replace('{d}', fmtDM(next)));
+  }
+  // Stérilet, implant : date de fin.
+  if ((p.contra === 'hiud' || p.contra === 'copper' || p.contra === 'implant') && p.contraDate && p.contraYears) {
+    const end = addDays(p.contraDate, Math.round(p.contraYears * 365.25));
+    const left = diff(T, end);
+    if (left <= 90) out += card(contraLabel(p.contra), left < 0
+      ? t('La durée prévue de ta contraception est dépassée depuis le {d}. Prends rendez-vous pour la faire vérifier ou changer.', { d: fmtDM(end) })
+      : t('Ta contraception arrive à échéance le {d} : pense à prendre rendez-vous.', { d: fmtDM(end) }));
+  }
+  return out;
+}
+
+/* ---------- Habitudes : quand reviennent tes symptômes ---------- */
+export type Phase = 'period' | 'pre' | 'other';
+export interface Habit { k: string; f: 'sym' | 'mood'; phase: Phase; share: number; n: number }
+/** Pour chaque symptôme ou humeur noté au moins 4 fois dans des cycles complets : la phase où il revient le plus (≥ 60 %). */
+export function habits(s: State, a: Analysis): Habit[] {
+  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-12);
+  if (cs.length < 2) return [];
+  const count: Record<string, Record<Phase, number>> = {};
+  for (const c of cs) {
+    for (let d = c.start; d < c.next; d = addDays(d, 1)) {
+      const day = s.days[d];
+      if (!day) continue;
+      const ph: Phase = d <= c.period.end ? 'period' : diff(d, c.next) <= 5 ? 'pre' : 'other';
+      for (const f of ['sym', 'mood'] as const) for (const k of day[f] || []) {
+        const key = f + ':' + k;
+        count[key] ||= { period: 0, pre: 0, other: 0 };
+        count[key][ph]++;
+      }
+    }
+  }
+  const out: Habit[] = [];
+  for (const key in count) {
+    const c = count[key], n = c.period + c.pre + c.other;
+    if (n < 4) continue;
+    const [f, k] = key.split(/:(.*)/s) as ['sym' | 'mood', string];
+    const best = (['pre', 'period', 'other'] as Phase[]).sort((x, y) => c[y] - c[x])[0];
+    const share = c[best] / n;
+    if (share >= 0.6 && best !== 'other') out.push({ k, f, phase: best, share, n });
+  }
+  return out.sort((x, y) => y.n - x.n);
+}
+const habitLabel = (h: Habit) => esc(h.f === 'sym' ? symLabel(h.k) : moodLabel(h.k));
+/** Carte « Ces jours-ci, tu notes souvent… » dans les 5 jours qui précèdent les règles prévues. */
+export function habitsSoon(s: State, a: Analysis): string {
+  if (!s.settings.remind.habits || a.kind !== 'normal' || !a.next || a.inPeriod) return '';
+  const T = today();
+  const d = diff(T, a.next.from);
+  if (d > 5 || T > a.next.to) return '';
+  const pre = habits(s, a).filter((h) => h.phase === 'pre').slice(0, 4);
+  if (!pre.length) return '';
+  return `<section class="card glass alert info"><b>${t('Ces jours-ci')}</b><p class="small" style="margin:4px 0 0">${t('Avant tes règles, tu notes souvent : {l}.', { l: pre.map(habitLabel).join(', ') })}</p></section>`;
+}
+export function habitsCard(s: State, a: Analysis): string {
+  const hs = habits(s, a);
+  if (!hs.length) return '';
+  const line = (ph: Phase, title: string) => {
+    const l = hs.filter((h) => h.phase === ph).slice(0, 6);
+    return l.length ? `<p class="small" style="margin:10px 0 6px">${title}</p><div class="chips">${l.map((h) => `<span class="chip">${habitLabel(h)}</span>`).join('')}</div>` : '';
+  };
+  return `<section class="card glass"><h3>${t('Tes habitudes')}</h3><p class="small" style="margin:4px 0 0">${t('Ce qui revient souvent au même moment de tes cycles (sur tes derniers cycles complets).')}</p>
+    ${line('pre', t('Dans les 5 jours avant tes règles'))}${line('period', t('Pendant tes règles'))}</section>`;
+}
+
+/* ---------- Tendance de la douleur pendant les règles ---------- */
+export function painTrend(s: State, a: Analysis): string {
+  const ps = a.periods.filter((p) => diff(p.end, a.today) >= 2).slice(-12);
+  const vals = ps.map((p) => { let m = 0; for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) m = Math.max(m, s.days[d]?.pain || 0); return m; });
+  if (vals.filter((v) => v > 0).length < 3) return '';
+  const bars = vals.map((v, i) => `<div class="bar" title="${fmtShort(ps[i].start)}"><span>${v || ''}</span><i style="height:${Math.max(8, (v / 3) * 100)}%;background:linear-gradient(180deg,var(--rose),#CF6585)"></i></div>`).join('');
+  return `<section class="card glass"><h3>${t('Douleur pendant les règles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px">${t('0 aucune · 1 légère · 2 moyenne · 3 forte, sur tes dernières règles.')}</p></section>`;
+}
+
+/* ---------- Bilan de l'année ---------- */
+export function yearStats(s: State, a: Analysis, y: number) {
+  const ys = String(y);
+  const ps = a.periods.filter((p) => p.start.startsWith(ys));
+  const cs = a.cycles.filter((c) => c.start.startsWith(ys) && !c.excluded);
+  let logged = 0, periodDays = 0;
+  const sym: Record<string, number> = {}, mood: Record<string, number> = {};
+  for (const d in s.days) if (d.startsWith(ys)) {
+    logged++;
+    const x = s.days[d];
+    if (x.flow && x.flow !== 'spotting') periodDays++;
+    for (const k of x.sym || []) sym[k] = (sym[k] || 0) + 1;
+    for (const k of x.mood || []) mood[k] = (mood[k] || 0) + 1;
+  }
+  const lens = cs.map((c) => c.length);
+  const top = (o: Record<string, number>, n: number) => Object.entries(o).sort((p, q) => q[1] - p[1]).slice(0, n);
+  return {
+    periods: ps.length, cycles: cs.length, logged, periodDays,
+    avg: lens.length ? Math.round(lens.reduce((x, v) => x + v, 0) / lens.length) : null,
+    min: lens.length ? Math.min(...lens) : null, max: lens.length ? Math.max(...lens) : null,
+    sym: top(sym, 3), mood: top(mood, 1),
+  };
+}
+/** Année à résumer : décembre → l'année en cours ; janvier → l'année passée. */
+export const recapYear = () => { const T = today(); const m = Number(T.slice(5, 7)), y = Number(T.slice(0, 4)); return m === 12 ? y : m === 1 ? y - 1 : null; };
+export function yearCard(s: State, a: Analysis): string {
+  const y = recapYear();
+  if (!y || s.demo || (s.settings as any).yearSeen === String(y) || yearStats(s, a, y).periods < 2) return '';
+  return `<section class="card glass" style="text-align:left"><p class="eyebrow">${t('Ton année {y}', { y })}</p><h3>${t('Ton année en résumé')}</h3><p class="small" style="margin:4px 0 10px">${t('Tes cycles, tes symptômes, ce que tu as noté. Calculé sur ton téléphone.')}</p><div class="row" style="gap:14px"><button class="btn small-btn" data-a="open" data-sheet="year" data-y="${y}">${t('Voir')}</button><button class="link" style="color:var(--ink2)" data-a="year-hide" data-y="${y}">${t('Plus tard')}</button></div></section>`;
+}
+on('year-hide', (el) => commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }));
+sheetView('year', (sh) => {
+  const y = Number(sh.y) || Number(today().slice(0, 4));
+  const st = yearStats(S.state, S.a, y);
+  const big = (n: string | number, l: string) => `<div class="stat glass"><b>${n}</b><span>${l}</span></div>`;
+  return `<p class="eyebrow">${t('Ton année {y}', { y })}</p><h2>${t('Ton année en résumé')}</h2>
+  <div class="stats" style="margin-top:12px">
+    ${big(st.periods, t(st.periods === 1 ? 'règles (1 fois)' : 'fois tes règles'))}
+    ${big(st.avg ?? '–', t('jours de cycle en moyenne'))}
+    ${big(st.periodDays, tn(st.periodDays, 'jour de règles', 'jours de règles'))}
+    ${big(st.logged, tn(st.logged, 'jour noté', 'jours notés'))}
+  </div>
+  ${st.min !== null ? `<p class="muted" style="margin-top:12px">${t('Ton cycle le plus court a duré {a} jours, le plus long {b} jours.', { a: st.min, b: st.max! })}</p>` : ''}
+  ${st.sym.length ? `<h3>${t('Ce que tu as noté le plus')}</h3><div class="chips">${st.sym.map(([k, n]) => `<span class="chip">${esc(symLabel(k))} · ${n}</span>`).join('')}</div>` : ''}
+  ${st.mood.length ? `<p class="muted" style="margin-top:12px">${t('Humeur la plus notée : {m}.', { m: esc(moodLabel(st.mood[0][0])) })}</p>` : ''}
+  <p class="small" style="margin-top:14px">${t('Merci de prendre soin de toi. Ce résumé reste sur ton téléphone.')}</p>
+  <button class="btn" data-a="year-done" data-y="${y}">${t('Fermer')}</button>`;
+});
+on('year-done', (el) => { commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }); S.sheets.pop(); render(); });
+
+/* ---------- Grossesse : mouvements du bébé et contractions ---------- */
+let ticker: any = 0;
+function tick() {
+  clearInterval(ticker);
+  ticker = setInterval(() => {
+    const el = document.getElementById('live-time');
+    if (!el) { clearInterval(ticker); return; }
+    el.textContent = mmss((Date.now() - Number(el.dataset.from)) / 1000);
+  }, 500);
+}
+const mmss = (sec: number) => { const m = Math.floor(sec / 60), x = Math.floor(sec % 60); return `${m}:${String(x).padStart(2, '0')}`; };
+const saveToday = (fn: (d: Day) => void) => commit((s) => { const T = today(); const d: Day = { ...(s.days[T] || {}) }; fn(d); d.u = Date.now(); s.days[T] = d; });
+
+sheetView('kicks', (sh) => {
+  const T = today();
+  const done = S.state.days[T]?.kicks || [];
+  const run = sh.start ? `<div class="center" style="margin:16px 0"><div class="small">${t('Temps écoulé')}</div><div id="live-time" data-from="${sh.start}" style="font-size:34px;font-weight:700">${mmss((Date.now() - sh.start) / 1000)}</div>
+      <button class="kickbtn" data-a="kick-add">${sh.n || 0}<small>${t('Touche à chaque mouvement')}</small></button></div>
+      <button class="btn" data-a="kick-stop">${t('Terminer')}</button>`
+    : `<button class="btn" data-a="kick-start" style="margin-top:14px">${t('Commencer à compter')}</button>`;
+  if (sh.start) setTimeout(tick, 0);
+  return `<h2>${t('Mouvements du bébé')}</h2>
+  <p class="muted">${t('Installe-toi au calme, à un moment où ton bébé bouge d\'habitude, et touche le bouton à chaque mouvement. Beaucoup de personnes comptent le temps qu\'il faut pour sentir 10 mouvements.')}</p>
+  ${run}
+  ${done.length ? `<h3>${t('Aujourd\'hui')}</h3><div class="chips">${done.map((k) => `<span class="chip">${new Date(k.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}</span>`).join('')}</div>` : ''}
+  <p class="small" style="margin-top:14px;color:var(--danger)">${t('Si ton bébé bouge moins que d\'habitude, ou si tu as un doute, contacte ta maternité sans attendre, même la nuit.')}</p>`;
+});
+const top = () => S.sheets[S.sheets.length - 1];
+on('kick-start', () => { Object.assign(top(), { start: Date.now(), n: 0 }); render(); });
+on('kick-add', () => { top().n = (top().n || 0) + 1; render(); if (navigator.vibrate) navigator.vibrate(20); });
+on('kick-stop', () => {
+  const sh = top();
+  if (sh.n) saveToday((d) => { d.kicks = [...(d.kicks || []), { t: sh.start, n: sh.n, s: Math.round((Date.now() - sh.start) / 1000) }]; });
+  delete sh.start; delete sh.n;
+  render();
+  toast(t('C\'est noté.'));
+});
+
+sheetView('contr', (sh) => {
+  const T = today();
+  const list = (S.state.days[T]?.contr || []).slice(-8);
+  const rows = list.slice().reverse().map((c, i, arr) => {
+    const prev = arr[i + 1];
+    const gap = prev ? mmss((c.s - prev.s) / 1000) : '–';
+    return `<div class="li"><span class="lt"><b>${new Date(c.s).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b><small>${t('Durée {d} · écart {g}', { d: mmss((c.e - c.s) / 1000), g: gap })}</small></span></div>`;
+  }).join('');
+  // Contractions régulières : 6 dernières à 5 minutes ou moins d'écart, d'au moins 45 secondes.
+  const last = list.slice(-6);
+  const regular = last.length >= 6 && last.every((c, i) => c.e - c.s >= 45000 && (i === 0 || c.s - last[i - 1].s <= 5 * 60000));
+  if (sh.start) setTimeout(tick, 0);
+  return `<h2>${t('Contractions')}</h2>
+  <p class="muted">${t('Touche au début de la contraction, puis à la fin. Nacre calcule la durée et l\'écart entre deux contractions.')}</p>
+  <div class="center" style="margin:16px 0">${sh.start
+    ? `<div class="small">${t('Contraction en cours')}</div><div id="live-time" data-from="${sh.start}" style="font-size:34px;font-weight:700">${mmss((Date.now() - sh.start) / 1000)}</div><button class="kickbtn on" data-a="contr-stop">${t('Fin')}</button>`
+    : `<button class="kickbtn" data-a="contr-start">${t('Début')}</button>`}</div>
+  ${regular ? `<section class="card glass alert urgent"><b>${t('Contractions régulières et rapprochées')}</b><p class="small" style="margin:4px 0 0">${t('Suis les consignes de ta maternité, ou appelle-la maintenant.')}</p></section>` : ''}
+  ${rows ? `<section class="list glass">${rows}</section><div class="center"><button class="link" style="color:var(--ink2)" data-a="contr-clear">${t('Effacer la liste d\'aujourd\'hui')}</button></div>` : ''}
+  <p class="small" style="margin-top:14px;color:var(--danger)">${t('Perte de liquide, saignement, fièvre, douleur continue ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.')}</p>`;
+});
+on('contr-start', () => { top().start = Date.now(); render(); if (navigator.vibrate) navigator.vibrate(20); });
+on('contr-stop', () => {
+  const sh = top();
+  const st = sh.start; delete sh.start;
+  if (st) saveToday((d) => { d.contr = [...(d.contr || []), { s: st, e: Date.now() }]; });
+  else render();
+});
+on('contr-clear', () => { if (confirm(t('Effacer les contractions notées aujourd\'hui ?'))) saveToday((d) => { delete d.contr; }); });
+
+export function pregnancyTools(): string {
+  return `<section class="card glass"><p class="eyebrow">${t('Outils de grossesse')}</p><div class="btns ptools" style="margin-top:8px">
+    <button class="btn soft" data-a="open" data-sheet="kicks">${icon('heart', 18)} ${t('Mouvements')}</button>
+    <button class="btn soft" data-a="open" data-sheet="contr">${icon('pulse', 18)} ${t('Contractions')}</button></div></section>`;
+}
+
+/* ---------- Après l'accouchement : retour possible de l'ovulation ---------- */
+export function postpartumOvulation(s: State): string {
+  const p = s.profile;
+  if (p.mode !== 'postpartum' || !p.birth) return '';
+  const shift = tempShift(s.days, addDays(p.birth, 21), today());
+  if (!shift) return '';
+  return `<section class="card glass alert"><b>${t('Ovulation peut-être revenue')}</b><p class="small" style="margin:4px 0 0">${t('Ta température a monté durablement le {d}. L\'ovulation revient souvent avant les premières règles : une grossesse est possible dès maintenant.', { d: fmtDM(shift) })}</p></section>`;
+}
+
+/* ---------- Fiches santé (relecture médicale à faire avant la sortie publique) ---------- */
+export const healthPages: Record<string, () => string> = {
+  health: () => `<h2>${t('Fiches santé')}</h2><p class="muted">${t('Des repères simples, sans diagnostic. En cas de doute, parles-en à un ou une professionnelle de santé.')}</p>
+    <section class="list glass" style="margin-top:12px">${[
+      ['pain', t('Règles douloureuses et endométriose')], ['heavy', t('Règles abondantes')], ['pms', t('Syndrome prémenstruel')],
+      ['pcos', t('Syndrome des ovaires polykystiques (SOPK)')], ['peri', t('Périménopause')],
+    ].map(([k, l]) => `<button class="li" data-a="open" data-sheet="info" data-page="${k}">${icon('book')}<span class="lt"><b>${l}</b></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>`,
+  pain: () => `<h2>${t('Règles douloureuses et endométriose')}</h2><div class="prose">
+    <p>${t('Des crampes pendant les règles sont fréquentes. La chaleur (bouillotte), le mouvement doux et certains antidouleurs en vente libre soulagent souvent.')}</p>
+    <p><b>${t('Une douleur qui t\'empêche d\'aller en cours, au travail ou de dormir n\'est pas « normale ».')}</b> ${t('Elle peut avoir une cause, comme l\'endométriose, qui touche environ une personne réglée sur dix et met souvent des années à être reconnue.')}</p>
+    <p>${t('Signes qui méritent d\'en parler : douleur qui résiste aux antidouleurs habituels, douleur pendant les rapports, en allant aux toilettes pendant les règles, ou douleur qui s\'aggrave avec les années.')}</p>
+    <p>${t('Le rapport de Nacre (Historique) aide à montrer l\'intensité et la fréquence de tes douleurs.')}</p></div>`,
+  heavy: () => `<h2>${t('Règles abondantes')}</h2><div class="prose">
+    <p>${t('Tes règles sont peut-être trop abondantes si tu dois changer de protection toutes les heures ou presque pendant plusieurs heures, te lever la nuit pour en changer, si tu as des caillots plus gros qu\'une pièce de 2 €, ou si elles durent plus de 7 jours.')}</p>
+    <p>${t('Elles peuvent fatiguer et causer un manque de fer (anémie) : essoufflement, vertiges, grande fatigue. Des solutions existent : parles-en à un ou une professionnelle de santé.')}</p>
+    <p>${t('Saignement très abondant avec malaise, vertiges forts ou pâleur : consulte en urgence.')}</p></div>`,
+  pms: () => `<h2>${t('Syndrome prémenstruel')}</h2><div class="prose">
+    <p>${t('Dans les jours avant les règles, beaucoup de personnes ont des seins sensibles, des ballonnements, de la fatigue, de l\'irritabilité ou un moral plus bas. Ça s\'arrête en général au début des règles.')}</p>
+    <p>${t('Noter tes symptômes aide à voir s\'ils reviennent toujours au même moment : la carte « Tes habitudes » de l\'historique le montre.')}</p>
+    <p>${t('Si l\'humeur change au point de gêner ta vie ou tes relations chaque mois, ça peut être un trouble dysphorique prémenstruel : des traitements existent, parles-en.')}</p>
+    <p>${t('Pensées noires ou idées de te faire du mal : appelle le 3114 (France, gratuit, 24 h sur 24) ou le numéro d\'urgence de ton pays.')}</p></div>`,
+  pcos: () => `<h2>${t('Syndrome des ovaires polykystiques (SOPK)')}</h2><div class="prose">
+    <p>${t('Le SOPK est fréquent (environ une personne réglée sur dix). Il peut causer des cycles longs ou irréguliers, de l\'acné, une pilosité plus marquée, et parfois des difficultés à tomber enceinte.')}</p>
+    <p>${t('Seul un ou une professionnelle de santé peut poser le diagnostic. Si tes cycles sont souvent très longs (plus de 35 jours) ou imprévisibles, parles-en.')}</p>
+    <p>${t('Dans Nacre, active « Cycles irréguliers connus » (Réglages, Ma situation) : les fourchettes s\'élargissent et l\'alerte d\'irrégularité se tait.')}</p></div>`,
+  peri: () => `<h2>${t('Périménopause')}</h2><div class="prose">
+    <p>${t('Quelques années avant la ménopause (souvent dans la quarantaine), les cycles changent : plus courts, plus longs, règles plus ou moins abondantes. Bouffées de chaleur, sueurs nocturnes, troubles du sommeil et de l\'humeur sont fréquents.')}</p>
+    <p>${t('On parle de ménopause après 12 mois sans règles. Tout saignement après ce délai doit être signalé à un ou une professionnelle de santé.')}</p>
+    <p>${t('Une grossesse reste possible pendant la périménopause : garde une contraception si tu ne souhaites pas de grossesse.')}</p>
+    <p>${t('Des solutions existent pour les symptômes qui gênent : n\'hésite pas à en parler.')}</p></div>`,
+};
+void fmtNum;

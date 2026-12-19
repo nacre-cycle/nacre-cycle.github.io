@@ -247,3 +247,24 @@ label.lab { display: block; font-size: 13px; color: var(--ink2); margin: 14px 2p
 .update-bar button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: #fff; color: #2A2530; font: inherit; font-weight: 650; cursor: pointer; }
 [data-theme="dark"] .update-bar { background: rgba(246, 243, 241, .95); color: #2A2530; }
 [data-theme="dark"] .update-bar button { background: #2A2530; color: #fff; }
+
+/* Saisie rapide sur l'écran Aujourd'hui */
+.quick { margin-top: 18px; }
+.quick .qlab { display: flex; align-items: center; gap: 6px; margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.quick .qlab svg { color: var(--lilac); }
+.quick .chips { gap: 8px; }
+.quick .chip { min-height: 40px; padding: 0 14px; font-size: 14px; }
+h3 .count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 99px; background: var(--lilac); color: #fff; font-size: 12px; font-weight: 700; }
+
+/* Grossesse : gros bouton de comptage */
+.kickbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 180px; height: 180px; margin: 14px auto 6px; border: 0; border-radius: 50%;
+  background: linear-gradient(160deg, #F0A1B6, #CF6585); color: #fff; font: inherit; font-size: 48px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 18px 40px rgba(207, 101, 133, .35); transition: transform .12s; -webkit-tap-highlight-color: transparent; }
+.kickbtn:active { transform: scale(.95); }
+.kickbtn small { font-size: 12px; font-weight: 600; opacity: .9; margin-top: 4px; max-width: 130px; line-height: 1.3; }
+.kickbtn.on { background: linear-gradient(160deg, #C9B8F2, #8F76DA); font-size: 30px; box-shadow: 0 18px 40px rgba(143, 118, 218, .35); }
+.seg.pain button[aria-pressed="true"] { background: linear-gradient(160deg, #F0A1B6, #CF6585); color: #fff; }
+.quick .btns .btn { white-space: nowrap; padding: 0 14px; font-size: 15px; }
+.quick .btns .btn:first-child { flex: 1.4; }
+.btns .btn { min-width: 0; }
+.ptools .btn { padding: 0 10px; font-size: 15px; gap: 6px; }

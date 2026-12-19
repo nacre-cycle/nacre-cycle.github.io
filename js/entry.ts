@@ -6,18 +6,27 @@ import { t, fmtLong } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, isEmptyDay, type Day } from './model.ts';
 import * as store from './store.ts';
+import { byUsage, usage } from './extras.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
   `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
 
-function symList() {
+/** Symptômes proposés, les plus notés d'abord (comme ça, ce que tu utilises est toujours en haut). */
+export function symList(date = today()) {
   const s = S.state.settings;
   const base = [...SYMPTOMS];
   if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
   if (S.state.profile.irregular) base.push('hair');
-  return [...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym];
+  return byUsage([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym], usage(S.state, 'sym', date));
 }
-const moodList = () => [...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood];
+export const moodList = (date = today()) => byUsage([...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood], usage(S.state, 'mood', date));
+const tagList = (date = today()) => byUsage([...S.state.settings.tags], usage(S.state, 'tags', date));
+/** Ce qu'on peut recopier de la veille (symptômes, humeur, douleur). */
+export function likeYesterday(date: string): boolean {
+  const y = S.state.days[addDays(date, -1)], d = S.state.days[date] || {};
+  return !!y && !!(y.sym?.length || y.mood?.length || y.pain) && !d.sym?.length && !d.mood?.length && d.pain === undefined;
+}
+const count = (n: number) => (n ? ` <span class="count">${n}</span>` : '');
 
 sheetView('day', (sh) => {
   const date: string = sh.date || today();
@@ -29,11 +38,14 @@ sheetView('day', (sh) => {
   if (sh.sec && sh.sec !== 'flow' && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
 
   const flows = FLOWS.map((f) => chip('d-flow', f, flowLabel(f), d.flow === f, '', 'rose')).join('');
-  const pains = [0, 1, 2, 3].map((n) => chip('d-pain', String(n), painLabel(n), d.pain === n)).join('');
+  const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const areas = (d.pain || 0) > 0 ? `<p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>` : '';
-  const syms = symList().map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
-  const moods = moodList().map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
+  const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
+  const moods = moodList(date).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
+  const tags = tagList(date).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';
+  if (st.show.sleepH) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
+  if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
   if (st.show.energy) {
     more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n, 'data-f="energy"')).join('')}</div>`;
     more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen'), t('Bon')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
@@ -45,7 +57,7 @@ sheetView('day', (sh) => {
     more += `<h3>${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Ces saignements (lochies) ne comptent pas comme des règles.')}</p>`;
   }
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
-  if (p.mode === 'conception' || st.show.temp) {
+  if (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp) {
     more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>`;
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
@@ -62,11 +74,14 @@ sheetView('day', (sh) => {
       <h2 class="center" style="font-size:18px">${date === T ? t('Aujourd\'hui') : fmtLong(date)}</h2>
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, 1)}" ${nextOk ? '' : 'disabled style="opacity:.3"'} aria-label="${t('Jour suivant')}">${icon('right')}</button>
     </div>
+    ${likeYesterday(date) ? `<button class="btn soft" data-a="d-copy" style="margin-top:4px">${icon('check', 18)} ${t('Comme hier')}<small style="display:block;font-weight:500;color:var(--ink3)">${t('Recopie les symptômes, l\'humeur et la douleur de la veille')}</small></button>` : ''}
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="chips">${flows}</div>
-    <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="chips">${pains}</div>${areas}
-    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Personnaliser')}">${icon('plus', 16)}</button></div>
-    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Personnaliser')}">${icon('plus', 16)}</button></div>
+    <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
+    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div>
+    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Ajouter ou masquer des humeurs')}">${icon('plus', 16)}</button></div>
     ${more}
+    <h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>
+    ${tags ? '' : `<p class="small" style="margin-top:4px">${t('Ce que tu veux suivre en plus : sport, alcool, stress, voyage…')}</p>`}
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
     <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
     <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
@@ -103,7 +118,7 @@ on('d-pain', (el) => edit((d) => {
   if (!d.pain) delete d.painAreas;
 }));
 on('d-toggle', (el) => edit((d) => {
-  const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds';
+  const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds' | 'tags';
   const v = el.dataset.v!;
   const list = new Set(d[f] || []);
   list.has(v) ? list.delete(v) : list.add(v);
@@ -111,7 +126,7 @@ on('d-toggle', (el) => edit((d) => {
   if (!d[f]!.length) delete d[f];
 }));
 on('d-num', (el) => edit((d) => {
-  const f = el.dataset.f as 'energy' | 'sleep' | 'hot';
+  const f = el.dataset.f as 'energy' | 'sleep' | 'hot' | 'sleepH';
   const v = Number(el.dataset.v);
   if (d[f] === v) delete d[f]; else d[f] = v;
 }));
@@ -139,6 +154,20 @@ onInput('d-note', (el) => {
   if (isEmptyDay(d)) delete S.state.days[date]; else S.state.days[date] = d;
   store.save(S.state);
 });
+on('d-copy', () => {
+  const date = cur();
+  const y = S.state.days[addDays(date, -1)] || {};
+  edit((d) => {
+    if (y.sym?.length) d.sym = [...y.sym];
+    if (y.mood?.length) d.mood = [...y.mood];
+    if (y.pain !== undefined) { d.pain = y.pain; if (y.painAreas?.length) d.painAreas = [...y.painAreas]; }
+  });
+  toast(t('Recopié depuis hier. Touche pour ajuster.'));
+});
+onInput('d-weight', (el) => {
+  const v = parseFloat((el as HTMLInputElement).value.replace(',', '.'));
+  edit((d) => { if (v >= 25 && v <= 300) d.weight = Math.round(v * 10) / 10; else delete d.weight; });
+});
 onInput('d-temp', (el) => {
   const raw = (el as HTMLInputElement).value.replace(',', '.');
   const v = parseFloat(raw);
@@ -147,8 +176,17 @@ onInput('d-temp', (el) => {
 
 /* ---------- Personnaliser symptômes et humeurs ---------- */
 sheetView('custom', (sh) => {
-  const kind = sh.kind as 'sym' | 'mood';
+  const kind = sh.kind as 'sym' | 'mood' | 'tags';
   const st = S.state.settings;
+  if (kind === 'tags') {
+    return `<h2>${t('Mes étiquettes')}</h2>
+    <p class="muted">${t('Ce que tu veux suivre en plus : sport, alcool, stress, voyage, travail de nuit… Elles apparaissent dans la saisie du jour.')}</p>
+    ${st.tags.length ? `<div class="chips" style="margin-top:12px">${st.tags.map((k) => `<button class="chip" data-a="c-del" data-kind="tags" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(k)}">${esc(k)} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
+    <label class="lab" for="c-new">${t('Ajouter')}</label>
+    <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${t('Ex. : sport')}"><button class="btn small-btn" data-a="c-add" data-kind="tags">${t('Ajouter')}</button></div>
+    <div class="chips" style="margin-top:10px">${[t('Sport'), t('Alcool'), t('Stress'), t('Voyage'), t('Caféine')].filter((x) => !st.tags.includes(x)).map((x) => `<button class="chip" data-a="c-quick" data-v="${esc(x)}">${icon('plus', 14)} ${esc(x)}</button>`).join('')}</div>
+    <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+  }
   const base = kind === 'sym' ? SYMPTOMS : MOODS;
   const hidden = kind === 'sym' ? st.hiddenSym : st.hiddenMood;
   const custom = kind === 'sym' ? st.customSym : st.customMood;
@@ -167,8 +205,9 @@ on('c-hide', (el) => commit((s) => {
   const i = arr.indexOf(v);
   i >= 0 ? arr.splice(i, 1) : arr.push(v);
 }));
+on('c-quick', (el) => commit((s) => { if (!s.settings.tags.includes(el.dataset.v!)) s.settings.tags.push(el.dataset.v!); }));
 on('c-del', (el) => commit((s) => {
-  const k = el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
+  const k = el.dataset.kind === 'tags' ? 'tags' : el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
   s.settings[k] = s.settings[k].filter((x) => x !== el.dataset.v);
 }));
 on('c-add', () => {
@@ -177,7 +216,7 @@ on('c-add', () => {
   const kind = S.sheets[S.sheets.length - 1]?.kind;
   if (!v) return;
   commit((s) => {
-    const k = kind === 'sym' ? 'customSym' : 'customMood';
+    const k = kind === 'tags' ? 'tags' : kind === 'sym' ? 'customSym' : 'customMood';
     if (!s.settings[k].includes(v)) s.settings[k].push(v);
   });
   const n = document.getElementById('c-new') as HTMLInputElement;

@@ -2,11 +2,13 @@
 import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtLong, fmtRange, fmtDM } from './i18n.ts';
-import { confLabel, flowLabel } from './labels.ts';
+import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
+import { confLabel, flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
-import type { Flow } from './model.ts';
+import { isEmptyDay, type Day, type Flow } from './model.ts';
+import { contraReminders, habitsSoon, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
+import { likeYesterday, moodList, symList } from './entry.ts';
 
 const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
@@ -177,6 +179,7 @@ function remindersHtml() {
   if (s.settings.remind.export && !s.demo && days >= 10 && Date.now() - Math.max(last, snooze) > 30 * 864e5) {
     out += `<section class="card glass alert info"><b>${t('Pense à ta sauvegarde')}</b><p class="small" style="margin:4px 0 8px">${t('Tes données sont seulement sur ce téléphone. Une sauvegarde chiffrée te protège si tu le perds ou le changes.')}</p><div class="row"><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button><button class="link" style="color:var(--ink2)" data-a="export-snooze">${t('Plus tard')}</button></div></section>`;
   }
+  out += contraReminders(s, a) + habitsSoon(s, a) + postpartumOvulation(s) + yearCard(s, a);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
@@ -195,10 +198,53 @@ screen('today', () => {
       ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button>`
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
-  const sc = [['drop', t('Flux'), 'flow'], ['pulse', t('Douleur'), 'pain'], ['smile', t('Humeur'), 'mood'], ['spark', t('Symptômes'), 'sym'], ['note', t('Note'), 'note']]
-    .map(([ic, l, sec]) => `<button class="shortcut glass" data-a="open" data-sheet="day" data-date="${T}" data-sec="${sec}">${icon(ic, 22)}<span>${l}</span></button>`).join('');
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
-  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${remindersHtml()}${mainBtn}<p class="small" style="margin:18px 4px 0">${t('Aujourd\'hui, je note…')}</p><div class="shortcuts">${sc}</div>${foot}`;
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyTools() : ''}${quickCard()}${foot}`;
+});
+
+/* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */
+function quickCard() {
+  const T = today();
+  const d = S.state.days[T] || {};
+  const pick = (all: string[], sel: string[] = [], n: number) => { const top = all.slice(0, n); return [...top, ...sel.filter((k) => !top.includes(k))]; };
+  const chipQ = (f: string, k: string, label: string, on: boolean) => `<button class="chip" data-a="q-toggle" data-f="${f}" data-v="${esc(k)}" aria-pressed="${on}">${label}</button>`;
+  const syms = pick(symList(T), d.sym, 6).map((k) => chipQ('sym', k, esc(symLabel(k)), !!d.sym?.includes(k))).join('');
+  const moods = pick(moodList(T), d.mood, 4).map((k) => chipQ('mood', k, esc(moodLabel(k)), !!d.mood?.includes(k))).join('');
+  const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
+  const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtNum(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
+  return `<section class="card glass quick" id="quick">
+    <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
+    <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>
+    <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}</div>
+    <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}</div>
+    ${others.length ? `<p class="small" style="margin:10px 0 0">${t('Aussi noté : {l}', { l: others.join(', ') })}</p>` : ''}
+    <div class="btns" style="margin-top:12px"><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Tout noter')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}" data-sec="note">${icon('note', 18)} ${t('Note')}</button></div>
+  </section>`;
+}
+const editToday = (fn: (d: Day) => void) => commit((s) => {
+  const T = today();
+  const d: Day = { ...(s.days[T] || {}) };
+  fn(d);
+  d.u = Date.now();
+  if (isEmptyDay(d)) delete s.days[T]; else s.days[T] = d;
+});
+on('q-toggle', (el) => editToday((d) => {
+  const f = el.dataset.f as 'sym' | 'mood';
+  const set = new Set(d[f] || []);
+  const v = el.dataset.v!;
+  set.has(v) ? set.delete(v) : set.add(v);
+  d[f] = [...set];
+  if (!d[f]!.length) delete d[f];
+}));
+on('q-pain', (el) => editToday((d) => { const v = Number(el.dataset.v); if (d.pain === v) delete d.pain; else d.pain = v; if (!d.pain) delete d.painAreas; }));
+on('q-copy', () => {
+  const y = S.state.days[addDays(today(), -1)] || {};
+  editToday((d) => {
+    if (y.sym?.length) d.sym = [...y.sym];
+    if (y.mood?.length) d.mood = [...y.mood];
+    if (y.pain !== undefined) { d.pain = y.pain; if (y.painAreas?.length) d.painAreas = [...y.painAreas]; }
+  });
+  toast(t('Recopié depuis hier. Touche pour ajuster.'));
 });
 
 /* ---------- Actions ---------- */

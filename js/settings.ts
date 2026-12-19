@@ -68,6 +68,7 @@ screen('settings', () => {
   <p class="section-title">${t('Aide')}</p>
   <section class="list glass">
     ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
+    ${li('book', t('Fiches santé'), t('Règles douloureuses, SOPK, périménopause…'), 'data-a="open" data-sheet="info" data-page="health"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
     ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}
@@ -132,7 +133,15 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
     ? `<h3>${t('Comment tu la prends')}</h3><div class="chips">${(c === 'pill' ? ['21_7', '24_4', 'cont'] : ['21_7', 'cont']).map((r) => `<button class="chip" data-a="${prefix}-reg" data-v="${r}" aria-pressed="${(regimen || '21_7') === r}">${regimenLabel(r)}</button>`).join('')}</div>
        ${(regimen || '21_7') !== 'cont' ? `<label class="lab" for="${prefix}-pack">${c === 'pill' ? t('Premier jour de ta plaquette actuelle') : t('Premier jour du cycle actuel (pose)')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">` : ''}`
     : '';
-  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${reg}`;
+  // Dates de rappel : seulement dans les réglages (pas pendant le premier lancement).
+  const p = prefix === 'ct' ? S.state?.profile : null;
+  let dates = '';
+  if (p && c === 'injection') dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
+    <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${[8, 10, 12, 13].map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || 12) === w}">${t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
+  if (p && (c === 'hiud' || c === 'copper' || c === 'implant')) dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la pose')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
+    <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te le rappellera avant l\'échéance.')}</p>`;
+  if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">`;
+  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${reg}${dates}`;
 }
 sheetView('contra', () => {
   const p = S.state.profile;
@@ -148,6 +157,9 @@ on('ct-set', (el) => commit((s) => {
   s.profile.contra = next;
   if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';
 }));
+onInput('c-date', (el) => commit((s) => { s.profile.contraDate = (el as HTMLInputElement).value || undefined; }));
+on('c-inj', (el) => commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }));
+on('c-years', (el) => commit((s) => { s.profile.contraYears = Number(el.dataset.v); }));
 on('ct-reg', (el) => commit((s) => { s.profile.regimen = el.dataset.v as any; }));
 onInput('ct-pack', (el) => commit((s) => { s.profile.packStart = (el as HTMLInputElement).value || undefined; }));
 
@@ -186,11 +198,13 @@ sheetView('categories', () => {
   const row = (k: keyof typeof sh, ic: string, title: string, sub: string) => `<div class="li" style="padding:12px 0">${icon(ic)}<span class="lt"><b>${title}</b><small>${sub}</small></span>${sw('cat', sh[k], `data-k="${k}"`)}</div>`;
   return `<h2>${t('Ce que je note')}</h2><p class="muted">${t('Affiche seulement ce qui t\'est utile. Le flux, la douleur, les symptômes, l\'humeur et la note sont toujours là.')}</p>
   ${row('energy', 'sun', t('Énergie et sommeil'), '')}
+  ${row('sleepH', 'moon', t('Heures de sommeil'), '')}
+  ${row('weight', 'user', t('Poids'), t('Masqué par défaut'))}
   ${row('meds', 'pill', t('Médicaments'), t('Antidouleurs, fer…'))}
   ${row('dis', 'drop', t('Pertes'), '')}
   ${row('sex', 'heart', t('Rapports'), t('Masqué par défaut'))}
   ${row('temp', 'temp', t('Température, tests, glaire'), t('Toujours affichés en mode grossesse souhaitée'))}
-  <div class="btns"><button class="btn soft" data-a="open" data-sheet="custom" data-kind="sym">${t('Mes symptômes')}</button><button class="btn soft" data-a="open" data-sheet="custom" data-kind="mood">${t('Mes humeurs')}</button></div>
+  <div class="btns"><button class="btn soft" data-a="open" data-sheet="custom" data-kind="sym">${t('Mes symptômes')}</button><button class="btn soft" data-a="open" data-sheet="custom" data-kind="mood">${t('Mes humeurs')}</button><button class="btn soft" data-a="open" data-sheet="custom" data-kind="tags">${t('Mes étiquettes')}</button></div>
   <button class="btn" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('cat', (el) => commit((s) => { const k = el.dataset.k as keyof typeof s.settings.show; s.settings.show[k] = !s.settings.show[k]; }));
@@ -215,11 +229,13 @@ sheetView('reminders', () => {
     <div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
     ${r.period ? `<div style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
     <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Avec une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
+    <div class="li"><span class="lt"><b>${t('Contraception')}</b><small>${t('Anneau, patch, injection, stérilet, implant')}</small></span>${sw('rm', r.contra, 'data-k="contra"')}</div>
+    <div class="li"><span class="lt"><b>${t('Tes habitudes')}</b><small>${t('Avant tes règles : ce que tu notes souvent')}</small></span>${sw('rm', r.habits, 'data-k="habits"')}</div>
     <div class="li"><span class="lt"><b>${t('Sauvegarde mensuelle')}</b><small>${t('Recommandé : c\'est ton seul filet de sécurité')}</small></span>${sw('rm', r.export, 'data-k="export"')}</div>
   </section>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
-on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export'; s.settings.remind[k] = !s.settings.remind[k]; }));
+on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export' | 'contra' | 'habits'; s.settings.remind[k] = !s.settings.remind[k]; }));
 on('rm-days', (el) => commit((s) => { s.settings.remind.periodDays = Number(el.dataset.v); }));
 
 /* ---------- Code, verrou du téléphone, verrouillage automatique ---------- */

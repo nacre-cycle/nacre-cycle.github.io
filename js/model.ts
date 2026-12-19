@@ -28,6 +28,11 @@ export interface Day {
   night?: boolean; // sueurs nocturnes
   lochia?: string; // saignements après l'accouchement
   note?: string;
+  weight?: number; // kg
+  sleepH?: number; // heures de sommeil
+  tags?: string[]; // étiquettes libres
+  kicks?: { t: number; n: number; s: number }[]; // mouvements du bébé : début, nombre, durée (s)
+  contr?: { s: number; e: number }[]; // contractions : début, fin (ms)
   u?: number; // dernière modification (fusion des imports)
 }
 
@@ -51,6 +56,9 @@ export interface Profile {
   birth?: string; // date de l'accouchement (post-partum)
   breastfeeding?: boolean;
   pregStart?: string; // 1er jour des dernières règles avant la grossesse
+  contraDate?: string; // pose (stérilet, implant) ou dernière injection
+  contraYears?: number; // durée de validité (stérilet, implant)
+  injWeeks?: number; // intervalle entre deux injections (semaines)
 }
 
 export interface Settings {
@@ -58,7 +66,8 @@ export interface Settings {
   theme: 'auto' | 'light' | 'dark';
   fertile: boolean;
   fertileAck: boolean;
-  show: { dis: boolean; sex: boolean; temp: boolean; energy: boolean; meds: boolean };
+  show: { dis: boolean; sex: boolean; temp: boolean; energy: boolean; meds: boolean; weight: boolean; sleepH: boolean };
+  tags: string[]; // « Mes étiquettes »
   hiddenSym: string[];
   customSym: string[];
   hiddenMood: string[];
@@ -66,7 +75,7 @@ export interface Settings {
   disabledAlerts: string[];
   autolock: number; // secondes (0 = immédiat)
   discreet: boolean;
-  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean };
+  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean };
   lastExport?: number;
   exportSnooze?: number;
 }
@@ -102,7 +111,8 @@ export function defaultState(lang = 'fr'): State {
       theme: 'auto',
       fertile: true,
       fertileAck: false,
-      show: { dis: false, sex: false, temp: false, energy: true, meds: true },
+      show: { dis: false, sex: false, temp: false, energy: true, meds: true, weight: false, sleepH: false },
+      tags: [],
       hiddenSym: [],
       customSym: [],
       hiddenMood: [],
@@ -110,7 +120,7 @@ export function defaultState(lang = 'fr'): State {
       disabledAlerts: [],
       autolock: 60,
       discreet: false,
-      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false },
+      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false, contra: true, habits: true },
     },
     cycles: { excluded: [], kept: [] },
     alerts: { dismissed: {}, log: [] },
