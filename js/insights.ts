@@ -1,0 +1,239 @@
+// Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
+// moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
+// Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { S, on, sheetView, replaceSheet } from './app.ts';
+import { addDays, diff, esc, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtDM, fmtNum } from './i18n.ts';
+import { moodLabel, symLabel } from './labels.ts';
+import type { Analysis, Cycle } from './cycles.ts';
+import { BLEED, type Day, type State } from './model.ts';
+import { habitsSoon } from './extras.ts';
+
+/* ---------- Prévision : ce que tu notes souvent à ce moment du cycle ---------- */
+export function forecastCard(s: State, a: Analysis): string {
+  if (a.kind !== 'normal' || a.cycleDay === null || !a.lastStart || !a.center) return '';
+  if (habitsSoon(s, a)) return ''; // la carte « avant tes règles » s'en charge déjà
+  const cs = a.cycles.filter((c) => !c.excluded).slice(-6);
+  if (cs.length < 2) return '';
+  const T = today(), cd = a.cycleDay, left = diff(T, a.center);
+  const firstHalf = cd <= Math.round(a.len / 2);
+  const count: Record<string, number> = {};
+  for (const c of cs) {
+    const ref = firstHalf ? addDays(c.start, cd - 1) : addDays(c.next, -left);
+    const seen = new Set<string>();
+    for (let k = -1; k <= 1; k++) {
+      const d: Day | undefined = s.days[addDays(ref, k)];
+      for (const x of d?.sym || []) seen.add('s:' + x);
+      for (const x of d?.mood || []) seen.add('m:' + x);
+      if ((d?.pain || 0) >= 2) seen.add('p:');
+    }
+    seen.forEach((x) => { count[x] = (count[x] || 0) + 1; });
+  }
+  const need = Math.max(2, Math.ceil(cs.length / 2));
+  const top = Object.entries(count).filter(([, n]) => n >= need).sort((x, y) => y[1] - x[1]).slice(0, 4);
+  if (!top.length) return '';
+  const label = (k: string) => k.startsWith('s:') ? symLabel(k.slice(2)) : k.startsWith('m:') ? moodLabel(k.slice(2)) : t('Douleur moyenne ou forte');
+  return `<section class="card glass"><p class="eyebrow">${t('Souvent à ce moment de ton cycle')}</p>
+    <div class="chips" style="margin-top:6px">${top.map(([k, n]) => `<span class="chip">${esc(label(k))} · ${n}/${cs.length}</span>`).join('')}</div>
+    <p class="small" style="margin:8px 0 0">${tn(cs.length, 'D\'après ton dernier cycle complet, autour du même jour.', 'D\'après tes {n} derniers cycles complets, autour du même jour.')}</p></section>`;
+}
+
+/* ---------- Phase d'un jour passé (pour les tendances) ---------- */
+type Ph = 'period' | 'follicular' | 'fertile' | 'luteal';
+function phaseInCycle(s: State, c: Cycle, d: string): Ph {
+  if (d <= c.period.end || BLEED.includes(s.days[d]?.flow as any)) return 'period';
+  const ov = addDays(c.next, -14);
+  if (d > ov) return 'luteal';
+  if (d >= addDays(ov, -5)) return 'fertile';
+  return 'follicular';
+}
+const PH_NAMES = () => ({ period: t('Règles'), follicular: t('Folliculaire'), fertile: t('Fertile'), luteal: t('Lutéale') } as Record<Ph, string>);
+const PH_LONG = () => ({ period: t('pendant tes règles'), follicular: t('en phase folliculaire'), fertile: t('pendant ta fenêtre fertile estimée'), luteal: t('en phase lutéale') } as Record<Ph, string>);
+
+type NumField = 'energy' | 'sleep' | 'stress' | 'libido' | 'pain';
+function byPhase(s: State, a: Analysis, f: NumField) {
+  const acc: Record<Ph, number[]> = { period: [], follicular: [], fertile: [], luteal: [] };
+  for (const c of a.cycles.filter((x) => !x.excluded).slice(-6)) {
+    for (let d = c.start; d < c.next; d = addDays(d, 1)) {
+      const v = s.days[d]?.[f];
+      if (typeof v === 'number' && (f === 'pain' || v > 0)) acc[phaseInCycle(s, c, d)].push(v);
+    }
+  }
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null);
+  return { period: avg(acc.period), follicular: avg(acc.follicular), fertile: avg(acc.fertile), luteal: avg(acc.luteal), n: Object.values(acc).reduce((x, y) => x + y.length, 0) };
+}
+
+/** Courbe simple (SVG) : points datés. */
+function line(pts: { d: string; v: number }[], from: string, to: string, unit: string) {
+  const W = 300, H = 110, span = Math.max(1, diff(from, to));
+  const lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v));
+  const pad = (hi - lo) * 0.15 || 1;
+  const x = (d: string) => 10 + (diff(from, d) / span) * (W - 20), y = (v: number) => H - 16 - ((v - lo + pad) / (hi - lo + 2 * pad)) * (H - 30);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><path d="${path}" fill="none" stroke="var(--lilac)" stroke-width="2"/>${pts.map((p) => `<circle cx="${x(p.d).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="2.6" fill="var(--lilac)"/>`).join('')}
+    <text x="10" y="${H - 2}" font-size="9" fill="var(--ink3)">${fmtDM(from)}</text><text x="${W - 10}" y="${H - 2}" font-size="9" fill="var(--ink3)" text-anchor="end">${fmtDM(to)}</text>
+    <text x="10" y="10" font-size="9" fill="var(--ink3)">${fmtNum(hi)} ${unit}</text><text x="${W - 10}" y="10" font-size="9" fill="var(--ink3)" text-anchor="end">${t('min. {v}', { v: fmtNum(lo) })} ${unit}</text></svg>`;
+}
+function bars30(s: State, f: 'sleepH' | 'water', max: number, unit: string) {
+  const T = today();
+  let out = '', n = 0, sum = 0;
+  for (let i = 29; i >= 0; i--) {
+    const d = addDays(T, -i), v = s.days[d]?.[f];
+    if (typeof v === 'number') { n++; sum += v; }
+    out += `<i style="height:${typeof v === 'number' ? Math.max(6, Math.min(100, (v / max) * 100)) : 0}%" title="${fmtDM(d)}${typeof v === 'number' ? ' · ' + fmtNum(v) + ' ' + unit : ''}"></i>`;
+  }
+  return n >= 3 ? { html: `<div class="mini30">${out}</div>`, avg: sum / n } : null;
+}
+
+sheetView('trends', () => {
+  const s = S.state, a = S.a, T = today();
+  let out = `<h2>${t('Courbes et tendances')}</h2><p class="muted">${t('Ce que tes saisies racontent, calculé sur ton téléphone.')}</p>`;
+  let any = false;
+  // Selon la phase.
+  const fields: [NumField, string, string[]][] = [
+    ['energy', t('Énergie'), [t('basse'), t('moyenne'), t('haute')]],
+    ['sleep', t('Qualité du sommeil'), [t('mauvaise'), t('moyenne'), t('bonne')]],
+    ['stress', t('Stress'), [t('faible'), t('moyen'), t('élevé')]],
+    ['libido', t('Libido'), [t('basse'), t('habituelle'), t('haute')]],
+    ['pain', t('Douleur'), [t('aucune'), t('légère'), t('moyenne'), t('forte')]],
+  ];
+  const rows: string[] = [], facts: string[] = [];
+  for (const [f, name] of fields) {
+    const r = byPhase(s, a, f);
+    if (r.n < 6 || (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).length < 2) continue;
+    const max = f === 'pain' ? 3 : 3;
+    const cells = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => { const v = r[p]; return `<span class="pc">${v === null ? '–' : `<i style="width:${Math.max(8, (v / max) * 100)}%"></i>`}</span>`; }).join('');
+    rows.push(`<div class="prow"><b>${name}</b>${cells}</div>`);
+    const vals = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).map((p) => [p, r[p]!] as [Ph, number]);
+    if (vals.length >= 3) {
+      const hi = vals.reduce((x, y) => (y[1] > x[1] ? y : x)), lo = vals.reduce((x, y) => (y[1] < x[1] ? y : x));
+      if (hi[1] - lo[1] >= 0.5) facts.push(t('{f} : en moyenne au plus haut {p}.', { f: name, p: PH_LONG()[hi[0]] }));
+    }
+  }
+  if (rows.length) {
+    any = true;
+    out += `<section class="card glass"><h3>${t('Selon la phase du cycle')}</h3><div class="prow head"><b></b>${(['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => `<span class="pc">${PH_NAMES()[p]}</span>`).join('')}</div>${rows.join('')}
+      ${facts.length ? `<ul class="small" style="margin:10px 0 0;padding-left:18px">${facts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <p class="small" style="margin-top:8px">${t('Moyennes sur tes 6 derniers cycles complets. Barre plus longue = valeur plus haute.')}</p></section>`;
+  }
+  // Poids.
+  const from = addDays(T, -182);
+  const w = Object.keys(s.days).filter((d) => d >= from && typeof s.days[d].weight === 'number').sort().map((d) => ({ d, v: s.days[d].weight! }));
+  if (w.length >= 2) {
+    any = true;
+    const delta = w[w.length - 1].v - w[0].v;
+    out += `<section class="card glass"><h3>${t('Poids (6 mois)')}</h3>${line(w, w[0].d, w[w.length - 1].d, 'kg')}<p class="small" style="margin:6px 0 0">${t('Dernière mesure : {v} kg', { v: fmtNum(w[w.length - 1].v) })} · ${delta === 0 ? t('stable') : (delta > 0 ? '+' : '−') + fmtNum(Math.abs(delta)) + ' kg'}</p><p class="small">${t('Le poids varie souvent d\'1 à 2 kg au fil du cycle (eau retenue avant les règles).')}</p></section>`;
+  }
+  const sl = bars30(s, 'sleepH', 12, 'h');
+  if (sl) { any = true; out += `<section class="card glass"><h3>${t('Sommeil (30 jours)')}</h3>${sl.html}<p class="small" style="margin:6px 0 0">${t('En moyenne {v} h par nuit.', { v: fmtNum(sl.avg) })}</p></section>`; }
+  const wa = bars30(s, 'water', 12, '');
+  if (wa) { any = true; out += `<section class="card glass"><h3>${t('Eau (30 jours)')}</h3>${wa.html}<p class="small" style="margin:6px 0 0">${t('En moyenne {v} verres par jour.', { v: fmtNum(wa.avg) })}</p></section>`; }
+  if (!any) out += `<p class="muted" style="margin-top:12px">${t('Pas encore assez de données. Note ton énergie, ton sommeil, ton stress ou ton poids pendant un ou deux cycles : les courbes apparaîtront ici.')}</p><p class="small">${t('Ces catégories s\'activent dans Réglages, « Ce que je note ».')}</p>`;
+  return out + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+});
+
+/* ---------- Moment pour soi : respiration guidée ---------- */
+let breathT: any = 0;
+function stopBreath() { clearInterval(breathT); breathT = 0; }
+sheetView('breathe', (sh) => {
+  const run = sh.run === '1';
+  if (!run) stopBreath();
+  const mins = Number(sh.min || 3);
+  return `<h2>${t('Un moment pour soi')}</h2>
+  <p class="muted">${t('Respirer lentement (inspirer 4 secondes, expirer 6) aide à relâcher les tensions, les crampes et le stress.')}</p>
+  <div class="breath ${run ? 'run' : ''}" aria-live="polite"><div class="bcircle"></div><b id="bstep">${run ? t('Inspire…') : t('Installe-toi confortablement.')}</b><span id="bleft" class="small"></span></div>
+  ${run ? `<button class="btn soft" data-a="breathe-stop">${t('Arrêter')}</button>` : `<div class="seg" style="margin-bottom:12px">${[1, 3, 5].map((m) => `<button data-a="breathe-min" data-v="${m}" aria-pressed="${mins === m}">${tn(m, '{n} minute', '{n} minutes')}</button>`).join('')}</div><button class="btn" data-a="breathe-go">${t('Commencer')}</button>`}
+  <h3>${t('Soulager les crampes')}</h3>
+  <ul class="small" style="padding-left:18px;margin:6px 0 14px;display:grid;gap:4px">
+    <li>${t('La chaleur : bouillotte sur le ventre ou le bas du dos, bain chaud.')}</li>
+    <li>${t('Bouger doucement : marche, étirements, position de l\'enfant (yoga).')}</li>
+    <li>${t('Masser le bas du ventre en cercles, dans le sens des aiguilles d\'une montre.')}</li>
+    <li>${t('Un antidouleur en vente libre, pris tôt, est souvent plus efficace : demande conseil en pharmacie.')}</li>
+  </ul>
+  <button class="link" data-a="open" data-sheet="info" data-page="pain">${t('Et si la douleur est trop forte ?')}</button>`;
+});
+on('breathe-min', (el) => { const sh = S.sheets[S.sheets.length - 1]; replaceSheet({ ...sh, min: el.dataset.v }); });
+on('breathe-stop', () => { stopBreath(); const sh = S.sheets[S.sheets.length - 1]; replaceSheet({ ...sh, run: '0' }); });
+on('breathe-go', () => {
+  const sh = S.sheets[S.sheets.length - 1];
+  replaceSheet({ ...sh, run: '1' });
+  const total = Number(sh.min || 3) * 60;
+  const t0 = Date.now();
+  stopBreath();
+  const tick = () => {
+    const el = document.getElementById('bstep'), left = document.getElementById('bleft');
+    if (!el || S.sheets[S.sheets.length - 1]?.type !== 'breathe') { stopBreath(); return; }
+    const s = Math.floor((Date.now() - t0) / 1000);
+    if (s >= total) { stopBreath(); replaceSheet({ ...S.sheets[S.sheets.length - 1], run: '0' }); const b = document.getElementById('bstep'); if (b) b.textContent = t('Bravo. Prends ton temps pour revenir.'); return; }
+    el.textContent = s % 10 < 4 ? t('Inspire…') : t('Expire…');
+    if (left) left.textContent = t('{m} min {s} s', { m: Math.floor((total - s) / 60), s: String((total - s) % 60).padStart(2, '0') });
+  };
+  tick();
+  breathT = setInterval(tick, 250);
+});
+export function selfCareCard(s: State, a: Analysis): string {
+  const d = s.days[today()];
+  if (!(a.inPeriod || (d?.pain || 0) >= 2 || (d?.stress || 0) >= 3)) return '';
+  return `<button class="card glass selfcare" data-a="open" data-sheet="breathe"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée et conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button>`;
+}
+
+/* ---------- Mode conception : chances en mots, jamais en chiffre ---------- */
+export function chancesLine(s: State, a: Analysis): string {
+  if (s.profile.mode !== 'conception' || a.kind !== 'normal' || !a.fertile) return '';
+  const T = today();
+  const d = s.days[T], y = s.days[addDays(T, -1)];
+  let lvl = 0;
+  if (T >= a.fertile.from && T <= a.fertile.to) lvl = diff(T, a.fertile.to) <= 3 ? 2 : 1;
+  if (a.lhPositive && diff(a.lhPositive, T) >= 0 && diff(a.lhPositive, T) <= 1) lvl = 2;
+  if (d?.mucus === 'eggwhite' || d?.mucus === 'watery' || y?.mucus === 'eggwhite') lvl = Math.max(lvl, d?.mucus === 'eggwhite' ? 2 : 1);
+  if (a.ovuConfirmed && T > addDays(a.ovuConfirmed, 1)) lvl = 0;
+  const name = [t('faibles'), t('moyennes'), t('élevées')][lvl];
+  return `<div class="sep small chances"><span>${t('Chances de conception aujourd\'hui :')} <b>${name}</b></span><span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span></div>
+    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.')}</p>`;
+}
+
+/* ---------- Quand consulter ? Des repères, jamais un diagnostic ---------- */
+interface Flag { title: string; why: string; page: string }
+export function consultFlags(s: State, a: Analysis): Flag[] {
+  const out: Flag[] = [];
+  if (a.kind === 'pregnancy') return out;
+  const ps = a.periods.filter((p) => diff(p.end, a.today) >= 2).slice(-3);
+  if (ps.length >= 2) {
+    const painful = ps.filter((p) => { for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) if ((s.days[d]?.pain || 0) >= 3) return true; return false; }).length;
+    if (painful >= 2) out.push({ title: t('Douleurs fortes pendant les règles'), why: t('Notées pendant {n} de tes {m} dernières règles.', { n: painful, m: ps.length }), page: 'pain' });
+    const heavy = ps.filter((p) => p.len > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2).length;
+    if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }), page: 'heavy' });
+  }
+  // Saignements entre les règles (hors des règles et des 2 jours autour).
+  const from = addDays(a.today, -90);
+  const inOrNear = (d: string) => a.periods.some((p) => d >= addDays(p.start, -2) && d <= addDays(p.end, 2));
+  const between = Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d)).length;
+  if (between >= 2 && a.kind === 'normal') out.push({ title: t('Saignements entre les règles'), why: tn(between, '{n} jour sur les 3 derniers mois.', '{n} jours sur les 3 derniers mois.'), page: 'heavy' });
+  if (a.kind === 'normal') {
+    const cs = a.cycles.filter((c) => !c.excluded).slice(-6);
+    const odd = cs.filter((c) => c.length < 21 || c.length > 45).length;
+    if (odd >= 2) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de 45 jours.', { n: odd, m: cs.length }), page: 'pcos' });
+    if (a.daysSinceLast !== null && a.daysSinceLast >= 90 && s.profile.mode !== 'perimenopause') out.push({ title: t('Pas de règles depuis 3 mois'), why: tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), page: 'late' });
+  }
+  // Humeur très basse avant les règles, cycle après cycle.
+  const cs = a.cycles.filter((c) => !c.excluded).slice(-3);
+  if (cs.length >= 2) {
+    const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => m === 'sad' || m === 'low' || m === 'anxious')) n++; return n >= 3; }).length;
+    if (low >= 2) out.push({ title: t('Humeur difficile avant les règles'), why: t('Plusieurs jours avant {n} de tes {m} dernières règles.', { n: low, m: cs.length }), page: 'mood' });
+  }
+  return out;
+}
+sheetView('consult', () => {
+  const fl = consultFlags(S.state, S.a);
+  return `<h2>${t('Quand consulter ?')}</h2>
+  <p class="muted">${t('Nacre relit ce que tu as noté et te signale ce qui mérite d\'en parler à un ou une professionnelle de santé. Ce n\'est pas un diagnostic : seul un examen peut en poser un.')}</p>
+  ${fl.length ? `<section class="list glass" style="margin-top:12px">${fl.map((f) => `<button class="li" data-a="open" data-sheet="info" data-page="${f.page}">${icon('info')}<span class="lt"><b>${esc(f.title)}</b><small>${esc(f.why)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>
+    <p class="small">${t('Ça vaut la peine d\'en parler lors d\'une consultation. Le rapport de Nacre aide à montrer ce que tu vis.')}</p>
+    <button class="btn" data-a="open" data-sheet="report">${icon('print', 20)} ${t('Préparer le rapport')}</button>`
+    : `<div class="card glass" style="margin-top:12px"><b>${t('Rien de particulier dans ce que tu as noté.')}</b><p class="small" style="margin:6px 0 0">${t('Si quelque chose t\'inquiète, consulte quand même : tu connais ton corps mieux que n\'importe quelle app.')}</p></div>`}
+  <h3>${t('Toujours sans attendre')}</h3>
+  <p class="small">${t('Douleur très violente et brutale, saignement très abondant avec malaise, saignement pendant une grossesse, forte fièvre pendant les règles.')} <button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></p>`;
+});
+
+void fmtDM;

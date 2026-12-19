@@ -12,6 +12,7 @@ import { likeYesterday, moodList, symList } from './entry.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
 import { pillPack } from './tools.ts';
 import { dailyArticle } from './library.ts';
+import { chancesLine, forecastCard, selfCareCard } from './insights.ts';
 
 const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
@@ -135,6 +136,7 @@ function nextCard() {
   }
   if (pm === 'conception' && a.fertile) {
     if (T >= a.fertile.from && T <= a.fertile.to) modeInfo = `<div class="sep small" style="color:var(--lilac);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
+    modeInfo += chancesLine(S.state, a);
     if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
   }
   const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
@@ -202,7 +204,7 @@ screen('today', () => {
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
-  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${phaseCard(S.state, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${phaseCard(S.state, a)}${forecastCard(s, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */

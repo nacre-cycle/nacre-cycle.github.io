@@ -4,6 +4,7 @@ import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { icon } from './icons.ts';
+import { consultFlags } from './insights.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel } from './labels.ts';
 import { isEmptyDay } from './model.ts';
@@ -136,6 +137,8 @@ screen('history', () => {
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
   <section class="list glass">
     <button class="li" data-a="open" data-sheet="symstats">${icon('spark')}<span class="lt"><b>${t('Analyse par symptôme')}</b><small>${t('À quel moment du cycle ça revient')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="trends">${icon('history')}<span class="lt"><b>${t('Courbes et tendances')}</b><small>${t('Énergie, sommeil, stress selon la phase ; poids')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${(() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien de particulier à signaler'); })()}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
