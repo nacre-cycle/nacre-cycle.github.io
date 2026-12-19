@@ -1,7 +1,7 @@
 // Cœur de l'interface : l'état en mémoire, l'affichage, les actions (délégation d'événements) et les feuilles.
 import { today } from './core.ts';
 import { analyze, type Analysis } from './cycles.ts';
-import { setLang } from './i18n.ts';
+import { guessLang, setLang } from './i18n.ts';
 import type { State } from './model.ts';
 import * as store from './store.ts';
 
@@ -83,8 +83,14 @@ export function render() {
   const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
 
   applyTheme();
+  if (!S.state) {
+    let l = 'fr';
+    try { l = localStorage.getItem('nacre-l') || guessLang(); } catch {}
+    setLang(l);
+  }
   if (S.state) {
     setLang(S.state.settings.lang);
+    try { localStorage.setItem('nacre-l', S.state.settings.lang); } catch {}
     if (!S.locked) S.a = analyze(S.state, today());
   }
   let html: string;

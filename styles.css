@@ -3,7 +3,7 @@
 @font-face { font-family: 'Sora'; src: url('./fonts/sora-latin-ext.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
-  --bg: #F6F3F1; --ink: #2A2530; --ink2: #4F4858; --ink3: #7A7184;
+  --bg: #F6F3F1; --ink: #2A2530; --ink2: #4F4858; --ink3: #6B6276;
   --rose: #CF6585; --rose-l: #F0A1B6; --rose-t: rgba(207, 101, 133, .14);
   --lilac: #7F66CF; --lilac-l: #C9B8F2; --lilac-t: rgba(143, 118, 218, .16);
   --mint: #3F8F7E; --amber: #B7791F; --danger: #B4344F;
