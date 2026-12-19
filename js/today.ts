@@ -127,11 +127,11 @@ function nextCard() {
     const past = a.fertile.to < T;
     fert = past && a.ovuConfirmed
       ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
-      : `<div class="sep small">${t('Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}</div>`;
+      : `<div class="sep small">${t(a.fertileProvisional ? 'Fenêtre fertile provisoire : {r}' : 'Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}${a.fertileProvisional ? `<br><span style="color:var(--ink3)">${t('Calculée sans historique : elle s\'affinera après 2 cycles complets notés.')}</span>` : ''}</div>`;
   }
   // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
   if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
-    const why = ({ few: t('Fenêtre fertile : elle s\'affichera après 2 cycles complets notés.'), wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.') } as Record<string, string>)[a.fertileReason || ''];
+    const why = ({ wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.') } as Record<string, string>)[a.fertileReason || ''];
     if (why) fert = `<div class="sep small">${why}</div>`;
   }
   let modeInfo = '';

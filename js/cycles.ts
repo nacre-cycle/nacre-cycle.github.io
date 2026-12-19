@@ -38,6 +38,7 @@ export interface Analysis {
   fertile: Window | null;
   ovulation: Window | null;
   fertileReason: string | null; // pourquoi la fenêtre est masquée
+  fertileProvisional: boolean; // moins de 2 cycles complets : marge élargie, « provisoire »
   ovuConfirmed: string | null; // conception : montée de température détectée
   lhPositive: string | null;
   pack: { day: number; active: number; breakStart: string; breakEnd: string; inBreak: boolean } | null;
@@ -130,7 +131,7 @@ export function analyze(s: State, today: string): Analysis {
     cycleDay: lastStart ? diff(lastStart, today) + 1 : null,
     inPeriod: false, periodDay: null,
     kind: 'normal', len: 28, periodLen: 5, half: 5, wide: false, confidence: 'low', basis: 'default',
-    next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null,
+    next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
   };
@@ -229,12 +230,13 @@ export function analyze(s: State, today: string): Analysis {
   const conception = p.mode === 'conception';
   if (!s.settings.fertile) a.fertileReason = 'off';
   else if (p.mode === 'perimenopause') a.fertileReason = 'peri';
-  else if (lengths.length < 2 && !conception) a.fertileReason = 'few';
   else if (a.wide && !conception) a.fertileReason = 'wide';
   if (!a.fertileReason) {
     // Phase lutéale ≈ 13 jours (Bull 2019) : ovulation ≈ 13 jours avant la date centrale des prochaines règles,
     // avec une marge qui grandit avec l'incertitude des cycles (± 1 jour + la moitié de la fourchette).
-    const m = 1 + Math.round(a.half / 2);
+    // Moins de 2 cycles complets : fenêtre provisoire (durée déclarée ou 28 jours), marge de 3 jours autour de l'ovulation (1 + 2).
+    a.fertileProvisional = lengths.length < 2;
+    const m = a.fertileProvisional ? 3 : 1 + Math.round(a.half / 2);
     let ov: Window = { from: addDays(a.center, -13 - m), to: addDays(a.center, -13 + m) };
     const cycleEnd = addDays(a.next.to, 0);
     if (conception) {

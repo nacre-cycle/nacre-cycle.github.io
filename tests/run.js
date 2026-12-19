@@ -69,7 +69,7 @@ eq(weightedMedian([28, 30, 26, 29, 31, 27]), 29, 'médiane pondérée (3 dernier
   s.profile.cycleLen = 30;
   const a = analyze(s, '2026-03-10');
   eq([a.basis, a.len, a.half, a.confidence], ['declared', 30, 5, 'low'], 'démarrage : durée déclarée, ± 5, confiance faible');
-  eq(a.fertileReason, 'few', 'fenêtre fertile masquée sous 2 cycles');
+  ok(a.fertile && a.fertileProvisional, 'fenêtre fertile provisoire sous 2 cycles');
   const b = analyze(defaultState(), '2026-03-10');
   eq(b.kind, 'none', 'aucune donnée : pas de prévision');
 }
