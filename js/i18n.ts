@@ -1,0 +1,66 @@
+// Traduction « façon gettext » : le texte français est la clé. t('Bonjour {nom}', { nom }) → texte dans la langue choisie.
+// Un texte absent du dictionnaire s'affiche en français (jamais d'écran cassé).
+import { parse } from './core.ts';
+import en from './lang/en.ts';
+import es from './lang/es.ts';
+import pt from './lang/pt.ts';
+import de from './lang/de.ts';
+import it from './lang/it.ts';
+
+export const LANGS: Record<string, { name: string; dict: Record<string, string> | null }> = {
+  fr: { name: 'Français', dict: null },
+  en: { name: 'English', dict: en },
+  es: { name: 'Español', dict: es },
+  pt: { name: 'Português (Brasil)', dict: pt },
+  de: { name: 'Deutsch', dict: de },
+  it: { name: 'Italiano', dict: it },
+};
+const LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT' };
+
+let lang = 'fr';
+export const getLang = () => lang;
+export const setLang = (l: string) => {
+  lang = LANGS[l] ? l : 'fr';
+  document.documentElement.lang = lang;
+};
+/** Langue du téléphone si elle est disponible, sinon français. */
+export const guessLang = () => {
+  for (const l of navigator.languages || [navigator.language || 'fr']) {
+    const k = String(l).slice(0, 2).toLowerCase();
+    if (LANGS[k]) return k;
+  }
+  return 'fr';
+};
+
+export function t(key: string, p?: Record<string, string | number>): string {
+  const d = LANGS[lang]?.dict;
+  let s = (d && d[key]) || key;
+  if (p) for (const k in p) s = s.split('{' + k + '}').join(String(p[k]));
+  return s;
+}
+/** Pluriel simple : tn(3, '{n} jour', '{n} jours'). */
+export const tn = (n: number, one: string, many: string) => t(Math.abs(n) === 1 ? one : many, { n });
+
+const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang], o);
+/** « jeudi 19 décembre » */
+export const fmtLong = (s: string) => cap(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s)));
+/** « 19 décembre » */
+export const fmtDM = (s: string) => fmt({ day: 'numeric', month: 'long' }).format(parse(s));
+/** « 19 déc. 2026 » */
+export const fmtShort = (s: string) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(parse(s));
+export const fmtMonth = (s: string) => cap(fmt({ month: 'long', year: 'numeric' }).format(parse(s)));
+export const weekdaysShort = () => {
+  const f = fmt({ weekday: 'narrow' });
+  return [0, 1, 2, 3, 4, 5, 6].map((i) => f.format(new Date(2024, 0, 1 + i, 12))); // 1er janvier 2024 = lundi
+};
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** « Entre le 3 et le 7 janvier » : le premier jour sans le mois s'il est le même (sauf en anglais). */
+export function fmtRange(a: string, b: string) {
+  const same = a.slice(0, 7) === b.slice(0, 7);
+  const left = same && lang !== 'en' ? String(parse(a).getDate()) : fmtDM(a);
+  return t('Entre le {a} et le {b}', { a: left, b: fmtDM(b) });
+}
+
+/** Nombre au format de la langue (« 4,7 » en français). */
+export const fmtNum = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 }).format(n);

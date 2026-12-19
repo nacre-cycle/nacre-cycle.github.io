@@ -1,0 +1,215 @@
+// Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { S, on, view, commit, openSheet, toast, render } from './app.ts';
+import { addDays, diff, esc, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtLong, fmtRange, fmtDM } from './i18n.ts';
+import { confLabel, flowLabel } from './labels.ts';
+import { visibleAlerts, logAlerts } from './alerts.ts';
+import * as store from './store.ts';
+import type { Flow } from './model.ts';
+
+const tabs = () => [
+  ['today', 'today', t('Aujourd\'hui')],
+  ['calendar', 'calendar', t('Calendrier')],
+  ['history', 'history', t('Historique')],
+  ['settings', 'settings', t('Réglages')],
+];
+export const bg = () => '<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
+
+const screens: Record<string, () => string> = {};
+export const screen = (name: string, fn: () => string) => { screens[name] = fn; };
+
+view('shell', () => {
+  const nav = tabs().map(([id, ic, label]) => `<button class="tab" data-a="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></button>`).join('');
+  return `${bg()}<main class="wrap" id="main">${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>`;
+});
+
+/* ---------- Anneau ---------- */
+const R = 100, CIRC = 2 * Math.PI * R;
+function arc(from: number, to: number, total: number, stroke: string, w = 14, dash = '') {
+  const a = Math.max(0, from - 1) / total, b = Math.min(total, to) / total;
+  if (b <= a) return '';
+  const len = (b - a) * CIRC;
+  return `<circle cx="125" cy="125" r="${R}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash || `${Math.max(1, len - 4)} ${CIRC}`}" stroke-dashoffset="${-a * CIRC - 2}" transform="rotate(-90 125 125)"/>`;
+}
+function marker(pos: number, total: number) {
+  const ang = (pos / total) * 2 * Math.PI - Math.PI / 2;
+  const x = 125 + R * Math.cos(ang), y = 125 + R * Math.sin(ang);
+  return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
+}
+function ring(inner: string, parts: string) {
+  return `<div class="ringwrap">
+  <svg viewBox="0 0 250 250" width="250" height="250" aria-hidden="true">
+    <defs>
+      <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A1B6"/><stop offset="1" stop-color="#CF6585"/></linearGradient>
+      <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F2"/><stop offset="1" stop-color="#8F76DA"/></linearGradient>
+    </defs>
+    <circle cx="125" cy="125" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>
+    <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>
+    ${parts}
+  </svg>
+  <div class="disc glass">${inner}</div>
+</div>`;
+}
+
+function mainVisual() {
+  const a = S.a;
+  const p = S.state.profile;
+  if (a.kind === 'pregnancy') {
+    const w = a.pregnancyWeek;
+    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse')}</span>` : `<span class="n sm">${t('Grossesse')}</span>`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
+  }
+  if (a.kind === 'postpartum') {
+    const w = p.birth ? Math.floor(diff(p.birth, today()) / 7) : null;
+    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('depuis la naissance')}</span>` : `<span class="n sm">${t('Post-partum')}</span>`, '');
+  }
+  if (a.kind === 'pack' && a.pack) {
+    const k = a.pack;
+    const parts = arc(k.active + 1, 28, 28, 'url(#gr)') + arc(1, k.active, 28, 'url(#gf)', 6) + marker(k.day - 0.5, 28);
+    return ring(k.inBreak ? `<span class="k">${t('Semaine')}</span><span class="n sm">${t('de pause')}</span><span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${t('Comprimé')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
+  }
+  if (a.cycleDay === null) {
+    return ring(`<span class="n sm">${t('Bienvenue')}</span><span class="k">${t('Note tes règles pour commencer')}</span>`, '');
+  }
+  const L = Math.max(a.len, a.cycleDay);
+  let parts = '';
+  if (a.kind === 'normal') {
+    const curPer = a.periods.length && a.periods[a.periods.length - 1].start === a.lastStart ? a.periods[a.periods.length - 1].len : a.periodLen;
+    parts += arc(1, Math.max(curPer, a.inPeriod ? a.periodDay! : 0) || a.periodLen, L, 'url(#gr)');
+    if (a.fertile && a.lastStart) parts += arc(diff(a.lastStart, a.fertile.from) + 1, diff(a.lastStart, a.fertile.to) + 1, L, 'url(#gf)');
+  }
+  parts += marker(Math.min(a.cycleDay, L) - 0.5, L);
+  return ring(`<span class="k">${t('Jour')}</span><span class="n">${a.cycleDay}</span><span class="k">${t('de ton cycle')}</span>`, parts);
+}
+
+const confBars = (c: string) => `<span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i < ({ high: 3, mid: 2, low: 1 } as any)[c] ? 'on' : ''}"></i>`).join('')}</span>`;
+
+function nextCard() {
+  const a = S.a;
+  const T = today();
+  if (a.kind === 'suppressed') {
+    return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Les saignements peuvent être imprévisibles avec ta contraception. Tu peux quand même tout noter : ton historique reste utile, par exemple pour en parler à un ou une professionnelle de santé.')}</p></section>`;
+  }
+  if (a.kind === 'pregnancy') {
+    return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p><h3>${t('Prévisions et alertes en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. En cas de saignements pendant la grossesse, demande un avis médical.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
+  }
+  if (a.kind === 'postpartum') {
+    return `<section class="card glass"><p class="eyebrow">${t('Après l\'accouchement')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${t('Tes règles reviendront à leur rythme, souvent plus tard en cas d\'allaitement. Note-les quand elles reviennent : les prévisions repartiront de là.')}</p></section>`;
+  }
+  if (a.kind === 'none' || !a.next) {
+    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p></section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas encore de prévision')}</h3><p class="muted">${t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.')}</p></section>`;
+  }
+  if (a.inPeriod) {
+    const cur = (S.state.days[T]?.flow as Flow) || null;
+    const chips = (['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('');
+    return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2><p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
+  }
+  let when: string;
+  const d1 = diff(T, a.next.from), d2 = diff(T, a.next.to);
+  if (a.late > 0) when = `<span style="color:var(--amber);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
+  else if (d1 <= 0) when = t('Elles peuvent arriver d\'un jour à l\'autre');
+  else when = t('Dans {a} à {b} jours', { a: d1, b: d2 });
+  const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles');
+  const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
+  let fert = '';
+  if (a.fertile && a.kind === 'normal') {
+    const past = a.fertile.to < T;
+    fert = past && a.ovuConfirmed
+      ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
+      : `<div class="sep small">${t('Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}</div>`;
+  }
+  const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
+  return `<section class="card glass">
+    <p class="eyebrow">${title}</p>
+    <h2>${fmtRange(a.next.from, a.next.to)}</h2>
+    <p class="muted" style="margin:2px 0 10px">${when}</p>
+    <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
+    ${wide}${recent}${fert}
+  </section>`;
+}
+
+function alertsHtml() {
+  const list = visibleAlerts(S.state, S.a);
+  if (logAlerts(S.state, list)) store.save(S.state);
+  return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
+    <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text)}</p>
+    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link === 'late' ? 'late' : 'emergency'}">${x.link === 'late' ? t('Causes possibles') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
+  </section>`).join('');
+}
+
+function remindersHtml() {
+  const s = S.state, a = S.a, T = today();
+  let out = '';
+  // Pilule du jour (plaquette en cours, hors pause).
+  if (s.settings.remind.pill && a.kind === 'pack' && a.pack && !a.pack.inBreak && s.profile.contra === 'pill') {
+    const v = s.days[T]?.pill;
+    out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde la notice de ta pilule pour savoir quoi faire.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
+    <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div></section>`;
+  }
+  // Règles bientôt.
+  if (s.settings.remind.period && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
+    const d = diff(T, a.next.from);
+    if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 0">${tn(d, 'Tes règles pourraient commencer d\'ici {n} jour.', 'Tes règles pourraient commencer d\'ici {n} jours.')}</p></section>`;
+  }
+  // Sauvegarde mensuelle.
+  const days = Object.keys(s.days).length;
+  const last = s.settings.lastExport || 0;
+  const snooze = s.settings.exportSnooze || 0;
+  if (s.settings.remind.export && !s.demo && days >= 10 && Date.now() - Math.max(last, snooze) > 30 * 864e5) {
+    out += `<section class="card glass alert info"><b>${t('Pense à ta sauvegarde')}</b><p class="small" style="margin:4px 0 8px">${t('Tes données sont seulement sur ce téléphone. Une sauvegarde chiffrée te protège si tu le perds ou le changes.')}</p><div class="row"><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button><button class="link" style="color:var(--ink2)" data-a="export-snooze">${t('Plus tard')}</button></div></section>`;
+  }
+  // Première fois que la fenêtre fertile s'affiche.
+  if (a.fertile && !s.settings.fertileAck) {
+    out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
+  }
+  return out;
+}
+
+screen('today', () => {
+  const s = S.state, a = S.a, T = today();
+  const protectedApp = store.isProtected();
+  const head = `<header class="top">${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
+  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>` : '';
+  let mainBtn = '';
+  if (a.kind !== 'pregnancy') {
+    mainBtn = a.inPeriod
+      ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button>`
+      : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
+  }
+  const sc = [['drop', t('Flux'), 'flow'], ['pulse', t('Douleur'), 'pain'], ['smile', t('Humeur'), 'mood'], ['spark', t('Symptômes'), 'sym'], ['note', t('Note'), 'note']]
+    .map(([ic, l, sec]) => `<button class="shortcut glass" data-a="open" data-sheet="day" data-date="${T}" data-sec="${sec}">${icon(ic, 22)}<span>${l}</span></button>`).join('');
+  const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${remindersHtml()}${mainBtn}<p class="small" style="margin:18px 4px 0">${t('Aujourd\'hui, je note…')}</p><div class="shortcuts">${sc}</div>${foot}`;
+});
+
+/* ---------- Actions ---------- */
+const touch = (d: string) => { S.state.days[d] = { ...(S.state.days[d] || {}), u: Date.now() }; return S.state.days[d]; };
+
+on('period-start', () => {
+  const T = today();
+  commit((s) => {
+    const d = touch(T);
+    if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
+    delete s.periodDone;
+    if (s.profile.mode === 'pregnancy') return;
+  });
+  toast(t('C\'est noté. Prends soin de toi.'));
+});
+on('flow-today', (el) => {
+  const T = today();
+  commit(() => { const d = touch(T); d.flow = el.dataset.flow as Flow; delete d.auto; });
+});
+on('period-end', () => openSheet({ type: 'endday' }));
+on('alert-close', (el) => commit((s) => { s.alerts.dismissed[el.dataset.id!] = el.dataset.key!; }));
+on('pill', (el) => commit(() => { const d = touch(today()); d.pill = el.dataset.v as any; }));
+on('export-snooze', () => commit((s) => { s.settings.exportSnooze = Date.now(); }));
+on('fertile-ack', () => commit((s) => { s.settings.fertileAck = true; }));
+on('fertile-off', () => commit((s) => { s.settings.fertile = false; s.settings.fertileAck = true; }));
+on('lock-now', async () => { await store.lock(); S.locked = true; S.sheets = []; render(); });
+import { onInput } from './app.ts';
+onInput('pack-start', (el) => {
+  const v = (el as HTMLInputElement).value;
+  if (v) commit((s) => { s.profile.packStart = v; });
+});
+void esc;

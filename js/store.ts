@@ -1,0 +1,252 @@
+// Stockage chiffré sur l'appareil (IndexedDB). Rien ne quitte le téléphone.
+// Sans code : une clé aléatoire non exportable, gardée par le navigateur.
+// Avec code : une clé de données aléatoire, emballée (chiffrée) par une clé dérivée du code ;
+// en option, une deuxième copie emballée par le verrou du téléphone (clé d'accès / passkey, extension PRF).
+import * as C from './crypto.ts';
+import { normalize, type State } from './model.ts';
+
+const DB = 'nacre';
+const ST = 'kv';
+
+function db(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(ST);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function get<T = any>(k: string): Promise<T | undefined> {
+  const d = await db();
+  return new Promise((res, rej) => {
+    const r = d.transaction(ST).objectStore(ST).get(k);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function put(entries: Record<string, any>, del: string[] = []) {
+  const d = await db();
+  return new Promise<void>((res, rej) => {
+    const tx = d.transaction(ST, 'readwrite');
+    const os = tx.objectStore(ST);
+    for (const k in entries) os.put(entries[k], k);
+    for (const k of del) os.delete(k);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+export interface Meta {
+  v: 1;
+  prot: 'none' | 'pin';
+  pin?: { salt: string; iter: number; wrap: C.Box; len: number };
+  bio?: { id: string; salt: string; wrap: C.Box };
+  fails?: number;
+  lockUntil?: number;
+}
+
+let key: CryptoKey | null = null;
+let meta: Meta | null = null;
+let bioKek: CryptoKey | null = null; // gardée en mémoire après un déverrouillage par le téléphone
+
+export const getMeta = () => meta;
+export const isProtected = () => meta?.prot === 'pin';
+export const hasBio = () => !!meta?.bio;
+
+/** Premier accès : 'new' (rien), 'open' (pas de code, état chargé) ou 'locked' (code demandé). */
+export async function boot(): Promise<{ status: 'new' | 'open' | 'locked'; state?: State }> {
+  meta = (await get<Meta>('meta')) || null;
+  if (!meta) return { status: 'new' };
+  if (meta.prot === 'none') {
+    key = (await get<CryptoKey>('dk')) || null;
+    if (!key) throw new Error('clé absente');
+    return { status: 'open', state: await readState() };
+  }
+  return { status: 'locked' };
+}
+
+async function readState(): Promise<State> {
+  const box = await get<C.Box>('blob');
+  if (!box) return normalize(null);
+  return normalize(JSON.parse(await C.openText(key!, box)));
+}
+
+export async function create(state: State) {
+  key = await C.newKey();
+  meta = { v: 1, prot: 'none' };
+  await put({ meta, dk: key, blob: await C.seal(key, JSON.stringify(state)) });
+}
+
+let pending: State | null = null;
+let timer: any = 0;
+let chain: Promise<void> = Promise.resolve();
+/** Enregistre (chiffré) en regroupant les saisies rapprochées. */
+export function save(state: State) {
+  pending = state;
+  clearTimeout(timer);
+  timer = setTimeout(flush, 250);
+}
+export function flush() {
+  clearTimeout(timer);
+  if (!pending || !key) return chain;
+  const s = pending;
+  pending = null;
+  const k = key;
+  chain = chain.then(async () => put({ blob: await C.seal(k, JSON.stringify(s)) })).catch((e) => console.error(e));
+  return chain;
+}
+
+/** Oublie la clé et les données en mémoire (verrouillage). */
+export async function lock() {
+  await flush();
+  key = null;
+  bioKek = null;
+}
+
+const delays = [0, 0, 0, 0, 0, 30, 60, 300, 900, 3600];
+export const lockedFor = () => Math.max(0, Math.ceil(((meta?.lockUntil || 0) - Date.now()) / 1000));
+
+/** Déverrouille avec le code. Après 5 erreurs : attente croissante, jamais d'effacement. */
+export async function unlockPin(pin: string): Promise<State | null> {
+  if (!meta?.pin) return null;
+  if (lockedFor() > 0) return null;
+  try {
+    const kek = await C.deriveKey(pin, C.unb64(meta.pin.salt), meta.pin.iter);
+    const raw = await C.openBytes(kek, meta.pin.wrap);
+    key = await C.importRaw(raw);
+    raw.fill(0);
+    meta.fails = 0;
+    meta.lockUntil = 0;
+    await put({ meta });
+    return await readState();
+  } catch {
+    meta.fails = (meta.fails || 0) + 1;
+    meta.lockUntil = Date.now() + delays[Math.min(meta.fails, delays.length - 1)] * 1000;
+    await put({ meta });
+    return null;
+  }
+}
+
+/** Change la protection : nouvelle clé de données, emballée par le code (et le verrou du téléphone si demandé). */
+async function rekey(state: State, pin: string | null, bio: { id: string; salt: string; kek: CryptoKey } | null) {
+  if (!pin) {
+    key = await C.newKey();
+    meta = { v: 1, prot: 'none' };
+    bioKek = null;
+    await put({ meta, dk: key, blob: await C.seal(key, JSON.stringify(state)) });
+    return;
+  }
+  const raw = C.rawKey();
+  const salt = C.randomBytes(16);
+  const kek = await C.deriveKey(pin, salt);
+  const m: Meta = { v: 1, prot: 'pin', pin: { salt: C.b64(salt), iter: C.PIN_ITER, wrap: await C.seal(kek, raw), len: pin.length } };
+  if (bio) m.bio = { id: bio.id, salt: bio.salt, wrap: await C.seal(bio.kek, raw) };
+  key = await C.importRaw(raw);
+  raw.fill(0);
+  meta = m;
+  bioKek = bio?.kek || null;
+  await put({ meta, blob: await C.seal(key, JSON.stringify(state)) }, ['dk']);
+}
+
+export async function setPin(state: State, pin: string) {
+  const bio = meta?.bio && bioKek ? { id: meta.bio.id, salt: meta.bio.salt, kek: bioKek } : null;
+  await rekey(state, pin, bio);
+}
+export const removePin = (state: State) => rekey(state, null, null);
+
+export async function checkPin(pin: string) {
+  if (!meta?.pin) return false;
+  try {
+    await C.openBytes(await C.deriveKey(pin, C.unb64(meta.pin.salt), meta.pin.iter), meta.pin.wrap);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------- Déverrouillage par le verrou du téléphone (clé d'accès + PRF) ---------- */
+const rp = () => location.hostname;
+export const bioSupported = () => !!(window.PublicKeyCredential && navigator.credentials && location.protocol === 'https:');
+
+async function prfKek(id: Uint8Array, salt: Uint8Array): Promise<CryptoKey | null> {
+  const cred: any = await navigator.credentials.get({
+    publicKey: {
+      challenge: C.randomBytes(32) as BufferSource,
+      rpId: rp(),
+      allowCredentials: [{ type: 'public-key', id: id as BufferSource }],
+      userVerification: 'required',
+      extensions: { prf: { eval: { first: salt } } } as any,
+    },
+  });
+  const out = cred?.getClientExtensionResults?.().prf?.results?.first;
+  return out ? C.deriveFromBytes(out, salt) : null;
+}
+
+/** Active le secours par le verrou du téléphone. Demande le code actuel (pour ré-emballer la clé). */
+export async function enableBio(state: State, pin: string): Promise<'ok' | 'unsupported' | 'cancel' | 'badpin'> {
+  if (!(await checkPin(pin))) return 'badpin';
+  try {
+    const cred: any = await navigator.credentials.create({
+      publicKey: {
+        challenge: C.randomBytes(32) as BufferSource,
+        rp: { id: rp(), name: 'Nacre' },
+        user: { id: C.randomBytes(16) as BufferSource, name: 'nacre', displayName: 'Nacre' },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { userVerification: 'required', residentKey: 'discouraged', authenticatorAttachment: 'platform' },
+        extensions: { prf: {} } as any,
+      },
+    });
+    if (!cred) return 'cancel';
+    if (!cred.getClientExtensionResults?.().prf?.enabled) return 'unsupported';
+    const id = new Uint8Array(cred.rawId);
+    const salt = C.randomBytes(32);
+    const kek = await prfKek(id, salt);
+    if (!kek) return 'unsupported';
+    await rekey(state, pin, { id: C.b64(id), salt: C.b64(salt), kek });
+    return 'ok';
+  } catch (e: any) {
+    return e?.name === 'NotAllowedError' ? 'cancel' : 'unsupported';
+  }
+}
+
+export async function unlockBio(): Promise<State | null> {
+  if (!meta?.bio) return null;
+  try {
+    const kek = await prfKek(C.unb64(meta.bio.id), C.unb64(meta.bio.salt));
+    if (!kek) return null;
+    const raw = await C.openBytes(kek, meta.bio.wrap);
+    key = await C.importRaw(raw);
+    raw.fill(0);
+    bioKek = kek;
+    meta.fails = 0;
+    meta.lockUntil = 0;
+    await put({ meta });
+    return await readState();
+  } catch {
+    return null;
+  }
+}
+
+export async function disableBio(state: State, pin: string) {
+  if (!(await checkPin(pin))) return false;
+  bioKek = null;
+  if (meta) delete meta.bio;
+  await rekey(state, pin, null);
+  return true;
+}
+
+/** Efface tout ce que Nacre a enregistré sur cet appareil. */
+export async function wipe() {
+  key = null;
+  meta = null;
+  bioKek = null;
+  pending = null;
+  clearTimeout(timer);
+  const d = await db();
+  d.close();
+  await new Promise<void>((res) => {
+    const r = indexedDB.deleteDatabase(DB);
+    r.onsuccess = r.onerror = r.onblocked = () => res();
+  });
+  try { localStorage.clear(); sessionStorage.clear(); } catch {}
+}

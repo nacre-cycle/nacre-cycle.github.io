@@ -1,0 +1,282 @@
+// Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
+import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
+import { today } from './core.ts';
+import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
+import { icon } from './icons.ts';
+import { t, LANGS } from './i18n.ts';
+import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
+import type { Contra, Mode } from './model.ts';
+import { HORMONAL } from './model.ts';
+import { screen } from './today.ts';
+import * as store from './store.ts';
+
+const sw = (act: string, on: boolean, extra = '') => `<button class="switch" role="switch" aria-checked="${on}" data-a="${act}" ${extra}><span class="sr">${on ? t('Activé') : t('Désactivé')}</span></button>`;
+const li = (ic: string, title: string, sub: string, attrs: string, right = icon('chev', 18, 'chev')) =>
+  `<button class="li" ${attrs}>${icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
+const liSw = (ic: string, title: string, sub: string, act: string, val: boolean, extra = '') =>
+  `<div class="li">${icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${sw(act, val, extra)}</div>`;
+
+const lockLabel = (n: number) => (n === 0 ? t('Immédiatement') : n === 60 ? t('Après 1 minute') : n === 300 ? t('Après 5 minutes') : t('Après 15 minutes'));
+
+screen('settings', () => {
+  const s = S.state, p = s.profile, st = s.settings;
+  const prot = store.isProtected();
+  const cyc = p.cycleLen ? t('Cycle de {n} jours', { n: p.cycleLen }) : p.variable ? t('Cycle très variable') : t('Cycle : je ne sais pas');
+  return `<header class="top"><h1>${t('Réglages')}</h1></header>
+  <p class="section-title">${t('Mon profil')}</p>
+  <section class="list glass">
+    ${li('user', t('Ma situation'), modeLabel(p.mode), 'data-a="open" data-sheet="mode"')}
+    ${li('pill', t('Contraception'), contraLabel(p.contra) + (['pill', 'ring', 'patch'].includes(p.contra) ? ' · ' + regimenLabel(p.regimen) : ''), 'data-a="open" data-sheet="contra"')}
+    ${li('calendar', t('Durées habituelles'), cyc + (p.periodLen ? ' · ' + t('règles de {n} jours', { n: p.periodLen }) : ''), 'data-a="open" data-sheet="durations"')}
+    ${li('user', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}
+  </section>
+  <p class="section-title">${t('Saisie et prévisions')}</p>
+  <section class="list glass">
+    ${li('note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-a="open" data-sheet="categories"')}
+    ${liSw('spark', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}
+    ${li('bell', t('Alertes santé'), t('Activer ou désactiver chaque message'), 'data-a="open" data-sheet="alerts"')}
+    ${li('bell', t('Rappels'), t('Dans l\'app, à l\'ouverture'), 'data-a="open" data-sheet="reminders"')}
+  </section>
+  <p class="section-title">${t('Sécurité et discrétion')}</p>
+  <section class="list glass">
+    ${li('lock', t('Code de verrouillage'), prot ? t('Activé') : t('Désactivé (recommandé : l\'activer)'), 'data-a="open" data-sheet="pin"')}
+    ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
+    ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
+    ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas d\'emblème, textes neutres'), 'set-discreet', st.discreet)}
+  </section>
+  <p class="section-title">${t('Apparence')}</p>
+  <section class="list glass">
+    <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
+    <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
+    <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span>
+      <select class="field" style="width:auto;min-height:40px;padding:6px 10px" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
+  </section>
+  <p class="section-title">${t('Mes données')}</p>
+  <section class="list glass">
+    ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: new Date(st.lastExport).toLocaleDateString() }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
+    ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip'), 'data-a="open" data-sheet="import"')}
+    ${li('file', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
+    ${li('print', t('Rapport pour un ou une professionnelle de santé'), '', 'data-a="open" data-sheet="report"')}
+    ${s.demo ? li('trash', t('Retirer les données de démonstration'), '', 'data-a="demo-off"') : ''}
+    ${li('trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-a="open" data-sheet="wipe"')}
+  </section>
+  <p class="section-title">${t('Aide')}</p>
+  <section class="list glass">
+    ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
+    ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}
+    ${li('shield', t('Ce que Nacre voit et ne voit pas'), '', 'data-a="open" data-sheet="info" data-page="privacy"')}
+    ${li('info', t('À propos'), '', 'data-a="open" data-sheet="info" data-page="about"')}
+  </section>`;
+});
+
+on('set-fertile', () => commit((s) => { s.settings.fertile = !s.settings.fertile; }));
+on('set-discreet', () => commit((s) => { s.settings.discreet = !s.settings.discreet; }));
+on('set-theme', (el) => commit((s) => { s.settings.theme = el.dataset.v as any; }));
+onInput('set-lang', (el) => commit((s) => { s.settings.lang = (el as HTMLSelectElement).value; }));
+
+/* ---------- Situation ---------- */
+const MODES: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause'];
+export const modeHelp = (m: Mode) => ({
+  standard: t('Prévisions des règles et de la fenêtre fertile.'),
+  conception: t('Fenêtre fertile mise en avant, température et tests d\'ovulation.'),
+  pregnancy: t('Prévisions et alertes en pause, semaines de grossesse.'),
+  postpartum: t('Prévisions en pause jusqu\'au retour des règles.'),
+  perimenopause: t('Cycles qui changent, bouffées de chaleur, sommeil.'),
+})[m];
+sheetView('mode', () => {
+  const p = S.state.profile;
+  const extra = p.mode === 'pregnancy'
+    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${p.pregStart || S.a.lastStart || ''}" data-in="m-preg" data-on="change">`
+    : p.mode === 'postpartum'
+      ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
+         <div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`
+      : '';
+  return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
+  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>`).join('')}
+  <div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('Cycles irréguliers connus')}</b><br><span class="small">${t('SOPK ou autre : fourchettes plus larges, pas d\'alerte d\'irrégularité.')}</span></span>${sw('m-irr', !!p.irregular)}</div>
+  ${extra}
+  <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+on('m-set', (el) => commit((s) => {
+  const m = el.dataset.v as Mode;
+  s.profile.mode = m;
+  if (m === 'pregnancy' && !s.profile.pregStart) s.profile.pregStart = S.a.lastStart || undefined;
+  if (m === 'postpartum' && !s.profile.birth) s.profile.birth = today();
+  if (m === 'conception') s.settings.fertile = true;
+}));
+on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
+on('m-bf', () => commit((s) => { s.profile.breastfeeding = !s.profile.breastfeeding; }));
+onInput('m-preg', (el) => commit((s) => { s.profile.pregStart = (el as HTMLInputElement).value || undefined; }));
+onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputElement).value || undefined; }));
+
+/* ---------- Contraception ---------- */
+export const CONTRAS: Contra[] = ['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'];
+export function contraBody(prefix: string, c: Contra, regimen?: string, packStart?: string) {
+  const reg = ['pill', 'ring', 'patch'].includes(c)
+    ? `<h3>${t('Comment tu la prends')}</h3><div class="chips">${(c === 'pill' ? ['21_7', '24_4', 'cont'] : ['21_7', 'cont']).map((r) => `<button class="chip" data-a="${prefix}-reg" data-v="${r}" aria-pressed="${(regimen || '21_7') === r}">${regimenLabel(r)}</button>`).join('')}</div>
+       ${(regimen || '21_7') !== 'cont' ? `<label class="lab" for="${prefix}-pack">${c === 'pill' ? t('Premier jour de ta plaquette actuelle') : t('Premier jour du cycle actuel (pose)')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">` : ''}`
+    : '';
+  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${reg}`;
+}
+sheetView('contra', () => {
+  const p = S.state.profile;
+  return `<h2>${t('Contraception')}</h2><p class="muted">${t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
+  ${contraBody('ct', p.contra, p.regimen, p.packStart)}
+  <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+on('ct-set', (el) => commit((s) => {
+  const prev = s.profile.contra;
+  const next = el.dataset.v as Contra;
+  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) s.profile.contraStop = today();
+  if (HORMONAL.includes(next)) delete s.profile.contraStop;
+  s.profile.contra = next;
+  if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';
+}));
+on('ct-reg', (el) => commit((s) => { s.profile.regimen = el.dataset.v as any; }));
+onInput('ct-pack', (el) => commit((s) => { s.profile.packStart = (el as HTMLInputElement).value || undefined; }));
+
+/* ---------- Durées, année de naissance ---------- */
+sheetView('durations', () => {
+  const p = S.state.profile;
+  return `<h2>${t('Durées habituelles')}</h2><p class="muted">${t('Utilisées tant que Nacre n\'a pas assez de cycles notés. Ensuite, ce sont tes vrais cycles qui comptent.')}</p>
+  <h3>${t('Durée du cycle')}</h3>
+  <div class="stepper"><button class="glass" data-a="du" data-f="cycleLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${p.cycleLen || '–'}</output><button class="glass" data-a="du" data-f="cycleLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+  <div class="chips" style="justify-content:center"><button class="chip" data-a="du-unknown" aria-pressed="${!p.cycleLen && !p.variable}">${t('Je ne sais pas')}</button><button class="chip" data-a="du-var" aria-pressed="${!!p.variable}">${t('Très variable')}</button></div>
+  <h3>${t('Durée des règles')}</h3>
+  <div class="stepper"><button class="glass" data-a="du" data-f="periodLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${p.periodLen || '–'}</output><button class="glass" data-a="du" data-f="periodLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+  <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+on('du', (el) => commit((s) => {
+  const f = el.dataset.f as 'cycleLen' | 'periodLen';
+  const def = f === 'cycleLen' ? 28 : 5;
+  const [min, max] = f === 'cycleLen' ? [15, 90] : [1, 15];
+  s.profile[f] = Math.min(max, Math.max(min, (s.profile[f] || def) + (s.profile[f] ? Number(el.dataset.d) : 0)));
+  if (f === 'cycleLen') s.profile.variable = false;
+}));
+on('du-unknown', () => commit((s) => { delete s.profile.cycleLen; s.profile.variable = false; }));
+on('du-var', () => commit((s) => { s.profile.variable = !s.profile.variable; if (s.profile.variable) delete s.profile.cycleLen; }));
+
+sheetView('birth', () => {
+  const y = Number(today().slice(0, 4));
+  return `<h2>${t('Année de naissance')}</h2><p class="muted">${t('Les repères changent selon l\'âge (adolescence, après 40 ans). Facultatif.')}</p>
+  <select class="field" style="margin-top:12px" data-in="birth" data-on="change" aria-label="${t('Année de naissance')}"><option value="">${t('Je préfère ne pas le dire')}</option>${Array.from({ length: 60 }, (_, i) => y - 9 - i).map((v) => `<option ${S.state.profile.birthYear === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+  <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+onInput('birth', (el) => commit((s) => { const v = Number((el as HTMLSelectElement).value); if (v) s.profile.birthYear = v; else delete s.profile.birthYear; }));
+
+/* ---------- Catégories de saisie ---------- */
+sheetView('categories', () => {
+  const sh = S.state.settings.show;
+  const row = (k: keyof typeof sh, ic: string, title: string, sub: string) => `<div class="li" style="padding:12px 0">${icon(ic)}<span class="lt"><b>${title}</b><small>${sub}</small></span>${sw('cat', sh[k], `data-k="${k}"`)}</div>`;
+  return `<h2>${t('Ce que je note')}</h2><p class="muted">${t('Affiche seulement ce qui t\'est utile. Le flux, la douleur, les symptômes, l\'humeur et la note sont toujours là.')}</p>
+  ${row('energy', 'sun', t('Énergie et sommeil'), '')}
+  ${row('meds', 'pill', t('Médicaments'), t('Antidouleurs, fer…'))}
+  ${row('dis', 'drop', t('Pertes'), '')}
+  ${row('sex', 'heart', t('Rapports'), t('Masqué par défaut'))}
+  ${row('temp', 'temp', t('Température, tests, glaire'), t('Toujours affichés en mode grossesse souhaitée'))}
+  <div class="btns"><button class="btn soft" data-a="open" data-sheet="custom" data-kind="sym">${t('Mes symptômes')}</button><button class="btn soft" data-a="open" data-sheet="custom" data-kind="mood">${t('Mes humeurs')}</button></div>
+  <button class="btn" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+on('cat', (el) => commit((s) => { const k = el.dataset.k as keyof typeof s.settings.show; s.settings.show[k] = !s.settings.show[k]; }));
+
+/* ---------- Alertes, rappels ---------- */
+sheetView('alerts', () => {
+  const dis = S.state.settings.disabledAlerts;
+  return `<h2>${t('Alertes santé')}</h2><p class="muted">${t('Des messages calmes quand quelque chose mérite peut-être un avis médical. Jamais de diagnostic, jamais de notification.')}</p>
+  <section class="list glass" style="margin-top:12px">${ALERT_IDS.map((id) => `<div class="li"><span class="lt"><b>${t(ALERT_LABELS[id])}</b></span>${sw('al-tog', !dis.includes(id), `data-id="${id}"`)}</div>`).join('')}</section>
+  <p class="small">${t('La page des signes d\'urgence reste toujours accessible dans l\'aide.')}</p>
+  <button class="btn soft" data-a="open" data-sheet="alertlog">${t('Journal des alertes')}</button>`;
+});
+on('al-tog', (el) => commit((s) => {
+  const id = el.dataset.id!;
+  const d = s.settings.disabledAlerts;
+  s.settings.disabledAlerts = d.includes(id) ? d.filter((x) => x !== id) : [...d, id];
+}));
+sheetView('reminders', () => {
+  const r = S.state.settings.remind;
+  return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Les vraies notifications arriveront avec la version des stores (contenu masqué sur l\'écran de verrouillage).')}</p>
+  <section class="list glass" style="margin-top:12px">
+    <div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
+    ${r.period ? `<div style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
+    <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Avec une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
+    <div class="li"><span class="lt"><b>${t('Sauvegarde mensuelle')}</b><small>${t('Recommandé : c\'est ton seul filet de sécurité')}</small></span>${sw('rm', r.export, 'data-k="export"')}</div>
+  </section>
+  <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export'; s.settings.remind[k] = !s.settings.remind[k]; }));
+on('rm-days', (el) => commit((s) => { s.settings.remind.periodDays = Number(el.dataset.v); }));
+
+/* ---------- Code, verrou du téléphone, verrouillage automatique ---------- */
+sheetView('pin', (sh) => {
+  const prot = store.isProtected();
+  const step = sh.step || (prot ? 'menu' : 'new');
+  if (step === 'menu') {
+    return `<h2>${t('Code de verrouillage')}</h2><p class="muted">${t('Ton code protège la clé de chiffrement de tes données.')}</p>
+    <button class="btn" data-a="pin-step" data-step="old-change">${t('Changer le code')}</button>
+    <button class="btn soft" data-a="pin-step" data-step="old-remove">${t('Désactiver le code')}</button>`;
+  }
+  const titles: Record<string, string> = {
+    new: t('Choisis un code'), confirm: t('Confirme ton code'), 'old-change': t('Ton code actuel'), 'old-remove': t('Ton code actuel'),
+  };
+  return `<h2>${titles[step]}</h2>
+  <p class="muted">${step === 'new' ? t('4 à 6 chiffres. Évite ta date de naissance ou 1234.') : step === 'confirm' ? t('Tape-le une deuxième fois.') : t('Pour confirmer que c\'est bien toi.')}</p>
+  <input class="field" id="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" data-enter="pin-next" data-autofocus style="font-size:24px;letter-spacing:.4em;text-align:center;margin-top:14px">
+  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  <button class="btn" data-a="pin-next">${t('Continuer')}</button>`;
+});
+on('pin-step', (el) => replaceSheet({ type: 'pin', step: el.dataset.step }));
+on('pin-next', async () => {
+  const sh = S.sheets[S.sheets.length - 1];
+  const v = (document.getElementById('pin-in') as HTMLInputElement)?.value || '';
+  const step = sh.step || (store.isProtected() ? 'menu' : 'new');
+  if (step === 'new') {
+    if (!/^\d{4,6}$/.test(v)) return replaceSheet({ ...sh, step, err: t('Le code doit faire de 4 à 6 chiffres.') });
+    if (/^(\d)\1+$/.test(v) || '0123456789'.includes(v) || '9876543210'.includes(v)) return replaceSheet({ ...sh, step, err: t('Ce code est trop facile à deviner.') });
+    return replaceSheet({ type: 'pin', step: 'confirm', first: v });
+  }
+  if (step === 'confirm') {
+    if (v !== sh.first) return replaceSheet({ type: 'pin', step: 'new', err: t('Les deux codes ne correspondent pas. Recommence.') });
+    await store.setPin(S.state, v);
+    closeSheet();
+    toast(t('Code activé. Tes données sont protégées par ton code.'));
+    return;
+  }
+  if (step === 'old-change' || step === 'old-remove') {
+    if (!(await store.checkPin(v))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
+    if (step === 'old-change') return replaceSheet({ type: 'pin', step: 'new' });
+    await store.removePin(S.state);
+    closeSheet();
+    toast(t('Code désactivé.'));
+  }
+});
+
+sheetView('bio', (sh) => {
+  const has = store.hasBio();
+  if (!store.bioSupported()) return `<h2>${t('Déverrouiller avec le téléphone')}</h2><p class="muted">${t('Ce navigateur ne permet pas cette option. Elle fonctionne avec Chrome sur Android, sur le site sécurisé de Nacre.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+  return `<h2>${t('Déverrouiller avec le téléphone')}</h2>
+  <p class="muted">${t('Utilise l\'empreinte, le visage ou le code de ton téléphone pour ouvrir Nacre. C\'est aussi ton secours si tu oublies ton code : tes données ne sont pas perdues.')}</p>
+  <p class="small">${t('Techniquement : une clé d\'accès (passkey) gardée par ton téléphone protège une deuxième copie de ta clé de chiffrement. Ton empreinte ne quitte jamais le téléphone.')}</p>
+  <label class="lab" for="bio-pin">${t('Ton code Nacre, pour confirmer')}</label>
+  <input class="field" id="bio-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.4em;text-align:center">
+  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  <button class="btn" data-a="${has ? 'bio-off' : 'bio-on'}">${has ? t('Désactiver') : t('Activer')}</button>`;
+});
+on('bio-on', async () => {
+  const pin = (document.getElementById('bio-pin') as HTMLInputElement)?.value || '';
+  const r = await store.enableBio(S.state, pin);
+  const sh = S.sheets[S.sheets.length - 1];
+  if (r === 'ok') { closeSheet(); toast(t('C\'est activé.')); return; }
+  const err = { badpin: t('Code incorrect.'), cancel: t('Opération annulée.'), unsupported: t('Ton téléphone ou ton navigateur ne permet pas encore cette option (il faut une clé d\'accès compatible).') }[r];
+  replaceSheet({ ...sh, err });
+});
+on('bio-off', async () => {
+  const pin = (document.getElementById('bio-pin') as HTMLInputElement)?.value || '';
+  if (await store.disableBio(S.state, pin)) { closeSheet(); toast(t('Désactivé.')); }
+  else replaceSheet({ ...S.sheets[S.sheets.length - 1], err: t('Code incorrect.') });
+});
+
+sheetView('autolock', () => `<h2>${t('Verrouillage automatique')}</h2><p class="muted">${t('Quand Nacre passe en arrière-plan, elle se verrouille après ce délai.')}</p>
+  ${[0, 60, 300, 900].map((n) => `<button class="choice glass" data-a="autolock" data-v="${n}" aria-pressed="${S.state.settings.autolock === n}"><span class="grow">${lockLabel(n)}</span>${S.state.settings.autolock === n ? icon('check', 20) : ''}</button>`).join('')}`);
+on('autolock', (el) => { commit((s) => { s.settings.autolock = Number(el.dataset.v); }); closeSheet(); });
+
+void openSheet; void render;

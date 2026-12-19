@@ -1,0 +1,119 @@
+// Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
+import { S, on, commit, render, openSheet } from './app.ts';
+import { addDays, diff, parse, today } from './core.ts';
+import { stats, maxFlow, maxPain } from './cycles.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
+import { symLabel, flowLabel } from './labels.ts';
+import { isEmptyDay } from './model.ts';
+import { screen } from './today.ts';
+
+const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
+
+function dayClasses(d: string) {
+  const s = S.state, a = S.a, T = today();
+  const day = s.days[d];
+  const c: string[] = [];
+  if (day?.flow && day.flow !== 'spotting') c.push('bleed');
+  else if (day?.flow === 'spotting') c.push('spot');
+  else if (d > T || (a.late === 0 && d >= T)) {
+    if (a.kind === 'normal' || a.kind === 'pack') {
+      if (inWin(d, a.next) || a.upcoming.some((w) => inWin(d, w))) c.push('pred');
+    }
+  }
+  if (!c.includes('bleed') && a.kind === 'normal') {
+    if (inWin(d, a.fertile)) c.push('fert');
+    if (inWin(d, a.ovulation)) c.push('ovu');
+  }
+  const rest = day ? { ...day, flow: undefined } : undefined;
+  if (rest && !isEmptyDay(rest)) c.push('entry');
+  if (d === T) c.push('today');
+  if (d > T) c.push('future');
+  return c.join(' ');
+}
+
+screen('calendar', () => {
+  const m = S.month;
+  const first = m + '-01';
+  const start = addDays(first, -((parse(first).getDay() + 6) % 7)); // lundi
+  const T = today();
+  let cells = weekdaysShort().map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i);
+    if (i >= 35 && d.slice(0, 7) !== m) break;
+    const out = d.slice(0, 7) !== m;
+    const label = fmtShort(d);
+    cells += out
+      ? `<span class="cd out"></span>`
+      : `<button class="cd ${dayClasses(d)}" ${d > T ? 'disabled' : `data-a="open" data-sheet="day" data-date="${d}" data-key="${d}"`} aria-label="${label}">${Number(d.slice(8))}</button>`;
+  }
+  const a = S.a;
+  const info: string[] = [];
+  if (a.next && a.kind === 'normal') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Prochaines règles')} : ${fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')} : ${fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')} : ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  const prev = addDays(first, -1).slice(0, 7);
+  const next = addDays(first, 32).slice(0, 7);
+  return `<header class="top"><h1>${t('Calendrier')}</h1>${m !== T.slice(0, 7) ? `<button class="chip glass" data-a="cal-today">${t('Aujourd\'hui')}</button>` : ''}</header>
+  <section class="card glass">
+    <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
+    <div class="cal">${cells}</div>
+    <div class="callegend">
+      <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues')}</span>
+      <span><i class="sw spot"></i>${t('Spotting')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
+      ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
+    </div>
+  </section>
+  ${info.length ? `<section class="card glass small" style="display:grid;gap:10px;color:var(--ink2)">${info.join('')}</section>` : ''}
+  <p class="small center">${t('Touche un jour pour le compléter ou le corriger.')}</p>`;
+});
+on('cal-go', (el) => { S.month = el.dataset.m!; render(); });
+on('cal-today', () => { S.month = today().slice(0, 7); render(); });
+
+/* ---------- Historique ---------- */
+screen('history', () => {
+  const s = S.state, a = S.a;
+  const st = stats(s, a);
+  const cs = a.cycles.slice(-12);
+  if (!a.periods.length) {
+    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles deux fois.')}</p>${!s.demo ? `<button class="btn soft" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button>` : ''}</section>`;
+  }
+  const maxL = Math.max(40, ...cs.map((c) => c.length));
+  const bars = cs.map((c) => `<div class="bar ${c.flagged || c.excluded ? 'flag' : ''}" title="${c.length}"><span>${c.length}</span><i style="height:${Math.max(12, ((c.length - 10) / (maxL - 10)) * 100)}%"><em style="height:${(c.period.len / c.length) * 100}%"></em></i></div>`).join('');
+  const statsHtml = `<div class="stats">
+    <div class="stat glass"><b>${st.avgCycle ?? '–'}</b><span>${t('jours en moyenne par cycle')}</span></div>
+    <div class="stat glass"><b>${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'}</b><span>${t('jours de règles en moyenne')}</span></div>
+    <div class="stat glass"><b>${st.min !== null ? `${st.min}–${st.max}` : '–'}</b><span>${t('plus court et plus long')}</span></div>
+    <div class="stat glass"><b>${st.n}</b><span>${tn(st.n, 'cycle complet noté', 'cycles complets notés')}</span></div>
+  </div>`;
+  const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
+  const rows = [...a.cycles].reverse().map((c) => {
+    const flag = c.excluded
+      ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Réintégrer')}</button></div>`
+      : c.flagged
+        ? `<div class="small" style="margin-top:6px;color:var(--amber)">${t('Durée inhabituelle : saisie oubliée ?')}</div><div class="row" style="gap:14px"><button class="link" data-a="cyc-excl" data-s="${c.start}">${t('Exclure du calcul')}</button><button class="link" style="color:var(--ink2)" data-a="cyc-ok" data-s="${c.start}">${t('C\'est juste')}</button></div>`
+        : '';
+    const fl = maxFlow(s, c.period);
+    const pain = maxPain(s, c.period.start, c.period.end);
+    const extra = [fl >= 3 ? flowLabel(fl === 4 ? 'xheavy' : 'heavy') : '', pain >= 3 ? t('Douleur forte') : ''].filter(Boolean).join(' · ');
+    return `<div class="cyc"><div class="grow">
+      <div class="row between"><b>${fmtShort(c.start)}</b><span class="small">${tn(c.length, '{n} jour', '{n} jours')}</span></div>
+      <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>
+      <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}</div></div>`;
+  }).join('');
+  const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="chips" style="margin-top:8px">${st.top.map(([k, n]) => `<span class="chip">${symLabel(k)} · ${n}</span>`).join('')}</div></section>` : '';
+  return `<header class="top"><h1>${t('Historique')}</h1></header>
+  ${statsHtml}
+  ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px"><i class="dot rose"></i>${t('règles')} <i class="dot lilac" style="margin-left:10px"></i>${t('reste du cycle')}</p></section>` : ''}
+  ${top}
+  <p class="section-title">${t('Mes cycles')}</p>
+  <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
+  <section class="list glass">
+    <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="alertlog">${icon('bell')}<span class="lt"><b>${t('Journal des alertes')}</b><small>${tn(s.alerts.log.length, '{n} message', '{n} messages')}</small></span>${icon('chev', 18, 'chev')}</button>
+  </section>`;
+});
+on('cyc-excl', (el) => commit((s) => { s.cycles.excluded = [...new Set([...s.cycles.excluded, el.dataset.s!])]; }));
+on('cyc-keep', (el) => commit((s) => { s.cycles.excluded = s.cycles.excluded.filter((x) => x !== el.dataset.s); s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));
+on('cyc-ok', (el) => commit((s) => { s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));
+void diff; void openSheet;

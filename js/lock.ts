@@ -1,0 +1,224 @@
+// Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
+import { S, on, onInput, view, commit, render } from './app.ts';
+import { addDays, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t } from './i18n.ts';
+import { modeLabel } from './labels.ts';
+import { HORMONAL, type Contra, type Mode } from './model.ts';
+import { CONTRAS, contraBody, modeHelp } from './settings.ts';
+import { bg } from './today.ts';
+import * as store from './store.ts';
+
+/* ---------- Verrou ---------- */
+let pin = '';
+let err = false;
+let busy = false;
+let forgot = false;
+
+view('lock', () => {
+  const m = store.getMeta();
+  const len = m?.pin?.len || 4;
+  const wait = store.lockedFor();
+  const discreet = localStorage.getItem('nacre-d') === '1';
+  if (forgot) {
+    return `${bg()}<div class="lockscreen"><div style="max-width:380px">
+      <h1 style="font-size:24px">${t('Code oublié ?')}</h1>
+      <p class="muted">${store.hasBio() ? t('Déverrouille avec le verrou de ton téléphone, puis choisis un nouveau code dans les réglages.') : t('Ton code protège la clé de chiffrement : sans lui, Nacre ne peut pas lire tes données. Si tu as une sauvegarde .nacre, tu peux tout effacer puis la restaurer avec son mot de passe.')}</p>
+      ${store.hasBio() ? `<button class="btn" data-a="lk-bio">${icon('finger', 20)} ${t('Utiliser le verrou du téléphone')}</button>` : ''}
+      <button class="btn soft" data-a="lk-wipe">${t('Tout effacer et recommencer')}</button>
+      <button class="link" data-a="lk-back">${t('Retour')}</button></div></div>`;
+  }
+  const dots = Array.from({ length: len }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('');
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => `<button class="glass" data-a="lk-key" data-k="${k}">${k}</button>`).join('');
+  return `${bg()}<div class="lockscreen">
+    ${discreet ? '' : '<span class="pearl big" aria-hidden="true"></span>'}
+    <h1 style="font-size:22px;margin:0">${discreet ? 'Carnet' : 'Nacre'}</h1>
+    <p class="muted" style="margin:6px 0 0" aria-live="polite">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? t('Code incorrect') : t('Tape ton code')}</p>
+    <div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots}</div>
+    <div class="keypad">${keys}
+      ${store.hasBio() ? `<button class="ghost" data-a="lk-bio" aria-label="${t('Utiliser le verrou du téléphone')}">${icon('finger', 26)}</button>` : '<span></span>'}
+      <button class="glass" data-a="lk-key" data-k="0">0</button>
+      <button class="ghost" data-a="lk-del" aria-label="${t('Effacer')}">${icon('left', 24)}</button>
+    </div>
+    <button class="link" style="margin-top:22px;color:var(--ink2)" data-a="lk-forgot">${t('Code oublié ?')}</button>
+  </div>`;
+});
+
+async function unlocked(st: any) {
+  S.state = st;
+  S.locked = false;
+  pin = '';
+  err = false;
+  forgot = false;
+  render();
+}
+let waitTimer: any = 0;
+on('lk-key', async (el) => {
+  if (busy || store.lockedFor() > 0) return;
+  const len = store.getMeta()?.pin?.len || 4;
+  err = false;
+  pin += el.dataset.k;
+  if (pin.length < len) return render();
+  busy = true;
+  render();
+  const st = await store.unlockPin(pin);
+  busy = false;
+  if (st) return unlocked(st);
+  pin = '';
+  err = true;
+  render();
+  if (store.lockedFor() > 0) {
+    clearInterval(waitTimer);
+    waitTimer = setInterval(() => { render(); if (!store.lockedFor()) clearInterval(waitTimer); }, 1000);
+  }
+});
+on('lk-del', () => { pin = pin.slice(0, -1); err = false; render(); });
+on('lk-bio', async () => { const st = await store.unlockBio(); if (st) unlocked(st); });
+on('lk-forgot', () => { forgot = true; render(); });
+on('lk-back', () => { forgot = false; render(); });
+on('lk-wipe', async () => {
+  if (!confirm(t('Effacer définitivement toutes les données de Nacre sur ce téléphone ?'))) return;
+  await store.wipe();
+  location.reload();
+});
+/** Clavier physique sur l'écran de verrouillage. */
+document.addEventListener('keydown', (e) => {
+  if (!S.locked || forgot) return;
+  if (/^\d$/.test(e.key)) (document.querySelector(`[data-a="lk-key"][data-k="${e.key}"]`) as HTMLElement)?.click();
+  if (e.key === 'Backspace') (document.querySelector('[data-a="lk-del"]') as HTMLElement)?.click();
+});
+
+/* ---------- Premier lancement ---------- */
+const STEPS = ['welcome', 'last', 'durations', 'contra', 'situation', 'age', 'lock', 'done'];
+
+view('onboarding', () => {
+  const step = STEPS[S.ob.step];
+  const dr = S.ob.draft;
+  const T = today();
+  const prog = `<div class="progress" aria-hidden="true">${STEPS.slice(1, -1).map((_, i) => `<i class="${i < S.ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
+  const nav = (next = t('Continuer'), skip = true) => `<button class="btn" data-a="ob-next">${next}</button>${skip ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : ''}`;
+  let body = '';
+  if (step === 'welcome') {
+    return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
+      <span class="pearl big" aria-hidden="true"></span>
+      <h1 class="center">${t('Bienvenue dans Nacre')}</h1>
+      <p class="center muted" style="font-size:17px">${t('Tes données restent sur ton téléphone. Personne d\'autre ne peut les lire.')}</p>
+      <ul class="bullets">
+        <li>${icon('shield')}<span>${t('Tout est chiffré sur ton téléphone. Pas de compte, pas de publicité, pas de traceur.')}</span></li>
+        <li>${icon('calendar')}<span>${t('Note tes règles en un geste : Nacre apprend ton rythme et te donne des prévisions honnêtes, en fourchette.')}</span></li>
+        <li>${icon('bell')}<span>${t('Des repères santé calmes et sourcés, jamais de diagnostic.')}</span></li>
+      </ul></div>
+      <button class="btn" data-a="ob-next">${t('Commencer')}</button>
+      <button class="btn soft" data-a="ob-restore">${t('J\'ai une sauvegarde')}</button></div>`;
+  }
+  if (step === 'last') {
+    body = `<h1>${t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
+      <input class="field" type="date" id="ob-last" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
+      <div class="chips" style="margin-top:12px"><button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button><button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>`;
+  }
+  if (step === 'durations') {
+    body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
+      <h3 style="margin-top:20px">${t('Durée du cycle')}</h3>
+      <div class="stepper"><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${dr.cycleLen || 28}</output><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+      <div class="chips" style="justify-content:center"><button class="chip" data-a="ob-cyc" data-v="unknown" aria-pressed="${dr.cyc === 'unknown'}">${t('Je ne sais pas')}</button><button class="chip" data-a="ob-cyc" data-v="var" aria-pressed="${dr.cyc === 'var'}">${t('Très variable')}</button></div>
+      <h3 style="margin-top:20px">${t('Durée des règles')}</h3>
+      <div class="stepper"><button class="glass" data-a="ob-du" data-f="periodLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${dr.periodLen || 5}</output><button class="glass" data-a="ob-du" data-f="periodLen" data-d="1" aria-label="${t('Plus')}">+</button></div>`;
+  }
+  if (step === 'contra') {
+    body = `<h1>${t('Tu utilises une contraception ?')}</h1><p class="muted">${t('Ça change les prévisions. Tu pourras la modifier à tout moment.')}</p>${contraBody('ob', dr.contra || 'none', dr.regimen, dr.packStart)}`;
+  }
+  if (step === 'situation') {
+    const modes: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause'];
+    body = `<h1>${t('Ta situation en ce moment')}</h1><p class="muted">${t('Nacre s\'adapte. Choisis ce qui te correspond le mieux.')}</p>
+      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>`).join('')}
+      ${dr.mode === 'postpartum' ? `<label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change">` : ''}`;
+  }
+  if (step === 'age') {
+    const y = Number(T.slice(0, 4));
+    body = `<h1>${t('Ton année de naissance')}</h1><p class="muted">${t('Les repères de santé changent selon l\'âge, par exemple à l\'adolescence ou après 40 ans. C\'est facultatif, et ça reste sur ton téléphone.')}</p>
+      <select class="field" style="margin-top:16px" data-in="ob-age" data-on="change" aria-label="${t('Année de naissance')}"><option value="">${t('Je préfère ne pas le dire')}</option>${Array.from({ length: 60 }, (_, i) => y - 9 - i).map((v) => `<option ${dr.birthYear === v ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+  }
+  if (step === 'lock') {
+    body = `<h1>${t('Protéger Nacre par un code ?')}</h1><p class="muted">${t('Recommandé : ton code protège la clé de chiffrement de tes données. Tu peux aussi le faire plus tard dans les réglages.')}</p>
+      <label class="lab" for="ob-pin">${t('Code de 4 à 6 chiffres')}</label>
+      <input class="field" id="ob-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center">
+      <label class="lab" for="ob-pin2">${t('Confirme le code')}</label>
+      <input class="field" id="ob-pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center">
+      ${dr.pinErr ? `<p class="small" style="color:var(--danger)">${dr.pinErr}</p>` : ''}`;
+    return `${bg()}<div class="ob">${prog}<div class="body">${body}</div><button class="btn" data-a="ob-pin">${t('Activer le code')}</button><button class="btn soft" data-a="ob-skip">${t('Plus tard')}</button></div>`;
+  }
+  if (step === 'done') {
+    return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
+      <span class="pearl big" aria-hidden="true"></span><h1 class="center">${t('C\'est prêt')}</h1>
+      <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Pense à créer de temps en temps une sauvegarde chiffrée (Réglages, puis Sauvegarder). Nacre te le rappellera chaque mois.')}</p></div>
+      <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
+  }
+  return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${nav()}</div>`;
+});
+
+const dr = () => S.ob.draft;
+const next = () => { S.ob.step = Math.min(STEPS.length - 1, S.ob.step + 1); render(); window.scrollTo(0, 0); };
+on('ob-next', next);
+on('ob-skip', next);
+on('ob-restore', () => { S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
+onInput('ob-last', (el) => { dr().lastStart = (el as HTMLInputElement).value || undefined; render(); });
+on('ob-lastnow', () => { dr().lastStart = today(); render(); });
+on('ob-lastnone', () => { dr().lastStart = null; render(); });
+on('ob-du', (el) => {
+  const f = el.dataset.f!;
+  const [min, max, def] = f === 'cycleLen' ? [15, 90, 28] : [1, 15, 5];
+  dr()[f] = Math.min(max, Math.max(min, (dr()[f] || def) + Number(el.dataset.d)));
+  if (f === 'cycleLen') dr().cyc = 'known';
+  render();
+});
+on('ob-cyc', (el) => { dr().cyc = dr().cyc === el.dataset.v ? 'known' : el.dataset.v; render(); });
+on('ob-set', (el) => { dr().contra = el.dataset.v as Contra; if (['pill', 'ring', 'patch'].includes(dr().contra) && !dr().regimen) dr().regimen = '21_7'; render(); });
+on('ob-reg', (el) => { dr().regimen = el.dataset.v; render(); });
+onInput('ob-pack', (el) => { dr().packStart = (el as HTMLInputElement).value || undefined; });
+on('ob-mode', (el) => { dr().mode = el.dataset.v as Mode; render(); });
+onInput('ob-birth', (el) => { dr().birth = (el as HTMLInputElement).value || undefined; });
+onInput('ob-age', (el) => { dr().birthYear = Number((el as HTMLSelectElement).value) || undefined; });
+on('ob-pin', async () => {
+  const a = (document.getElementById('ob-pin') as HTMLInputElement).value;
+  const b = (document.getElementById('ob-pin2') as HTMLInputElement).value;
+  if (!/^\d{4,6}$/.test(a)) { dr().pinErr = t('Le code doit faire de 4 à 6 chiffres.'); return render(); }
+  if (/^(\d)\1+$/.test(a) || '0123456789'.includes(a) || '9876543210'.includes(a)) { dr().pinErr = t('Ce code est trop facile à deviner.'); return render(); }
+  if (a !== b) { dr().pinErr = t('Les deux codes ne correspondent pas.'); return render(); }
+  dr().pinErr = '';
+  dr().pin = a;
+  next();
+});
+on('ob-finish', async () => {
+  const d = dr();
+  await commitOnboarding(d);
+});
+async function commitOnboarding(d: any) {
+  const s = S.state;
+  const p = s.profile;
+  if (d.lastStart) {
+    p.lastStart = d.lastStart;
+    // On note aussi ces règles dans le calendrier (flux moyen, modifiable), sur la durée habituelle.
+    const len = d.periodLen || 5;
+    for (let i = 0; i < len; i++) {
+      const x = addDays(d.lastStart, i);
+      if (x > today()) break;
+      s.days[x] = { flow: 'medium', auto: i > 0 ? true : undefined, u: Date.now() };
+      if (!s.days[x].auto) delete s.days[x].auto;
+    }
+  }
+  if (d.cyc === 'known' || (!d.cyc && d.cycleLen)) p.cycleLen = d.cycleLen || 28;
+  if (d.cyc === 'var') p.variable = true;
+  if (d.periodLen) p.periodLen = d.periodLen;
+  if (d.contra) p.contra = d.contra;
+  if (d.regimen) p.regimen = d.regimen;
+  if (d.packStart) p.packStart = d.packStart;
+  if (d.mode) p.mode = d.mode;
+  if (d.birth) p.birth = d.birth;
+  if (d.mode === 'pregnancy') p.pregStart = d.lastStart || undefined;
+  if (d.birthYear) p.birthYear = d.birthYear;
+  if (HORMONAL.includes(p.contra)) s.settings.fertile = true;
+  s.onboarded = true;
+  if (d.pin) await store.setPin(s, d.pin);
+  commit();
+}
+void CONTRAS;

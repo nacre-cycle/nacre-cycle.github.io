@@ -1,0 +1,28 @@
+// Libellés traduits des valeurs enregistrées (les données gardent des codes neutres, l'affichage traduit).
+import { t } from './i18n.ts';
+import type { Contra, Flow, Mode } from './model.ts';
+
+export const flowLabel = (f: Flow) => ({ spotting: t('Spotting'), light: t('Léger'), medium: t('Moyen'), heavy: t('Abondant'), xheavy: t('Très abondant') })[f];
+export const painLabel = (n: number) => [t('Aucune'), t('Légère'), t('Moyenne'), t('Forte')][n] ?? '';
+export const symLabel = (k: string) => ({
+  cramps: t('Crampes'), headache: t('Maux de tête'), bloating: t('Ballonnements'), breasts: t('Seins sensibles'), acne: t('Acné'),
+  fatigue: t('Fatigue'), digestive: t('Troubles digestifs'), cravings: t('Envies'), backache: t('Mal de dos'), nausea: t('Nausées'),
+  hotflash: t('Bouffées de chaleur'), insomnia: t('Insomnie'), hair: t('Pilosité'), dryness: t('Sécheresse intime'), joints: t('Douleurs articulaires'),
+} as Record<string, string>)[k] ?? k;
+export const moodLabel = (k: string) => ({
+  calm: t('Calme'), happy: t('Joyeuse'), irritable: t('Irritable'), anxious: t('Anxieuse'), sad: t('Triste'), sensitive: t('Sensible'), low: t('Sans énergie'),
+} as Record<string, string>)[k] ?? k;
+export const areaLabel = (k: string) => ({ belly: t('Ventre'), back: t('Dos'), head: t('Tête'), breasts: t('Poitrine'), legs: t('Jambes') } as Record<string, string>)[k] ?? k;
+export const disLabel = (k: string) => ({ dry: t('Sèches'), sticky: t('Collantes'), creamy: t('Crémeuses'), eggwhite: t('Filantes (blanc d\'œuf)'), unusual: t('Inhabituelles') } as Record<string, string>)[k] ?? k;
+export const medLabel = (k: string) => ({ painkiller: t('Antidouleur'), antiinflam: t('Anti-inflammatoire'), iron: t('Fer'), other: t('Autre médicament') } as Record<string, string>)[k] ?? k;
+export const mucusLabel = (k: string) => ({ dry: t('Sèche'), sticky: t('Collante'), creamy: t('Crémeuse'), watery: t('Aqueuse'), eggwhite: t('Blanc d\'œuf') } as Record<string, string>)[k] ?? k;
+export const contraLabel = (c: Contra) => ({
+  none: t('Aucune'), condom: t('Préservatif'), copper: t('Stérilet au cuivre'), pill: t('Pilule'), hiud: t('Stérilet hormonal'), implant: t('Implant'),
+  injection: t('Injection'), ring: t('Anneau vaginal'), patch: t('Patch'), other_h: t('Autre, hormonale'), other_nh: t('Autre, non hormonale'),
+})[c];
+export const regimenLabel = (r?: string) => (r === '24_4' ? t('24 jours + 4 jours de pause') : r === 'cont' ? t('En continu, sans pause') : t('21 jours + 7 jours de pause'));
+export const modeLabel = (m: Mode) => ({
+  standard: t('Suivre mon cycle'), conception: t('Je souhaite une grossesse'), pregnancy: t('Je suis enceinte'),
+  postpartum: t('J\'ai accouché récemment'), perimenopause: t('Périménopause'),
+})[m];
+export const confLabel = (c: string) => ({ high: t('Prévision fiable'), mid: t('Prévision indicative'), low: t('Estimation large') } as Record<string, string>)[c];

@@ -1,7 +1,253 @@
-// Tests de la logique de Nacre (prévisions, alertes, chiffrement, import/export). Lancer : npm test
-import { APP_VERSION } from '../js/core.ts';
-let fail = 0;
-const ok = (c, m) => { if (!c) { fail++; console.error('ÉCHEC', m); } };
-ok(/^\d+\.\d+\.\d+$/.test(APP_VERSION), 'version au format x.y.z');
-if (fail) process.exit(1);
-console.log('Tests OK');
+// Tests de la logique de Nacre : prévisions, alertes, chiffrement, import. Lancer : npm test
+// Seuls les calculs sont testés (pas l'affichage). Node lit directement les fichiers TypeScript.
+import { addDays, diff, setToday, APP_VERSION } from '../js/core.ts';
+import { defaultState, normalize } from '../js/model.ts';
+import { analyze, periods, weightedMedian, tempShift, stats } from '../js/cycles.ts';
+import { computeAlerts } from '../js/alerts.ts';
+import { sealFile, openFile } from '../js/crypto.ts';
+import { parseImport, mergeDays } from '../js/importers.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+
+let fail = 0, n = 0;
+const ok = (c, m) => { n++; if (!c) { fail++; console.error('ÉCHEC :', m); } };
+const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m} (attendu ${JSON.stringify(b)}, obtenu ${JSON.stringify(a)})`);
+
+/** État avec des règles de `plen` jours, cycles de durées données, à partir d'une date. */
+function make(lengths, { start = '2026-01-05', plen = 5, flow = 'medium', ...prof } = {}) {
+  const s = defaultState();
+  s.onboarded = true;
+  Object.assign(s.profile, prof);
+  let d = start;
+  const starts = [d];
+  for (const L of lengths) { d = addDays(d, L); starts.push(d); }
+  for (const st of starts) for (let i = 0; i < plen; i++) s.days[addDays(st, i)] = { flow };
+  return { s, starts, last: starts[starts.length - 1] };
+}
+
+ok(/^\d+\.\d+\.\d+$/.test(APP_VERSION), 'version x.y.z');
+
+/* ---------- Règles et cycles ---------- */
+{
+  const s = defaultState();
+  s.days = { '2026-01-01': { flow: 'medium' }, '2026-01-02': { flow: 'heavy' }, '2026-01-04': { flow: 'light' }, '2026-01-10': { flow: 'spotting' }, '2026-01-29': { flow: 'light' } };
+  const ps = periods(s.days);
+  eq(ps.map((p) => [p.start, p.end, p.len]), [['2026-01-01', '2026-01-04', 4], ['2026-01-29', '2026-01-29', 1]], 'un jour sans saignement est toléré, le spotting ne démarre pas de règles');
+}
+eq(weightedMedian([28, 30, 26, 29, 31, 27]), 29, 'médiane pondérée (3 derniers doublés)');
+
+/* ---------- Prévisions ---------- */
+{
+  const { s, last } = make([28, 28, 28, 28, 28]);
+  const a = analyze(s, addDays(last, 10));
+  eq(a.len, 28, 'cycles réguliers : 28 jours');
+  eq(a.half, 2, 'fourchette minimale ± 2 jours');
+  eq(a.confidence, 'high', 'confiance élevée avec ≥ 4 cycles réguliers');
+  eq(a.next, { from: addDays(last, 26), to: addDays(last, 30) }, 'fourchette des prochaines règles');
+  eq(a.cycleDay, 11, 'jour du cycle');
+  eq(a.ovulation, { from: addDays(last, 13), to: addDays(last, 17) }, 'ovulation ≈ 13 j avant la date centrale, ± 2 j');
+  eq(a.fertile, { from: addDays(last, 8), to: addDays(last, 17) }, 'fenêtre fertile = 5 jours avant l\'ovulation + l\'ovulation');
+  eq(a.upcoming.length, 3, '3 cycles suivants');
+}
+{
+  const { s, last } = make([26, 34, 29, 31, 25, 33]);
+  const a = analyze(s, addDays(last, 3));
+  ok(a.half >= 3 && a.half <= 6, 'cycles un peu variables : fourchette moyenne');
+  eq(a.confidence, 'mid', 'confiance moyenne');
+}
+{
+  const { s, last } = make([22, 45, 30, 60, 25, 50]);
+  const a = analyze(s, addDays(last, 3));
+  eq(a.half, 10, 'fourchette plafonnée à ± 10');
+  ok(a.wide, 'cycles très variables signalés');
+  eq(a.confidence, 'low', 'confiance faible');
+  eq(a.fertile, null, 'fenêtre fertile masquée si cycles très variables');
+}
+{
+  const s = defaultState();
+  s.profile.lastStart = '2026-03-01';
+  s.profile.cycleLen = 30;
+  const a = analyze(s, '2026-03-10');
+  eq([a.basis, a.len, a.half, a.confidence], ['declared', 30, 5, 'low'], 'démarrage : durée déclarée, ± 5, confiance faible');
+  eq(a.fertileReason, 'few', 'fenêtre fertile masquée sous 2 cycles');
+  const b = analyze(defaultState(), '2026-03-10');
+  eq(b.kind, 'none', 'aucune donnée : pas de prévision');
+}
+{
+  const { s, last } = make([28, 28, 28]);
+  const a = analyze(s, addDays(last, 34));
+  eq(a.late, 4, 'retard compté après la fin de la fourchette, sans décaler la prévision');
+  eq(a.next.to, addDays(last, 30), 'la prévision ne bouge pas en cas de retard');
+}
+{
+  const { s, starts } = make([28, 56, 28, 28]);
+  const a = analyze(s, addDays(starts[4], 3));
+  ok(a.cycles[1].flagged, 'cycle de 56 jours signalé (saisie oubliée ?)');
+  ok(!a.cycles[1].excluded, 'jamais exclu en silence');
+  s.cycles.excluded.push(starts[1]);
+  const b = analyze(s, addDays(starts[4], 3));
+  eq(b.used.length, 3, 'exclu après confirmation');
+}
+/* ---------- Contraception ---------- */
+{
+  const { s, last } = make([28, 28, 28], { contra: 'hiud' });
+  eq(analyze(s, addDays(last, 5)).kind, 'suppressed', 'stérilet hormonal : pas de prévision');
+  const p = make([28, 28], { contra: 'pill', regimen: '21_7', packStart: '2026-05-01' }).s;
+  const a = analyze(p, '2026-05-10');
+  eq(a.kind, 'pack', 'pilule avec pause');
+  eq(a.pack.breakStart, '2026-05-22', 'pause après 21 comprimés');
+  eq(a.next, { from: '2026-05-23', to: '2026-05-26' }, 'saignement de pause attendu');
+  eq(a.fertile, null, 'pas de fenêtre fertile sous pilule');
+  const later = analyze(p, '2026-06-02');
+  eq(later.pack.day, 5, 'nouvelle plaquette tous les 28 jours');
+}
+{
+  const { s, last } = make([28, 28, 28, 28, 28], { contraStop: '2026-04-20' });
+  const a = analyze(s, addDays(last, 3));
+  ok(a.recentStop && a.confidence === 'low', 'arrêt récent de contraception : confiance faible');
+}
+/* ---------- Modes ---------- */
+{
+  const { s, last } = make([28, 28], { mode: 'pregnancy', pregStart: '2026-02-02' });
+  const a = analyze(s, '2026-04-20');
+  eq([a.kind, a.pregnancyWeek], ['pregnancy', 11], 'grossesse : semaines depuis les dernières règles');
+  eq(computeAlerts(s, a).length, 0, 'grossesse : aucune alerte');
+  void last;
+}
+{
+  const { s } = make([28, 28], { mode: 'postpartum', birth: '2026-06-01' });
+  s.days['2026-06-05'] = { flow: 'heavy' };
+  const a = analyze(s, '2026-08-01');
+  eq(a.kind, 'postpartum', 'post-partum : prévisions en pause avant le retour des règles');
+  ok(!computeAlerts(s, a).some((x) => x.id === 'A7' || x.id === 'A6'), 'post-partum : pas d\'alerte absence ou retard');
+}
+{
+  const { s, last } = make([28, 29, 28], { mode: 'conception' });
+  const day = (k) => addDays(last, k);
+  const temps = [36.4, 36.5, 36.4, 36.45, 36.5, 36.4, 36.45, 36.7, 36.75, 36.8];
+  temps.forEach((t, i) => { s.days[day(8 + i)] = { ...(s.days[day(8 + i)] || {}), temp: t }; });
+  eq(tempShift(s.days, last, day(20)), day(15), 'montée de température détectée (3 au-dessus des 6)');
+  const a = analyze(s, day(20));
+  eq(a.ovuConfirmed, day(14), 'ovulation confirmée la veille de la montée');
+  const c = make([28, 28], { mode: 'conception' });
+  c.s.days[addDays(c.last, 13)] = { lh: 'pos' };
+  const b = analyze(c.s, addDays(c.last, 14));
+  eq(b.ovulation, { from: addDays(c.last, 14), to: addDays(c.last, 15) }, 'test d\'ovulation positif : ovulation dans les 1-2 jours');
+}
+/* ---------- Alertes ---------- */
+const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
+{
+  const { s, last } = make([22, 22, 23]);
+  ok(ids(s, addDays(last, 3)).includes('A1'), 'A1 cycles courts (< 24 j, 2 fois)');
+  const teen = make([22, 22, 23], { birthYear: 2012 });
+  ok(!ids(teen.s, addDays(teen.last, 3)).includes('A1'), 'A1 : seuil ado à 21 jours');
+  const l = make([40, 41, 30]);
+  ok(!ids(l.s, addDays(l.last, 3)).includes('A2'), 'A2 : il faut 2 cycles longs d\'affilée');
+  const l2 = make([30, 40, 41]);
+  ok(ids(l2.s, addDays(l2.last, 3)).includes('A2'), 'A2 cycles longs');
+  const tl = make([30, 40, 41], { birthYear: 2012 });
+  ok(!ids(tl.s, addDays(tl.last, 3)).includes('A2'), 'A2 : ado jusqu\'à 45 jours');
+}
+{
+  const { s, last } = make([25, 34, 27, 33, 26, 35], { birthYear: 1990 });
+  ok(ids(s, addDays(last, 3)).includes('A3'), 'A3 irrégulier (écart > 7 entre 26 et 41 ans)');
+  const y = make([25, 34, 27, 33, 26, 33], { birthYear: 2004 });
+  ok(!ids(y.s, addDays(y.last, 3)).includes('A3'), 'A3 : écart ≤ 9 accepté avant 26 ans');
+  const t = make([25, 40, 27, 44, 26, 35], { birthYear: 2012 });
+  ok(!ids(t.s, addDays(t.last, 3)).includes('A3'), 'A3 : jamais chez les ados');
+}
+{
+  const { s, last } = make([28, 28], { plen: 9 });
+  ok(ids(s, addDays(last, 12)).includes('A4'), 'A4 règles > 8 jours');
+  const x = make([28, 28], { plen: 5 });
+  x.s.days[addDays(x.last, 1)].flow = 'xheavy';
+  x.s.days[addDays(x.last, 2)].flow = 'xheavy';
+  ok(ids(x.s, addDays(x.last, 3)).includes('A5'), 'A5 flux très abondant 2 jours');
+}
+{
+  const { s, last } = make([28, 28, 28]);
+  ok(ids(s, addDays(last, 35)).includes('A6'), 'A6 retard : fin de fourchette + 5');
+  ok(!ids(s, addDays(last, 34)).includes('A6'), 'A6 : pas avant');
+  ok(ids(s, addDays(last, 95)).includes('A7'), 'A7 : 90 jours sans règles');
+  const h = make([28, 28], { contra: 'implant' });
+  ok(!ids(h.s, addDays(h.last, 95)).includes('A7'), 'A7 : pas avec un implant');
+}
+{
+  const { s, starts, last } = make([28, 28, 28]);
+  s.days[addDays(starts[2], 14)] = { flow: 'spotting' };
+  s.days[addDays(last, 14)] = { flow: 'spotting' };
+  ok(ids(s, addDays(last, 16)).includes('A8'), 'A8 spotting hors règles 2 cycles de suite');
+  const t = make([28, 28, 28]);
+  t.s.days[addDays(t.last, 5)] = { flow: 'spotting' };
+  t.s.days[addDays(t.starts[2], 5)] = { flow: 'spotting' };
+  ok(!ids(t.s, addDays(t.last, 16)).includes('A8'), 'A8 : le spotting collé aux règles ne compte pas');
+}
+{
+  const { s, starts } = make([28, 28]);
+  for (const st of starts) s.days[st].pain = 3;
+  ok(ids(s, addDays(starts[2], 6)).includes('A9'), 'A9 douleur forte 3 règles de suite');
+}
+{
+  const { s, last } = make([28, 28], { mode: 'perimenopause' });
+  const late = addDays(last, 400);
+  s.days[late] = { flow: 'light' };
+  ok(ids(s, addDays(late, 1)).includes('A10'), 'A10 saignement après plus d\'un an sans règles');
+}
+/* ---------- Statistiques ---------- */
+{
+  const { s, last } = make([27, 29, 28], { plen: 4 });
+  s.days[addDays(last, 2)].sym = ['cramps'];
+  const st = stats(s, analyze(s, addDays(last, 10)));
+  eq([st.n, st.avgCycle, st.avgPeriod, st.min, st.max], [3, 28, 4, 27, 29], 'statistiques');
+}
+/* ---------- Chiffrement des sauvegardes ---------- */
+{
+  const json = JSON.stringify({ hello: 'règles' });
+  const f = await sealFile(json, 'mot de passe');
+  ok(!f.includes('règles') && !f.includes('hello'), 'le fichier .nacre ne contient rien de lisible');
+  eq(await openFile(f, 'mot de passe'), json, 'le fichier .nacre se rouvre avec le bon mot de passe');
+  let bad = false;
+  try { await openFile(f, 'faux'); } catch { bad = true; }
+  ok(bad, 'mauvais mot de passe refusé');
+}
+/* ---------- Imports ---------- */
+{
+  const drip = 'date,bleeding.value,bleeding.exclude,temperature.value,note.value\n2026-01-03,2,false,36.5,\n2026-01-04,3,false,,hello\n2026-01-10,0,false,,\n';
+  const r = parseImport(drip, 'drip.csv');
+  eq([r.source, r.days['2026-01-03'].flow, r.days['2026-01-04'].flow, r.days['2026-01-10'].flow, r.days['2026-01-03'].temp], ['drip', 'medium', 'heavy', 'spotting', 36.5], 'import drip (CSV)');
+  const clue = JSON.stringify({ data: [{ day: '2026-02-01', period: 'heavy', pain: ['cramps'] }, { day: '2026-02-02', period: 'light' }] });
+  const c = parseImport(clue, 'export.cluedata');
+  eq([c.days['2026-02-01'].flow, c.days['2026-02-02'].flow], ['heavy', 'light'], 'import Clue (ancien format)');
+  const clue2 = JSON.stringify([{ date: '2026-03-01', type: 'period', value: { option: 'medium' } }, { date: '2026-03-01', type: 'pain', value: [{ option: 'headache' }] }]);
+  eq(parseImport(clue2, 'measurements.json').days['2026-03-01'].flow, 'medium', 'import Clue (nouveau format)');
+  const flo = JSON.stringify({ operationalData: { cycles: [{ period_start_date: '2026-04-01T00:00:00Z', period_end_date: '2026-04-04T00:00:00Z' }] } });
+  const f = parseImport(flo, 'flo.json');
+  eq(Object.keys(f.days).sort(), ['2026-04-01', '2026-04-02', '2026-04-03', '2026-04-04'], 'import Flo (dates de début et de fin)');
+  const mine = { '2026-04-02': { flow: 'heavy', note: 'à moi' } };
+  const m = mergeDays(mine, f.days);
+  eq([m['2026-04-02'].flow, m['2026-04-02'].note, m['2026-04-03'].flow], ['heavy', 'à moi', 'medium'], 'fusion : les saisies existantes gagnent');
+}
+/* ---------- Données ---------- */
+{
+  const s = normalize({ settings: { theme: 'dark' }, days: { '2026-01-01': { flow: 'light' } } });
+  ok(s.settings.theme === 'dark' && s.settings.show && s.profile.mode === 'standard', 'normalize complète un état partiel');
+}
+/* ---------- Traductions : textes manquants (information, pas un échec) ---------- */
+{
+  const root = path.join(import.meta.dirname, '..');
+  const src = fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n');
+  const keys = new Set();
+  for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
+  for (const m of src.matchAll(/(?:title|text|label|A\d+): '((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
+  for (const m of src.matchAll(/\btn\([^,]+,\s*'((?:[^'\\]|\\.)*)',\s*'((?:[^'\\]|\\.)*)'/g)) { keys.add(m[1].replace(/\\'/g, "'")); keys.add(m[2].replace(/\\'/g, "'")); }
+  for (const l of ['en', 'es', 'pt', 'de', 'it']) {
+    const d = (await import(`../js/lang/${l}.ts`)).default;
+    const miss = [...keys].filter((k) => !d[k]);
+    if (miss.length) console.log(`Traduction ${l} : ${miss.length} textes sur ${keys.size} non traduits`);
+  }
+  if (process.argv.includes('--keys')) fs.writeFileSync(path.join(root, 'tests', 'keys.json'), JSON.stringify([...keys], null, 1));
+}
+setToday(null);
+void diff;
+if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }
+console.log(`Tests OK (${n})`);

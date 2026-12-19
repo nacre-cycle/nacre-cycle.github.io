@@ -1,0 +1,248 @@
+// Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
+import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId } from './app.ts';
+import { addDays, diff, esc, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, fmtLong } from './i18n.ts';
+import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
+import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, isEmptyDay, type Day } from './model.ts';
+import * as store from './store.ts';
+
+const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
+  `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
+
+function symList() {
+  const s = S.state.settings;
+  const base = [...SYMPTOMS];
+  if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
+  if (S.state.profile.irregular) base.push('hair');
+  return [...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym];
+}
+const moodList = () => [...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood];
+
+sheetView('day', (sh) => {
+  const date: string = sh.date || today();
+  const d: Day = S.state.days[date] || {};
+  const st = S.state.settings;
+  const p = S.state.profile;
+  const T = today();
+  const nextOk = date < T;
+  if (sh.sec && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
+
+  const flows = FLOWS.map((f) => chip('d-flow', f, flowLabel(f), d.flow === f, '', 'rose')).join('');
+  const pains = [0, 1, 2, 3].map((n) => chip('d-pain', String(n), painLabel(n), d.pain === n)).join('');
+  const areas = (d.pain || 0) > 0 ? `<div class="chips" style="margin-top:8px">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>` : '';
+  const syms = symList().map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
+  const moods = moodList().map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
+  let more = '';
+  if (st.show.energy) {
+    more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n, 'data-f="energy"')).join('')}</div>`;
+    more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen'), t('Bon')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
+  }
+  if (p.mode === 'perimenopause') {
+    more += `<h3>${icon('temp', 18)}${t('Bouffées de chaleur')}</h3><div class="chips">${[0, 1, 3, 5].map((n) => chip('d-num', String(n), n === 0 ? t('Aucune') : n === 5 ? t('5 ou plus') : n === 3 ? t('2 à 4') : t('1'), d.hot === n, 'data-f="hot"')).join('')}${chip('d-bool', 'night', t('Sueurs nocturnes'), !!d.night, 'data-f="night"')}</div>`;
+  }
+  if (p.mode === 'postpartum' && p.birth && diff(p.birth, date) >= 0 && diff(p.birth, date) <= 60) {
+    more += `<h3>${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Ces saignements (lochies) ne comptent pas comme des règles.')}</p>`;
+  }
+  if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
+  if (p.mode === 'conception' || st.show.temp) {
+    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>`;
+    more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
+    more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
+  }
+  if (p.mode === 'conception' || p.mode === 'pregnancy' || st.show.temp) {
+    more += `<h3>${icon('info', 18)}${t('Test de grossesse')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.ptest === 'neg', 'data-f="ptest"')}${chip('d-str', 'pos', t('Positif'), d.ptest === 'pos', 'data-f="ptest"')}</div>`;
+  }
+  if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div>`;
+  if (p.contra === 'pill') more += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
+  if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>`;
+
+  return `<div class="shead">
+      <button class="iconbtn" data-a="d-go" data-to="${addDays(date, -1)}" aria-label="${t('Jour précédent')}">${icon('left')}</button>
+      <h2 class="center" style="font-size:18px">${date === T ? t('Aujourd\'hui') : fmtLong(date)}</h2>
+      <button class="iconbtn" data-a="d-go" data-to="${addDays(date, 1)}" ${nextOk ? '' : 'disabled style="opacity:.3"'} aria-label="${t('Jour suivant')}">${icon('right')}</button>
+    </div>
+    <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="chips">${flows}</div>
+    <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="chips">${pains}</div>${areas}
+    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Personnaliser')}">${icon('plus', 16)}</button></div>
+    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Personnaliser')}">${icon('plus', 16)}</button></div>
+    ${more}
+    <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
+    <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
+    <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
+    <button class="btn" data-a="sheet-close">${t('Terminé')}</button>
+    ${isEmptyDay(d) ? '' : `<div class="center"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button></div>`}`;
+});
+
+const cur = () => (S.sheets[S.sheets.length - 1]?.date as string) || today();
+const edit = (fn: (d: Day) => void) => {
+  const date = cur();
+  commit((s) => {
+    const d: Day = { ...(s.days[date] || {}) };
+    fn(d);
+    d.u = Date.now();
+    if (isEmptyDay(d)) delete s.days[date];
+    else s.days[date] = d;
+  });
+};
+
+on('d-go', (el) => {
+  const to = el.dataset.to!;
+  if (to > today()) return;
+  replaceSheet({ type: 'day', date: to, key: to });
+});
+on('d-flow', (el) => edit((d) => {
+  const v = el.dataset.v as any;
+  d.flow = d.flow === v ? undefined : v;
+  delete d.auto;
+  if (!d.flow) delete d.flow;
+}));
+on('d-pain', (el) => edit((d) => {
+  const v = Number(el.dataset.v);
+  if (d.pain === v) delete d.pain; else d.pain = v;
+  if (!d.pain) delete d.painAreas;
+}));
+on('d-toggle', (el) => edit((d) => {
+  const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds';
+  const v = el.dataset.v!;
+  const list = new Set(d[f] || []);
+  list.has(v) ? list.delete(v) : list.add(v);
+  d[f] = [...list];
+  if (!d[f]!.length) delete d[f];
+}));
+on('d-num', (el) => edit((d) => {
+  const f = el.dataset.f as 'energy' | 'sleep' | 'hot';
+  const v = Number(el.dataset.v);
+  if (d[f] === v) delete d[f]; else d[f] = v;
+}));
+on('d-str', (el) => edit((d) => {
+  const f = el.dataset.f as keyof Day;
+  const v = el.dataset.v;
+  if ((d as any)[f] === v) delete (d as any)[f]; else (d as any)[f] = v;
+}));
+on('d-bool', (el) => edit((d) => {
+  const f = el.dataset.f as 'night';
+  if (d[f]) delete d[f]; else d[f] = true;
+}));
+on('d-clear', (el) => {
+  if (!confirm(t('Effacer tout ce qui est noté ce jour-là ?'))) return;
+  commit((s) => { delete s.days[el.dataset.date!]; });
+  closeSheet();
+});
+// La note s'enregistre sans réafficher l'écran (pour ne pas gêner la frappe).
+onInput('d-note', (el) => {
+  const date = el.dataset.date!;
+  const v = (el as HTMLTextAreaElement).value;
+  const d: Day = { ...(S.state.days[date] || {}) };
+  if (v.trim()) d.note = v; else delete d.note;
+  d.u = Date.now();
+  if (isEmptyDay(d)) delete S.state.days[date]; else S.state.days[date] = d;
+  store.save(S.state);
+});
+onInput('d-temp', (el) => {
+  const raw = (el as HTMLInputElement).value.replace(',', '.');
+  const v = parseFloat(raw);
+  edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else delete d.temp; });
+});
+
+/* ---------- Personnaliser symptômes et humeurs ---------- */
+sheetView('custom', (sh) => {
+  const kind = sh.kind as 'sym' | 'mood';
+  const st = S.state.settings;
+  const base = kind === 'sym' ? SYMPTOMS : MOODS;
+  const hidden = kind === 'sym' ? st.hiddenSym : st.hiddenMood;
+  const custom = kind === 'sym' ? st.customSym : st.customMood;
+  const lab = kind === 'sym' ? symLabel : moodLabel;
+  return `<h2>${kind === 'sym' ? t('Mes symptômes') : t('Mes humeurs')}</h2>
+  <p class="muted">${t('Touche pour afficher ou masquer. Ajoute les tiens en bas.')}</p>
+  <div class="chips" style="margin-top:12px">${base.map((k) => chip('c-hide', k, lab(k), !hidden.includes(k), `data-kind="${kind}"`)).join('')}</div>
+  ${custom.length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(k)}">${esc(k)} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
+  <label class="lab" for="c-new">${t('Ajouter')}</label>
+  <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : motivée')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>
+  <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
+});
+on('c-hide', (el) => commit((s) => {
+  const arr = el.dataset.kind === 'sym' ? s.settings.hiddenSym : s.settings.hiddenMood;
+  const v = el.dataset.v!;
+  const i = arr.indexOf(v);
+  i >= 0 ? arr.splice(i, 1) : arr.push(v);
+}));
+on('c-del', (el) => commit((s) => {
+  const k = el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
+  s.settings[k] = s.settings[k].filter((x) => x !== el.dataset.v);
+}));
+on('c-add', () => {
+  const inp = document.getElementById('c-new') as HTMLInputElement;
+  const v = inp?.value.trim();
+  const kind = S.sheets[S.sheets.length - 1]?.kind;
+  if (!v) return;
+  commit((s) => {
+    const k = kind === 'sym' ? 'customSym' : 'customMood';
+    if (!s.settings[k].includes(v)) s.settings[k].push(v);
+  });
+  const n = document.getElementById('c-new') as HTMLInputElement;
+  if (n) n.value = '';
+});
+
+/* ---------- Début un autre jour, fin des règles ---------- */
+sheetView('startday', () => {
+  const T = today();
+  return `<h2>${t('Le premier jour de tes règles')}</h2>
+  <p class="muted">${t('Choisis le jour où elles ont commencé.')}</p>
+  <div class="chips" style="margin:14px 0">${chip('start-at', addDays(T, -1), t('Hier'), false)}${chip('start-at', addDays(T, -2), t('Avant-hier'), false)}</div>
+  <label class="lab" for="start-date">${t('Autre date')}</label>
+  <input class="field" type="date" id="start-date" max="${T}" value="${addDays(T, -3)}">
+  <button class="btn" data-a="start-pick">${t('Valider')}</button>`;
+});
+function markStart(date: string) {
+  const T = today();
+  commit((s) => {
+    const d = { ...(s.days[date] || {}) };
+    if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
+    d.u = Date.now();
+    s.days[date] = d;
+    delete s.periodDone;
+    // Si les règles sont sans doute encore en cours, on remplit jusqu'à aujourd'hui (moyen, modifiable).
+    const len = S.a?.periodLen || 5;
+    if (diff(date, T) < len) for (let x = addDays(date, 1); x <= T; x = addDays(x, 1)) if (!s.days[x]?.flow) s.days[x] = { ...(s.days[x] || {}), flow: 'medium', auto: true, u: Date.now() };
+  });
+  closeSheet();
+  toast(t('C\'est noté.'));
+}
+on('start-at', (el) => markStart(el.dataset.v!));
+on('start-pick', () => {
+  const v = (document.getElementById('start-date') as HTMLInputElement)?.value;
+  if (v && v <= today()) markStart(v);
+});
+
+sheetView('endday', () => {
+  const T = today();
+  const a = S.a;
+  const lp = a.periods[a.periods.length - 1];
+  return `<h2>${t('Fin de tes règles')}</h2>
+  <p class="muted">${t('Quel a été le dernier jour de saignement ? Les jours entre le début et la fin seront remplis (flux moyen, modifiable ensuite).')}</p>
+  <div class="chips" style="margin:14px 0">${chip('end-at', T, t('Aujourd\'hui'), false)}${chip('end-at', addDays(T, -1), t('Hier'), false)}</div>
+  <label class="lab" for="end-date">${t('Autre date')}</label>
+  <input class="field" type="date" id="end-date" min="${lp?.start || ''}" max="${T}" value="${addDays(T, -1)}">
+  <button class="btn" data-a="end-pick">${t('Valider')}</button>`;
+});
+function markEnd(end: string) {
+  const a = S.a;
+  const lp = a.periods[a.periods.length - 1];
+  if (!lp) return closeSheet();
+  commit((s) => {
+    for (let x = lp.start; x <= end; x = addDays(x, 1)) if (!s.days[x]?.flow) s.days[x] = { ...(s.days[x] || {}), flow: 'medium', auto: true, u: Date.now() };
+    for (let x = addDays(end, 1); x <= today(); x = addDays(x, 1)) {
+      const d = s.days[x];
+      if (d?.auto) { delete d.flow; delete d.auto; if (isEmptyDay(d)) delete s.days[x]; }
+    }
+    s.periodDone = lp.start;
+  });
+  closeSheet();
+  toast(t('C\'est noté.'));
+}
+on('end-at', (el) => markEnd(el.dataset.v!));
+on('end-pick', () => {
+  const v = (document.getElementById('end-date') as HTMLInputElement)?.value;
+  if (v) markEnd(v);
+});

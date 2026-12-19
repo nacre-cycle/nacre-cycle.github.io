@@ -1,0 +1,139 @@
+// Modèle de données de Nacre : tout ce que l'utilisatrice note, ses réglages, et l'état par défaut.
+import { today } from './core.ts';
+
+export type Flow = 'spotting' | 'light' | 'medium' | 'heavy' | 'xheavy';
+export const FLOWS: Flow[] = ['spotting', 'light', 'medium', 'heavy', 'xheavy'];
+export const BLEED: Flow[] = ['light', 'medium', 'heavy', 'xheavy'];
+export const FLOW_RANK: Record<Flow, number> = { spotting: 0, light: 1, medium: 2, heavy: 3, xheavy: 4 };
+
+/** Une journée notée. Tous les champs sont facultatifs. */
+export interface Day {
+  flow?: Flow;
+  auto?: boolean; // jour de règles rempli automatiquement (« Mes règles sont finies »)
+  pain?: number; // 0 aucune · 1 légère · 2 moyenne · 3 forte
+  painAreas?: string[];
+  sym?: string[];
+  mood?: string[];
+  energy?: number; // 1 basse · 2 moyenne · 3 haute
+  sleep?: number; // 1 mauvais · 2 moyen · 3 bon
+  dis?: string; // pertes
+  sex?: string; // 'protected' | 'unprotected' | 'none'
+  pill?: 'taken' | 'missed';
+  meds?: string[];
+  temp?: number; // température basale (°C)
+  lh?: 'neg' | 'pos';
+  mucus?: string;
+  ptest?: 'neg' | 'pos';
+  hot?: number; // bouffées de chaleur (nombre)
+  night?: boolean; // sueurs nocturnes
+  lochia?: string; // saignements après l'accouchement
+  note?: string;
+  u?: number; // dernière modification (fusion des imports)
+}
+
+export type Contra =
+  | 'none' | 'condom' | 'copper' | 'pill' | 'hiud' | 'implant' | 'injection' | 'ring' | 'patch' | 'other_h' | 'other_nh';
+export const HORMONAL: Contra[] = ['pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h'];
+export type Mode = 'standard' | 'perimenopause' | 'postpartum' | 'pregnancy' | 'conception';
+
+export interface Profile {
+  birthYear?: number;
+  cycleLen?: number; // durée déclarée
+  periodLen?: number;
+  variable?: boolean; // « très variable » déclaré
+  irregular?: boolean; // cycles irréguliers connus (SOPK…)
+  lastStart?: string; // dernières règles déclarées à l'accueil
+  contra: Contra;
+  regimen?: '21_7' | '24_4' | 'cont'; // pilule, anneau, patch
+  packStart?: string; // 1er jour de la plaquette actuelle
+  contraStop?: string; // arrêt d'une contraception hormonale
+  mode: Mode;
+  birth?: string; // date de l'accouchement (post-partum)
+  breastfeeding?: boolean;
+  pregStart?: string; // 1er jour des dernières règles avant la grossesse
+}
+
+export interface Settings {
+  lang: string;
+  theme: 'auto' | 'light' | 'dark';
+  fertile: boolean;
+  fertileAck: boolean;
+  show: { dis: boolean; sex: boolean; temp: boolean; energy: boolean; meds: boolean };
+  hiddenSym: string[];
+  customSym: string[];
+  hiddenMood: string[];
+  customMood: string[];
+  disabledAlerts: string[];
+  autolock: number; // secondes (0 = immédiat)
+  discreet: boolean;
+  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean };
+  lastExport?: number;
+  exportSnooze?: number;
+}
+
+export interface State {
+  v: 1;
+  created: string;
+  onboarded: boolean;
+  profile: Profile;
+  days: Record<string, Day>;
+  settings: Settings;
+  cycles: { excluded: string[]; kept: string[] };
+  alerts: { dismissed: Record<string, string>; log: { id: string; at: string; key: string }[] };
+  periodDone?: string; // début des règles déclarées « finies »
+  demo?: boolean;
+}
+
+export const SYMPTOMS = ['cramps', 'headache', 'bloating', 'breasts', 'acne', 'fatigue', 'digestive', 'cravings', 'backache', 'nausea'];
+export const MOODS = ['calm', 'happy', 'irritable', 'anxious', 'sad', 'sensitive', 'low'];
+export const PAIN_AREAS = ['belly', 'back', 'head', 'breasts', 'legs'];
+export const DISCHARGE = ['dry', 'sticky', 'creamy', 'eggwhite', 'unusual'];
+export const MEDS = ['painkiller', 'antiinflam', 'iron', 'other'];
+
+export function defaultState(lang = 'fr'): State {
+  return {
+    v: 1,
+    created: today(),
+    onboarded: false,
+    profile: { contra: 'none', mode: 'standard' },
+    days: {},
+    settings: {
+      lang,
+      theme: 'auto',
+      fertile: true,
+      fertileAck: false,
+      show: { dis: false, sex: false, temp: false, energy: true, meds: true },
+      hiddenSym: [],
+      customSym: [],
+      hiddenMood: [],
+      customMood: [],
+      disabledAlerts: [],
+      autolock: 60,
+      discreet: false,
+      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false },
+    },
+    cycles: { excluded: [], kept: [] },
+    alerts: { dismissed: {}, log: [] },
+  };
+}
+
+/** Complète un état ancien ou importé avec les valeurs par défaut (jamais de champ manquant). */
+export function normalize(s: any): State {
+  const d = defaultState(s?.settings?.lang);
+  if (!s || typeof s !== 'object') return d;
+  return {
+    ...d,
+    ...s,
+    profile: { ...d.profile, ...(s.profile || {}) },
+    settings: { ...d.settings, ...(s.settings || {}), show: { ...d.settings.show, ...(s.settings?.show || {}) }, remind: { ...d.settings.remind, ...(s.settings?.remind || {}) } },
+    cycles: { ...d.cycles, ...(s.cycles || {}) },
+    alerts: { ...d.alerts, ...(s.alerts || {}) },
+    days: s.days && typeof s.days === 'object' ? s.days : {},
+  };
+}
+
+/** Un jour est-il vide (rien de noté) ? */
+export const isEmptyDay = (d: Day | undefined) => !d || Object.keys(d).filter((k) => k !== 'u' && k !== 'auto').every((k) => {
+  const v = (d as any)[k];
+  return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
+});

@@ -1,0 +1,126 @@
+// Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
+// ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { S, sheetView, on } from './app.ts';
+import { APP_VERSION, addDays, esc, today } from './core.ts';
+import { ALERT_LABELS } from './alerts.ts';
+import { maxFlow, maxPain, stats } from './cycles.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtShort, fmtRange } from './i18n.ts';
+import { confLabel, contraLabel, flowLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
+
+sheetView('why', () => {
+  const a = S.a;
+  const lens = a.used.map((c) => c.length);
+  let how: string;
+  if (a.kind === 'pack') how = t('Avec une pilule (ou un anneau, un patch) prise avec une pause, le saignement arrive pendant la semaine de pause. Ce n\'est pas des règles au sens strict : c\'est un saignement dû à l\'arrêt des hormones. Nacre le prévoit d\'après le premier jour de ta plaquette.');
+  else if (a.basis === 'history') how = t('Nacre prend la durée médiane de tes derniers cycles (au maximum 12), en comptant double les 3 plus récents. La fourchette correspond à l\'écart habituel entre tes cycles : plus ils sont réguliers, plus elle est étroite.');
+  else how = a.basis === 'declared'
+    ? t('Il faut au moins 2 cycles complets pour apprendre ton rythme. En attendant, Nacre utilise la durée que tu as indiquée, avec une fourchette large de quelques jours.')
+    : t('Il faut au moins 2 cycles complets pour apprendre ton rythme. En attendant, Nacre utilise une durée de 28 jours, avec une fourchette large de quelques jours.');
+  const list = lens.length ? `<h3>${t('Cycles utilisés')}</h3><div class="chips">${a.used.slice().reverse().map((c) => `<span class="chip">${fmtShort(c.start)} · ${tn(c.length, '{n} jour', '{n} jours')}</span>`).join('')}</div>` : '';
+  const flagged = a.cycles.filter((c) => c.flagged && !c.excluded).length;
+  return `<h2>${t('Pourquoi ces dates ?')}</h2>
+  <div class="prose">
+    ${a.next ? `<p><b>${fmtRange(a.next.from, a.next.to)}</b> · ${confLabel(a.confidence)}</p>` : ''}
+    <p>${how}</p>
+    ${a.basis === 'history' && a.kind === 'normal' ? `<p>${t('Durée retenue : {n} jours, fourchette de plus ou moins {h} jours.', { n: a.len, h: a.half })}</p>` : ''}
+    ${a.wide ? `<p>${t('Tes cycles varient beaucoup : plutôt que d\'afficher de fausses dates précises, Nacre montre une fourchette large. C\'est normal à certaines périodes de la vie, et ça n\'a rien d\'inquiétant en soi.')}</p>` : ''}
+    ${a.recentStop ? `<p>${t('Tu as arrêté une contraception hormonale récemment : le cycle peut mettre quelques mois à se stabiliser, la confiance reste faible pendant 3 cycles.')}</p>` : ''}
+    ${flagged ? `<p>${t('Un cycle de durée inhabituelle est signalé dans l\'historique. S\'il s\'agit d\'un oubli de saisie, tu peux l\'exclure du calcul.')}</p>` : ''}
+    ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la prévision en silence : elle affiche le retard par rapport à la fourchette.')}</p>` : ''}
+    ${list}
+    ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><p>${t('L\'ovulation a lieu en moyenne 12 à 14 jours avant les règles suivantes. La fenêtre fertile comprend les 5 jours qui précèdent l\'ovulation et le jour de l\'ovulation. C\'est une estimation : elle ne protège pas d\'une grossesse.')}</p>` : ''}
+    <p class="small">${t('Estimation, ne pas utiliser comme contraception.')}</p>
+  </div>
+  <button class="btn soft" data-a="open" data-sheet="info" data-page="sources">${t('Repères et sources')}</button>`;
+});
+
+const pages: Record<string, () => string> = {
+  emergency: () => `<h2>${icon('sos', 22)} ${t('Signes d\'urgence')}</h2><div class="prose">
+    <p>${t('Consulte en urgence (ou appelle le 15, ou le 112 depuis n\'importe quel pays d\'Europe) si :')}</p>
+    <ul><li>${t('tu traverses une protection toutes les heures pendant plusieurs heures ;')}</li>
+    <li>${t('tu as des caillots plus gros qu\'une pièce de 2 € ;')}</li>
+    <li>${t('tu as un malaise, des vertiges ou un essoufflement avec des saignements abondants ;')}</li>
+    <li>${t('tu as une douleur très violente et brutale dans le ventre ;')}</li>
+    <li>${t('tu saignes pendant une grossesse.')}</li></ul>
+    <p>${t('Nacre ne remplace pas un avis médical. En cas de doute, il vaut toujours mieux demander.')}</p></div>`,
+  late: () => `<h2>${t('Un retard de règles')}</h2><div class="prose">
+    <p>${t('Un retard de quelques jours est fréquent. Les causes les plus courantes :')}</p>
+    <ul><li>${t('le stress, la fatigue, un choc émotionnel ;')}</li><li>${t('un voyage, un décalage horaire ;')}</li><li>${t('une maladie, un traitement ;')}</li>
+    <li>${t('beaucoup de sport, une perte ou une prise de poids, un changement d\'alimentation ;')}</li><li>${t('l\'arrêt récent d\'une contraception ;')}</li><li>${t('une grossesse.')}</li></ul>
+    <p>${t('Si une grossesse est possible, un test urinaire est fiable à partir du jour où les règles étaient attendues. Si le retard dure ou si tu as des doutes, tu peux en parler à un ou une professionnelle de santé.')}</p></div>`,
+  sources: () => `<h2>${t('Repères et sources')}</h2><div class="prose">
+    <p>${t('Les seuils utilisés par Nacre viennent de références médicales reconnues :')}</p>
+    <ul>
+    <li><b>FIGO 2018</b> (Munro et al., Int J Gynecol Obstet) : ${t('un cycle adulte dure en général de 24 à 38 jours, avec au plus 8 jours de règles, et varie de 7 à 9 jours au plus d\'un cycle à l\'autre selon l\'âge.')}</li>
+    <li><b>ACOG</b>, Committee Opinion 651 : ${t('chez les adolescentes, les cycles durent souvent de 21 à 45 jours, et l\'irrégularité est fréquente les premières années.')}</li>
+    <li><b>Bull et al. 2019</b>, npj Digital Medicine (612 613 cycles) : ${t('la phase après l\'ovulation dure en moyenne 12 à 13 jours, et la durée des cycles varie beaucoup d\'une personne à l\'autre.')}</li>
+    <li><b>Wilcox et al. 1995</b>, NEJM : ${t('la fenêtre fertile compte 6 jours : les 5 jours avant l\'ovulation et le jour de l\'ovulation.')}</li>
+    <li><b>Mayo Clinic, StatPearls (NCBI)</b> : ${t('signes de règles abondantes, absence de règles (Nacre conseille de consulter après 3 mois).')}</li>
+    </ul>
+    <p class="small">${t('Ces repères servent à t\'informer, pas à poser un diagnostic. Les textes de santé de Nacre doivent encore être relus par des professionnels de santé avant la sortie officielle.')}</p></div>`,
+  privacy: () => `<h2>${icon('shield', 22)} ${t('Ce que Nacre voit et ne voit pas')}</h2><div class="prose">
+    <p><b>${t('Nacre ne voit rien.')}</b> ${t('Tout ce que tu notes reste sur ce téléphone, chiffré. Il n\'y a pas de compte, pas de serveur qui reçoit tes données, pas de publicité, pas d\'outil de mesure d\'audience, pas de traceur.')}</p>
+    <ul>
+    <li>${t('Tes données sont chiffrées (AES-256) dans la mémoire du navigateur de ce téléphone.')}</li>
+    <li>${t('Avec un code, la clé de chiffrement est elle-même protégée par ce code.')}</li>
+    <li>${t('L\'app ne fait aucune connexion après son installation : une règle de sécurité du navigateur bloque toute connexion vers l\'extérieur.')}</li>
+    <li>${t('Les sauvegardes .nacre sont chiffrées avec le mot de passe que tu choisis. Sans lui, personne ne peut les lire, pas même nous.')}</li>
+    <li>${t('Tes données ne seront jamais vendues, ni partagées, ni utilisées pour de la publicité.')}</li>
+    </ul>
+    <p class="small">${t('Limite honnête : quelqu\'un qui a ton téléphone déverrouillé et connaît ton code peut ouvrir Nacre. Le verrou de ton téléphone reste la première protection.')}</p></div>`,
+  about: () => `<h2>${t('À propos')}</h2><div class="prose">
+    <p><b>Nacre</b> · ${t('version')} ${APP_VERSION}</p>
+    <p>${t('Suivi des règles privé par conception : tes données restent sur ton téléphone.')}</p>
+    <p>${t('Version web de démonstration, en construction. Nacre est une aide au suivi, pas un dispositif médical, et ne doit pas servir de contraception.')}</p>
+    <p class="small">${t('Police Sora (licence SIL Open Font License).')}</p></div>`,
+};
+sheetView('info', (sh) => (pages[sh.page] || pages.about)() + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+
+sheetView('alertlog', () => {
+  const log = [...S.state.alerts.log].reverse();
+  return `<h2>${t('Journal des alertes')}</h2>
+  <p class="muted">${t('Les messages santé affichés par Nacre, avec leur date.')}</p>
+  ${log.length ? `<section class="list glass" style="margin-top:12px">${log.map((l) => `<div class="li"><span class="lt"><b>${t(ALERT_LABELS[l.id] || l.id)}</b><small>${fmtShort(l.at)}</small></span></div>`).join('')}</section>` : `<p class="small">${t('Aucun message pour l\'instant.')}</p>`}
+  <button class="btn soft" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button>`;
+});
+
+/* ---------- Rapport pour un ou une professionnelle de santé ---------- */
+function reportHtml() {
+  const s = S.state, a = S.a;
+  const st = stats(s, a);
+  const p = s.profile;
+  const cs = a.cycles.slice(-12).reverse();
+  const symCount = (from: string, to: string) => {
+    const c: Record<string, number> = {};
+    for (let d = from; d <= to; d = addDays(d, 1)) for (const k of s.days[d]?.sym || []) c[k] = (c[k] || 0) + 1;
+    return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => symLabel(k)).join(', ');
+  };
+  const rows = cs.map((c) => {
+    const fl = maxFlow(s, c.period);
+    return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : ''}</td><td>${c.period.len}</td><td>${flowLabel((['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const)[fl])}</td><td>${painLabel(maxPain(s, c.period.start, c.period.end))}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
+  }).join('');
+  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${t(ALERT_LABELS[l.id] || l.id)}</li>`).join('');
+  return `<h1>${t('Résumé du cycle menstruel')}</h1>
+  <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
+  <h2>${t('Contexte')}</h2>
+  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')} : ${modeLabel(p.mode)} · ${t('Contraception')} : ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
+  <h2>${t('En résumé')}</h2>
+  <p>${t('Cycles complets notés')} : ${st.n} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod ?? '–'} ${t('jours')}</p>
+  ${a.lastStart ? `<p>${t('Dernières règles le {d}.', { d: fmtShort(a.lastStart) })}</p>` : ''}
+  <h2>${t('Derniers cycles')}</h2>
+  <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>
+  ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
+  ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
+  <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
+}
+sheetView('report', () => `<h2>${t('Rapport pour un ou une professionnelle de santé')}</h2>
+  <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
+  <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<table style="width:100%;border-collapse:collapse;font-size:11px">')}</div>
+  <button class="btn" data-a="print-report">${icon('print', 20)} ${t('Imprimer ou enregistrer en PDF')}</button>`);
+on('print-report', () => {
+  let el = document.getElementById('print');
+  if (!el) { el = document.createElement('div'); el.id = 'print'; document.body.appendChild(el); }
+  el.innerHTML = reportHtml();
+  window.print();
+});

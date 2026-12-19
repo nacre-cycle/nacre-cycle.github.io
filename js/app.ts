@@ -1,0 +1,155 @@
+// Cœur de l'interface : l'état en mémoire, l'affichage, les actions (délégation d'événements) et les feuilles.
+import { today } from './core.ts';
+import { analyze, type Analysis } from './cycles.ts';
+import { setLang } from './i18n.ts';
+import type { State } from './model.ts';
+import * as store from './store.ts';
+
+export type Tab = 'today' | 'calendar' | 'history' | 'settings';
+export interface Sheet { type: string; [k: string]: any }
+
+export const S = {
+  state: null as unknown as State,
+  a: null as unknown as Analysis,
+  locked: false,
+  tab: 'today' as Tab,
+  sheets: [] as Sheet[], // pile : la dernière est affichée
+  month: today().slice(0, 7),
+  toast: '' as string,
+  ob: { step: 0, draft: {} as any },
+};
+
+type Handler = (el: HTMLElement, ev: Event) => void | Promise<void>;
+const handlers: Record<string, Handler> = {};
+const inputs: Record<string, Handler> = {};
+/** Enregistre une action déclenchée par data-a="nom" (clic). */
+export const on = (name: string, fn: Handler) => { handlers[name] = fn; };
+/** Enregistre une saisie déclenchée par data-in="nom" (input / change). */
+export const onInput = (name: string, fn: Handler) => { inputs[name] = fn; };
+
+type View = () => string;
+const views: Record<string, View> = {};
+const sheetViews: Record<string, (sh: Sheet) => string> = {};
+export const view = (name: string, fn: View) => { views[name] = fn; };
+export const sheetView = (name: string, fn: (sh: Sheet) => string) => { sheetViews[name] = fn; };
+
+export const sheet = () => S.sheets[S.sheets.length - 1] || null;
+export function openSheet(sh: Sheet) { S.sheets.push(sh); render(); }
+export function replaceSheet(sh: Sheet) { S.sheets[S.sheets.length - 1] = sh; render(); }
+export function closeSheet() { S.sheets.pop(); render(); }
+export function closeAll() { S.sheets = []; render(); }
+
+let toastTimer: any = 0;
+export function toast(msg: string) {
+  S.toast = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { S.toast = ''; render(); }, 2600);
+  render();
+}
+
+/** Modifie l'état, enregistre (chiffré) et réaffiche. */
+export function commit(fn?: (s: State) => void) {
+  fn?.(S.state);
+  store.save(S.state);
+  render();
+}
+
+export function applyTheme() {
+  const st = S.state?.settings;
+  const th = st?.theme || 'auto';
+  const dark = th === 'dark' || (th === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121018' : '#F6F3F1');
+  document.title = st?.discreet ? 'Carnet' : 'Nacre';
+  try { localStorage.setItem('nacre-d', st?.discreet ? '1' : '0'); } catch {}
+}
+
+const root = () => document.getElementById('app')!;
+
+export function render() {
+  const el = root();
+  // Garde la position de défilement de la page et de la feuille ouverte.
+  const mainScroll = window.scrollY;
+  const sh = el.querySelector('.sheet-body') as HTMLElement | null;
+  const sheetScroll = sh?.scrollTop || 0;
+  const sheetKey = sh?.dataset.key;
+  const focus = document.activeElement as HTMLInputElement | null;
+  const focusId = focus?.id;
+  const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
+
+  if (S.state) {
+    setLang(S.state.settings.lang);
+    applyTheme();
+    if (!S.locked) S.a = analyze(S.state, today());
+  }
+  let html: string;
+  if (S.locked) html = views.lock();
+  else if (!S.state?.onboarded) html = views.onboarding();
+  else html = views.shell();
+  const top = sheet();
+  if (top && !S.locked) {
+    const body = sheetViews[top.type]?.(top) ?? '';
+    const key = top.type + (top.key || '');
+    html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><div class="sheet-grip" aria-hidden="true"></div><div class="sheet-body" data-key="${key}">${body}</div></section>`;
+  }
+  if (S.toast) html += `<div class="toast glass" role="status">${S.toast}</div>`;
+  el.innerHTML = html;
+  document.body.classList.toggle('noscroll', !!top);
+
+  const nb = el.querySelector('.sheet-body') as HTMLElement | null;
+  if (nb && nb.dataset.key === sheetKey) nb.scrollTop = sheetScroll;
+  if (!top) window.scrollTo(0, mainScroll);
+  if (focusId) {
+    const f = document.getElementById(focusId) as HTMLInputElement | null;
+    if (f) {
+      f.focus();
+      if (sel && f.setSelectionRange && sel[0] !== null) try { f.setSelectionRange(sel[0], sel[1]); } catch {}
+    }
+  }
+  const auto = el.querySelector('[data-autofocus]') as HTMLElement | null;
+  if (auto && !focusId) auto.focus();
+}
+
+export function scrollToId(id: string) {
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+
+/** Branche les écouteurs une seule fois, sur le document. */
+export function listen() {
+  document.addEventListener('click', async (ev) => {
+    const el = (ev.target as HTMLElement).closest('[data-a]') as HTMLElement | null;
+    if (!el) return;
+    const fn = handlers[el.dataset.a!];
+    if (fn) {
+      ev.preventDefault();
+      await fn(el, ev);
+    }
+  });
+  const inp = async (ev: Event) => {
+    const el = (ev.target as HTMLElement).closest('[data-in]') as HTMLElement | null;
+    if (!el) return;
+    const name = el.dataset.in!;
+    const lazy = el.dataset.on || 'input';
+    if (ev.type !== lazy && !(lazy === 'input' && ev.type === 'change' && (el as HTMLInputElement).type === 'file')) return;
+    await inputs[name]?.(el, ev);
+  };
+  document.addEventListener('input', inp);
+  document.addEventListener('change', inp);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && sheet()) closeSheet();
+    const el = ev.target as HTMLElement;
+    if (ev.key === 'Enter' && el.dataset?.enter) {
+      ev.preventDefault();
+      handlers[el.dataset.enter]?.(el, ev);
+    }
+  });
+}
+
+on('sheet-close', () => closeSheet());
+on('tab', (el) => {
+  S.tab = el.dataset.tab as Tab;
+  S.sheets = [];
+  render();
+  window.scrollTo(0, 0);
+});
+on('open', (el) => openSheet({ type: el.dataset.sheet!, ...el.dataset }));
