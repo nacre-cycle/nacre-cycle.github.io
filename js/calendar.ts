@@ -101,11 +101,32 @@ screen('history', () => {
       <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>
       <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}</div></div>`;
   }).join('');
+  // Courbe de température du cycle en cours (conception, ou si la température est notée).
+  let tempChart = '';
+  if (a.lastStart) {
+    const pts: { i: number; t: number; d: string }[] = [];
+    for (let d = a.lastStart, i = 0; d <= today(); d = addDays(d, 1), i++) if (typeof s.days[d]?.temp === 'number') pts.push({ i, t: s.days[d].temp!, d });
+    if (pts.length >= 2) {
+      const W = 300, H = 120, n = Math.max(a.len, pts[pts.length - 1].i + 1);
+      const lo = Math.min(...pts.map((p) => p.t)) - 0.1, hi = Math.max(...pts.map((p) => p.t)) + 0.1;
+      const x = (i: number) => 10 + (i / (n - 1)) * (W - 20), y = (v: number) => H - 14 - ((v - lo) / (hi - lo)) * (H - 28);
+      const path = pts.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.t).toFixed(1)}`).join(' ');
+      const ov = a.ovuConfirmed ? `<line x1="${x(diff(a.lastStart, a.ovuConfirmed)).toFixed(1)}" x2="${x(diff(a.lastStart, a.ovuConfirmed)).toFixed(1)}" y1="6" y2="${H - 10}" stroke="var(--lilac)" stroke-dasharray="3 3"/>` : '';
+      tempChart = `<section class="card glass"><h3>${t('Température au réveil')}</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de température du cycle en cours')}">${ov}<path d="${path}" fill="none" stroke="var(--rose)" stroke-width="2"/>${pts.map((p) => `<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.t).toFixed(1)}" r="3" fill="var(--rose)"/>`).join('')}<text x="10" y="${H - 2}" font-size="9" fill="var(--ink3)">${t('J1')}</text><text x="${W - 10}" y="${H - 2}" font-size="9" fill="var(--ink3)" text-anchor="end">${t('J{n}', { n })}</text><text x="10" y="10" font-size="9" fill="var(--ink3)">${fmtNum(hi - 0.1)} °C</text></svg>${a.ovuConfirmed ? `<p class="small">${t('Montée de température détectée : ovulation probable le {d}.', { d: fmtShort(a.ovuConfirmed) })}</p>` : `<p class="small">${t('Une montée durable d\'environ 0,2 °C après l\'ovulation confirme qu\'elle a eu lieu.')}</p>`}</section>`;
+    }
+  }
+  // Bouffées de chaleur (périménopause) sur 30 jours.
+  let hot = '';
+  if (s.profile.mode === 'perimenopause') {
+    let days = 0, total = 0, nights = 0;
+    for (let d = addDays(today(), -29); d <= today(); d = addDays(d, 1)) { const x = s.days[d]; if (x?.hot) { days++; total += x.hot; } if (x?.night) nights++; }
+    hot = `<section class="card glass"><h3>${t('30 derniers jours')}</h3><p class="muted" style="margin:0">${tn(days, '{n} jour avec des bouffées de chaleur', '{n} jours avec des bouffées de chaleur')} · ${tn(nights, '{n} nuit avec des sueurs', '{n} nuits avec des sueurs')}</p><p class="small">${t('Si ces symptômes te gênent, il existe des solutions : tu peux en parler à un ou une professionnelle de santé.')}</p></section>`;
+  }
   const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="chips" style="margin-top:8px">${st.top.map(([k, n]) => `<span class="chip">${symLabel(k)} · ${n}</span>`).join('')}</div></section>` : '';
   return `<header class="top"><h1>${t('Historique')}</h1></header>
   ${statsHtml}
   ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px"><i class="dot rose"></i>${t('règles')} <i class="dot lilac" style="margin-left:10px"></i>${t('reste du cycle')}</p></section>` : ''}
-  ${top}
+  ${tempChart}${hot}${top}
   <p class="section-title">${t('Mes cycles')}</p>
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
   <section class="list glass">

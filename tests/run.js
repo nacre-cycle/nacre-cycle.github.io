@@ -193,6 +193,17 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   s.days[late] = { flow: 'light' };
   ok(ids(s, addDays(late, 1)).includes('A10'), 'A10 saignement après plus d\'un an sans règles');
 }
+/* ---------- Règles en cours ---------- */
+{
+  const s = defaultState();
+  s.days['2026-05-01'] = { flow: 'medium' };
+  const a = analyze(s, '2026-05-03');
+  eq([a.inPeriod, a.periodDay], [true, 3], 'règles en cours tant qu\'on est dans la durée habituelle');
+  s.periodDone = '2026-05-01';
+  ok(!analyze(s, '2026-05-03').inPeriod, 'règles déclarées finies');
+  delete s.periodDone;
+  ok(!analyze(s, '2026-05-08').inPeriod, 'plus en cours après la durée habituelle sans saignement noté');
+}
 /* ---------- Statistiques ---------- */
 {
   const { s, last } = make([27, 29, 28], { plen: 4 });

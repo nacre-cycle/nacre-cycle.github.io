@@ -119,11 +119,10 @@ export function analyze(s: State, today: string): Analysis {
   let lastStart = lastP?.start ?? null;
   if (p.lastStart && (!lastStart || p.lastStart > lastStart) && p.lastStart <= today) lastStart = p.lastStart;
 
-  const inPeriod = !!lastP && diff(lastP.end, today) <= 1 && diff(lastP.start, today) >= 0 && s.periodDone !== lastP.start && diff(lastP.start, today) < 15;
   const a: Analysis = {
     today, periods: ps, cycles: all, used, lastStart,
     cycleDay: lastStart ? diff(lastStart, today) + 1 : null,
-    inPeriod, periodDay: inPeriod && lastP ? diff(lastP.start, today) + 1 : null,
+    inPeriod: false, periodDay: null,
     kind: 'normal', len: 28, periodLen: 5, half: 5, wide: false, confidence: 'low', basis: 'default',
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null,
@@ -133,6 +132,14 @@ export function analyze(s: State, today: string): Analysis {
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
   const donePeriods = ps.filter((x) => diff(x.end, today) >= 2).slice(-6);
   a.periodLen = donePeriods.length ? Math.round(median(donePeriods.map((x) => x.len))) : p.periodLen || 5;
+  // Règles en cours : saignement noté hier ou aujourd'hui, ou encore dans la durée habituelle (tant que ce n'est pas déclaré fini).
+  if (lastP && s.periodDone !== lastP.start) {
+    const since = diff(lastP.start, today);
+    if (since >= 0 && since < 15 && (diff(lastP.end, today) <= 1 || since < Math.max(3, a.periodLen))) {
+      a.inPeriod = true;
+      a.periodDay = since + 1;
+    }
+  }
 
   if (p.mode === 'pregnancy') {
     a.kind = 'pregnancy';

@@ -91,7 +91,9 @@ function nextCard() {
     return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Les saignements peuvent être imprévisibles avec ta contraception. Tu peux quand même tout noter : ton historique reste utile, par exemple pour en parler à un ou une professionnelle de santé.')}</p></section>`;
   }
   if (a.kind === 'pregnancy') {
-    return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p><h3>${t('Prévisions et alertes en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. En cas de saignements pendant la grossesse, demande un avis médical.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
+    const ref = S.state.profile.pregStart || a.lastStart;
+    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé à partir du premier jour de tes dernières règles (40 semaines). Ton suivi médical donnera la date de référence.')}</p>` : '';
+    return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p>${due}<h3>${t('Prévisions et alertes en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. En cas de saignements pendant la grossesse, demande un avis médical.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
   if (a.kind === 'postpartum') {
     return `<section class="card glass"><p class="eyebrow">${t('Après l\'accouchement')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${t('Tes règles reviendront à leur rythme, souvent plus tard en cas d\'allaitement. Note-les quand elles reviennent : les prévisions repartiront de là.')}</p></section>`;
@@ -103,7 +105,8 @@ function nextCard() {
   if (a.inPeriod) {
     const cur = (S.state.days[T]?.flow as Flow) || null;
     const chips = (['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('');
-    return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2><p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
+    const ask = !cur ? `<p class="muted" style="margin:4px 0 0">${t('Toujours tes règles aujourd\'hui ?')}</p>` : '';
+    return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
   }
   let when: string;
   const d1 = diff(T, a.next.from), d2 = diff(T, a.next.to);
@@ -119,13 +122,22 @@ function nextCard() {
       ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
       : `<div class="sep small">${t('Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}</div>`;
   }
+  let modeInfo = '';
+  const pm = S.state.profile.mode;
+  if (pm === 'perimenopause' && a.daysSinceLast !== null) {
+    modeInfo = `<div class="sep small">${tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.')}${a.daysSinceLast >= 60 ? ' ' + t('On parle de ménopause après 12 mois consécutifs sans règles.') : ''}</div>`;
+  }
+  if (pm === 'conception' && a.fertile) {
+    if (T >= a.fertile.from && T <= a.fertile.to) modeInfo = `<div class="sep small" style="color:var(--lilac);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
+    if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
+  }
   const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
   return `<section class="card glass">
     <p class="eyebrow">${title}</p>
     <h2>${fmtRange(a.next.from, a.next.to)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
-    ${wide}${recent}${fert}
+    ${wide}${recent}${fert}${modeInfo}
   </section>`;
 }
 
