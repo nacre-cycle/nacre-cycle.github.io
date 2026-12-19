@@ -1,5 +1,6 @@
 // Traduction portugaise (Brésil) (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Où ?": "Onde?",
   "Prochaines règles": "Próxima menstruação",
   "Saignement de pause attendu": "Sangramento de pausa previsto",
   "Fenêtre fertile estimée": "Janela fértil estimada",

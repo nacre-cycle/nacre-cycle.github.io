@@ -48,8 +48,8 @@ screen('settings', () => {
   <section class="list glass">
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
-    <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span>
-      <select class="field" style="width:auto;min-height:40px;padding:6px 10px" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
+    <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
+    <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
   </section>
   <p class="section-title">${t('Mes données')}</p>
   <section class="list glass">

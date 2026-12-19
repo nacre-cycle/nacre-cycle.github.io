@@ -1,5 +1,6 @@
 // Traduction espagnole (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Où ?": "¿Dónde?",
   "Prochaines règles": "Próxima regla",
   "Saignement de pause attendu": "Sangrado de descanso previsto",
   "Fenêtre fertile estimée": "Ventana fértil estimada",

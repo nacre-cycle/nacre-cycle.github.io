@@ -1,5 +1,6 @@
 // Traduction de (clé = texte français). Textes santé : à faire relire par une personne qui parle la langue.
 const d: Record<string, string> = {
+  "Où ?": "Wo?",
   "Prochaines règles": "Nächste Periode",
   "Saignement de pause attendu": "Erwartete Abbruchblutung",
   "Fenêtre fertile estimée": "Geschätztes fruchtbares Fenster",

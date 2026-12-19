@@ -26,11 +26,11 @@ sheetView('day', (sh) => {
   const p = S.state.profile;
   const T = today();
   const nextOk = date < T;
-  if (sh.sec && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
+  if (sh.sec && sh.sec !== 'flow' && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
 
   const flows = FLOWS.map((f) => chip('d-flow', f, flowLabel(f), d.flow === f, '', 'rose')).join('');
   const pains = [0, 1, 2, 3].map((n) => chip('d-pain', String(n), painLabel(n), d.pain === n)).join('');
-  const areas = (d.pain || 0) > 0 ? `<div class="chips" style="margin-top:8px">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>` : '';
+  const areas = (d.pain || 0) > 0 ? `<p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>` : '';
   const syms = symList().map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
   const moods = moodList().map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   let more = '';
