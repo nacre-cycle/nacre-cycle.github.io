@@ -1,5 +1,5 @@
 // Outils communs : version, dates au format AAAA-MM-JJ (heure locale), petites aides.
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.7.0';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Date JS → « 2026-12-19 » (heure locale). */

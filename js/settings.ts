@@ -16,6 +16,11 @@ const li = (ic: string, title: string, sub: string, attrs: string, right = icon(
 const liSw = (ic: string, title: string, sub: string, act: string, val: boolean, extra = '') =>
   `<div class="li">${icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${sw(act, val, extra)}</div>`;
 
+// Installation sur l'écran d'accueil (Chrome Android) : le navigateur propose l'événement, on le garde pour le bouton.
+let installEvt: any = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.state && !S.locked) render(); });
+on('install', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); });
+
 const lockLabel = (n: number) => (n === 0 ? t('Immédiatement') : n === 60 ? t('Après 1 minute') : n === 300 ? t('Après 5 minutes') : t('Après 15 minutes'));
 
 screen('settings', () => {
@@ -62,6 +67,8 @@ screen('settings', () => {
   </section>
   <p class="section-title">${t('Aide')}</p>
   <section class="list glass">
+    ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
+    ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
     ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}
     ${li('shield', t('Ce que Nacre voit et ne voit pas'), '', 'data-a="open" data-sheet="info" data-page="privacy"')}
