@@ -1,20 +1,30 @@
 // Traduction « façon gettext » : le texte français est la clé. t('Bonjour {nom}', { nom }) → texte dans la langue choisie.
 // Un texte absent du dictionnaire s'affiche en français (jamais d'écran cassé).
 import { parse } from './core.ts';
-import en from './lang/en.ts';
-import es from './lang/es.ts';
-import pt from './lang/pt.ts';
-import de from './lang/de.ts';
-import it from './lang/it.ts';
 
+// Les dictionnaires sont chargés à la demande (un seul en mémoire, l'app démarre plus vite).
+// Le service worker les garde tous en cache : ça marche aussi hors ligne.
+const LOADERS: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  en: () => import('./lang/en.ts'), es: () => import('./lang/es.ts'), pt: () => import('./lang/pt.ts'),
+  de: () => import('./lang/de.ts'), it: () => import('./lang/it.ts'),
+};
 export const LANGS: Record<string, { name: string; dict: Record<string, string> | null }> = {
   fr: { name: 'Français', dict: null },
-  en: { name: 'English', dict: en },
-  es: { name: 'Español', dict: es },
-  pt: { name: 'Português (Brasil)', dict: pt },
-  de: { name: 'Deutsch', dict: de },
-  it: { name: 'Italiano', dict: it },
+  en: { name: 'English', dict: null },
+  es: { name: 'Español', dict: null },
+  pt: { name: 'Português (Brasil)', dict: null },
+  de: { name: 'Deutsch', dict: null },
+  it: { name: 'Italiano', dict: null },
 };
+const pending: Record<string, Promise<void>> = {};
+/** Charge le dictionnaire d'une langue (sans effet pour le français ou s'il est déjà là). */
+export function loadLang(l: string): Promise<void> {
+  if (!LOADERS[l] || LANGS[l].dict) return Promise.resolve();
+  return (pending[l] ||= LOADERS[l]().then((m) => { LANGS[l].dict = m.default; }).catch(() => { delete pending[l]; }));
+}
+let onLoaded: (() => void) | null = null;
+/** À appeler quand une langue finit de charger après coup (pour redessiner l'écran). */
+export const onLangLoaded = (f: () => void) => { onLoaded = f; };
 const LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT' };
 
 let lang = 'fr';
@@ -22,6 +32,7 @@ export const getLang = () => lang;
 export const setLang = (l: string) => {
   lang = LANGS[l] ? l : 'fr';
   document.documentElement.lang = lang;
+  if (LOADERS[lang] && !LANGS[lang].dict) { const want = lang; loadLang(want).then(() => { if (lang === want) onLoaded?.(); }); }
 };
 /** Langue du téléphone si elle est disponible, sinon français. */
 export const guessLang = () => {

@@ -1,7 +1,7 @@
 // Démarrage de Nacre : chargement chiffré, verrouillage automatique, fonctionnement hors ligne.
 import '../styles.css';
 import { S, listen, render, lockApp, toast } from './app.ts';
-import { guessLang, setLang, t } from './i18n.ts';
+import { guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
 import { OLD_HOST, NEW_HOME } from './core.ts';
 import { defaultState } from './model.ts';
 import * as store from './store.ts';
@@ -33,6 +33,11 @@ store.setSaveErrorHandler((e) => {
 
 async function boot() {
   listen();
+  onLangLoaded(() => render());
+  // Langue connue (dernière utilisée, sinon celle du téléphone) chargée avant le premier écran : pas de flash en français.
+  let l0 = '';
+  try { l0 = localStorage.getItem('nacre-l') || ''; } catch {}
+  const langReady = loadLang(l0 || guessLang());
   try {
     const r = await store.boot();
     // Ancienne adresse sans données : direction la nouvelle.
@@ -50,6 +55,8 @@ async function boot() {
     document.getElementById('app')!.innerHTML = `<div class="lockscreen"><h1>${t('Nacre ne peut pas ouvrir ses données')}</h1><p class="muted">${t('Le stockage de ce navigateur est indisponible (navigation privée ?). Réessaie dans une fenêtre normale.')}</p></div>`;
     return;
   }
+  if (S.state) await loadLang(S.state.settings.lang);
+  await langReady;
   render();
 }
 
