@@ -169,6 +169,35 @@ export function pregnancyWeek(a: Analysis): string {
     <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères moyens : chaque grossesse est différente. Ton suivi médical fait référence.')}</p></section>`;
 }
 
+/* ---------- Suivi de grossesse en France (0.36, à faire relire) ----------
+   Semaines d'aménorrhée (SA, comptées depuis le premier jour des dernières règles).
+   Sources : Ameli « Suivi médical de la grossesse », HAS (vaccination coqueluche 2022), Service-Public (déclaration). */
+const PREG_STEPS = (): [number, number, string, string][] => [
+  [6, 10, t('Première consultation'), t('Confirmation de la grossesse, premiers examens de sang.')],
+  [11, 14, t('Première échographie'), t('Datation de la grossesse et dépistage, vers 12 SA.')],
+  [12, 15, t('Déclarer la grossesse'), t('À la CPAM et à la CAF, avant la fin du 3ᵉ mois (15 SA).')],
+  [16, 20, t('Entretien prénatal précoce'), t('Un temps pour parler de tes besoins et de ton projet de naissance, proposé dès le 4ᵉ mois.')],
+  [20, 25, t('Deuxième échographie'), t('Échographie morphologique, vers 22 SA.')],
+  [20, 36, t('Vaccin contre la coqueluche'), t('Recommandé pendant la grossesse, de préférence entre 20 et 36 SA.')],
+  [24, 28, t('Dépistage du diabète de grossesse'), t('Proposé entre 24 et 28 SA s\'il y a des facteurs de risque.')],
+  [30, 35, t('Troisième échographie'), t('Croissance et position du bébé, vers 32 SA.')],
+  [32, 37, t('Consultation d\'anesthésie'), t('Au 8ᵉ mois, même si tu ne prévois pas de péridurale.')],
+  [40, 41, t('Terme'), t('Le terme est fixé à 41 SA en France, à 40 SA dans beaucoup d\'autres pays.')],
+];
+export function pregnancyPlan(a: Analysis): string {
+  const ref = S.state.profile.pregStart || a.lastStart;
+  if (!ref) return '';
+  const sa = Math.floor(diff(ref, today()) / 7);
+  const rows = PREG_STEPS().map(([from, to, title, txt]) => {
+    const state = sa > to ? 'done' : sa >= from ? 'now' : 'next';
+    const when = from === to ? fmtShort(addDays(ref, from * 7)) : t('{a} – {b}', { a: fmtDMs(addDays(ref, from * 7)), b: fmtDMs(addDays(ref, to * 7 + 6)) });
+    return `<li class="pp ${state}"><i></i><div><b>${title}</b><small>${from === to ? t('{n} SA', { n: from }) : t('{a} à {b} SA', { a: from, b: to })} · ${esc(when)}</small>${state === 'now' ? `<p>${txt}</p>` : ''}</div></li>`;
+  }).join('');
+  return `<section class="card glass"><p class="eyebrow">${t('Mon suivi de grossesse')}</p><p class="small" style="margin:2px 0 10px">${t('Les grandes étapes du suivi en France, calculées à partir de tes dernières règles (SA : semaines d\'aménorrhée).')}</p>
+    <ol class="pplan">${rows}</ol>
+    <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères généraux : ta sage-femme ou ton médecin fixe ton calendrier.')}</p></section>`;
+}
+
 /* ---------- Bilan de l'année en image (sans données de santé précises) ---------- */
 export async function yearImage(y: number): Promise<Blob | null> {
   const st = yearStats(S.state, S.a, y);
