@@ -17,7 +17,7 @@ window.__audit = async () => {
       const cs = getComputedStyle(e);
       if (hasText && e.scrollWidth > e.clientWidth + 2 && cs.overflowX === 'visible' && e.clientWidth > 0 && cs.display !== 'inline') issues.push(`${label} | texte déborde | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${e.scrollWidth}>${e.clientWidth}`);
     }
-    const leaves = els.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.tabbar,.toast'));
+    const leaves = els.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.tabbar,.toast,.dfoot'));
     const rects = leaves.map((e) => [e, e.getBoundingClientRect()]);
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
       const [a, ra] = rects[i], [b, rb] = rects[j];

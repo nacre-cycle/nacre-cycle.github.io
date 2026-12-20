@@ -9,6 +9,7 @@ import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isE
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
 import { moreEntry } from './more.ts';
+import { usualKeys } from './ringtouch.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
   `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
@@ -39,7 +40,13 @@ sheetView('day', (sh) => {
   const nextOk = date < T;
   if (sh.sec && sh.sec !== 'flow' && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
 
-  const flows = FLOWS.map((f) => chip('d-flow', f, flowLabel(f), d.flow === f, '', 'rose')).join('');
+  const drops = (n: number) => (n ? Array.from({ length: n }, () => icon('drop', 13)).join('') : '<i class="sdot"></i>');
+  const flows = FLOWS.map((f, i) => `<button class="fl" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${flowLabel(f)}</small></button>`).join('');
+  // Suggestions : ce que tu notes souvent à ce moment du cycle, en un geste.
+  const sug = usualKeys(S.state, S.a, date).filter((k) => !(k[0] === 's' ? d.sym : d.mood)?.includes(k.slice(2)));
+  const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${icon('plus', 14)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';
+  const nNoted = (d.flow ? 1 : 0) + (d.pain !== undefined ? 1 : 0) + (d.sym?.length || 0) + (d.mood?.length || 0) + (d.tags?.length || 0) + (d.note ? 1 : 0);
+  const jump = [['flow', t('Flux')], ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div></div>` : '';
   const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
@@ -77,8 +84,10 @@ sheetView('day', (sh) => {
       <h2 class="center" style="font-size:18px">${date === T ? t('Aujourd\'hui') : fmtLong(date)}</h2>
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, 1)}" ${nextOk ? '' : 'disabled style="opacity:.3"'} aria-label="${t('Jour suivant')}">${icon('right')}</button>
     </div>
-    ${likeYesterday(date) ? `<button class="btn soft" data-a="d-copy" style="margin-top:4px">${icon('check', 18)} ${t('Comme hier')}<small style="display:block;font-weight:500;color:var(--ink3)">${t('Recopie les symptômes, l\'humeur et la douleur de la veille')}</small></button>` : ''}
-    <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="chips">${flows}</div>
+    ${likeYesterday(date) ? `<button class="likey" data-a="d-copy">${icon('check', 18)}<span><b>${t('Comme hier')}</b><small>${t('Recopie les symptômes, l\'humeur et la douleur de la veille')}</small></span></button>` : ''}
+    <nav class="jumps" aria-label="${t('Aller à')}">${jump}</nav>
+    ${sugHtml}
+    <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
     ${(d.flow && d.flow !== 'spotting') || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
     <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div>
@@ -89,8 +98,8 @@ sheetView('day', (sh) => {
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
     <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
     <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
-    <button class="btn" data-a="sheet-close">${t('Terminé')}</button>
-    ${isEmptyDay(d) ? '' : `<div class="center"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button></div>`}`;
+    ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button></div>`}
+    <div class="dfoot"><button class="btn" data-a="sheet-close">${t('Terminé')}${nNoted ? ` <span class="dcount">${nNoted}</span>` : ''}</button></div>`;
 });
 
 const cur = () => (S.sheets[S.sheets.length - 1]?.date as string) || today();
@@ -105,6 +114,7 @@ const edit = (fn: (d: Day) => void) => {
   });
 };
 
+on('d-jump', (el) => scrollToId('sec-' + el.dataset.v));
 on('d-go', (el) => {
   const to = el.dataset.to!;
   if (to > today()) return;

@@ -124,7 +124,8 @@ export function weekStrip(s: State, a: Analysis): string {
 }
 
 /* ---------- La carte sous le cercle ---------- */
-function usual(s: State, a: Analysis, d: string): string[] {
+/** Ce qui revient souvent ce jour-là du cycle : clés 's:symptôme' ou 'm:humeur'. */
+export function usualKeys(s: State, a: Analysis, d: string): string[] {
   const cs = a.cycles.filter((c) => !c.excluded).slice(-6);
   if (cs.length < 2 || !a.lastStart || !a.center) return [];
   const cd = diff(a.lastStart, d) + 1, left = diff(d, a.center);
@@ -137,8 +138,9 @@ function usual(s: State, a: Analysis, d: string): string[] {
     seen.forEach((v) => { count[v] = (count[v] || 0) + 1; });
   }
   const need = Math.max(2, Math.ceil(cs.length / 2));
-  return Object.entries(count).filter(([, n]) => n >= need).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k]) => (k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))));
+  return Object.entries(count).filter(([, n]) => n >= need).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k]) => k);
 }
+const usual = (s: State, a: Analysis, d: string) => usualKeys(s, a, d).map((k) => (k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))));
 function logged(x: Day | undefined): string[] {
   if (!x) return [];
   return [x.flow ? flowLabel(x.flow) : '', x.pain ? t('Douleur {p}', { p: painLabel(x.pain).toLowerCase() }) : '', ...(x.sym || []).map(symLabel), ...(x.mood || []).map(moodLabel), x.note ? t('une note') : ''].filter(Boolean);
