@@ -12,6 +12,7 @@ import { likeYesterday, moodList, symList } from './entry.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
 import { pillPack } from './tools.ts';
 import { quickExitBtn } from './safety.ts';
+import { reviewCard } from './review.ts';
 import { daySlot, ringTouch, weekStrip } from './ringtouch.ts';
 import { dailyArticle } from './library.ts';
 import { chancesLine, forecastCard, selfCareCard } from './insights.ts';
@@ -212,7 +213,7 @@ screen('today', () => {
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
-  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${alertsHtml()}${nextCard()}${reviewCard(S.state)}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${remindersHtml()}${mainBtn}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyTools() : ''}${quickCard()}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */

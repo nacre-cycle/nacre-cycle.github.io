@@ -1,5 +1,7 @@
 // Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
 // ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { reportPlus, reportQuestions } from './review.ts';
+import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on } from './app.ts';
 import { APP_VERSION, addDays, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
@@ -125,11 +127,13 @@ function reportHtml() {
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
+  ${reportPlus()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', () => `<h2>${t('Rapport pour un ou une professionnelle de santé')}</h2>
   <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
   <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<table style="width:100%;border-collapse:collapse;font-size:11px">')}</div>
+  ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles et symptômes selon le moment du cycle inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport santé complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   <button class="btn" data-a="print-report">${icon('print', 20)} ${t('Imprimer ou enregistrer en PDF')}</button>`);
 on('print-report', () => {
   let el = document.getElementById('print');

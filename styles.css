@@ -491,3 +491,6 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .hleg { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0 0; }
 .hleg span { display: inline-flex; align-items: center; gap: 5px; }
 .hleg i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+.rvl { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.rvcard .btn.sm { min-height: 40px; }
+.plusmini { width: 100%; margin-top: 10px; border-radius: 18px; background: var(--g2); box-shadow: var(--gin); }
