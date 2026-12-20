@@ -494,3 +494,20 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .rvl { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .rvcard .btn.sm { min-height: 40px; }
 .plusmini { width: 100%; margin-top: 10px; border-radius: 18px; background: var(--g2); box-shadow: var(--gin); }
+
+/* ---------- Vue année (year.ts) ---------- */
+.calseg { margin: 0 0 12px; }
+.year { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
+.ym { display: grid; gap: 5px; text-align: left; padding: 4px; border-radius: 12px; }
+.ym b { font-size: 12.5px; font-weight: 650; text-transform: capitalize; }
+.ymg { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5px; }
+.ymg i { aspect-ratio: 1; border-radius: 2px; background: var(--line); }
+.ymg i:empty:not([class]) { background: none; }
+.ymg i.b { background: var(--rose); }
+.ymg i.p { background: var(--rose-l); }
+.ymg i.m { background: color-mix(in srgb, var(--rose) 26%, transparent); }
+.ymg i.f { background: var(--lilac-l); }
+.ymg i.t { outline: 1.5px solid var(--ink); outline-offset: 0; }
+.yk { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.yk.p { background: var(--rose-l); } .yk.m { background: color-mix(in srgb, var(--rose) 26%, transparent); }
+.ydot { width: 12px; height: 12px; border-radius: 50%; background: var(--rose); flex: none; margin: 0 4px 0 2px; }

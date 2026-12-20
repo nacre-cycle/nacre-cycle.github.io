@@ -15,6 +15,8 @@ export const S = {
   tab: 'today' as Tab,
   sheets: [] as Sheet[], // pile : la dernière est affichée
   month: today().slice(0, 7),
+  calView: 'month' as 'month' | 'year',
+  calYear: 0,
   toast: '' as string,
   ob: { step: 0, draft: {} as any },
   ringSel: '' as string, // jour choisi sur le cercle de l'accueil ('' = aujourd'hui)

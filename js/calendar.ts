@@ -1,5 +1,6 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
 import { isPlus, plusBadge } from './plus.ts';
+import { yearView } from './year.ts';
 import { S, on, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain } from './cycles.ts';
@@ -57,7 +58,10 @@ screen('calendar', () => {
   if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')} : ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   const prev = addDays(first, -1).slice(0, 7);
   const next = addDays(first, 32).slice(0, 7);
+  const seg = `<div class="seg calseg"><button data-a="cal-view" data-v="month" aria-pressed="${S.calView === 'month'}">${t('Mois')}</button><button data-a="cal-view" data-v="year" aria-pressed="${S.calView === 'year'}">${t('Année')}</button></div>`;
+  if (S.calView === 'year') return `<header class="top"><h1>${t('Calendrier')}</h1></header>${seg}${yearView()}`;
   return `<header class="top"><h1>${t('Calendrier')}</h1>${m !== T.slice(0, 7) ? `<button class="chip glass" data-a="cal-today">${t('Aujourd\'hui')}</button>` : ''}</header>
+  ${seg}
   <section class="card glass">
     <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
     <div class="cal">${cells}</div>
@@ -74,7 +78,7 @@ screen('calendar', () => {
     <button class="li" data-a="open" data-sheet="partner">${icon('heart')}<span class="lt"><b>${t('Partager avec un ou une partenaire')}</b><small>${t('Un message que tu envoies toi-même')}</small></span>${icon('chev', 18, 'chev')}</button>
   </section>` : ''}`;
 });
-on('cal-go', (el) => { S.month = el.dataset.m!; render(); });
+on('cal-go', (el) => { S.month = el.dataset.m!; if (el.dataset.view) S.calView = 'month'; render(); });
 on('cal-today', () => { S.month = today().slice(0, 7); render(); });
 
 /* ---------- Historique ---------- */

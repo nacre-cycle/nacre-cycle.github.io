@@ -52,6 +52,8 @@ export const fmtDM = (s: string) => fmt({ day: 'numeric', month: 'long' }).forma
 /** « 19 déc. 2026 » */
 /** « 17 sept. » */
 export const fmtDMs = (s: string) => fmt({ day: 'numeric', month: 'short' }).format(parse(s));
+/** « janv » */
+export const fmtMon = (s: string) => fmt({ month: 'short' }).format(parse(s)).replace('.', '');
 /** « lun. » */
 export const fmtWd = (s: string) => fmt({ weekday: 'short' }).format(parse(s)).replace('.', '');
 export const fmtShort = (s: string) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(parse(s));
