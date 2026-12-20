@@ -132,7 +132,7 @@ function nextCard() {
   }
   let when: string;
   const d1 = diff(T, a.next.from), d2 = diff(T, a.next.to);
-  if (a.late > 0) when = `<span style="color:var(--amber);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
+  if (a.late > 0) when = `<span style="color:var(--amber-tx);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
   else if (d1 <= 0) when = t('Elles peuvent arriver d\'un jour à l\'autre');
   else when = t('Dans {a} à {b} jours', { a: d1, b: d2 });
   const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles');
@@ -155,7 +155,7 @@ function nextCard() {
     modeInfo = `<div class="sep small">${tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.')}${a.daysSinceLast >= 60 ? ' ' + t('On parle de ménopause après 12 mois consécutifs sans règles.') : ''}</div>`;
   }
   if (pm === 'conception' && a.fertile) {
-    if (T >= a.fertile.from && T <= a.fertile.to) modeInfo = `<div class="sep small" style="color:var(--lilac);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
+    if (T >= a.fertile.from && T <= a.fertile.to) modeInfo = `<div class="sep small" style="color:var(--lilac-tx);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
     modeInfo += chancesLine(S.state, a);
     if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
   }

@@ -163,7 +163,7 @@ screen('history', () => {
     const flag = c.excluded
       ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Réintégrer')}</button></div>`
       : c.flagged
-        ? `<div class="small" style="margin-top:6px;color:var(--amber)">${t('Durée inhabituelle : saisie oubliée ?')}</div><div class="row" style="gap:14px"><button class="link" data-a="cyc-excl" data-s="${c.start}">${t('Exclure du calcul')}</button><button class="link" style="color:var(--ink2)" data-a="cyc-ok" data-s="${c.start}">${t('C\'est juste')}</button></div>`
+        ? `<div class="small" style="margin-top:6px;color:var(--amber-tx)">${t('Durée inhabituelle : saisie oubliée ?')}</div><div class="row" style="gap:14px"><button class="link" data-a="cyc-excl" data-s="${c.start}">${t('Exclure du calcul')}</button><button class="link" style="color:var(--ink2)" data-a="cyc-ok" data-s="${c.start}">${t('C\'est juste')}</button></div>`
         : '';
     const fl = maxFlow(s, c.period);
     const pain = maxPain(s, c.period.start, c.period.end);

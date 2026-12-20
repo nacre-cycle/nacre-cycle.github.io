@@ -313,7 +313,7 @@ sheetView('pin', (sh) => {
   };
   return `<h2>${titles[step]}</h2>
   <p class="muted">${step === 'new' ? t('4 à 6 chiffres. Évite ta date de naissance ou 1234.') : step === 'confirm' ? t('Tape-le une deuxième fois.') : t('Pour confirmer que c\'est bien toi.')}</p>
-  <input class="field" id="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" data-enter="pin-next" data-autofocus style="font-size:24px;letter-spacing:.4em;text-align:center;margin-top:14px">
+  <input class="field" id="pin-in" aria-label="${titles[step]}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" data-enter="pin-next" data-autofocus style="font-size:24px;letter-spacing:.4em;text-align:center;margin-top:14px">
   ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="pin-next">${t('Continuer')}</button>`;
 });
