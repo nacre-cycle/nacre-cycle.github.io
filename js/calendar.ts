@@ -4,10 +4,11 @@ import { isPlus, plusBadge } from './plus.ts';
 import { yearView } from './year.ts';
 import { S, on, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
-import { stats, maxFlow, maxPain } from './cycles.ts';
+import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
+import { fmtMon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel } from './labels.ts';
 import { isEmptyDay } from './model.ts';
@@ -91,12 +92,38 @@ screen('history', () => {
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles deux fois.')}</p>${!s.demo ? `<button class="btn soft" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button>` : ''}</section>`;
   }
   const maxL = Math.max(40, ...cs.map((c) => c.length));
-  const bars = cs.map((c) => `<div class="bar ${c.flagged || c.excluded ? 'flag' : ''}" title="${c.length}"><span>${c.length}</span><i style="height:${Math.max(12, ((c.length - 10) / (maxL - 10)) * 100)}%"><em style="height:${(c.period.len / c.length) * 100}%"></em></i></div>`).join('');
-  const statsHtml = `<div class="stats">
-    <div class="stat glass"><b>${st.avgCycle ?? '–'}</b><span>${t('jours en moyenne par cycle')}</span></div>
-    <div class="stat glass"><b>${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'}</b><span>${t('jours de règles en moyenne')}</span></div>
-    <div class="stat glass"><b>${st.min !== null ? `${st.min}–${st.max}` : '–'}</b><span>${t('plus court et plus long')}</span></div>
-    <div class="stat glass"><b>${st.n}</b><span>${tn(st.n, 'cycle complet noté', 'cycles complets notés')}</span></div>
+  const hPct = (L: number) => Math.max(12, ((L - 10) / (maxL - 10)) * 100);
+  const bars = cs.map((c) => `<div class="bar ${c.flagged || c.excluded ? 'flag' : ''}" title="${c.length}"><span>${c.length}</span><i style="height:${hPct(c.length)}%"><em style="height:${(c.period.len / c.length) * 100}%"></em></i><small>${esc(fmtMon(c.start))}</small></div>`).join('');
+  const avgLine = st.avgCycle ? `<div class="bavg" style="bottom:${(18 + hPct(st.avgCycle) * 0.92).toFixed(1)}px"></div>` : '';
+  // « Ton rythme » : moyenne, régularité, et où se situent tes cycles par rapport aux repères habituels.
+  const teen = isTeen(s, today());
+  const lo = 15, hi = 50, pos = (v: number) => ((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100;
+  const nlo = 21, nhi = teen ? 45 : 35;
+  const spread = st.min !== null && st.max !== null ? st.max - st.min : null;
+  const verdict = spread === null || st.n < 3 ? t('Encore quelques cycles pour juger ta régularité') : spread <= 7 ? t('Cycles réguliers') : spread <= 9 ? t('Cycles un peu variables') : t('Cycles variables');
+  const statsHtml = `<section class="card glass rhythm">
+    <p class="eyebrow">${t('Ton rythme')}</p>
+    <div class="rh-top"><b>${st.avgCycle ?? '–'}</b><span>${t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>
+    ${st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
+      <i class="rh-norm" style="left:${pos(nlo)}%;width:${pos(nhi) - pos(nlo)}%"></i>
+      <i class="rh-you" style="left:${pos(st.min)}%;width:${Math.max(2, pos(st.max) - pos(st.min))}%"></i>
+      ${st.avgCycle ? `<i class="rh-avg" style="left:${pos(st.avgCycle)}%"></i>` : ''}
+    </div>
+    <div class="rh-leg"><span><i class="dot you"></i>${t('Tes cycles : {a} à {b} j', { a: st.min, b: st.max })}</span><span><i class="dot norm"></i>${t('Repères : {a} à {b} j', { a: nlo, b: nhi })}</span></div>` : ''}
+    <div class="rh-mini">
+      <div><b>${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'}</b><span>${t('jours de règles')}</span></div>
+      <div><b>${st.n}</b><span>${tn(st.n, 'cycle complet', 'cycles complets')}</span></div>
+      <div><b>${a.periods.length}</b><span>${tn(a.periods.length, 'règles notées', 'règles notées')}</span></div>
+    </div>
+  </section>`;
+  const tile = (sheet: string, ic: string, title: string, sub: string, plus = false) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}${plus && !isPlus() ? ' ' + plusBadge() : ''}</b><small>${sub}</small></button>`;
+  const tiles = `<p class="section-title">${t('Explorer')}</p><div class="tiles">
+    ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
+    ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'), true)}
+    ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
+    ${tile('symstats', 'spark', t('Par symptôme'), t('Quand ça revient'))}
+    ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
+    ${tile('consult', 'info', t('Quand consulter ?'), (() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler'); })())}
   </div>`;
   const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
@@ -137,17 +164,13 @@ screen('history', () => {
   const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="chips" style="margin-top:8px">${st.top.map(([k, n]) => `<span class="chip">${esc(symLabel(k))} · ${n}</span>`).join('')}</div></section>` : '';
   return `<header class="top"><h1>${t('Historique')}</h1></header>
   ${statsHtml}
-  ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px"><i class="dot rose"></i>${t('règles')} <i class="dot lilac" style="margin-left:10px"></i>${t('reste du cycle')}</p></section>` : ''}
+  ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p></section>` : ''}
+  ${tiles}
   ${tempChart}${hot}${top}${habitsCard(s, a)}${painTrend(s, a)}
   <p class="section-title">${t('Mes cycles')}</p>
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
+  <p class="section-title">${t('Garder une trace')}</p>
   <section class="list glass">
-    <button class="li" data-a="open" data-sheet="symstats">${icon('spark')}<span class="lt"><b>${t('Analyse par symptôme')}</b><small>${t('À quel moment du cycle ça revient')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="review">${icon('spark')}<span class="lt"><b>${t('Bilan du cycle')} ${isPlus() ? '' : plusBadge()}</b><small>${t('Ce qui a changé, ce qui revient')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="links">${icon('spark')}<span class="lt"><b>${t('Ce qui va avec quoi')} ${isPlus() ? '' : plusBadge()}</b><small>${t('Habitudes et symptômes : les liens repérés')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="compare">${icon('history')}<span class="lt"><b>${t('Comparer mes cycles')} ${isPlus() ? '' : plusBadge()}</b><small>${t('Tes derniers cycles côte à côte')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="trends">${icon('history')}<span class="lt"><b>${t('Courbes et tendances')}</b><small>${t('Énergie, sommeil, stress selon la phase ; poids')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${(() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien de particulier à signaler'); })()}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
