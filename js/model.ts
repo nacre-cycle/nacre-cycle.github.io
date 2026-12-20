@@ -88,6 +88,8 @@ export interface Settings {
   ringHint?: boolean; // l'astuce « touche le cercle » a servi
   plus?: boolean; // Nacre+ activé (test, pas de paiement pour l'instant)
   palette?: 'perle' | 'lagon' | 'sauge' | 'aurore' | 'nuit'; // couleurs de l'app (Nacre+)
+  quickExit?: boolean; // bouton « sortie rapide » toujours visible
+  autoErase?: number; // effacer les jours de plus de N ans (0 = jamais)
   read?: string[]; // articles de la bibliothèque déjà lus
   noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »
   notif?: boolean; // notifications (best effort)

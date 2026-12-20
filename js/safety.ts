@@ -1,0 +1,91 @@
+// Protections en plus (0.18.0, nuit du 2026-12-21) : faux code, sortie rapide, effacement automatique.
+// Pensé pour les situations où quelqu'un pourrait forcer l'accès au téléphone. Tout reste gratuit.
+import { S, on, sheetView, commit, closeSheet, replaceSheet, toast, lockApp, onRender } from './app.ts';
+import { addDays, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, tn } from './i18n.ts';
+import { normalize, type State } from './model.ts';
+import { demoDays } from './data.ts';
+import * as store from './store.ts';
+
+/* ---------- Faux code ---------- */
+/** Le second carnet : une app d'apparence normale, avec quelques règles plausibles, sans les vraies données. */
+function decoyState(): State {
+  const s = normalize(null);
+  s.onboarded = true;
+  s.days = demoDays();
+  s.settings.theme = S.state.settings.theme;
+  s.settings.lang = S.state.settings.lang;
+  s.settings.ringHint = true;
+  return s;
+}
+sheetView('decoy', (sh) => {
+  const len = store.getMeta()?.pin?.len || 4;
+  const has = store.hasDecoy() && !store.isDecoy();
+  if (!sh.step && has) {
+    return `<h2>${t('Faux code')}</h2>
+    <p class="muted">${t('Un faux code est enregistré. Tapé sur l\'écran de verrouillage, il ouvre un carnet sans tes vraies données.')}</p>
+    <button class="btn" data-a="decoy-step" data-step="new">${t('Changer le faux code')}</button>
+    <button class="btn soft" data-a="decoy-off">${t('Retirer le faux code')}</button>`;
+  }
+  return `<h2>${t('Faux code')}</h2>
+  <p class="muted">${t('Si quelqu\'un t\'oblige à ouvrir Nacre, tape ce code à la place du vrai : l\'app s\'ouvre normalement, avec un autre carnet qui ne contient pas tes données. Tes vraies données restent chiffrées et intactes.')}</p>
+  <div class="card glass small" style="margin:12px 0">${icon('info', 16)} ${t('Le faux code doit avoir {n} chiffres, comme ton vrai code. Le déverrouillage par le téléphone ouvre toujours le vrai carnet.', { n: len })}</div>
+  <label class="lab" for="dc-old">${t('Ton code actuel')}</label>
+  <input class="field" id="dc-old" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.4em;text-align:center">
+  <label class="lab" for="dc-new">${t('Faux code ({n} chiffres)', { n: len })}</label>
+  <input class="field" id="dc-new" type="password" inputmode="numeric" maxlength="${len}" autocomplete="off" style="font-size:22px;letter-spacing:.4em;text-align:center">
+  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  <button class="btn" data-a="decoy-save">${t('Enregistrer le faux code')}</button>
+  <button class="btn soft" data-a="sheet-close">${t('Annuler')}</button>`;
+});
+on('decoy-step', (el) => replaceSheet({ type: 'decoy', step: el.dataset.step }));
+on('decoy-save', async () => {
+  const sh = S.sheets[S.sheets.length - 1];
+  const len = store.getMeta()?.pin?.len || 4;
+  const old = (document.getElementById('dc-old') as HTMLInputElement).value;
+  const v = (document.getElementById('dc-new') as HTMLInputElement).value;
+  if (!new RegExp(`^\\d{${len}}$`).test(v)) return replaceSheet({ ...sh, err: t('Le faux code doit faire {n} chiffres.', { n: len }) });
+  if (v === old) return replaceSheet({ ...sh, err: t('Le faux code doit être différent de ton vrai code.') });
+  if (!(await store.checkPin(old))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
+  if (!store.isDecoy()) await store.setDecoy(v, decoyState());
+  closeSheet();
+  toast(t('Faux code enregistré.'));
+});
+on('decoy-off', async () => { await store.removeDecoy(); closeSheet(); toast(t('Faux code retiré.')); });
+
+/* ---------- Sortie rapide ---------- */
+// Un bouton toujours visible en haut de l'écran : l'app se verrouille et laisse place à une page web neutre.
+export const quickExitBtn = () => (S.state?.settings.quickExit ? `<button class="qexit" data-a="quick-exit" aria-label="${t('Sortie rapide')}">${icon('close', 18)}</button>` : '');
+on('quick-exit', async () => {
+  try { await lockApp(); } catch {}
+  location.replace(navigator.onLine ? 'https://www.google.com/' : 'about:blank');
+});
+on('set-qexit', () => commit((s) => { s.settings.quickExit = !s.settings.quickExit; }));
+
+/* ---------- Effacement automatique ---------- */
+export const ERASE = [0, 1, 2, 5]; // années (0 = jamais)
+export const eraseLabel = (y: number) => (y ? tn(y, 'Après {n} an', 'Après {n} ans') : t('Jamais'));
+sheetView('autoerase', () => {
+  const cur = S.state.settings.autoErase || 0;
+  return `<h2>${t('Effacement automatique')}</h2>
+  <p class="muted">${t('Nacre peut effacer d\'elle-même les jours notés il y a longtemps. Moins de données gardées, c\'est moins de données exposées. Les prévisions n\'utilisent de toute façon que les cycles récents.')}</p>
+  <div class="list glass" style="margin-top:12px">${ERASE.map((y) => `<button class="li" data-a="erase-set" data-v="${y}" aria-pressed="${cur === y}"><span class="lt"><b>${eraseLabel(y)}</b></span>${cur === y ? icon('check', 18) : ''}</button>`).join('')}</div>
+  <p class="small" style="margin-top:10px">${t('L\'effacement est définitif. Pense à faire une sauvegarde si tu veux garder une trace.')}</p>
+  <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+});
+on('erase-set', (el) => { commit((s) => { s.settings.autoErase = Number(el.dataset.v); }); purge(); });
+/** Retire les jours plus anciens que la durée choisie (appelé à chaque affichage, ne fait rien la plupart du temps). */
+let lastPurge = '';
+function purge() {
+  const s = S.state;
+  if (!s || S.locked || !s.settings.autoErase) return;
+  const key = today() + s.settings.autoErase;
+  if (key === lastPurge) return;
+  lastPurge = key;
+  const cut = addDays(today(), -365 * s.settings.autoErase);
+  const old = Object.keys(s.days).filter((d) => d < cut);
+  if (!old.length) return;
+  commit((st) => { for (const d of old) delete st.days[d]; });
+}
+onRender(() => { if (S.state && !S.locked && S.state.settings.autoErase) setTimeout(purge, 0); });

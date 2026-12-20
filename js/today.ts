@@ -11,6 +11,7 @@ import { contraReminders, habitsSoon, postpartumOvulation, pregnancyTools, yearC
 import { likeYesterday, moodList, symList } from './entry.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
 import { pillPack } from './tools.ts';
+import { quickExitBtn } from './safety.ts';
 import { daySlot, ringTouch } from './ringtouch.ts';
 import { dailyArticle } from './library.ts';
 import { chancesLine, forecastCard, selfCareCard } from './insights.ts';
@@ -28,7 +29,7 @@ export const screen = (name: string, fn: () => string) => { screens[name] = fn; 
 
 view('shell', () => {
   const nav = tabs().map(([id, ic, label]) => `<button class="tab" data-a="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></button>`).join('');
-  return `${bg()}<main class="wrap" id="main">${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>`;
+  return `${bg()}<main class="wrap" id="main">${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>${quickExitBtn()}`;
 });
 
 /* ---------- Anneau ---------- */

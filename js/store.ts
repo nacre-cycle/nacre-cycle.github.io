@@ -50,6 +50,8 @@ export interface Meta {
   prot: 'none' | 'pin';
   pin?: { salt: string; iter: number; wrap: C.Box; len: number };
   bio?: { id: string; salt: string; wrap: C.Box };
+  /** Second code (« faux code ») : ouvre un autre carnet, chiffré à part ('blob2'). */
+  alt?: { salt: string; iter: number; wrap: C.Box };
   fails?: number;
   lockUntil?: number;
 }
@@ -57,6 +59,11 @@ export interface Meta {
 let key: CryptoKey | null = null;
 let meta: Meta | null = null;
 let bioKek: CryptoKey | null = null; // gardée en mémoire après un déverrouillage par le téléphone
+/** Ouvert avec le faux code : on lit et écrit l'autre carnet, et rien ne touche au vrai. */
+let decoy = false;
+const BLOB = () => (decoy ? 'blob2' : 'blob');
+export const isDecoy = () => decoy;
+export const hasDecoy = () => !!meta?.alt;
 
 export const getMeta = () => meta;
 export const isProtected = () => meta?.prot === 'pin';
@@ -75,7 +82,7 @@ export async function boot(): Promise<{ status: 'new' | 'open' | 'locked'; state
 }
 
 async function readState(): Promise<State> {
-  const box = await get<C.Box>('blob');
+  const box = await get<C.Box>(BLOB());
   if (!box) return normalize(null);
   return normalize(JSON.parse(await C.openText(key!, box)));
 }
@@ -104,7 +111,8 @@ export function flush() {
   const s = pending;
   pending = null;
   const k = key;
-  chain = chain.then(async () => put({ blob: await C.seal(k, JSON.stringify(s)) })).catch((e) => onSaveError(e));
+  const slot = BLOB();
+  chain = chain.then(async () => put({ [slot]: await C.seal(k, JSON.stringify(s)) })).catch((e) => onSaveError(e));
   return chain;
 }
 
@@ -113,6 +121,7 @@ export async function lock() {
   await flush();
   key = null;
   bioKek = null;
+  decoy = false;
 }
 
 const delays = [0, 0, 0, 0, 0, 30, 60, 300, 900, 3600];
@@ -129,9 +138,24 @@ export async function unlockPin(pin: string): Promise<State | null> {
     raw.fill(0);
     meta.fails = 0;
     meta.lockUntil = 0;
+    decoy = false;
     await put({ meta });
     return await readState();
   } catch {
+    // Le faux code ouvre l'autre carnet, avec exactement le même parcours.
+    if (meta.alt) {
+      try {
+        const kek2 = await C.deriveKey(pin, C.unb64(meta.alt.salt), meta.alt.iter);
+        const raw2 = await C.openBytes(kek2, meta.alt.wrap);
+        key = await C.importRaw(raw2);
+        raw2.fill(0);
+        decoy = true;
+        meta.fails = 0;
+        meta.lockUntil = 0;
+        await put({ meta });
+        return await readState();
+      } catch {}
+    }
     meta.fails = (meta.fails || 0) + 1;
     meta.lockUntil = Date.now() + delays[Math.min(meta.fails, delays.length - 1)] * 1000;
     await put({ meta });
@@ -143,13 +167,14 @@ export async function unlockPin(pin: string): Promise<State | null> {
 // Passe après tout enregistrement en attente : aucune écriture avec l'ancienne clé ne peut arriver après.
 // La clé en mémoire ne change qu'une fois la nouvelle écrite sur le disque.
 async function rekey(state: State, pin: string | null, bio: { id: string; salt: string; kek: CryptoKey } | null) {
+  if (decoy) return; // avec le faux code, rien ne change la protection du vrai carnet
   clearTimeout(timer);
   pending = null;
   const job = chain.catch(() => {}).then(async () => {
     if (!pin) {
       const k = await C.newKey();
       const m: Meta = { v: 1, prot: 'none' };
-      await put({ meta: m, dk: k, blob: await C.seal(k, JSON.stringify(state)) });
+      await put({ meta: m, dk: k, blob: await C.seal(k, JSON.stringify(state)) }, ['blob2']); // sans code, plus de faux code
       key = k; meta = m; bioKek = null;
       return;
     }
@@ -158,6 +183,7 @@ async function rekey(state: State, pin: string | null, bio: { id: string; salt: 
     const kek = await C.deriveKey(pin, salt);
     const m: Meta = { v: 1, prot: 'pin', pin: { salt: C.b64(salt), iter: C.PIN_ITER, wrap: await C.seal(kek, raw), len: pin.length } };
     if (bio) m.bio = { id: bio.id, salt: bio.salt, wrap: await C.seal(bio.kek, raw) };
+    if (meta?.alt) m.alt = meta.alt;
     const k = await C.importRaw(raw);
     raw.fill(0);
     await put({ meta: m, blob: await C.seal(k, JSON.stringify(state)) }, ['dk']);
@@ -179,6 +205,7 @@ export const removePin = (state: State) => rekey(state, null, null);
 /** Vérifie le code (changer le code, réglages sensibles) avec la même attente croissante que l'écran verrouillé. */
 export async function checkPin(pin: string) {
   if (!meta?.pin || lockedFor() > 0) return false;
+  if (decoy) return /^\d{4,6}$/.test(pin) && pin.length === meta.pin.len; // l'autre carnet ne connaît pas le vrai code
   try {
     await C.openBytes(await C.deriveKey(pin, C.unb64(meta.pin.salt), meta.pin.iter), meta.pin.wrap);
     if (meta.fails) { meta.fails = 0; meta.lockUntil = 0; await put({ meta }); }
@@ -189,6 +216,27 @@ export async function checkPin(pin: string) {
     await put({ meta });
     return false;
   }
+}
+
+/** Crée ou remplace le faux code (même longueur que le vrai). Le second carnet repart de `state`. */
+export async function setDecoy(pin: string, state: State) {
+  if (!meta?.pin || decoy || pin.length !== meta.pin.len) return false;
+  const raw = C.rawKey();
+  const salt = C.randomBytes(16);
+  const kek = await C.deriveKey(pin, salt);
+  const alt = { salt: C.b64(salt), iter: C.PIN_ITER, wrap: await C.seal(kek, raw) };
+  const k2 = await C.importRaw(raw);
+  raw.fill(0);
+  await flush();
+  meta.alt = alt;
+  await put({ meta, blob2: await C.seal(k2, JSON.stringify(state)) });
+  return true;
+}
+export async function removeDecoy() {
+  if (!meta || decoy) return;
+  delete meta.alt;
+  await flush();
+  await put({ meta }, ['blob2']);
 }
 
 /* ---------- Déverrouillage par le verrou du téléphone (clé d'accès + PRF) ---------- */
@@ -264,6 +312,7 @@ export async function disableBio(state: State, pin: string) {
 
 /** Efface tout ce que Nacre a enregistré sur cet appareil. */
 export async function wipe() {
+  if (decoy) { await put({}, ['blob2']); if (meta) { delete meta.alt; await put({ meta }); } key = null; decoy = false; return; } // efface seulement l'autre carnet
   key = null;
   meta = null;
   bioKek = null;

@@ -460,3 +460,6 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .cc.p.hit { background: linear-gradient(180deg, var(--gr2) 50%, var(--amber) 50%); }
 .cmleg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 4px; margin: 10px 0 0; }
 .cmleg .cc { width: 12px; height: 12px; display: inline-block; margin-left: 6px; }
+
+/* ---------- Protections (safety.ts) ---------- */
+.qexit { position: fixed; z-index: 30; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, calc(50% - 228px)); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); background: var(--g1); box-shadow: var(--gin), var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }

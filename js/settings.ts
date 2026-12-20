@@ -11,6 +11,7 @@ import { screen } from './today.ts';
 import * as store from './store.ts';
 import { notifSection } from './tools.ts';
 import { isPlus, paletteRow, plusBadge } from './plus.ts';
+import { eraseLabel } from './safety.ts';
 
 const sw = (act: string, on: boolean, extra = '') => `<button class="switch" role="switch" aria-checked="${on}" data-a="${act}" ${extra}><span class="sr">${on ? t('Activé') : t('Désactivé')}</span></button>`;
 const li = (ic: string, title: string, sub: string, attrs: string, right = icon('chev', 18, 'chev')) =>
@@ -50,7 +51,10 @@ screen('settings', () => {
     ${li('lock', t('Code de verrouillage'), prot ? t('Activé') : t('Désactivé (recommandé : l\'activer)'), 'data-a="open" data-sheet="pin"')}
     ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
     ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
+    ${prot ? li('key', t('Faux code'), store.hasDecoy() && !store.isDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
     ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas d\'emblème, textes neutres'), 'set-discreet', st.discreet)}
+    ${liSw('close', t('Sortie rapide'), t('Un bouton en haut : l\'app se verrouille et s\'efface de l\'écran'), 'set-qexit', !!st.quickExit)}
+    ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}
   </section>
   <p class="section-title">${t('Apparence')}</p>
   <section class="list glass">
