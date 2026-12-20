@@ -1,0 +1,36 @@
+// Audit visuel dans le navigateur (dev) : await import("/tests/audit-browser.js"); await __audit() — hors écran, texte qui déborde, chevauchements.
+window.__audit = async () => {
+  const last = (re) => performance.getEntriesByType('resource').map(e => e.name).filter(n => re.test(n)).pop();
+  const m = await import(last(/\/js\/app\.ts/));
+  const T = (await import(last(/\/js\/core\.ts/))).today();
+  window.__m = m;
+  const W = innerWidth, issues = [];
+  const scrollAnc = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return p; } return null; };
+  const clip = (e, r) => { const s = scrollAnc(e); if (!s) return false; const q = s.getBoundingClientRect(); return r.bottom > q.bottom + 1 || r.top < q.top - 1 || r.right > q.right + 1 || r.left < q.left - 1; };
+  const check = (label, root) => {
+    const els = [...root.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && (e.offsetParent !== null));
+    for (const e of els) {
+      const r = e.getBoundingClientRect(); if (!r.width) continue;
+      const sa = scrollAnc(e);
+      if (!sa && (r.right > W + 1 || r.left < -1)) issues.push(`${label} | hors écran | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${Math.round(r.left)}-${Math.round(r.right)}`);
+      const hasText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      const cs = getComputedStyle(e);
+      if (hasText && e.scrollWidth > e.clientWidth + 2 && cs.overflowX === 'visible' && e.clientWidth > 0 && cs.display !== 'inline') issues.push(`${label} | texte déborde | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${e.scrollWidth}>${e.clientWidth}`);
+    }
+    const leaves = els.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.tabbar,.toast'));
+    const rects = leaves.map((e) => [e, e.getBoundingClientRect()]);
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+      const [a, ra] = rects[i], [b, rb] = rects[j];
+      if (a.contains(b) || b.contains(a)) continue;
+      if (clip(a, ra) || clip(b, rb)) continue;
+      const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (ox > 3 && oy > 3) issues.push(`${label} | chevauchement | "${a.innerText.slice(0, 30)}" / "${b.innerText.slice(0, 30)}"`);
+    }
+  };
+  for (const tab of ['today', 'calendar', 'history', 'settings']) { m.S.sheets = []; m.S.tab = tab; m.render(); await new Promise((r) => setTimeout(r, 60)); check('onglet ' + tab, document.querySelector('#main')); }
+  const pages = 'emergency late sources privacy faq about health pain heavy pms pcos peri phases strings breast missedpill discharge infections contraception conceive earlypreg postpartum firstperiod protections sport food sleep mood menopause'.split(' ');
+  const sheets = [['export'], ['import'], ['csv'], ['wipe'], ['day', { date: T }], ['custom', { kind: 'sym' }], ['custom', { kind: 'mood' }], ['startday'], ['endday'], ['year', { y: '2026' }], ['kicks'], ['contr'], ['why'], ['alertlog'], ['report'], ['trends'], ['breathe'], ['consult'], ['library'], ['symstats'], ['notes'], ['mode'], ['contra'], ['durations'], ['birth'], ['categories'], ['alerts'], ['reminders'], ['pin'], ['autolock'], ['gostart'], ['ics'], ['partner'], ['plus'], ['compare'], ['compare', { sym: 'cramps' }], ...pages.map((p) => ['info', { page: p }])];
+  for (const [type, extra] of sheets) { m.S.sheets = [{ type, ...(extra || {}) }]; m.render(); await new Promise((r) => setTimeout(r, 30)); const b = document.querySelector('.sheet-body'); if (b) check('fiche ' + type + (extra?.page ? ':' + extra.page : ''), b); }
+  m.S.sheets = []; m.S.tab = 'today'; m.render();
+  return issues.length + '\n' + issues.slice(0, 80).join('\n');
+};

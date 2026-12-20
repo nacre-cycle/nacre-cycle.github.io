@@ -86,6 +86,8 @@ export interface Settings {
   lastExport?: number;
   exportSnooze?: number;
   ringHint?: boolean; // l'astuce « touche le cercle » a servi
+  plus?: boolean; // Nacre+ activé (test, pas de paiement pour l'instant)
+  palette?: 'perle' | 'lagon' | 'sauge' | 'aurore' | 'nuit'; // couleurs de l'app (Nacre+)
   read?: string[]; // articles de la bibliothèque déjà lus
   noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »
   notif?: boolean; // notifications (best effort)

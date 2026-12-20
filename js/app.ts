@@ -90,6 +90,7 @@ export function applyTheme() {
   try { if (st) localStorage.setItem('nacre-t', th); } catch {}
   const dark = th === 'dark' || (th === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.palette = (st?.plus && st.palette) || 'perle';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121018' : '#F6F3F1');
   let discreet = !!st?.discreet;
   try { if (st) localStorage.setItem('nacre-d', discreet ? '1' : '0'); else discreet = localStorage.getItem('nacre-d') === '1'; } catch {}

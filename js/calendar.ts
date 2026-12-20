@@ -1,4 +1,5 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
+import { isPlus, plusBadge } from './plus.ts';
 import { S, on, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain } from './cycles.ts';
@@ -137,6 +138,7 @@ screen('history', () => {
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')}</div>`}</section>
   <section class="list glass">
     <button class="li" data-a="open" data-sheet="symstats">${icon('spark')}<span class="lt"><b>${t('Analyse par symptôme')}</b><small>${t('À quel moment du cycle ça revient')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="compare">${icon('history')}<span class="lt"><b>${t('Comparer mes cycles')} ${isPlus() ? '' : plusBadge()}</b><small>${t('Tes derniers cycles côte à côte')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="trends">${icon('history')}<span class="lt"><b>${t('Courbes et tendances')}</b><small>${t('Énergie, sommeil, stress selon la phase ; poids')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${(() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien de particulier à signaler'); })()}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>

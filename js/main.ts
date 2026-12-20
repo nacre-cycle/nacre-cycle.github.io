@@ -15,6 +15,7 @@ import './lock.ts';
 import './tools.ts';
 import './library.ts';
 import './insights.ts';
+import './plus.ts';
 
 // Raccourci de l'icône (appui long) : on retient l'action et on nettoie l'adresse.
 try {

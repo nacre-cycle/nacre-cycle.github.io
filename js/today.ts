@@ -48,8 +48,8 @@ function ring(inner: string, parts: string, touch: { attrs: string; mark: string
   return `<div class="ringwrap"${touch ? ' id="ring"' : ''}>
   <svg viewBox="0 0 250 250" width="250" height="250" ${touch ? touch.attrs : 'aria-hidden="true"'}>
     <defs>
-      <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0A1B6"/><stop offset="1" stop-color="#CF6585"/></linearGradient>
-      <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B8F2"/><stop offset="1" stop-color="#8F76DA"/></linearGradient>
+      <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gr1)"/><stop offset="1" style="stop-color:var(--gr2)"/></linearGradient>
+      <linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gf1)"/><stop offset="1" style="stop-color:var(--gf2)"/></linearGradient>
     </defs>
     <circle cx="125" cy="125" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>
     <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>

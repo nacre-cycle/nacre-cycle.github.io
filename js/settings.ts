@@ -10,6 +10,7 @@ import { HORMONAL } from './model.ts';
 import { screen } from './today.ts';
 import * as store from './store.ts';
 import { notifSection } from './tools.ts';
+import { isPlus, paletteRow, plusBadge } from './plus.ts';
 
 const sw = (act: string, on: boolean, extra = '') => `<button class="switch" role="switch" aria-checked="${on}" data-a="${act}" ${extra}><span class="sr">${on ? t('Activé') : t('Désactivé')}</span></button>`;
 const li = (ic: string, title: string, sub: string, attrs: string, right = icon('chev', 18, 'chev')) =>
@@ -29,6 +30,7 @@ screen('settings', () => {
   const prot = store.isProtected();
   const cyc = p.cycleLen ? t('Cycle de {n} jours', { n: p.cycleLen }) : p.variable ? t('Cycle très variable') : t('Cycle : je ne sais pas');
   return `<header class="top"><h1>${t('Réglages')}</h1></header>
+  <button class="card glass plusentry" data-a="open" data-sheet="plus"><span class="plusgem sm" aria-hidden="true"></span><span class="lt"><b>${t('Nacre+')}</b><small>${isPlus() ? t('Activé : merci !') : t('Couleurs, comparaison des cycles, bilans…')}</small></span>${icon('chev', 18, 'chev')}</button>
   <p class="section-title">${t('Mon profil')}</p>
   <section class="list glass">
     ${li('user', t('Ma situation'), modeLabel(p.mode), 'data-a="open" data-sheet="mode"')}
@@ -54,6 +56,8 @@ screen('settings', () => {
   <section class="list glass">
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
+    <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
+    <div style="padding:0 16px 14px">${paletteRow()}</div>
     <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
     <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
   </section>
