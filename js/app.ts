@@ -17,6 +17,7 @@ export const S = {
   month: today().slice(0, 7),
   calView: 'month' as 'month' | 'year',
   calYear: 0,
+  calEdit: false,
   toast: '' as string,
   ob: { step: 0, draft: {} as any },
   ringSel: '' as string, // jour choisi sur le cercle de l'accueil ('' = aujourd'hui)
@@ -260,6 +261,7 @@ on('sheet-close', () => closeSheet());
 on('tab', (el) => {
   S.tab = el.dataset.tab as Tab;
   S.ringSel = '';
+  S.calEdit = false;
   S.sheets = [];
   render();
   window.scrollTo(0, 0);

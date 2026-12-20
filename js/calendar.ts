@@ -51,7 +51,9 @@ screen('calendar', () => {
     const label = fmtShort(d);
     cells += out
       ? `<span class="cd out"></span>`
-      : `<button class="cd ${dayClasses(d)}" ${d > T ? 'disabled' : `data-a="open" data-sheet="day" data-date="${d}" data-key="${d}"`} aria-label="${label}">${Number(d.slice(8))}</button>`;
+      : S.calEdit
+        ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
+        : `<button class="cd ${dayClasses(d)}" ${d > T ? 'disabled' : `data-a="open" data-sheet="day" data-date="${d}" data-key="${d}"`} aria-label="${label}">${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];
@@ -66,8 +68,10 @@ screen('calendar', () => {
   ${seg}
   <section class="card glass">
     <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
-    <div class="cal">${cells}</div>
-    <div class="callegend">
+    ${S.calEdit ? `<p class="caledit-hint">${t('Touche chaque jour de saignement pour l\'ajouter ou l\'enlever.')}</p>` : ''}
+    <div class="cal${S.calEdit ? ' editing' : ''}" id="calgrid">${cells}</div>
+    ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
+    <div class="callegend"${S.calEdit ? ' hidden' : ''}>
       <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues')}</span>
       <span><i class="sw spot"></i>${t('Spotting')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
@@ -82,6 +86,35 @@ screen('calendar', () => {
 });
 on('cal-go', (el) => { S.month = el.dataset.m!; if (el.dataset.view) S.calView = 'month'; render(); });
 on('cal-today', () => { S.month = today().slice(0, 7); render(); });
+// Mode « Modifier mes règles » : chaque toucher ajoute ou enlève un jour de saignement (flux moyen), sans ouvrir la fiche.
+on('cal-edit', () => { S.calEdit = !S.calEdit; render(); });
+on('cal-toggle', (el) => {
+  const d = el.dataset.date!;
+  if (d > today()) return;
+  commit((s) => {
+    const x = { ...(s.days[d] || {}) };
+    if (x.flow && x.flow !== 'spotting') { delete x.flow; delete x.auto; delete x.pbac; }
+    else { x.flow = 'medium'; delete x.auto; }
+    x.u = Date.now();
+    if (isEmptyDay(x)) delete s.days[d]; else s.days[d] = x;
+  });
+});
+// Glisser horizontalement sur la grille pour changer de mois.
+let swX = 0, swY = 0, swOn = false;
+document.addEventListener('touchstart', (e) => {
+  const g = (e.target as HTMLElement).closest?.('#calgrid');
+  swOn = !!g && e.touches.length === 1;
+  if (swOn) { swX = e.touches[0].clientX; swY = e.touches[0].clientY; }
+}, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!swOn) return;
+  swOn = false;
+  const dx = e.changedTouches[0].clientX - swX, dy = e.changedTouches[0].clientY - swY;
+  if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+  const first = S.month + '-01';
+  S.month = dx < 0 ? addDays(first, 32).slice(0, 7) : addDays(first, -1).slice(0, 7);
+  render();
+}, { passive: true });
 
 /* ---------- Historique ---------- */
 screen('history', () => {
