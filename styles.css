@@ -463,3 +463,31 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 
 /* ---------- Protections (safety.ts) ---------- */
 .qexit { position: fixed; z-index: 30; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, calc(50% - 228px)); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); background: var(--g1); box-shadow: var(--gin), var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* ---------- Bande de 7 jours, courbe des hormones (ringtouch.ts) ---------- */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 12px 0 0; padding: 6px; border-radius: 20px; }
+.wday { position: relative; display: grid; justify-items: center; gap: 1px; padding: 6px 0 9px; border-radius: 14px; color: var(--ink2); }
+.wday small { font-size: 10.5px; color: var(--ink3); text-transform: capitalize; }
+.wday b { font-size: 16px; font-weight: 650; font-feature-settings: 'tnum' 1; }
+.wday .wk { width: 16px; height: 4px; border-radius: 2px; margin-top: 2px; }
+.wday .wn { position: absolute; top: 5px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink3); opacity: .6; }
+.wday.today b { color: var(--ink); }
+.wday.today small { color: var(--ink); font-weight: 650; }
+.wday.sel { background: var(--btn1); color: var(--btn-ink); }
+.wday.sel small, .wday.sel b { color: var(--btn-ink); }
+.wday.sel .wn { background: var(--btn-ink); }
+.horm { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.horm summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--lilac); list-style: none; }
+.horm summary::-webkit-details-marker { display: none; }
+.horm summary::after { content: ' ›'; }
+.horm[open] summary::after { content: ' ⌄'; }
+.horm svg { margin-top: 8px; overflow: visible; }
+.horm path { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.horm path.hE, .hleg i.hE { stroke: var(--rose); background: var(--rose); }
+.horm path.hP, .hleg i.hP { stroke: var(--lilac); background: var(--lilac); }
+.horm path.hL, .hleg i.hL { stroke: var(--amber); background: var(--amber); }
+.horm path.hL { stroke-width: 1.6; stroke-dasharray: 3 3; }
+.hNow { stroke: var(--ink); stroke-width: 1.5; }
+.hleg { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0 0; }
+.hleg span { display: inline-flex; align-items: center; gap: 5px; }
+.hleg i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }

@@ -4,7 +4,7 @@
 import { S, on, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtLong, fmtDMs } from './i18n.ts';
+import { t, tn, fmtLong, fmtDMs, fmtWd } from './i18n.ts';
 import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
 import type { Analysis } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
@@ -82,6 +82,47 @@ function discSel(m: Model, i: number) {
   return `<span class="k">${esc(fmtDMs(m.dates[i]))}</span><span class="n">${i + 1}</span><span class="k kline"><i class="kdot" style="background:${DOT[k]}"></i>${esc(SHORT()[k])}</span><button class="rback" data-a="ring-today">${t('Aujourd\'hui')}</button>`;
 }
 
+/* ---------- Courbe type des hormones ----------
+   Allure moyenne d'un cycle (œstrogènes, progestérone, LH), recalée sur TA durée de cycle et ton ovulation estimée.
+   Ce ne sont pas tes valeurs : seule une prise de sang les mesure. Sources : Reed & Carr, Endotext (NCBI, 2018). */
+function hormones(len: number, ov: number) {
+  const W = 300, H = 64, n = Math.max(len, ov + 4);
+  const x = (d: number) => 6 + (d / (n - 1)) * (W - 12);
+  const g = (d: number, c: number, w: number) => Math.exp(-((d - c) ** 2) / (2 * w * w));
+  const E = (d: number) => 0.15 + 0.85 * g(d, ov - 1, 2.6) + 0.42 * g(d, ov + 7, 3.6);
+  const P = (d: number) => 0.05 + 0.9 * g(d, ov + 7, 3.4);
+  const LH = (d: number) => 0.06 + 0.94 * g(d, ov - 0.5, 0.9);
+  const path = (f: (d: number) => number) => { let s = ''; for (let d = 0; d <= n - 1; d += 0.5) s += `${s ? 'L' : 'M'}${x(d).toFixed(1)} ${(H - 4 - f(d) * (H - 12)).toFixed(1)}`; return s; };
+  return { W, H, x, svg: `<path d="${path(E)}" class="hE"/><path d="${path(P)}" class="hP"/><path d="${path(LH)}" class="hL"/>` };
+}
+function hormoneCard(a: Analysis, m: Model, i: number) {
+  const len = m.dates.length;
+  const ov = a.ovulation && a.lastStart ? diff(a.lastStart, a.ovulation.from) + Math.round(diff(a.ovulation.from, a.ovulation.to) / 2) : Math.max(8, len - 14);
+  const h = hormones(len, ov);
+  const cx = h.x(i).toFixed(1);
+  return `<details class="horm"><summary>${t('Tes hormones à ce moment (courbe type)')}</summary>
+    <svg viewBox="0 0 ${h.W} ${h.H}" width="100%" role="img" aria-label="${t('Courbe type des hormones sur un cycle')}">${h.svg}<line x1="${cx}" x2="${cx}" y1="2" y2="${h.H - 2}" class="hNow"/></svg>
+    <p class="hleg small"><span><i class="hE"></i>${t('Œstrogènes')}</span><span><i class="hP"></i>${t('Progestérone')}</span><span><i class="hL"></i>${t('LH')}</span></p>
+    <p class="small muted" style="margin:4px 0 0">${t('Allure moyenne recalée sur ton cycle, pas tes propres valeurs : chaque corps varie.')}</p></details>`;
+}
+
+/* ---------- Bande de 7 jours sous le cercle ---------- */
+export function weekStrip(s: State, a: Analysis): string {
+  const m = model(s, a);
+  if (!m) return '';
+  const sel = selIndex(m), n = m.dates.length;
+  const from = Math.max(0, Math.min(n - 7, sel - 3));
+  let html = '';
+  for (let i = from; i < Math.min(n, from + 7); i++) {
+    const d = m.dates[i], k = m.kinds[i];
+    const x = s.days[d];
+    const noted = !!x && !!(x.flow || x.sym?.length || x.mood?.length || x.note || x.pain);
+    html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc(fmtLong(d))}">
+      <small>${esc(i === m.todayIdx ? t('Auj.') : fmtWd(d))}</small><b>${Number(d.slice(8))}</b><i class="wk" style="background:${DOT[k]}"></i>${noted ? '<em class="wn"></em>' : ''}</button>`;
+  }
+  return `<div class="week glass" id="week">${html}</div>`;
+}
+
 /* ---------- La carte sous le cercle ---------- */
 function usual(s: State, a: Analysis, d: string): string[] {
   const cs = a.cycles.filter((c) => !c.excluded).slice(-6);
@@ -117,6 +158,7 @@ function panelHtml(s: State, a: Analysis, m: Model, i: number) {
     <p class="small" style="margin:0">${esc(KIND_TEXT()[k])}</p>${prov}
     ${done.length ? `<p class="plab">${t('Noté ce jour-là')}</p>${chips(done)}` : ''}
     ${us.length ? `<p class="plab">${t('Souvent à ce moment de ton cycle')}</p>${chips(us)}` : ''}
+    ${hormoneCard(a, m, i)}
     ${d <= T ? `<button class="link" style="margin-top:10px" data-a="open" data-sheet="day" data-date="${d}">${d === T ? t('Noter aujourd\'hui') : t('Compléter ce jour')}</button>` : ''}
   </section>`;
 }
@@ -148,6 +190,8 @@ function live(m: Model, i: number) {
   disc.innerHTML = i === m.todayIdx ? todayDisc(i) : discSel(m, i);
   if (panel) panel.innerHTML = i === m.todayIdx ? '' : panelHtml(S.state, S.a, m, i);
   svg.setAttribute('aria-valuenow', String(i + 1));
+  const wk = document.getElementById('week');
+  if (wk) { const prevSel = S.ringSel; S.ringSel = i === m.todayIdx ? '' : m.dates[i]; wk.outerHTML = weekStrip(S.state, S.a); S.ringSel = prevSel; }
 }
 document.addEventListener('pointerdown', (ev) => {
   const svg = (ev.target as Element).closest?.('#ring svg.rint') as SVGSVGElement | null;
@@ -195,3 +239,4 @@ function step(dir: number) {
 }
 on('ring-step', (el) => step(Number(el.dataset.v)));
 on('ring-today', () => { S.ringSel = ''; render(); });
+on('ring-pick', (el) => { const m = model(S.state, S.a); if (!m) return; const i = Number(el.dataset.v); S.ringSel = i === m.todayIdx ? '' : m.dates[i]; render(); });

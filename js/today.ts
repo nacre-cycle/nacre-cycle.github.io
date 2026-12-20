@@ -12,7 +12,7 @@ import { likeYesterday, moodList, symList } from './entry.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek } from './more.ts';
 import { pillPack } from './tools.ts';
 import { quickExitBtn } from './safety.ts';
-import { daySlot, ringTouch } from './ringtouch.ts';
+import { daySlot, ringTouch, weekStrip } from './ringtouch.ts';
 import { dailyArticle } from './library.ts';
 import { chancesLine, forecastCard, selfCareCard } from './insights.ts';
 
@@ -204,7 +204,7 @@ screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
   const head = `<header class="top">${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
-  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>${daySlot(S.state, a)}` : '';
+  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod
