@@ -641,3 +641,5 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .jp { position: relative; }
 .switch::before { content: ""; position: absolute; inset: -7px -4px; }
 .jp { padding: 8px 13px; min-height: 36px; }
+/* Mots longs (allemand…) : césure automatique selon la langue de la page. */
+h1, h2, h3, b, strong, .lt, .tile, .chip { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
