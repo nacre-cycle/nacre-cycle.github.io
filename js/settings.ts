@@ -82,6 +82,7 @@ screen('settings', () => {
     ${li('book', t('Bibliothèque'), t('Articles : cycle, douleurs, contraception, grossesse…'), 'data-a="open" data-sheet="library"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
+    ${li('heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-a="open" data-sheet="info" data-page="help"')}
     ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}
     ${li('shield', t('Ce que Nacre voit et ne voit pas'), '', 'data-a="open" data-sheet="info" data-page="privacy"')}
     ${li('info', t('À propos'), '', 'data-a="open" data-sheet="info" data-page="about"')}

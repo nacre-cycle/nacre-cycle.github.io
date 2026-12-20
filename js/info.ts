@@ -1,5 +1,6 @@
 // Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
 // ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on } from './app.ts';
@@ -7,7 +8,7 @@ import { APP_VERSION, addDays, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtRange, fmtNum } from './i18n.ts';
+import { t, tn, fmtShort, fmtRange, fmtNum, fmtMY } from './i18n.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
@@ -89,8 +90,15 @@ const pages: Record<string, () => string> = {
     <p>${t('Version web de démonstration, en construction. Nacre est une aide au suivi, pas un dispositif médical, et ne doit pas servir de contraception.')}</p>
     <p class="small">${t('Police Sora (licence SIL Open Font License).')}</p></div>`,
 };
-Object.assign(pages, healthPages, morePages, toolPages, libPages);
-sheetView('info', (sh) => (pages[sh.page] || pages.about)() + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+Object.assign(pages, healthPages, morePages, toolPages, libPages, libPages2);
+/** Sources de l'article et date de rédaction, sous chaque page qui en a. */
+const sourcesHtml = (k: string) => {
+  const src = SOURCES2[k];
+  if (!src?.length) return '';
+  return `<details class="srcs"><summary>${t('Sources et date')}</summary><ul>${src.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a></li>`).join('')}</ul>
+    <p class="small muted">${t('Rédigé en {d} à partir de ces sources. Ces repères ne remplacent pas un avis médical.', { d: fmtMY(REVIEWED + '-01') })}</p></details>`;
+};
+sheetView('info', (sh) => (pages[sh.page] || pages.about)() + sourcesHtml(sh.page) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
 
 sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();

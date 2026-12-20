@@ -22,13 +22,14 @@ window.__audit = async () => {
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
       const [a, ra] = rects[i], [b, rb] = rects[j];
       if (a.contains(b) || b.contains(a)) continue;
+      if (getComputedStyle(a).display === 'inline' && getComputedStyle(b).display === 'inline') continue; // mots sur des lignes différentes
       if (clip(a, ra) || clip(b, rb)) continue;
       const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
       if (ox > 3 && oy > 3) issues.push(`${label} | chevauchement | "${a.innerText.slice(0, 30)}" / "${b.innerText.slice(0, 30)}"`);
     }
   };
   for (const tab of ['today', 'calendar', 'history', 'settings']) { m.S.sheets = []; m.S.tab = tab; m.render(); await new Promise((r) => setTimeout(r, 60)); check('onglet ' + tab, document.querySelector('#main')); }
-  const pages = 'emergency late sources privacy faq about health pain heavy pms pcos peri phases strings breast missedpill discharge infections contraception conceive earlypreg postpartum firstperiod protections sport food sleep mood menopause'.split(' ');
+  const pages = 'emergency late sources privacy faq about health pain heavy pms pcos peri phases strings breast missedpill discharge infections contraception conceive earlypreg postpartum firstperiod protections sport food sleep mood menopause ivg miscarriage ec endometriosis help restart'.split(' ');
   const sheets = [['export'], ['import'], ['csv'], ['wipe'], ['day', { date: T }], ['custom', { kind: 'sym' }], ['custom', { kind: 'mood' }], ['startday'], ['endday'], ['year', { y: '2026' }], ['kicks'], ['contr'], ['why'], ['alertlog'], ['report'], ['trends'], ['breathe'], ['consult'], ['library'], ['symstats'], ['notes'], ['mode'], ['contra'], ['durations'], ['birth'], ['categories'], ['alerts'], ['reminders'], ['pin'], ['autolock'], ['gostart'], ['ics'], ['partner'], ['plus'], ['review'], ['decoy'], ['autoerase'], ['compare'], ['compare', { sym: 'cramps' }], ...pages.map((p) => ['info', { page: p }])];
   for (const [type, extra] of sheets) { m.S.sheets = [{ type, ...(extra || {}) }]; m.render(); await new Promise((r) => setTimeout(r, 30)); const b = document.querySelector('.sheet-body'); if (b) check('fiche ' + type + (extra?.page ? ':' + extra.page : ''), b); }
   m.S.sheets = []; m.S.tab = 'today'; m.render();

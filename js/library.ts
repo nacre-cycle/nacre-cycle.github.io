@@ -1,5 +1,6 @@
 // Bloc 2 de la 0.13 (2026-12-19) : bibliothèque d'articles hors ligne, avec recherche, et « À lire aujourd'hui ».
 // Contenus généraux, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
+import { LIB2, libPages2 } from './library2.ts';
 import { S, on, onInput, sheetView, commit, openSheet } from './app.ts';
 import { esc, today, parse } from './core.ts';
 import { icon } from './icons.ts';
@@ -118,7 +119,13 @@ const LIB = () => [
     ['breast', t('Autopalpation des seins'), t('Comment faire, une fois par mois')],
   ]],
 ] as [string, [string, string, string][]][];
-const allArticles = () => LIB().flatMap(([, xs]) => xs);
+/** Sommaire complet : premier lot + deuxième lot (library2.ts), fusionnés par thème. */
+const LIBALL = () => {
+  const out = LIB().map(([th, xs]) => [th, [...xs]] as [string, [string, string, string][]]);
+  for (const [th, xs] of LIB2()) { const f = out.find(([x]) => x === th); if (f) f[1].push(...xs); else out.push([th, [...xs]]); }
+  return out;
+};
+const allArticles = () => LIBALL().flatMap(([, xs]) => xs);
 
 const row = ([k, title, sub]: string[], read: string[]) =>
   `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
@@ -131,12 +138,12 @@ sheetView('library', (sh) => {
   if (q) {
     const nq = norm(q);
     const hits = allArticles().filter(([k, title, sub]) => {
-      const txt = norm(title + ' ' + sub + ' ' + ((libPages[k] || (() => ''))().replace(/<[^>]+>/g, ' ')));
+      const txt = norm(title + ' ' + sub + ' ' + (((libPages as any)[k] || (libPages2 as any)[k] || (() => ''))().replace(/<[^>]+>/g, ' ')));
       return new RegExp('(^|[^a-z0-9])' + nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(txt);
     });
     body = hits.length ? `<section class="list glass" style="margin-top:12px">${hits.map((x) => row(x, read)).join('')}</section>` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
   } else {
-    body = LIB().map(([theme, xs]) => `<p class="section-title">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
+    body = LIBALL().map(([theme, xs]) => `<p class="section-title">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
   }
   const off = S.state.settings.noDaily;
   return `<h2>${t('Bibliothèque')}</h2>
