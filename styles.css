@@ -655,3 +655,20 @@ h1, h2, h3, b, strong, .lt, .tile, .chip { overflow-wrap: break-word; hyphens: a
 .pp.done b { color: var(--ink3); font-weight: 500; }
 .pp small { font-size: 12px; color: var(--ink3); }
 .pp p { margin: 4px 0 0; font-size: 13px; color: var(--ink2); }
+
+/* ---------- Micro-animations des écrans de la nuit (0.38) ---------- */
+.tab-enter .tiles .tile { animation: rise .4s var(--ease) both; }
+.tab-enter .tiles .tile:nth-child(2) { animation-delay: .05s; } .tab-enter .tiles .tile:nth-child(3) { animation-delay: .1s; }
+.tab-enter .tiles .tile:nth-child(4) { animation-delay: .15s; } .tab-enter .tiles .tile:nth-child(n+5) { animation-delay: .2s; }
+.tab-enter .rh-you { animation: growx .7s var(--ease) .15s both; transform-origin: left; }
+.tab-enter .rh-avg { animation: fade .4s .6s both; }
+.tab-enter .rhythm .rh-top b, .first-enter .rhythm .rh-top b { animation: numin .55s var(--spring) .1s both; }
+.tab-enter .sh-ring { animation: ringin .7s var(--ease) both; }
+.tab-enter .pp, .first-enter .pp { animation: rise .35s var(--ease) both; }
+.tab-enter .pp:nth-child(n+3) { animation-delay: .06s; } .tab-enter .pp:nth-child(n+6) { animation-delay: .12s; }
+.sheet.enter .lkb i { animation: growx .7s var(--ease) .15s both; transform-origin: left; }
+.sheet.enter .lkb.no i { animation-delay: .25s; }
+.fl { transition: transform .15s var(--ease), background .2s, color .2s; }
+.fl:active { transform: scale(.94); }
+.pbc .stepper b { transition: transform .15s var(--spring); }
+details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
