@@ -15,7 +15,7 @@ export const isPlus = () => !!S.state?.settings.plus;
 /** Ce que contient Nacre+ (affiché dans la fiche, dans l'ordre). */
 export const PLUS_FEATURES = () => [
   { ic: 'sun', title: t('Couleurs de l\'app'), sub: t('Cinq ambiances : Perle, Lagon, Sauge, Aurore, Nuit') },
-  { ic: 'history', title: t('Comparer mes cycles'), sub: t('Tes derniers cycles côte à côte, jour par jour') },
+  { ic: 'history', title: t('Comparer mes cycles sur 2 ans'), sub: t('Un symptôme mis en évidence, la courbe de ton flux (les 6 derniers cycles restent gratuits)') },
   { ic: 'spark', title: t('Bilan du cycle'), sub: t('À la fin de chaque cycle : ce qui a changé, ce qui revient') },
   { ic: 'pulse', title: t('Ce qui va avec quoi'), sub: t('Liens entre sommeil, stress, étiquettes et symptômes') },
   { ic: 'print', title: t('Rapport santé complet'), sub: t('Plus de cycles, symptômes par phase, courbes') },
@@ -89,12 +89,13 @@ on('cmp-span', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.span = Num
 
 sheetView('compare', (sh) => {
   const a = S.a;
-  if (!isPlus()) return `<h2>${t('Comparer mes cycles')}</h2>${plusLock(t('Comparer mes cycles'), t('Tes derniers cycles côte à côte, jour par jour'))}<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
-  const span = sh.span === 24 ? 24 : 8; // 8 derniers cycles, ou la frise de 2 ans (environ 24 cycles)
+  // Gratuit : les 6 derniers cycles. Nacre+ : 8 cycles ou 2 ans, filtre par symptôme, courbe du score de flux.
+  const plus = isPlus();
+  const span = !plus ? 6 : sh.span === 24 ? 24 : 8; // 8 derniers cycles, ou la frise de 2 ans (environ 24 cycles)
   const cs = a.cycles.slice(-span).reverse();
   const rows = [...(a.lastStart && a.cycleDay ? [{ start: a.lastStart, length: a.cycleDay, cur: true, excluded: false }] : []), ...cs.map((c) => ({ start: c.start, length: c.length, cur: false, excluded: c.excluded }))];
   const maxL = Math.max(28, ...rows.map((r) => r.length));
-  const focus = sh.sym || '';
+  const focus = plus ? sh.sym || '' : '';
   // Symptômes notés au moins une fois dans ces cycles, pour filtrer.
   const symCount: Record<string, number> = {};
   for (const r of rows) for (let i = 0; i < r.length; i++) for (const v of S.state.days[addDays(r.start, i)]?.sym || []) symCount[v] = (symCount[v] || 0) + 1;
@@ -116,15 +117,15 @@ sheetView('compare', (sh) => {
   const spread = lens.length ? Math.max(...lens) - Math.min(...lens) : 0;
   return `<h2>${t('Comparer mes cycles')}</h2>
   <p class="muted" style="margin-top:4px">${t('Chaque ligne est un cycle, aligné sur le jour 1. Les plus récents en haut.')}</p>
-  ${a.cycles.length > 8 ? `<div class="seg" style="margin:10px 0 2px"><button data-a="cmp-span" data-v="8" aria-pressed="${span === 8}">${t('8 derniers cycles')}</button><button data-a="cmp-span" data-v="24" aria-pressed="${span === 24}">${t('2 ans')}</button></div>` : ''}
+  ${plus && a.cycles.length > 8 ? `<div class="seg" style="margin:10px 0 2px"><button data-a="cmp-span" data-v="8" aria-pressed="${span === 8}">${t('8 derniers cycles')}</button><button data-a="cmp-span" data-v="24" aria-pressed="${span === 24}">${t('2 ans')}</button></div>` : ''}
   ${rows.length < 2 ? `<p class="card glass small">${t('Il faut au moins un cycle complet pour comparer.')}</p>` : `
   <div class="card glass cmp">
     <div class="cmphead"><span></span><span class="cmscale" style="grid-template-columns:repeat(${maxL},1fr)">${[1, 7, 14, 21, 28, 35, 42].filter((n) => n <= maxL).map((n) => `<b style="grid-column:${n}">${n}</b>`).join('')}</span></div>
     ${grid}
     <p class="small cmleg"><i class="cc p"></i>${t('Règles')} <i class="cc s"></i>${t('Spotting')} <i class="cc o"></i>${t('Ovulation estimée')} ${focus ? `<i class="cc hit"></i>${esc(symLabel(focus))}` : ''}</p>
   </div>
-  ${flowTrend(cs)}
-  ${syms.length ? `<p class="plab" style="margin:14px 2px 6px">${t('Montrer un symptôme')}</p><div class="chips">${syms.map(([k]) => `<button class="chip sm" data-a="cmp-sym" data-v="${k}" aria-pressed="${focus === k}">${esc(symLabel(k))}</button>`).join('')}</div>` : ''}
+  ${plus ? flowTrend(cs) : `<button class="li plusmini" data-a="open" data-sheet="plus" style="margin-top:14px">${icon('spark')}<span class="lt"><b>${t('Aller plus loin')} ${plusBadge()}</b><small>${t('2 ans de cycles, un symptôme mis en évidence, la courbe de ton flux')}</small></span>${icon('chev', 18, 'chev')}</button>`}
+  ${plus && syms.length ? `<p class="plab" style="margin:14px 2px 6px">${t('Montrer un symptôme')}</p><div class="chips">${syms.map(([k]) => `<button class="chip sm" data-a="cmp-sym" data-v="${k}" aria-pressed="${focus === k}">${esc(symLabel(k))}</button>`).join('')}</div>` : ''}
   ${lens.length ? `<div class="stats three" style="margin-top:14px">
     <div class="stat glass"><b>${avg(lens)}</b><span>${t('jours en moyenne')}</span></div>
     <div class="stat glass"><b>${spread}</b><span>${t('jours d\'écart max')}</span></div>

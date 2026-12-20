@@ -152,7 +152,7 @@ screen('history', () => {
   const tile = (sheet: string, ic: string, title: string, sub: string, plus = false) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}${plus && !isPlus() ? ' ' + plusBadge() : ''}</b><small>${sub}</small></button>`;
   const tiles = `<p class="section-title">${t('Explorer')}</p><div class="tiles">
     ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
-    ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'), true)}
+    ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
     ${tile('symstats', 'spark', t('Par symptôme'), t('Quand ça revient'))}
     ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
