@@ -672,3 +672,6 @@ h1, h2, h3, b, strong, .lt, .tile, .chip { overflow-wrap: break-word; hyphens: a
 .fl:active { transform: scale(.94); }
 .pbc .stepper b { transition: transform .15s var(--spring); }
 details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
+.libchips { display: flex; gap: 6px; overflow-x: auto; margin: 14px -20px 0; padding: 2px 20px 4px; scrollbar-width: none; }
+.libchips::-webkit-scrollbar { display: none; }
+.libchips .chip { flex: none; white-space: nowrap; }

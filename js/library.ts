@@ -1,7 +1,7 @@
 // Bloc 2 de la 0.13 (2026-12-19) : bibliothèque d'articles hors ligne, avec recherche, et « À lire aujourd'hui ».
 // Contenus généraux, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 import { LIB2, libPages2 } from './library2.ts';
-import { S, on, onInput, sheetView, commit, openSheet } from './app.ts';
+import { S, on, onInput, sheetView, commit, openSheet, render } from './app.ts';
 import { esc, today, parse } from './core.ts';
 import { icon } from './icons.ts';
 import { t } from './i18n.ts';
@@ -143,7 +143,14 @@ sheetView('library', (sh) => {
     });
     body = hits.length ? `<section class="list glass" style="margin-top:12px">${hits.map((x) => row(x, read)).join('')}</section>` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
   } else {
-    body = LIBALL().map(([theme, xs]) => `<p class="section-title">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
+    // Filtre par thème (puces), « Tout » par défaut ; « Besoin d'aide » toujours en premier.
+    const all = LIBALL();
+    const help = all.filter(([th]) => th === t('Besoin d\'aide'));
+    const rest = all.filter(([th]) => th !== t('Besoin d\'aide'));
+    const ordered = [...help, ...rest];
+    const th = sh.theme as string | undefined;
+    const chips = `<div class="libchips"><button class="chip sm" data-a="lib-theme" data-v="" aria-pressed="${!th}">${t('Tout')}</button>${ordered.map(([x, xs]) => `<button class="chip sm" data-a="lib-theme" data-v="${esc(x)}" aria-pressed="${th === x}">${esc(x)} <span class="count">${xs.length}</span></button>`).join('')}</div>`;
+    body = chips + ordered.filter(([x]) => !th || x === th).map(([theme, xs]) => `<p class="section-title">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
   }
   const off = S.state.settings.noDaily;
   return `<h2>${t('Bibliothèque')}</h2>
@@ -159,6 +166,7 @@ on('art-open', (el) => {
   if (!(S.state.settings.read || []).includes(k)) commit((s) => { s.settings.read = [...(s.settings.read || []), k]; });
   openSheet({ type: 'info', page: k });
 });
+on('lib-theme', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.theme = el.dataset.v || undefined; render(); });
 on('lib-daily', () => commit((s) => { s.settings.noDaily = false; }));
 on('daily-off', () => commit((s) => { s.settings.noDaily = true; }));
 
