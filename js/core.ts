@@ -2,7 +2,7 @@
 /** Nacre a déménagé (adresse à elle, séparée des autres apps). L'ancienne adresse guide vers la nouvelle. */
 export const NEW_HOME = 'https://nacre-cycle.github.io/';
 export const OLD_HOST = typeof location !== 'undefined' && location.hostname === 'towazerion.github.io';
-export const APP_VERSION = '0.28.0';
+export const APP_VERSION = '0.29.0';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** Date JS → « 2026-12-19 » (heure locale). */

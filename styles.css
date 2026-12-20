@@ -613,3 +613,12 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .sh-row.todo .ic:first-child { color: var(--rose); }
 .sh-row span { flex: 1; }
 [hidden] { display: none !important; }
+
+/* ---------- Onboarding (0.29) ---------- */
+.ob .obtop { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.ob .obtop .progress { flex: 1; margin: 0; }
+.ob .obtop .small { flex: none; color: var(--ink3); font-feature-settings: 'tnum' 1; }
+.ob .obtop .iconbtn { flex: none; margin-left: -8px; }
+.obfirst { display: grid; gap: 4px; margin: 14px 0 4px; padding: 14px 16px; }
+.obfirst b { font-size: 17px; }
+.obfirst small { font-size: 12.5px; color: var(--ink3); }

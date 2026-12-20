@@ -2,7 +2,7 @@
 import { S, on, onBack, onInput, view, commit, render } from './app.ts';
 import { addDays, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t } from './i18n.ts';
+import { t, tn, fmtLong } from './i18n.ts';
 import { modeLabel } from './labels.ts';
 import { HORMONAL, type Contra, type Mode } from './model.ts';
 import { CONTRAS, contraBody, modeHelp } from './settings.ts';
@@ -97,7 +97,8 @@ view('onboarding', () => {
   const step = STEPS[S.ob.step];
   const dr = S.ob.draft;
   const T = today();
-  const prog = `<div class="progress" aria-hidden="true">${STEPS.slice(1, -1).map((_, i) => `<i class="${i < S.ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
+  const nSteps = STEPS.length - 2;
+  const prog = `<div class="obtop"><button class="iconbtn" data-a="ob-back" aria-label="${t('Retour')}">${icon('left')}</button><div class="progress" aria-hidden="true">${STEPS.slice(1, -1).map((_, i) => `<i class="${i < S.ob.step ? 'on' : ''}"></i>`).join('')}</div><span class="small" aria-live="polite">${t('{a} sur {b}', { a: Math.min(S.ob.step, nSteps), b: nSteps })}</span></div>`;
   const nav = (next = t('Continuer'), skip = true) => `<button class="btn" data-a="ob-next">${next}</button>${skip ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : ''}`;
   let body = '';
   if (step === 'welcome') {
@@ -116,7 +117,9 @@ view('onboarding', () => {
   if (step === 'last') {
     body = `<h1>${t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
       <input class="field" type="date" id="ob-last" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
-      <div class="chips" style="margin-top:12px"><button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button><button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>`;
+      <div class="chips" style="margin-top:12px"><button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button><button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
+      <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
+      <div class="chips">${[7, 14, 21, 28].map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>`;
   }
   if (step === 'durations') {
     body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
@@ -152,6 +155,15 @@ view('onboarding', () => {
   if (step === 'done') {
     return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
       <span class="pearl big" aria-hidden="true"></span><h1 class="center">${t('C\'est prêt')}</h1>
+      ${(() => {
+        // Aperçu de la première prévision, à partir de ce qui vient d'être répondu.
+        if (!dr.lastStart || HORMONAL.includes(dr.contra) || (dr.mode && !['standard', 'conception'].includes(dr.mode))) return '';
+        const len = dr.cyc === 'known' && dr.cycleLen ? dr.cycleLen : 28;
+        let nx = addDays(dr.lastStart, len);
+        while (nx < T) nx = addDays(nx, len);
+        const half = dr.cyc === 'var' ? 7 : 5;
+        return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p><b>${t('Prochaines règles : {d}', { d: fmtLong(nx) })}</b><small>${t('À {n} jours près pour commencer : la fourchette se resserre à chaque cycle noté.', { n: half })}</small></section>`;
+      })()}
       <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Pense à créer de temps en temps une sauvegarde chiffrée (Réglages, puis Sauvegarder). Nacre te le rappellera chaque mois.')}</p></div>
       <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
   }
@@ -166,6 +178,8 @@ on('ob-restore', () => { S.state.onboarded = true; S.tab = 'settings'; S.sheets 
 onInput('ob-last', (el) => { dr().lastStart = (el as HTMLInputElement).value || undefined; render(); });
 on('ob-lastnow', () => { dr().lastStart = today(); render(); });
 on('ob-lastnone', () => { dr().lastStart = null; render(); });
+on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); render(); });
+on('ob-back', () => { S.ob.step = Math.max(0, S.ob.step - 1); render(); window.scrollTo(0, 0); });
 on('ob-du', (el) => {
   const f = el.dataset.f!;
   const [min, max, def] = f === 'cycleLen' ? [15, 90, 28] : [1, 15, 5];
