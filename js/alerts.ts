@@ -27,6 +27,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const out: Alert[] = [];
   const p = s.profile;
   if (p.mode === 'pregnancy') return out;
+  const horm = p.mode === 'hormone';
   const teen = isTeen(s, a.today);
   const age = getAge(s, a.today);
   const suppressed = a.kind === 'suppressed';
@@ -37,7 +38,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const keyLast = cs.length ? cs[cs.length - 1].start : 'none';
   const ppFew = pp && cs.filter((c) => !p.birth || c.start > addDays(p.birth, 42)).length < 3;
 
-  if (a.kind === 'normal' && !ppFew) {
+  if (a.kind === 'normal' && !ppFew && !horm) {
     const short = teen ? 21 : 24;
     const long = teen ? 45 : 38;
     if (last2.length === 2 && last2.every((c) => c.length < short)) {

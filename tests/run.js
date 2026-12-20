@@ -306,6 +306,20 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   }
   if (process.argv.includes('--keys')) fs.writeFileSync(path.join(root, 'tests', 'keys.json'), JSON.stringify([...keys], null, 1));
 }
+
+/* ---------- Traitement hormonal (0.26) ---------- */
+{
+  const { s, last } = make([28, 28, 28, 28]);
+  s.profile.mode = 'hormone';
+  const a = analyze(s, addDays(last, 10));
+  eq(a.kind, 'normal', 'traitement hormonal avec saignements récents : prévisions');
+  eq(a.fertile, null, 'traitement hormonal : jamais de fenêtre fertile');
+  eq(a.fertileReason, 'hormone', 'raison : traitement hormonal');
+  ok(a.half >= 7, 'traitement hormonal : fourchette large');
+  const b = analyze(s, addDays(last, 120));
+  eq(b.kind, 'suppressed', 'traitement hormonal sans saignement depuis 90 jours : pas de prévision');
+  eq(computeAlerts(s, b).filter((x) => /^A[0-9]$/.test(x.id) || x.id === 'late').length, 0, 'traitement hormonal : aucune alerte de cycle ni de retard');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }

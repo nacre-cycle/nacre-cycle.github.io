@@ -45,7 +45,7 @@ export interface Day {
 export type Contra =
   | 'none' | 'condom' | 'copper' | 'pill' | 'hiud' | 'implant' | 'injection' | 'ring' | 'patch' | 'other_h' | 'other_nh';
 export const HORMONAL: Contra[] = ['pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h'];
-export type Mode = 'standard' | 'perimenopause' | 'postpartum' | 'pregnancy' | 'conception';
+export type Mode = 'standard' | 'perimenopause' | 'postpartum' | 'pregnancy' | 'conception' | 'hormone';
 
 export interface Profile {
   birthYear?: number;

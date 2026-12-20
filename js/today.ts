@@ -77,6 +77,14 @@ function mainVisual() {
     const parts = arc(k.active + 1, 28, 28, 'url(#gr)') + arc(1, k.active, 28, 'url(#gf)', 6) + marker(k.day - 0.5, 28);
     return ring(k.inBreak ? `<span class="k">${t('Semaine')}</span><span class="n sm">${t('de pause')}</span><span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${t('Comprimé')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
   }
+  // Sans cycle (contraception continue, traitement hormonal) : jours depuis le dernier saignement, plutôt qu'un « jour 153 du cycle ».
+  if (a.kind === 'suppressed' && a.lastStart && a.cycleDay !== null && a.cycleDay > 60) {
+    const n = diff(a.lastStart, today());
+    return ring(`<span class="n">${n}</span><span class="k">${tn(n, 'jour sans saignement', 'jours sans saignement')}</span>`, '');
+  }
+  if (a.kind === 'suppressed' && !a.lastStart) {
+    return ring(`<span class="n sm">${t('Nacre')}</span><span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');
+  }
   if (a.cycleDay === null) {
     return ring(`<span class="n sm">${t('Bienvenue')}</span><span class="k">${t('Note tes règles pour commencer')}</span>`, '');
   }
@@ -98,6 +106,9 @@ const confBars = (c: string) => `<span class="conf" aria-hidden="true">${[0, 1, 
 function nextCard() {
   const a = S.a;
   const T = today();
+  if (a.kind === 'suppressed' && S.state.profile.mode === 'hormone') {
+    return `<section class="card glass"><p class="eyebrow">${t('Traitement hormonal')}</p><h3>${t('Pas de prévision pour l\'instant')}</h3><p class="muted">${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${t('la testostérone n\'est pas une contraception. Une grossesse reste possible en cas de rapport pénis-vagin, même sans règles.')}</p><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
+  }
   if (a.kind === 'suppressed') {
     return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Les saignements peuvent être imprévisibles avec ta contraception. Tu peux quand même tout noter : ton historique reste utile, par exemple pour en parler à un ou une professionnelle de santé.')}</p></section>`;
   }
@@ -135,7 +146,7 @@ function nextCard() {
   }
   // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
   if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
-    const why = ({ wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.') } as Record<string, string>)[a.fertileReason || ''];
+    const why = ({ wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.'), hormone: t('Fenêtre fertile masquée : avec un traitement hormonal, l\'ovulation n\'est pas estimable. Elle reste possible.') } as Record<string, string>)[a.fertileReason || ''];
     if (why) fert = `<div class="sep small">${why}</div>`;
   }
   let modeInfo = '';

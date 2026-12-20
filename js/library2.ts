@@ -164,6 +164,30 @@ export const libPages2: Record<string, () => string> = {
       t('Si ta situation a changé (grossesse, après l\'accouchement, contraception, périménopause), mets-la à jour dans Réglages, « Ma situation » : Nacre en tient compte.'),
     ]) +
     P(t('Des cycles irréguliers pendant quelques mois après un changement sont fréquents. S\'ils restent très irréguliers, très douloureux ou très abondants, parles-en à un ou une professionnelle de santé.'))),
+
+  hormone: () => page(t('Règles et traitement hormonal'),
+    P(t('Cette page s\'adresse aux personnes qui prennent de la testostérone, par exemple dans un parcours de transition, ou un autre traitement hormonal qui agit sur les règles.')) +
+    H(t('Ce qui se passe en général')) +
+    UL([
+      t('Avec la testostérone, les règles s\'espacent puis s\'arrêtent chez la plupart des personnes, le plus souvent dans les 6 premiers mois.'),
+      t('Des saignements ou des petites pertes de sang peuvent revenir, par exemple après un oubli, un changement de dose ou un changement de forme (gel, injection).'),
+      t('Des crampes ou des sensations qui ressemblent au syndrome prémenstruel peuvent continuer, même sans saignement.'),
+    ]) +
+    H(t('La contraception')) +
+    P(t('<b>La testostérone n\'est pas une contraception.</b> L\'ovulation peut continuer, même sans règles, et une grossesse reste possible en cas de rapport pénis-vagin. De plus, la testostérone est déconseillée pendant une grossesse. Si une grossesse n\'est pas souhaitée, parles-en avec la personne qui suit ton traitement : plusieurs contraceptions sont compatibles.')) +
+    H(t('Quand en parler à un ou une professionnelle')) +
+    UL([
+      t('Des saignements qui reviennent après plusieurs mois sans règles, sans changement de traitement.'),
+      t('Des saignements abondants, des douleurs fortes ou qui augmentent.'),
+      t('Un test de grossesse positif, ou un doute.'),
+    ]) +
+    H(t('Comment Nacre s\'adapte')) +
+    UL([
+      t('Dans Réglages, « Ma situation », choisis « Traitement hormonal ».'),
+      t('Sans saignement depuis 3 mois, Nacre arrête les prévisions et n\'affiche aucune alerte de retard.'),
+      t('Si des saignements reviennent, note-les : les prévisions repartent, avec des fourchettes larges. La fenêtre fertile n\'est jamais affichée.'),
+      t('Tu peux noter tes symptômes, ton humeur et tes étiquettes comme d\'habitude, et les retrouver dans le rapport à montrer.'),
+    ])),
 };
 
 type Src = { label: string; url: string };
@@ -325,6 +349,11 @@ export const SOURCES2: Record<string, Src[]> = {
     S('Allô 119 — Enfance en danger', 'https://www.allo119.gouv.fr/'),
     N3114,
   ],
+  hormone: [
+    S('WPATH — Standards of Care, version 8 (Coleman et coll., 2022)', 'https://doi.org/10.1080/26895269.2022.2100644'),
+    S('Ahmad et Leinung, 2017 — règles après le début de la testostérone', 'https://doi.org/10.1089/trgh.2017.0023'),
+    S('Light et coll., 2014 — grossesses après une transition', 'https://doi.org/10.1097/AOG.0000000000000540'),
+  ],
   restart: [
     S('Girum et Wasie, 2018 — retour de la fertilité après contraception (méta-analyse)', 'https://doi.org/10.1186/s40834-018-0064-y'),
     NHS_LATE,
@@ -340,6 +369,7 @@ export const SOURCES2: Record<string, Src[]> = {
 export const LIB2 = () => [
   [t('Comprendre son cycle'), [
     ['restart', t('Nouveau départ'), t('Reprendre le suivi après une pause')],
+    ['hormone', t('Règles et traitement hormonal'), t('Testostérone : saignements, contraception')],
   ]],
   [t('Douleurs et santé'), [
     ['endometriosis', t('L\'endométriose'), t('Les signes, le diagnostic, les traitements')],

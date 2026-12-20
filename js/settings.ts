@@ -104,13 +104,14 @@ on('set-theme', (el) => commit((s) => { s.settings.theme = el.dataset.v as any; 
 onInput('set-lang', (el) => commit((s) => { s.settings.lang = (el as HTMLSelectElement).value; }));
 
 /* ---------- Situation ---------- */
-const MODES: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause'];
+const MODES: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone'];
 export const modeHelp = (m: Mode) => ({
   standard: t('Prévisions des règles et de la fenêtre fertile.'),
   conception: t('Fenêtre fertile mise en avant, température et tests d\'ovulation.'),
   pregnancy: t('Prévisions et alertes en pause, semaines de grossesse.'),
   postpartum: t('Prévisions en pause jusqu\'au retour des règles.'),
   perimenopause: t('Cycles qui changent, bouffées de chaleur, sommeil.'),
+  hormone: t('Testostérone ou autre traitement : saignements qui s\'espacent ou s\'arrêtent, sans alerte de retard.'),
 })[m];
 sheetView('mode', () => {
   const p = S.state.profile;

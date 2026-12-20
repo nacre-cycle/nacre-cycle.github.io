@@ -130,7 +130,7 @@ view('onboarding', () => {
     body = `<h1>${t('Tu utilises une contraception ?')}</h1><p class="muted">${t('Ça change les prévisions. Tu pourras la modifier à tout moment.')}</p>${contraBody('ob', dr.contra || 'none', dr.regimen, dr.packStart)}`;
   }
   if (step === 'situation') {
-    const modes: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause'];
+    const modes: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone'];
     body = `<h1>${t('Ta situation en ce moment')}</h1><p class="muted">${t('Nacre s\'adapte. Choisis ce qui te correspond le mieux.')}</p>
       ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>`).join('')}
       ${dr.mode === 'postpartum' ? `<label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change">` : ''}`;

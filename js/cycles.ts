@@ -160,6 +160,13 @@ export function analyze(s: State, today: string): Analysis {
     return a;
   }
 
+  // Traitement hormonal (testostérone par exemple) : sans saignement depuis 90 jours, pas de prévision ;
+  // sinon prévisions larges, et jamais de fenêtre fertile (l'ovulation reste possible mais n'est pas estimable).
+  if (p.mode === 'hormone' && (!lastStart || diff(lastStart, today) > 90)) {
+    a.kind = 'suppressed';
+    a.fertileReason = 'hormone';
+    return a;
+  }
   const hormonal = HORMONAL.includes(p.contra);
   const cyclic = (p.contra === 'pill' || p.contra === 'ring' || p.contra === 'patch') && p.regimen && p.regimen !== 'cont';
   if (hormonal && !cyclic) {
@@ -204,9 +211,11 @@ export function analyze(s: State, today: string): Analysis {
   } else {
     a.basis = p.cycleLen ? 'declared' : 'default';
     a.len = lengths.length === 1 ? Math.round((lengths[0] + (p.cycleLen || lengths[0])) / 2) : p.cycleLen || 28;
-    a.half = p.variable || p.irregular ? 7 : 5;
+    a.half = p.variable || p.irregular || p.mode === 'hormone' ? 7 : 5;
     a.confidence = 'low';
   }
+  // Traitement hormonal : les cycles d'avant ne disent pas grand-chose de la suite, fourchette large et confiance faible.
+  if (p.mode === 'hormone') { a.half = Math.max(a.half, 7); a.confidence = 'low'; }
   // Arrêt récent d'une contraception hormonale : confiance faible pendant 3 cycles.
   if (p.contraStop && diff(p.contraStop, today) >= 0) {
     const since = all.filter((c) => c.start >= p.contraStop!).length;
@@ -230,6 +239,7 @@ export function analyze(s: State, today: string): Analysis {
   const conception = p.mode === 'conception';
   if (!s.settings.fertile) a.fertileReason = 'off';
   else if (p.mode === 'perimenopause') a.fertileReason = 'peri';
+  else if (p.mode === 'hormone') a.fertileReason = 'hormone';
   else if (a.wide && !conception) a.fertileReason = 'wide';
   if (!a.fertileReason) {
     // Phase lutéale ≈ 13 jours (Bull 2019) : ovulation ≈ 13 jours avant la date centrale des prochaines règles,

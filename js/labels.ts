@@ -23,6 +23,6 @@ export const contraLabel = (c: Contra) => ({
 export const regimenLabel = (r?: string) => (r === '24_4' ? t('24 jours + 4 jours de pause') : r === 'cont' ? t('En continu, sans pause') : t('21 jours + 7 jours de pause'));
 export const modeLabel = (m: Mode) => ({
   standard: t('Suivre mon cycle'), conception: t('Je souhaite une grossesse'), pregnancy: t('Je suis enceinte'),
-  postpartum: t('J\'ai accouché récemment'), perimenopause: t('Périménopause'),
+  postpartum: t('J\'ai accouché récemment'), perimenopause: t('Périménopause'), hormone: t('Traitement hormonal'),
 })[m];
 export const confLabel = (c: string) => ({ high: t('Prévision fiable'), mid: t('Prévision indicative'), low: t('Estimation large') } as Record<string, string>)[c];
