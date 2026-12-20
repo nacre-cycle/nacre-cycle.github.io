@@ -7,6 +7,8 @@ import { icon } from './icons.ts';
 import { t, tn, fmtDMs } from './i18n.ts';
 import { symLabel } from './labels.ts';
 import { BLEED } from './model.ts';
+import { periodScore } from './flow.ts';
+import type { Period } from './cycles.ts';
 
 export const isPlus = () => !!S.state?.settings.plus;
 
@@ -67,10 +69,29 @@ function cycleCells(start: string, len: number): { cells: Cell[]; sym: number[] 
   }
   return { cells, sym };
 }
+/** Score de flux (PBAC) des règles de chaque cycle, du plus ancien au plus récent : voir si les règles deviennent plus abondantes. */
+function flowTrend(cs: { start: string; period: Period }[]): string {
+  const pts = [...cs].reverse().map((c) => ({ d: c.start, n: periodScore(S.state, c.period) })).filter((p): p is { d: string; n: number } => p.n !== null);
+  if (pts.length < 2) return '';
+  const W = 300, H = 110, max = Math.max(120, ...pts.map((p) => p.n));
+  const x = (i: number) => 16 + (i / (pts.length - 1)) * (W - 32), y = (v: number) => H - 18 - (v / max) * (H - 30);
+  const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.n).toFixed(1)}`).join(' ');
+  return `<section class="card glass" style="margin-top:14px"><h3>${t('Score de flux par règles')}</h3>
+    <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Score de flux des dernières règles')}">
+      <line x1="10" x2="${W - 10}" y1="${y(100).toFixed(1)}" y2="${y(100).toFixed(1)}" stroke="var(--danger)" stroke-dasharray="4 4" opacity=".6"/>
+      <text x="10" y="${(y(100) - 4).toFixed(1)}" font-size="9" fill="var(--danger)">100</text>
+      <path d="${path}" fill="none" stroke="var(--rose)" stroke-width="2"/>
+      ${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.n).toFixed(1)}" r="3.5" fill="${p.n >= 100 ? 'var(--danger)' : 'var(--rose)'}"/><text x="${x(i).toFixed(1)}" y="${H - 4}" font-size="9" fill="var(--ink3)" text-anchor="middle">${esc(fmtDMs(p.d))}</text>`).join('')}
+    </svg>
+    <p class="small">${t('À partir des protections comptées dans la fiche du jour. 100 ou plus est un repère de règles abondantes : parles-en si c\'est souvent le cas.')}</p></section>`;
+}
+on('cmp-span', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.span = Number(el.dataset.v); render(); });
+
 sheetView('compare', (sh) => {
   const a = S.a;
   if (!isPlus()) return `<h2>${t('Comparer mes cycles')}</h2>${plusLock(t('Comparer mes cycles'), t('Tes derniers cycles côte à côte, jour par jour'))}<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
-  const cs = a.cycles.slice(-8).reverse();
+  const span = sh.span === 24 ? 24 : 8; // 8 derniers cycles, ou la frise de 2 ans (environ 24 cycles)
+  const cs = a.cycles.slice(-span).reverse();
   const rows = [...(a.lastStart && a.cycleDay ? [{ start: a.lastStart, length: a.cycleDay, cur: true, excluded: false }] : []), ...cs.map((c) => ({ start: c.start, length: c.length, cur: false, excluded: c.excluded }))];
   const maxL = Math.max(28, ...rows.map((r) => r.length));
   const focus = sh.sym || '';
@@ -95,12 +116,14 @@ sheetView('compare', (sh) => {
   const spread = lens.length ? Math.max(...lens) - Math.min(...lens) : 0;
   return `<h2>${t('Comparer mes cycles')}</h2>
   <p class="muted" style="margin-top:4px">${t('Chaque ligne est un cycle, aligné sur le jour 1. Les plus récents en haut.')}</p>
+  ${a.cycles.length > 8 ? `<div class="seg" style="margin:10px 0 2px"><button data-a="cmp-span" data-v="8" aria-pressed="${span === 8}">${t('8 derniers cycles')}</button><button data-a="cmp-span" data-v="24" aria-pressed="${span === 24}">${t('2 ans')}</button></div>` : ''}
   ${rows.length < 2 ? `<p class="card glass small">${t('Il faut au moins un cycle complet pour comparer.')}</p>` : `
   <div class="card glass cmp">
     <div class="cmphead"><span></span><span class="cmscale" style="grid-template-columns:repeat(${maxL},1fr)">${[1, 7, 14, 21, 28, 35, 42].filter((n) => n <= maxL).map((n) => `<b style="grid-column:${n}">${n}</b>`).join('')}</span></div>
     ${grid}
     <p class="small cmleg"><i class="cc p"></i>${t('Règles')} <i class="cc s"></i>${t('Spotting')} <i class="cc o"></i>${t('Ovulation estimée')} ${focus ? `<i class="cc hit"></i>${esc(symLabel(focus))}` : ''}</p>
   </div>
+  ${flowTrend(cs)}
   ${syms.length ? `<p class="plab" style="margin:14px 2px 6px">${t('Montrer un symptôme')}</p><div class="chips">${syms.map(([k]) => `<button class="chip sm" data-a="cmp-sym" data-v="${k}" aria-pressed="${focus === k}">${esc(symLabel(k))}</button>`).join('')}</div>` : ''}
   ${lens.length ? `<div class="stats three" style="margin-top:14px">
     <div class="stat glass"><b>${avg(lens)}</b><span>${t('jours en moyenne')}</span></div>
