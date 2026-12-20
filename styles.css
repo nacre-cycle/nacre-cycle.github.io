@@ -631,3 +631,4 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .cal.editing .cd.on { background: linear-gradient(180deg, var(--rose-l), var(--rose)); color: #fff; box-shadow: none; }
 .cal.editing .cd:not(.on)::before, .cal.editing .cd:not(.on)::after { display: none; }
 #calgrid { touch-action: pan-y; }
+.mainact { margin: 4px 0 16px; } .mainact .btn { margin-top: 0; }
