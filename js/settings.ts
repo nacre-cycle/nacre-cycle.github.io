@@ -3,7 +3,7 @@ import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet,
 import { APP_VERSION, today } from './core.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { t, LANGS } from './i18n.ts';
+import { t, tn, LANGS } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -24,13 +24,52 @@ let installEvt: any = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.state && !S.locked) render(); });
 on('install', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); });
 
+// Recherche dans les réglages : filtre les lignes sans redessiner l'écran (le clavier reste ouvert).
+const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+onInput('set-q', (el) => {
+  const q = norm((el as HTMLInputElement).value.trim());
+  const main = el.closest('main') || document;
+  let any = false;
+  main.querySelectorAll<HTMLElement>('section.list').forEach((sec) => {
+    let n = 0;
+    sec.querySelectorAll<HTMLElement>(':scope > .li, :scope > div:not(.li)').forEach((row) => {
+      // Les blocs sans titre (sélecteurs sous une ligne) suivent la ligne qui les précède.
+      const head = row.classList.contains('li') ? row : (row.previousElementSibling as HTMLElement | null);
+      const hit = !q || norm(head?.innerText || '').includes(q);
+      row.hidden = !hit;
+      if (hit) n++;
+    });
+    sec.hidden = !n;
+    const title = sec.previousElementSibling as HTMLElement | null;
+    if (title?.classList.contains('section-title')) title.hidden = !n;
+    if (n) any = true;
+  });
+  main.querySelectorAll<HTMLElement>('.shield, .plusentry').forEach((x) => { x.hidden = !!q; });
+  const none = main.querySelector<HTMLElement>('.setq-none');
+  if (none) none.hidden = any;
+});
+
 const lockLabel = (n: number) => (n === 0 ? t('Immédiatement') : n === 60 ? t('Après 1 minute') : n === 300 ? t('Après 5 minutes') : t('Après 15 minutes'));
 
 screen('settings', () => {
   const s = S.state, p = s.profile, st = s.settings;
   const prot = store.isProtected();
   const cyc = p.cycleLen ? t('Cycle de {n} jours', { n: p.cycleLen }) : p.variable ? t('Cycle très variable') : t('Cycle : je ne sais pas');
+  // « Ta protection » : ce qui protège déjà tes données, et ce qu'il reste à activer, en un coup d'œil.
+  const days = st.lastExport ? Math.floor((Date.now() - st.lastExport) / 864e5) : null;
+  const checks: [boolean, string, string][] = [
+    [true, t('Chiffré et seulement sur ton téléphone'), ''],
+    [prot, prot ? t('Code de verrouillage activé') : t('Ajouter un code de verrouillage'), 'data-a="open" data-sheet="pin"'],
+    [days !== null && days <= 45, days === null ? t('Faire une première sauvegarde') : days <= 45 ? t('Sauvegarde récente') : t('Sauvegarde ancienne : en refaire une'), 'data-a="open" data-sheet="export"'],
+  ];
+  const nOk = checks.filter((c) => c[0]).length;
+  const shield = `<section class="card glass shield"><div class="sh-head"><span class="sh-ring" style="--p:${Math.round((nOk / checks.length) * 100)}">${icon('lock', 20)}</span><span><b>${t('Ta protection')}</b><small>${nOk === checks.length ? t('Tout est en place') : tn(checks.length - nOk, '{n} chose à faire', '{n} choses à faire')}</small></span></div>
+    ${checks.map(([ok, label, attrs]) => ok ? `<div class="sh-row ok">${icon('check', 16)}<span>${label}</span></div>` : `<button class="sh-row todo" ${attrs}>${icon('plus', 16)}<span>${label}</span>${icon('chev', 16, 'chev')}</button>`).join('')}
+  </section>`;
   return `<header class="top"><h1>${t('Réglages')}</h1></header>
+  <div class="setq">${icon('search', 18)}<input class="field" type="search" id="set-q" data-in="set-q" placeholder="${t('Chercher un réglage')}" aria-label="${t('Chercher un réglage')}" autocomplete="off"></div>
+  <p class="setq-none small muted" hidden>${t('Aucun réglage ne correspond.')}</p>
+  ${shield}
   <button class="card glass plusentry" data-a="open" data-sheet="plus"><span class="plusgem sm" aria-hidden="true"></span><span class="lt"><b>${t('Nacre+')}</b><small>${isPlus() ? t('Activé : merci !') : t('Couleurs, comparaison des cycles, bilans…')}</small></span>${icon('chev', 18, 'chev')}</button>
   <p class="section-title">${t('Mon profil')}</p>
   <section class="list glass">

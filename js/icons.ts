@@ -1,5 +1,6 @@
 // Icônes (traits fins, couleur du texte). Dessinées pour Nacre, aucune bibliothèque externe.
 const P: Record<string, string> = {
+  search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5l4 4"/>',
   today: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
   calendar: '<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>',
   history: '<path d="M5 19.5h14"/><path d="M7.5 16.5V11M12 16.5V7M16.5 16.5v-3.5"/>',

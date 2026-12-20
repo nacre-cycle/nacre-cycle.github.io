@@ -596,3 +596,20 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .bleg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
 .bleg span { white-space: nowrap; }
 .bleg .dash { margin-left: 0; }
+
+/* ---------- Réglages : recherche + protection (0.28) ---------- */
+.setq { position: relative; margin: 0 0 14px; }
+.setq .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink3); pointer-events: none; }
+.setq .field { padding-left: 42px; margin: 0; }
+.shield { padding: 14px 16px; }
+.sh-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.sh-head span:last-child { display: grid; gap: 1px; }
+.sh-head b { font-size: 16px; }
+.sh-head small { font-size: 12.5px; color: var(--ink3); }
+.sh-ring { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--lilac); background: radial-gradient(closest-side, var(--g1) 78%, transparent 80% 100%), conic-gradient(var(--lilac) calc(var(--p) * 1%), var(--line) 0); }
+.sh-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 0; font-size: 14px; border-top: 1px solid var(--line); }
+.sh-row.ok .ic { color: var(--lilac); }
+.sh-row.todo { color: var(--ink); font-weight: 600; }
+.sh-row.todo .ic:first-child { color: var(--rose); }
+.sh-row span { flex: 1; }
+[hidden] { display: none !important; }
