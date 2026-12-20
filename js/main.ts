@@ -18,6 +18,7 @@ import './insights.ts';
 import './plus.ts';
 import './safety.ts';
 import './review.ts';
+import './links.ts';
 
 // Raccourci de l'icône (appui long) : on retient l'action et on nettoie l'adresse.
 try {
