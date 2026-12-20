@@ -114,7 +114,7 @@ function nextCard() {
   }
   if (a.kind === 'pregnancy') {
     const ref = S.state.profile.pregStart || a.lastStart;
-    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé à partir du premier jour de tes dernières règles (40 semaines). Ton suivi médical donnera la date de référence.')}</p>` : '';
+    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé à partir du premier jour de tes dernières règles (40 semaines). En France, la date retenue est une semaine plus tard (41 SA) : {d}. Ton suivi médical donnera la date de référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : '';
     return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p>${due}<h3>${t('Prévisions et alertes en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. En cas de saignements pendant la grossesse, demande un avis médical.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
   if (a.kind === 'postpartum') {
