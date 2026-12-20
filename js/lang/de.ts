@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Tout": "Alle",
   "Prochaine injection dans {n} jour ({d}).": "Nächste Spritze in {n} Tag ({d}).",
   "Prochaine injection dans {n} jours ({d}).": "Nächste Spritze in {n} Tagen ({d}).",
   "fois tes règles": "Perioden",
