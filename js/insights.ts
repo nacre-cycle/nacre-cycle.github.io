@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { periodScore } from './flow.ts';
 import { S, on, sheetView, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -205,6 +206,9 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
     const heavy = ps.filter((p) => p.len > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2).length;
     if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }), page: 'heavy' });
   }
+  // Score de flux (PBAC) de 100 ou plus sur des règles récentes.
+  const scored = a.periods.slice(-3).map((p) => periodScore(s, p)).filter((n): n is number => n !== null);
+  if (scored.some((n) => n >= 100) && !out.some((f) => f.page === 'heavy')) out.push({ title: t('Score de flux élevé'), why: t('Score de {n} sur des règles récentes : 100 ou plus est un repère de règles abondantes.', { n: Math.max(...scored) }), page: 'heavy' });
   // Saignements entre les règles (hors des règles et des 2 jours autour).
   const from = addDays(a.today, -90);
   const inOrNear = (d: string) => a.periods.some((p) => d >= addDays(p.start, -2) && d <= addDays(p.end, 2));

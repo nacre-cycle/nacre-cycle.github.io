@@ -1,4 +1,5 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
+import { scoreLine } from './flow.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { yearView } from './year.ts';
 import { S, on, commit, render, openSheet } from './app.ts';
@@ -109,7 +110,7 @@ screen('history', () => {
     const extra = [fl >= 3 ? flowLabel(fl === 4 ? 'xheavy' : 'heavy') : '', pain >= 3 ? t('Douleur forte') : ''].filter(Boolean).join(' · ');
     return `<div class="cyc"><div class="grow">
       <div class="row between"><b>${fmtShort(c.start)}</b><span class="small">${tn(c.length, '{n} jour', '{n} jours')}</span></div>
-      <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>
+      <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>${scoreLine(s, c.period)}
       <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}</div></div>`;
   }).join('');
   // Courbe de température du cycle en cours (conception, ou si la température est notée).

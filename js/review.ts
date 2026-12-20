@@ -1,5 +1,6 @@
 // Bilan du cycle (Nacre+) et compléments du rapport santé (0.20.0, nuit du 2026-12-21).
 // Tout est calculé sur le téléphone à partir des saisies ; rien n'est envoyé.
+import { periodScore } from './flow.ts';
 import { S, on, sheetView, commit } from './app.ts';
 import { addDays, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
@@ -141,6 +142,7 @@ export function reportPlus(): string {
   <h2>${t('Symptômes selon le moment du cycle')}</h2>
   <p style="font-size:9pt">${t('Nombre de cycles où le symptôme a été noté au moins une fois.')}</p>
   <table><thead><tr><th>${t('Symptôme')}</th><th>${t('Pendant les règles')}</th><th>${t('7 jours avant')}</th><th>${t('Reste du cycle')}</th></tr></thead><tbody>${rows || `<tr><td colspan="4">–</td></tr>`}</tbody></table>
+  ${cs.some((c) => periodScore(s, c.period) !== null) ? `<h2>${t('Score de flux (PBAC) par règles')}</h2><p>${cs.map((c) => { const n = periodScore(s, c.period); return n === null ? '' : `${esc(fmtDMs(c.start))} : ${n}`; }).filter(Boolean).join(' · ')}</p><p style="font-size:9pt">${t('Méthode de Higham (1990) : 100 ou plus est un repère de règles abondantes.')}</p>` : ''}
   <h2>${t('Sur ces {n} cycles', { n: cs.length })}</h2>
   <p>${t('Jours de saignement')} : ${bleed} · ${t('Jours de flux abondant')} : ${heavyDays} · ${t('Jours avec douleur')} : ${painDays} (${t('dont forte')} : ${strong})</p>
   <p style="font-size:9pt">${t('Période couverte : du {a} au {b}.', { a: fmtShort(cs[0].start), b: fmtShort(addDays(cs[cs.length - 1].next, -1)) })}</p>`;

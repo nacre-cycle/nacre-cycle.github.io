@@ -1,4 +1,5 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
+import { pbacBlock } from './flow.ts';
 import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -78,6 +79,7 @@ sheetView('day', (sh) => {
     </div>
     ${likeYesterday(date) ? `<button class="btn soft" data-a="d-copy" style="margin-top:4px">${icon('check', 18)} ${t('Comme hier')}<small style="display:block;font-weight:500;color:var(--ink3)">${t('Recopie les symptômes, l\'humeur et la douleur de la veille')}</small></button>` : ''}
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="chips">${flows}</div>
+    ${(d.flow && d.flow !== 'spotting') || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
     <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div>
     <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Ajouter ou masquer des humeurs')}">${icon('plus', 16)}</button></div>

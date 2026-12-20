@@ -36,6 +36,7 @@ export interface Day {
   libido?: number; // 1 basse · 2 normale · 3 haute
   stress?: number; // 1 faible · 2 moyen · 3 élevé
   prod?: string[]; // protections utilisées
+  pbac?: Partial<Record<'pl' | 'pm' | 'ph' | 'tl' | 'tm' | 'th' | 'cs' | 'cl' | 'fl', number>>; // protections comptées (score de flux)
   kicks?: { t: number; n: number; s: number }[]; // mouvements du bébé : début, nombre, durée (s)
   contr?: { s: number; e: number }[]; // contractions : début, fin (ms)
   u?: number; // dernière modification (fusion des imports)
