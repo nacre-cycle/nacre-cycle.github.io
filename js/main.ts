@@ -38,6 +38,17 @@ store.setSaveErrorHandler((e) => {
   toast(t('Impossible d\'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.'));
 });
 
+// 0.70.45 : stockage protégé. Sans lui, le navigateur peut effacer les données d'un site quand le téléphone manque
+// de place. Demandé une fois par session, au premier toucher (Firefox pose la question, Chrome décide seul).
+let askedPersist = false;
+document.addEventListener('pointerdown', () => {
+  if (askedPersist || !S.state?.onboarded || S.state.demo || S.locked) return;
+  askedPersist = true;
+  const st = navigator.storage;
+  if (!st?.persist || !st.persisted) return;
+  st.persisted().then((ok) => (ok ? true : st.persist())).catch(() => {});
+}, { passive: true });
+
 async function boot() {
   listen();
   onLangLoaded(() => render());
