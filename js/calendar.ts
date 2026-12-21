@@ -188,12 +188,12 @@ screen('history', () => {
   const statsHtml = `<section class="card glass rhythm">
     <p class="eyebrow">${t('Ton rythme')}</p>
     <div class="rh-top"><b>${st.avgCycle ?? '–'}</b><span>${t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>
-    ${st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
+    ${st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${st.min === st.max ? t('Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, c: nlo, d: nhi }) : t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
       <i class="rh-norm" style="left:${pos(nlo)}%;width:${pos(nhi) - pos(nlo)}%"></i>
       <i class="rh-you" style="left:${pos(st.min)}%;width:${Math.max(2, pos(st.max) - pos(st.min))}%"></i>
       ${st.avgCycle ? `<i class="rh-avg" style="left:${pos(st.avgCycle)}%"></i>` : ''}
     </div>
-    <div class="rh-leg"><span><i class="dot you"></i>${t('Tes cycles : {a} à {b} j', { a: st.min, b: st.max })}</span><span><i class="dot norm"></i>${t('Repères : {a} à {b} j', { a: nlo, b: nhi })}</span></div>` : ''}
+    <div class="rh-leg"><span><i class="dot you"></i>${st.min === st.max ? t('Ton cycle : {a} j', { a: st.min }) : t('Tes cycles : {a} à {b} j', { a: st.min, b: st.max })}</span><span><i class="dot norm"></i>${t('Repères : {a} à {b} j', { a: nlo, b: nhi })}</span></div>` : ''}
     <div class="rh-mini">
       <div><b>${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'}</b><span>${t('jours de règles')}</span></div>
       <div><b>${st.n}</b><span>${tn(st.n, 'cycle complet', 'cycles complets')}</span></div>

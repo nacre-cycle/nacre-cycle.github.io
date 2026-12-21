@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.": "Il tuo ciclo è durato {a} giorni; i valori abituali vanno da {c} a {d} giorni.",
+  "Ton cycle : {a} j": "Il tuo ciclo: {a} g",
   "Ta contraception a une semaine de pause ? Indique-le, et Nacre te dira quand tombe ton saignement.": "Il tuo contraccettivo ha una settimana di pausa? Indicalo e Nacre ti dirà quando arriva il sanguinamento.",
   "Ma contraception": "La mia contraccezione",
   "Fenêtre fertile provisoire": "Finestra fertile provvisoria",
