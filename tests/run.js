@@ -429,6 +429,11 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     const back = readNacreCsv(txt);
     eq(back['2026-01-05'].symHi, ['cramps'], 'CSV : intensité forte relue');
   }
+  {
+    const { normalize } = await import('../js/model.ts');
+    const n = normalize({ days: { '2026-01-05': { sym: ['cramps'], symHi: ['cramps'] } }, profile: { pillStock: { n: 2, from: '2026-01-01' } }, settings: { textSize: 2 } });
+    eq([n.days['2026-01-05'].symHi, n.profile.pillStock, n.settings.textSize], [['cramps'], { n: 2, from: '2026-01-01' }, 2], 'restauration : les champs récents sont gardés');
+  }
 }
 setToday(null);
 void diff;
