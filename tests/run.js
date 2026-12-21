@@ -281,6 +281,12 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const flo = JSON.stringify({ operationalData: { cycles: [{ period_start_date: '2026-04-01T00:00:00Z', period_end_date: '2026-04-04T00:00:00Z' }] } });
   const f = parseImport(flo, 'flo.json');
   eq(Object.keys(f.days).sort(), ['2026-04-01', '2026-04-02', '2026-04-03', '2026-04-04'], 'import Flo (dates de début et de fin)');
+  { // 0.70.38 : minuit UTC = date de calendrier, quel que soit le fuseau ; un vrai instant est ramené à l'heure locale.
+    const { toDate } = await import('../js/importers.ts');
+    eq([toDate('2026-04-01T00:00:00Z'), toDate('2026-04-01T00:00:00.000Z'), toDate('2026-04-01T00:00+00:00')], ['2026-04-01', '2026-04-01', '2026-04-01'], 'import : minuit UTC garde sa date');
+    const d = new Date('2026-04-01T23:30:00Z'), loc = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    eq(toDate('2026-04-01T23:30:00Z'), loc, 'import : un instant précis est ramené à la date locale');
+  }
   const mine = { '2026-04-02': { flow: 'heavy', note: 'à moi' } };
   const m = mergeDays(mine, f.days);
   eq([m['2026-04-02'].flow, m['2026-04-02'].note, m['2026-04-03'].flow], ['heavy', 'à moi', 'medium'], 'fusion : les saisies existantes gagnent');

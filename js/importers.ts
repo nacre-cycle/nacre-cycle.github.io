@@ -14,7 +14,10 @@ export const toDate = (v: unknown): string | null => {
   if (typeof v !== 'string' && typeof v !== 'number') return null;
   const s = String(v).trim();
   let out: string | null = null;
-  if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(s)) {
+  // 0.70.38 : « 2026-04-01T00:00:00Z » (Flo, Apple…) = une date de calendrier écrite à minuit UTC, pas un instant :
+  // la convertir à l'heure locale la ferait tomber la veille dans les Amériques.
+  if (/^\d{4}-\d{2}-\d{2}T00:00(:00(\.0+)?)?(Z|[+-]00:?00)$/.test(s)) out = s.slice(0, 10);
+  else if (/^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/.test(s)) {
     const d = new Date(s);
     out = isNaN(+d) ? null : localIso(d);
   } else if (/^\d{4}-\d{2}-\d{2}/.test(s)) out = s.slice(0, 10);

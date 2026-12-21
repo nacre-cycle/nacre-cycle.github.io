@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit -p .",
-    "test": "tsc --noEmit -p . && node tests/run.js"
+    "test": "tsc --noEmit -p . && node tests/run.js",
+    "test:tz": "node tests/tz.js"
   },
   "devDependencies": {
     "@fontsource-variable/sora": "^5.3.1",
