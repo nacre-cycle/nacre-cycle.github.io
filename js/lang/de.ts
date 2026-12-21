@@ -1497,7 +1497,7 @@ const d: Record<string, string> = {
   "des crampes ou une douleur dans le bas du ventre ;": "Krämpfe oder Schmerzen im Unterbauch;",
   "parfois, la disparition des signes de grossesse.": "manchmal verschwinden die Schwangerschaftsanzeichen.",
   "Des saignements au début de la grossesse sont aussi fréquents sans fausse couche. Dans tous les cas, parles-en rapidement à un ou une médecin ou à une sage-femme : une échographie permet de savoir.": "Blutungen in der frühen Schwangerschaft sind auch ohne Fehlgeburt häufig. Sprich auf jeden Fall bald mit einer Ärztin, einem Arzt oder einer Hebamme: Ein Ultraschall schafft Klarheit.",
-  "Appelle le 15 sans attendre si": "Ruf sofort die 15 an, wenn",
+  "Appelle le 15 sans attendre si": "Ruf sofort die 112 an (in Frankreich die 15), wenn",
   "le saignement est très abondant (une serviette remplie en moins d'une heure) ;": "die Blutung sehr stark ist (eine Binde in weniger als einer Stunde voll);",
   "la douleur au ventre est forte, surtout d'un côté, ou tu as mal au bout de l'épaule ;": "die Bauchschmerzen stark sind, vor allem auf einer Seite, oder du Schmerzen in der Schulterspitze hast;",
   "tu te sens faible, tu as des vertiges ou tu as perdu connaissance ;": "du dich schwach fühlst, dir schwindlig ist oder du ohnmächtig geworden bist;",

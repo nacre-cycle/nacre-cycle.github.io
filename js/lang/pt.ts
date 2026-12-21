@@ -1497,7 +1497,7 @@ const d: Record<string, string> = {
   "des crampes ou une douleur dans le bas du ventre ;": "cólicas ou dor no baixo ventre;",
   "parfois, la disparition des signes de grossesse.": "às vezes, o desaparecimento dos sinais de gravidez.",
   "Des saignements au début de la grossesse sont aussi fréquents sans fausse couche. Dans tous les cas, parles-en rapidement à un ou une médecin ou à une sage-femme : une échographie permet de savoir.": "Sangramentos no início da gravidez também são comuns sem aborto espontâneo. Em todo caso, fale logo com um médico ou uma médica ou com uma enfermeira obstétrica: uma ultrassonografia permite saber.",
-  "Appelle le 15 sans attendre si": "Ligue para o 15 sem esperar se",
+  "Appelle le 15 sans attendre si": "Ligue para o 112 sem esperar (o 15 na França) se",
   "le saignement est très abondant (une serviette remplie en moins d'une heure) ;": "o sangramento for muito intenso (um absorvente encharcado em menos de uma hora);",
   "la douleur au ventre est forte, surtout d'un côté, ou tu as mal au bout de l'épaule ;": "a dor na barriga for forte, principalmente de um lado, ou você sentir dor na ponta do ombro;",
   "tu te sens faible, tu as des vertiges ou tu as perdu connaissance ;": "você se sentir fraca ou fraco, tiver tonturas ou tiver desmaiado;",

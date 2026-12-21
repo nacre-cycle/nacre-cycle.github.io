@@ -1497,7 +1497,7 @@ const d: Record<string, string> = {
   "des crampes ou une douleur dans le bas du ventre ;": "cramps or pain in the lower belly;",
   "parfois, la disparition des signes de grossesse.": "sometimes, pregnancy signs going away.",
   "Des saignements au début de la grossesse sont aussi fréquents sans fausse couche. Dans tous les cas, parles-en rapidement à un ou une médecin ou à une sage-femme : une échographie permet de savoir.": "Bleeding in early pregnancy is also common without a miscarriage. Either way, talk to a doctor or a midwife quickly: an ultrasound can tell.",
-  "Appelle le 15 sans attendre si": "Call 15 right away if",
+  "Appelle le 15 sans attendre si": "Call 112 right away (15 in France) if",
   "le saignement est très abondant (une serviette remplie en moins d'une heure) ;": "the bleeding is very heavy (soaking a pad in less than an hour);",
   "la douleur au ventre est forte, surtout d'un côté, ou tu as mal au bout de l'épaule ;": "the belly pain is strong, especially on one side, or you have pain at the tip of your shoulder;",
   "tu te sens faible, tu as des vertiges ou tu as perdu connaissance ;": "you feel weak, dizzy, or you have fainted;",
