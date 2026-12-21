@@ -77,6 +77,8 @@ const PHASES = () => ({
 export function phaseCard(s: State, a: Analysis): string {
   const p = phaseOf(a);
   if (!p || a.late >= 5) return ''; // en retard, la phase n'est plus connue : on ne l'affirme pas
+  // 0.70.21 : périménopause ou cycles très variables : l'ovulation n'est pas estimable, une phase hors règles serait inventée.
+  if (p !== 'period' && (s.profile.mode === 'perimenopause' || a.wide)) return '';
   const [title, text] = p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];
