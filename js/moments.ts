@@ -7,32 +7,9 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM, fmtRange } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
-import { forecast } from './year.ts';
+import { momentRisk, type Moment, type Level } from './when.ts';
+export type { Moment } from './when.ts';
 import { isPlus, plusLock } from './plus.ts';
-
-export interface Moment { id: string; label: string; from: string; to: string }
-type Level = 'high' | 'mid' | 'low' | 'none' | 'unknown';
-
-/** Probabilité (0 à 1) que des règles touchent l'événement, et la fenêtre concernée. */
-export function momentRisk(m: Moment, a: Analysis): { p: number; win: { from: string; to: string } | null } {
-  const fc = forecast(a, 14);
-  if (!fc.length) return { p: -1, win: null };
-  const L = Math.max(2, Math.round(a.periodLen || 5));
-  let best = 0, win: { from: string; to: string } | null = null;
-  for (const w of fc) {
-    const h = diff(w.from, w.center);
-    let tot = 0, hit = 0;
-    for (let s = w.from; s <= w.to; s = addDays(s, 1)) {
-      const wt = h + 1 - Math.abs(diff(w.center, s));
-      tot += wt;
-      const e = addDays(s, L - 1);
-      if (s <= m.to && e >= m.from) hit += wt;
-    }
-    const p = tot ? hit / tot : 0;
-    if (p > best) { best = p; win = { from: w.from, to: addDays(w.to, L - 1) }; }
-  }
-  return { p: best, win };
-}
 
 const level = (p: number): Level => p < 0 ? 'unknown' : p >= 0.6 ? 'high' : p >= 0.25 ? 'mid' : p >= 0.05 ? 'low' : 'none';
 const LEVEL_TXT = (): Record<Level, string> => ({ high: t('Règles probables'), mid: t('Règles possibles'), low: t('Peu probable'), none: t('Très peu probable'), unknown: t('Pas encore assez de données') });

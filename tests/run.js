@@ -320,6 +320,27 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq(b.kind, 'suppressed', 'traitement hormonal sans saignement depuis 90 jours : pas de prévision');
   eq(computeAlerts(s, b).filter((x) => /^A[0-9]$/.test(x.id) || x.id === 'late').length, 0, 'traitement hormonal : aucune alerte de cycle ni de retard');
 }
+/* ---------- Mes rappels, prévisions à 12 cycles, moments (when.ts) ---------- */
+{
+  const { occursOn, forecast, momentRisk } = await import('../js/when.ts');
+  const { s, last } = make([28, 28, 28, 28]);
+  const a = analyze(s, addDays(last, 5));
+  const w = { id: 'w', label: 'x', rep: 'week', date: '2026-03-02' };
+  ok(occursOn(w, '2026-03-09', a) && !occursOn(w, '2026-03-10', a) && !occursOn(w, '2026-02-23', a), 'rappel hebdomadaire : tous les 7 jours, pas avant le début');
+  const mo = { id: 'm', label: 'x', rep: 'month', date: '2026-01-31' };
+  ok(occursOn(mo, '2026-02-28', a) && occursOn(mo, '2026-03-31', a) && !occursOn(mo, '2026-03-30', a), 'rappel mensuel : dernier jour des mois courts');
+  ok(occursOn({ id: 'o', label: 'x', rep: 'none', date: '2026-04-01' }, '2026-04-01', a) && !occursOn({ id: 'o', label: 'x', rep: 'none', date: '2026-04-01' }, '2026-04-02', a), 'rappel unique : un seul jour');
+  const cyc = { id: 'c', label: 'x', rep: 'cycle', date: last, cd: 12 };
+  ok(occursOn(cyc, addDays(last, 11), a) && occursOn(cyc, addDays(last, 11 + 28), a) && !occursOn(cyc, addDays(last, 12), a), 'rappel au jour 12 du cycle, et au cycle suivant estimé');
+  const fc = forecast(a, 12);
+  eq(fc.length, 12, '12 cycles prévus');
+  ok(diff(fc[11].from, fc[11].to) > diff(fc[0].from, fc[0].to), 'la marge grandit avec la distance');
+  const onPeriod = momentRisk({ id: 'e', label: 'x', from: a.center, to: addDays(a.center, 2) }, a).p;
+  const midCycle = momentRisk({ id: 'e', label: 'x', from: addDays(a.center, 14), to: addDays(a.center, 14) }, a).p;
+  ok(onPeriod >= 0.6, `moment au centre de la fourchette : règles probables (${onPeriod.toFixed(2)})`);
+  ok(midCycle < 0.05, `moment en milieu de cycle : très peu probable (${midCycle.toFixed(2)})`);
+  eq(momentRisk({ id: 'e', label: 'x', from: '2026-06-01', to: '2026-06-01' }, analyze({ ...make([]).s, days: {} }, '2026-05-01')).p, -1, 'sans données : pas d\'estimation');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }

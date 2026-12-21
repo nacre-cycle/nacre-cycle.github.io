@@ -5,18 +5,8 @@ import { addDays, parse, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtRange, fmtMon } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
-
-/** Fenêtres des 12 prochaines règles : centre + n × durée, marge qui s'élargit (2 jours par cycle, plafonnée à 10). */
-export function forecast(a: Analysis, n = 12) {
-  if (!a.center || a.kind !== 'normal') return [];
-  const out: { k: number; from: string; to: string; center: string }[] = [];
-  for (let k = 0; k < n; k++) {
-    const c = addDays(a.center, k * a.len);
-    const h = Math.min(10, a.half + 2 * k);
-    out.push({ k, from: addDays(c, -h), to: addDays(c, h), center: c });
-  }
-  return out;
-}
+import { forecast } from './when.ts';
+export { forecast } from './when.ts';
 
 function kind(d: string, a: Analysis, fc: ReturnType<typeof forecast>) {
   const x = S.state.days[d];

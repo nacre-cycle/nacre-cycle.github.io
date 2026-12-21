@@ -6,27 +6,8 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
-
-export type RemRep = 'none' | 'week' | 'month' | 'cycle';
-export interface MyRem { id: string; label: string; rep: RemRep; date: string; cd?: number; done?: string[] }
-
-const daysIn = (y: number, m: number) => new Date(y, m, 0).getDate();
-
-/** Le rappel tombe-t-il ce jour-là ? */
-export function occursOn(r: MyRem, d: string, a: Analysis | null): boolean {
-  if (r.rep === 'cycle') {
-    if (!a || a.kind !== 'normal' || !a.lastStart || !r.cd || d < a.lastStart) return false;
-    const len = Math.max(15, Math.round(a.len || 28));
-    return (diff(a.lastStart, d) % len) + 1 === r.cd;
-  }
-  if (d < r.date) return false;
-  if (r.rep === 'none') return d === r.date;
-  if (r.rep === 'week') return diff(r.date, d) % 7 === 0;
-  // Chaque mois, le même jour (ou le dernier jour du mois s'il est plus court).
-  const [, , dd] = r.date.split('-').map(Number);
-  const [y, m, x] = d.split('-').map(Number);
-  return x === Math.min(dd, daysIn(y, m));
-}
+import { occursOn, type MyRem, type RemRep } from './when.ts';
+export type { MyRem } from './when.ts';
 
 export const repLabel = (r: MyRem) => r.rep === 'none' ? t('Le {d}', { d: fmtDM(r.date) })
   : r.rep === 'week' ? t('Chaque semaine')
