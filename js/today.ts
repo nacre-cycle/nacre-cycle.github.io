@@ -229,8 +229,27 @@ screen('today', () => {
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
   // Ordre : le cercle, puis l'action principale tout de suite (sans faire défiler), puis l'essentiel, puis le reste.
+  // Jour difficile : douleur forte notée aujourd'hui (ou règles abondantes et douloureuses) → l'accueil se simplifie :
+  // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
+  const dT = s.days[T];
+  const hard = a.kind !== 'pregnancy' && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
+  if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
   return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${nextCard()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${quickCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
+
+/* ---------- Jour difficile ---------- */
+function hardDayCard() {
+  return `<section class="card glass hardday" aria-label="${t('Journée difficile')}">
+    <b>${t('Journée difficile ?')}</b>
+    <p class="small" style="margin:4px 0 12px">${t('Tu as noté une douleur forte. Prends soin de toi : le reste peut attendre.')}</p>
+    <div class="hd-acts">
+      <button class="hd" data-a="open" data-sheet="breathe">${icon('leaf', 20)}<span>${t('Respirer 2 minutes')}</span></button>
+      <button class="hd" data-a="open" data-sheet="info" data-page="pain">${icon('heart', 20)}<span>${t('Ce qui peut soulager')}</span></button>
+      <button class="hd" data-a="open" data-sheet="consult">${icon('info', 20)}<span>${t('Quand consulter ?')}</span></button>
+    </div>
+    <p class="small hd-urg">${t('Douleur très violente et brutale, malaise ou fièvre : appelle le 15 ou le 112.')} <button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></p>
+  </section>`;
+}
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */
 function quickCard() {

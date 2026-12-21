@@ -754,3 +754,12 @@ details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
 .vadd .field { margin: 0; min-width: 0; flex: 1; }
 .vadd .btn { margin: 0; flex: none; width: 48px; padding: 0; }
 textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height: 1.45; }
+/* Jour difficile (0.51) */
+.hardday { border-left: 3px solid var(--rose); }
+.hardday > b { font-size: 17px; }
+.hd-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hd { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 4px; min-height: 84px; border-radius: 16px; background: var(--field); box-shadow: var(--gin); color: var(--rose-tx); font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2; }
+.hd span { color: var(--ink); overflow-wrap: anywhere; }
+.hd:active { transform: scale(.96); }
+.hd-urg { margin: 12px 0 0; color: var(--ink2); }
+.hd-urg .link { font-size: inherit; padding: 0; min-height: 0; }
