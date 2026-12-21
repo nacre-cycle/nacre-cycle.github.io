@@ -182,12 +182,13 @@ const PICKS: Record<string, string[]> = {
   perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
   conception: ['conceive', 'discharge', 'phases', 'food'],
   other: ['phases', 'discharge', 'protections', 'mood', 'infections'],
+  hormone: ['hormone', 'spotting', 'infections', 'contraception'], // 0.70.25
 };
 let pickCache = { key: '', k: '' };
 export function dailyArticle(s: State, a: Analysis): string {
   if (s.settings.noDaily) return '';
   const mode = s.profile.mode;
-  const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' ? mode
+  const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
   const list = PICKS[key];
   const read = s.settings.read || [];
