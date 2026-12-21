@@ -775,3 +775,6 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .tpk.rose { background: var(--rose); opacity: .35; }
 .tpk.dash { height: 0; border-top: 2px dashed var(--lilac); border-radius: 0; }
 .tpk.out { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink3); }
+/* Kit des règles (0.54) */
+.kit { display: flex; flex-wrap: wrap; gap: 6px; }
+.kit .chip { min-height: 36px; }

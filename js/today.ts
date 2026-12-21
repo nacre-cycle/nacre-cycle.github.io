@@ -1,5 +1,6 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
 import { visitSoon } from './visits.ts';
+import { kitCard } from './kit.ts';
 import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
@@ -199,7 +200,7 @@ function remindersHtml() {
   // Règles bientôt.
   if (s.settings.remind.period && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
     const d = diff(T, a.next.from);
-    if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 0">${tn(d, 'Tes règles pourraient commencer d\'ici {n} jour.', 'Tes règles pourraient commencer d\'ici {n} jours.')}</p></section>`;
+    if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer d\'ici {n} jour.', 'Tes règles pourraient commencer d\'ici {n} jours.')}</p>${kitCard(a.next.from)}</section>`;
   }
   // Sauvegarde mensuelle.
   const days = Object.keys(s.days).length;
