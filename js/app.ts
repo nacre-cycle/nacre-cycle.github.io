@@ -155,7 +155,9 @@ export function render() {
   const sheetScroll = sh?.scrollTop || 0;
   const sheetKey = sh?.dataset.key;
   const focus = document.activeElement as HTMLInputElement | null;
-  const focusId = focus?.id;
+  // 0.70.40 : le titre d'une feuille (focus posé à l'ouverture) a un id ; il ne doit pas compter comme un champ à
+  // refocaliser, sinon le focus ne revenait jamais au bouton d'origine à la fermeture (il tombait sur la page).
+  const focusId = focus?.id && !(focus.tagName === 'H2' && focus.closest('.sheet')) ? focus.id : '';
   const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
   const focusSig = !focusId && focus && el.contains(focus) ? sig(focus) : '';
   const depthBefore = prev.depth, sheetBefore = prev.sheet;
