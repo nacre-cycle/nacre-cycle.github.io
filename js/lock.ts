@@ -115,7 +115,8 @@ view('onboarding', () => {
         <li>${icon('bell')}<span>${t('Des repères santé calmes et sourcés, jamais de diagnostic.')}</span></li>
       </ul></div>
       <button class="btn" data-a="ob-next">${t('Commencer')}</button>
-      <button class="btn soft" data-a="ob-restore">${t('J\'ai une sauvegarde')}</button></div>`;
+      <button class="btn soft" data-a="ob-restore">${t('J\'ai une sauvegarde')}</button>
+      <p class="center small" style="margin:8px 0 0">${t('Tu viens de Flo, Clue ou drip ? Tu peux aussi reprendre ton historique ici.')}</p></div>`;
   }
   if (step === 'last') {
     body = `<h1>${t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>

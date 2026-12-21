@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Première ouverture : on voit tout de suite qu'on peut reprendre son historique depuis Flo, Clue ou drip.": "Erster Start: Man sieht sofort, dass man den Verlauf aus Flo, Clue oder drip übernehmen kann.",
+  "Tu viens de Flo, Clue ou drip ? Tu peux aussi reprendre ton historique ici.": "Du kommst von Flo, Clue oder drip? Hier kannst du auch deinen Verlauf übernehmen.",
   "« Pourquoi ces dates ? » montre où en est Nacre avec ton rythme : découverte, apprentissage ou rythme bien connu.": "„Warum diese Daten?“ zeigt, wie gut Nacre deinen Rhythmus kennt: Kennenlernen, Lernen oder gut bekannt.",
   "Découverte": "Kennenlernen",
   "Apprentissage": "Lernen",
