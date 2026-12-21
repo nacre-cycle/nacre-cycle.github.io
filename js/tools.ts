@@ -211,6 +211,7 @@ sheetView('partner', (sh) => {
   <div class="chips">${tog('next', t('Prochaines règles'), true)}${phaseOf(a) ? tog('phase', t('Phase du jour'), true) + tog('help', t('Ce que je ressens souvent'), true) : ''}${a.fertile ? tog('fert', t('Fenêtre fertile'), false) : ''}</div>
   <div class="card glass prose" style="white-space:pre-line;margin-top:12px">${esc(partnerText(norm))}</div>
   <div class="btns"><button class="btn" data-a="partner-go">${icon('share', 20)} ${t('Envoyer')}</button><button class="btn soft" data-a="partner-copy">${t('Copier')}</button></div>
+  ${a.next && a.kind === 'normal' ? `<button class="btn soft" data-a="partner-img" style="margin-top:12px">${icon('calendar', 20)} ${t('Image des 3 prochains mois')}</button>` : ''}
   ${a.next ? `<button class="link" data-a="open" data-sheet="ics" style="margin-top:12px">${t('Partager aussi les dates en fichier agenda')}</button>` : ''}`;
 });
 on('partner-set', (el) => { const sh = S.sheets[S.sheets.length - 1]; replaceSheet({ ...sh, [el.dataset.k!]: el.dataset.v }); });
@@ -219,6 +220,12 @@ on('partner-go', async () => {
   const text = curPartner();
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e: any) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); toast(t('Message copié : colle-le dans ta messagerie.')); } catch { toast(t('Copie impossible sur ce navigateur.')); }
+});
+on('partner-img', async () => {
+  const sh = S.sheets[S.sheets.length - 1];
+  const { partnerImage } = await import('./partnerimg.ts');
+  const blob = await partnerImage(S.a, (sh.fert ?? '0') === '1' && !!S.a.fertile, !!S.state.settings.discreet);
+  await shareFile(t('mes-3-prochains-mois') + '.png', 'image/png', blob);
 });
 on('partner-copy', async () => {
   try { await navigator.clipboard.writeText(curPartner()); toast(t('Message copié : colle-le dans ta messagerie.')); } catch { toast(t('Copie impossible sur ce navigateur.')); }
