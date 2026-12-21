@@ -277,6 +277,14 @@ export function listen() {
     const name = el.dataset.in!;
     const lazy = el.dataset.on || 'input';
     if (ev.type !== lazy && !(lazy === 'input' && ev.type === 'change' && (el as HTMLInputElement).type === 'file')) return;
+    // 0.70.52 : le « max » d'un champ date n'est pas appliqué quand on tape la date au clavier. Pour les dates qui doivent
+    // être passées (max = aujourd'hui ou avant), une date future est refusée ici, pour tous les champs à la fois.
+    const f = el as HTMLInputElement;
+    if (f.type === 'date' && f.value && f.max && f.max <= today() && f.value > f.max) {
+      f.value = f.defaultValue && f.defaultValue <= f.max ? f.defaultValue : '';
+      toast(t('Choisis une date passée.'));
+      return;
+    }
     await inputs[name]?.(el, ev);
   };
   document.addEventListener('input', inp);

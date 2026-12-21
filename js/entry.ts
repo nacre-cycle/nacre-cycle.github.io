@@ -319,7 +319,8 @@ function markEnd(end: string) {
 on('end-at', (el) => markEnd(el.dataset.v!));
 on('end-pick', () => {
   const v = (document.getElementById('end-date') as HTMLInputElement)?.value;
-  if (v) markEnd(v);
+  if (v && v <= today()) markEnd(v);
+  else if (v) toast(t('Choisis une date passée.')); // 0.70.52
 });
 
 /* ---------- Ajouter des règles passées (0.56) : début + durée, autant de fois que besoin ---------- */
