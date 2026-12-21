@@ -229,6 +229,8 @@ label.lab { display: block; font-size: 13px; color: var(--ink2); margin: 14px 2p
 
 #print { display: none; }
 @media print {
+  /* 0.70.55 : en thème sombre, fond quasi noir imprimé si « graphiques d'arrière-plan » est coché → rapport noir sur noir. */
+  html, body { background: #fff !important; color-scheme: light; }
   body > *:not(#print) { display: none !important; }
   #print { display: block; color: #000; font: 11pt/1.45 'Sora', sans-serif; }
   #print table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
