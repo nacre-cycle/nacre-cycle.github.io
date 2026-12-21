@@ -302,3 +302,54 @@ on('end-pick', () => {
   const v = (document.getElementById('end-date') as HTMLInputElement)?.value;
   if (v) markEnd(v);
 });
+
+/* ---------- Ajouter des règles passées (0.56) : début + durée, autant de fois que besoin ---------- */
+sheetView('pastp', (sh) => {
+  const T = today();
+  const len = Number(sh.len || Math.round(S.a?.periodLen || 5));
+  const start = sh.start || ppDefault();
+  const added: string[] = sh.added ? String(sh.added).split(',').filter(Boolean) : [];
+  const ps = S.a.periods.slice(-6).reverse();
+  return `<h2>${t('Ajouter des règles passées')}</h2>
+  <p class="muted">${t('Pour retrouver ton historique : indique le premier jour et la durée, puis recommence pour chaque mois dont tu te souviens. Plus Nacre a de cycles, plus ses prévisions sont précises.')}</p>
+  <section class="card glass mrform" style="margin-top:12px">
+    <label class="lab" for="pp-start">${t('Premier jour')}</label>
+    <input class="field" type="date" id="pp-start" max="${T}" value="${start}" data-in="pp-start" data-on="change">
+    <label class="lab">${t('Durée des règles')}</label>
+    <div class="stepper"><button class="glass" data-a="pp-len" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-live="polite">${t('{n} j', { n: len })}</output><button class="glass" data-a="pp-len" data-d="1" aria-label="${t('Plus')}">+</button></div>
+    ${sh.err ? `<p class="small" style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
+    <button class="btn" data-a="pp-add" style="margin-top:14px">${t('Ajouter')}</button>
+  </section>
+  ${added.length ? `<p class="small ppok">${icon('check', 16)}<span>${t('Ajoutées : {l}', { l: added.map((d) => fmtShortNoY(d)).join(', ') })}</span></p>` : ''}
+  ${ps.length ? `<p class="section-title">${t('Règles déjà notées')}</p><div class="chips">${ps.map((p) => `<span class="chip sm" style="pointer-events:none">${fmtShortNoY(p.start)} · ${t('{n} j', { n: p.len })}</span>`).join('')}</div>` : ''}
+  <button class="btn soft" data-a="sheet-close" style="margin-top:14px">${t('Terminé')}</button>`;
+});
+/** Date proposée : un cycle avant les plus anciennes règles connues (sinon il y a un mois). */
+const ppDefault = () => { const p = S.a.periods[0]; const T = today(); return p ? addDays(p.start, -Math.round(S.a.len || 28)) : addDays(T, -28); };
+const fmtShortNoY = (d: string) => fmtLong(d).replace(/^\S+\s/, '');
+const ppTop = () => S.sheets[S.sheets.length - 1];
+onInput('pp-start', (el) => { ppTop().start = (el as HTMLInputElement).value; ppTop().err = ''; });
+on('pp-len', (el) => { const sh = ppTop(); sh.len = Math.min(12, Math.max(1, Number(sh.len || Math.round(S.a?.periodLen || 5)) + Number(el.dataset.d))); replaceSheet({ ...sh }); });
+on('pp-add', () => {
+  const sh = ppTop();
+  const T = today();
+  const start = sh.start || ppDefault();
+  const len = Number(sh.len || Math.round(S.a?.periodLen || 5));
+  if (!start || start > T) { sh.err = t('Choisis une date passée.'); replaceSheet({ ...sh }); return; }
+  // Des règles déjà notées à moins de 15 jours : sans doute une erreur de date (le calendrier reste là pour les cas particuliers).
+  const near = S.a.periods.find((p) => Math.abs(diff(p.start, start)) < 15 || (start >= p.start && start <= p.end));
+  if (near && sh.force !== start) { sh.err = t('Des règles sont déjà notées le {d}. Vérifie la date, ou touche à nouveau « Ajouter » pour confirmer.', { d: fmtShortNoY(near.start) }); sh.force = start; replaceSheet({ ...sh }); return; }
+  commit((s) => {
+    for (let i = 0; i < len; i++) {
+      const x = addDays(start, i);
+      if (x > T) break;
+      const d = s.days[x];
+      if (!d?.flow || d.flow === 'spotting') s.days[x] = { ...(d || {}), flow: 'medium', u: Date.now() };
+    }
+  });
+  const added = sh.added ? String(sh.added).split(',') : [];
+  // Mois précédent proposé pour la saisie suivante (même durée de cycle que la moyenne, sinon 28 jours).
+  replaceSheet({ ...sh, added: [...added, start].join(','), start: addDays(start, -Math.round(S.a?.len || 28)), err: '', force: '' });
+  toast(t('C\'est noté.'));
+});
+

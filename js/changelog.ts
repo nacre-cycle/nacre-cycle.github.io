@@ -4,6 +4,7 @@ import { APP_VERSION } from './core.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.56', [t('Ajouter des règles passées : une date et une durée, mois après mois, pour retrouver ton historique en quelques gestes.')]],
   ['0.55', [t('Recherche dans les notes : sans tenir compte des accents, avec l\'extrait trouvé surligné et le jour du cycle.')]],
   ['0.54', [t('Mon kit des règles : une petite liste à préparer, à cocher dans le rappel quelques jours avant tes règles.')]],
   ['0.53', [t('Nacre+ : la courbe de température apparaît dans le rapport santé à imprimer.')]],

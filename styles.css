@@ -780,3 +780,6 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .kit .chip { min-height: 36px; }
 /* Recherche dans les notes (0.55) */
 .li .lt mark { background: var(--lilac-t); color: var(--ink); border-radius: 2px; box-shadow: 0 0 0 2px var(--lilac-t); }
+/* Règles passées (0.56) */
+.ppok { display: flex; align-items: center; gap: 6px; margin: 10px 2px; color: var(--lilac-tx); }
+.ppok svg { flex: none; }

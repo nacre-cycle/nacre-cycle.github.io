@@ -147,7 +147,7 @@ function nextCard() {
     const past = a.fertile.to < T;
     fert = past && a.ovuConfirmed
       ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
-      : `<div class="sep small">${t(a.fertileProvisional ? 'Fenêtre fertile provisoire : {r}' : 'Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}${a.fertileProvisional ? `<br><span style="color:var(--ink3)">${t('Calculée sans historique : elle s\'affinera après 2 cycles complets notés.')}</span>` : ''}</div>`;
+      : `<div class="sep small">${t(a.fertileProvisional ? 'Fenêtre fertile provisoire : {r}' : 'Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}${a.fertileProvisional ? `<br><span style="color:var(--ink3)">${t('Calculée sans historique : elle s\'affinera après 2 cycles complets notés.')}</span><br><button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>` : ''}</div>`;
   }
   // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
   if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
