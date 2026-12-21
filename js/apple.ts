@@ -23,7 +23,9 @@ export function appleLine(line: string, days: Record<string, Day>): boolean {
   const type = (a.type || '').replace(/^HK(Category|Quantity)TypeIdentifier/, '');
   const date = (a.startDate || '').slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-  const v = (a.value || '').replace(/^HKCategoryValue(MenstrualFlow|Severity|OvulationTestResult|PregnancyTestResult|CervicalMucusQuality|AppetiteChanges|Presence)?/, '');
+  // On garde la fin du nom de valeur (« …MenstrualFlowLight » → « Light ») : tolérant si le préfixe d'Apple varie.
+  const raw = a.value || '';
+  const v = (raw.match(/(NotPresent|NoChange|Unspecified|Light|Medium|Heavy|None|Mild|Moderate|Severe|Negative|LuteinizingHormoneSurge|EstrogenSurge|Positive|Indeterminate|Dry|Sticky|Creamy|Watery|EggWhite|Decreased|Increased|Present)$/) || [])[1] || raw;
   const d = () => (days[date] ||= {});
   if (type === 'MenstrualFlow') {
     const f = FLOW[v];

@@ -453,6 +453,8 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     eq(days['2024-03-02'], { flow: 'heavy', sym: ['cramps'], symHi: ['cramps'] }, 'Apple : flux le plus fort du jour, symptôme sévère = intensité forte, « absent » ignoré');
     eq([days['2024-03-03'].flow, days['2024-03-08'], days['2024-03-15'].flow], ['medium', undefined, 'spotting'], 'Apple : flux non précisé, « aucun » ignoré, saignement hors règles');
     eq([days['2024-03-10'].temp, days['2024-03-14'].lh, days['2024-03-13'].mucus], [36.5, 'pos', 'eggwhite'], 'Apple : température en °F convertie, test LH, glaire');
+    const d2 = {}; appleLine(R('HKCategoryTypeIdentifierMenstrualFlow', 'MenstrualFlowLight', '2024-05-01'), d2); appleLine(R('HKCategoryTypeIdentifierNausea', 'HKCategoryValuePresencePresent', '2024-05-01'), d2);
+    eq(d2['2024-05-01'], { flow: 'light', sym: ['nausea'] }, 'Apple : valeurs reconnues par leur fin, même si le préfixe varie');
     const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE HealthData [\n]>\n<HealthData locale="fr_FR">\n' + 'x'.repeat(3000) + '\n' + [R('HKCategoryTypeIdentifierMenstrualFlow', 'HKCategoryValueMenstrualFlowMedium', '2024-04-01'), R('HKCategoryTypeIdentifierMenstrualFlow', 'HKCategoryValueMenstrualFlowLight', '2024-04-02')].join('\n') + '\n</HealthData>\n';
     const r1 = await readAppleStream(new Blob([xml]).stream());
     eq([r1.apple, r1.records, Object.keys(r1.days)], [true, 2, ['2024-04-01', '2024-04-02']], 'Apple : lecture en flux d\'export.xml');
