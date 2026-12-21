@@ -285,12 +285,12 @@ on('start-pick', () => {
 sheetView('endday', () => {
   const T = today();
   const a = S.a;
-  const lp = a.periods[a.periods.length - 1];
+  const lp = a.periods[a.periods.length - 1]; // 0.70.18 : si un saignement est déjà noté aujourd'hui, la date proposée est aujourd'hui (pas hier)
   return `<h2>${t('Fin de tes règles')}</h2>
   <p class="muted">${t('Quel a été le dernier jour de saignement ? Les jours entre le début et la fin seront remplis (flux moyen, modifiable ensuite).')}</p>
   <div class="chips" style="margin:14px 0">${chip('end-at', T, t('Aujourd\'hui'), false)}${chip('end-at', addDays(T, -1), t('Hier'), false)}</div>
   <label class="lab" for="end-date">${t('Autre date')}</label>
-  <input class="field" type="date" id="end-date" min="${lp?.start || ''}" max="${T}" value="${addDays(T, -1)}">
+  <input class="field" type="date" id="end-date" min="${lp?.start || ''}" max="${T}" value="${lp && lp.end > addDays(T, -1) ? lp.end : addDays(T, -1)}">
   <button class="btn" data-a="end-pick">${t('Valider')}</button>`;
 });
 function markEnd(end: string) {
