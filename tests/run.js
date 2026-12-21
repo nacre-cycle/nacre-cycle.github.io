@@ -272,6 +272,8 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const { normalize } = await import('../js/model.ts');
   const st = normalize({ days: { '2026-12-01': { flow: 'medium', sym: 'cramps', mood: ['sad', 3], temp: 'abc', note: 5, pain: 2 }, '2026-02-30': { flow: 'heavy' }, 'xx': {}, '2026-12-02': true, '2026-12-03': { flow: 'bogus', weight: 60 } } });
   eq(JSON.stringify(st.days), JSON.stringify({ '2026-12-01': { flow: 'medium', mood: ['sad'], pain: 2 }, '2026-12-03': { weight: 60 } }), 'sauvegarde abîmée : valeurs invalides écartées, le reste gardé');
+  const st2 = normalize({ settings: { hiddenSym: 'cramps', autolock: 'x', theme: 'dark', seenLog: 3, show: [] }, cycles: { kept: null }, alerts: { log: [null, { id: 'a6', at: '2026-01-01', key: 'k' }] }, profile: { cycleLen: 'abc', mode: 'conception' } });
+  eq([st2.settings.hiddenSym, st2.settings.autolock, st2.settings.theme, st2.settings.seenLog, typeof st2.settings.show.temp, st2.cycles.kept, st2.alerts.log.length, st2.profile.cycleLen, st2.profile.mode], [[], 60, 'dark', undefined, 'boolean', [], 1, undefined, 'conception'], 'réglages abîmés : valeur par défaut, le reste gardé');
 }
 /* ---------- Imports ---------- */
 {

@@ -162,15 +162,44 @@ export function defaultState(lang = 'fr'): State {
 export function normalize(s: any): State {
   const d = defaultState(s?.settings?.lang);
   if (!s || typeof s !== 'object') return d;
+  const settings = typed(d.settings, s.settings);
+  settings.show = typed(d.settings.show, s.settings?.show);
+  settings.remind = typed(d.settings.remind, s.settings?.remind);
+  const st = settings as any; // réglages facultatifs (absents des valeurs par défaut)
+  for (const k of ['read']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
+  for (const k of ['seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
+  for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
+  for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
+  if (st.ba !== undefined && !(obj(st.ba) && isIso(st.ba.date))) delete st.ba;
+  if (st.kit !== undefined && !(obj(st.kit) && Array.isArray(st.kit.items) && Array.isArray(st.kit.done))) delete st.kit;
+  const profile = typed(d.profile, s.profile);
+  for (const k of ['cycleLen', 'periodLen']) if ((profile as any)[k] !== undefined && !(typeof (profile as any)[k] === 'number' && isFinite((profile as any)[k]))) delete (profile as any)[k];
+  const alerts = typed(d.alerts, s.alerts);
+  alerts.log = alerts.log.filter((l: any) => l && typeof l === 'object' && typeof l.id === 'string');
   return {
     ...d,
-    ...s,
-    profile: { ...d.profile, ...(s.profile || {}) },
-    settings: { ...d.settings, ...(s.settings || {}), show: { ...d.settings.show, ...(s.settings?.show || {}) }, remind: { ...d.settings.remind, ...(s.settings?.remind || {}) } },
-    cycles: { ...d.cycles, ...(s.cycles || {}) },
-    alerts: { ...d.alerts, ...(s.alerts || {}) },
+    ...(obj(s) ? s : {}),
+    profile,
+    settings,
+    cycles: typed(d.cycles, s.cycles),
+    alerts,
     days: cleanDays(s.days),
   };
+}
+
+const obj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
+/** 0.70.41 : fusionne avec les valeurs par défaut ; une valeur connue du mauvais type (liste attendue, nombre…) reprend la valeur par défaut. */
+function typed<T extends object>(def: T, v: unknown): T {
+  const out: any = { ...def };
+  if (!obj(v)) return out;
+  for (const k of Object.keys(v)) {
+    const want = (def as any)[k], got = v[k];
+    if (want === undefined) { out[k] = got; continue; }
+    if (Array.isArray(want)) { if (Array.isArray(got)) out[k] = got; continue; }
+    if (obj(want)) { if (obj(got)) out[k] = { ...want, ...got }; continue; }
+    if (typeof got === typeof want && !(typeof got === 'number' && !isFinite(got))) out[k] = got;
+  }
+  return out;
 }
 
 // 0.70.41 : une sauvegarde abîmée ou modifiée à la main (symptômes en texte, température « abc », date impossible…)
