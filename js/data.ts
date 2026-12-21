@@ -1,6 +1,6 @@
 // Données : sauvegarde chiffrée .nacre, restauration et fusion, import Flo/Clue/drip, export CSV,
 // suppression totale, données de démonstration (cahier des charges §10).
-import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, toast, render } from './app.ts';
+import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, toast, render, offerUndo, undoable } from './app.ts';
 import { addDays, esc, today } from './core.ts';
 import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
@@ -151,6 +151,7 @@ on('im-open', async () => {
 });
 on('im-restore', (el) => {
   const st: State = S.sheets[S.sheets.length - 1].state;
+  const snap = JSON.stringify(S.state);
   if (el.dataset.v === 'replace') {
     if (!confirm(t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?'))) return;
     const keepLang = S.state.settings.lang;
@@ -164,13 +165,14 @@ on('im-restore', (el) => {
   }
   store.save(S.state);
   closeAll();
-  toast(t('Données restaurées.'));
+  offerUndo(snap, t('Données restaurées.'));
 });
 on('im-other', () => {
   const r: ImportResult = S.sheets[S.sheets.length - 1].result;
+  const snap = JSON.stringify(S.state);
   commit((s) => { dropDemo(s); s.days = mergeDays(s.days, r.days); });
   closeAll();
-  toast(t('Import terminé.'));
+  offerUndo(snap, t('Import terminé.'));
 });
 
 /* ---------- CSV ---------- */
@@ -241,7 +243,6 @@ function dropDemo(s: State) {
 on('demo-on', () => commit((s) => { s.days = { ...demoDays(), ...s.days }; s.demo = true; }));
 on('demo-off', () => {
   if (!confirm(t('Retirer toutes les données (démonstration comprise) ?'))) return;
-  commit((s) => { s.days = {}; s.alerts = { dismissed: {}, log: [] }; s.cycles = { excluded: [], kept: [] }; delete s.demo; delete s.periodDone; });
-  toast(t('Données retirées.'));
+  undoable(t('Données retirées.'), (s) => { s.days = {}; s.alerts = { dismissed: {}, log: [] }; s.cycles = { excluded: [], kept: [] }; delete s.demo; delete s.periodDone; });
 });
 

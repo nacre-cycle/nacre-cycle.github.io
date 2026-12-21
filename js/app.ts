@@ -73,6 +73,10 @@ let undoSnap = '';
 export function undoable(msg: string, fn: (s: State) => void) {
   const snap = JSON.stringify(S.state);
   commit(fn);
+  offerUndo(snap, msg);
+}
+/** Propose « Annuler » pour revenir à un état noté avant (JSON.stringify(S.state)). */
+export function offerUndo(snap: string, msg: string) {
   undoSnap = snap;
   toast(msg, true);
 }

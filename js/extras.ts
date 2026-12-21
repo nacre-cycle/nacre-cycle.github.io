@@ -1,6 +1,6 @@
 // Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
-import { S, on, sheetView, commit, render, toast } from './app.ts';
+import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtShort, fmtNum } from './i18n.ts';
@@ -254,7 +254,7 @@ on('contr-stop', () => {
   if (st) saveToday((d) => { d.contr = [...(d.contr || []), { s: st, e: Date.now() }]; });
   else render();
 });
-on('contr-clear', () => { if (confirm(t('Effacer les contractions notées aujourd\'hui ?'))) saveToday((d) => { delete d.contr; }); });
+on('contr-clear', () => { const snap = JSON.stringify(S.state); saveToday((d) => { delete d.contr; }); offerUndo(snap, t('Contractions effacées.')); });
 
 export function pregnancyTools(): string {
   return `<section class="card glass"><p class="eyebrow">${t('Outils de grossesse')}</p><div class="btns ptools" style="margin-top:8px">

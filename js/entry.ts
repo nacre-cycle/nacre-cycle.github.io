@@ -234,7 +234,7 @@ on('c-hide', (el) => commit((s) => {
 }));
 on('c-extra', (el) => commit((s) => { const v = el.dataset.v!; const a = s.settings.customSym; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); }));
 on('c-quick', (el) => commit((s) => { if (!s.settings.tags.includes(el.dataset.v!)) s.settings.tags.push(el.dataset.v!); }));
-on('c-del', (el) => commit((s) => {
+on('c-del', (el) => undoable(t('Retiré de la liste.'), (s) => {
   const k = el.dataset.kind === 'tags' ? 'tags' : el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
   s.settings[k] = s.settings[k].filter((x) => x !== el.dataset.v);
 }));

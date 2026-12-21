@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "medicamentos",
   "Aussi noté : {l}": "También anotado: {l}",
   "Tout noter": "Anotarlo todo",
+  "Contractions effacées.": "Contracciones borradas.",
+  "Retiré de la liste.": "Quitado de la lista.",
   "Effacer un jour, un rendez-vous ou un moment se fait d'un geste, sans fenêtre de confirmation : un bouton « Annuler » reste affiché quelques secondes en cas d'erreur.": "Borrar un día, una cita o un momento se hace con un gesto, sin ventana de confirmación: un botón «Deshacer» se queda unos segundos por si te equivocas.",
   "Annuler|défaire": "Deshacer",
   "C'est annulé.": "Deshecho.",
