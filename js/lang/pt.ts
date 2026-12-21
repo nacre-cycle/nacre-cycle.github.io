@@ -1427,7 +1427,7 @@ const d: Record<string, string> = {
   "Souvent à ce moment :": "Muitas vezes neste momento:",
   "Étiquettes": "Etiquetas",
   "Aller à": "Ir para",
-  "Malgré son nom, il ne s'agit pas de vrais kystes : ce sont de petits follicules qui n'arrivent pas à maturité. Le SOPK touche aussi les hormones et le métabolisme (insuline, poids), c'est pourquoi un nouveau nom a été proposé au niveau international : PMOS, pour « syndrome ovarien métabolique et polyendocrinien ».": "Apesar do nome, não se trata de cistos de verdade: são pequenos folículos que não chegam a amadurecer. A SOP também afeta os hormônios e o metabolismo (insulina, peso), por isso um novo nome foi proposto internacionalmente: PMOS, para “síndrome ovariana metabólica e poliendócrina”.",
+  "Malgré son nom, il ne s'agit pas de vrais kystes : ce sont de petits follicules qui n'arrivent pas à maturité. Le SOPK touche aussi les hormones et le métabolisme (insuline, poids), c'est pourquoi un nouveau nom se met en place : PMOS, pour « syndrome ovarien métabolique et polyendocrinien ». Le service de santé britannique (NHS) l'emploie déjà.": "Apesar do nome, não se trata de cistos de verdade: são pequenos folículos que não chegam a amadurecer. A SOP também afeta os hormônios e o metabolismo (insulina, peso), por isso um novo nome está sendo adotado: PMOS, para “síndrome ovariana metabólica e poliendócrina”. O serviço de saúde britânico (NHS) já o utiliza.",
   "Peu": "Pouco",
   "Très": "Muito",
   "Compter mes protections": "Contar meus absorventes",

@@ -295,7 +295,7 @@ export const healthPages: Record<string, () => string> = {
     <p>${t('Pensées noires ou idées de te faire du mal : appelle le 3114 (France, gratuit, 24 h sur 24) ou le numéro d\'urgence de ton pays.')}</p></div>`,
   pcos: () => `<h2>${t('Syndrome des ovaires polykystiques (SOPK)')}</h2><div class="prose">
     <p>${t('Le SOPK est fréquent (environ une personne réglée sur dix). Il peut causer des cycles longs ou irréguliers, de l\'acné, une pilosité plus marquée, et parfois des difficultés à tomber enceinte.')}</p>
-    <p>${t('Malgré son nom, il ne s\'agit pas de vrais kystes : ce sont de petits follicules qui n\'arrivent pas à maturité. Le SOPK touche aussi les hormones et le métabolisme (insuline, poids), c\'est pourquoi un nouveau nom a été proposé au niveau international : PMOS, pour « syndrome ovarien métabolique et polyendocrinien ».')}</p>
+    <p>${t('Malgré son nom, il ne s\'agit pas de vrais kystes : ce sont de petits follicules qui n\'arrivent pas à maturité. Le SOPK touche aussi les hormones et le métabolisme (insuline, poids), c\'est pourquoi un nouveau nom se met en place : PMOS, pour « syndrome ovarien métabolique et polyendocrinien ». Le service de santé britannique (NHS) l\'emploie déjà.')}</p>
     <p>${t('Seul un ou une professionnelle de santé peut poser le diagnostic. Si tes cycles sont souvent très longs (plus de 35 jours) ou imprévisibles, parles-en.')}</p>
     <p>${t('Dans Nacre, active « Cycles irréguliers connus » (Réglages, Ma situation) : les fourchettes s\'élargissent et l\'alerte d\'irrégularité se tait.')}</p></div>`,
   peri: () => `<h2>${t('Périménopause')}</h2><div class="prose">
