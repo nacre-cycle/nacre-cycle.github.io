@@ -8,6 +8,7 @@ import { t, tn, fmtShort } from './i18n.ts';
 import { mergeDays, parseImport, unzipTexts, type ImportResult } from './importers.ts';
 import { normalize, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
+import { csvText } from './csv.ts';
 
 /** Propose le fichier : partage natif du téléphone si possible, sinon téléchargement. */
 async function deliver(name: string, content: string, type: string) {
@@ -162,19 +163,21 @@ on('im-other', () => {
 });
 
 /* ---------- CSV ---------- */
-sheetView('csv', () => `<h2>${t('Exporter en tableau')}</h2>
+sheetView('csv', (sh) => `<h2>${t('Exporter en tableau')}</h2>
   <p class="muted">${t('Un fichier CSV lisible par un tableur (Excel, Google Sheets, LibreOffice).')}</p>
+  <p class="section-title">${t('Période')}</p>
+  <div class="chips">${([['all', t('Tout')], ['12', t('12 derniers mois')], ['3', t('3 derniers mois')]] as const).map(([k, l]) => `<button class="chip sm" data-a="csv-per" data-v="${k}" aria-pressed="${(sh.per || 'all') === k}">${l}</button>`).join('')}</div>
+  <section class="list glass" style="margin:14px 0"><div class="li">${icon('note')}<span class="lt"><b>${t('Inclure mes notes')}</b><small>${t('Elles sont souvent très personnelles.')}</small></span><button class="switch" role="switch" aria-checked="${!!sh.notes}" data-a="csv-notes"><span class="sr">${sh.notes ? t('Activé') : t('Désactivé')}</span></button></div></section>
   <div class="card glass alert"><b>${t('Attention')}</b><p class="small" style="margin:4px 0 0">${t('Ce fichier n\'est pas protégé : toute personne qui y a accès peut le lire. Pour une sauvegarde, préfère le fichier chiffré .nacre.')}</p></div>
   <button class="btn" data-a="csv-go">${icon('file', 20)} ${t('Créer le fichier CSV')}</button>`);
+on('csv-per', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.per = el.dataset.v; replaceSheet({ ...sh }); });
+on('csv-notes', () => { const sh = S.sheets[S.sheets.length - 1]; sh.notes = !sh.notes; replaceSheet({ ...sh }); });
 on('csv-go', async () => {
-  const cols = ['date', 'flow', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'discharge', 'sex', 'pill', 'meds', 'temperature', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'note'];
-  const q = (v: unknown) => { const s = v === undefined || v === null ? '' : String(v); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const lines = [cols.join(',')];
-  for (const d of Object.keys(S.state.days).sort()) {
-    const x: Day = S.state.days[d];
-    lines.push([d, x.flow, x.pain, x.painAreas?.join('|'), x.sym?.join('|'), x.mood?.join('|'), x.energy, x.sleep, x.dis, x.sex, x.pill, x.meds?.join('|'), x.temp, x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.note].map(q).join(','));
-  }
-  if (await deliver(`${S.state.settings.discreet ? 'carnet' : 'nacre'}-${today()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv')) { closeSheet(); toast(t('Fichier créé.')); }
+  const sh = S.sheets[S.sheets.length - 1];
+  const per = sh.per || 'all';
+  const from = per === 'all' ? undefined : addDays(today(), -Math.round(Number(per) * 30.44));
+  const text = csvText(S.state.days, { from, notes: !!sh.notes });
+  if (await deliver(`${S.state.settings.discreet ? 'carnet' : 'nacre'}-${today()}.csv`, text, 'text/csv')) { closeSheet(); toast(t('Fichier créé.')); }
 });
 
 /* ---------- Tout supprimer ---------- */

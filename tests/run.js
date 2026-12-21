@@ -367,6 +367,18 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const mid = beforeAfter(a.cycles, s.days, addDays(starts[3], 10));
   eq([mid.before.n, mid.after.n], [3, 2], 'le cycle en cours au moment du changement n\'est compté d\'aucun côté');
 }
+/* ---------- Export CSV (csv.ts) ---------- */
+{
+  const { csvText, CSV_COLS } = await import('../js/csv.ts');
+  const days = { '2026-01-01': { flow: 'heavy', pbac: { pm: 2, cl: 1 }, note: 'Rdv, "fatiguée"; vu le médecin' }, '2026-03-01': { pain: 2, sym: ['cramps', 'headache'], tempOut: true, temp: 37.2 }, '2026-03-02': { u: 5 } };
+  const all = csvText(days, { notes: true }).replace(/^\uFEFF/, '').trim().split('\r\n');
+  eq(all[0].split(',').length, CSV_COLS.length, 'CSV : en-tête complet');
+  eq(all.length, 3, 'CSV : un jour sans rien d\'exportable est ignoré');
+  ok(all[1].includes('pm:2|cl:1') && all[1].endsWith('"Rdv, ""fatiguée""; vu le médecin"'), 'CSV : protections comptées et note échappée');
+  ok(all[2].includes('cramps|headache') && all[2].includes('37.2,1'), 'CSV : listes et mesure exclue');
+  const noNotes = csvText(days, { notes: false, from: '2026-02-01' }).replace(/^\uFEFF/, '').trim().split('\r\n');
+  eq([noNotes.length, noNotes[0].includes('note')], [2, false], 'CSV : période et notes exclues');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }

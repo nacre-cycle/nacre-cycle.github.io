@@ -4,6 +4,7 @@ import { APP_VERSION } from './core.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.58', [t('Export en tableau : choix de la période, notes incluses seulement si tu le veux, et toutes les catégories récentes (stress, sommeil, protections…).')]],
   ['0.57', [t('Nacre+ : avant / après — compare tes cycles avant et après un traitement ou une nouvelle contraception.')]],
   ['0.56', [t('La barre « Nouvelle version prête » ne cache plus le bouton principal à la première ouverture, et s\'affiche dans ta langue.'), t('Ajouter des règles passées : une date et une durée, mois après mois, pour retrouver ton historique en quelques gestes.')]],
   ['0.55', [t('Recherche dans les notes : sans tenir compte des accents, avec l\'extrait trouvé surligné et le jour du cycle.')]],
