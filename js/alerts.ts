@@ -1,6 +1,6 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
-import { addDays, diff } from './core.ts';
+import { addDays, diff, today } from './core.ts';
 import { getAge, isTeen, maxPain, type Analysis, type Period } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
@@ -142,7 +142,7 @@ export function logAlerts(s: State, list: Alert[]) {
   let changed = false;
   for (const x of list) {
     if (!s.alerts.log.some((l) => l.id === x.id && l.key === x.key)) {
-      s.alerts.log.push({ id: x.id, key: x.key, at: new Date().toISOString().slice(0, 10) });
+      s.alerts.log.push({ id: x.id, key: x.key, at: today() });
       changed = true;
     }
   }

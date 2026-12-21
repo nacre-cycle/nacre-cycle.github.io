@@ -458,6 +458,11 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   // L'alerte de retard donne le vrai nombre de jours (0.70.17).
   const a6 = computeAlerts(reg.s, late).find((x) => x.id === 'A6');
   eq(a6?.p?.n, late.late, 'alerte retard : nombre de jours exact');
+  // Journal des alertes : date locale du jour (0.70.37 ; avant : date UTC, la veille entre minuit et 1 h).
+  const { logAlerts } = await import('../js/alerts.ts');
+  setToday('2026-03-08'); reg.s.alerts.log = []; logAlerts(reg.s, [a6]);
+  eq(reg.s.alerts.log[0]?.at, '2026-03-08', 'journal des alertes : date du jour local');
+  setToday(null);
 }
 /* ---------- Prévisions passées (backtest.ts) ---------- */
 {
