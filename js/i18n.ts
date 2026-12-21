@@ -86,4 +86,8 @@ export function fmtRange(a: string, b: string) {
 }
 
 /** Nombre au format de la langue (« 4,7 » en français). */
+/** Heure « 14:05 » dans la langue de l'app (0.70.39 ; avant : langue du téléphone). */
+export const fmtTime = (ms: number) => new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+/** Date d'un horodatage (ms), dans la langue de l'app. */
+export const fmtStamp = (ms: number) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms));
 export const fmtNum = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 }).format(n);

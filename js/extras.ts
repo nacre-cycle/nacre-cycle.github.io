@@ -3,7 +3,7 @@
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtShort, fmtNum } from './i18n.ts';
+import { t, tn, fmtDM, fmtShort, fmtNum, fmtTime } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
 import type { Day, State } from './model.ts';
@@ -212,7 +212,7 @@ sheetView('kicks', (sh) => {
   return `<h2>${t('Mouvements du bébé')}</h2>
   <p class="muted">${t('Installe-toi au calme, à un moment où ton bébé bouge d\'habitude, et touche le bouton à chaque mouvement. Beaucoup de personnes comptent le temps qu\'il faut pour sentir 10 mouvements.')}</p>
   ${run}
-  ${done.length ? `<h3>${t('Aujourd\'hui')}</h3><div class="chips">${done.map((k) => `<span class="chip">${new Date(k.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}</span>`).join('')}</div>` : ''}
+  ${done.length ? `<h3>${t('Aujourd\'hui')}</h3><div class="chips">${done.map((k) => `<span class="chip">${fmtTime(k.t)} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}</span>`).join('')}</div>` : ''}
   <p class="small" style="margin-top:14px;color:var(--danger)">${t('Si ton bébé bouge moins que d\'habitude, ou si tu as un doute, contacte ta maternité sans attendre, même la nuit.')}</p>`;
 });
 const top = () => S.sheets[S.sheets.length - 1];
@@ -232,7 +232,7 @@ sheetView('contr', (sh) => {
   const rows = list.slice().reverse().map((c, i, arr) => {
     const prev = arr[i + 1];
     const gap = prev ? mmss((c.s - prev.s) / 1000) : '–';
-    return `<div class="li"><span class="lt"><b>${new Date(c.s).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b><small>${t('Durée {d} · écart {g}', { d: mmss((c.e - c.s) / 1000), g: gap })}</small></span></div>`;
+    return `<div class="li"><span class="lt"><b>${fmtTime(c.s)}</b><small>${t('Durée {d} · écart {g}', { d: mmss((c.e - c.s) / 1000), g: gap })}</small></span></div>`;
   }).join('');
   // Contractions régulières : 6 dernières à 5 minutes ou moins d'écart, d'au moins 45 secondes.
   const last = list.slice(-6);

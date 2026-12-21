@@ -5,7 +5,7 @@ import { APP_VERSION, addDays, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { t, tn, LANGS } from './i18n.ts';
+import { t, tn, LANGS, fmtStamp } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -110,7 +110,7 @@ screen('settings', () => {
   </section>
   <p class="section-title" role="heading" aria-level="2">${t('Mes données')}</p>
   <section class="list glass">
-    ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: new Date(st.lastExport).toLocaleDateString() }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
+    ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: fmtStamp(st.lastExport) }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
     ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip'), 'data-a="open" data-sheet="import"')}
     ${li('file', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
     ${li('print', t('Rapport pour un ou une professionnelle de santé'), '', 'data-a="open" data-sheet="report"')}
