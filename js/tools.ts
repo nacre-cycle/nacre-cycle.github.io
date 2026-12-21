@@ -192,9 +192,11 @@ function partnerText(sh: any): string {
   const lines = [t('Petit point sur mon cycle :')];
   const ph = phaseOf(a);
   if (sh.next !== '0' && a.next) lines.push('• ' + (a.inPeriod ? t('J\'ai mes règles en ce moment.') : a.late > 0 ? t('Mes règles sont un peu en retard.') : t('Prochaines règles : {r}.', { r: fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase()) })));
-  if (sh.phase !== '0' && ph) lines.push('• ' + t('Aujourd\'hui : {p}.', { p: PHASE_NAME()[ph] }));
+  // Confidentialité : sans le partage de la fenêtre fertile, rien ne doit la laisser deviner.
+  const hideFert = sh.fert !== '1' && ph === 'fertile';
+  if (sh.phase !== '0' && ph) lines.push('• ' + t('Aujourd\'hui : {p}.', { p: hideFert ? t('milieu de cycle') : PHASE_NAME()[ph] }));
   if (sh.fert === '1' && a.fertile && a.fertile.to >= T) lines.push('• ' + t('Fenêtre fertile estimée : {r} (estimation, pas une contraception).', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) }));
-  if (sh.help !== '0' && ph) lines.push('• ' + t('En ce moment, souvent : {h}', { h: SUPPORT()[ph] }));
+  if (sh.help !== '0' && ph) lines.push('• ' + t('En ce moment, souvent : {h}', { h: hideFert ? t('une bonne énergie.') : SUPPORT()[ph] }));
   return lines.join('\n');
 }
 sheetView('partner', (sh) => {
