@@ -339,6 +339,10 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const midCycle = momentRisk({ id: 'e', label: 'x', from: addDays(a.center, 14), to: addDays(a.center, 14) }, a).p;
   ok(onPeriod >= 0.6, `moment au centre de la fourchette : règles probables (${onPeriod.toFixed(2)})`);
   ok(midCycle < 0.05, `moment en milieu de cycle : très peu probable (${midCycle.toFixed(2)})`);
+  const { cycleDay } = await import('../js/when.ts');
+  eq(cycleDay(a, addDays(last, 4), addDays(last, 5)), 5, 'jour du cycle passé : depuis les dernières règles');
+  eq(cycleDay(a, addDays(last, 30), addDays(last, 5)), 3, 'jour du cycle futur : dans le cycle estimé suivant');
+  eq(cycleDay(a, '2025-01-01', addDays(last, 5)), null, 'avant les premières règles : pas de jour du cycle');
   eq(momentRisk({ id: 'e', label: 'x', from: '2026-06-01', to: '2026-06-01' }, analyze({ ...make([]).s, days: {} }, '2026-05-01')).p, -1, 'sans données : pas d\'estimation');
 }
 /* ---------- Température : mesure exclue ---------- */
