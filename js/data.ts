@@ -5,7 +5,8 @@ import { addDays, esc, today } from './core.ts';
 import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtShort } from './i18n.ts';
-import { mergeDays, parseImport, unzipTexts, type ImportResult } from './importers.ts';
+import { mergeDays, parseImport, summary, unzipTexts, type ImportResult } from './importers.ts';
+import { readAppleStream, zipEntryStream } from './apple.ts';
 import { normalize, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
 import { csvText } from './csv.ts';
@@ -90,21 +91,22 @@ sheetView('import', (sh) => {
   }
   if (sh.step === 'other') {
     const r: ImportResult = sh.result;
-    const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
+    const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', apple: t('Apple Santé'), nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
     return `<h2>${t('Import depuis {app}', { app: name })}</h2>
-    <p class="muted">${t('Trouvé : {p} jours de règles et {o} autres jours avec des informations.', { p: r.periodDays, o: r.otherDays })}</p>
+    <p class="muted">${t('Trouvé : {p} et {o}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles'), o: tn(r.otherDays, '{n} autre jour avec des informations', '{n} autres jours avec des informations') })}</p>
     <p class="small">${t('Les jours déjà notés dans Nacre sont gardés ; l\'import complète seulement ce qui manque. Vérifie ensuite ton calendrier.')}</p>
     <button class="btn" data-a="im-other">${t('Importer')}</button>`;
   }
   return `<h2>${t('Restaurer ou importer')}</h2>
-  <p class="muted">${t('Choisis un fichier : une sauvegarde .nacre, ou un export de Flo, Clue ou drip. Tout se passe sur ton téléphone, rien n\'est envoyé.')}</p>
-  <label class="btn" style="margin-top:16px">${icon('up', 20)} ${t('Choisir un fichier')}<input type="file" class="sr" data-in="im-file" accept=".nacre,.json,.csv,.cluedata,.zip,.txt,application/json,text/csv,application/zip"></label>
+  <p class="muted">${t('Choisis un fichier : une sauvegarde .nacre, ou un export de Flo, Clue, drip ou Apple Santé. Tout se passe sur ton téléphone, rien n\'est envoyé.')}</p>
+  <label class="btn" style="margin-top:16px">${icon('up', 20)} ${t('Choisir un fichier')}<input type="file" class="sr" data-in="im-file" accept=".nacre,.json,.csv,.cluedata,.zip,.txt,.xml,application/json,text/csv,application/zip"></label>
   ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
   <h3>${t('Où trouver ces fichiers ?')}</h3>
   <div class="prose small"><ul>
   <li><b>Clue</b> : ${t('Réglages, puis « Télécharger mes données ». Tu reçois un lien par email.')}</li>
   <li><b>Flo</b> : ${t('demande l\'export de tes données au support depuis l\'app.')}</li>
   <li><b>drip</b> : ${t('Réglages, puis « Données », puis « Exporter ».')}</li>
+  <li><b>${t('Apple Santé')}</b> : ${t('touche ta photo en haut à droite, puis « Exporter toutes les données de santé ». Choisis ensuite le fichier export.zip.')}</li>
   <li><b>Nacre</b> : ${t('un tableau CSV exporté par Nacre se réimporte tel quel, même retouché dans un tableur.')}</li>
   </ul><p>${t('Si ton fichier est un ZIP protégé par un mot de passe, ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone, puis choisis le fichier .json qu\'il contient.')}</p></div>`;
 });
@@ -113,6 +115,14 @@ onInput('im-file', async (el) => {
   if (!f) return;
   const sh = S.sheets[S.sheets.length - 1];
   try {
+    // Apple Santé (0.69) : export.zip ou export.xml, lu en flux (fichier souvent très gros).
+    const appleStream = /\.xml$/i.test(f.name) ? (f.stream() as ReadableStream<Uint8Array>) : /\.zip$/i.test(f.name) ? await zipEntryStream(f, /(^|\/)export\.xml$/i) : null;
+    if (appleStream) {
+      toast(t('Lecture de l\'export Apple Santé… cela peut prendre un moment.'));
+      const r = await readAppleStream(appleStream);
+      if (!r.apple || !Object.keys(r.days).length) throw new Error(r.apple ? 'apple-empty' : 'format');
+      return replaceSheet({ type: 'import', step: 'other', result: summary('apple', r.days) });
+    }
     if (/\.zip$/i.test(f.name)) {
       const files = await unzipTexts(await f.arrayBuffer());
       for (const x of files) {
@@ -126,7 +136,7 @@ onInput('im-file', async (el) => {
     if (r.source === 'unknown' || !Object.keys(r.days).length) throw new Error('format');
     replaceSheet({ type: 'import', step: 'other', result: r });
   } catch (e: any) {
-    replaceSheet({ ...sh, err: e?.message === 'zip-protected' ? t('Ce ZIP est protégé par un mot de passe : ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone.') : t('Ce fichier n\'a pas été reconnu. Si c\'est un export d\'une autre app, envoie-nous un exemple anonymisé pour qu\'on l\'ajoute.') });
+    replaceSheet({ ...sh, err: e?.message === 'apple-empty' ? t('Cet export Apple Santé ne contient pas de données de cycle (règles, température, tests, symptômes).') : e?.message === 'zip-protected' ? t('Ce ZIP est protégé par un mot de passe : ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone.') : t('Ce fichier n\'a pas été reconnu. Si c\'est un export d\'une autre app, envoie-nous un exemple anonymisé pour qu\'on l\'ajoute.') });
   }
 });
 on('im-open', async () => {

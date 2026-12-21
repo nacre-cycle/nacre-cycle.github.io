@@ -5,7 +5,7 @@ import { addDays, diff, isIso } from './core.ts';
 import { FLOW_RANK, type Day, type Flow } from './model.ts';
 import { isNacreCsv, readNacreCsv } from './csv.ts';
 
-export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number }
+export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -173,7 +173,7 @@ function parseJson(data: any): ImportResult {
   return summary(Object.keys(days).length ? source : 'unknown', days);
 }
 
-function summary(source: ImportResult['source'], days: Record<string, Day>): ImportResult {
+export function summary(source: ImportResult['source'], days: Record<string, Day>): ImportResult {
   for (const d of Object.keys(days)) if (!isIso(d)) delete days[d];
   const periodDays = Object.values(days).filter((x) => x.flow && x.flow !== 'spotting').length;
   return { source, days, periodDays, otherDays: Object.keys(days).length - periodDays };
