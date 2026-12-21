@@ -1,7 +1,7 @@
 // Cœur de l'interface : l'état en mémoire, l'affichage, les actions (délégation d'événements) et les feuilles.
 import { today } from './core.ts';
 import { analyze, type Analysis } from './cycles.ts';
-import { guessLang, setLang } from './i18n.ts';
+import { guessLang, setLang, t } from './i18n.ts';
 import type { State } from './model.ts';
 import * as store from './store.ts';
 
@@ -60,12 +60,31 @@ export function closeSheet() {
 export function closeAll() { S.sheets = []; render(); }
 
 let toastTimer: any = 0;
-export function toast(msg: string) {
+export function toast(msg: string, undo = false) {
   S.toast = msg;
+  if (!undo) undoSnap = '';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { S.toast = ''; render(); }, 2600);
+  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; render(); }, undo ? 6000 : 2600);
   render();
 }
+
+/** Action qui efface quelque chose : faite tout de suite, avec « Annuler » pendant quelques secondes (pas de fenêtre de confirmation). */
+let undoSnap = '';
+export function undoable(msg: string, fn: (s: State) => void) {
+  const snap = JSON.stringify(S.state);
+  commit(fn);
+  undoSnap = snap;
+  toast(msg, true);
+}
+on('undo', () => {
+  if (!undoSnap) return;
+  const snap = undoSnap;
+  undoSnap = '';
+  S.toast = '';
+  clearTimeout(toastTimer);
+  commit((s) => { for (const k of Object.keys(s)) delete (s as any)[k]; Object.assign(s, JSON.parse(snap)); });
+  toast(t('C\'est annulé.'));
+});
 
 /** Modifie l'état, enregistre (chiffré) et réaffiche. */
 export function commit(fn?: (s: State) => void) {
@@ -150,7 +169,7 @@ export function render() {
     const key = top.type + (top.key || '');
     html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><div class="sheet-grip" aria-hidden="true"></div><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
-  if (S.toast) html += `<div class="toast glass" role="status">${S.toast}</div>`;
+  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}" role="status"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   el.innerHTML = html;

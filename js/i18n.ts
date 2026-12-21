@@ -45,7 +45,8 @@ export const guessLang = () => {
 
 export function t(key: string, p?: Record<string, string | number>): string {
   const d = LANGS[lang]?.dict;
-  let s = (d && d[key]) || key;
+  // « Annuler|défaire » : même mot en français, traduit selon le contexte (Cancel / Undo). La partie après « | » n'est jamais affichée.
+  let s = (d && d[key]) || key.split('|')[0];
   if (p) for (const k in p) s = s.split('{' + k + '}').join(String(p[k]));
   // Typographie française : espace insécable avant « : ; ? ! » et à l'intérieur des guillemets.
   if (lang === 'fr') s = s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');

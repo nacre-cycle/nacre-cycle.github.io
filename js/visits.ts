@@ -1,6 +1,6 @@
 // Carnet de consultation (Nacre+, 0.50.0, nuit du 2026-12-21) : préparer ses questions avant un rendez-vous,
 // les cocher pendant, noter ce qui a été dit après. Les questions proposées viennent de ce que tu as noté (review.ts).
-import { S, on, onInput, sheetView, commit, render, openSheet, replaceSheet } from './app.ts';
+import { S, on, onInput, sheetView, commit, render, openSheet, replaceSheet, undoable } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDM } from './i18n.ts';
@@ -94,7 +94,6 @@ on('vq-del', (el) => upd((v) => { v.q.splice(Number(el.dataset.i), 1); }));
 onInput('vi-notes', (el) => upd((v) => { v.notes = (el as HTMLTextAreaElement).value.trim() || undefined; }));
 on('vi-del', () => {
   const id = top().id;
-  if (!confirm(t('Supprimer ce rendez-vous et ses notes ?'))) return;
-  commit((s) => { s.settings.visits = (s.settings.visits || []).filter((x) => x.id !== id); });
   replaceSheet({ type: 'visits' });
+  undoable(t('Rendez-vous supprimé.'), (s) => { s.settings.visits = (s.settings.visits || []).filter((x) => x.id !== id); });
 });

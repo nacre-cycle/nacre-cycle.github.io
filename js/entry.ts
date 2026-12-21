@@ -1,6 +1,6 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
 import { pbacBlock } from './flow.ts';
-import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId } from './app.ts';
+import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong } from './i18n.ts';
@@ -166,9 +166,8 @@ on('d-bool', (el) => edit((d) => {
   if (d[f]) delete d[f]; else d[f] = true;
 }));
 on('d-clear', (el) => {
-  if (!confirm(t('Effacer tout ce qui est noté ce jour-là ?'))) return;
-  commit((s) => { delete s.days[el.dataset.date!]; });
   closeSheet();
+  undoable(t('Jour effacé.'), (s) => { delete s.days[el.dataset.date!]; });
 });
 // La note s'enregistre sans réafficher l'écran (pour ne pas gêner la frappe).
 onInput('d-note', (el) => {

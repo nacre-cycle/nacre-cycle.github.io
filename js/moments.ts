@@ -2,7 +2,7 @@
 // et la probabilité que les règles tombent dessus, d'après les prévisions sur 12 cycles (year.ts).
 // Méthode : le début des règles est incertain dans la fourchette, plus probable au centre (poids triangulaire) ;
 // on additionne les débuts possibles dont les règles (durée habituelle) touchent l'événement. Résultat en mots, jamais en faux pourcentage.
-import { S, on, onInput, sheetView, commit, render } from './app.ts';
+import { S, on, onInput, sheetView, commit, render, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM, fmtRange } from './i18n.ts';
@@ -84,4 +84,4 @@ on('mo-add', () => {
   sh.l = ''; sh.from = ''; sh.to = ''; sh.err = '';
   commit((s) => { s.settings.moments = [...(s.settings.moments || []), m]; });
 });
-on('mo-del', (el) => commit((s) => { s.settings.moments = (s.settings.moments || []).filter((m) => m.id !== el.dataset.id); }));
+on('mo-del', (el) => undoable(t('Moment supprimé.'), (s) => { s.settings.moments = (s.settings.moments || []).filter((m) => m.id !== el.dataset.id); }));

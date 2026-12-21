@@ -476,6 +476,10 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     eq(await zipEntryStream(zip, /absent\.xml$/), null, 'Apple : fichier absent du ZIP → rien');
   }
   {
+    const { t } = await import('../js/i18n.ts');
+    eq(t('Annuler|défaire'), 'Annuler', 'i18n : le contexte après « | » n\'est jamais affiché');
+  }
+  {
     // Variantes JSON (0.69.3)
     const { parseImport } = await import('../js/importers.ts');
     const r = parseImport(JSON.stringify({ data: { points: [

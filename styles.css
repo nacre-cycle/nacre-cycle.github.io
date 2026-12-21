@@ -860,3 +860,10 @@ i.lg.bt-lgd { background: var(--ink2); border-radius: 50%; }
 .btl li:nth-child(n+4) .bt-range, .btl li:nth-child(n+4) .bt-dot { animation-delay: .18s, .48s; }
 .chip.hi .hi-b { display: inline-block; animation: numin .3s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .stage .on i, .bt-range, .bt-dot, .chip.hi .hi-b { animation: none !important; } }
+
+/* Message avec « Annuler » (0.70) */
+.toast.has-undo { display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 18px; width: max-content; }
+.toast.has-undo > span { flex: 1; min-width: 0; }
+.toast-undo { flex: none; font: inherit; font-weight: 700; color: var(--rose-tx); background: transparent; border: 0; padding: 8px 12px; min-height: 40px; border-radius: 12px; cursor: pointer; }
+.toast-undo:active { background: color-mix(in srgb, var(--rose-tx) 12%, transparent); }
+html[data-theme="dark"] .toast-undo { color: var(--rose-l); }
