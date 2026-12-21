@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
 import { S, on, view, commit, openSheet, toast } from './app.ts';
@@ -227,7 +228,7 @@ screen('today', () => {
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
   // Ordre : le cercle, puis l'action principale tout de suite (sans faire défiler), puis l'essentiel, puis le reste.
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${nextCard()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${quickCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${nextCard()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${quickCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */

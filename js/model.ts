@@ -93,6 +93,7 @@ export interface Settings {
   palette?: 'perle' | 'lagon' | 'sauge' | 'aurore' | 'nuit'; // couleurs de l'app (Nacre+)
   quickExit?: boolean; // bouton « sortie rapide » toujours visible
   autoErase?: number; // effacer les jours de plus de N ans (0 = jamais)
+  recapSeen?: string; // résumé de fin de règles déjà masqué (début des règles)
   reviewSeen?: string; // bilan du cycle déjà vu (début du cycle)
   read?: string[]; // articles de la bibliothèque déjà lus
   noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »

@@ -735,3 +735,9 @@ details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
 .mo-dates .lab { display: grid; gap: 6px; margin: 0; }
 .mo-dates .field { min-width: 0; }
 .moment-soon { display: grid; gap: 4px; text-align: left; width: 100%; }
+.clog { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 0; }
+.clog li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.4; }
+.clog li:last-child { border-bottom: 0; }
+.clog b { font-feature-settings: 'tnum' 1; color: var(--lilac-tx); }
+.recap { border-left: 3px solid var(--rose); }
+.recap-main { margin: 6px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }

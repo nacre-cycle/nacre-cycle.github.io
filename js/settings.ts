@@ -124,6 +124,7 @@ screen('settings', () => {
     ${li('heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-a="open" data-sheet="info" data-page="help"')}
     ${li('book', t('Repères et sources'), '', 'data-a="open" data-sheet="info" data-page="sources"')}
     ${li('shield', t('Ce que Nacre voit et ne voit pas'), '', 'data-a="open" data-sheet="info" data-page="privacy"')}
+    ${li('spark', t('Nouveautés'), t('Ce qui a changé, version par version'), 'data-a="open" data-sheet="changelog"')}
     ${li('info', t('À propos'), '', 'data-a="open" data-sheet="info" data-page="about"')}
     ${li('down', t('Rechercher une mise à jour'), t('Version {v}', { v: APP_VERSION }), 'data-a="check-update"', '')}
   </section>`;
