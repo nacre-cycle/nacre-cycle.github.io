@@ -14,6 +14,59 @@ export const REVIEWED = '2026-12';
 
 /** Nouveaux articles, même format que libPages (clé → fonction qui renvoie le HTML de la page). */
 export const libPages2: Record<string, () => string> = {
+  spotting: () => page(t('Saignements entre les règles'),
+    P(t('Quelques traces de sang en dehors des règles (on parle de « spotting ») sont fréquentes et souvent sans gravité. Elles méritent quand même qu\'on y prête attention, surtout si elles reviennent.')) +
+    H(t('Causes fréquentes, souvent bénignes')) +
+    UL([
+      t('les premiers mois d\'une contraception hormonale (pilule, implant, stérilet hormonal, anneau, patch), ou un oubli de pilule ;'),
+      t('un petit saignement au moment de l\'ovulation, chez certaines personnes ;'),
+      t('le début d\'une grossesse (saignement d\'implantation), ou une fausse couche ;'),
+      t('la périménopause, quand les cycles deviennent irréguliers ;'),
+      t('un rapport sexuel, une irritation, une infection (chlamydia par exemple) ;'),
+      t('un polype ou un fibrome (des grosseurs non cancéreuses de l\'utérus).'),
+    ]) +
+    H(t('Quand consulter ?')) +
+    UL([
+      t('si ces saignements reviennent ou durent, sans explication évidente ;'),
+      t('s\'ils surviennent après un rapport sexuel ;'),
+      t('après la ménopause (plus de 12 mois sans règles) : tout saignement doit être vu par un ou une médecin ;'),
+      t('s\'il est possible que tu sois enceinte : fais un test de grossesse.'),
+    ]) +
+    P(t('<b>Sans attendre</b> : saignement abondant avec une douleur forte d\'un côté du ventre, malaise ou vertiges, en particulier en cas de grossesse possible. Appelle le 15 ou le 112.')) +
+    P(t('Dans Nacre, note ces jours en « Spotting ». Ils ne comptent pas comme des règles dans les prévisions, et tu pourras les montrer en consultation.'))),
+
+  iron: () => page(t('Fer et règles abondantes'),
+    P(t('Les règles font perdre du fer. Quand elles sont abondantes, les réserves peuvent baisser petit à petit jusqu\'à une carence, voire une anémie (manque de globules rouges). C\'est l\'une des causes les plus fréquentes d\'anémie dans le monde, et elle passe souvent inaperçue.')) +
+    H(t('Les signes possibles')) +
+    UL([
+      t('une fatigue qui dure, un essoufflement à l\'effort ;'),
+      t('une peau pâle, des maux de tête, des palpitations ;'),
+      t('des cheveux qui tombent, des ongles cassants ;'),
+      t('parfois l\'envie de manger de la glace ou des choses qui ne se mangent pas.'),
+    ]) +
+    H(t('Ce qu\'on peut faire')) +
+    UL([
+      t('en parler à un ou une médecin : une prise de sang (hémoglobine, ferritine) dit où en sont tes réserves ;'),
+      t('ne pas prendre de fer « au hasard » sans avis : trop de fer n\'est pas anodin, et une carence a parfois une autre cause ;'),
+      t('si un traitement est prescrit, il se prend souvent plusieurs mois ;'),
+      t('les règles abondantes elles-mêmes se soignent : il existe des traitements, hormonaux ou non.'),
+    ]) +
+    P(t('Aliments riches en fer : viande rouge, boudin, abats, poisson, lentilles, pois chiches, haricots, tofu, légumes verts. Le fer des végétaux s\'absorbe mieux avec un aliment riche en vitamine C (agrumes, kiwi, poivron), et moins bien avec du thé ou du café pendant le repas.')) +
+    P(t('Dans Nacre, le score de flux (protections comptées) et les jours abondants donnent des éléments concrets à montrer en consultation.'))),
+
+  migraine: () => page(t('Migraines et règles'),
+    P(t('Chez beaucoup de personnes qui ont des migraines, les crises sont plus fréquentes autour des règles : des 2 jours avant jusqu\'au 3e jour des règles. On parle de migraine menstruelle. Elle serait liée à la baisse des œstrogènes à ce moment du cycle.')) +
+    H(t('La reconnaître')) +
+    P(t('Une migraine n\'est pas un simple mal de tête : douleur souvent d\'un côté, qui bat, aggravée par l\'effort, avec parfois nausées, gêne à la lumière ou au bruit. Les crises autour des règles sont souvent plus longues.')) +
+    H(t('Ce qui peut aider')) +
+    UL([
+      t('noter tes crises dans Nacre (symptôme « maux de tête ») : au bout de 2 ou 3 cycles, tu verras si elles reviennent au même moment ;'),
+      t('en parler à un ou une médecin : des traitements de crise existent, et parfois un traitement court pris juste avant les règles ;'),
+      t('dormir et manger à heures régulières, boire assez, surtout les jours à risque.'),
+    ]) +
+    P(t('<b>Contraception</b> : si tu as des migraines avec aura (troubles de la vue ou des sensations avant la douleur), les pilules avec œstrogènes sont en général déconseillées, à cause du risque d\'AVC. Signale-le toujours à la personne qui te prescrit une contraception.')) +
+    P(t('<b>Sans attendre</b> : mal de tête brutal et très intense, ou avec faiblesse d\'un côté du corps, difficulté à parler, confusion, fièvre et raideur de la nuque. Appelle le 15 ou le 112.'))),
+
   ivg: () => page(t('L\'IVG en France'),
     P(t('En France, toute personne enceinte peut demander une interruption volontaire de grossesse (IVG), quel que soit son âge. C\'est sa décision, et elle n\'a pas à se justifier. Depuis 2024, cette liberté est inscrite dans la Constitution.')) +
     H(t('Les délais')) +
@@ -337,6 +390,20 @@ export const SOURCES2: Record<string, Src[]> = {
     S('OMS — Emergency contraception', 'https://www.who.int/news-room/fact-sheets/detail/emergency-contraception'),
     QSEX,
   ],
+  spotting: [
+    S('NHS — Vaginal bleeding between periods or after sex', 'https://www.nhs.uk/symptoms/vaginal-bleeding-between-periods-or-after-sex/'),
+    S('NHS — Heavy periods', 'https://www.nhs.uk/conditions/heavy-periods/'),
+  ],
+  iron: [
+    S('NHS — Iron deficiency anaemia', 'https://www.nhs.uk/conditions/iron-deficiency-anaemia/'),
+    S('NHS — Heavy periods', 'https://www.nhs.uk/conditions/heavy-periods/'),
+    S('OMS — Anaemia', 'https://www.who.int/news-room/fact-sheets/detail/anaemia'),
+  ],
+  migraine: [
+    S('Ameli — Migraine', 'https://www.ameli.fr/assure/sante/themes/migraine'),
+    S('NHS — Migraine', 'https://www.nhs.uk/conditions/migraine/'),
+    S('The Migraine Trust — Menstrual migraine', 'https://migrainetrust.org/understand-migraine/types-of-migraine/menstrual-migraine/'),
+  ],
   endometriosis: [
     S('HAS — Prise en charge de l\'endométriose', 'https://www.has-sante.fr/jcms/c_2819733/fr/prise-en-charge-de-l-endometriose'),
     AMELI_ENDO,
@@ -373,6 +440,9 @@ export const LIB2 = () => [
   ]],
   [t('Douleurs et santé'), [
     ['endometriosis', t('L\'endométriose'), t('Les signes, le diagnostic, les traitements')],
+    ['spotting', t('Saignements entre les règles'), t('Causes fréquentes, quand consulter')],
+    ['iron', t('Fer et règles abondantes'), t('Fatigue, carence, ce qu\'on peut faire')],
+    ['migraine', t('Migraines et règles'), t('La migraine menstruelle, ce qui aide')],
   ]],
   [t('Contraception'), [
     ['ec', t('La contraception d\'urgence'), t('Pilule du lendemain, stérilet au cuivre')],

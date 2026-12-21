@@ -277,7 +277,8 @@ export const healthPages: Record<string, () => string> = {
   heavy: () => `<h2>${t('Règles abondantes')}</h2><div class="prose">
     <p>${t('Tes règles sont peut-être trop abondantes si tu dois changer de protection toutes les heures ou presque pendant plusieurs heures, te lever la nuit pour en changer, si tu as des caillots plus gros qu\'une pièce de 2 €, ou si elles durent plus de 7 jours.')}</p>
     <p>${t('Elles peuvent fatiguer et causer un manque de fer (anémie) : essoufflement, vertiges, grande fatigue. Des solutions existent : parles-en à un ou une professionnelle de santé.')}</p>
-    <p>${t('Saignement très abondant avec malaise, vertiges forts ou pâleur : consulte en urgence.')}</p></div>`,
+    <p>${t('Saignement très abondant avec malaise, vertiges forts ou pâleur : consulte en urgence.')}</p>
+    <p><button class="link" data-a="open" data-sheet="info" data-page="iron">${t('Fer et règles abondantes')}</button></p></div>`,
   pms: () => `<h2>${t('Syndrome prémenstruel')}</h2><div class="prose">
     <p>${t('Dans les jours avant les règles, beaucoup de personnes ont des seins sensibles, des ballonnements, de la fatigue, de l\'irritabilité ou un moral plus bas. Ça s\'arrête en général au début des règles.')}</p>
     <p>${t('Noter tes symptômes aide à voir s\'ils reviennent toujours au même moment : la carte « Tes habitudes » de l\'historique le montre.')}</p>

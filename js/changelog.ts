@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.63', [t('Bibliothèque : 3 nouveaux articles sourcés — saignements entre les règles, fer et règles abondantes, migraines et règles.')]],
   ['0.62', [t('« Pourquoi ces dates ? » montre tes prévisions passées : combien de fois tes règles sont arrivées dans la fourchette prévue.')]],
   ['0.61', [t('Partage avec un ou une partenaire : une image de tes 3 prochains mois (règles possibles, et fenêtre fertile seulement si tu la partages).')]],
   ['0.60', [t('Un tableau CSV exporté par Nacre se réimporte entièrement, même modifié dans un tableur.')]],
