@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Résumé de fin de règles : durée, intensité et comparaison avec les précédentes.": "Zusammenfassung am Ende der Periode: Dauer, Stärke und Vergleich mit den vorherigen.",
   "Légende": "Legende",
   "Règles · {f}": "Periode · {f}",
   "Règles possibles": "Periode möglich",
