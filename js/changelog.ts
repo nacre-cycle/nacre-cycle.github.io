@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.68', [t('« Tes prévisions passées » : une petite frise par cycle montre la fourchette prévue et le jour où tes règles sont arrivées.')]],
   ['0.67', [t('Symptômes : un appui long marque une intensité forte (++), visible dans le calendrier et dans l\'export CSV.'), t('Les jours d\'intensité forte apparaissent dans l\'analyse par symptôme et dans le rapport pour un ou une professionnelle.')]],
   ['0.66', [t("Taille du texte : Normale, Grande ou Très grande, dans Réglages > Apparence. Toute l'app s'agrandit, rien ne déborde.")]],
   ['0.65', [t('Pilule (avec pause ou en continu) : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.')]],

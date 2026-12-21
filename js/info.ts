@@ -4,7 +4,7 @@ import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on } from './app.ts';
-import { APP_VERSION, addDays, esc, today } from './core.ts';
+import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
 import { icon } from './icons.ts';
@@ -160,10 +160,19 @@ function pastChecks(): string {
   const cs = backtest(S.state, S.a);
   if (cs.length < 2) return '';
   const hit = cs.filter((c) => c.off === 0).length;
-  const row = (c: Check) => `<li><span>${fmtDM(c.start)}</span><b class="${c.off === 0 ? 'ok' : Math.abs(c.off) <= 2 ? 'near' : 'far'}">${c.off === 0 ? t('dans la fourchette') : c.off < 0 ? tn(-c.off, '{n} jour plus tôt', '{n} jours plus tôt') : tn(c.off, '{n} jour plus tard', '{n} jours plus tard')}</b></li>`;
+  // Mini frise (0.68) : même échelle pour toutes les lignes, de 6 jours avant à 14 jours après le début de la fourchette.
+  const A = -6, B = 14, pct = (x: number) => ((Math.max(A, Math.min(B, x)) - A) / (B - A + 1)) * 100;
+  const track = (c: Check) => {
+    const w = diff(c.from, c.to) + 1, at = diff(c.from, c.start);
+    return `<span class="bt-track" aria-hidden="true"><i class="bt-range" style="left:${pct(0)}%;width:${pct(w) - pct(0)}%"></i><i class="bt-dot ${c.off === 0 ? 'ok' : 'off'}" style="left:calc(${pct(at) + 100 / (B - A + 1) / 2}% - 4px)"></i></span>`;
+  };
+  const w0 = diff(cs[0].from, cs[0].to) + 1, w1 = diff(cs[cs.length - 1].from, cs[cs.length - 1].to) + 1;
+  const narrower = w1 < w0 ? `<p>${t('Ta fourchette est passée de {a} à {b} jours : plus tu notes de cycles, plus elle se resserre.', { a: w0, b: w1 })}</p>` : '';
+  const row = (c: Check) => `<li><span>${fmtDM(c.start)}</span><b class="${c.off === 0 ? 'ok' : Math.abs(c.off) <= 2 ? 'near' : 'far'}">${c.off === 0 ? t('dans la fourchette') : c.off < 0 ? tn(-c.off, '{n} jour plus tôt', '{n} jours plus tôt') : tn(c.off, '{n} jour plus tard', '{n} jours plus tard')}</b>${track(c)}</li>`;
   return `<h3>${t('Tes prévisions passées')}</h3>
     <p>${t('Tes règles sont arrivées dans la fourchette prévue {h} fois sur {n}.', { h: hit, n: cs.length })}</p>
-    <ul class="btl">${cs.slice().reverse().map(row).join('')}</ul>
+    ${narrower}<ul class="btl">${cs.slice().reverse().map(row).join('')}</ul>
+    <p class="small"><i class="lg bt-lg"></i> ${t('fourchette prévue')} · <i class="lg bt-lgd"></i> ${t('jour d\'arrivée')}</p>
     <p class="small">${t('Calculé comme si on était la veille de chacune de tes règles, avec seulement ce qui était noté avant.')}</p>`;
 }
 
