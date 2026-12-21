@@ -51,12 +51,18 @@ screen('calendar', () => {
     const d = addDays(start, i);
     if (i >= 35 && d.slice(0, 7) !== m) break;
     const out = d.slice(0, 7) !== m;
-    const label = fmtShort(d);
+    // Ce que les couleurs disent, aussi pour le lecteur d'écran.
+    const cls = out || S.calEdit ? '' : dayClasses(d);
+    const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
+    const label = [d === T ? t('Aujourd\'hui') + ', ' + fmtShort(d) : fmtShort(d),
+      has('bleed') ? t('Règles') : has('spot') ? t('Spotting') : has('pred') ? t('Règles prévues') : '',
+      has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
+      has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', ');
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
         ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
-        : `<button class="cd ${dayClasses(d)}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}">${Number(d.slice(8))}</button>`;
+        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}">${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];

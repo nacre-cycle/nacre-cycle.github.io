@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "Jour noté": "Day logged",
   "Bouton Annuler disponible.": "Undo button available.",
   "Contractions effacées.": "Contractions cleared.",
   "Retiré de la liste.": "Removed from the list.",
