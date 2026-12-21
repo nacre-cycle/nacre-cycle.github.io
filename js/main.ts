@@ -24,6 +24,7 @@ import './moments.ts';
 import './visits.ts';
 import './temps.ts';
 import './kit.ts';
+import './beforeafter.ts';
 import './myrem.ts';
 
 // Raccourci de l'icône (appui long) : on retient l'action et on nettoie l'adresse.

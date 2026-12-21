@@ -787,3 +787,15 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 /* Règles passées (0.56) */
 .ppok { display: flex; align-items: center; gap: 6px; margin: 10px 2px; color: var(--lilac-tx); }
 .ppok svg { flex: none; }
+/* Avant / après (0.57) */
+.batable { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+.batable td { white-space: nowrap; }
+.batable th, .batable td { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.batable thead th { font-size: 13px; color: var(--ink2); font-weight: 650; vertical-align: bottom; }
+.batable thead th small { display: block; font-weight: 500; color: var(--ink3); font-size: 11px; }
+.batable tbody th { text-align: left; font-weight: 550; color: var(--ink); }
+.batable tbody tr:last-child > * { border-bottom: 0; }
+.batable td:last-child { width: 22px; text-align: center; color: var(--ink3); }
+.batable .badn, .batable .baup { display: inline-flex; color: var(--lilac-tx); }
+/* Nombre impair de tuiles : la dernière prend toute la largeur (0.57). */
+.tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }

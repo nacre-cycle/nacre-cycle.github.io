@@ -354,6 +354,19 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   days[addDays(base, 6)].tempOut = true; // pic de fièvre exclu
   eq(tempShift(days, base, addDays(base, 12)), addDays(base, 8), 'mesure exclue : la montée réapparaît');
 }
+/* ---------- Avant / après (when.ts) ---------- */
+{
+  const { beforeAfter } = await import('../js/when.ts');
+  const { s, starts } = make([28, 28, 28, 30, 30, 30], { plen: 5 });
+  for (const st of starts.slice(0, 3)) s.days[st].pain = 3;
+  for (const st of starts.slice(3)) s.days[st].pain = 1;
+  const a = analyze(s, addDays(starts[6], 3));
+  const r = beforeAfter(a.cycles, s.days, starts[3]);
+  eq([r.before.n, r.after.n], [3, 3], 'avant / après : cycles complets de chaque côté');
+  eq([r.before.len, r.after.len, r.before.pain, r.after.pain], [28, 30, 3, 1], 'avant / après : durée et douleur moyennes');
+  const mid = beforeAfter(a.cycles, s.days, addDays(starts[3], 10));
+  eq([mid.before.n, mid.after.n], [3, 2], 'le cycle en cours au moment du changement n\'est compté d\'aucun côté');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }

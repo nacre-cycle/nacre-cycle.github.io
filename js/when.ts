@@ -1,6 +1,7 @@
 // Calculs de dates purs (sans affichage), testés par tests/run.js : rappels personnalisés, prévisions à 12 cycles, moments.
 import { addDays, diff } from './core.ts';
-import type { Analysis } from './cycles.ts';
+import type { Analysis, Cycle } from './cycles.ts';
+import type { Day } from './model.ts';
 
 /** Fenêtres des 12 prochaines règles : centre + n × durée, marge qui s'élargit (2 jours par cycle, plafonnée à 10). */
 export function forecast(a: Analysis, n = 12) {
@@ -70,4 +71,30 @@ export function cycleDay(a: Analysis, d: string, today: string): number | null {
   if (d <= today || a.kind !== 'normal') return n;
   const len = Math.max(15, Math.round(a.len || 28));
   return ((n - 1) % len) + 1;
+}
+
+/** Avant / après une date (Nacre+, 0.57) : moyennes des cycles complets commencés avant et après. */
+export interface Side { n: number; len: number | null; plen: number | null; pain: number | null; painDays: number | null; heavy: number | null; sym: Record<string, number> }
+export function beforeAfter(cycles: Cycle[], days: Record<string, Day>, date: string): { before: Side; after: Side } {
+  const side = (cs: Cycle[]): Side => {
+    const avg = (f: (c: Cycle) => number) => (cs.length ? Math.round((cs.reduce((t, c) => t + f(c), 0) / cs.length) * 10) / 10 : null);
+    const sym: Record<string, number> = {};
+    for (const c of cs) {
+      const seen = new Set<string>();
+      for (let d = c.start; d < c.next; d = addDays(d, 1)) for (const k of days[d]?.sym || []) seen.add(k);
+      for (const k of seen) sym[k] = (sym[k] || 0) + 1;
+    }
+    const inPeriod = (c: Cycle, f: (x: Day) => boolean) => { let n = 0; for (let d = c.period.start; d <= c.period.end; d = addDays(d, 1)) if (days[d] && f(days[d])) n++; return n; };
+    return {
+      n: cs.length,
+      len: avg((c) => c.length),
+      plen: avg((c) => c.period.len),
+      pain: avg((c) => { let m = 0; for (let d = c.period.start; d <= addDays(c.period.end, 1); d = addDays(d, 1)) m = Math.max(m, days[d]?.pain || 0); return m; }),
+      painDays: avg((c) => inPeriod(c, (x) => (x.pain || 0) >= 2)),
+      heavy: avg((c) => inPeriod(c, (x) => x.flow === 'heavy' || x.flow === 'xheavy')),
+      sym,
+    };
+  };
+  const ok = cycles.filter((c) => !c.excluded);
+  return { before: side(ok.filter((c) => c.next <= date).slice(-6)), after: side(ok.filter((c) => c.start >= date).slice(0, 6)) };
 }

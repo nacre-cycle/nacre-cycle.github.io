@@ -199,6 +199,7 @@ screen('history', () => {
     ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
     ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
+    ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
     ${tile('symstats', 'spark', t('Par symptôme'), t('Quand ça revient'))}
     ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
     ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}

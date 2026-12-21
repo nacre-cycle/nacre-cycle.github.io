@@ -20,6 +20,7 @@ export const PLUS_FEATURES = () => [
   { ic: 'pulse', title: t('Ce qui va avec quoi'), sub: t('Liens entre sommeil, stress, étiquettes et symptômes') },
   { ic: 'calendar', title: t('Mes moments'), sub: t('Vacances, compétition, examen : savoir à l\'avance si tes règles risquent de tomber dessus') },
   { ic: 'file', title: t('Carnet de consultation'), sub: t('Tes questions prêtes avant un rendez-vous, et ce qu\'on t\'a dit après') },
+  { ic: 'pill', title: t('Avant / après'), sub: t('Tes cycles avant et après un traitement ou une nouvelle contraception') },
   { ic: 'temp', title: t('Courbe de température détaillée'), sub: t('Ligne de base, mesures exclues, glaire et tests, cycles précédents, export en image') },
   { ic: 'print', title: t('Rapport santé complet'), sub: t('Plus de cycles, symptômes par phase, courbes') },
 ];
