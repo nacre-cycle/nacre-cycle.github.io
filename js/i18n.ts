@@ -56,11 +56,13 @@ export function t(key: string, p?: Record<string, string | number>): string {
 /** En français, 0 et 1 prennent le singulier (« 0 message »). */
 export const tn = (n: number, one: string, many: string) => t((lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1) ? one : many, { n });
 
+/** Français : « 1er janvier », pas « 1 janvier » (0.70.47). */
+const er = (x: string) => (lang === 'fr' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11er ') : x);
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang], o);
 /** « jeudi 19 décembre » */
-export const fmtLong = (s: string) => cap(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s)));
+export const fmtLong = (s: string) => cap(er(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s))));
 /** « 19 décembre » */
-export const fmtDM = (s: string) => fmt({ day: 'numeric', month: 'long' }).format(parse(s));
+export const fmtDM = (s: string) => er(fmt({ day: 'numeric', month: 'long' }).format(parse(s)));
 /** « 19 déc. 2026 » */
 /** « 17 sept. » */
 export const fmtDMs = (s: string) => fmt({ day: 'numeric', month: 'short' }).format(parse(s));

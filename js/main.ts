@@ -103,6 +103,8 @@ let shownDay = today();
 function refreshDay() {
   if (document.hidden || today() === shownDay) return;
   if (S.locked || !S.state || S.sheets.length) return;
+  // Le calendrier suit le nouveau mois s'il montrait celui du jour affiché (passage au 1er du mois, au Nouvel An…).
+  if (S.month === shownDay.slice(0, 7)) S.month = today().slice(0, 7);
   shownDay = today();
   render();
 }
