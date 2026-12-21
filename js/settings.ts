@@ -100,6 +100,8 @@ screen('settings', () => {
   <section class="list glass">
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
+    <div class="li">${icon('eye')}<span class="lt"><b>${t('Taille du texte')}</b></span></div>
+    <div style="padding:0 16px 14px"><div class="seg">${[0, 1, 2].map((k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(st.textSize || 0) === k}">${[t('Normale'), t('Grande'), t('Très grande')][k]}</button>`).join('')}</div></div>
     <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
     <div style="padding:0 16px 14px">${paletteRow()}</div>
     <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
@@ -397,3 +399,9 @@ sheetView('autolock', () => `<h2>${t('Verrouillage automatique')}</h2><p class="
 on('autolock', (el) => { commit((s) => { s.settings.autolock = Number(el.dataset.v); }); closeSheet(); });
 
 void openSheet; void render;
+
+on('set-zoom', (el) => {
+  commit((s) => { s.settings.textSize = Number(el.dataset.v) || 0; });
+  // Le zoom décale toute la page : on garde le réglage sous le doigt.
+  document.querySelector('[data-a="set-zoom"][aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
+});

@@ -95,6 +95,11 @@ export function applyTheme() {
   const dark = th === 'dark' || (th === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.dataset.palette = (st?.plus && st.palette) || 'perle';
+  // Taille du texte (0.66) : agrandit toute l'interface ; gardée en clair (non sensible) pour l'écran verrouillé.
+  let z = 0;
+  try { if (st) localStorage.setItem('nacre-z', String(st.textSize || 0)); z = Number(localStorage.getItem('nacre-z')) || 0; } catch { z = st?.textSize || 0; }
+  document.documentElement.style.zoom = z ? String([1, 1.12, 1.25][z] || 1) : '';
+  document.documentElement.dataset.z = String(z);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121018' : '#F6F3F1');
   let discreet = !!st?.discreet;
   try { if (st) localStorage.setItem('nacre-d', discreet ? '1' : '0'); else discreet = localStorage.getItem('nacre-d') === '1'; } catch {}
