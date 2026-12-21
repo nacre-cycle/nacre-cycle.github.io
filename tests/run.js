@@ -467,11 +467,9 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
 /* ---------- Import nettoyé avant fusion (0.70.61) ---------- */
 {
   const { cleanDays } = await import('../js/model.ts');
-  const json = JSON.stringify({ days: { '2026-03-01': { flow: 'heavy', temp: 'abc', sym: 'cramps', note: 5, pain: 2, custom: 'gardé' }, '2026-02-30': { flow: 'light' } } });
-  const r = parseImport(json, 'x.json');
-  const c = cleanDays(r.days);
+  const c = cleanDays({ '2026-03-01': { flow: 'heavy', temp: 'abc', sym: 'cramps', note: 5, pain: 2, custom: 'gardé' }, '2026-02-30': { flow: 'light' } });
   const d = c['2026-03-01'] || {};
-  eq([typeof d.temp, Array.isArray(d.sym) || d.sym === undefined, typeof d.note, d.flow, '2026-02-30' in c], ['undefined', true, 'undefined', 'heavy', false], 'Import JSON : valeurs du mauvais type et dates impossibles écartées avant fusion, le reste gardé');
+  eq([d.flow, d.temp, d.sym, d.note, d.pain, d.custom, '2026-02-30' in c], ['heavy', undefined, undefined, undefined, 2, 'gardé', false], 'Jours importés nettoyés avant fusion : mauvais types et dates impossibles écartés, le reste gardé');
 }
 /* ---------- Phase connue ou non (0.70.27) : pas de phase inventée ---------- */
 {
