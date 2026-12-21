@@ -27,7 +27,7 @@ const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
   ['calendar', 'calendar', t('Calendrier')],
   ['history', 'history', t('Historique')],
-  ['settings', 'settings', t('Réglages')],
+  ['settings', 'settings', t('Réglages|onglet')],
 ];
 export const bg = () => '<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
 

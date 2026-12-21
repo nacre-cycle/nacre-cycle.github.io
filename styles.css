@@ -828,6 +828,8 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html[data-z="1"] .tab, html[data-z="2"] .tab { font-size: 10px; letter-spacing: -.1px; }
+/* 0.70.30 : écran étroit + grand texte → la barre d'onglets garde sa taille normale (libellés entiers plutôt que « Aujourd'… »). */
+@media (max-width: 400px) { html[data-z="1"] .tabbar { zoom: .893; } html[data-z="2"] .tabbar { zoom: .8; } html[data-z="1"] .tab, html[data-z="2"] .tab { font-size: 11px; letter-spacing: 0; } }
 /* Légende du cercle : passe à la ligne plutôt que de déborder (texte agrandi, langues longues). */
 .legend { max-width: 100%; flex-wrap: wrap; row-gap: 4px; }
 /* Tuiles de l'historique : colonnes souples et césure (texte agrandi, allemand). */

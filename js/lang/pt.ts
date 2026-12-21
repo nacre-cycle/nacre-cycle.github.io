@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medicamentos",
   "Aussi noté : {l}": "Também anotado: {l}",
   "Tout noter": "Anotar tudo",
+  "Réglages|onglet": "Ajustes", // onglet court (320 px)
   "Nacre s'adapte mieux à ta situation : cycles très variables, retard, pilule, grossesse, post-partum, périménopause ou traitement hormonal. Plus de phase ni de fenêtre affirmée quand elle ne peut pas être estimée.": "O Nacre se adapta melhor à sua situação: ciclos muito variáveis, atraso, pílula, gravidez, pós-parto, perimenopausa ou tratamento hormonal. Nenhuma fase ou janela é afirmada quando não pode ser estimada.",
   "Baby blues ou dépression du post-partum ?": "Baby blues ou depressão pós-parto?",
   "Dans les jours qui suivent la naissance, beaucoup de personnes traversent un « baby blues » : pleurs, émotions à fleur de peau, anxiété, fatigue. Il passe en général dans les deux semaines.": "Nos dias após o parto, muitas pessoas passam por um “baby blues”: choro, emoções à flor da pele, ansiedade, cansaço. Costuma passar em até duas semanas.",
