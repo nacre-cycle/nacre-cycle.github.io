@@ -287,6 +287,7 @@ on('start-at', (el) => markStart(el.dataset.v!));
 on('start-pick', () => {
   const v = (document.getElementById('start-date') as HTMLInputElement)?.value;
   if (v && v <= today()) markStart(v);
+  else if (v) toast(t('Choisis une date passée.')); // 0.70.51 : ignorée sans rien dire
 });
 
 sheetView('endday', () => {

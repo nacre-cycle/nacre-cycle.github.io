@@ -1,6 +1,6 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
-import { S, on, onBack, onInput, view, commit, render } from './app.ts';
-import { addDays, today } from './core.ts';
+import { S, on, onBack, onInput, view, commit, render, toast } from './app.ts';
+import { addDays, today, isIso } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong } from './i18n.ts';
 import { modeLabel } from './labels.ts';
@@ -179,7 +179,12 @@ const next = () => { S.ob.step = Math.min(STEPS.length - 1, S.ob.step + 1); rend
 on('ob-next', next);
 on('ob-skip', next);
 on('ob-restore', () => { S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
-onInput('ob-last', (el) => { dr().lastStart = (el as HTMLInputElement).value || undefined; render(); });
+onInput('ob-last', (el) => {
+  // 0.70.51 : une date tapée dans le futur (le max du champ n'est pas toujours appliqué au clavier) était acceptée.
+  const v = (el as HTMLInputElement).value;
+  if (v && (!isIso(v) || v > today())) { (el as HTMLInputElement).value = dr().lastStart || ''; toast(t('Choisis une date passée.')); return; }
+  dr().lastStart = v || undefined; render();
+});
 on('ob-lastnow', () => { dr().lastStart = today(); render(); });
 on('ob-lastnone', () => { dr().lastStart = null; render(); });
 on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); render(); });
