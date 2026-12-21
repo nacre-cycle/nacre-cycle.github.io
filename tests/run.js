@@ -486,6 +486,9 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     i18n.setLang('fr');
     eq([i18n.fmtLong('2027-01-01'), i18n.fmtDM('2027-01-01'), i18n.fmtShort('2027-01-01'), i18n.fmtDMs('2027-01-11'), i18n.fmtDM('2027-01-21')], ['Vendredi 1er janvier', '1er janvier', '1er janv. 2027', '11 janv.', '21 janvier'], 'français : « 1er » pour le premier du mois seulement');
     i18n.setLang('en'); eq(i18n.fmtDM('2027-01-01'), '1 January', 'anglais : pas de « er »'); i18n.setLang('fr');
+    const pl = (l) => { i18n.setLang(l); return [0, 1, 2].map((n) => i18n.tn(n, 'one', 'many')).join(','); };
+    eq([pl('fr'), pl('pt'), pl('en'), pl('es'), pl('de'), pl('it')], ['one,one,many', 'one,one,many', 'many,one,many', 'many,one,many', 'many,one,many', 'many,one,many'], 'pluriels : 0 au singulier en français et portugais seulement');
+    i18n.setLang('fr');
   }
   setToday(null);
 }

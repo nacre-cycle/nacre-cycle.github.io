@@ -54,7 +54,8 @@ export function t(key: string, p?: Record<string, string | number>): string {
 }
 /** Pluriel simple : tn(3, '{n} jour', '{n} jours'). */
 /** En français, 0 et 1 prennent le singulier (« 0 message »). */
-export const tn = (n: number, one: string, many: string) => t((lang === 'fr' ? Math.abs(n) < 2 : Math.abs(n) === 1) ? one : many, { n });
+// 0.70.49 : le portugais (règle CLDR « one » = 0 et 1) suit le français ; en, es, de, it : singulier pour 1 seulement.
+export const tn = (n: number, one: string, many: string) => t((lang === 'fr' || lang === 'pt' ? Math.abs(n) < 2 : Math.abs(n) === 1) ? one : many, { n });
 
 /** Français : « 1er janvier », pas « 1 janvier » (0.70.47). */
 const er = (x: string) => (lang === 'fr' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11er ') : x);
