@@ -303,6 +303,8 @@ export const SOURCES2: Record<string, Src[]> = {
     S('NHS — Your post-pregnancy body', 'https://www.nhs.uk/baby/support-and-services/your-post-pregnancy-body/'),
     S('HAS — Contraception : prescriptions et conseils', 'https://www.has-sante.fr/jcms/c_1752432/fr/contraception-chez-la-femme-apres-une-grossesse'),
     S('Santé publique France — 1000 premiers jours', 'https://www.1000-premiers-jours.fr/fr'),
+    S('NHS — Postnatal depression', 'https://www.nhs.uk/mental-health/conditions/post-natal-depression/overview/'),
+    N3114,
   ],
   firstperiod: [
     S('NHS — Starting periods', 'https://www.nhs.uk/conditions/periods/starting-periods/'),

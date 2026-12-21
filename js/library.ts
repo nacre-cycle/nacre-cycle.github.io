@@ -46,7 +46,8 @@ export const libPages: Record<string, () => string> = {
     P(t('Les saignements des premières semaines (lochies) ne sont pas des règles. Ils diminuent peu à peu pendant 4 à 6 semaines.')) +
     P(t('Sans allaitement, les règles reviennent souvent 6 à 8 semaines après la naissance. Avec un allaitement, elles peuvent revenir bien plus tard, parfois après le sevrage.')) +
     P(t('<b>L\'ovulation a lieu avant le retour des règles</b> : une grossesse est possible avant les premières règles. Parle de contraception lors de la consultation après l\'accouchement.')) +
-    P(t('Les premiers cycles sont souvent irréguliers. Note-les quand ils reviennent : Nacre réapprendra ton rythme.'))),
+    P(t('Les premiers cycles sont souvent irréguliers. Note-les quand ils reviennent : Nacre réapprendra ton rythme.')) +
+    H(t('Baby blues ou dépression du post-partum ?')) + P(t('Dans les jours qui suivent la naissance, beaucoup de personnes traversent un « baby blues » : pleurs, émotions à fleur de peau, anxiété, fatigue. Il passe en général dans les deux semaines.')) + P(t('Si la tristesse, l\'anxiété ou le sentiment de ne pas y arriver durent plus longtemps, s\'aggravent, ou apparaissent plus tard (jusqu\'à un an après la naissance), il peut s\'agir d\'une dépression du post-partum. Elle est fréquente, elle n\'est la faute de personne, et elle se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI.')) + P(t('<b>En cas d\'idées noires ou de pensées de te faire du mal</b>, appelle le 3114 (France, gratuit, 24 h sur 24) ou le numéro d\'urgence de ton pays.'))),
   firstperiod: () => page(t('Les premières règles'),
     P(t('Les premières règles arrivent en général entre 10 et 16 ans, environ deux ans après le début du développement des seins.')) +
     P(t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, parfois plus. C\'est normal, le temps que le corps trouve son rythme.')) +
@@ -177,7 +178,7 @@ const PICKS: Record<string, string[]> = {
   fertile: ['discharge', 'phases', 'contraception', 'sport'], // 0.70.16 : pas d'article « avoir un bébé » sans l'avoir choisi (mode conception)
   luteal: ['pms', 'mood', 'sleep', 'food'],
   pregnancy: ['earlypreg', 'food', 'infections', 'emergency'], // 0.70.23 : « Sommeil et cycle » (avant les règles) n'a pas sa place ici
-  postpartum: ['postpartum', 'mood', 'sleep', 'contraception'],
+  postpartum: ['postpartum', 'contraception', 'food', 'help'], // 0.70.24 : plus d'articles « avant les règles » ; l'humeur est dans l'article post-partum
   perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
   conception: ['conceive', 'discharge', 'phases', 'food'],
   other: ['phases', 'discharge', 'protections', 'mood', 'infections'],

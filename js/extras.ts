@@ -263,6 +263,14 @@ export function pregnancyTools(): string {
 }
 
 /* ---------- Après l'accouchement : retour possible de l'ovulation ---------- */
+// 0.70.24 : post-partum, humeur basse notée souvent → en parler (jamais un diagnostic).
+export function postpartumMood(s: State): string {
+  if (s.profile.mode !== 'postpartum') return '';
+  let n = 0;
+  for (let i = 0; i < 14; i++) if ((s.days[addDays(today(), -i)]?.mood || []).some((m) => m === 'sad' || m === 'anxious' || m === 'low')) n++;
+  if (n < 5) return '';
+  return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Tu as noté une humeur triste, anxieuse ou sans énergie plusieurs jours ces deux dernières semaines. Après une naissance, c\'est fréquent, et ça se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI.')}</p><button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></section>`;
+}
 export function postpartumOvulation(s: State): string {
   const p = s.profile;
   if (p.mode !== 'postpartum' || !p.birth) return '';

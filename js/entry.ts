@@ -19,10 +19,10 @@ export function symList(date = today()) {
   const s = S.state.settings;
   let base = [...SYMPTOMS];
   // 0.70.23 : enceinte, les symptômes de grossesse d'abord (avant les crampes ou l'acné du cycle).
-  if (S.state.profile.mode === 'pregnancy') { const first = ['nausea', 'fatigue', 'breasts', 'backache', 'digestive']; base = [...first, ...base.filter((k) => !first.includes(k))]; }
+  if (S.state.profile.mode === 'pregnancy' || S.state.profile.mode === 'postpartum') { const first = S.state.profile.mode === 'pregnancy' ? ['nausea', 'fatigue', 'breasts', 'backache', 'digestive'] : ['fatigue', 'breasts', 'backache', 'digestive']; base = [...first, ...base.filter((k) => !first.includes(k))]; }
   if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
   if (S.state.profile.irregular) base.push('hair');
-  const ps = S.state.profile.mode === 'pregnancy' ? S.state.profile.pregStart : undefined; // enceinte : seul l'usage depuis le début de la grossesse compte
+  const ps = S.state.profile.mode === 'pregnancy' ? S.state.profile.pregStart : S.state.profile.mode === 'postpartum' ? S.state.profile.birth : undefined; // enceinte : seul l'usage depuis le début de la grossesse compte
   return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym])], usage(S.state, 'sym', date, ps ? Math.max(1, diff(ps, today())) : 180));
 }
 export const moodList = (date = today()) => byUsage([...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood], usage(S.state, 'mood', date));
