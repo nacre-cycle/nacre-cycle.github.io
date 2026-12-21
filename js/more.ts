@@ -76,7 +76,7 @@ const PHASES = () => ({
 } as Record<string, string[]>);
 export function phaseCard(s: State, a: Analysis): string {
   const p = phaseOf(a);
-  if (!p) return '';
+  if (!p || a.late >= 5) return ''; // en retard, la phase n'est plus connue : on ne l'affirme pas
   const [title, text] = p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];

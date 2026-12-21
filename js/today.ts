@@ -144,7 +144,8 @@ function nextCard() {
   const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles');
   const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
   let fert = '';
-  if (a.fertile && a.kind === 'normal') {
+  // 0.70.16 : en retard, une fenêtre déjà passée n'apporte rien (et le cycle a pu se décaler) : on ne la répète pas.
+  if (a.fertile && a.kind === 'normal' && !(a.late > 0 && a.fertile.to < T && !a.ovuConfirmed)) {
     const past = a.fertile.to < T;
     fert = past && a.ovuConfirmed
       ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
@@ -179,7 +180,7 @@ function alertsHtml() {
   const list = visibleAlerts(S.state, S.a);
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
-    <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text)}</p>
+    <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>
     <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link === 'late' ? 'late' : 'emergency'}">${x.link === 'late' ? t('Causes possibles') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }

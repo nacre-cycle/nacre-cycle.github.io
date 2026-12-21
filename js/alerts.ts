@@ -4,7 +4,7 @@ import { addDays, diff } from './core.ts';
 import { getAge, isTeen, maxPain, type Analysis, type Period } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
-export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' }
+export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late'; p?: Record<string, string | number> }
 
 export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10'];
 
@@ -76,7 +76,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Retard : fin de la fourchette + 5 jours.
   if (a.kind === 'normal' && !pp && !peri && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
-    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles sont en retard de 5 jours ou plus. Ça peut venir du stress, d\'un voyage, d\'une maladie, du sport, d\'un changement de poids, ou d\'une grossesse. Si une grossesse est possible, un test peut te rassurer.', link: 'late' });
+    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Ça peut venir du stress, d\'un voyage, d\'une maladie, du sport, d\'un changement de poids, ou d\'une grossesse. Si une grossesse est possible, un test peut te rassurer.', link: 'late', p: { n: a.late } });
   }
 
   // Plus de règles depuis 90 jours.
