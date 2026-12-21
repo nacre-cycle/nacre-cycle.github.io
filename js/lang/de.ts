@@ -177,7 +177,7 @@ const d: Record<string, string> = {
   "Dans Nacre, le score de flux (protections comptées) et les jours abondants donnent des éléments concrets à montrer en consultation.": "In Nacre liefern der Blutungs-Score (gezählte Produkte) und die starken Tage konkrete Anhaltspunkte, die du beim Arzttermin zeigen kannst.",
   "Migraines et règles": "Migräne und Periode",
   "Chez beaucoup de personnes qui ont des migraines, les crises sont plus fréquentes autour des règles : des 2 jours avant jusqu'au 3e jour des règles. On parle de migraine menstruelle. Elle serait liée à la baisse des œstrogènes à ce moment du cycle.": "Bei vielen Menschen mit Migräne sind die Anfälle rund um die Periode häufiger: von 2 Tagen davor bis zum 3. Tag der Periode. Man spricht von menstrueller Migräne. Sie hängt vermutlich mit dem Abfall des Östrogens zu diesem Zeitpunkt im Zyklus zusammen.",
-  "La reconnaître": "Sie erkennen",
+  "La reconnaître": "Woran man sie erkennt",
   "Une migraine n'est pas un simple mal de tête : douleur souvent d'un côté, qui bat, aggravée par l'effort, avec parfois nausées, gêne à la lumière ou au bruit. Les crises autour des règles sont souvent plus longues.": "Eine Migräne ist nicht einfach Kopfweh: Der Schmerz ist oft einseitig, pochend, wird bei Anstrengung schlimmer, manchmal mit Übelkeit oder Licht- bzw. Lärmempfindlichkeit. Anfälle rund um die Periode dauern oft länger.",
   "Ce qui peut aider": "Was helfen kann",
   "noter tes crises dans Nacre (symptôme « maux de tête ») : au bout de 2 ou 3 cycles, tu verras si elles reviennent au même moment ;": "deine Anfälle in Nacre eintragen (Symptom „Kopfschmerzen“): Nach 2 oder 3 Zyklen siehst du, ob sie zur gleichen Zeit wiederkommen;",
