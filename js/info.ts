@@ -119,9 +119,9 @@ function reportHtml() {
   const p = s.profile;
   const cs = a.cycles.slice(-12).reverse();
   const symCount = (from: string, to: string) => {
-    const c: Record<string, number> = {};
-    for (let d = from; d <= to; d = addDays(d, 1)) for (const k of s.days[d]?.sym || []) c[k] = (c[k] || 0) + 1;
-    return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => symLabel(k)).join(', ');
+    const c: Record<string, number> = {}, hi: Record<string, number> = {};
+    for (let d = from; d <= to; d = addDays(d, 1)) for (const k of s.days[d]?.sym || []) { c[k] = (c[k] || 0) + 1; if (s.days[d]?.symHi?.includes(k)) hi[k] = (hi[k] || 0) + 1; }
+    return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => symLabel(k) + (hi[k] ? ' ++' : '')).join(', ');
   };
   const rows = cs.map((c) => {
     const fl = maxFlow(s, c.period);
@@ -136,7 +136,7 @@ function reportHtml() {
   <p>${t('Cycles complets notés')} : ${st.n} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   ${a.lastStart ? `<p>${t('Dernières règles le {d}.', { d: fmtShort(a.lastStart) })}</p>` : ''}
   <h2>${t('Derniers cycles')}</h2>
-  <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>
+  <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
   ${reportPlus()}${reportTemp()}${reportQuestions()}

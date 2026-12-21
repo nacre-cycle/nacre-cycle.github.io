@@ -103,14 +103,15 @@ sheetView('symstats', (sh) => {
     for (let j = 0; j < maxLen; j++) {
       const d = addDays(st, j);
       const on = j < len && !!s.days[d]?.[f]?.includes(k);
-      cells += `<i class="${j >= len ? 'off' : on ? 'on' : ''}${s.days[d]?.flow && j < len ? ' fl' : ''}"></i>`;
+      const hi = on && f === 'sym' && !!s.days[d]?.symHi?.includes(k);
+      cells += `<i class="${j >= len ? 'off' : on ? (hi ? 'on hi' : 'on') : ''}${s.days[d]?.flow && j < len ? ' fl' : ''}"></i>`;
     }
     return `<div class="hrow"><span>${fmtDMs(st)}</span><div class="hcells">${cells}</div></div>`;
   }).reverse().join('');
   // Jour du cycle le plus fréquent.
   const byDay: number[] = [];
-  let total = 0;
-  starts.forEach((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st, j = 1; x <= end; x = addDays(x, 1), j++) if (s.days[x]?.[f]?.includes(k)) { byDay[j] = (byDay[j] || 0) + 1; total++; } });
+  let total = 0, strong = 0;
+  starts.forEach((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st, j = 1; x <= end; x = addDays(x, 1), j++) if (s.days[x]?.[f]?.includes(k)) { byDay[j] = (byDay[j] || 0) + 1; total++; if (f === 'sym' && s.days[x]?.symHi?.includes(k)) strong++; } });
   let peak = 0; byDay.forEach((v, j) => { if (v > (byDay[peak] || 0)) peak = j; });
   const toLate = a.periods.length && a.len ? Math.round(a.len) - peak + 1 : 0;
   const summary = total < 3 ? t('Pas encore assez de jours notés pour voir un rythme.')
@@ -118,9 +119,9 @@ sheetView('symstats', (sh) => {
     : t('Surtout vers le jour {d} de ton cycle.', { d: peak });
   return `<h2>${t('Analyse par symptôme')}</h2>
   <div class="chips scrollx" style="margin-top:10px">${keys.slice(0, 24).map((x) => `<button class="chip" data-a="ss-pick" data-f="${x.f}" data-v="${esc(x.k)}" aria-pressed="${x.f === f && x.k === k}">${lab(x.f, x.k)}</button>`).join('')}</div>
-  <p class="muted" style="margin:12px 0 4px"><b>${lab(f, k)}</b> · ${tn(total, 'noté {n} jour sur tes derniers cycles', 'noté {n} jours sur tes derniers cycles')}. ${summary}</p>
+  <p class="muted" style="margin:12px 0 4px"><b>${lab(f, k)}</b> · ${tn(total, 'noté {n} jour sur tes derniers cycles', 'noté {n} jours sur tes derniers cycles')}${strong ? ` (${tn(strong, 'dont {n} avec une intensité forte', 'dont {n} avec une intensité forte')})` : ''}. ${summary}</p>
   ${starts.length ? `<div class="heat" role="img" aria-label="${t('Jours où c\'est noté, cycle par cycle')}">${rows}<div class="hrow axis"><span></span><div class="hcells"><b style="grid-column:1 / span 4">1</b><b style="grid-column:10 / span 4">10</b><b style="grid-column:20 / span 4">20</b><b style="grid-column:30 / span 4">30</b></div></div></div>
-  <p class="small"><i class="lg on"></i> ${t('noté')} · <i class="lg fl"></i> ${t('règles')} · ${t('une ligne par cycle, du jour 1 au jour 40')}</p>` : `<p class="small">${t('La carte apparaîtra après tes premières règles notées.')}</p>`}
+  <p class="small"><i class="lg on"></i> ${t('noté')} · ${strong ? `<i class="lg on hi"></i> ${t('intensité forte')} · ` : ''}<i class="lg fl"></i> ${t('règles')} · ${t('une ligne par cycle, du jour 1 au jour 40')}</p>` : `<p class="small">${t('La carte apparaîtra après tes premières règles notées.')}</p>`}
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
 on('ss-pick', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.f = el.dataset.f; sh.k = el.dataset.v; render(); });

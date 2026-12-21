@@ -840,3 +840,4 @@ html[data-z="1"] .tab, html[data-z="2"] .tab { font-size: 10px; letter-spacing: 
 .chip[data-hold] { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .hold-hint { margin: 6px 0 0; }
 html[data-theme="dark"] .chip .hi-b { color: var(--rose-l); }
+.hcells i.on.hi, .lg.on.hi { background: var(--rose); }
