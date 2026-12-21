@@ -1,7 +1,12 @@
 // Calculs de dates purs (sans affichage), testés par tests/run.js : rappels personnalisés, prévisions à 12 cycles, moments.
 import { addDays, diff } from './core.ts';
 import type { Analysis, Cycle } from './cycles.ts';
-import type { Day } from './model.ts';
+import type { Day, State } from './model.ts';
+
+/** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
+ * avec des cycles très variables ou pendant un retard : l'ovulation n'y est pas estimable, la phase serait inventée.
+ * Une montée de température confirmée reste une vraie information. */
+export const phaseKnown = (s: State, a: Analysis) => !!a.ovuConfirmed || !(s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5);
 
 /** Fenêtres des 12 prochaines règles : centre + n × durée, marge qui s'élargit (2 jours par cycle, plafonnée à 10). */
 export function forecast(a: Analysis, n = 12) {

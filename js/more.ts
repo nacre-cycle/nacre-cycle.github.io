@@ -8,7 +8,7 @@ import { t, tn, fmtShort, fmtNum, fmtDMs } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import type { Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
-import { cycleDay } from './when.ts';
+import { cycleDay, phaseKnown } from './when.ts';
 import type { Day, State } from './model.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '') =>
@@ -76,9 +76,9 @@ const PHASES = () => ({
 } as Record<string, string[]>);
 export function phaseCard(s: State, a: Analysis): string {
   const p = phaseOf(a);
-  if (!p || a.late >= 5) return ''; // en retard, la phase n'est plus connue : on ne l'affirme pas
+  if (!p) return '';
   // 0.70.21 : périménopause ou cycles très variables : l'ovulation n'est pas estimable, une phase hors règles serait inventée.
-  if (p !== 'period' && (s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide)) return ''; // testostérone : les phases « œstrogènes / progestérone » ne s'appliquent pas
+  if (p !== 'period' && !phaseKnown(s, a)) return '';
   const [title, text] = p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];

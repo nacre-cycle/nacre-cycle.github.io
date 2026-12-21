@@ -3,6 +3,7 @@
 // Aucun calcul nouveau : tout vient de l'analyse du cycle (cycles.ts).
 import { S, on, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
+import { phaseKnown } from './when.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDMs, fmtWd } from './i18n.ts';
 import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
@@ -30,7 +31,7 @@ function dayKind(s: State, a: Analysis, d: string): Kind {
   if (a.ovuConfirmed) return d > a.ovuConfirmed ? 'luteal' : 'follicular';
   // 0.70.26 : comme la carte de phase, pas de phase inventée quand l'ovulation n'est pas estimable
   // (périménopause, testostérone, cycles très variables, retard).
-  if (s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5) return 'none';
+  if (!phaseKnown(s, a)) return 'none';
   if (ovEnd) return d > ovEnd ? 'luteal' : 'follicular';
   return diff(a.lastStart, d) + 1 <= Math.round(a.len / 2) ? 'follicular' : 'luteal';
 }

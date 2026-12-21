@@ -440,6 +440,25 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const semi = csvText(days, { notes: false }).replace(/,/g, ';');
   eq(parseImport(semi, 'x.csv').days['2026-01-14'].temp, 36.65, 'CSV Nacre : séparateur « ; » d\'un tableur français');
 }
+/* ---------- Phase connue ou non (0.70.27) : pas de phase inventée ---------- */
+{
+  const { phaseKnown } = await import('../js/when.ts');
+  const reg = make([28, 28, 28, 28, 28]);
+  const T = addDays(reg.last, 10);
+  eq(phaseKnown(reg.s, analyze(reg.s, T)), true, 'phase connue : cycles réguliers');
+  const peri = make([28, 28, 28, 28, 28], { mode: 'perimenopause' });
+  eq(phaseKnown(peri.s, analyze(peri.s, T)), false, 'phase inconnue : périménopause');
+  const horm = make([28, 28, 28, 28, 28], { mode: 'hormone' });
+  eq(phaseKnown(horm.s, analyze(horm.s, T)), false, 'phase inconnue : traitement hormonal');
+  const irr = make([38, 72, 45, 80, 41, 63]);
+  eq(phaseKnown(irr.s, analyze(irr.s, addDays(irr.last, 10))), false, 'phase inconnue : cycles très variables');
+  const late = analyze(reg.s, addDays(reg.last, 40));
+  ok(late.late >= 5, 'retard détecté à J41');
+  eq(phaseKnown(reg.s, late), false, 'phase inconnue : retard de 5 jours ou plus');
+  // L'alerte de retard donne le vrai nombre de jours (0.70.17).
+  const a6 = computeAlerts(reg.s, late).find((x) => x.id === 'A6');
+  eq(a6?.p?.n, late.late, 'alerte retard : nombre de jours exact');
+}
 /* ---------- Prévisions passées (backtest.ts) ---------- */
 {
   const { backtest } = await import('../js/backtest.ts');
