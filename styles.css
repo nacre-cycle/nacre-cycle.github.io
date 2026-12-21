@@ -882,3 +882,9 @@ html[data-theme="dark"] .toast-undo { color: var(--rose-l); }
 
 /* Focus posé par le code sur le titre d'une feuille (lecteur d'écran) : pas de contour au toucher (0.70.3) */
 .sheet-body h2[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+/* 0.70.60 : un texte saisi fait d'un seul long mot (lien, étiquette) élargissait la page à 320 px (défilement de côté,
+   barre d'onglets décalée). Coupé seulement quand il ne tient pas ; mise en page des textes normaux inchangée (mesurée). */
+.alert > *, .vq .grow, .li .lt { min-width: 0; }
+.alert b, .alert span, .vq .grow, .li .lt, .chip { overflow-wrap: anywhere; }
+.chip { max-width: 100%; }
