@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.70', [t("Effacer un jour, un rendez-vous ou un moment se fait d'un geste, sans fenêtre de confirmation : un bouton « Annuler » reste affiché quelques secondes en cas d'erreur.")]],
   ['0.69', [t('Import depuis Apple Santé : choisis le fichier export.zip (règles, température, tests, glaire, symptômes). Même un très gros export est lu sur ton téléphone, sans rien envoyer.')]],
   ['0.68', [t('« Tes prévisions passées » : une petite frise par cycle montre la fourchette prévue et le jour où tes règles sont arrivées.')]],
   ['0.67', [t('Symptômes : un appui long marque une intensité forte (++), visible dans le calendrier et dans l\'export CSV.'), t('Les jours d\'intensité forte apparaissent dans l\'analyse par symptôme et dans le rapport pour un ou une professionnelle.')]],
