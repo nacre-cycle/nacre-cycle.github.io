@@ -173,7 +173,12 @@ export function normalize(s: any): State {
   if (st.ba !== undefined && !(obj(st.ba) && isIso(st.ba.date))) delete st.ba;
   if (st.kit !== undefined && !(obj(st.kit) && Array.isArray(st.kit.items) && Array.isArray(st.kit.done))) delete st.kit;
   const profile = typed(d.profile, s.profile);
-  for (const k of ['cycleLen', 'periodLen']) if ((profile as any)[k] !== undefined && !(typeof (profile as any)[k] === 'number' && isFinite((profile as any)[k]))) delete (profile as any)[k];
+  // 0.70.57 : mêmes bornes que les réglages (15 à 90 j, 1 à 15 j) ; une valeur hors limites (sauvegarde modifiée) faussait les prévisions.
+  for (const [k, lo, hi] of [['cycleLen', 15, 90], ['periodLen', 1, 15]] as const) {
+    const v = (profile as any)[k];
+    if (v !== undefined && !(typeof v === 'number' && isFinite(v) && v >= lo && v <= hi)) delete (profile as any)[k];
+    else if (v !== undefined) (profile as any)[k] = Math.round(v);
+  }
   const alerts = typed(d.alerts, s.alerts);
   alerts.log = alerts.log.filter((l: any) => l && typeof l === 'object' && typeof l.id === 'string');
   return {
