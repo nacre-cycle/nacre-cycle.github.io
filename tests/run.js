@@ -268,6 +268,11 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   for (const c of cases) { try { await openFile(c, 'mot de passe'); } catch { refused++; } }
   eq([refused, Date.now() - t0 < 4000], [cases.length, true], 'sauvegarde modifiée, tronquée ou piégée (itérations absurdes) : refus propre et rapide');
 }
+{ // 0.70.41 : sauvegarde abîmée → on garde le lisible, on écarte les valeurs du mauvais type.
+  const { normalize } = await import('../js/model.ts');
+  const st = normalize({ days: { '2026-12-01': { flow: 'medium', sym: 'cramps', mood: ['sad', 3], temp: 'abc', note: 5, pain: 2 }, '2026-02-30': { flow: 'heavy' }, 'xx': {}, '2026-12-02': true, '2026-12-03': { flow: 'bogus', weight: 60 } } });
+  eq(JSON.stringify(st.days), JSON.stringify({ '2026-12-01': { flow: 'medium', mood: ['sad'], pain: 2 }, '2026-12-03': { weight: 60 } }), 'sauvegarde abîmée : valeurs invalides écartées, le reste gardé');
+}
 /* ---------- Imports ---------- */
 {
   const drip = 'date,bleeding.value,bleeding.exclude,temperature.value,note.value\n2026-01-03,2,false,36.5,\n2026-01-04,3,false,,hello\n2026-01-10,0,false,,\n';

@@ -1,5 +1,5 @@
 // Modèle de données de Nacre : tout ce que l'utilisatrice note, ses réglages, et l'état par défaut.
-import { today } from './core.ts';
+import { today, isIso } from './core.ts';
 
 export type Flow = 'spotting' | 'light' | 'medium' | 'heavy' | 'xheavy';
 export const FLOWS: Flow[] = ['spotting', 'light', 'medium', 'heavy', 'xheavy'];
@@ -169,8 +169,43 @@ export function normalize(s: any): State {
     settings: { ...d.settings, ...(s.settings || {}), show: { ...d.settings.show, ...(s.settings?.show || {}) }, remind: { ...d.settings.remind, ...(s.settings?.remind || {}) } },
     cycles: { ...d.cycles, ...(s.cycles || {}) },
     alerts: { ...d.alerts, ...(s.alerts || {}) },
-    days: s.days && typeof s.days === 'object' ? s.days : {},
+    days: cleanDays(s.days),
   };
+}
+
+// 0.70.41 : une sauvegarde abîmée ou modifiée à la main (symptômes en texte, température « abc », date impossible…)
+// faisait planter l'affichage. On garde tout ce qui est lisible et on écarte seulement les valeurs du mauvais type.
+const LISTS = ['painAreas', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
+const NUMS = ['pain', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
+const TEXTS = ['dis', 'sex', 'pill', 'lh', 'mucus', 'ptest', 'lochia', 'note'];
+const okDate = (k: string) => isIso(k);
+export function cleanDay(v: any): Day | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const d: any = { ...v };
+  if (d.flow !== undefined && !FLOWS.includes(d.flow)) delete d.flow;
+  for (const k of LISTS) if (d[k] !== undefined) {
+    if (!Array.isArray(d[k])) delete d[k];
+    else d[k] = d[k].filter((x: unknown) => typeof x === 'string');
+  }
+  for (const k of NUMS) if (d[k] !== undefined && !(typeof d[k] === 'number' && isFinite(d[k]))) delete d[k];
+  for (const k of TEXTS) if (d[k] !== undefined && typeof d[k] !== 'string') delete d[k];
+  for (const k of ['auto', 'tempOut', 'night']) if (d[k] !== undefined && typeof d[k] !== 'boolean') delete d[k];
+  if (d.pbac !== undefined && (typeof d.pbac !== 'object' || !d.pbac || Array.isArray(d.pbac))) delete d.pbac;
+  for (const k of ['kicks', 'contr']) if (d[k] !== undefined) {
+    if (!Array.isArray(d[k])) delete d[k];
+    else d[k] = d[k].filter((x: any) => x && typeof x === 'object' && typeof x.s === 'number');
+  }
+  return d;
+}
+function cleanDays(days: any): Record<string, Day> {
+  if (!days || typeof days !== 'object' || Array.isArray(days)) return {};
+  const out: Record<string, Day> = {};
+  for (const k of Object.keys(days)) {
+    if (!okDate(k)) continue;
+    const d = cleanDay(days[k]);
+    if (d) out[k] = d;
+  }
+  return out;
 }
 
 /** Un jour est-il vide (rien de noté) ? */
