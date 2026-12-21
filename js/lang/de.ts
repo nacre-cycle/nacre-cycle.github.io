@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "D'après tes cycles : {c} jours · règles de {p} jours": "Laut deinen Zyklen: {c} Tage · Periode von {p} Tagen",
+  "Rien de noté aujourd'hui.": "Heute nichts eingetragen.",
   "Tu viens de Flo, Clue, drip ou Apple Santé ? Tu peux aussi reprendre ton historique ici.": "Du kommst von Flo, Clue, drip oder Apple Health? Du kannst deinen Verlauf auch hier übernehmen.",
   "Apple Santé": "Apple Health",
   "Lecture de l'export Apple Santé… cela peut prendre un moment.": "Apple-Health-Export wird gelesen … das kann einen Moment dauern.",

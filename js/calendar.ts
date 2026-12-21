@@ -127,7 +127,7 @@ function dayPeek(d: string): string {
   return `<div class="peek" aria-live="polite">
     <div class="peek-h"><b>${d === T ? t('Aujourd\'hui') : fmtLong(d)}</b>${cd ? `<span class="small">${t('Jour {n} du cycle', { n: cd })}</span>` : ''}</div>
     ${status.length ? `<div class="peek-st">${status.join('')}</div>` : ''}
-    ${chips ? `<div class="chips peek-c">${chips}</div>` : (d <= T && empty ? `<p class="small" style="margin:6px 0 0">${t('Rien de noté ce jour-là.')}</p>` : '')}
+    ${chips ? `<div class="chips peek-c">${chips}</div>` : (d <= T && empty ? `<p class="small" style="margin:6px 0 0">${d === T ? t('Rien de noté aujourd\'hui.') : t('Rien de noté ce jour-là.')}</p>` : '')}
     ${note}${action}
   </div>`;
 }
@@ -200,7 +200,7 @@ screen('history', () => {
     ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
     ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
-    ${tile('symstats', 'spark', t('Par symptôme'), t('Quand ça revient'))}
+    ${tile('symstats', 'search', t('Par symptôme'), t('Quand ça revient'))}
     ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
     ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
     ${tile('visits', 'file', t('Consultations'), t('Mes questions, ce qu\'on m\'a dit'), true)}

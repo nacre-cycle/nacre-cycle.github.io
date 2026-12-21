@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "D'après tes cycles : {c} jours · règles de {p} jours": "From your cycles: {c} days · period of {p} days",
+  "Rien de noté aujourd'hui.": "Nothing logged today.",
   "Tu viens de Flo, Clue, drip ou Apple Santé ? Tu peux aussi reprendre ton historique ici.": "Coming from Flo, Clue, drip or Apple Health? You can also bring your history over here.",
   "Apple Santé": "Apple Health",
   "Lecture de l'export Apple Santé… cela peut prendre un moment.": "Reading the Apple Health export… this may take a moment.",
