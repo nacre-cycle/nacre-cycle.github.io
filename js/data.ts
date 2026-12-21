@@ -7,7 +7,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtShort } from './i18n.ts';
 import { mergeDays, parseImport, summary, unzipTexts, type ImportResult } from './importers.ts';
 import { readAppleStream, zipEntryStream } from './apple.ts';
-import { normalize, isEmptyDay, type Day, type Flow, type State } from './model.ts';
+import { normalize, isEmptyDay, cleanDays, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
 import { csvText } from './csv.ts';
 
@@ -174,7 +174,7 @@ on('im-restore', (el) => {
 on('im-other', () => {
   const r: ImportResult = S.sheets[S.sheets.length - 1].result;
   const snap = JSON.stringify(S.state);
-  commit((s) => { dropDemo(s); s.days = mergeDays(s.days, r.days); });
+  commit((s) => { dropDemo(s); s.days = mergeDays(s.days, cleanDays(r.days)); }); // 0.70.61 : jours importés nettoyés comme une sauvegarde
   closeAll();
   offerUndo(snap, t('Import terminé.'));
 });

@@ -248,7 +248,7 @@ export function cleanDay(v: any): Day | null {
   }
   return d;
 }
-function cleanDays(days: any): Record<string, Day> {
+export function cleanDays(days: any): Record<string, Day> {
   if (!days || typeof days !== 'object' || Array.isArray(days)) return {};
   const out: Record<string, Day> = {};
   for (const k of Object.keys(days)) {
