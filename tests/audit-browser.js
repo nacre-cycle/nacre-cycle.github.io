@@ -10,6 +10,12 @@ window.__audit = async (only) => {
   const check = (label, root) => {
     const els = [...root.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement) && (e.offsetParent !== null) && !e.closest('details:not([open]) > :not(summary)'));
     for (const e of els) {
+      // Accessibilité : tout contrôle doit avoir un nom lisible par un lecteur d'écran.
+      if (e.matches('button, a[href], input:not([type=hidden]), select, textarea')) {
+        const lb = e.getAttribute('aria-labelledby');
+        const nm = (e.getAttribute('aria-label') || e.getAttribute('title') || (e.tagName === 'BUTTON' || e.tagName === 'A' ? e.textContent : '') || (lb && document.getElementById(lb)?.textContent) || (e.id && document.querySelector(`label[for="${CSS.escape(e.id)}"]`)?.textContent) || e.closest('label')?.textContent || '').trim();
+        if (!nm) issues.push(`${label} | sans nom accessible | ${e.tagName}.${e.className} ${e.dataset.a || e.dataset.in || ''}`);
+      }
       const r = e.getBoundingClientRect(); if (!r.width) continue;
       const sa = scrollAnc(e);
       if (!sa && (r.right > W + 1 || r.left < -1)) issues.push(`${label} | hors écran | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${Math.round(r.left)}-${Math.round(r.right)}`);
