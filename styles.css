@@ -849,3 +849,14 @@ html[data-theme="dark"] .chip .hi-b { color: var(--rose-l); }
 .bt-dot.ok { background: color-mix(in srgb, var(--mint) 80%, var(--ink)); }
 i.lg.bt-lg { background: color-mix(in srgb, var(--lilac) 45%, transparent); width: 16px; border-radius: 5px; }
 i.lg.bt-lgd { background: var(--ink2); border-radius: 50%; }
+/* Animations discrètes des écrans de la nuit (0.70) ; coupées si le téléphone demande moins d'animations. */
+.stage .on i { transform-origin: left; animation: growx .5s cubic-bezier(.2,.8,.2,1) both; }
+.stage > div:nth-child(2) i { animation-delay: .12s; }
+.stage > div:nth-child(3) i { animation-delay: .24s; }
+.bt-range { transform-origin: left; animation: growx .45s cubic-bezier(.2,.8,.2,1) both; }
+.bt-dot { animation: numin .35s .3s cubic-bezier(.2,.8,.2,1) both; }
+.btl li:nth-child(2) .bt-range, .btl li:nth-child(2) .bt-dot { animation-delay: .06s, .36s; }
+.btl li:nth-child(3) .bt-range, .btl li:nth-child(3) .bt-dot { animation-delay: .12s, .42s; }
+.btl li:nth-child(n+4) .bt-range, .btl li:nth-child(n+4) .bt-dot { animation-delay: .18s, .48s; }
+.chip.hi .hi-b { display: inline-block; animation: numin .3s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .stage .on i, .bt-range, .bt-dot, .chip.hi .hi-b { animation: none !important; } }
