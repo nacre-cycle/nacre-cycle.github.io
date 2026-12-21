@@ -96,7 +96,7 @@ sheetView('day', (sh) => {
     <h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>
     ${tags ? '' : `<p class="small" style="margin-top:4px">${t('Ce que tu veux suivre en plus : sport, alcool, stress, voyage…')}</p>`}
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
-    <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
+    <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" aria-labelledby="sec-note" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
     <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
     ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button></div>`}
     <div class="dfoot"><button class="btn" data-a="sheet-close">${t('Terminé')}${nNoted ? ` <span class="dcount">${nNoted}</span>` : ''}</button></div>`;

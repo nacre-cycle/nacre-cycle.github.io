@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "Rechercher dans la bibliothèque": "Search the library",
   "Taille du texte": "Text size",
   "Normale": "Normal",
   "Grande": "Large",

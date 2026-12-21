@@ -25,7 +25,7 @@ sheetView('visits', (sh) => {
   ${past.length ? `<p class="section-title">${t('Passées')}</p><section class="list glass">${past.slice(0, 20).map(row).join('')}</section>` : ''}
   <p class="section-title">${t('Nouveau rendez-vous')}</p>
   <section class="card glass mrform">
-    <label class="lab">${t('Avec qui ?')}</label>
+    <label class="lab" for="vi-who">${t('Avec qui ?')}</label>
     <div class="chips">${WHO().map((w) => `<button class="chip sm" data-a="vi-who" data-v="${esc(w)}" aria-pressed="${sh.who === w}">${w}</button>`).join('')}</div>
     <input class="field" id="vi-who" maxlength="40" placeholder="${t('Ou écris-le')}" value="${esc(WHO().includes(sh.who) ? '' : sh.who || '')}" data-in="vi-who" autocomplete="off" style="margin-top:10px">
     <label class="lab" for="vi-date" style="margin-top:12px">${t('Quand ?')}</label>

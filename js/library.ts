@@ -155,7 +155,7 @@ sheetView('library', (sh) => {
   const off = S.state.settings.noDaily;
   return `<h2>${t('Bibliothèque')}</h2>
   <p class="muted">${t('Des repères simples, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>
-  <input class="field" type="search" id="lib-q" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off">
+  <input class="field" type="search" id="lib-q" aria-label="${t('Rechercher dans la bibliothèque')}" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off">
   ${q ? '' : `<section class="list glass" style="margin-top:14px"><button class="li" data-a="open" data-sheet="breathe">${icon('leaf')}<span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée, conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button><button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${t('D\'après ce que tu as noté')}</small></span>${icon('chev', 18, 'chev')}</button></section>`}
   ${body}
   ${off ? `<button class="link" data-a="lib-daily" style="margin-top:14px">${t('Proposer à nouveau un article chaque jour')}</button>` : ''}`;
