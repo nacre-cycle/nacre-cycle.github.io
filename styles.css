@@ -810,3 +810,10 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .btl li:last-child { border-bottom: 0; }
 .btl b { font-weight: 600; text-align: right; }
 .btl b.ok { color: color-mix(in srgb, var(--mint) 75%, var(--ink)); } .btl b.near { color: var(--ink2); } .btl b.far { color: var(--rose-tx); }
+/* Étapes « ce que Nacre sait de ton rythme » (0.64) */
+.stage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 12px 0 6px; }
+.stage > div { display: flex; flex-direction: column; gap: 6px; }
+.stage i { display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--ink3) 22%, transparent); }
+.stage .on i { background: var(--lilac); }
+.stage span { font-size: 12px; line-height: 1.25; color: var(--ink3); }
+.stage .cur span { color: var(--ink); font-weight: 600; }

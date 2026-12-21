@@ -31,6 +31,7 @@ sheetView('why', () => {
   return `<h2>${t('Pourquoi ces dates ?')}</h2>
   <div class="prose">
     ${a.next ? `<p><b>${fmtRange(a.next.from, a.next.to)}</b> · ${confLabel(a.confidence)}</p>` : ''}
+    ${stageMeter()}
     <p>${how}</p>
     ${a.basis === 'history' && a.kind === 'normal' ? `<p>${t('Durée retenue : {n} jours, fourchette de plus ou moins {h} jours.', { n: a.len, h: a.half })}</p>` : ''}
     ${a.wide ? `<p>${t('Tes cycles varient beaucoup : plutôt que d\'afficher de fausses dates précises, Nacre montre une fourchette large. C\'est normal à certaines périodes de la vie, et ça n\'a rien d\'inquiétant en soi.')}</p>` : ''}
@@ -164,4 +165,17 @@ function pastChecks(): string {
     <p>${t('Tes règles sont arrivées dans la fourchette prévue {h} fois sur {n}.', { h: hit, n: cs.length })}</p>
     <ul class="btl">${cs.slice().reverse().map(row).join('')}</ul>
     <p class="small">${t('Calculé comme si on était la veille de chacune de tes règles, avec seulement ce qui était noté avant.')}</p>`;
+}
+
+/* ---------- Ce que Nacre sait de ton rythme : 3 étapes (0.64) ---------- */
+// Découverte (moins de 2 cycles complets utilisables), apprentissage (2 à 5), rythme bien connu (6 et plus).
+export const stageOf = (n: number) => (n < 2 ? 0 : n < 6 ? 1 : 2);
+function stageMeter(): string {
+  const a = S.a;
+  if (a.kind !== 'normal') return '';
+  const n = a.used.length, st = stageOf(n);
+  const names = [t('Découverte'), t('Apprentissage'), t('Rythme bien connu')];
+  const next = st === 0 ? 2 - n : st === 1 ? 6 - n : 0;
+  return `<div class="stage" role="img" aria-label="${t('Étape {a} sur 3 : {b}', { a: st + 1, b: names[st] })}">${names.map((x, i) => `<div class="${i <= st ? 'on' : ''}${i === st ? ' cur' : ''}"><i></i><span>${x}</span></div>`).join('')}</div>
+    <p class="small" style="margin:0 0 14px">${tn(n, '{n} cycle complet utilisé.', '{n} cycles complets utilisés.')} ${next ? tn(next, 'Encore {n} cycle noté pour l\'étape suivante.', 'Encore {n} cycles notés pour l\'étape suivante.') : t('Les fourchettes restent honnêtes : même un rythme bien connu varie un peu.')}</p>`;
 }

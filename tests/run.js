@@ -404,6 +404,12 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq(cs[2].off, 10, 'prévisions passées : un retard de 12 jours est compté en jours plus tard');
   ok(cs.every((c) => c.from <= c.to), 'prévisions passées : fourchettes valides');
 }
+/* ---------- Étapes du rythme ---------- */
+{
+  const src = (await import('fs')).readFileSync(new URL('../js/info.ts', import.meta.url), 'utf8');
+  const stageOf = new Function('return ' + src.match(/export const stageOf = (\(n: number\) => [^;]+);/)[1].replace(': number', ''))();
+  eq([0, 1, 2, 5, 6, 12].map(stageOf), [0, 0, 1, 1, 2, 2], 'étapes : découverte < 2 cycles, apprentissage 2 à 5, bien connu dès 6');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }
