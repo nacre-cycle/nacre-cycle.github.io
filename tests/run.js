@@ -452,6 +452,11 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq([back.source, canon(back.days)], ['nacre', canon(days)], 'CSV Nacre : l\'aller-retour redonne exactement les saisies (notes sur plusieurs lignes comprises)');
   const semi = csvText(days, { notes: false }).replace(/,/g, ';');
   eq(parseImport(semi, 'x.csv').days['2026-01-14'].temp, 36.65, 'CSV Nacre : séparateur « ; » d\'un tableur français');
+  // 0.70.53 : pas de formule exécutable dans le tableur, mais la note revient intacte.
+  const evil = { '2026-03-01': { flow: 'light', note: '=HYPERLINK("http://x","clic")', tags: ['+1', '@moi'] } };
+  const txt = csvText(evil, { notes: true });
+  eq(txt.split('\r\n').slice(1).some((l) => /(^|,)"?[=+@]/.test(l)), false, 'CSV : aucune cellule ne commence par = + @ (formule)');
+  eq(canon(parseImport(txt, 'nacre.csv').days), canon(evil), 'CSV : la note « =… » et les étiquettes reviennent intactes à la réimportation');
 }
 /* ---------- Phase connue ou non (0.70.27) : pas de phase inventée ---------- */
 {

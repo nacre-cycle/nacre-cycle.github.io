@@ -4,7 +4,10 @@ import type { Day } from './model.ts';
 
 export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'note'];
 
-const q = (v: unknown) => { const s = v === undefined || v === null ? '' : String(v); return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+// 0.70.53 : une cellule qui commence par = + - @ (une note « =LIEN(…) » par exemple) serait exécutée comme une formule
+// par Excel ou LibreOffice. On la fait précéder d'une apostrophe (règle OWASP) ; les nombres ne sont pas touchés.
+const safe = (s: string) => (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s) ? "'" + s : s);
+const q = (v: unknown) => { const s = safe(v === undefined || v === null ? '' : String(v)); return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const list = (a?: string[]) => a?.join('|');
 
 export function csvText(days: Record<string, Day>, opts: { from?: string; notes: boolean }): string {
@@ -59,7 +62,7 @@ export function readNacreCsv(text: string): Record<string, Day> {
   const lvl = (v: string) => { const n = num(v); return n !== undefined && n >= 0 && n <= 3 ? Math.round(n) : undefined; };
   const list = (v: string) => v.split('|').map((x) => x.trim()).filter(Boolean);
   for (const r of rows) {
-    const g = (k: string) => (r[h.indexOf(k)] ?? '').trim();
+    const g = (k: string) => (r[h.indexOf(k)] ?? '').trim().replace(/^'(?=[=+\-@])/, ''); // apostrophe de l'export retirée
     const d = g('date');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
     const x: Day = {};
@@ -94,7 +97,7 @@ export function readNacreCsv(text: string): Record<string, Day> {
     set('hot', num(g('hot_flashes')));
     if (g('night_sweats') === '1') x.night = true;
     set('lochia', g('lochia') || undefined);
-    if (h.includes('note')) set('note', (r[h.indexOf('note')] ?? '') || undefined);
+    if (h.includes('note')) set('note', (r[h.indexOf('note')] ?? '').replace(/^'(?=[=+\-@])/, '') || undefined);
     if (Object.keys(x).length) days[d] = x;
   }
   return days;
