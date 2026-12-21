@@ -21,3 +21,80 @@ export function csvText(days: Record<string, Day>, opts: { from?: string; notes:
   }
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
 }
+
+/* ---------- Relecture d'un export Nacre (0.60) ---------- */
+// Aller-retour complet : un CSV exporté par Nacre (éventuellement retouché dans un tableur, séparateur « ; »
+// compris) redonne exactement les mêmes saisies. Les guillemets peuvent contenir des retours à la ligne.
+export function csvRecords(text: string, sep: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === sep) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.some((x) => x.trim() !== '')) rows.push(row);
+      row = [];
+    } else cur += c;
+  }
+  row.push(cur);
+  if (row.some((x) => x.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+export const isNacreCsv = (head: string[]) => head.includes('pbac') && head.includes('temperature_excluded');
+
+export function readNacreCsv(text: string): Record<string, Day> {
+  const t = text.replace(/^\uFEFF/, '');
+  const first = t.split(/\r?\n/, 1)[0];
+  const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  const [head, ...rows] = csvRecords(t, sep);
+  const h = head.map((x) => x.trim().toLowerCase());
+  const days: Record<string, Day> = {};
+  const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return Number.isFinite(n) ? n : undefined; };
+  const lvl = (v: string) => { const n = num(v); return n !== undefined && n >= 0 && n <= 3 ? Math.round(n) : undefined; };
+  const list = (v: string) => v.split('|').map((x) => x.trim()).filter(Boolean);
+  for (const r of rows) {
+    const g = (k: string) => (r[h.indexOf(k)] ?? '').trim();
+    const d = g('date');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    const x: Day = {};
+    const set = <K extends keyof Day>(k: K, v: Day[K] | undefined) => { if (v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) x[k] = v; };
+    if (['spotting', 'light', 'medium', 'heavy'].includes(g('flow'))) x.flow = g('flow') as Day['flow'];
+    if (g('pbac')) { const pb: Record<string, number> = {}; for (const it of list(g('pbac'))) { const [k, n] = it.split(':'); if (/^(pl|pm|ph|tl|tm|th|cs|cl|fl)$/.test(k) && Number(n) > 0) pb[k] = Number(n); } if (Object.keys(pb).length) x.pbac = pb; }
+    set('pain', lvl(g('pain')));
+    set('painAreas', list(g('pain_areas')));
+    set('sym', list(g('symptoms')));
+    set('mood', list(g('mood')));
+    set('energy', lvl(g('energy')));
+    set('sleep', lvl(g('sleep')));
+    set('sleepH', num(g('sleep_hours')));
+    set('stress', lvl(g('stress')));
+    set('libido', lvl(g('libido')));
+    set('water', num(g('water')));
+    set('act', list(g('activity')));
+    set('weight', num(g('weight')));
+    set('tags', list(g('tags')));
+    set('dis', g('discharge') || undefined);
+    set('sex', g('sex') || undefined);
+    if (g('pill') === 'taken' || g('pill') === 'missed') x.pill = g('pill') as Day['pill'];
+    set('meds', list(g('meds')));
+    set('prod', list(g('protections')));
+    const tp = num(g('temperature'));
+    if (tp !== undefined && tp > 34 && tp < 39) x.temp = tp;
+    if (g('temperature_excluded') === '1') x.tempOut = true;
+    if (g('ovulation_test') === 'neg' || g('ovulation_test') === 'pos') x.lh = g('ovulation_test') as Day['lh'];
+    set('mucus', g('mucus') || undefined);
+    if (g('pregnancy_test') === 'neg' || g('pregnancy_test') === 'pos') x.ptest = g('pregnancy_test') as Day['ptest'];
+    set('hot', num(g('hot_flashes')));
+    if (g('night_sweats') === '1') x.night = true;
+    set('lochia', g('lochia') || undefined);
+    if (h.includes('note')) set('note', (r[h.indexOf('note')] ?? '') || undefined);
+    if (Object.keys(x).length) days[d] = x;
+  }
+  return days;
+}

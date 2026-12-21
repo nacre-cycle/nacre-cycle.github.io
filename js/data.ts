@@ -90,7 +90,7 @@ sheetView('import', (sh) => {
   }
   if (sh.step === 'other') {
     const r: ImportResult = sh.result;
-    const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
+    const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
     return `<h2>${t('Import depuis {app}', { app: name })}</h2>
     <p class="muted">${t('Trouvé : {p} jours de règles et {o} autres jours avec des informations.', { p: r.periodDays, o: r.otherDays })}</p>
     <p class="small">${t('Les jours déjà notés dans Nacre sont gardés ; l\'import complète seulement ce qui manque. Vérifie ensuite ton calendrier.')}</p>
@@ -105,6 +105,7 @@ sheetView('import', (sh) => {
   <li><b>Clue</b> : ${t('Réglages, puis « Télécharger mes données ». Tu reçois un lien par email.')}</li>
   <li><b>Flo</b> : ${t('demande l\'export de tes données au support depuis l\'app.')}</li>
   <li><b>drip</b> : ${t('Réglages, puis « Données », puis « Exporter ».')}</li>
+  <li><b>Nacre</b> : ${t('un tableau CSV exporté par Nacre se réimporte tel quel, même retouché dans un tableur.')}</li>
   </ul><p>${t('Si ton fichier est un ZIP protégé par un mot de passe, ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone, puis choisis le fichier .json qu\'il contient.')}</p></div>`;
 });
 onInput('im-file', async (el) => {
@@ -233,3 +234,4 @@ on('demo-off', () => {
   commit((s) => { s.days = {}; s.alerts = { dismissed: {}, log: [] }; s.cycles = { excluded: [], kept: [] }; delete s.demo; delete s.periodDone; });
   toast(t('Données retirées.'));
 });
+

@@ -3,8 +3,9 @@
 // (on cherche des dates et des indications de saignement), et un résumé est montré avant de valider.
 import { addDays, diff, isIso } from './core.ts';
 import { FLOW_RANK, type Day, type Flow } from './model.ts';
+import { isNacreCsv, readNacreCsv } from './csv.ts';
 
-export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number }
+export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -92,6 +93,7 @@ function parseCsv(text: string): ImportResult {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
   const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
   const head = splitCsv(lines[0], sep).map((h) => h.toLowerCase());
+  if (isNacreCsv(head)) return summary('nacre', readNacreCsv(text));
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
   const iDate = col(/^(date|day|jour)$/) >= 0 ? col(/^(date|day|jour)$/) : col(/date|day/);
   const iFlow = col(/bleeding\.value|^flow|flux|^period|menstru|bleed/);
@@ -229,3 +231,4 @@ export async function unzipTexts(buf: ArrayBuffer): Promise<{ name: string; text
   }
   return out;
 }
+

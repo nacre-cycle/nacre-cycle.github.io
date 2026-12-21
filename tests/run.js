@@ -379,6 +379,20 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const noNotes = csvText(days, { notes: false, from: '2026-02-01' }).replace(/^\uFEFF/, '').trim().split('\r\n');
   eq([noNotes.length, noNotes[0].includes('note')], [2, false], 'CSV : période et notes exclues');
 }
+/* ---------- Aller-retour CSV Nacre ---------- */
+{
+  const { csvText } = await import('../js/csv.ts');
+  const days = {
+    '2026-01-01': { flow: 'heavy', pbac: { pm: 2, cl: 1 }, pain: 3, painAreas: ['belly'], sym: ['cramps', 'headache'], mood: ['sad'], prod: ['pad'], note: 'Ligne 1\nLigne "2"; fin' },
+    '2026-01-14': { temp: 36.65, tempOut: true, lh: 'pos', mucus: 'eggwhite', sex: 'protected', energy: 2, sleepH: 7.5, water: 6, act: ['walk'], tags: ['travail'] },
+    '2026-02-01': { hot: 3, night: true, weight: 61.2, stress: 3, libido: 1, pill: 'missed', meds: ['ibuprofen'], ptest: 'neg', dis: 'creamy', lochia: 'light' },
+  };
+  const back = parseImport(csvText(days, { notes: true }), 'nacre.csv');
+  const canon = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+  eq([back.source, canon(back.days)], ['nacre', canon(days)], 'CSV Nacre : l\'aller-retour redonne exactement les saisies (notes sur plusieurs lignes comprises)');
+  const semi = csvText(days, { notes: false }).replace(/,/g, ';');
+  eq(parseImport(semi, 'x.csv').days['2026-01-14'].temp, 36.65, 'CSV Nacre : séparateur « ; » d\'un tableur français');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }
