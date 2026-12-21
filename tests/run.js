@@ -475,6 +475,21 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     eq([r2.records, r2.days['2024-04-01'].flow], [2, 'medium'], 'Apple : export.zip décompressé en flux');
     eq(await zipEntryStream(zip, /absent\.xml$/), null, 'Apple : fichier absent du ZIP → rien');
   }
+  {
+    // Variantes JSON (0.69.3)
+    const { parseImport } = await import('../js/importers.ts');
+    const r = parseImport(JSON.stringify({ data: { points: [
+      { date: '2024-06-01', category: 'Period', subcategory: 'Heavy' },
+      { date: '2024-06-02', category: 'Period', subcategory: 'Light' },
+      { date: '2024-06-01', category: 'Symptoms', subcategory: 'Cramps' },
+      { timestamp: '2024-06-03', name: 'dizziness' },
+      { date: '2024-06-10', type: 'bbt', value: 97.7 },
+    ] } }));
+    eq([r.days['2024-06-01'].flow, r.days['2024-06-01'].sym, r.days['2024-06-02'].flow, r.days['2024-06-03'].sym, r.days['2024-06-10'].temp], ['heavy', ['cramps'], 'light', ['dizziness'], 36.5], 'JSON : catégorie/sous-catégorie, timestamp, nom de symptôme, °F');
+    eq(r.source, 'json', 'JSON : une forme inconnue n\'est pas étiquetée Clue');
+    const c = parseImport(JSON.stringify([{ date: '2024-06-01', type: 'period', value: { option: 'medium' } }, { date: '2024-06-01', type: 'pain', value: [{ option: 'cramps' }, { option: 'headache' }] }]));
+    eq([c.source, c.days['2024-06-01'].flow, c.days['2024-06-01'].sym], ['clue', 'medium', ['cramps', 'headache']], 'JSON : format Clue (type + value.option) toujours reconnu');
+  }
 }
 setToday(null);
 void diff;

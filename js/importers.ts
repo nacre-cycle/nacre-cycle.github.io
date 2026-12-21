@@ -62,7 +62,8 @@ const put = (days: Record<string, Day>, d: string, patch: Day) => {
 
 const SYM_MAP: [RegExp, string][] = [
   [/cramp/, 'cramps'], [/head/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne|skin/, 'acne'],
-  [/fatigue|tired|exhaust/, 'fatigue'], [/diarr|constip|digest/, 'digestive'], [/crav/, 'cravings'], [/back/, 'backache'], [/nause/, 'nausea'],
+  [/fatigue|tired|exhaust/, 'fatigue'], [/diarr/, 'diarrhea'], [/constip/, 'constipation'], [/digest|gas\b|stomach/, 'digestive'], [/crav/, 'cravings'], [/back/, 'backache'], [/nause/, 'nausea'],
+  [/dizz|vertig/, 'dizziness'], [/migrain/, 'migraine'], [/insomn|sleepless/, 'insomnia'], [/oily/, 'oilyskin'], [/hair.?loss/, 'hairloss'], [/hot.?flash|hot.?flush/, 'hotflash'], [/appetite/, 'appetite'],
 ];
 const symOf = (v: unknown): string[] => {
   const list = Array.isArray(v) ? v : [v];
@@ -146,19 +147,22 @@ function parseJson(data: any): ImportResult {
       if (diff(s, e) >= 0 && diff(s, e) < 15) { ranges.push([s, e]); source = 'flo'; }
     }
     // Un jour avec ses valeurs (Clue ancien format : { day, period, pain… }).
-    const kd = keys.find((k) => /^(day|date)$/i.test(k));
+    const kd = keys.find((k) => /^(day|date)$/i.test(k)) || keys.find((k) => /^(date_?time|timestamp|logged_?at|log_?date|entry_?date)$/i.test(k));
     const d = kd ? toDate(node[kd]) : null;
     if (d) {
       const patch: Day = {};
       if ('period' in node) { const f = toFlow(node.period); if (f) patch.flow = f; source = 'clue'; }
       if ('flow' in node || 'bleeding' in node) { const f = toFlow(node.flow ?? node.bleeding); if (f) patch.flow = f; }
       // Clue nouveau format : { date, type: 'period', value: { option: 'heavy' } }
-      if (typeof node.type === 'string') {
-        const ty = node.type.toLowerCase();
-        const val = node.value?.option ?? node.value;
-        if (/period|bleed|flow|spotting/.test(ty)) { const f = toFlow(ty === 'spotting' ? 'spotting' : val ?? 'medium'); if (f) patch.flow = f; source = 'clue'; }
-        if (/pain|symptom|digestion|energy|skin/.test(ty)) { const s = symOf(node.value); if (s.length) patch.sym = s; }
-        if (/temperature|bbt/.test(ty)) { const t = parseFloat(node.value?.value ?? node.value); if (t > 34 && t < 39) patch.temp = t; }
+      // Variantes (Flo et autres) : { date, category: 'Period', subcategory: 'Heavy' }, { name, intensity }…
+      const tyRaw = [node.type, node.category, node.kind, node.event, node.name].find((x) => typeof x === 'string');
+      if (tyRaw) {
+        const ty = tyRaw.toLowerCase();
+        const val = node.subcategory ?? node.intensity ?? node.value?.option ?? node.value;
+        if (/period|bleed|flow|spotting/.test(ty)) { const f = toFlow(ty === 'spotting' ? 'spotting' : val ?? 'medium'); if (f) patch.flow = f; if (typeof node.type === 'string') source = 'clue'; }
+        if (/pain|symptom|digestion|energy|skin|mind|body/.test(ty)) { const s = symOf(node.subcategory ?? node.value); if (s.length) patch.sym = s; }
+        else { const s = symOf(ty); if (s.length && !/period|bleed|flow/.test(ty)) patch.sym = s; } // { name: 'cramps' }
+        if (/temperature|bbt/.test(ty)) { let t = parseFloat(node.value?.value ?? node.value); if (t > 90 && t < 105) t = Math.round(((t - 32) * 5 / 9) * 100) / 100; if (t > 34 && t < 39) patch.temp = t; }
       }
       for (const k of ['pain', 'symptoms', 'tags']) if (node[k]) { const s = symOf(node[k]); if (s.length) patch.sym = [...(patch.sym || []), ...s]; }
       if (typeof node.note === 'string' || typeof node.notes === 'string') patch.note = node.note ?? node.notes;
