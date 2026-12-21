@@ -128,6 +128,11 @@ on('ss-pick', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.f = el.data
 sheetView('notes', (sh) => {
   const q = (sh.q || '').toLowerCase();
   const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || S.state.days[d].note!.toLowerCase().includes(q))).sort().reverse();
+  const any = Object.values(S.state.days).some((x) => x.note);
+  if (!any) return `<h2>${t('Mes notes')}</h2>
+  <div class="empty glass card" style="margin-top:12px">${icon('note', 28)}<b>${t('Ton carnet est vide')}</b><p class="small">${t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.')}</p></div>
+  <button class="btn" data-a="open" data-sheet="day" data-date="${today()}">${t('Écrire une note pour aujourd\'hui')}</button>
+  <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   return `<h2>${t('Mes notes')}</h2>
   <input class="field" id="notes-q" type="search" placeholder="${t('Rechercher dans mes notes')}" value="${esc(sh.q || '')}" data-in="notes-q" style="margin-top:10px">
   <p class="small" style="margin:8px 0">${tn(list.length, '{n} note', '{n} notes')}</p>
