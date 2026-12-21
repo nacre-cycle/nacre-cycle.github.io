@@ -27,6 +27,10 @@ function dayKind(s: State, a: Analysis, d: string): Kind {
   if (!a.ovuConfirmed && a.ovulation && d >= a.ovulation.from && d <= a.ovulation.to) return 'ovulation';
   if (a.fertile && d >= a.fertile.from && d <= a.fertile.to) return 'fertile';
   const ovEnd = a.ovuConfirmed || a.ovulation?.to;
+  if (a.ovuConfirmed) return d > a.ovuConfirmed ? 'luteal' : 'follicular';
+  // 0.70.26 : comme la carte de phase, pas de phase inventée quand l'ovulation n'est pas estimable
+  // (périménopause, testostérone, cycles très variables, retard).
+  if (s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5) return 'none';
   if (ovEnd) return d > ovEnd ? 'luteal' : 'follicular';
   return diff(a.lastStart, d) + 1 <= Math.round(a.len / 2) ? 'follicular' : 'luteal';
 }
@@ -83,7 +87,7 @@ export function ringTouch(s: State, a: Analysis): { attrs: string; mark: string;
 }
 function discSel(m: Model, i: number) {
   const k = m.kinds[i];
-  return `<span class="k">${esc(fmtDMs(m.dates[i]))}</span><span class="n">${i + 1}</span><span class="k kline"><i class="kdot" style="background:${DOT[k]}"></i>${esc(SHORT()[k])}</span><button class="rback" data-a="ring-today">${t('Aujourd\'hui')}</button>`;
+  return `<span class="k">${esc(fmtDMs(m.dates[i]))}</span><span class="n">${i + 1}</span>${k !== 'none' ? `<span class="k kline"><i class="kdot" style="background:${DOT[k]}"></i>${esc(SHORT()[k])}</span>` : ''}<button class="rback" data-a="ring-today">${t('Aujourd\'hui')}</button>`;
 }
 
 /* ---------- Courbe type des hormones ----------
@@ -160,11 +164,11 @@ function panelHtml(s: State, a: Analysis, m: Model, i: number) {
     <div class="phead"><button class="iconbtn sm" data-a="ring-step" data-v="-1" aria-label="${t('Jour précédent')}" ${i === 0 ? 'disabled' : ''}>${icon('left', 18)}</button>
       <p class="pdate"><b>${esc(fmtLong(d))}</b><span>${esc(rel)}</span></p>
       <button class="iconbtn sm" data-a="ring-step" data-v="1" aria-label="${t('Jour suivant')}" ${i === m.dates.length - 1 ? 'disabled' : ''}>${icon('right', 18)}</button></div>
-    <h3 class="ptitle"><i class="kdot" style="background:${DOT[k]}"></i>${esc(KIND_NAME()[k])}</h3>
-    <p class="small" style="margin:0">${esc(KIND_TEXT()[k])}</p>${prov}
+    ${k !== 'none' ? `<h3 class="ptitle"><i class="kdot" style="background:${DOT[k]}"></i>${esc(KIND_NAME()[k])}</h3>
+    <p class="small" style="margin:0">${esc(KIND_TEXT()[k])}</p>` : ''}${prov}
     ${done.length ? `<p class="plab">${t('Noté ce jour-là')}</p>${chips(done)}` : ''}
     ${us.length ? `<p class="plab">${t('Souvent à ce moment de ton cycle')}</p>${chips(us)}` : ''}
-    ${hormoneCard(a, m, i)}
+    ${k !== 'none' && s.profile.mode !== 'hormone' && s.profile.mode !== 'perimenopause' ? hormoneCard(a, m, i) : ''}
     ${d <= T ? `<button class="link" style="margin-top:10px" data-a="open" data-sheet="day" data-date="${d}">${d === T ? t('Noter aujourd\'hui') : t('Compléter ce jour')}</button>` : ''}
   </section>`;
 }
