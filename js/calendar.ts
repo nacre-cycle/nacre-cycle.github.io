@@ -234,14 +234,14 @@ screen('history', () => {
   let tempChart = '';
   if (a.lastStart) {
     const pts: { i: number; t: number; d: string }[] = [];
-    for (let d = a.lastStart, i = 0; d <= today(); d = addDays(d, 1), i++) if (typeof s.days[d]?.temp === 'number') pts.push({ i, t: s.days[d].temp!, d });
+    for (let d = a.lastStart, i = 0; d <= today(); d = addDays(d, 1), i++) if (typeof s.days[d]?.temp === 'number' && !s.days[d].tempOut) pts.push({ i, t: s.days[d].temp!, d });
     if (pts.length >= 2) {
       const W = 300, H = 120, n = Math.max(a.len, pts[pts.length - 1].i + 1);
       const lo = Math.min(...pts.map((p) => p.t)) - 0.1, hi = Math.max(...pts.map((p) => p.t)) + 0.1;
       const x = (i: number) => 10 + (i / (n - 1)) * (W - 20), y = (v: number) => H - 14 - ((v - lo) / (hi - lo)) * (H - 28);
       const path = pts.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.t).toFixed(1)}`).join(' ');
       const ov = a.ovuConfirmed ? `<line x1="${x(diff(a.lastStart, a.ovuConfirmed)).toFixed(1)}" x2="${x(diff(a.lastStart, a.ovuConfirmed)).toFixed(1)}" y1="6" y2="${H - 10}" stroke="var(--lilac)" stroke-dasharray="3 3"/>` : '';
-      tempChart = `<section class="card glass"><h3>${t('Température au réveil')}</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de température du cycle en cours')}">${ov}<path d="${path}" fill="none" stroke="var(--rose)" stroke-width="2"/>${pts.map((p) => `<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.t).toFixed(1)}" r="3" fill="var(--rose)"/>`).join('')}<text x="10" y="${H - 2}" font-size="9" fill="var(--ink3)">${t('J1')}</text><text x="${W - 10}" y="${H - 2}" font-size="9" fill="var(--ink3)" text-anchor="end">${t('J{n}', { n })}</text><text x="10" y="10" font-size="9" fill="var(--ink3)">${fmtNum(hi - 0.1)} °C</text></svg>${a.ovuConfirmed ? `<p class="small">${t('Montée de température détectée : ovulation probable le {d}.', { d: fmtShort(a.ovuConfirmed) })}</p>` : `<p class="small">${t('Une montée durable d\'environ 0,2 °C après l\'ovulation confirme qu\'elle a eu lieu.')}</p>`}</section>`;
+      tempChart = `<section class="card glass"><h3>${t('Température au réveil')}</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de température du cycle en cours')}">${ov}<path d="${path}" fill="none" stroke="var(--rose)" stroke-width="2"/>${pts.map((p) => `<circle cx="${x(p.i).toFixed(1)}" cy="${y(p.t).toFixed(1)}" r="3" fill="var(--rose)"/>`).join('')}<text x="10" y="${H - 2}" font-size="9" fill="var(--ink3)">${t('J1')}</text><text x="${W - 10}" y="${H - 2}" font-size="9" fill="var(--ink3)" text-anchor="end">${t('J{n}', { n })}</text><text x="10" y="10" font-size="9" fill="var(--ink3)">${fmtNum(hi - 0.1)} °C</text></svg>${a.ovuConfirmed ? `<p class="small">${t('Montée de température détectée : ovulation probable le {d}.', { d: fmtShort(a.ovuConfirmed) })}</p>` : `<p class="small">${t('Une montée durable d\'environ 0,2 °C après l\'ovulation confirme qu\'elle a eu lieu.')}</p>`}<button class="link" data-a="open" data-sheet="temps" style="margin-top:6px">${t('Courbe détaillée')}${isPlus() ? '' : ' ' + plusBadge()}</button></section>`;
     }
   }
   // Bouffées de chaleur (périménopause) sur 30 jours.

@@ -763,3 +763,15 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .hd:active { transform: scale(.96); }
 .hd-urg { margin: 12px 0 0; color: var(--ink2); }
 .hd-urg .link { font-size: inherit; padding: 0; min-height: 0; }
+/* Courbe de température détaillée (0.52) */
+.tpnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }
+.tpnav b { font-size: 15px; text-align: center; }
+.tpnav .iconbtn[disabled] { opacity: .3; }
+.tpcard svg { display: block; touch-action: manipulation; }
+.tphit { cursor: pointer; }
+.tpleg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--ink2); }
+.tpleg span { display: inline-flex; align-items: center; gap: 6px; }
+.tpk { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.tpk.rose { background: var(--rose); opacity: .35; }
+.tpk.dash { height: 0; border-top: 2px dashed var(--lilac); border-radius: 0; }
+.tpk.out { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink3); }

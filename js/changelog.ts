@@ -4,6 +4,7 @@ import { APP_VERSION } from './core.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.52', [t('Nacre+ : courbe de température détaillée (ligne de base, mesures exclues, glaire, export en image).')]],
   ['0.51', [t('Journée difficile : quand tu notes une douleur forte, l\'accueil se simplifie et l\'aide arrive en premier.')]],
   ['0.50', [t('Nacre+ : carnet de consultation, pour préparer tes questions et garder ce qu\'on t\'a dit.')]],
   ['0.49', [t('Résumé de fin de règles : durée, intensité et comparaison avec les précédentes.')]],

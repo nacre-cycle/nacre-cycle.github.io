@@ -21,6 +21,7 @@ export interface Day {
   pill?: 'taken' | 'missed';
   meds?: string[];
   temp?: number; // température basale (°C)
+  tempOut?: boolean; // mesure exclue (fièvre, nuit courte, réveil tardif…)
   lh?: 'neg' | 'pos';
   mucus?: string;
   ptest?: 'neg' | 'pos';

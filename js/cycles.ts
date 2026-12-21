@@ -99,7 +99,7 @@ export const getAge = age;
 /** Montée de température (règle des 3 au-dessus des 6) : premier jour haut, ou null. */
 export function tempShift(days: Record<string, Day>, from: string, to: string): string | null {
   const pts: { d: string; t: number }[] = [];
-  for (let d = from; d <= to; d = addDays(d, 1)) if (typeof days[d]?.temp === 'number') pts.push({ d, t: days[d].temp! });
+  for (let d = from; d <= to; d = addDays(d, 1)) if (typeof days[d]?.temp === 'number' && !days[d].tempOut) pts.push({ d, t: days[d].temp! });
   for (let i = 6; i + 2 < pts.length; i++) {
     const base = Math.max(...pts.slice(i - 6, i).map((p) => p.t));
     const three = pts.slice(i, i + 3);

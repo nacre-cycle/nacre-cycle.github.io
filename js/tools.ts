@@ -151,7 +151,7 @@ function icsText(a: Analysis, clear: boolean, fert: boolean) {
   ].join('\r\n'));
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nacre//FR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n');
 }
-async function shareFile(name: string, type: string, data: BlobPart) {
+export async function shareFile(name: string, type: string, data: BlobPart) {
   const file = new File([data], name, { type });
   try {
     if ((navigator as any).canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }

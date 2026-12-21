@@ -341,6 +341,15 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   ok(midCycle < 0.05, `moment en milieu de cycle : très peu probable (${midCycle.toFixed(2)})`);
   eq(momentRisk({ id: 'e', label: 'x', from: '2026-06-01', to: '2026-06-01' }, analyze({ ...make([]).s, days: {} }, '2026-05-01')).p, -1, 'sans données : pas d\'estimation');
 }
+/* ---------- Température : mesure exclue ---------- */
+{
+  const days = {};
+  const base = '2026-02-01';
+  [36.4, 36.45, 36.4, 36.5, 36.42, 36.44, 36.9, 36.48, 36.75, 36.8, 36.85].forEach((v, i) => { days[addDays(base, i)] = { temp: v }; });
+  eq(tempShift(days, base, addDays(base, 12)), null, 'un pic de fièvre fausse la ligne de base : montée invisible');
+  days[addDays(base, 6)].tempOut = true; // pic de fièvre exclu
+  eq(tempShift(days, base, addDays(base, 12)), addDays(base, 8), 'mesure exclue : la montée réapparaît');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }
