@@ -200,7 +200,7 @@ export function pregnancyWeek(a: Analysis): string {
 const PREG_STEPS = (): [number, number, string, string][] => [
   [6, 10, t('Première consultation'), t('Confirmation de la grossesse, premiers examens de sang.')],
   [11, 14, t('Première échographie'), t('Datation de la grossesse et dépistage, vers 12 SA.')],
-  [12, 15, t('Déclarer la grossesse'), t('À la CPAM et à la CAF, avant la fin du 3ᵉ mois (15 SA).')],
+  [12, 15, t('Déclarer la grossesse'), t('En France : à la CPAM et à la CAF, avant la fin du 3ᵉ mois (15 SA).')],
   [16, 20, t('Entretien prénatal précoce'), t('Un temps pour parler de tes besoins et de ton projet de naissance, proposé dès le 4ᵉ mois.')],
   [20, 25, t('Deuxième échographie'), t('Échographie morphologique, vers 22 SA.')],
   [20, 36, t('Vaccin contre la coqueluche'), t('Recommandé pendant la grossesse, de préférence entre 20 et 36 SA.')],

@@ -125,7 +125,7 @@ export const libPages2: Record<string, () => string> = {
       t('<b>Stérilet (DIU) au cuivre</b> : posé par un ou une médecin ou une sage-femme jusqu\'à 5 jours après le rapport. C\'est la méthode la plus efficace, et il peut ensuite rester en place comme contraception.'),
     ]) +
     H(t('En France')) +
-    P(t('Depuis le 1er janvier 2023, la pilule d\'urgence est <b>gratuite en pharmacie, sans ordonnance</b>, quel que soit ton âge. Si tu as moins de 18 ans, tu peux demander que ce soit confidentiel. Elle est aussi gratuite dans les centres de santé sexuelle, les CeGIDD et auprès des infirmiers et infirmières scolaires.')) +
+    P(t('En France, depuis le 1er janvier 2023, la pilule d\'urgence est <b>gratuite en pharmacie, sans ordonnance</b>, quel que soit ton âge. Si tu as moins de 18 ans, tu peux demander que ce soit confidentiel. Elle est aussi gratuite dans les centres de santé sexuelle, les CeGIDD et auprès des infirmiers et infirmières scolaires.')) +
     H(t('Bon à savoir')) +
     UL([
       t('Elle n\'interrompt pas une grossesse déjà installée : ce n\'est pas une IVG.'),
