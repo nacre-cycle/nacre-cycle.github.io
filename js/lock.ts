@@ -8,6 +8,7 @@ import { HORMONAL, type Contra, type Mode } from './model.ts';
 import { CONTRAS, contraBody, modeHelp } from './settings.ts';
 import { bg } from './today.ts';
 import * as store from './store.ts';
+import { currentMinor } from './changelog.ts';
 
 /* ---------- Verrou ---------- */
 let pin = '';
@@ -236,6 +237,7 @@ async function commitOnboarding(d: any) {
   if (d.birthYear) p.birthYear = d.birthYear;
   if (HORMONAL.includes(p.contra)) s.settings.fertile = true;
   s.onboarded = true;
+  s.settings.seenLog = currentMinor();
   if (d.pin) await store.setPin(s, d.pin);
   commit();
 }

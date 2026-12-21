@@ -1,6 +1,7 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
+import { whatsNewCard } from './changelog.ts';
 import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
@@ -235,7 +236,7 @@ screen('today', () => {
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${nextCard()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${quickCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${whatsNewCard()}${remindersHtml()}${periodRecap()}${nextCard()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${quickCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */

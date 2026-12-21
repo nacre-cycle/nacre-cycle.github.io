@@ -799,3 +799,8 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .batable .badn, .batable .baup { display: inline-flex; color: var(--lilac-tx); }
 /* Nombre impair de tuiles : la dernière prend toute la largeur (0.57). */
 .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Carte « Nouveau dans Nacre » (0.59) */
+.wnew b { display: inline-flex; align-items: center; gap: 6px; }
+.wnew b svg { color: var(--lilac-tx); }
+.wnew ul { margin: 8px 0 4px; padding-left: 18px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+.wnew li + li { margin-top: 4px; }

@@ -1,9 +1,11 @@
 // Journal des changements lisible (0.48.0) : chaque version en une ou deux lignes, pour que rien ne change en silence.
-import { sheetView } from './app.ts';
+import { S, on, sheetView, commit } from './app.ts';
 import { APP_VERSION } from './core.ts';
+import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.59', [t('Après une mise à jour, l\'accueil montre ce qui est nouveau, jusqu\'à ce que tu le fermes.')]],
   ['0.58', [t('Export en tableau : choix de la période, notes incluses seulement si tu le veux, et toutes les catégories récentes (stress, sommeil, protections…).')]],
   ['0.57', [t('Nacre+ : avant / après — compare tes cycles avant et après un traitement ou une nouvelle contraception.')]],
   ['0.56', [t('La barre « Nouvelle version prête » ne cache plus le bouton principal à la première ouverture, et s\'affiche dans ta langue.'), t('Ajouter des règles passées : une date et une durée, mois après mois, pour retrouver ton historique en quelques gestes.')]],
@@ -37,3 +39,25 @@ sheetView('changelog', () => `<h2>${t('Nouveautés')}</h2>
   <ol class="clog">${LOG().map(([v, xs]) => `<li><b>${v}</b><span>${xs.join(' ')}</span></li>`).join('')}</ol>
   <p class="small">${t('Une fonction ne disparaît jamais sans être annoncée ici.')}</p>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+
+/* ---------- Carte « Nouveautés » de l'accueil (0.59) ---------- */
+// Après une mise à jour, l'accueil montre ce qui a changé depuis la dernière version vue, jusqu'à ce qu'on la ferme.
+// Une première installation ne voit rien (la version est notée à la fin de l'accueil de première ouverture).
+const mm = (v: string) => v.split('.').slice(0, 2).map(Number);
+const newer = (a: string, b: string) => { const [x, y] = mm(a), [p, q] = mm(b); return x > p || (x === p && y > q); };
+export const currentMinor = () => mm(APP_VERSION).join('.');
+export function whatsNewCard(): string {
+  const st = S.state.settings;
+  // Ancienne installation sans repère : on montre les nouveautés depuis la 0.38 (début du suivi détaillé).
+  const seen = st.seenLog ?? '0.38';
+  if (!newer(currentMinor(), seen)) return '';
+  const fresh = LOG().filter(([v]) => newer(v, seen));
+  if (!fresh.length) return '';
+  const items = fresh.filter(([v]) => v !== '0.59').flatMap(([, xs]) => xs); // la 0.59 annonce cette carte elle-même
+  if (!items.length) return '';
+  const shown = items.slice(0, 3);
+  return `<section class="card glass wnew"><div class="row" style="justify-content:space-between;align-items:center"><b>${icon('spark', 18)} ${t('Nouveau dans Nacre')}</b><span class="small">${APP_VERSION}</span></div>
+  <ul>${shown.map((x) => `<li>${x}</li>`).join('')}</ul>
+  <div class="row" style="justify-content:space-between;margin-top:4px">${items.length > shown.length ? `<button class="link" data-a="open" data-sheet="changelog">${t('Tout voir ({n})', { n: items.length })}</button>` : '<span></span>'}<button class="link" data-a="wnew-ok">${t('J\'ai vu')}</button></div></section>`;
+}
+on('wnew-ok', () => commit((s) => { s.settings.seenLog = currentMinor(); }));

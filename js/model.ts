@@ -95,6 +95,7 @@ export interface Settings {
   palette?: 'perle' | 'lagon' | 'sauge' | 'aurore' | 'nuit'; // couleurs de l'app (Nacre+)
   quickExit?: boolean; // bouton « sortie rapide » toujours visible
   autoErase?: number; // effacer les jours de plus de N ans (0 = jamais)
+  seenLog?: string; // dernière version (x.y) dont les nouveautés ont été vues
   ba?: { date: string; label: string }; // comparaison « avant / après »
   kit?: { items: string[]; done: string[]; for: string }; // kit des règles (cases cochées pour le cycle « for »)
   recapSeen?: string; // résumé de fin de règles déjà masqué (début des règles)
