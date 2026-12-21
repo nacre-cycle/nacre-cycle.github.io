@@ -468,6 +468,15 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const { logAlerts } = await import('../js/alerts.ts');
   setToday('2026-03-08'); reg.s.alerts.log = []; logAlerts(reg.s, [a6]);
   eq(reg.s.alerts.log[0]?.at, '2026-03-08', 'journal des alertes : date du jour local');
+  { // 0.70.39 : dates d'horodatage dans la langue de l'app, pas celle du téléphone.
+    const i18n = await import('../js/i18n.ts');
+    globalThis.document ??= { documentElement: {} };
+    const ms = new Date(2026, 11, 20, 14, 5).getTime();
+    i18n.setLang('de'); const de = [i18n.fmtStamp(ms), i18n.fmtTime(ms)];
+    i18n.setLang('en'); const en = i18n.fmtStamp(ms);
+    i18n.setLang('fr'); const fr = i18n.fmtStamp(ms);
+    eq([/Dez/.test(de[0]), de[1], /Dec/.test(en), /déc/.test(fr)], [true, '14:05', true, true], 'dates d\'horodatage dans la langue de l\'app');
+  }
   setToday(null);
 }
 /* ---------- Prévisions passées (backtest.ts) ---------- */
