@@ -2,7 +2,7 @@
 import '../styles.css';
 import { S, listen, render, lockApp, toast } from './app.ts';
 import { getLang, guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
-import { OLD_HOST, NEW_HOME } from './core.ts';
+import { OLD_HOST, NEW_HOME, today } from './core.ts';
 import { defaultState } from './model.ts';
 import * as store from './store.ts';
 import './today.ts';
@@ -82,7 +82,20 @@ document.addEventListener('visibilitychange', async () => {
   if (!S.locked && S.state && store.isProtected() && hiddenAt && away >= S.state.settings.autolock * 1000 && !fileFlow) {
     await lockApp();
   }
+  refreshDay();
 });
+
+// 0.70.36 : l'app restée ouverte d'un jour à l'autre (arrière-plan, ou passage de minuit) affichait encore
+// « aujourd'hui » à la date de la veille. On redessine quand le jour change, sauf pendant une saisie (fiche ouverte :
+// sa fermeture redessine de toute façon).
+let shownDay = today();
+function refreshDay() {
+  if (document.hidden || today() === shownDay) return;
+  if (S.locked || !S.state || S.sheets.length) return;
+  shownDay = today();
+  render();
+}
+setInterval(refreshDay, 60000);
 window.addEventListener('pagehide', () => { store.flush(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
 
