@@ -73,21 +73,21 @@ screen('settings', () => {
   <p class="setq-none small muted" hidden>${t('Aucun réglage ne correspond.')}</p>
   ${shield}
   <button class="card glass plusentry" data-a="open" data-sheet="plus"><span class="plusgem sm" aria-hidden="true"></span><span class="lt"><b>${t('Nacre+')}</b><small>${isPlus() ? t('Activé : merci !') : t('Couleurs, comparaison des cycles, bilans…')}</small></span>${icon('chev', 18, 'chev')}</button>
-  <p class="section-title">${t('Mon profil')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Mon profil')}</p>
   <section class="list glass">
     ${li('user', t('Ma situation'), modeLabel(p.mode), 'data-a="open" data-sheet="mode"')}
     ${li('pill', t('Contraception'), contraLabel(p.contra) + (['pill', 'ring', 'patch'].includes(p.contra) ? ' · ' + regimenLabel(p.regimen) : ''), 'data-a="open" data-sheet="contra"')}
     ${li('calendar', t('Durées habituelles'), S.a?.kind === 'normal' && S.a.used.length >= 2 && stats(S.state, S.a).avgCycle ? t('D\'après tes cycles : {c} jours · règles de {p} jours', { c: stats(S.state, S.a).avgCycle!, p: Math.round(stats(S.state, S.a).avgPeriod || S.a.periodLen) }) : cyc + (p.periodLen ? ' · ' + t('règles de {n} jours', { n: p.periodLen }) : ''), 'data-a="open" data-sheet="durations"')}
     ${li('user', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}
   </section>
-  <p class="section-title">${t('Saisie et prévisions')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Saisie et prévisions')}</p>
   <section class="list glass">
     ${li('note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-a="open" data-sheet="categories"')}
     ${liSw('spark', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}
     ${li('bell', t('Alertes santé'), t('Activer ou désactiver chaque message'), 'data-a="open" data-sheet="alerts"')}
     ${li('bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-a="open" data-sheet="reminders"')}
   </section>
-  <p class="section-title">${t('Sécurité et discrétion')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Sécurité et discrétion')}</p>
   <section class="list glass">
     ${li('lock', t('Code de verrouillage'), prot ? t('Activé') : t('Désactivé (recommandé : l\'activer)'), 'data-a="open" data-sheet="pin"')}
     ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
@@ -97,7 +97,7 @@ screen('settings', () => {
     ${liSw('close', t('Sortie rapide'), t('Un bouton en haut : l\'app se verrouille et s\'efface de l\'écran'), 'set-qexit', !!st.quickExit)}
     ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}
   </section>
-  <p class="section-title">${t('Apparence')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Apparence')}</p>
   <section class="list glass">
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
@@ -108,7 +108,7 @@ screen('settings', () => {
     <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
     <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
   </section>
-  <p class="section-title">${t('Mes données')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Mes données')}</p>
   <section class="list glass">
     ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: new Date(st.lastExport).toLocaleDateString() }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
     ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip'), 'data-a="open" data-sheet="import"')}
@@ -119,7 +119,7 @@ screen('settings', () => {
     ${s.demo ? li('trash', t('Retirer les données de démonstration'), '', 'data-a="demo-off"') : ''}
     ${li('trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-a="open" data-sheet="wipe"')}
   </section>
-  <p class="section-title">${t('Aide')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Aide')}</p>
   <section class="list glass">
     ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
     ${li('book', t('Bibliothèque'), t('Articles : cycle, douleurs, contraception, grossesse…'), 'data-a="open" data-sheet="library"')}

@@ -50,7 +50,7 @@ sheetView('myrem', (sh) => {
   return `<h2>${t('Mes rappels')}</h2>
   <p class="muted">${t('Un rendez-vous, un médicament, un test : Nacre te le rappelle sur l\'accueil. Les notifications restent neutres, sans ton texte.')}</p>
   ${items}
-  <p class="section-title">${t('Nouveau rappel')}</p>
+  <p class="section-title" role="heading" aria-level="3">${t('Nouveau rappel')}</p>
   <section class="card glass mrform">
     <label class="lab" for="mr-l">${t('Quoi ?')}</label>
     <input class="field" id="mr-l" maxlength="60" placeholder="${t('Ex. : rendez-vous gynéco, fer, test d\'ovulation')}" value="${esc(sh.l || '')}" data-in="mr-l" autocomplete="off">

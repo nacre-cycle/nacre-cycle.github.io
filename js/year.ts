@@ -41,7 +41,7 @@ export function yearView(): string {
     <div class="year">${months}</div>
     <div class="callegend"><span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="yk p"></i>${t('Règles prévues')}</span><span><i class="yk m"></i>${t('Marge possible')}</span></div>
   </section>
-  ${list ? `<p class="section-title">${t('Prévisions sur un an')}</p><section class="list glass">${list}</section>
+  ${list ? `<p class="section-title" role="heading" aria-level="3">${t('Prévisions sur un an')}</p><section class="list glass">${list}</section>
   <p class="small" style="margin:8px 4px">${t('Plus la date est lointaine, plus la marge est grande. Ces dates bougeront à mesure que tu notes tes règles.')}</p>` : ''}`;
 }
 on('cal-year', (el) => { S.calYear = Number(el.dataset.v); render(); });

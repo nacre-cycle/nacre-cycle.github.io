@@ -150,7 +150,7 @@ sheetView('library', (sh) => {
     const ordered = [...help, ...rest];
     const th = sh.theme as string | undefined;
     const chips = `<div class="libchips"><button class="chip sm" data-a="lib-theme" data-v="" aria-pressed="${!th}">${t('Tout')}</button>${ordered.map(([x, xs]) => `<button class="chip sm" data-a="lib-theme" data-v="${esc(x)}" aria-pressed="${th === x}">${esc(x)} <span class="count">${xs.length}</span></button>`).join('')}</div>`;
-    body = chips + ordered.filter(([x]) => !th || x === th).map(([theme, xs]) => `<p class="section-title">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
+    body = chips + ordered.filter(([x]) => !th || x === th).map(([theme, xs]) => `<p class="section-title" role="heading" aria-level="3">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
   }
   const off = S.state.settings.noDaily;
   return `<h2>${t('Bibliothèque')}</h2>

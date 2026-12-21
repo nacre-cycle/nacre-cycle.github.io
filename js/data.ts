@@ -178,7 +178,7 @@ on('im-other', () => {
 /* ---------- CSV ---------- */
 sheetView('csv', (sh) => `<h2>${t('Exporter en tableau')}</h2>
   <p class="muted">${t('Un fichier CSV lisible par un tableur (Excel, Google Sheets, LibreOffice).')}</p>
-  <p class="section-title">${t('Période')}</p>
+  <p class="section-title" role="heading" aria-level="3">${t('Période')}</p>
   <div class="chips">${([['all', t('Tout')], ['12', t('12 derniers mois')], ['3', t('3 derniers mois')]] as const).map(([k, l]) => `<button class="chip sm" data-a="csv-per" data-v="${k}" aria-pressed="${(sh.per || 'all') === k}">${l}</button>`).join('')}</div>
   <section class="list glass" style="margin:14px 0"><div class="li">${icon('note')}<span class="lt"><b>${t('Inclure mes notes')}</b><small>${t('Elles sont souvent très personnelles.')}</small></span><button class="switch" role="switch" aria-checked="${!!sh.notes}" data-a="csv-notes"><span class="sr">${sh.notes ? t('Activé') : t('Désactivé')}</span></button></div></section>
   <div class="card glass alert"><b>${t('Attention')}</b><p class="small" style="margin:4px 0 0">${t('Ce fichier n\'est pas protégé : toute personne qui y a accès peut le lire. Pour une sauvegarde, préfère le fichier chiffré .nacre.')}</p></div>

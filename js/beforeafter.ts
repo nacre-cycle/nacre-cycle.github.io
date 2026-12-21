@@ -51,7 +51,7 @@ sheetView('beforeafter', (sh) => {
   }
   return `${head}<p class="muted">${t('Compare tes cycles avant et après un changement : traitement, contraception, fer, sport…')}</p>
   ${res}
-  <p class="section-title">${ba ? t('Changer la comparaison') : t('Quel changement ?')}</p>
+  <p class="section-title" role="heading" aria-level="3">${ba ? t('Changer la comparaison') : t('Quel changement ?')}</p>
   <section class="card glass mrform">
     <label class="lab" for="ba-l">${t('Quoi ?')}</label>
     <input class="field" id="ba-l" maxlength="50" value="${esc(label)}" data-in="ba-l" placeholder="${t('Ex. : fer')}" autocomplete="off">

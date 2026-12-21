@@ -201,7 +201,7 @@ screen('history', () => {
     </div>
   </section>`;
   const tile = (sheet: string, ic: string, title: string, sub: string, plus = false) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}${plus && !isPlus() ? ' ' + plusBadge() : ''}</b><small>${sub}</small></button>`;
-  const tiles = `<p class="section-title">${t('Explorer')}</p><div class="tiles">
+  const tiles = `<p class="section-title" role="heading" aria-level="2">${t('Explorer')}</p><div class="tiles">
     ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
     ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
@@ -254,9 +254,9 @@ screen('history', () => {
   ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p></section>` : ''}
   ${tiles}
   ${tempChart}${hot}${top}${habitsCard(s, a)}${painTrend(s, a)}
-  <p class="section-title">${t('Mes cycles')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Mes cycles')}</p>
   <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></div>`}</section>
-  <p class="section-title">${t('Garder une trace')}</p>
+  <p class="section-title" role="heading" aria-level="2">${t('Garder une trace')}</p>
   <section class="list glass">
     <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>

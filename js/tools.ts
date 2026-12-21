@@ -87,7 +87,7 @@ export function notifSection(): string {
   const status = !st.notif ? ''
     : st.notifBg ? `<p class="small" style="margin:0 16px 12px">${t('Actif. Android choisit le moment (en général une fois par jour, dans la journée). Le texte reste neutre : rien sur ta santé.')}</p>`
       : `<p class="small" style="margin:0 16px 12px;color:var(--amber-tx)">${t('Ton navigateur ne permet pas encore les rappels en arrière-plan. Installe Nacre sur l\'écran d\'accueil (Chrome sur Android), puis désactive et réactive. Sinon, ils arriveront avec la version Play Store.')}</p>`;
-  return `<p class="section-title">${t('Sur ce téléphone')}</p><section class="list glass">
+  return `<p class="section-title" role="heading" aria-level="3">${t('Sur ce téléphone')}</p><section class="list glass">
     <div class="li">${icon('bell')}<span class="lt"><b>${t('Notifications')}</b><small>${supported ? t('Expérimental : texte neutre, jamais de détail de santé') : t('Pas disponibles dans ce navigateur')}</small></span><button class="switch" role="switch" aria-checked="${!!st.notif}" data-a="notif-tog" ${supported ? '' : 'disabled'}><span class="sr">${st.notif ? t('Activé') : t('Désactivé')}</span></button></div>
     ${status}
     ${st.notif ? `<div data-reveal="ntest" style="padding:0 16px 14px"><button class="btn soft" data-a="notif-test">${t('Essayer une notification')}</button></div>` : ''}

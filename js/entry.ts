@@ -332,7 +332,7 @@ sheetView('pastp', (sh) => {
     <button class="btn" data-a="pp-add" style="margin-top:14px">${t('Ajouter')}</button>
   </section>
   ${added.length ? `<p class="small ppok">${icon('check', 16)}<span>${t('Ajoutées : {l}', { l: added.map((d) => fmtShortNoY(d)).join(', ') })}</span></p>` : ''}
-  ${ps.length ? `<p class="section-title">${t('Règles déjà notées')}</p><div class="chips">${ps.map((p) => `<span class="chip sm" style="pointer-events:none">${fmtShortNoY(p.start)} · ${t('{n} j', { n: p.len })}</span>`).join('')}</div>` : ''}
+  ${ps.length ? `<p class="section-title" role="heading" aria-level="3">${t('Règles déjà notées')}</p><div class="chips">${ps.map((p) => `<span class="chip sm" style="pointer-events:none">${fmtShortNoY(p.start)} · ${t('{n} j', { n: p.len })}</span>`).join('')}</div>` : ''}
   <button class="btn soft" data-a="sheet-close" style="margin-top:14px">${t('Terminé')}</button>`;
 });
 /** Date proposée : un cycle avant les plus anciennes règles connues (sinon il y a un mois). */

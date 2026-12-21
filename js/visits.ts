@@ -21,9 +21,9 @@ sheetView('visits', (sh) => {
   const up = all.filter((v) => v.date >= T).reverse(), past = all.filter((v) => v.date < T);
   const row = (v: Visit) => { const n = v.q.length, ok = v.q.filter((x) => x.ok).length; return `<button class="li" data-a="open" data-sheet="visit" data-id="${v.id}">${icon('file')}<span class="lt"><b>${esc(v.who)} · ${fmtDM(v.date)}</b><small>${[when(v.date), n ? (v.date >= T ? tn(n, '{n} question prête', '{n} questions prêtes') : (ok <= 1 ? t('{a} question posée sur {b}', { a: ok, b: n }) : t('{a} questions posées sur {b}', { a: ok, b: n }))) : t('Aucune question pour l\'instant'), v.notes ? t('compte rendu noté') : ''].filter(Boolean).join(' · ')}</small></span>${icon('chev', 18, 'chev')}</button>`; };
   return `${head}
-  ${up.length ? `<p class="section-title">${t('À venir')}</p><section class="list glass">${up.map(row).join('')}</section>` : ''}
-  ${past.length ? `<p class="section-title">${t('Passées')}</p><section class="list glass">${past.slice(0, 20).map(row).join('')}</section>` : ''}
-  <p class="section-title">${t('Nouveau rendez-vous')}</p>
+  ${up.length ? `<p class="section-title" role="heading" aria-level="3">${t('À venir')}</p><section class="list glass">${up.map(row).join('')}</section>` : ''}
+  ${past.length ? `<p class="section-title" role="heading" aria-level="3">${t('Passées')}</p><section class="list glass">${past.slice(0, 20).map(row).join('')}</section>` : ''}
+  <p class="section-title" role="heading" aria-level="3">${t('Nouveau rendez-vous')}</p>
   <section class="card glass mrform">
     <label class="lab" for="vi-who">${t('Avec qui ?')}</label>
     <div class="chips">${WHO().map((w) => `<button class="chip sm" data-a="vi-who" data-v="${esc(w)}" aria-pressed="${sh.who === w}">${w}</button>`).join('')}</div>
@@ -43,13 +43,13 @@ sheetView('visit', (sh) => {
   const sug = suggestedQuestions().filter((x) => !v.q.some((y) => y.x === x));
   const qs = v.q.map((x, i) => `<div class="vq${x.ok ? ' ok' : ''}"><button class="vchk" role="checkbox" aria-checked="${!!x.ok}" data-a="vq-tog" data-i="${i}" aria-label="${t('Posée')}">${x.ok ? icon('check', 16) : ''}</button><span class="grow">${esc(x.x)}</span><button class="iconbtn sm" data-a="vq-del" data-i="${i}" aria-label="${t('Supprimer')}">${icon('close', 14)}</button></div>`).join('');
   return `<h2>${esc(v.who)}</h2><p class="muted" style="margin-top:2px">${fmtLong(v.date)}${when(v.date) ? ' · ' + when(v.date) : ''}</p>
-  <p class="section-title">${t('Mes questions')}</p>
+  <p class="section-title" role="heading" aria-level="3">${t('Mes questions')}</p>
   <section class="card glass vqs">
     ${qs || `<p class="small" style="margin:0">${t('Écris ce que tu veux demander, même ce qui te semble petit. Coche pendant le rendez-vous.')}</p>`}
     <div class="vadd"><input class="field" id="vq-new" maxlength="200" placeholder="${t('Ajouter une question')}" data-in="vq-new" data-enter="vq-add" autocomplete="off"><button class="btn sm" data-a="vq-add" aria-label="${t('Ajouter')}">${icon('plus', 18)}</button></div>
     ${sug.length ? `<button class="link" data-a="vq-sug" style="margin-top:10px">${tn(sug.length, 'Ajouter {n} question proposée d\'après tes notes', 'Ajouter {n} questions proposées d\'après tes notes')}</button>` : ''}
   </section>
-  <p class="section-title">${done ? t('Ce qu\'on m\'a dit') : t('Après le rendez-vous')}</p>
+  <p class="section-title" role="heading" aria-level="3">${done ? t('Ce qu\'on m\'a dit') : t('Après le rendez-vous')}</p>
   <textarea class="field" id="vi-notes" rows="5" maxlength="4000" placeholder="${t('Examens prescrits, traitement, prochain rendez-vous…')}" data-in="vi-notes" data-on="change">${esc(v.notes || '')}</textarea>
   <button class="btn soft" data-a="open" data-sheet="report" style="margin-top:12px">${icon('print', 18)} ${t('Préparer le rapport à montrer')}</button>
   <button class="link" data-a="vi-del" style="color:var(--danger);margin-top:6px">${t('Supprimer ce rendez-vous')}</button>

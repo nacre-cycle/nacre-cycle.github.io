@@ -42,7 +42,7 @@ sheetView('moments', (sh) => {
   const list = (S.state.settings.moments || []).filter((m) => m.to >= T).sort((x, y) => (x.from < y.from ? -1 : 1));
   return `${head}
   ${list.map((m) => momentCard(m, S.a)).join('')}
-  <p class="section-title">${t('Nouveau moment')}</p>
+  <p class="section-title" role="heading" aria-level="3">${t('Nouveau moment')}</p>
   <section class="card glass mrform">
     <label class="lab" for="mo-l">${t('Quoi ?')}</label>
     <input class="field" id="mo-l" maxlength="50" placeholder="${t('Ex. : vacances à la mer')}" value="${esc(sh.l || '')}" data-in="mo-l" autocomplete="off">
