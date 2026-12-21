@@ -393,6 +393,17 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const semi = csvText(days, { notes: false }).replace(/,/g, ';');
   eq(parseImport(semi, 'x.csv').days['2026-01-14'].temp, 36.65, 'CSV Nacre : séparateur « ; » d\'un tableur français');
 }
+/* ---------- Prévisions passées (backtest.ts) ---------- */
+{
+  const { backtest } = await import('../js/backtest.ts');
+  const { s, starts } = make([28, 28, 28, 28, 40, 28]);
+  const a = analyze(s, addDays(starts[6], 3));
+  const cs = backtest(s, a);
+  eq(cs.map((c) => c.start), starts.slice(3), 'prévisions passées : seulement avec au moins 2 cycles d\'historique avant');
+  eq(cs[0].off, 0, 'prévisions passées : cycle régulier dans la fourchette');
+  eq(cs[2].off, 10, 'prévisions passées : un retard de 12 jours est compté en jours plus tard');
+  ok(cs.every((c) => c.from <= c.to), 'prévisions passées : fourchettes valides');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }

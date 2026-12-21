@@ -804,3 +804,9 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .wnew b svg { color: var(--lilac-tx); }
 .wnew ul { margin: 8px 0 4px; padding-left: 18px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
 .wnew li + li { margin-top: 4px; }
+/* Tes prévisions passées (0.62) */
+.prose ul.btl { list-style: none; padding: 0; margin: 8px 0; }
+.btl li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink3) 18%, transparent); }
+.btl li:last-child { border-bottom: 0; }
+.btl b { font-weight: 600; text-align: right; }
+.btl b.ok { color: color-mix(in srgb, var(--mint) 75%, var(--ink)); } .btl b.near { color: var(--ink2); } .btl b.far { color: var(--rose-tx); }

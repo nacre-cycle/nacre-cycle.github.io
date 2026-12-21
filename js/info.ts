@@ -8,7 +8,8 @@ import { APP_VERSION, addDays, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtRange, fmtNum, fmtMY } from './i18n.ts';
+import { t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
+import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
@@ -37,6 +38,7 @@ sheetView('why', () => {
     ${flagged ? `<p>${t('Un cycle de durée inhabituelle est signalé dans l\'historique. S\'il s\'agit d\'un oubli de saisie, tu peux l\'exclure du calcul.')}</p>` : ''}
     ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la prévision en silence : elle affiche le retard par rapport à la fourchette.')}</p>` : ''}
     ${list}
+    ${pastChecks()}
     ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><p>${t('L\'ovulation a lieu en moyenne 12 à 14 jours avant les règles suivantes. La fenêtre fertile comprend les 5 jours qui précèdent l\'ovulation et le jour de l\'ovulation. C\'est une estimation : elle ne protège pas d\'une grossesse.')}</p>` : ''}
     <p class="small">${t('Estimation, ne pas utiliser comme contraception.')}</p>
   </div>
@@ -150,3 +152,16 @@ on('print-report', () => {
   el.innerHTML = reportHtml();
   window.print();
 });
+
+/* ---------- Tes prévisions passées (0.62) ---------- */
+function pastChecks(): string {
+  if (S.a.kind !== 'normal') return '';
+  const cs = backtest(S.state, S.a);
+  if (cs.length < 2) return '';
+  const hit = cs.filter((c) => c.off === 0).length;
+  const row = (c: Check) => `<li><span>${fmtDM(c.start)}</span><b class="${c.off === 0 ? 'ok' : Math.abs(c.off) <= 2 ? 'near' : 'far'}">${c.off === 0 ? t('dans la fourchette') : c.off < 0 ? tn(-c.off, '{n} jour plus tôt', '{n} jours plus tôt') : tn(c.off, '{n} jour plus tard', '{n} jours plus tard')}</b></li>`;
+  return `<h3>${t('Tes prévisions passées')}</h3>
+    <p>${t('Tes règles sont arrivées dans la fourchette prévue {h} fois sur {n}.', { h: hit, n: cs.length })}</p>
+    <ul class="btl">${cs.slice().reverse().map(row).join('')}</ul>
+    <p class="small">${t('Calculé comme si on était la veille de chacune de tes règles, avec seulement ce qui était noté avant.')}</p>`;
+}
