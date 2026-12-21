@@ -172,6 +172,13 @@ export function normalize(s: any): State {
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
   if (st.ba !== undefined && !(obj(st.ba) && isIso(st.ba.date))) delete st.ba;
   if (st.kit !== undefined && !(obj(st.kit) && Array.isArray(st.kit.items) && Array.isArray(st.kit.done))) delete st.kit;
+  // 0.70.59 : listes Nacre+ et listes perso, élément par élément (un moment sans date faisait planter l'accueil).
+  const str = (x: unknown) => typeof x === 'string';
+  const list = (k: string, ok: (x: any) => boolean) => { if (st[k] !== undefined) st[k] = Array.isArray(st[k]) ? st[k].filter((x: any) => obj(x) && ok(x)) : []; };
+  list('moments', (m) => str(m.id) && str(m.label) && isIso(m.from) && isIso(m.to));
+  list('myRem', (r) => str(r.id) && str(r.label) && isIso(r.date) && ['none', 'week', 'month', 'cycle'].includes(r.rep) && (r.done === undefined || Array.isArray(r.done)));
+  list('visits', (v) => str(v.id) && isIso(v.date) && str(v.who) && Array.isArray(v.q) && v.q.every((q: any) => obj(q) && str(q.x)) && (v.notes === undefined || str(v.notes)));
+  for (const k of ['tags', 'customSym', 'customMood', 'hiddenSym', 'hiddenMood']) if (Array.isArray(st[k])) st[k] = st[k].filter(str);
   const profile = typed(d.profile, s.profile);
   // 0.70.57 : mêmes bornes que les réglages (15 à 90 j, 1 à 15 j) ; une valeur hors limites (sauvegarde modifiée) faussait les prévisions.
   for (const [k, lo, hi] of [['cycleLen', 15, 90], ['periodLen', 1, 15]] as const) {
