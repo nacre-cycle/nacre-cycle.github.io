@@ -1,6 +1,7 @@
 // Bloc 1 de la 0.12 (2026-12-19) : ce que les grosses apps ont et qu'on peut faire sans serveur.
 // Notifications (best effort, Android installé), raccourcis de l'icône, export vers l'agenda,
 // partage avec un ou une partenaire (envoyé par la personne elle-même), plaquette de pilule.
+import { myRemDates } from './myrem.ts';
 import { S, on, sheetView, commit, openSheet, replaceSheet, toast, onRender } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -45,6 +46,7 @@ export function notifPlan(s: State, a: Analysis): { d: string; b: string }[] {
   if ((r.strings || r.breast) && a.kind === 'normal' && a.lastStart) {
     for (const st of [a.lastStart, a.center].filter(Boolean) as string[]) add(addDays(st, a.periodLen + 1), t('Un petit rappel t\'attend dans ton carnet.'));
   }
+  for (const d of myRemDates(a)) add(d, t('Un petit rappel t\'attend dans ton carnet.'));
   if (r.daily) for (let i = 0; i < 21; i++) add(addDays(T, i), t('Comment s\'est passée ta journée ? Note-la en un geste.'));
   return items.sort((x, y) => (x.d < y.d ? -1 : 1));
 }

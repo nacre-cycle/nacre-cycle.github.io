@@ -281,7 +281,9 @@ on('al-tog', (el) => commit((s) => {
 }));
 sheetView('reminders', () => {
   const r = S.state.settings.remind;
+  const mine = (S.state.settings.myRem || []).length;
   return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Tu peux aussi activer les notifications, plus bas.')}</p>
+  <section class="list glass" style="margin-top:12px"><button class="li" data-a="open" data-sheet="myrem">${icon('bell')}<span class="lt"><b>${t('Mes rappels')}</b><small>${mine ? tn(mine, '{n} rappel personnalisé', '{n} rappels personnalisés') : t('Rendez-vous, médicament, test… à toi de choisir')}</small></span>${icon('chev', 18, 'chev')}</button></section>
   <section class="list glass" style="margin-top:12px">
     <div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
     ${r.period ? `<div data-reveal="pdays" style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
