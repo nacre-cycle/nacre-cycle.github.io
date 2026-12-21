@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medicamentos",
   "Aussi noté : {l}": "También anotado: {l}",
   "Tout noter": "Anotarlo todo",
+  "Numéros en France": "Números en Francia",
   "Appeler le {n}": "Llamar al {n}",
   "Réglages|onglet": "Ajustes", // onglet court (320 px)
   "Nacre s'adapte mieux à ta situation : cycles très variables, retard, pilule, grossesse, post-partum, périménopause ou traitement hormonal. Plus de phase ni de fenêtre affirmée quand elle ne peut pas être estimée.": "Nacre se adapta mejor a tu situación: ciclos muy variables, retraso, píldora, embarazo, posparto, perimenopausia o tratamiento hormonal. Ya no afirma una fase ni una ventana cuando no se puede estimar.",

@@ -1,7 +1,7 @@
 // Bibliothèque, deuxième lot (2026-12-21) : nouveaux articles santé, sources de chaque article et date de rédaction.
 // Contenus généraux, sourcés, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 // Fichier autonome : à brancher dans library.ts (libPages, LIB) et dans la page d'article (sources + date).
-import { t } from './i18n.ts';
+import { getLang, t } from './i18n.ts';
 
 const P = (s: string) => `<p>${s}</p>`;
 const UL = (xs: string[]) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
@@ -167,9 +167,11 @@ export const libPages2: Record<string, () => string> = {
     H(t('Trouver du soutien')) +
     P(t('En France, des filières régionales spécialisées existent. Les associations EndoFrance et ENDOmind informent et accompagnent les personnes concernées et leurs proches.'))),
 
-  help: () => page(t('Ressources d\'aide'),
-    P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +
-    H(t('Urgences')) +
+  help: () => {
+    // 0.70.33 : hors français, les repères valables partout d'abord, puis les numéros français bien étiquetés.
+    const abroad = H(t('Si tu n\'es pas en France')) +
+    P(t('Le 112 fonctionne dans tous les pays de l\'Union européenne et dans beaucoup d\'autres pays. Ailleurs, utilise le numéro d\'urgence local (par exemple le 911 au Canada et aux États-Unis, le 144 pour une ambulance en Suisse). Il vaut mieux le chercher avant de partir en voyage.'));
+    const fr = H(t('Urgences')) +
     UL([
       TEL('15', '15') + t(' — <b>SAMU</b> : une urgence médicale, une douleur très forte, un malaise, un saignement abondant. Jour et nuit.'),
       TEL('112', '112') + t(' — <b>Numéro d\'urgence européen</b> : fonctionne depuis n\'importe quel téléphone portable, partout dans l\'Union européenne.'),
@@ -191,9 +193,11 @@ export const libPages2: Record<string, () => string> = {
     UL([
       TEL('3114', '3114') + t(' — <b>Prévention du suicide</b> : si tu as des idées noires, ou si tu t\'inquiètes pour quelqu\'un. Des professionnels et professionnelles répondent, jour et nuit.'),
     ]) +
-    P(t('<b>En danger immédiat, appelle le 15, le 17 ou le 112, ou envoie un SMS au 114.</b>')) +
-    H(t('Si tu n\'es pas en France')) +
-    P(t('Le 112 fonctionne dans tous les pays de l\'Union européenne et dans beaucoup d\'autres pays. Ailleurs, utilise le numéro d\'urgence local (par exemple le 911 au Canada et aux États-Unis, le 144 pour une ambulance en Suisse). Il vaut mieux le chercher avant de partir en voyage.'))),
+    P(t('<b>En danger immédiat, appelle le 15, le 17 ou le 112, ou envoie un SMS au 114.</b>'));
+    return page(t('Ressources d\'aide'),
+    P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +
+      (getLang() === 'fr' ? fr + abroad : abroad + `<div class="telrow"><a class="btn soft tel-btn" href="tel:112">${t('Appeler le {n}', { n: '112' })}</a></div>` + H(t('Numéros en France')) + fr));
+  },
 
   restart: () => page(t('Nouveau départ'),
     P(t('Après une grossesse, l\'arrêt d\'une contraception ou simplement de longs mois sans rien noter, tu peux reprendre ton suivi à tout moment. Il n\'y a rien à rattraper : note tes prochaines règles, Nacre fera le reste.')) +
