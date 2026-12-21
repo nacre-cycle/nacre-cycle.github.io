@@ -77,7 +77,9 @@ const PHASES = () => ({
 export function phaseCard(s: State, a: Analysis): string {
   const p = phaseOf(a);
   if (!p) return '';
-  const [title, text] = PHASES()[p];
+  const [title, text] = p === 'fertile' && a.fertileProvisional
+    ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
+    : PHASES()[p];
   return `<section class="card glass phase"><p class="eyebrow">${t('Ta phase aujourd\'hui')}</p><h3 style="margin:2px 0 4px">${title}</h3><p class="small" style="margin:0">${text} <button class="link" data-a="open" data-sheet="info" data-page="phases">${t('Le cycle expliqué')}</button></p></section>`;
 }
 

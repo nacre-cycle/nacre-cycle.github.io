@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "medicamentos",
   "Aussi noté : {l}": "También anotado: {l}",
   "Tout noter": "Anotarlo todo",
+  "Fenêtre fertile provisoire": "Ventana fértil provisional",
+  "Peut-être autour de l'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.": "Quizá cerca de la ovulación: Nacre todavía no conoce tu ritmo. El flujo puede volverse más elástico y la libido más intensa.",
   "Rythme connu, variable": "Ritmo conocido, variable",
   "Nacre connaît ton rythme, mais il varie beaucoup : la fourchette restera large, même avec plus de cycles notés.": "Nacre conoce tu ritmo, pero varía mucho: la horquilla seguirá siendo amplia, incluso con más ciclos anotados.",
   "Avec des cycles aussi variables, aucun calcul ne peut viser juste à chaque fois. Tes dates notées restent utiles, par exemple pour en parler en consultation.": "Con ciclos tan variables, ningún cálculo puede acertar siempre. Tus fechas anotadas siguen siendo útiles, por ejemplo para hablarlo en consulta.",

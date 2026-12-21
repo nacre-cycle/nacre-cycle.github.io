@@ -222,7 +222,7 @@ screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
   const head = `<header class="top"><h1 class="sr">${t('Aujourd\'hui')}</h1>${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
-  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
+  const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : t('Fenêtre fertile estimée')}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod

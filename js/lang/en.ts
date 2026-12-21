@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "Fenêtre fertile provisoire": "Provisional fertile window",
+  "Peut-être autour de l'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.": "Perhaps around ovulation: Nacre doesn't know your rhythm yet. Discharge may become stretchier and libido stronger.",
   "Rythme connu, variable": "Known, variable rhythm",
   "Nacre connaît ton rythme, mais il varie beaucoup : la fourchette restera large, même avec plus de cycles notés.": "Nacre knows your rhythm, but it varies a lot: the range will stay wide, even with more cycles logged.",
   "Avec des cycles aussi variables, aucun calcul ne peut viser juste à chaque fois. Tes dates notées restent utiles, par exemple pour en parler en consultation.": "With cycles this variable, no calculation can be right every time. Your logged dates are still useful, for example to discuss at a medical appointment.",

@@ -174,7 +174,7 @@ on('daily-off', () => commit((s) => { s.settings.noDaily = true; }));
 const PICKS: Record<string, string[]> = {
   period: ['pain', 'heavy', 'protections', 'food', 'sport'],
   follicular: ['phases', 'sport', 'discharge', 'contraception'],
-  fertile: ['discharge', 'phases', 'conceive', 'contraception'],
+  fertile: ['discharge', 'phases', 'contraception', 'sport'], // 0.70.16 : pas d'article « avoir un bébé » sans l'avoir choisi (mode conception)
   luteal: ['pms', 'mood', 'sleep', 'food'],
   pregnancy: ['earlypreg', 'food', 'sleep', 'emergency'],
   postpartum: ['postpartum', 'mood', 'sleep', 'contraception'],
