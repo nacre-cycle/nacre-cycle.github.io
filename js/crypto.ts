@@ -54,7 +54,10 @@ export async function sealFile(json: string, password: string) {
 }
 export async function openFile(text: string, password: string) {
   const f = JSON.parse(text);
-  if (f?.nacre !== 1 || !f.salt || !f.ct) throw new Error('format');
-  const key = await deriveKey(password, unb64(f.salt), f.iter || PIN_ITER);
+  if (f?.nacre !== 1 || typeof f.salt !== 'string' || typeof f.ct !== 'string' || typeof f.iv !== 'string') throw new Error('format');
+  // Le nombre d'itérations vient du fichier : borné, pour qu'un fichier piégé ne bloque pas le téléphone (ni n'affaiblisse le calcul).
+  const iter = f.iter === undefined ? PIN_ITER : f.iter;
+  if (!Number.isInteger(iter) || iter < 100_000 || iter > 5_000_000) throw new Error('format');
+  const key = await deriveKey(password, unb64(f.salt), iter);
   return openText(key, f);
 }

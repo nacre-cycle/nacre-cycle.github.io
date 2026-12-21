@@ -260,6 +260,13 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   let bad = false;
   try { await openFile(f, 'faux'); } catch { bad = true; }
   ok(bad, 'mauvais mot de passe refusé');
+  // Robustesse des sauvegardes (0.70.12) : fichier modifié, tronqué ou piégé → refus propre, rapide.
+  const o = JSON.parse(f);
+  const flip = (x) => { const c = x.ct; const k = Math.floor(c.length / 2); return JSON.stringify({ ...x, ct: c.slice(0, k) + (c[k] === 'A' ? 'B' : 'A') + c.slice(k + 1) }); };
+  const cases = [flip(o), f.slice(0, f.length - 20), JSON.stringify({ ...o, iter: 1e12 }), JSON.stringify({ ...o, iter: 10 }), JSON.stringify({ ...o, iter: '600000' }), JSON.stringify({ ...o, salt: 42 }), JSON.stringify({ ...o, iv: undefined }), '{"nacre":2}', 'null'];
+  const t0 = Date.now(); let refused = 0;
+  for (const c of cases) { try { await openFile(c, 'mot de passe'); } catch { refused++; } }
+  eq([refused, Date.now() - t0 < 4000], [cases.length, true], 'sauvegarde modifiée, tronquée ou piégée (itérations absurdes) : refus propre et rapide');
 }
 /* ---------- Imports ---------- */
 {
