@@ -38,6 +38,46 @@ eq(weightedMedian([28, 30, 26, 29, 31, 27]), 29, 'médiane pondérée (3 dernier
 
 /* ---------- Prévisions ---------- */
 {
+  // Robustesse (0.70.10) : 300 historiques au hasard (trous, saisies isolées, spotting, cycles de 12 à 120 jours, profils variés)
+  // → analyze ne plante jamais et ses résultats restent cohérents.
+  let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const flows = ['spotting', 'light', 'medium', 'heavy', 'xheavy'];
+  const modes = ['cycle', 'cycle', 'cycle', 'ttc', 'perimenopause', 'pregnancy', 'postpartum'];
+  const contras = ['none', 'none', 'pill', 'iud-h', 'implant'];
+  let bad = [], normal = 0, withNext = 0;
+  for (let k = 0; k < 300; k++) {
+    const st = defaultState();
+    st.profile.mode = modes[Math.floor(rnd() * modes.length)];
+    st.profile.contra = contras[Math.floor(rnd() * contras.length)];
+    let d = '2024-01-01';
+    const n = Math.floor(rnd() * 14);
+    for (let c = 0; c < n; c++) {
+      const L = rnd() < 0.1 ? 12 + Math.floor(rnd() * 108) : 24 + Math.floor(rnd() * 10);
+      const P = 1 + Math.floor(rnd() * 8);
+      for (let i = 0; i < P; i++) if (rnd() > 0.1) st.days[addDays(d, i)] = { flow: flows[Math.floor(rnd() * flows.length)] };
+      if (rnd() < 0.3) st.days[addDays(d, Math.floor(rnd() * L))] = { flow: 'spotting', sym: ['cramps'] };
+      d = addDays(d, L);
+    }
+    const T = addDays(d, Math.floor(rnd() * 60) - 10);
+    try {
+      const a = analyze(st, T);
+      const prob = [];
+      if (a.kind === 'normal') {
+        normal++; if (a.next) withNext++;
+        if (!(a.len >= 15 && a.len <= 120)) prob.push('len ' + a.len);
+        if (!(a.half >= 0 && a.half <= 30)) prob.push('half ' + a.half);
+        if (a.next && a.next.from > a.next.to) prob.push('next inversé');
+        if (a.next && a.lastStart && a.next.from <= a.lastStart) prob.push('next avant les dernières règles');
+        if (a.fertile && a.next && a.fertile.from >= a.next.from) prob.push('fenêtre fertile après les règles prévues');
+        if (a.cycleDay !== null && a.cycleDay < 1) prob.push('jour ' + a.cycleDay);
+      }
+      if (prob.length) bad.push(k + ': ' + prob.join(', '));
+    } catch (e) { bad.push(k + ': exception ' + e.message); }
+  }
+  eq(normal > 100 && withNext > 80, true, 'robustesse : le test couvre assez de cas avec prévision'); console.log('  robustesse : ' + normal + ' cas normaux, ' + withNext + ' avec prévision');
+  eq(bad.slice(0, 5), [], 'robustesse : 300 historiques au hasard sans plantage ni prévision incohérente');
+}
+{
   const { s, last } = make([28, 28, 28, 28, 28]);
   const a = analyze(s, addDays(last, 10));
   eq(a.len, 28, 'cycles réguliers : 28 jours');

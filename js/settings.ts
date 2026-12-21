@@ -106,7 +106,7 @@ screen('settings', () => {
     <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
     <div style="padding:0 16px 14px">${paletteRow()}</div>
     <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
-    <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
+    <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
   </section>
   <p class="section-title" role="heading" aria-level="2">${t('Mes données')}</p>
   <section class="list glass">
