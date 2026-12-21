@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "jour {n} du cycle": "giorno {n} del ciclo",
   "Jour noté": "Giorno annotato",
   "Bouton Annuler disponible.": "Pulsante Annulla disponibile.",
   "Contractions effacées.": "Contrazioni cancellate.",

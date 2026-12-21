@@ -67,12 +67,16 @@ function selMark(m: Model, i: number) {
   return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#fff" stroke="${DOT[m.kinds[i]]}" stroke-width="3"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${DOT[m.kinds[i]]}"/>`;
 }
 /** Attributs du svg du cercle et repère du jour choisi ; null si le cercle n'est pas interactif. */
+/** Ce que dit la couleur d'un jour, en mots (lecteur d'écran). */
+const kindLabel = (k: Kind) => ({ period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Phase folliculaire'), fertile: t('Fenêtre fertile estimée'), ovulation: t('Ovulation estimée'), luteal: t('Phase lutéale'), none: '' })[k];
+const dayText = (m: { dates: string[]; kinds: Kind[] }, i: number) => [fmtLong(m.dates[i]), t('jour {n} du cycle', { n: i + 1 }), kindLabel(m.kinds[i])].filter(Boolean).join(', ');
+
 export function ringTouch(s: State, a: Analysis): { attrs: string; mark: string; disc: string | null } | null {
   const m = model(s, a);
   if (!m) return null;
   const i = selIndex(m);
   return {
-    attrs: `class="rint" tabindex="0" role="slider" aria-label="${esc(t('Parcourir les jours du cycle'))}" aria-valuemin="1" aria-valuemax="${m.dates.length}" aria-valuenow="${i + 1}"`,
+    attrs: `class="rint" tabindex="0" role="slider" aria-label="${esc(t('Parcourir les jours du cycle'))}" aria-valuemin="1" aria-valuemax="${m.dates.length}" aria-valuenow="${i + 1}" aria-valuetext="${esc(dayText(m, i))}"`,
     mark: `<g id="rsel">${selMark(m, i)}</g>`,
     disc: i === m.todayIdx ? null : discSel(m, i),
   };
@@ -117,7 +121,7 @@ export function weekStrip(s: State, a: Analysis): string {
     const d = m.dates[i], k = m.kinds[i];
     const x = s.days[d];
     const noted = !!x && !!(x.flow || x.sym?.length || x.mood?.length || x.note || x.pain);
-    html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc(fmtLong(d))}">
+    html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc([fmtLong(d), kindLabel(k), noted ? t('Jour noté') : ''].filter(Boolean).join(', '))}">
       <small>${esc(i === m.todayIdx ? t('Auj.') : fmtWd(d))}</small><b>${Number(d.slice(8))}</b><i class="wk" style="background:${DOT[k]}"></i>${noted ? '<em class="wn"></em>' : ''}</button>`;
   }
   return `<div class="week glass" id="week">${html}</div>`;
@@ -192,6 +196,7 @@ function live(m: Model, i: number) {
   disc.innerHTML = i === m.todayIdx ? todayDisc(i) : discSel(m, i);
   if (panel) panel.innerHTML = i === m.todayIdx ? '' : panelHtml(S.state, S.a, m, i);
   svg.setAttribute('aria-valuenow', String(i + 1));
+  svg.setAttribute('aria-valuetext', dayText(m, i));
   const wk = document.getElementById('week');
   if (wk) { const prevSel = S.ringSel; S.ringSel = i === m.todayIdx ? '' : m.dates[i]; wk.outerHTML = weekStrip(S.state, S.a); S.ringSel = prevSel; }
 }
