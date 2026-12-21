@@ -699,3 +699,27 @@ details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
 .mrrow { display: flex; align-items: center; gap: 10px; padding: 10px 0 0; margin-top: 10px; border-top: 1px solid var(--line); }
 .mrrow b { display: block; font-weight: 600; }
 .mrrow small { display: block; font-size: 12px; color: var(--ink2); }
+/* Calendrier : jour choisi + aperçu (0.46) */
+.cd.sel { box-shadow: 0 0 0 2px var(--card, #fff), 0 0 0 4px var(--gr2); }
+.cd.sel.ovu { box-shadow: inset 0 0 0 2px var(--lilac), 0 0 0 2px var(--card, #fff), 0 0 0 4px var(--gr2); }
+.cd.future { cursor: pointer; }
+.peek { margin-top: 14px; padding: 14px; border-radius: 18px; background: var(--field); box-shadow: var(--gin); }
+.peek-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.peek-h b { font-size: 16px; }
+.peek-h .small { color: var(--ink2); font-weight: 600; }
+.peek-st { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pk { display: inline-flex; align-items: center; min-height: 26px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; }
+.pk.rose { background: var(--rose); color: #fff; }
+.pk.rose.ghost { background: transparent; color: var(--rose-tx); box-shadow: inset 0 0 0 1.5px var(--rose); }
+.pk.lilac { background: var(--lilac); color: #fff; }
+.pk.lilac.ghost { background: var(--lilac-t); color: var(--lilac-tx); box-shadow: none; }
+.peek-c { margin-top: 8px; gap: 6px; }
+.chip.static { pointer-events: none; }
+.peek-note { margin: 8px 0 0; font-style: italic; color: var(--ink2); }
+.peek-btn { margin: 12px 0 0; }
+.callegend-d { margin-top: 12px; }
+.callegend-d summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--ink2); list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.callegend-d summary::-webkit-details-marker { display: none; }
+.callegend-d summary::after { content: '▾'; font-size: 11px; transition: transform .2s; }
+.callegend-d[open] summary::after { transform: rotate(180deg); }
+.callegend-d .callegend { margin-top: 6px; }

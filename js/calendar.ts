@@ -10,7 +10,8 @@ import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
 import { fmtMon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
-import { symLabel, flowLabel } from './labels.ts';
+import { symLabel, flowLabel, moodLabel, painLabel } from './labels.ts';
+import { fmtLong } from './i18n.ts';
 import { isEmptyDay } from './model.ts';
 import { screen } from './today.ts';
 
@@ -43,6 +44,7 @@ screen('calendar', () => {
   const first = m + '-01';
   const start = addDays(first, -((parse(first).getDay() + 6) % 7)); // lundi
   const T = today();
+  const sel = S.calSel || T;
   let cells = weekdaysShort().map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('');
   for (let i = 0; i < 42; i++) {
     const d = addDays(start, i);
@@ -53,7 +55,7 @@ screen('calendar', () => {
       ? `<span class="cd out"></span>`
       : S.calEdit
         ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
-        : `<button class="cd ${dayClasses(d)}" ${d > T ? 'disabled' : `data-a="open" data-sheet="day" data-date="${d}" data-key="${d}"`} aria-label="${label}">${Number(d.slice(8))}</button>`;
+        : `<button class="cd ${dayClasses(d)}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}">${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];
@@ -70,22 +72,75 @@ screen('calendar', () => {
     <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
     ${S.calEdit ? `<p class="caledit-hint">${t('Touche chaque jour de saignement pour l\'ajouter ou l\'enlever.')}</p>` : ''}
     <div class="cal${S.calEdit ? ' editing' : ''}" id="calgrid">${cells}</div>
+    ${S.calEdit ? '' : dayPeek(sel)}
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
-    <div class="callegend"${S.calEdit ? ' hidden' : ''}>
+    <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
       <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues')}</span>
       <span><i class="sw spot"></i>${t('Spotting')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
-    </div>
+    </div></details>
   </section>
   ${info.length ? `<section class="card glass small" style="display:grid;gap:10px;color:var(--ink2)">${info.join('')}</section>` : ''}
-  <p class="small center">${t('Touche un jour pour le compléter ou le corriger.')}</p>
   ${S.a.next ? `<section class="list glass" style="margin-top:14px">
     <button class="li" data-a="open" data-sheet="ics">${icon('calendar')}<span class="lt"><b>${t('Ajouter à mon agenda')}</b><small>${t('Tes prochaines règles dans l\'agenda du téléphone')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="partner">${icon('heart')}<span class="lt"><b>${t('Partager avec un ou une partenaire')}</b><small>${t('Un message que tu envoies toi-même')}</small></span>${icon('chev', 18, 'chev')}</button>
   </section>` : ''}`;
 });
 on('cal-go', (el) => { S.month = el.dataset.m!; if (el.dataset.view) S.calView = 'month'; render(); });
-on('cal-today', () => { S.month = today().slice(0, 7); render(); });
+on('cal-today', () => { S.month = today().slice(0, 7); S.calSel = ''; render(); });
+// Toucher un jour le choisit (aperçu sous la grille) ; le toucher une deuxième fois ouvre sa fiche.
+on('cal-sel', (el) => {
+  const d = el.dataset.date!, T = today();
+  if ((S.calSel || T) === d && d <= T) return openSheet({ type: 'day', date: d });
+  S.calSel = d === T ? '' : d;
+  render();
+});
+
+/** Jour du cycle pour une date passée ou future (estimation au-delà des prochaines règles). */
+function cycleDayOf(d: string): number | null {
+  const a = S.a;
+  const starts = a.periods.map((p) => p.start).filter((x) => x <= d);
+  if (starts.length) {
+    const st = starts[starts.length - 1];
+    const n = diff(st, d) + 1;
+    if (d <= today() || a.kind !== 'normal') return n;
+    const len = Math.max(15, Math.round(a.len || 28));
+    return ((n - 1) % len) + 1;
+  }
+  return null;
+}
+
+/** Aperçu du jour choisi : où il se situe dans le cycle et ce qui est noté. */
+function dayPeek(d: string): string {
+  const s = S.state, a = S.a, T = today();
+  const day = s.days[d] || {};
+  const cls = dayClasses(d);
+  const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
+  const status: string[] = [];
+  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Spotting') : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}</span>`);
+  if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
+  else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
+  const logged = [
+    ...(day.sym || []).map((k) => symLabel(k)),
+    ...(day.mood || []).map((k) => moodLabel(k)),
+    day.pain ? t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() }) : '',
+    ...(day.tags || []),
+  ].filter(Boolean);
+  const more = logged.length > 6 ? `<span class="chip sm ghost">+${logged.length - 6}</span>` : '';
+  const chips = logged.slice(0, 6).map((x) => `<span class="chip sm static">${esc(x)}</span>`).join('') + more;
+  const note = day.note ? `<p class="small peek-note">« ${esc(day.note.slice(0, 90))}${day.note.length > 90 ? '…' : ''} »</p>` : '';
+  const empty = !day.flow && isEmptyDay(day);
+  const action = d > T
+    ? `<p class="small" style="margin:10px 0 0">${t('Prévision : tu pourras noter ce jour le moment venu.')}</p>`
+    : `<button class="btn ${empty ? '' : 'soft'} peek-btn" data-a="open" data-sheet="day" data-date="${d}">${empty ? `${icon('plus', 18)} ${t('Noter ce jour')}` : t('Voir et modifier')}</button>`;
+  return `<div class="peek" aria-live="polite">
+    <div class="peek-h"><b>${d === T ? t('Aujourd\'hui') : fmtLong(d)}</b>${cd ? `<span class="small">${t('Jour {n} du cycle', { n: cd })}</span>` : ''}</div>
+    ${status.length ? `<div class="peek-st">${status.join('')}</div>` : ''}
+    ${chips ? `<div class="chips peek-c">${chips}</div>` : (d <= T && empty ? `<p class="small" style="margin:6px 0 0">${t('Rien de noté ce jour-là.')}</p>` : '')}
+    ${note}${action}
+  </div>`;
+}
 // Mode « Modifier mes règles » : chaque toucher ajoute ou enlève un jour de saignement (flux moyen), sans ouvrir la fiche.
 on('cal-edit', () => { S.calEdit = !S.calEdit; render(); });
 on('cal-toggle', (el) => {
