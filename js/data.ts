@@ -108,7 +108,8 @@ sheetView('import', (sh) => {
   <li><b>drip</b> : ${t('Réglages, puis « Données », puis « Exporter ».')}</li>
   <li><b>${t('Apple Santé')}</b> : ${t('touche ta photo en haut à droite, puis « Exporter toutes les données de santé ». Choisis ensuite le fichier export.zip.')}</li>
   <li><b>Nacre</b> : ${t('un tableau CSV exporté par Nacre se réimporte tel quel, même retouché dans un tableur.')}</li>
-  </ul><p>${t('Si ton fichier est un ZIP protégé par un mot de passe, ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone, puis choisis le fichier .json qu\'il contient.')}</p></div>`;
+  </ul><p>${t('Si ton fichier est un ZIP protégé par un mot de passe, ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone, puis choisis le fichier .json qu\'il contient.')}</p></div>
+  <section class="card glass" style="margin-top:14px"><b>${t('Pas encore de fichier ?')}</b><p class="small" style="margin:4px 0 10px">${t('L\'export d\'une autre app peut prendre quelques jours. En attendant, note tes dernières règles de mémoire : 3 ou 4 dates suffisent pour de premières prévisions.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></section>`;
 });
 onInput('im-file', async (el) => {
   const f = (el as HTMLInputElement).files?.[0];

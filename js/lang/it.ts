@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "Pas encore de fichier ?": "Ancora nessun file?",
+  "L'export d'une autre app peut prendre quelques jours. En attendant, note tes dernières règles de mémoire : 3 ou 4 dates suffisent pour de premières prévisions.": "L'esportazione da un'altra app può richiedere qualche giorno. Nel frattempo, annota le tue ultime mestruazioni a memoria: 3 o 4 date bastano per le prime previsioni.",
   "Durée de tes {n} derniers cycles : {l} jours.": "Durata dei tuoi ultimi {n} cicli: {l} giorni.",
   "Cycle commencé le {d} : {n} jours, dont {p} jours de règles.": "Ciclo iniziato il {d}: {n} giorni, di cui {p} giorni di mestruazioni.",
   "Règles du {d} : douleur {v} sur 3.": "Mestruazioni del {d}: dolore {v} su 3.",
