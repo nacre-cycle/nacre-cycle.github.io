@@ -8,7 +8,7 @@ import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
+import { getLang, t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
 import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
@@ -54,6 +54,7 @@ const pages: Record<string, () => string> = {
     <li>${t('tu as un malaise, des vertiges ou un essoufflement avec des saignements abondants ;')}</li>
     <li>${t('tu as une douleur très violente et brutale dans le ventre ;')}</li>
     <li>${t('tu saignes pendant une grossesse.')}</li></ul>
+    <div class="telrow">${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:15">${icon('phone', 18)} ${t('Appeler le {n}', { n: '15' })}</a>` : ''}<a class="btn soft tel-btn" href="tel:112">${icon('phone', 18)} ${t('Appeler le {n}', { n: '112' })}</a></div>
     <p>${t('Nacre ne remplace pas un avis médical. En cas de doute, il vaut toujours mieux demander.')}</p></div>`,
   late: () => `<h2>${t('Un retard de règles')}</h2><div class="prose">
     <p>${t('Un retard de quelques jours est fréquent. Les causes les plus courantes :')}</p>

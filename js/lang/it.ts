@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "Appeler le {n}": "Chiama il {n}",
   "Réglages|onglet": "Opzioni", // onglet court (320 px)
   "Nacre s'adapte mieux à ta situation : cycles très variables, retard, pilule, grossesse, post-partum, périménopause ou traitement hormonal. Plus de phase ni de fenêtre affirmée quand elle ne peut pas être estimée.": "Nacre si adatta meglio alla tua situazione: cicli molto variabili, ritardo, pillola, gravidanza, post partum, perimenopausa o terapia ormonale. Nessuna fase o finestra viene affermata quando non si può stimare.",
   "Baby blues ou dépression du post-partum ?": "Baby blues o depressione post partum?",

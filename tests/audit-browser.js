@@ -30,8 +30,10 @@ window.__audit = async (only) => {
       if (a.contains(b) || b.contains(a)) continue;
       if (getComputedStyle(a).display === 'inline' && getComputedStyle(b).display === 'inline') continue; // mots sur des lignes différentes
       if (clip(a, ra) || clip(b, rb)) continue;
-      const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-      if (ox > 3 && oy > 3) issues.push(`${label} | chevauchement | "${a.innerText.slice(0, 30)}" / "${b.innerText.slice(0, 30)}"`);
+      // Texte en ligne sur plusieurs lignes : on compare ligne par ligne (le rectangle englobant couvre des zones vides).
+      const lines = (e, r) => (getComputedStyle(e).display === 'inline' ? [...e.getClientRects()] : [r]);
+      const hit = lines(a, ra).some((x) => lines(b, rb).some((y) => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 3 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 3));
+      if (hit) issues.push(`${label} | chevauchement | "${a.innerText.slice(0, 30)}" / "${b.innerText.slice(0, 30)}"`);
     }
   };
   // Mode ciblé : __audit(async (check) => { ... check('label', racine) ... }) n'audite que ce que la fonction rend.

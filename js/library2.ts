@@ -7,7 +7,7 @@ const P = (s: string) => `<p>${s}</p>`;
 const UL = (xs: string[]) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const H = (s: string) => `<h3>${s}</h3>`;
 const page = (title: string, body: string) => `<h2>${title}</h2><div class="prose">${body}</div>`;
-const TEL = (n: string, shown: string) => `<a href="tel:${n}"><b>${shown}</b></a>`;
+const TEL = (n: string, shown: string) => `<a class="tel" href="tel:${n}">${shown}</a>`; // 0.70.31 : vraie zone à toucher (était 16×19 px)
 
 /** Date de rédaction ou de dernière relecture des contenus de la bibliothèque. */
 export const REVIEWED = '2026-12';
@@ -173,7 +173,7 @@ export const libPages2: Record<string, () => string> = {
     UL([
       TEL('15', '15') + t(' — <b>SAMU</b> : une urgence médicale, une douleur très forte, un malaise, un saignement abondant. Jour et nuit.'),
       TEL('112', '112') + t(' — <b>Numéro d\'urgence européen</b> : fonctionne depuis n\'importe quel téléphone portable, partout dans l\'Union européenne.'),
-      t('<b>114</b> — <b>Par SMS</b> : pour les personnes sourdes ou malentendantes, ou si tu ne peux pas parler sans danger. Jour et nuit.'),
+      t('<b>114</b> — <b>Par SMS</b> : pour les personnes sourdes ou malentendantes, ou si tu ne peux pas parler sans danger. Jour et nuit.').replace('<b>114</b>', '<a class="tel" href="sms:114">114</a>'),
       TEL('17', '17') + t(' — <b>Police</b>, et ') + TEL('18', '18') + t(' — <b>pompiers</b>.'),
     ]) +
     H(t('Violences et protection')) +

@@ -522,7 +522,10 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .yk.p { background: var(--rose-l); } .yk.m { background: color-mix(in srgb, var(--rose) 26%, transparent); }
 .ydot { width: 12px; height: 12px; border-radius: 50%; background: var(--rose); flex: none; margin: 0 4px 0 2px; }
 .srcs { margin: 14px 0 4px; padding: 12px 14px; border-radius: 16px; background: var(--g2); box-shadow: var(--gin); }
-.srcs summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--ink2); }
+.srcs summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--ink2); padding: 10px 0; margin: -6px 0; }
+/* 0.70.32 : numéros d'aide = pastilles faciles à toucher */
+.prose a.tel { display: inline-block; line-height: 20px; padding: 3px 11px; margin: -3px 2px -3px 0; border-radius: 17px; background: var(--line); color: var(--ink); font-weight: 700; text-decoration: none; font-feature-settings: 'tnum' 1; }
+.telrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; } .telrow .tel-btn { flex: 1 1 100%; white-space: nowrap; text-decoration: none; margin: 0; }
 .srcs ul { margin: 8px 0 6px; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .srcs a { overflow-wrap: anywhere; }
 
