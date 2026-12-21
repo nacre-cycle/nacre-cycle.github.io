@@ -65,14 +65,14 @@ export const fmtLong = (s: string) => cap(er(fmt({ weekday: 'long', day: 'numeri
 export const fmtDM = (s: string) => er(fmt({ day: 'numeric', month: 'long' }).format(parse(s)));
 /** « 19 déc. 2026 » */
 /** « 17 sept. » */
-export const fmtDMs = (s: string) => fmt({ day: 'numeric', month: 'short' }).format(parse(s));
+export const fmtDMs = (s: string) => er(fmt({ day: 'numeric', month: 'short' }).format(parse(s)));
 /** « décembre 2026 » (minuscule) */
 export const fmtMY = (s: string) => fmt({ month: 'long', year: 'numeric' }).format(parse(s));
 /** « janv » */
 export const fmtMon = (s: string) => fmt({ month: 'short' }).format(parse(s)).replace('.', '');
 /** « lun. » */
 export const fmtWd = (s: string) => fmt({ weekday: 'short' }).format(parse(s)).replace('.', '');
-export const fmtShort = (s: string) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(parse(s));
+export const fmtShort = (s: string) => er(fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(parse(s)));
 export const fmtMonth = (s: string) => cap(fmt({ month: 'long', year: 'numeric' }).format(parse(s)));
 export const weekdaysShort = () => {
   const f = fmt({ weekday: 'narrow' });
@@ -91,5 +91,5 @@ export function fmtRange(a: string, b: string) {
 /** Heure « 14:05 » dans la langue de l'app (0.70.39 ; avant : langue du téléphone). */
 export const fmtTime = (ms: number) => new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 /** Date d'un horodatage (ms), dans la langue de l'app. */
-export const fmtStamp = (ms: number) => fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms));
+export const fmtStamp = (ms: number) => er(fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms)));
 export const fmtNum = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 }).format(n);
