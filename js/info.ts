@@ -171,7 +171,7 @@ function pastChecks(): string {
   const row = (c: Check) => `<li><span>${fmtDM(c.start)}</span><b class="${c.off === 0 ? 'ok' : Math.abs(c.off) <= 2 ? 'near' : 'far'}">${c.off === 0 ? t('dans la fourchette') : c.off < 0 ? tn(-c.off, '{n} jour plus tôt', '{n} jours plus tôt') : tn(c.off, '{n} jour plus tard', '{n} jours plus tard')}</b>${track(c)}</li>`;
   return `<h3>${t('Tes prévisions passées')}</h3>
     <p>${t('Tes règles sont arrivées dans la fourchette prévue {h} fois sur {n}.', { h: hit, n: cs.length })}</p>
-    ${narrower}<ul class="btl">${cs.slice().reverse().map(row).join('')}</ul>
+    ${S.a.wide && hit * 2 < cs.length ? `<p>${t('Avec des cycles aussi variables, aucun calcul ne peut viser juste à chaque fois. Tes dates notées restent utiles, par exemple pour en parler en consultation.')}</p>` : ''}${narrower}<ul class="btl">${cs.slice().reverse().map(row).join('')}</ul>
     <p class="small"><i class="lg bt-lg"></i> ${t('fourchette prévue')} · <i class="lg bt-lgd"></i> ${t('jour d\'arrivée')}</p>
     <p class="small">${t('Calculé comme si on était la veille de chacune de tes règles, avec seulement ce qui était noté avant.')}</p>`;
 }
@@ -183,8 +183,8 @@ function stageMeter(): string {
   const a = S.a;
   if (a.kind !== 'normal') return '';
   const n = a.used.length, st = stageOf(n);
-  const names = [t('Découverte'), t('Apprentissage'), t('Rythme bien connu')];
+  const names = [t('Découverte'), t('Apprentissage'), a.wide ? t('Rythme connu, variable') : t('Rythme bien connu')];
   const next = st === 0 ? 2 - n : st === 1 ? 6 - n : 0;
-  return `<div class="stage" role="img" aria-label="${t('Étape {a} sur 3 : {b}', { a: st + 1, b: names[st] })}">${names.map((x, i) => `<div class="${i <= st ? 'on' : ''}${i === st ? ' cur' : ''}"><i></i><span>${x}</span></div>`).join('')}</div>
-    <p class="small" style="margin:0 0 14px">${tn(n, '{n} cycle complet utilisé.', '{n} cycles complets utilisés.')} ${next ? tn(next, 'Encore {n} cycle noté pour l\'étape suivante.', 'Encore {n} cycles notés pour l\'étape suivante.') : t('Les fourchettes restent honnêtes : même un rythme bien connu varie un peu.')}</p>`;
+  return `<div class="stage" role="img" aria-label="${t('Étape {a} sur 3 : {b}', { a: st + 1, b: names[st] })}">${names.map((x, i) => `<div class="${i <= st ? 'on' : ''}${i === st ? ' cur' : ''}"><i></i><span>${x}</span></div>`).join('')}</div><p class="stage-cur" aria-hidden="true">${names[st]}</p>
+    <p class="small" style="margin:0 0 14px">${tn(n, '{n} cycle complet utilisé.', '{n} cycles complets utilisés.')} ${next ? tn(next, 'Encore {n} cycle noté pour l\'étape suivante.', 'Encore {n} cycles notés pour l\'étape suivante.') : a.wide ? t('Nacre connaît ton rythme, mais il varie beaucoup : la fourchette restera large, même avec plus de cycles notés.') : t('Les fourchettes restent honnêtes : même un rythme bien connu varie un peu.')}</p>`;
 }

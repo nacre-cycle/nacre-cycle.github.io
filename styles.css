@@ -815,8 +815,10 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .stage > div { display: flex; flex-direction: column; gap: 6px; }
 .stage i { display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--ink3) 22%, transparent); }
 .stage .on i { background: var(--lilac); }
-.stage span { font-size: 12px; line-height: 1.25; color: var(--ink3); hyphens: auto; overflow-wrap: anywhere; }
+.stage span { font-size: 12px; line-height: 1.25; color: var(--ink3); hyphens: auto; overflow-wrap: break-word; }
 .stage .cur span { color: var(--ink); font-weight: 600; }
+.stage-cur { display: none; }
+@media (max-width: 440px) { .stage span { display: none; } .stage { margin-bottom: 4px; } .stage-cur { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); } }
 /* Texte très grand sur petit écran (0.66) : les deux boutons de la carte rapide passent l'un sous l'autre. */
 .quick .btns { flex-wrap: wrap; }
 .quick .btns .btn { min-width: max-content; }
