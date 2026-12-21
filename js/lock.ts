@@ -41,6 +41,7 @@ view('lock', () => {
       <button class="ghost" data-a="lk-del" aria-label="${t('Effacer')}">${icon('left', 24)}</button>
     </div>
     <button class="link" style="margin-top:22px;color:var(--ink2)" data-a="lk-forgot">${t('Code oublié ?')}</button>
+    <p class="lkfoot">${icon('lock', 14)}<span>${t('Chiffré sur ce téléphone')}</span></p>
   </div>`;
 });
 
@@ -66,6 +67,7 @@ on('lk-key', async (el) => {
   if (st) return unlocked(st);
   pin = '';
   err = true;
+  try { navigator.vibrate?.([40, 60, 40]); } catch { /* pas de vibreur */ }
   render();
   if (store.lockedFor() > 0) {
     clearInterval(waitTimer);

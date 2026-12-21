@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "Chiffré sur ce téléphone": "Cifrato su questo telefono",
   "Ton carnet est vide": "Il tuo quaderno è vuoto",
   "Écris une note dans la fiche d'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.": "Scrivi una nota nella scheda di un giorno: un appuntamento, una sensazione, una domanda per la tua visita. Le ritrovi tutte qui, cifrate.",
   "Écrire une note pour aujourd'hui": "Scrivi una nota per oggi",

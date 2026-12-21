@@ -679,3 +679,17 @@ details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
 .empty .ic { color: var(--lilac-tx); }
 .empty b { color: var(--ink); font-size: 16px; }
 .empty p { margin: 0; }
+.lkfoot { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 18px 0 0; font-size: 12px; color: var(--ink3); }
+.lkfoot .ic { flex: none; }
+.keypad button { transition: transform .12s var(--ease), background .15s; }
+.keypad button:active { transform: scale(.92); }
+.pins i { transition: background .15s, border-color .15s, transform .15s var(--ease); }
+.pins i.on { transform: scale(1.12); }
+@media (max-height: 700px) {
+  .lockscreen .pearl.big { width: 56px; height: 56px; margin-bottom: 8px; }
+  .lockscreen .pins { margin: 14px 0; }
+  .keypad { grid-template-columns: repeat(3, 64px); gap: 12px; }
+  .keypad button { width: 64px; height: 64px; font-size: 23px; }
+  .lockscreen .link { margin-top: 12px !important; }
+  .lkfoot { margin-top: 10px; }
+}
