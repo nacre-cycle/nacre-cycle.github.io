@@ -66,6 +66,7 @@ export interface Profile {
   contraDate?: string; // pose (stérilet, implant) ou dernière injection
   contraYears?: number; // durée de validité (stérilet, implant)
   injWeeks?: number; // intervalle entre deux injections (semaines)
+  pillStock?: { n: number; from: string }; // plaquettes qu'il restait (celle en cours comprise) quand on l'a noté, et début de la plaquette en cours ce jour-là
 }
 
 export interface Settings {

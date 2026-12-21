@@ -98,3 +98,10 @@ export function beforeAfter(cycles: Cycle[], days: Record<string, Day>, date: st
   const ok = cycles.filter((c) => !c.excluded);
   return { before: side(ok.filter((c) => c.next <= date).slice(-6)), after: side(ok.filter((c) => c.start >= date).slice(0, 6)) };
 }
+
+/* ---------- Stock de plaquettes (0.65) ---------- */
+// Plaquettes de 28 jours. Renvoie ce qu'il reste aujourd'hui (celle en cours comprise) et le dernier comprimé actif.
+export function pillLeft(stock: { n: number; from: string }, active: number, today: string): { left: number; lastPill: string } {
+  const used = Math.floor(diff(stock.from, today) / 28);
+  return { left: stock.n - Math.max(0, used), lastPill: addDays(stock.from, (stock.n - 1) * 28 + active - 1) };
+}

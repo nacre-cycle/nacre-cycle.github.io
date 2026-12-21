@@ -1,6 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
-import { APP_VERSION, today } from './core.ts';
+import { APP_VERSION, addDays, today } from './core.ts';
+import { pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { t, tn, LANGS } from './i18n.ts';
@@ -200,8 +201,26 @@ sheetView('contra', () => {
   const p = S.state.profile;
   return `<h2>${t('Contraception')}</h2><p class="muted">${t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
   ${contraBody('ct', p.contra, p.regimen, p.packStart)}
+  ${stockBlock()}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
+/* Stock de plaquettes (0.65) : pilule prise avec une pause, plaquette actuelle connue. */
+function stockBlock(): string {
+  const p = S.state.profile;
+  if (p.contra !== 'pill' || !p.regimen || p.regimen === 'cont' || !p.packStart || !S.a.pack) return '';
+  const left = p.pillStock ? pillLeft(p.pillStock, S.a.pack.active, today()).left : 0;
+  return `<h3>${t('Plaquettes qu\'il te reste')}</h3>
+  <p class="small" style="margin:0 0 8px">${t('Celle en cours comprise. Nacre te prévient quand tu entames la dernière, pour penser à l\'ordonnance ou à la pharmacie.')}</p>
+  <div class="stepper"><button class="glass" data-a="ct-stock" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-live="polite">${left > 0 ? left : t('Non suivi')}</output><button class="glass" data-a="ct-stock" data-d="1" aria-label="${t('Plus')}">+</button></div>`;
+}
+on('ct-stock', (el) => commit((s) => {
+  const a = S.a;
+  if (!a.pack) return;
+  const cur = s.profile.pillStock ? pillLeft(s.profile.pillStock, a.pack.active, today()).left : 0;
+  const n = Math.min(13, Math.max(0, cur + Number(el.dataset.d)));
+  const from = addDays(today(), -(a.pack.day - 1)); // début de la plaquette en cours
+  if (n === 0) delete s.profile.pillStock; else s.profile.pillStock = { n, from };
+}));
 on('ct-set', (el) => commit((s) => {
   const prev = s.profile.contra;
   const next = el.dataset.v as Contra;

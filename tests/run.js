@@ -410,6 +410,15 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const stageOf = new Function('return ' + src.match(/export const stageOf = (\(n: number\) => [^;]+);/)[1].replace(': number', ''))();
   eq([0, 1, 2, 5, 6, 12].map(stageOf), [0, 0, 1, 1, 2, 2], 'étapes : découverte < 2 cycles, apprentissage 2 à 5, bien connu dès 6');
 }
+/* ---------- Stock de plaquettes (when.ts) ---------- */
+{
+  const { pillLeft } = await import('../js/when.ts');
+  const st = { n: 3, from: '2026-01-01' };
+  eq(pillLeft(st, 21, '2026-01-10').left, 3, 'stock : plaquette en cours comprise');
+  eq(pillLeft(st, 21, '2026-01-29').left, 2, 'stock : une plaquette de moins tous les 28 jours');
+  eq(pillLeft(st, 21, '2026-02-26'), { left: 1, lastPill: '2026-03-18' }, 'stock : dernière plaquette et date du dernier comprimé actif');
+  eq(pillLeft(st, 24, '2026-03-30').left, 0, 'stock : épuisé');
+}
 setToday(null);
 void diff;
 if (fail) { console.error(`${fail} échec(s) sur ${n} tests`); process.exit(1); }
