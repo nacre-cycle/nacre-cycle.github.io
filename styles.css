@@ -867,3 +867,6 @@ i.lg.bt-lgd { background: var(--ink2); border-radius: 50%; }
 .toast-undo { flex: none; font: inherit; font-weight: 700; color: var(--rose-tx); background: transparent; border: 0; padding: 8px 12px; min-height: 40px; border-radius: 12px; cursor: pointer; }
 .toast-undo:active { background: color-mix(in srgb, var(--rose-tx) 12%, transparent); }
 html[data-theme="dark"] .toast-undo { color: var(--rose-l); }
+
+/* Focus posé par le code sur le titre d'une feuille (lecteur d'écran) : pas de contour au toucher (0.70.3) */
+.sheet-body h2[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }

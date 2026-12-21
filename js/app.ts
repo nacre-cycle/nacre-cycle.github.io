@@ -142,6 +142,11 @@ const tapSig = (el: HTMLElement) => {
   return keys.filter((k) => el.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(el.dataset[k]!)}"]`).join('');
 };
 
+/** Signature d'un bouton (ses data-*) : le retrouver après un nouveau rendu, pour ne pas perdre le focus (lecteur d'écran, clavier). */
+const sig = (x: Element | null) => (x instanceof HTMLElement && x.dataset.a ? JSON.stringify(Object.entries(x.dataset).filter(([k]) => !/^(reveal|hold|on)$/.test(k)).sort()) : '');
+const findSig = (el: HTMLElement, s: string) => (s ? [...el.querySelectorAll<HTMLElement>('[data-a]')].find((x) => sig(x) === s) || null : null);
+const openers: string[] = []; // bouton qui a ouvert chaque feuille, pour y revenir à la fermeture
+
 export function render() {
   const el = root();
   // Garde la position de défilement de la page et de la feuille ouverte.
@@ -152,6 +157,8 @@ export function render() {
   const focus = document.activeElement as HTMLInputElement | null;
   const focusId = focus?.id;
   const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
+  const focusSig = !focusId && focus && el.contains(focus) ? sig(focus) : '';
+  const depthBefore = prev.depth, sheetBefore = prev.sheet;
 
   applyTheme();
   if (!S.state) {
@@ -212,6 +219,25 @@ export function render() {
   }
   const auto = el.querySelector('[data-autofocus]') as HTMLElement | null;
   if (auto && !focusId) auto.focus();
+  else if (!focusId && !S.locked) {
+    // Feuille ouverte : le focus va sur son titre. Fermée : il revient au bouton qui l'avait ouverte. Sinon : il reste sur le bouton touché.
+    let target: HTMLElement | null = null;
+    const depth = top ? S.sheets.length : 0;
+    if (depth > depthBefore) {
+      while (openers.length < depth - 1) openers.push('');
+      openers.push(focusSig);
+      target = el.querySelector('.sheet-body h2');
+    } else if (depth < depthBefore) {
+      let s = '';
+      while (openers.length > depth) s = openers.pop() || '';
+      target = findSig(el, s) || (top ? el.querySelector('.sheet-body h2') : null);
+    } else if (animKey && animKey !== sheetBefore) target = el.querySelector('.sheet-body h2'); // feuille remplacée
+    else target = findSig(el, focusSig);
+    if (target) {
+      if (target.tagName === 'H2' && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    }
+  }
   scheduleBackSync();
   if (S.go && S.state && !S.locked && S.state.onboarded) {
     const g = S.go; S.go = '';
