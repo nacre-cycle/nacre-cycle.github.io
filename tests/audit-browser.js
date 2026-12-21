@@ -1,5 +1,5 @@
 // Audit visuel dans le navigateur (dev) : await import("/tests/audit-browser.js"); await __audit() — hors écran, texte qui déborde, chevauchements.
-window.__audit = async () => {
+window.__audit = async (only) => {
   const last = (re) => performance.getEntriesByType('resource').map(e => e.name).filter(n => re.test(n)).pop();
   const m = await import(last(/\/js\/app\.ts/));
   const T = (await import(last(/\/js\/core\.ts/))).today();
@@ -28,6 +28,8 @@ window.__audit = async () => {
       if (ox > 3 && oy > 3) issues.push(`${label} | chevauchement | "${a.innerText.slice(0, 30)}" / "${b.innerText.slice(0, 30)}"`);
     }
   };
+  // Mode ciblé : __audit(async (check) => { ... check('label', racine) ... }) n'audite que ce que la fonction rend.
+  if (only) { await only(check); return issues.length + '\n' + issues.slice(0, 80).join('\n'); }
   for (const tab of ['today', 'calendar', 'history', 'settings']) { m.S.sheets = []; m.S.tab = tab; m.render(); await new Promise((r) => setTimeout(r, 60)); check('onglet ' + tab, document.querySelector('#main')); }
   const pages = 'emergency late sources privacy faq about health pain heavy pms pcos peri phases strings breast missedpill discharge infections contraception conceive earlypreg postpartum firstperiod protections sport food sleep mood menopause ivg miscarriage ec endometriosis help restart'.split(' ');
   const sheets = [['export'], ['import'], ['csv'], ['wipe'], ['day', { date: T }], ['custom', { kind: 'sym' }], ['custom', { kind: 'mood' }], ['startday'], ['endday'], ['year', { y: '2026' }], ['kicks'], ['contr'], ['why'], ['alertlog'], ['report'], ['trends'], ['breathe'], ['consult'], ['library'], ['symstats'], ['notes'], ['mode'], ['contra'], ['durations'], ['birth'], ['categories'], ['alerts'], ['reminders'], ['pin'], ['autolock'], ['gostart'], ['ics'], ['partner'], ['plus'], ['review'], ['links'], ['decoy'], ['autoerase'], ['compare'], ['compare', { sym: 'cramps' }], ...pages.map((p) => ['info', { page: p }])];

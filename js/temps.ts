@@ -20,7 +20,7 @@ function spans(): Span[] {
 
 const MUCUS_LV: Record<string, number> = { dry: 0, sticky: 1, creamy: 2, watery: 3, eggwhite: 4 };
 
-function chart(sp: Span): { svg: string; info: string } {
+function chart(sp: Span, forReport = false): { svg: string; info: string } {
   const s = S.state;
   const len = Math.max(diff(sp.start, sp.end) + 1, 20);
   const pts: { i: number; t: number; d: string; out: boolean }[] = [];
@@ -74,7 +74,7 @@ function chart(sp: Span): { svg: string; info: string } {
     shift ? t('Montée durable détectée le {d} : ovulation probable vers le {o}.', { d: fmtDM(shift), o: fmtDM(addDays(shift, -1)) }) : used.length >= 9 ? t('Pas de montée durable visible pour l\'instant.') : t('Mesure chaque matin au réveil, à la même heure : il faut au moins 9 mesures pour voir une montée.'),
     cover !== null ? t('Ligne de base : {v} °C.', { v: fmtNum(cover) }) : '',
     tn3(pts.length, nOut),
-    nMucus || nLh ? '' : t('Note ta glaire et tes tests d\'ovulation dans la fiche du jour : ils s\'affichent sous la courbe.'),
+    nMucus || nLh || forReport ? '' : t('Note ta glaire et tes tests d\'ovulation dans la fiche du jour : ils s\'affichent sous la courbe.'),
   ].filter(Boolean);
   return { svg, info: facts.map((f) => `<p class="small" style="margin:6px 0 0">${f}</p>`).join('') };
 }
@@ -105,14 +105,24 @@ on('tp-out', (el) => {
   commit((s) => { const x = s.days[d]; if (!x) return; if (x.tempOut) delete x.tempOut; else x.tempOut = true; x.u = Date.now(); });
   toast(S.state.days[d]?.tempOut ? t('Mesure exclue du calcul') : t('Mesure remise dans le calcul'));
 });
+/** Couleurs claires fixes, quel que soit le thème (image sur fond blanc, impression), sans les zones de toucher. */
+function printable(svg: string): string {
+  const fixed: Record<string, string> = { rose: '#CF6585', lilac: '#23807E', 'lilac-tx': '#1B6664', ink3: '#86808C', line: '#E4DEE6' };
+  return svg.replace(/var\(--([\w-]+)\)/g, (_, v) => fixed[v] || '#888').replace(/<circle class="tphit"[^>]*>.*?<\/circle>/g, '');
+}
+/** Rapport santé (Nacre+) : la courbe du cycle le plus récent qui a au moins 6 mesures. */
+export function reportTemp(): string {
+  if (!isPlus()) return '';
+  const sp = spans().slice(0, 3).find((x) => { let n = 0; for (let d = x.start; d <= x.end; d = addDays(d, 1)) { const v = S.state.days[d]; if (typeof v?.temp === 'number' && !v.tempOut) n++; } return n >= 6; });
+  if (!sp) return '';
+  const { svg, info } = chart(sp, true);
+  return `<h2>${t('Température au réveil')} (${t('cycle du {d}', { d: fmtDMs(sp.start) })})</h2><div style="max-width:520px">${printable(svg).replace(' id="tpsvg"', '')}</div>${info.replace(/ class="small"/g, '')}`;
+}
 /** Image de la courbe : les couleurs du thème sont figées, fond clair, pour l'envoyer ou l'imprimer. */
 on('tp-export', async () => {
   const el = document.getElementById('tpsvg');
   if (!el) return;
-  // Couleurs claires fixes, quel que soit le thème (l'image a un fond blanc).
-  const cs = getComputedStyle(document.body);
-  const fixed: Record<string, string> = { rose: cs.getPropertyValue('--rose').trim() || '#CF6585', lilac: cs.getPropertyValue('--lilac').trim() || '#23807E', 'lilac-tx': '#1B6664', ink3: '#86808C', line: '#E4DEE6' };
-  let src = el.outerHTML.replace(/var\(--([\w-]+)\)/g, (_, v) => fixed[v] || cs.getPropertyValue('--' + v).trim() || '#888').replace(/<circle class="tphit"[^>]*>.*?<\/circle>/g, '');
+  let src = printable(el.outerHTML);
   const vb = (el.getAttribute('viewBox') || '0 0 340 220').split(' ').map(Number);
   src = src.replace(' width="100%"', '').replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${vb[2] * 3}" height="${vb[3] * 3}" `).replace(/>/, `><rect width="100%" height="100%" fill="#ffffff"/>`);
   const img = new Image();
