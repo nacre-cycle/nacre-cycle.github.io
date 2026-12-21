@@ -95,6 +95,7 @@ function splitCsv(line: string, sep: string) {
 
 function parseCsv(text: string): ImportResult {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
+  if (!lines.length) return summary('unknown', {}); // fichier vide (0.70.43)
   const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
   const head = splitCsv(lines[0], sep).map((h) => h.toLowerCase());
   if (isNacreCsv(head)) return summary('nacre', readNacreCsv(text));
