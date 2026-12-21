@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medicamentos",
   "Aussi noté : {l}": "También anotado: {l}",
   "Tout noter": "Anotarlo todo",
+  "La barre « Nouvelle version prête » ne cache plus le bouton principal à la première ouverture, et s'affiche dans ta langue.": "La barra «Nueva versión lista» ya no tapa el botón principal en la primera apertura y aparece en tu idioma.",
   "Ajouter plusieurs mois d'un coup": "Añadir varios meses de una vez",
   "Ajouter des règles passées": "Añadir reglas pasadas",
   "Ajouter des règles passées : une date et une durée, mois après mois, pour retrouver ton historique en quelques gestes.": "Añadir reglas pasadas: una fecha y una duración, mes a mes, para recuperar tu historial en pocos gestos.",

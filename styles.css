@@ -250,6 +250,10 @@ label.lab { display: block; font-size: 13px; color: var(--ink2); margin: 14px 2p
 .update-bar button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 99px; background: #fff; color: #2A2530; font: inherit; font-weight: 650; cursor: pointer; }
 [data-theme="dark"] .update-bar { background: rgba(246, 243, 241, .95); color: #2A2530; }
 [data-theme="dark"] .update-bar button { background: #2A2530; color: #fff; }
+/* Sans barre d'onglets (première ouverture, verrou) : tout en bas, et la page garde de la place dessous
+   pour que le bouton principal ne soit jamais couvert (0.56.1). */
+body:not(:has(.tabbar)) .update-bar { bottom: calc(env(safe-area-inset-bottom) + 12px); }
+body:has(#update):not(:has(.tabbar)) { padding-bottom: calc(env(safe-area-inset-bottom) + 84px); }
 
 /* Saisie rapide sur l'écran Aujourd'hui */
 .quick { margin-top: 18px; }

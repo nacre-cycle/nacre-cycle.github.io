@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "La barre « Nouvelle version prête » ne cache plus le bouton principal à la première ouverture, et s'affiche dans ta langue.": "Die Leiste „Neue Version bereit“ verdeckt beim ersten Start nicht mehr die Hauptschaltfläche und erscheint in deiner Sprache.",
   "Ajouter plusieurs mois d'un coup": "Mehrere Monate auf einmal hinzufügen",
   "Ajouter des règles passées": "Vergangene Perioden hinzufügen",
   "Ajouter des règles passées : une date et une durée, mois après mois, pour retrouver ton historique en quelques gestes.": "Vergangene Perioden hinzufügen: ein Datum und eine Dauer, Monat für Monat, um deinen Verlauf mit wenigen Tippern wiederherzustellen.",

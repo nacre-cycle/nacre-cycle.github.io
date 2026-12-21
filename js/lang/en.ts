@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "La barre « Nouvelle version prête » ne cache plus le bouton principal à la première ouverture, et s'affiche dans ta langue.": "The “New version ready” bar no longer hides the main button on first launch, and shows in your language.",
   "Ajouter plusieurs mois d'un coup": "Add several months at once",
   "Ajouter des règles passées": "Add past periods",
   "Ajouter des règles passées : une date et une durée, mois après mois, pour retrouver ton historique en quelques gestes.": "Add past periods: a date and a length, month by month, to rebuild your history in a few taps.",

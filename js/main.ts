@@ -1,7 +1,7 @@
 // Démarrage de Nacre : chargement chiffré, verrouillage automatique, fonctionnement hors ligne.
 import '../styles.css';
 import { S, listen, render, lockApp, toast } from './app.ts';
-import { guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
+import { getLang, guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
 import { OLD_HOST, NEW_HOME } from './core.ts';
 import { defaultState } from './model.ts';
 import * as store from './store.ts';
@@ -94,6 +94,10 @@ function applyUpdate(w: ServiceWorker) {
   setTimeout(() => location.reload(), 10000); // filet
 }
 function showUpdate(w: ServiceWorker) {
+  // La langue peut être encore en chargement au démarrage : on l'attend pour ne pas afficher la barre en français (0.56.1).
+  loadLang(getLang()).finally(() => buildUpdate(w));
+}
+function buildUpdate(w: ServiceWorker) {
   if (document.getElementById('update')) return;
   const el = document.createElement('div');
   el.id = 'update';
