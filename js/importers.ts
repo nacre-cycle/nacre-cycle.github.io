@@ -186,7 +186,11 @@ export function summary(source: ImportResult['source'], days: Record<string, Day
 /** Lit un fichier exporté (texte). Lève une erreur si rien n'est reconnu. */
 export function parseImport(text: string, name = ''): ImportResult {
   const t = text.trim();
-  if (t.startsWith('{') || t.startsWith('[')) return parseJson(JSON.parse(t));
+  if (t.startsWith('{') || t.startsWith('[')) {
+    let data: unknown, ok = true;
+    try { data = JSON.parse(t); } catch { ok = false; } // JSON abîmé : on tente encore le tableau CSV
+    if (ok) return parseJson(data);
+  }
   if (/\.(csv|txt)$/i.test(name) || t.split('\n')[0].includes(',') || t.split('\n')[0].includes(';')) return parseCsv(t);
   throw new Error('format');
 }

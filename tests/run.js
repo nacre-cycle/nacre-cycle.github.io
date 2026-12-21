@@ -520,6 +520,36 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     eq(t('Annuler|défaire'), 'Annuler', 'i18n : le contexte après « | » n\'est jamais affiché');
   }
   {
+    // Robustesse import / restauration (0.70.11) : fichiers abîmés ou bizarres → jamais d'exception, jamais de date invalide.
+    const { parseImport } = await import('../js/importers.ts');
+    const { analyze } = await import('../js/cycles.ts');
+    let seed = 777; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const pick = (xs) => xs[Math.floor(rnd() * xs.length)];
+    const atoms = [null, true, 0, -1, 1e15, 'heavy', 'spotting', '2024-13-45', '2024-02-30', '31/12/2024', '12/31/2024', '', 'x'.repeat(300), '2024-06-01T23:30:00Z', {}, [], NaN];
+    const junk = (dep) => {
+      const r = rnd();
+      if (dep > 4 || r < 0.35) return pick(atoms);
+      if (r < 0.6) return Array.from({ length: Math.floor(rnd() * 5) }, () => junk(dep + 1));
+      const o = {}; for (let i = 0; i < 1 + Math.floor(rnd() * 5); i++) o[pick(['date', 'day', 'period', 'flow', 'type', 'value', 'category', 'subcategory', 'start_date', 'end_date', 'symptoms', 'note', 'temperature', 'timestamp', 'name', '__proto__', 'constructor'])] = junk(dep + 1); return o;
+    };
+    const texts = [];
+    for (let k = 0; k < 150; k++) texts.push(JSON.stringify(junk(0)));
+    for (let k = 0; k < 60; k++) texts.push(Array.from({ length: 1 + Math.floor(rnd() * 6) }, () => Array.from({ length: 1 + Math.floor(rnd() * 5) }, () => String(pick(atoms)).replace(/[,\n]/g, ' ')).join(pick([',', ';', '\t']))).join('\n'));
+    texts.push('', '{', '[[[[', '\uFEFFdate,flow\n2024-01-01,heavy', '<?xml version="1.0"?><HealthData>', 'null');
+    const bad = [];
+    for (const [k, x] of texts.entries()) {
+      try {
+        const r = parseImport(x, pick(['a.json', 'b.csv', 'c.txt', '']));
+        for (const d of Object.keys(r.days)) if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || isNaN(Date.parse(d))) bad.push(k + ' date ' + d);
+        const st = normalize({ days: r.days });
+        analyze(st, '2026-12-21');
+      } catch (e) { if (e.message !== 'format') bad.push(k + ' exception ' + e.message); } // « format » = message clair à l'écran (voulu)
+      try { const st = normalize(JSON.parse(texts[k])); analyze(st, '2026-12-21'); } catch (e) { if (!(e instanceof SyntaxError)) bad.push(k + ' normalize ' + e.message); }
+    }
+    eq(({}).polluted, undefined, 'robustesse : pas de pollution du prototype');
+    eq(bad.slice(0, 5), [], 'robustesse : ' + texts.length + ' fichiers abîmés → ni exception ni date invalide (import, restauration)');
+  }
+  {
     // Variantes JSON (0.69.3)
     const { parseImport } = await import('../js/importers.ts');
     const r = parseImport(JSON.stringify({ data: { points: [
