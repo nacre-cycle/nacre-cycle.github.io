@@ -104,6 +104,7 @@ export async function lockApp() {
   S.sheets = [];
   S.state = null as any;
   S.a = null as any;
+  undoSnap = ''; S.toast = ''; // la copie gardée pour « Annuler » contient des données déchiffrées
   if (S.ob?.draft) delete S.ob.draft.pin;
   render();
 }
