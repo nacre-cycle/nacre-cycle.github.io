@@ -464,6 +464,15 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq(txt.split('\r\n').slice(1).some((l) => /(^|,)"?[=+@]/.test(l)), false, 'CSV : aucune cellule ne commence par = + @ (formule)');
   eq(canon(parseImport(txt, 'nacre.csv').days), canon(evil), 'CSV : la note « =… » et les étiquettes reviennent intactes à la réimportation');
 }
+/* ---------- Import nettoyé avant fusion (0.70.61) ---------- */
+{
+  const { cleanDays } = await import('../js/model.ts');
+  const json = JSON.stringify({ days: { '2026-03-01': { flow: 'heavy', temp: 'abc', sym: 'cramps', note: 5, pain: 2, custom: 'gardé' }, '2026-02-30': { flow: 'light' } } });
+  const r = parseImport(json, 'x.json');
+  const c = cleanDays(r.days);
+  const d = c['2026-03-01'] || {};
+  eq([typeof d.temp, Array.isArray(d.sym) || d.sym === undefined, typeof d.note, d.flow, '2026-02-30' in c], ['undefined', true, 'undefined', 'heavy', false], 'Import JSON : valeurs du mauvais type et dates impossibles écartées avant fusion, le reste gardé');
+}
 /* ---------- Phase connue ou non (0.70.27) : pas de phase inventée ---------- */
 {
   const { phaseKnown } = await import('../js/when.ts');
