@@ -422,6 +422,13 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq(packInfo('cont', '2026-01-01', '2026-01-29'), { active: 28, day: 1 }, 'plaquette en continu : nouvelle plaquette tous les 28 jours');
   eq(packInfo('24_4', '2026-01-01', '2026-01-10'), { active: 24, day: 10 }, 'plaquette 24+4 : jour dans la plaquette');
   eq(packInfo('21_7', '2026-02-01', '2026-01-10'), null, 'plaquette pas encore commencée : rien');
+  {
+    const { csvText, readNacreCsv } = await import('../js/csv.ts');
+    const txt = csvText({ '2026-01-05': { sym: ['cramps', 'bloating'], symHi: ['cramps'] } }, { notes: false });
+    eq(txt.split('\n')[1].includes('cramps'), true, 'CSV : symptômes exportés');
+    const back = readNacreCsv(txt);
+    eq(back['2026-01-05'].symHi, ['cramps'], 'CSV : intensité forte relue');
+  }
 }
 setToday(null);
 void diff;

@@ -13,6 +13,7 @@ export interface Day {
   pain?: number; // 0 aucune · 1 légère · 2 moyenne · 3 forte
   painAreas?: string[];
   sym?: string[];
+  symHi?: string[]; // symptômes d'intensité forte (appui long, 0.67)
   mood?: string[];
   energy?: number; // 1 basse · 2 moyenne · 3 haute
   sleep?: number; // 1 mauvais · 2 moyen · 3 bon

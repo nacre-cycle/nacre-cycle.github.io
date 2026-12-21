@@ -112,7 +112,7 @@ function dayPeek(d: string): string {
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
   const logged = [
-    ...(day.sym || []).map((k) => symLabel(k)),
+    ...(day.sym || []).map((k) => symLabel(k) + (day.symHi?.includes(k) ? ' ++' : '')),
     ...(day.mood || []).map((k) => moodLabel(k)),
     day.pain ? t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() }) : '',
     ...(day.tags || []),

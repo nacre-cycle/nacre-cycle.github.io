@@ -49,7 +49,8 @@ sheetView('day', (sh) => {
   const jump = [['flow', t('Flux')], ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div></div>` : '';
-  const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
+  const hi = (k: string) => !!d.symHi?.includes(k);
+  const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="hi-b" aria-hidden="true">++</span><span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k) ? 'hi' : '')).join('');
   const moods = moodList(date).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const tags = tagList(date).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';
@@ -90,7 +91,7 @@ sheetView('day', (sh) => {
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
     ${(d.flow && d.flow !== 'spotting') || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
-    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div>
+    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
     <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Ajouter ou masquer des humeurs')}">${icon('plus', 16)}</button></div>
     ${more}
     <h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>
@@ -138,7 +139,18 @@ on('d-toggle', (el) => edit((d) => {
   list.has(v) ? list.delete(v) : list.add(v);
   d[f] = [...list];
   if (!d[f]!.length) delete d[f];
+  if (f === 'sym' && d.symHi) { d.symHi = d.symHi.filter((k) => list.has(k)); if (!d.symHi.length) delete d.symHi; }
 }));
+/** Appui long sur un symptôme (0.67) : intensité forte, ou retour à normale. */
+export function holdSym(v: string) {
+  edit((d) => {
+    const sym = new Set(d.sym || []); sym.add(v); d.sym = [...sym];
+    const hi = new Set(d.symHi || []);
+    hi.has(v) ? hi.delete(v) : hi.add(v);
+    if (hi.size) d.symHi = [...hi]; else delete d.symHi;
+  });
+  try { navigator.vibrate?.(15); } catch {}
+}
 on('d-num', (el) => edit((d) => {
   const f = el.dataset.f as 'energy' | 'sleep' | 'hot' | 'sleepH' | 'libido' | 'stress';
   const v = Number(el.dataset.v);
@@ -173,7 +185,7 @@ on('d-copy', () => {
   const date = cur();
   const y = S.state.days[addDays(date, -1)] || {};
   edit((d) => {
-    if (y.sym?.length) d.sym = [...y.sym];
+    if (y.sym?.length) { d.sym = [...y.sym]; if (y.symHi?.length) d.symHi = [...y.symHi]; }
     if (y.mood?.length) d.mood = [...y.mood];
     if (y.pain !== undefined) { d.pain = y.pain; if (y.painAreas?.length) d.painAreas = [...y.painAreas]; }
   });
@@ -353,3 +365,24 @@ on('pp-add', () => {
   toast(t('C\'est noté.'));
 });
 
+
+/* Appui long (0.67) : sur un téléphone, environ une demi-seconde ; à la souris, clic droit. */
+let holdT = 0, holdEl: HTMLElement | null = null, holdX = 0, holdY = 0, swallow = false;
+const endHold = () => { clearTimeout(holdT); holdT = 0; holdEl = null; };
+document.addEventListener('pointerdown', (ev) => {
+  const el = (ev.target as HTMLElement).closest?.('[data-hold="sym"]') as HTMLElement | null;
+  if (!el) return;
+  holdEl = el; holdX = ev.clientX; holdY = ev.clientY;
+  holdT = window.setTimeout(() => { if (holdEl) { swallow = true; holdSym(holdEl.dataset.v!); } endHold(); }, 480);
+});
+document.addEventListener('pointermove', (ev) => { if (holdEl && Math.hypot(ev.clientX - holdX, ev.clientY - holdY) > 10) endHold(); });
+document.addEventListener('pointerup', endHold);
+document.addEventListener('pointercancel', endHold);
+document.addEventListener('click', (ev) => { if (swallow) { swallow = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
+document.addEventListener('contextmenu', (ev) => {
+  const el = (ev.target as HTMLElement).closest?.('[data-hold="sym"]') as HTMLElement | null;
+  if (!el) return;
+  ev.preventDefault();
+  if (holdT) { endHold(); swallow = false; holdSym(el.dataset.v!); } // clic droit, ou appui long avant la minuterie
+  else if (!swallow) holdSym(el.dataset.v!);
+});

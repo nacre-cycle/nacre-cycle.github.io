@@ -143,7 +143,7 @@ export function usualKeys(s: State, a: Analysis, d: string): string[] {
 const usual = (s: State, a: Analysis, d: string) => usualKeys(s, a, d).map((k) => (k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))));
 function logged(x: Day | undefined): string[] {
   if (!x) return [];
-  return [x.flow ? flowLabel(x.flow) : '', x.pain ? t('Douleur {p}', { p: painLabel(x.pain).toLowerCase() }) : '', ...(x.sym || []).map(symLabel), ...(x.mood || []).map(moodLabel), x.note ? t('une note') : ''].filter(Boolean);
+  return [x.flow ? flowLabel(x.flow) : '', x.pain ? t('Douleur {p}', { p: painLabel(x.pain).toLowerCase() }) : '', ...(x.sym || []).map((k) => symLabel(k) + (x.symHi?.includes(k) ? ' ++' : '')), ...(x.mood || []).map(moodLabel), x.note ? t('une note') : ''].filter(Boolean);
 }
 function panelHtml(s: State, a: Analysis, m: Model, i: number) {
   const d = m.dates[i], k = m.kinds[i], T = today();

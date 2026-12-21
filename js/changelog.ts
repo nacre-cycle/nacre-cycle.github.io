@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.67', [t('Symptômes : un appui long marque une intensité forte (++), visible dans le calendrier et dans l\'export CSV.')]],
   ['0.66', [t("Taille du texte : Normale, Grande ou Très grande, dans Réglages > Apparence. Toute l'app s'agrandit, rien ne déborde.")]],
   ['0.65', [t('Pilule (avec pause ou en continu) : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.')]],
   ['0.64', [t('« Pourquoi ces dates ? » montre où en est Nacre avec ton rythme : découverte, apprentissage ou rythme bien connu.'), t('Première ouverture : on voit tout de suite qu\'on peut reprendre son historique depuis Flo, Clue ou drip.')]],
