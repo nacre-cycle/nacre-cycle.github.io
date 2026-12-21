@@ -118,7 +118,7 @@ sheetView('symstats', (sh) => {
   return `<h2>${t('Analyse par symptôme')}</h2>
   <div class="chips scrollx" style="margin-top:10px">${keys.slice(0, 24).map((x) => `<button class="chip" data-a="ss-pick" data-f="${x.f}" data-v="${esc(x.k)}" aria-pressed="${x.f === f && x.k === k}">${lab(x.f, x.k)}</button>`).join('')}</div>
   <p class="muted" style="margin:12px 0 4px"><b>${lab(f, k)}</b> · ${tn(total, 'noté {n} jour sur tes derniers cycles', 'noté {n} jours sur tes derniers cycles')}. ${summary}</p>
-  ${starts.length ? `<div class="heat" role="img" aria-label="${t('Jours où c\'est noté, cycle par cycle')}">${rows}<div class="hrow axis"><span></span><div class="hcells"><b style="grid-column:1">1</b><b style="grid-column:10">10</b><b style="grid-column:20">20</b><b style="grid-column:30">30</b></div></div></div>
+  ${starts.length ? `<div class="heat" role="img" aria-label="${t('Jours où c\'est noté, cycle par cycle')}">${rows}<div class="hrow axis"><span></span><div class="hcells"><b style="grid-column:1 / span 4">1</b><b style="grid-column:10 / span 4">10</b><b style="grid-column:20 / span 4">20</b><b style="grid-column:30 / span 4">30</b></div></div></div>
   <p class="small"><i class="lg on"></i> ${t('noté')} · <i class="lg fl"></i> ${t('règles')} · ${t('une ligne par cycle, du jour 1 au jour 40')}</p>` : `<p class="small">${t('La carte apparaîtra après tes premières règles notées.')}</p>`}
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });

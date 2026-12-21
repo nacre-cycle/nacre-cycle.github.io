@@ -41,7 +41,7 @@ sheetView('day', (sh) => {
   if (sh.sec && sh.sec !== 'flow' && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
 
   const drops = (n: number) => (n ? Array.from({ length: n }, () => icon('drop', 13)).join('') : '<i class="sdot"></i>');
-  const flows = FLOWS.map((f, i) => `<button class="fl" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${flowLabel(f)}</small></button>`).join('');
+  const flows = FLOWS.map((f, i) => `<button class="flb" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${flowLabel(f)}</small></button>`).join('');
   // Suggestions : ce que tu notes souvent à ce moment du cycle, en un geste.
   const sug = usualKeys(S.state, S.a, date).filter((k) => !(k[0] === 's' ? d.sym : d.mood)?.includes(k.slice(2)));
   const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${icon('plus', 14)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';
