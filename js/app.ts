@@ -106,6 +106,7 @@ export async function lockApp() {
   S.a = null as any;
   undoSnap = ''; S.toast = ''; const lv = document.getElementById('live'); if (lv) lv.textContent = ''; // la copie gardée pour « Annuler » contient des données déchiffrées
   if (S.ob?.draft) delete S.ob.draft.pin;
+  document.getElementById('print')?.remove(); // 0.70.56 : le rapport préparé pour l'impression restait dans la page, caché mais lisible
   render();
 }
 
