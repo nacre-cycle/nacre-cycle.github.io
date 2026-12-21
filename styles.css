@@ -14,7 +14,7 @@
   --b1: #F3C6D4; --b2: #D9CCF5; --b3: #CBE9E2; --b4: #F6D9C8;
   --r: 26px; --r2: 18px;
   /* Couleurs pour du texte : un peu plus foncées en clair pour rester lisibles (contraste ≥ 4,5). */
-  --rose-tx: color-mix(in srgb, var(--rose) 76%, #000); --lilac-tx: color-mix(in srgb, var(--lilac) 82%, #000); --amber-tx: color-mix(in srgb, var(--amber) 78%, #000);
+  --rose-tx: color-mix(in srgb, var(--rose) 76%, #000); --lilac-tx: color-mix(in srgb, var(--lilac) 82%, #000); --amber-tx: color-mix(in srgb, var(--amber) 78%, #000); --mint-tx: color-mix(in srgb, var(--mint) 78%, #000);
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -27,7 +27,7 @@
   --btn1: #FFFFFF; --btn2: #E7E0F1; --btn-ink: #1C1822;
   --line: rgba(255, 255, 255, .1); --field: rgba(255, 255, 255, .08);
   --b1: #5A2A48; --b2: #3B2A6B; --b3: #1F3B3A; --b4: #4A2B30;
-  --rose-tx: var(--rose); --lilac-tx: var(--lilac); --amber-tx: var(--amber);
+  --rose-tx: var(--rose); --lilac-tx: var(--lilac); --amber-tx: var(--amber); --mint-tx: var(--mint);
   color-scheme: dark;
 }
 
@@ -81,6 +81,7 @@ a { color: var(--lilac-tx); }
 .btn:active { transform: scale(.985); }
 .btn.soft { color: var(--ink); background: linear-gradient(180deg, var(--g1), var(--g2)); border: 1px solid var(--gb); box-shadow: var(--gin), 0 8px 20px rgba(80, 50, 90, .08); }
 .btn.danger { background: var(--danger); color: #fff; }
+[data-theme="dark"] .btn.danger { color: #2B0D16; } /* 0.70.31 : blanc sur rose clair = 2:1, illisible */
 .btn.small-btn { min-height: 44px; font-size: 14px; width: auto; margin: 0; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 .btns { display: flex; gap: 10px; }
@@ -132,7 +133,7 @@ a { color: var(--lilac-tx); }
 .cd { position: relative; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--ink); font-feature-settings: 'tnum' 1; }
 .cd.out { visibility: hidden; }
 .cd.future { color: var(--ink2); }
-.cd.bleed { background: linear-gradient(180deg, var(--rose-l), var(--rose)); color: #fff; font-weight: 650; }
+.cd.bleed { background: linear-gradient(180deg, var(--rose-l), var(--rose)); color: #fff; font-weight: 650; text-shadow: 0 1px 2px rgba(110, 22, 30, .38); } /* 0.70.31 : blanc sur rose clair, contraste renforcé sans changer les couleurs */
 .cd.spot::before { content: ''; position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--rose); }
 .cd.pred { border: 1.5px dashed var(--rose); }
 .cd.fert { background: var(--lilac-t); }

@@ -38,7 +38,7 @@ sheetView('plus', () => {
   <div class="list glass">${PLUS_FEATURES().map((f) => `<div class="li">${icon(f.ic)}<span class="lt"><b>${f.title}</b><small>${f.sub}</small></span>${on_ ? icon('check', 18) : ''}</div>`).join('')}</div>
   <p class="small" style="margin:12px 2px">${t('Promesse : ce qui est gratuit aujourd\'hui le restera toujours. Nacre+ ne contient que des fonctions nouvelles.')}</p>
   ${on_
-    ? `<p class="small center" style="color:var(--mint);font-weight:600">${t('Nacre+ est activé sur ce téléphone.')}</p><button class="btn soft" data-a="plus-off">${t('Désactiver (test)')}</button>`
+    ? `<p class="small center" style="color:var(--mint-tx);font-weight:600">${t('Nacre+ est activé sur ce téléphone.')}</p><button class="btn soft" data-a="plus-off">${t('Désactiver (test)')}</button>`
     : `<button class="btn" data-a="plus-on">${t('Essayer Nacre+')}</button><p class="small center muted" style="margin-top:8px">${t('Version de test : gratuit pendant le développement de l\'app.')}</p>`}
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
