@@ -211,6 +211,7 @@ screen('history', () => {
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
     ${tile('symstats', 'spark', t('Par symptôme'), t('Quand ça revient'))}
     ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
+    ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
     ${tile('consult', 'info', t('Quand consulter ?'), (() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler'); })())}
   </div>`;
   const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
