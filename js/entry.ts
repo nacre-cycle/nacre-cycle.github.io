@@ -69,7 +69,7 @@ sheetView('day', (sh) => {
   }
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
   if (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp) {
-    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>`;
+    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>`;
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
   }

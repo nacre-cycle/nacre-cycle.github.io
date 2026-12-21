@@ -191,7 +191,7 @@ export function chancesLine(s: State, a: Analysis): string {
   if (a.ovuConfirmed && T > addDays(a.ovuConfirmed, 1)) lvl = 0;
   const name = [t('faibles'), t('moyennes'), t('élevées')][lvl];
   return `<div class="sep small chances"><span>${t('Chances de conception aujourd\'hui :')} <b>${name}</b></span><span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span></div>
-    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.')}</p>`;
+    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${[0, 1, 2, 3, 4, 5, 6].some((i) => { const x = s.days[addDays(T, -i)]; return !!(x?.mucus || x?.lh); }) ? t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.') : t('D\'après ta fenêtre estimée. Note ta glaire ou tes tests d\'ovulation pour affiner.')}</p>`;
 }
 
 /* ---------- Quand consulter ? Des repères, jamais un diagnostic ---------- */

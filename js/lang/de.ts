@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "C'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.": "Das ist eine Schätzung aus deinen Zyklen. Sex alle 2 bis 3 Tage deckt das ganze Fenster gut ab: Du musst keinen bestimmten Tag treffen.",
+  "D'après ta fenêtre estimée. Note ta glaire ou tes tests d'ovulation pour affiner.": "Nach deinem geschätzten Fenster. Trag deinen Zervixschleim oder deine Ovulationstests ein, um es zu verfeinern.",
   "Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.": "Dein Zyklus dauerte {a} Tage; üblich sind {c} bis {d} Tage.",
   "Ton cycle : {a} j": "Dein Zyklus: {a} T.",
   "Ta contraception a une semaine de pause ? Indique-le, et Nacre te dira quand tombe ton saignement.": "Hat deine Verhütung eine Pausenwoche? Gib es an, dann sagt dir Nacre, wann deine Blutung kommt.",

@@ -9,7 +9,7 @@ import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
-import { confLabel, flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
+import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
 import { isEmptyDay, type Day, type Flow } from './model.ts';
@@ -214,7 +214,7 @@ function remindersHtml() {
   out += visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + habitsSoon(s, a) + postpartumOvulation(s) + yearCard(s, a);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
-    out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
+    out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
   }
   return out;
 }
@@ -269,6 +269,7 @@ function quickCard() {
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>
     <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}</div>
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}</div>
+    ${S.state.profile.mode === 'conception' ? `<p class="qlab">${icon('drop', 15)}${t('Glaire')}</p><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => `<button class="chip" data-a="q-mucus" data-v="${k}" aria-pressed="${d.mucus === k}">${mucusLabel(k)}</button>`).join('')}</div>` : ''}
     ${others.length ? `<p class="small" data-reveal="others" style="margin:10px 0 0">${t('Aussi noté : {l}', { l: others.join(', ') })}</p>` : ''}
     <div class="btns" style="margin-top:12px"><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Tout noter')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}" data-sec="note">${icon('note', 18)} ${t('Note')}</button></div>
   </section>`;
@@ -288,6 +289,7 @@ on('q-toggle', (el) => editToday((d) => {
   d[f] = [...set];
   if (!d[f]!.length) delete d[f];
 }));
+on('q-mucus', (el) => editToday((d) => { const v = el.dataset.v!; if (d.mucus === v) delete d.mucus; else d.mucus = v; }));
 on('q-pain', (el) => editToday((d) => { const v = Number(el.dataset.v); if (d.pain === v) delete d.pain; else d.pain = v; if (!d.pain) delete d.painAreas; }));
 on('q-copy', () => {
   const y = S.state.days[addDays(today(), -1)] || {};
