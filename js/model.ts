@@ -179,6 +179,16 @@ export function normalize(s: any): State {
     if (v !== undefined && !(typeof v === 'number' && isFinite(v) && v >= lo && v <= hi)) delete (profile as any)[k];
     else if (v !== undefined) (profile as any)[k] = Math.round(v);
   }
+  // 0.70.58 : dates du profil au bon format, choix connus (sinon valeur par défaut) ; pas de contrôle « dans le futur »
+  // ici (une horloge de téléphone qui recule rendrait fausses des dates justes).
+  const pr = profile as any;
+  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
+  if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
+  if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
+  if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
+  if (pr.birthYear !== undefined && !(Number.isInteger(pr.birthYear) && pr.birthYear >= 1900 && pr.birthYear <= 2100)) delete pr.birthYear;
+  for (const k of ['contraYears', 'injWeeks']) if (pr[k] !== undefined && !(typeof pr[k] === 'number' && pr[k] > 0 && pr[k] < 100)) delete pr[k];
+  if (pr.pillStock !== undefined && !(obj(pr.pillStock) && Number.isFinite(pr.pillStock.n) && isIso(pr.pillStock.from))) delete pr.pillStock;
   const alerts = typed(d.alerts, s.alerts);
   alerts.log = alerts.log.filter((l: any) => l && typeof l === 'object' && typeof l.id === 'string');
   return {

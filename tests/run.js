@@ -272,6 +272,8 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const { normalize } = await import('../js/model.ts');
   { const p0 = normalize({ profile: { cycleLen: 0, periodLen: 40 } }).profile, p1 = normalize({ profile: { cycleLen: 29.6, periodLen: 4 } }).profile;
     eq([p0.cycleLen, p0.periodLen, p1.cycleLen, p1.periodLen], [undefined, undefined, 30, 4], 'Sauvegarde : durées hors limites écartées (0 j, 40 j), arrondies sinon (0.70.57)'); }
+  { const q = normalize({ profile: { mode: 'bogus', contra: 42, birth: '2026-13-45', pregStart: '2026-11-02', birthYear: 3000, regimen: 'x', pillStock: { n: 2 } } }).profile;
+    eq([q.mode, q.contra, q.birth, q.pregStart, q.birthYear, q.regimen, q.pillStock], ['standard', 'none', undefined, '2026-11-02', undefined, undefined, undefined], 'Sauvegarde : profil inconnu ou dates mal formées écartés, dates justes gardées (0.70.58)'); }
   const st = normalize({ days: { '2026-12-01': { flow: 'medium', sym: 'cramps', mood: ['sad', 3], temp: 'abc', note: 5, pain: 2 }, '2026-02-30': { flow: 'heavy' }, 'xx': {}, '2026-12-02': true, '2026-12-03': { flow: 'bogus', weight: 60 } } });
   eq(JSON.stringify(st.days), JSON.stringify({ '2026-12-01': { flow: 'medium', mood: ['sad'], pain: 2 }, '2026-12-03': { weight: 60 } }), 'sauvegarde abîmée : valeurs invalides écartées, le reste gardé');
   const st2 = normalize({ settings: { hiddenSym: 'cramps', autolock: 'x', theme: 'dark', seenLog: 3, show: [] }, cycles: { kept: null }, alerts: { log: [null, { id: 'a6', at: '2026-01-01', key: 'k' }] }, profile: { cycleLen: 'abc', mode: 'conception' } });
