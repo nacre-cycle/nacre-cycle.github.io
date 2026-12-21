@@ -3,7 +3,7 @@ import { pbacBlock } from './flow.ts';
 import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtLong } from './i18n.ts';
+import { t, fmtLong, fmtNum } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
 import * as store from './store.ts';
@@ -199,8 +199,12 @@ onInput('d-weight', (el) => {
 });
 onInput('d-temp', (el) => {
   const raw = (el as HTMLInputElement).value.replace(',', '.');
-  const v = parseFloat(raw);
+  let v = parseFloat(raw);
+  // 0.70.50 : une mesure en °F (93 à 103, ex. 97,7) était effacée sans rien dire ; convertie en °C, comme à l'import.
+  const fahrenheit = v >= 93 && v <= 103 && /^\d{2,3}([.]\d{1,2})?$/.test(raw.trim());
+  if (fahrenheit) v = Math.round(((v - 32) * 5 / 9) * 100) / 100;
   edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else delete d.temp; });
+  if (fahrenheit && v >= 34 && v <= 39.5) toast(t('Converti en °C : {v}', { v: fmtNum(v) }));
 });
 
 /* ---------- Personnaliser symptômes et humeurs ---------- */

@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Converti en °C : {v}": "In °C umgerechnet: {v}",
   "{n} jour noté sur ce téléphone n'est pas dans la sauvegarde : il sera effacé.": "{n} auf diesem Handy eingetragener Tag ist nicht in der Sicherung: Er wird gelöscht.",
   "{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.": "{n} auf diesem Handy eingetragene Tage sind nicht in der Sicherung: Sie werden gelöscht.",
   "Numéros en France": "Nummern in Frankreich",
