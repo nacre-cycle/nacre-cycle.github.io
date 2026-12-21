@@ -133,7 +133,7 @@ export function painTrend(s: State, a: Analysis): string {
   const vals = ps.map((p) => { let m = 0; for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) m = Math.max(m, s.days[d]?.pain || 0); return m; });
   if (vals.filter((v) => v > 0).length < 3) return '';
   const bars = vals.map((v, i) => `<div class="bar" title="${fmtShort(ps[i].start)}"><span>${v || ''}</span><i style="height:${Math.max(8, (v / 3) * 100)}%;background:linear-gradient(180deg,var(--rose),#CF6585)"></i></div>`).join('');
-  return `<section class="card glass"><h3>${t('Douleur pendant les règles')}</h3><div class="bars" aria-hidden="true">${bars}</div><p class="small" style="margin-top:8px">${t('0 aucune · 1 légère · 2 moyenne · 3 forte, sur tes dernières règles.')}</p></section>`;
+  return `<section class="card glass"><h3>${t('Douleur pendant les règles')}</h3><div class="bars" aria-hidden="true">${bars}</div><ul class="sr">${vals.map((v, i) => `<li>${esc(t('Règles du {d} : douleur {v} sur 3.', { d: fmtShort(ps[i].start), v }))}</li>`).join('')}</ul><p class="small" style="margin-top:8px">${t('0 aucune · 1 légère · 2 moyenne · 3 forte, sur tes dernières règles.')}</p></section>`;
 }
 
 /* ---------- Bilan de l'année ---------- */

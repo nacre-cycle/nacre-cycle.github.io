@@ -123,7 +123,7 @@ export function reportPlus(): string {
   const x = (i: number) => 30 + (i / (cs.length - 1)) * (W - 50);
   const y = (v: number) => H - 20 - ((v - min) / (max - min)) * (H - 34);
   const pts = cs.map((c, i) => `${x(i).toFixed(1)},${y(c.length).toFixed(1)}`).join(' ');
-  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px">
+  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px" role="img" aria-label="${esc(t('Durée de tes {n} derniers cycles : {l} jours.', { n: cs.length, l: cs.map((c) => c.length).join(', ') }))}">
     ${[21, 28, 35].filter((v) => v >= min && v <= max).map((v) => `<line x1="30" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc" stroke-dasharray="3 3"/><text x="4" y="${y(v) + 3}" font-size="9" fill="#777">${v} j</text>`).join('')}
     <polyline points="${pts}" fill="none" stroke="#CF6585" stroke-width="2"/>
     ${cs.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.length)}" r="3" fill="#CF6585"/><text x="${x(i)}" y="${H - 4}" font-size="8" fill="#777" text-anchor="middle">${esc(fmtDMs(c.start))}</text>`).join('')}</svg>`;
