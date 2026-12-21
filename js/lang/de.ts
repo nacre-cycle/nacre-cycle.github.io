@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Recherche dans les notes : sans tenir compte des accents, avec l'extrait trouvé surligné et le jour du cycle.": "Suche in den Notizen: Akzente werden ignoriert, der gefundene Ausschnitt wird mit dem Zyklustag hervorgehoben.",
   "Mon kit des règles : une petite liste à préparer, à cocher dans le rappel quelques jours avant tes règles.": "Mein Periodenset: eine kleine Liste zum Vorbereiten, abzuhaken in der Erinnerung ein paar Tage vor der Periode.",
   "Protections de rechange dans le sac": "Ersatz-Hygieneartikel in der Tasche",
   "Bouillotte": "Wärmflasche",

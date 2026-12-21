@@ -6,6 +6,7 @@ import { S, on, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
+import { cycleDay } from './when.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
 import { fmtMon } from './i18n.ts';
@@ -97,18 +98,7 @@ on('cal-sel', (el) => {
 });
 
 /** Jour du cycle pour une date passée ou future (estimation au-delà des prochaines règles). */
-function cycleDayOf(d: string): number | null {
-  const a = S.a;
-  const starts = a.periods.map((p) => p.start).filter((x) => x <= d);
-  if (starts.length) {
-    const st = starts[starts.length - 1];
-    const n = diff(st, d) + 1;
-    if (d <= today() || a.kind !== 'normal') return n;
-    const len = Math.max(15, Math.round(a.len || 28));
-    return ((n - 1) % len) + 1;
-  }
-  return null;
-}
+const cycleDayOf = (d: string) => cycleDay(S.a, d, today());
 
 /** Aperçu du jour choisi : où il se situe dans le cycle et ce qui est noté. */
 function dayPeek(d: string): string {

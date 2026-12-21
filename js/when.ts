@@ -61,3 +61,13 @@ export function momentRisk(m: Moment, a: Analysis): { p: number; win: { from: st
   return { p: best, win };
 }
 
+
+/** Jour du cycle d'une date (passée : depuis les dernières règles ; future : cycles estimés). */
+export function cycleDay(a: Analysis, d: string, today: string): number | null {
+  const starts = a.periods.map((p) => p.start).filter((x) => x <= d);
+  if (!starts.length) return null;
+  const n = diff(starts[starts.length - 1], d) + 1;
+  if (d <= today || a.kind !== 'normal') return n;
+  const len = Math.max(15, Math.round(a.len || 28));
+  return ((n - 1) % len) + 1;
+}

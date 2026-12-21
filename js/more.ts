@@ -8,6 +8,7 @@ import { t, tn, fmtShort, fmtNum, fmtDMs } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import type { Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
+import { cycleDay } from './when.ts';
 import type { Day, State } from './model.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '') =>
@@ -126,8 +127,8 @@ on('ss-pick', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.f = el.data
 
 /* ---------- Recherche dans les notes ---------- */
 sheetView('notes', (sh) => {
-  const q = (sh.q || '').toLowerCase();
-  const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || S.state.days[d].note!.toLowerCase().includes(q))).sort().reverse();
+  const q = fold((sh.q || '').trim());
+  const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || fold(S.state.days[d].note!).includes(q))).sort().reverse();
   const any = Object.values(S.state.days).some((x) => x.note);
   if (!any) return `<h2>${t('Mes notes')}</h2>
   <div class="empty glass card" style="margin-top:12px">${icon('note', 28)}<b>${t('Ton carnet est vide')}</b><p class="small">${t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.')}</p></div>
@@ -136,9 +137,22 @@ sheetView('notes', (sh) => {
   return `<h2>${t('Mes notes')}</h2>
   <input class="field" id="notes-q" type="search" placeholder="${t('Rechercher dans mes notes')}" value="${esc(sh.q || '')}" data-in="notes-q" style="margin-top:10px">
   <p class="small" style="margin:8px 0">${tn(list.length, '{n} note', '{n} notes')}</p>
-  <div class="list glass">${list.slice(0, 200).map((d) => `<button class="li" data-a="open" data-sheet="day" data-date="${d}"><span class="lt"><b>${fmtShort(d)}</b><small>${esc(S.state.days[d].note!.slice(0, 140))}</small></span>${icon('chev', 18, 'chev')}</button>`).join('') || `<p class="muted" style="padding:14px">${t('Aucune note pour l\'instant.')}</p>`}</div>
+  <div class="list glass">${list.slice(0, 200).map((d) => `<button class="li" data-a="open" data-sheet="day" data-date="${d}"><span class="lt"><b>${fmtShort(d)}${cdLabel(d)}</b><small>${snippet(S.state.days[d].note!, q)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('') || `<p class="muted" style="padding:14px">${t('Aucune note pour l\'instant.')}</p>`}</div>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
+/** Minuscules sans accents, même longueur que le texte (pour retrouver la position dans l'original). */
+// Un caractère par point de code (les émojis deviennent \uFFFF) : les positions correspondent à [...texte].
+const fold = (s: string) => [...s].map((c) => { const f = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return f.length === 1 ? f : c.length === 1 ? c : '\uFFFF'; }).join('');
+/** Extrait de la note autour du mot cherché, mot surligné. */
+function snippet(note: string, q: string): string {
+  if (!q) return esc(note.slice(0, 140));
+  const chars = [...note];
+  const i = fold(note).indexOf(q);
+  if (i < 0) return esc(chars.slice(0, 140).join(''));
+  const from = Math.max(0, i - 50), to = Math.min(chars.length, i + q.length + 80);
+  return (from ? '…' : '') + esc(chars.slice(from, i).join('')) + '<mark>' + esc(chars.slice(i, i + q.length).join('')) + '</mark>' + esc(chars.slice(i + q.length, to).join('')) + (to < chars.length ? '…' : '');
+}
+const cdLabel = (d: string) => { const n = cycleDay(S.a, d, today()); return n ? ` <span class="small" style="font-weight:500">· ${t('J{n}', { n })}</span>` : ''; };
 onInput('notes-q', (el) => {
   const sh = S.sheets[S.sheets.length - 1];
   sh.q = (el as HTMLInputElement).value;
