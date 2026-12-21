@@ -176,7 +176,7 @@ const PICKS: Record<string, string[]> = {
   follicular: ['phases', 'sport', 'discharge', 'contraception'],
   fertile: ['discharge', 'phases', 'contraception', 'sport'], // 0.70.16 : pas d'article « avoir un bébé » sans l'avoir choisi (mode conception)
   luteal: ['pms', 'mood', 'sleep', 'food'],
-  pregnancy: ['earlypreg', 'food', 'sleep', 'emergency'],
+  pregnancy: ['earlypreg', 'food', 'infections', 'emergency'], // 0.70.23 : « Sommeil et cycle » (avant les règles) n'a pas sa place ici
   postpartum: ['postpartum', 'mood', 'sleep', 'contraception'],
   perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
   conception: ['conceive', 'discharge', 'phases', 'food'],

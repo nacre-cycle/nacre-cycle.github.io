@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medicamentos",
   "Aussi noté : {l}": "Também anotado: {l}",
   "Tout noter": "Anotar tudo",
+  "Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 14 SA.": "Os enjoos e o cansaço costumam atingir o pico por volta de 8 a 10 semanas. O primeiro ultrassom é feito entre 11 e 14 semanas.",
   "C'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.": "É uma estimativa a partir dos seus ciclos. Ter relações a cada 2 ou 3 dias cobre bem toda a janela: não é preciso mirar um dia exato.",
   "D'après ta fenêtre estimée. Note ta glaire ou tes tests d'ovulation pour affiner.": "Com base na sua janela estimada. Anote seu muco cervical ou seus testes de ovulação para refinar.",
   "Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.": "Seu ciclo durou {a} dias; os valores habituais vão de {c} a {d} dias.",

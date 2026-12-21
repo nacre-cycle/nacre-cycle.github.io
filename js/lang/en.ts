@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 14 SA.": "Nausea and tiredness often peak around weeks 8 to 10. The first scan takes place between 11 and 14 weeks.",
   "C'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.": "It's an estimate based on your cycles. Sex every 2 to 3 days covers the whole window well: no need to aim for a precise day.",
   "D'après ta fenêtre estimée. Note ta glaire ou tes tests d'ovulation pour affiner.": "Based on your estimated window. Log your cervical mucus or ovulation tests to refine it.",
   "Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.": "Your cycle lasted {a} days; the usual range is {c} to {d} days.",

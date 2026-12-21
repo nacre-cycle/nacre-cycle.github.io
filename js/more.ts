@@ -175,6 +175,7 @@ const SIZE: Record<number, [number, number]> = {
 };
 function weekTip(w: number): string {
   if (w < 8) return t('Les premières semaines : fatigue, nausées et seins sensibles sont fréquents. Pense à prendre rendez-vous pour le suivi de grossesse.');
+  if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 14 SA.');
   if (w < 14) return t('Fin du premier trimestre : c\'est souvent le moment de la première échographie. Les nausées diminuent pour beaucoup de personnes.');
   if (w < 20) return t('Deuxième trimestre : souvent plus d\'énergie. Les premiers mouvements se sentent en général entre 16 et 22 semaines.');
   if (w < 28) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');

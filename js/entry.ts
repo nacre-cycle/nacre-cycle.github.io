@@ -17,10 +17,13 @@ const chip = (act: string, val: string, label: string, on: boolean, extra = '', 
 /** Symptômes proposés, les plus notés d'abord (comme ça, ce que tu utilises est toujours en haut). */
 export function symList(date = today()) {
   const s = S.state.settings;
-  const base = [...SYMPTOMS];
+  let base = [...SYMPTOMS];
+  // 0.70.23 : enceinte, les symptômes de grossesse d'abord (avant les crampes ou l'acné du cycle).
+  if (S.state.profile.mode === 'pregnancy') { const first = ['nausea', 'fatigue', 'breasts', 'backache', 'digestive']; base = [...first, ...base.filter((k) => !first.includes(k))]; }
   if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
   if (S.state.profile.irregular) base.push('hair');
-  return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym])], usage(S.state, 'sym', date));
+  const ps = S.state.profile.mode === 'pregnancy' ? S.state.profile.pregStart : undefined; // enceinte : seul l'usage depuis le début de la grossesse compte
+  return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym])], usage(S.state, 'sym', date, ps ? Math.max(1, diff(ps, today())) : 180));
 }
 export const moodList = (date = today()) => byUsage([...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood], usage(S.state, 'mood', date));
 const tagList = (date = today()) => byUsage([...S.state.settings.tags], usage(S.state, 'tags', date));

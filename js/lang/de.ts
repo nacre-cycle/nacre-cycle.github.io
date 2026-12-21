@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 14 SA.": "Übelkeit und Müdigkeit sind oft um die 8. bis 10. Woche am stärksten. Der erste Ultraschall findet zwischen der 11. und 14. Woche statt.",
   "C'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.": "Das ist eine Schätzung aus deinen Zyklen. Sex alle 2 bis 3 Tage deckt das ganze Fenster gut ab: Du musst keinen bestimmten Tag treffen.",
   "D'après ta fenêtre estimée. Note ta glaire ou tes tests d'ovulation pour affiner.": "Nach deinem geschätzten Fenster. Trag deinen Zervixschleim oder deine Ovulationstests ein, um es zu verfeinern.",
   "Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.": "Dein Zyklus dauerte {a} Tage; üblich sind {c} bis {d} Tage.",
