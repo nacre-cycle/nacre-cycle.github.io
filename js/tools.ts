@@ -136,7 +136,21 @@ function icsWindows(a: Analysis, fert: boolean) {
   }
   return out.sort((x, y) => (x.from < y.from ? -1 : 1));
 }
-function icsText(a: Analysis, clear: boolean, fert: boolean) {
+// 0.70.54 : norme des agendas (RFC 5545) — virgule, point-virgule, barre oblique inverse et retour à la ligne échappés,
+// lignes de plus de 75 octets repliées (les phrases traduites, en allemand surtout, dépassaient).
+const icsTxt = (s: string) => s.replace(/[\\;,]/g, (c) => '\\' + c).replace(/\r?\n/g, '\\n');
+export function icsFold(line: string): string {
+  const enc = new TextEncoder();
+  if (enc.encode(line).length <= 75) return line;
+  const parts: string[] = []; let cur = '', max = 75;
+  for (const ch of line) {
+    if (enc.encode(cur + ch).length > max) { parts.push(cur); cur = ''; max = 74; }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.join('\r\n ');
+}
+export function icsText(a: Analysis, clear: boolean, fert: boolean) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ev = icsWindows(a, fert).map((w, i) => [
     'BEGIN:VEVENT',
@@ -144,11 +158,11 @@ function icsText(a: Analysis, clear: boolean, fert: boolean) {
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymd(w.from)}`,
     `DTEND;VALUE=DATE:${ymd(addDays(w.to, 1))}`,
-    `SUMMARY:${clear ? (w.kind === 'p' ? t('Règles prévues') : t('Fenêtre fertile estimée')) : t('Rappel')}`,
-    `DESCRIPTION:${clear ? t('Estimation, ne pas utiliser comme contraception.') : ''}`,
+    `SUMMARY:${icsTxt(clear ? (w.kind === 'p' ? t('Règles prévues') : t('Fenêtre fertile estimée')) : t('Rappel'))}`,
+    `DESCRIPTION:${clear ? icsTxt(t('Estimation, ne pas utiliser comme contraception.')) : ''}`,
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
-  ].join('\r\n'));
+  ].map(icsFold).join('\r\n'));
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nacre//FR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n');
 }
 export async function shareFile(name: string, type: string, data: BlobPart) {
