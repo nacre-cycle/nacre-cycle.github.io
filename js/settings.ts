@@ -1,7 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
 import { APP_VERSION, addDays, today } from './core.ts';
-import { pillLeft } from './when.ts';
+import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { t, tn, LANGS } from './i18n.ts';
@@ -194,6 +194,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
     <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${[8, 10, 12, 13].map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || 12) === w}">${t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
   if (p && (c === 'hiud' || c === 'copper' || c === 'implant')) dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la pose')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
     <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te le rappellera avant l\'échéance.')}</p>`;
+  if (p && c === 'pill' && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Premier jour de ta plaquette actuelle')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change"><p class="small">${t('Facultatif : sert seulement à suivre ton stock de plaquettes.')}</p>`;
   if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">`;
   return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${reg}${dates}`;
 }
@@ -207,18 +208,19 @@ sheetView('contra', () => {
 /* Stock de plaquettes (0.65) : pilule prise avec une pause, plaquette actuelle connue. */
 function stockBlock(): string {
   const p = S.state.profile;
-  if (p.contra !== 'pill' || !p.regimen || p.regimen === 'cont' || !p.packStart || !S.a.pack) return '';
-  const left = p.pillStock ? pillLeft(p.pillStock, S.a.pack.active, today()).left : 0;
+  const pk = p.contra === 'pill' ? packInfo(p.regimen, p.packStart, today()) : null;
+  if (!pk) return '';
+  const left = p.pillStock ? pillLeft(p.pillStock, pk.active, today()).left : 0;
   return `<h3>${t('Plaquettes qu\'il te reste')}</h3>
   <p class="small" style="margin:0 0 8px">${t('Celle en cours comprise. Nacre te prévient quand tu entames la dernière, pour penser à l\'ordonnance ou à la pharmacie.')}</p>
   <div class="stepper"><button class="glass" data-a="ct-stock" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-live="polite">${left > 0 ? left : t('Non suivi')}</output><button class="glass" data-a="ct-stock" data-d="1" aria-label="${t('Plus')}">+</button></div>`;
 }
 on('ct-stock', (el) => commit((s) => {
-  const a = S.a;
-  if (!a.pack) return;
-  const cur = s.profile.pillStock ? pillLeft(s.profile.pillStock, a.pack.active, today()).left : 0;
+  const pk = packInfo(s.profile.regimen, s.profile.packStart, today());
+  if (!pk) return;
+  const cur = s.profile.pillStock ? pillLeft(s.profile.pillStock, pk.active, today()).left : 0;
   const n = Math.min(13, Math.max(0, cur + Number(el.dataset.d)));
-  const from = addDays(today(), -(a.pack.day - 1)); // début de la plaquette en cours
+  const from = addDays(today(), -(pk.day - 1)); // début de la plaquette en cours
   if (n === 0) delete s.profile.pillStock; else s.profile.pillStock = { n, from };
 }));
 on('ct-set', (el) => commit((s) => {

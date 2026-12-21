@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "Pilule (avec pause ou en continu) : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.": "Pillola (con pausa o continua): indica quanti blister ti restano e Nacre ti avvisa quando inizi l'ultimo.",
+  "Facultatif : sert seulement à suivre ton stock de plaquettes.": "Facoltativo: serve solo a seguire la scorta di blister.",
   "Pilule : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.": "Pillola: indica quanti blister ti restano e Nacre ti avvisa quando inizi l'ultimo.",
   "Ta pilule": "La tua pillola",
   "Tu as entamé ta dernière plaquette (dernier comprimé le {d}) : pense à ton ordonnance ou à passer à la pharmacie.": "Hai iniziato l'ultimo blister (ultima pillola il {d}): pensa alla ricetta o a passare in farmacia.",

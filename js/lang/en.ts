@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "Pilule (avec pause ou en continu) : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.": "Pill (with a break or continuous): enter how many packs you have left, and Nacre lets you know when you start the last one.",
+  "Facultatif : sert seulement à suivre ton stock de plaquettes.": "Optional: only used to track your stock of packs.",
   "Pilule : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.": "Pill: enter how many packs you have left, and Nacre lets you know when you start the last one.",
   "Ta pilule": "Your pill",
   "Tu as entamé ta dernière plaquette (dernier comprimé le {d}) : pense à ton ordonnance ou à passer à la pharmacie.": "You've started your last pack (last pill on {d}): remember your prescription or a trip to the pharmacy.",

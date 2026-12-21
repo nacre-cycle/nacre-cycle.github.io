@@ -105,3 +105,9 @@ export function pillLeft(stock: { n: number; from: string }, active: number, tod
   const used = Math.floor(diff(stock.from, today) / 28);
   return { left: stock.n - Math.max(0, used), lastPill: addDays(stock.from, (stock.n - 1) * 28 + active - 1) };
 }
+/** Plaquette de 28 jours en cours : comprimés actifs (21, 24 ou 28 en continu) et jour dans la plaquette. */
+export function packInfo(regimen: string | undefined, packStart: string | undefined, today: string): { active: number; day: number } | null {
+  if (!packStart || diff(packStart, today) < 0) return null;
+  const active = regimen === '24_4' ? 24 : regimen === 'cont' ? 28 : 21;
+  return { active, day: (diff(packStart, today) % 28) + 1 };
+}

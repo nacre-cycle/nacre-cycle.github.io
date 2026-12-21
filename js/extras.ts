@@ -7,7 +7,7 @@ import { t, tn, fmtDM, fmtShort, fmtNum } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
 import type { Day, State } from './model.ts';
-import { pillLeft } from './when.ts';
+import { packInfo, pillLeft } from './when.ts';
 
 /* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
 // Le jour en cours de saisie ne compte pas : sinon les boutons changeraient de place pendant qu'on touche.
@@ -49,8 +49,9 @@ export function contraReminders(s: State, a: Analysis): string {
     }
   }
   // Stock de plaquettes : prévenir à la dernière (0.65).
-  if (p.contra === 'pill' && p.pillStock && a.pack) {
-    const { left, lastPill } = pillLeft(p.pillStock, a.pack.active, T);
+  const pk = p.contra === 'pill' ? packInfo(p.regimen, p.packStart, T) : null;
+  if (pk && p.pillStock) {
+    const { left, lastPill } = pillLeft(p.pillStock, pk.active, T);
     const more = `</p><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="contra">${t('Mettre à jour')}</button>`;
     if (left === 1) out += card(t('Ta pilule'), t('Tu as entamé ta dernière plaquette (dernier comprimé le {d}) : pense à ton ordonnance ou à passer à la pharmacie.', { d: fmtDM(lastPill) }) + more);
     else if (left <= 0) out += card(t('Ta pilule'), t('D\'après Nacre, tu n\'as plus de plaquette d\'avance. Si tu en as racheté, mets ton stock à jour.') + more);

@@ -418,6 +418,10 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq(pillLeft(st, 21, '2026-01-29').left, 2, 'stock : une plaquette de moins tous les 28 jours');
   eq(pillLeft(st, 21, '2026-02-26'), { left: 1, lastPill: '2026-03-18' }, 'stock : dernière plaquette et date du dernier comprimé actif');
   eq(pillLeft(st, 24, '2026-03-30').left, 0, 'stock : épuisé');
+  const { packInfo } = await import('../js/when.ts');
+  eq(packInfo('cont', '2026-01-01', '2026-01-29'), { active: 28, day: 1 }, 'plaquette en continu : nouvelle plaquette tous les 28 jours');
+  eq(packInfo('24_4', '2026-01-01', '2026-01-10'), { active: 24, day: 10 }, 'plaquette 24+4 : jour dans la plaquette');
+  eq(packInfo('21_7', '2026-02-01', '2026-01-10'), null, 'plaquette pas encore commencée : rien');
 }
 setToday(null);
 void diff;

@@ -5,7 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
-  ['0.65', [t('Pilule : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.')]],
+  ['0.65', [t('Pilule (avec pause ou en continu) : indique combien de plaquettes il te reste, Nacre te prévient quand tu entames la dernière.')]],
   ['0.64', [t('« Pourquoi ces dates ? » montre où en est Nacre avec ton rythme : découverte, apprentissage ou rythme bien connu.'), t('Première ouverture : on voit tout de suite qu\'on peut reprendre son historique depuis Flo, Clue ou drip.')]],
   ['0.63', [t('Bibliothèque : 3 nouveaux articles sourcés — saignements entre les règles, fer et règles abondantes, migraines et règles.')]],
   ['0.62', [t('« Pourquoi ces dates ? » montre tes prévisions passées : combien de fois tes règles sont arrivées dans la fourchette prévue.')]],
