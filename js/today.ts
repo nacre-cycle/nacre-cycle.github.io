@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { visitSoon } from './visits.ts';
 import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
@@ -207,7 +208,7 @@ function remindersHtml() {
   if (s.settings.remind.export && !s.demo && days >= 10 && Date.now() - Math.max(last, snooze) > 30 * 864e5) {
     out += `<section class="card glass alert info"><b>${t('Pense à ta sauvegarde')}</b><p class="small" style="margin:4px 0 8px">${t('Tes données sont seulement sur ce téléphone. Une sauvegarde chiffrée te protège si tu le perds ou le changes.')}</p><div class="row"><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button><button class="link" style="color:var(--ink2)" data-a="export-snooze">${t('Plus tard')}</button></div></section>`;
   }
-  out += momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + habitsSoon(s, a) + postpartumOvulation(s) + yearCard(s, a);
+  out += visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + habitsSoon(s, a) + postpartumOvulation(s) + yearCard(s, a);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;

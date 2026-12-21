@@ -741,3 +741,16 @@ details.pbac[open] > :not(summary) { animation: reveal .28s var(--ease) both; }
 .clog b { font-feature-settings: 'tnum' 1; color: var(--lilac-tx); }
 .recap { border-left: 3px solid var(--rose); }
 .recap-main { margin: 6px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+/* Carnet de consultation (0.50) */
+.vqs { display: grid; gap: 0; }
+.vq { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+.vq .grow { padding-top: 3px; }
+.vq.ok .grow { color: var(--ink3); text-decoration: line-through; }
+.vchk { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--field); box-shadow: inset 0 0 0 1.5px var(--ink3); color: #fff; position: relative; }
+.vchk::before { content: ''; position: absolute; inset: -8px; }
+.vchk[aria-checked="true"] { background: var(--lilac); box-shadow: none; }
+.vq .iconbtn { flex: none; color: var(--ink3); }
+.vadd { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.vadd .field { margin: 0; min-width: 0; flex: 1; }
+.vadd .btn { margin: 0; flex: none; width: 48px; padding: 0; }
+textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height: 1.45; }

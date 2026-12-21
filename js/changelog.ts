@@ -4,6 +4,7 @@ import { APP_VERSION } from './core.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.50', [t('Nacre+ : carnet de consultation, pour préparer tes questions et garder ce qu\'on t\'a dit.')]],
   ['0.49', [t('Résumé de fin de règles : durée, intensité et comparaison avec les précédentes.')]],
   ['0.48', [t('Ce journal des changements.')]],
   ['0.47', [t('Nacre+ : « Mes moments », pour savoir si un événement risque de tomber pendant tes règles.')]],

@@ -19,6 +19,7 @@ export const PLUS_FEATURES = () => [
   { ic: 'spark', title: t('Bilan du cycle'), sub: t('À la fin de chaque cycle : ce qui a changé, ce qui revient') },
   { ic: 'pulse', title: t('Ce qui va avec quoi'), sub: t('Liens entre sommeil, stress, étiquettes et symptômes') },
   { ic: 'calendar', title: t('Mes moments'), sub: t('Vacances, compétition, examen : savoir à l\'avance si tes règles risquent de tomber dessus') },
+  { ic: 'file', title: t('Carnet de consultation'), sub: t('Tes questions prêtes avant un rendez-vous, et ce qu\'on t\'a dit après') },
   { ic: 'print', title: t('Rapport santé complet'), sub: t('Plus de cycles, symptômes par phase, courbes') },
 ];
 

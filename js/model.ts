@@ -82,6 +82,7 @@ export interface Settings {
   autolock: number; // secondes (0 = immédiat)
   discreet: boolean;
   remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean; strings: boolean; breast: boolean };
+  visits?: import('./visits.ts').Visit[]; // Nacre+ : carnet de consultation
   moments?: import('./moments.ts').Moment[]; // Nacre+ : événements à venir
   myRem?: import('./myrem.ts').MyRem[]; // mes rappels personnalisés
   remDone?: Record<string, string>; // rappels mensuels déjà faits (clé → AAAA-MM)

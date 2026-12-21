@@ -95,6 +95,10 @@ on('rv-hide', (el) => commit((s) => { s.settings.reviewSeen = el.dataset.v; }));
 
 /* ---------- Rapport santé : questions à poser (gratuit) et compléments Nacre+ ---------- */
 export function reportQuestions(): string {
+  return `<h2>${t('Questions que je souhaite poser')}</h2><ul>${suggestedQuestions().map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+/** Questions proposées d'après ce qui est noté (utilisées par le rapport et le carnet de consultation). */
+export function suggestedQuestions(): string[] {
   const fl = consultFlags(S.state, S.a);
   const q: string[] = fl.map((f) => {
     switch (f.page) {
@@ -107,7 +111,7 @@ export function reportQuestions(): string {
     }
   });
   q.push(t('Ma contraception actuelle est-elle toujours la plus adaptée pour moi ?'));
-  return `<h2>${t('Questions que je souhaite poser')}</h2><ul>${q.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return q;
 }
 export function reportPlus(): string {
   if (!isPlus()) return '';
