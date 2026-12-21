@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "farmaci",
   "Aussi noté : {l}": "Annotato anche: {l}",
   "Tout noter": "Annota tutto",
+  "{n} jour noté sur ce téléphone n'est pas dans la sauvegarde : il sera effacé.": "{n} giorno registrato su questo telefono non è nel backup: verrà cancellato.",
+  "{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.": "{n} giorni registrati su questo telefono non sono nel backup: verranno cancellati.",
   "Numéros en France": "Numeri in Francia",
   "Appeler le {n}": "Chiama il {n}",
   "Réglages|onglet": "Opzioni", // onglet court (320 px)

@@ -109,6 +109,8 @@ const d: Record<string, string> = {
   "médicaments": "medication",
   "Aussi noté : {l}": "Also logged: {l}",
   "Tout noter": "Log more",
+  "{n} jour noté sur ce téléphone n'est pas dans la sauvegarde : il sera effacé.": "{n} day logged on this phone is not in the backup: it will be deleted.",
+  "{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.": "{n} days logged on this phone are not in the backup: they will be deleted.",
   "Numéros en France": "Numbers in France",
   "Appeler le {n}": "Call {n}",
   "Réglages|onglet": "Settings", // onglet court (320 px)

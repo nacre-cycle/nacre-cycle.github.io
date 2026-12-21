@@ -7,7 +7,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtShort } from './i18n.ts';
 import { mergeDays, parseImport, summary, unzipTexts, type ImportResult } from './importers.ts';
 import { readAppleStream, zipEntryStream } from './apple.ts';
-import { normalize, type Day, type Flow, type State } from './model.ts';
+import { normalize, isEmptyDay, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
 import { csvText } from './csv.ts';
 
@@ -154,7 +154,10 @@ on('im-restore', (el) => {
   const st: State = S.sheets[S.sheets.length - 1].state;
   const snap = JSON.stringify(S.state);
   if (el.dataset.v === 'replace') {
-    if (!confirm(t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?'))) return;
+    // 0.70.44 : dire combien de jours notés ici disparaîtraient (sauvegarde plus ancienne que le téléphone).
+    const lost = S.state.demo ? 0 : Object.keys(S.state.days).filter((d) => !isEmptyDay(S.state.days[d]) && !st.days[d]).length;
+    const ask = t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?') + (lost ? '\n\n' + tn(lost, '{n} jour noté sur ce téléphone n\'est pas dans la sauvegarde : il sera effacé.', '{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.') : '');
+    if (!confirm(ask)) return;
     const keepLang = S.state.settings.lang;
     S.state = { ...st, onboarded: true, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
   } else {
