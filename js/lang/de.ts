@@ -109,6 +109,7 @@ const d: Record<string, string> = {
   "médicaments": "Medikamente",
   "Aussi noté : {l}": "Auch notiert: {l}",
   "Tout noter": "Alles notieren",
+  "Bouton Annuler disponible.": "Rückgängig-Knopf verfügbar.",
   "Contractions effacées.": "Wehen gelöscht.",
   "Retiré de la liste.": "Aus der Liste entfernt.",
   "Effacer un jour, un rendez-vous ou un moment se fait d'un geste, sans fenêtre de confirmation : un bouton « Annuler » reste affiché quelques secondes en cas d'erreur.": "Einen Tag, einen Termin oder einen Moment löschen geht mit einer Geste, ohne Bestätigungsfenster: Ein „Rückgängig“-Knopf bleibt ein paar Sekunden für den Fall eines Fehlers.",

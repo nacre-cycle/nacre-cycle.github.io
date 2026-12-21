@@ -104,7 +104,7 @@ export async function lockApp() {
   S.sheets = [];
   S.state = null as any;
   S.a = null as any;
-  undoSnap = ''; S.toast = ''; // la copie gardée pour « Annuler » contient des données déchiffrées
+  undoSnap = ''; S.toast = ''; const lv = document.getElementById('live'); if (lv) lv.textContent = ''; // la copie gardée pour « Annuler » contient des données déchiffrées
   if (S.ob?.draft) delete S.ob.draft.pin;
   render();
 }
@@ -181,7 +181,7 @@ export function render() {
     const key = top.type + (top.key || '');
     html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><div class="sheet-grip" aria-hidden="true"></div><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
-  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}" role="status"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
+  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   el.innerHTML = html;
@@ -199,7 +199,12 @@ export function render() {
     el.querySelector('.sheet')?.classList.add(S.sheets.length < prev.depth ? 'back' : 'enter');
     if (!prev.sheet) el.querySelector('.backdrop')?.classList.add('enter');
   }
-  if (S.toast && S.toast !== prev.toast) el.querySelector('.toast')?.classList.add('enter');
+  if (S.toast && S.toast !== prev.toast) {
+    el.querySelector('.toast')?.classList.add('enter');
+    // Annonce par une zone fixe hors du rendu (une zone recréée à chaque rendu n'est pas toujours lue).
+    const live = document.getElementById('live');
+    if (live) live.textContent = S.toast.replace(/<[^>]*>/g, '') + (undoSnap ? ' ' + t('Bouton Annuler disponible.') : '');
+  }
   if (sameView) el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => { if (!seenReveal.has(x.dataset.reveal!)) x.classList.add('reveal'); });
   if (lastTap && Date.now() - lastTap.at < 800) {
     try { el.querySelectorAll(lastTap.sel).forEach((x) => x.classList.add('pop')); } catch {}
