@@ -208,6 +208,8 @@ export function render() {
   Object.assign(prev, { tab: S.tab, sheet: animKey, depth: S.sheets.length, month: S.month, toast: S.toast, shell });
 
   const nb = el.querySelector('.sheet-body') as HTMLElement | null;
+  const h2 = nb?.querySelector('h2');
+  if (h2) { if (!h2.id) h2.id = 'sheet-title'; el.querySelector('.sheet')?.setAttribute('aria-labelledby', h2.id); }
   if (nb && nb.dataset.key === sheetKey) nb.scrollTop = sheetScroll;
   if (!top) window.scrollTo(0, mainScroll);
   if (focusId) {
@@ -274,6 +276,16 @@ export function listen() {
   document.addEventListener('change', inp);
   document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && sheet()) closeSheet();
+    // Clavier : Tab reste dans la feuille ouverte (fenêtre modale).
+    if (ev.key === 'Tab' && sheet()) {
+      const sh = document.querySelector('.sheet');
+      const items = sh ? [...sh.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !(x as HTMLButtonElement).disabled && x.offsetParent !== null) : [];
+      if (items.length) {
+        const first = items[0], last = items[items.length - 1], cur = document.activeElement as HTMLElement;
+        if (ev.shiftKey && (cur === first || !sh!.contains(cur))) { ev.preventDefault(); last.focus(); }
+        else if (!ev.shiftKey && (cur === last || !sh!.contains(cur))) { ev.preventDefault(); first.focus(); }
+      }
+    }
     const el = ev.target as HTMLElement;
     if (ev.key === 'Enter' && el.dataset?.enter) {
       ev.preventDefault();
