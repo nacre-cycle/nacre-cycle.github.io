@@ -2,7 +2,7 @@
 import { scoreLine } from './flow.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { yearView } from './year.ts';
-import { S, on, commit, render, openSheet } from './app.ts';
+import { S, on, onLock, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
@@ -14,7 +14,7 @@ import { fmtMon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel, moodLabel, painLabel } from './labels.ts';
 import { fmtLong } from './i18n.ts';
-import { isEmptyDay } from './model.ts';
+import { isEmptyDay, type Day } from './model.ts';
 import { screen } from './today.ts';
 
 const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
@@ -152,13 +152,28 @@ function dayPeek(d: string): string {
   </div>`;
 }
 // Mode « Modifier mes règles » : chaque toucher ajoute ou enlève un jour de saignement (flux moyen), sans ouvrir la fiche.
-on('cal-edit', () => { S.calEdit = !S.calEdit; render(); });
+on('cal-edit', () => { S.calEdit = !S.calEdit; tried.clear(); render(); });
+/** Le jour tel qu'il était avant le premier toucher : un second toucher le rend entier (flux, protections comptées, traces de sang). */
+const tried = new Map<string, { day: Day; after: string }>();
+onLock(() => tried.clear());
 on('cal-toggle', (el) => {
   const d = el.dataset.date!;
   if (d > today()) return;
+  const was = tried.get(d), cur: Day = S.state.days[d] || {};
+  tried.delete(d);
+  // Seulement ce que le premier toucher a changé, et si rien d'autre ne l'a modifié depuis : le reste du jour n'est jamais touché.
+  if (was && (cur.flow || '') === was.after) {
+    commit((s) => {
+      const x: any = { ...(s.days[d] || {}), u: Date.now() };
+      for (const k of ['flow', 'auto', 'pbac', 'end']) if ((was.day as any)[k] !== undefined) x[k] = (was.day as any)[k]; else delete x[k];
+      if (isEmptyDay(x)) delete s.days[d]; else s.days[d] = x;
+    });
+    return;
+  }
+  tried.set(d, { day: { ...cur }, after: cur.flow && cur.flow !== 'spotting' ? '' : 'medium' });
   commit((s) => {
     const x = { ...(s.days[d] || {}) };
-    if (x.flow && x.flow !== 'spotting') { delete x.flow; delete x.auto; delete x.pbac; }
+    if (x.flow && x.flow !== 'spotting') { delete x.flow; delete x.auto; delete x.pbac; delete x.end; }
     else { x.flow = 'medium'; delete x.auto; }
     x.u = Date.now();
     if (isEmptyDay(x)) delete s.days[d]; else s.days[d] = x;
@@ -287,6 +302,6 @@ screen('history', () => {
   </section>`;
 });
 on('cyc-excl', (el) => commit((s) => { s.cycles.excluded = [...new Set([...s.cycles.excluded, el.dataset.s!])]; }));
-on('cyc-keep', (el) => commit((s) => { s.cycles.excluded = s.cycles.excluded.filter((x) => x !== el.dataset.s); s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));
+on('cyc-keep', (el) => commit((s) => { s.cycles.excluded = s.cycles.excluded.filter((x) => Math.abs(diff(x, el.dataset.s!)) > 3); s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));
 on('cyc-ok', (el) => commit((s) => { s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));
 void diff; void openSheet;

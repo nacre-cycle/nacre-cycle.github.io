@@ -2582,5 +2582,6 @@ const d: Record<string, string> = {
   "« Dis-le à Nacre » montre toujours un accès aux numéros d'aide et comprend la fièvre. L'accueil se répète moins, et la fin des règles se corrige plus facilement.": "„Sag es Nacre“ zeigt immer einen Zugang zu den Hilfenummern und versteht Fieber. Der Startbildschirm wiederholt sich weniger, und das Ende der Periode lässt sich leichter korrigieren.",
   "Corrections : la fin des règles se corrige et s'annule, et « mes règles sont arrivées » est toujours proposé à noter.": "Korrekturen: Das Ende der Periode lässt sich korrigieren und rückgängig machen, und „Meine Periode ist da“ wird immer zum Eintragen vorgeschlagen.",
   "La fin ne peut pas être avant le début, le {d}.": "Das Ende kann nicht vor dem Beginn liegen ({d}).",
+  "Vérifie l'année : {y}.": "Prüfe das Jahr: {y}.",
 };
 export default d;

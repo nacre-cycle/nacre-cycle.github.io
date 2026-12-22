@@ -4,7 +4,7 @@ import { pbacBlock } from './flow.ts';
 import { dropUndo, offerUndo, S, on, onInput, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtLong, fmtNum } from './i18n.ts';
+import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
 import * as store from './store.ts';
@@ -56,9 +56,11 @@ sheetView('day', (sh) => {
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${[...PAIN_AREAS, ...(d.painAreas || []).filter((k) => !PAIN_AREAS.includes(k))].map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>${detailBtn(date, d)}</div>` : '';
   const hi = (k: string) => !!d.symHi?.includes(k);
-  const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="hi-b" aria-hidden="true">++</span><span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k) ? 'hi' : '')).join('');
-  const moods = moodList(date).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
-  const tags = tagList(date).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
+  // Un symptôme ou une étiquette retirés de la liste restent visibles sur les jours où ils sont notés.
+  const own = (list: string[], mine: string[] = []) => [...new Set([...list, ...mine])];
+  const syms = own(symList(date), d.sym).map((k) => chip('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="hi-b" aria-hidden="true">++</span><span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k) ? 'hi' : '')).join('');
+  const moods = own(moodList(date), d.mood).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
+  const tags = own(tagList(date), d.tags).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';
   if (st.show.sleepH) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
   if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" aria-label="${t('Poids')} (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
@@ -282,12 +284,17 @@ sheetView('startday', () => {
   <input class="field" type="date" id="start-date" max="${T}" value="${addDays(T, -3)}">
   <button class="btn" data-a="start-pick">${t('Valider')}</button>`;
 });
+/** « 0026 » tapé au clavier : une année impossible est refusée, avec le mot pour le dire. */
+const badYear = (d: string) => { const by = S.state.profile.birthYear, y = Number(d.slice(0, 4)); return y < (by ? by + 7 : Number(today().slice(0, 4)) - 50) ? t('Vérifie l\'année : {y}.', { y }) : ''; };
 function markStart(date: string) {
+  const bad = badYear(date);
+  if (bad) return toast(bad);
   const T = today(), snap = JSON.stringify(S.state);
   commit((s) => {
     const d = { ...(s.days[date] || {}) };
     if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
     d.u = Date.now();
+    delete d.end;
     s.days[date] = d;
     delete s.periodDone;
     // Si les règles sont sans doute encore en cours, on remplit jusqu'à aujourd'hui (moyen, modifiable).
@@ -358,7 +365,7 @@ sheetView('pastp', (sh) => {
     ${sh.err ? `<p class="small" style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="pp-add" style="margin-top:14px">${t('Ajouter')}</button>
   </section>
-  ${added.length ? `<p class="small ppok">${icon('check', 16)}<span>${t('Ajoutées : {l}', { l: added.map((d) => fmtShortNoY(d)).join(', ') })}</span></p>` : ''}
+  ${added.some((d) => S.state.days[d]?.flow) ? `<p class="small ppok">${icon('check', 16)}<span>${t('Ajoutées : {l}', { l: added.filter((d) => S.state.days[d]?.flow).map((d) => fmtShort(d)).join(', ') })}</span></p>` : ''}
   ${ps.length ? `<p class="section-title" role="heading" aria-level="3">${t('Règles déjà notées')}</p><div class="chips">${ps.map((p) => `<span class="chip sm" style="pointer-events:none">${fmtShortNoY(p.start)} · ${t('{n} j', { n: p.len })}</span>`).join('')}</div>` : ''}
   <button class="btn soft" data-a="sheet-close" style="margin-top:14px">${t('Terminé')}</button>`;
 });
@@ -374,6 +381,9 @@ on('pp-add', () => {
   const start = sh.start || ppDefault();
   const len = Number(sh.len || Math.round(S.a?.periodLen || 5));
   if (!start || start > T) { sh.err = t('Choisis une date passée.'); replaceSheet({ ...sh }); return; }
+  const y = badYear(start);
+  if (y) { sh.err = y; replaceSheet({ ...sh }); return; }
+  const snap = JSON.stringify(S.state);
   // Des règles déjà notées à moins de 15 jours : sans doute une erreur de date (le calendrier reste là pour les cas particuliers).
   const near = S.a.periods.find((p) => Math.abs(diff(p.start, start)) < 15 || (start >= p.start && start <= p.end));
   if (near && sh.force !== start) { sh.err = t('Des règles sont déjà notées le {d}. Vérifie la date, ou touche à nouveau « Ajouter » pour confirmer.', { d: fmtShortNoY(near.start) }); sh.force = start; replaceSheet({ ...sh }); return; }
@@ -388,7 +398,7 @@ on('pp-add', () => {
   const added = sh.added ? String(sh.added).split(',') : [];
   // Mois précédent proposé pour la saisie suivante (même durée de cycle que la moyenne, sinon 28 jours).
   replaceSheet({ ...sh, added: [...added, start].join(','), start: addDays(start, -Math.round(S.a?.len || 28)), err: '', force: '' });
-  toast(t('C\'est noté.'));
+  offerUndo(snap, t('C\'est noté.'));
 });
 
 

@@ -375,6 +375,8 @@ function periodStart() {
   commit((s) => {
     const d = touch(T);
     if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
+    // Elles repartent : la fin déclarée juste avant ne vaut plus.
+    for (let i = 0; i <= 3; i++) delete s.days[addDays(T, -i)]?.end;
     delete s.periodDone;
     if (s.profile.mode === 'pregnancy') return;
   });

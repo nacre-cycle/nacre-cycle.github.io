@@ -95,13 +95,15 @@ export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [
     cs.push({ start: ps[i].start, next: ps[i + 1].start, length: diff(ps[i].start, ps[i + 1].start), period: ps[i], flagged: false, excluded: false });
   }
   // Périménopause : 28 puis 70 jours, c'est courant ; un cycle court d'au moins 21 jours y est un vrai cycle.
-  const med = median(cs.slice(-12).map((c) => c.length));
+  // Un écart de moins de 15 jours n'est pas un cycle (règles coupées en deux par une correction) : il ne fausse pas la médiane.
+  const real = cs.filter((c) => c.length >= 15), lens = (real.length ? real : cs).slice(-12).map((c) => c.length), starts = new Set(cs.map((c) => c.start)), near = (list: string[], d: string) => list.some((x) => x === d || (!starts.has(x) && Math.abs(diff(x, d)) <= 3));
+  const med = median(lens);
   // Avec un ou deux cycles, la médiane ne dit rien : on compare au plus court (28 puis 84 jours : deux règles oubliées), ou à la durée déclarée.
-  const few = cs.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...cs.map((c) => c.length))) : 0;
+  const few = cs.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...lens)) : 0;
   for (const c of cs) {
     // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
-    c.flagged = !kept.includes(c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || c.length > 1.7 * med || (cs.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
-    c.excluded = excluded.includes(c.start);
+    c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || c.length > 1.7 * med || (cs.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
+    c.excluded = near(excluded, c.start); // le début a pu être corrigé d'un jour ou deux
   }
   return cs;
 }
@@ -247,7 +249,11 @@ function compute(s: State, today: string): Analysis {
 
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
   // Des règles « de 1 jour » sont presque toujours un début noté sans la suite : durée inconnue, sauf si on les a déclarées finies.
-  const closed = !!lastP && !!s.periodDone && s.periodDone >= addDays(lastP.start, -3) && s.periodDone <= lastP.end;
+  const endDay = lastP?.days.filter((d) => past[d]?.end).pop();
+  const closed = !!lastP && !!s.periodDone && s.periodDone >= addDays(lastP.start, -3) && s.periodDone <= lastP.end
+    // Du sang noté après la fin déclarée : elles continuent (sinon l'alerte « Saignement qui dure » se tairait). Et des règles effacées
+    // puis recommencées ne sont pas finies d'avance.
+    && (endDay ? endDay === lastP.end : isBleed(past[s.periodDone]));
   const donePeriods = ps.filter((x) => diff(x.end, today) >= 2 && (x.len > 1 || past[x.end]?.end || (closed && x === lastP))).slice(-6);
   a.periodLen = donePeriods.length ? Math.round(median(donePeriods.map((x) => x.len))) : p.periodLen || 5;
   // Règles en cours : saignement noté hier ou aujourd'hui, ou encore dans la durée habituelle (tant que ce n'est pas déclaré fini).
