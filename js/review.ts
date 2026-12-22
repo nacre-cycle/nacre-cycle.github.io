@@ -8,6 +8,7 @@ import { moodLabel, symLabel } from './labels.ts';
 import { painTold, type Cycle } from './cycles.ts';
 import { BLEED, shownMood, type State } from './model.ts';
 import { consultFlags } from './insights.ts';
+import { hasCond, healthQuestion } from './health.ts';
 import { isPlus, plusLock, plusBadge } from './plus.ts';
 
 /* ---------- Ce qu'on retient d'un cycle ---------- */
@@ -111,13 +112,13 @@ export function suggestedQuestions(): string[] {
     if (f.id === 'A6') return t('Mes règles ont du retard : que faut-il vérifier ?');
     if (f.id === 'A3') return t('Mes cycles sont irréguliers : faut-il chercher une cause ?');
     switch (f.page) {
-      case 'endometriosis': return t('J\'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?');
-      case 'pain': return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');
+      case 'endometriosis': if (hasCond('endo', 'adeno')) return healthQuestion('endo', 'adeno'); return t('J\'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?');
+      case 'pain': if (hasCond('endo', 'adeno', 'fibroid')) return healthQuestion('endo', 'adeno', 'fibroid'); return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');
       case 'heavy': return t('Mes règles sont abondantes ou j\'ai des saignements entre les règles : faut-il vérifier mon taux de fer ou faire une échographie ?');
-      case 'pcos': return t('Mes cycles sont très courts ou très longs : faut-il chercher une cause (thyroïde, SOPK, autre) ?');
+      case 'pcos': if (hasCond('pcos', 'thyroid')) return healthQuestion('pcos', 'thyroid'); return t('Mes cycles sont très courts ou très longs : faut-il chercher une cause (thyroïde, SOPK, autre) ?');
       case 'peri': return t('Mes cycles changent beaucoup : est-ce la périménopause, et faut-il vérifier autre chose ?');
       case 'late': return t('Je n\'ai plus mes règles depuis plus de 3 mois : quels examens faire ?');
-      case 'mood': return t('Mon humeur chute avant mes règles chaque cycle : est-ce un syndrome prémenstruel ou un trouble dysphorique prémenstruel ? Que peut-on faire ?');
+      case 'mood': if (hasCond('pmdd')) return healthQuestion('pmdd'); return t('Mon humeur chute avant mes règles chaque cycle : est-ce un syndrome prémenstruel ou un trouble dysphorique prémenstruel ? Que peut-on faire ?');
       default: return f.title;
     }
   });

@@ -7,7 +7,7 @@ export default [
       { q: `On your heaviest days, do you change your product every hour or every two hours?`, y: `On my heaviest days, I change my product every 1 to 2 hours.` },
       { q: `Do you need two products at once?`, y: `I need two products at the same time.` },
       { q: `Does blood often soak through your clothes or sheets?`, y: `Blood often soaks through my clothes or sheets.` },
-      { q: `Do you see clots as big as a 2 euro coin, or bigger?`, y: `I have clots as big as a 2 euro coin, or bigger.` },
+      { q: `Do you see clots as big as a 10p coin, or bigger?`, y: `I have clots as big as a 10p coin, or bigger.` },
       { q: `Do your periods last more than 7 days?`, y: `My periods last more than 7 days.` },
       { q: `Do you give up activities because of the bleeding?`, y: `I give up activities because of the bleeding.` },
       { q: `Do you feel very tired, or often out of breath?`, y: `I feel very tired or often out of breath.` },

@@ -103,6 +103,28 @@ const s: Record<string, [string, string][]> = {
   afterloss: [VERLUST, SEELSORGE],
   babyloss: [VERLUST, SEELSORGE],
   partnerpp: [['BIÖG (kindergesundheit-info.de): Schlafumgebung', 'https://www.kindergesundheit-info.de/themen/schlafen/0-12-monate/schlafumgebung/']],
+  perte: [
+    ['Mutterschutzgesetz, § 3: Schutzfristen', 'https://www.gesetze-im-internet.de/muschg_2018/__3.html'],
+    ['Familienportal: Regelungen bei Fehl- und Totgeburten', 'https://familienportal.de/familienportal/familienleistungen/mutterschutz/welche-regelungen-gelten-bei-fehl-und-totgeburten--125128'],
+    ['AWMF: Leitlinie Früher Schwangerschaftsverlust im 1. Trimenon (2025)', 'https://register.awmf.org/assets/guidelines/015-076l_S2k_Frueher-Schwangerschaftsverlust-im-1-Trimenon_2025-01.pdf'],
+    ['IQWiG: Nach einem Schwangerschaftsabbruch', 'https://www.gesundheitsinformation.de/nach-einem-schwangerschaftsabbruch.html'],
+    ['BIÖG (familienplanung.de): medikamentöser Abbruch', 'https://www.familienplanung.de/schwangerschaftskonflikt/schwangerschaftsabbruch/der-medikamentoese-schwangerschaftsabbruch/'],
+    ['BIÖG (familienplanung.de): operativer Abbruch', 'https://www.familienplanung.de/schwangerschaftskonflikt/schwangerschaftsabbruch/der-operative-instrumentelle-schwangerschaftsabbruch/'],
+    VERLUST, SEELSORGE,
+  ],
+  premieres: [
+    ['Loveline (BIÖG): Meine Menstruation', 'https://www.loveline.de/themen/maedchen/meine-menstruation/'],
+    ['pro familia: Menstruation (Broschüre für Jugendliche)', 'https://www.profamilia.de/fileadmin/publikationen/Jugendliche/Broschuere_Menstruation.pdf'],
+    ['Frauenärzte im Netz: wenn die erste Periode ausbleibt', 'https://www.frauenaerzte-im-netz.de/aktuelles/meldung/ausbleiben-der-ersten-regelblutung-sollte-arzt-abklaeren/'],
+    ['gesund.bund.de: Grippe (kein ASS für Kinder und Jugendliche)', 'https://gesund.bund.de/en/grippe-influenza'],
+    ['Nummer gegen Kummer: Kinder- und Jugendtelefon', 'https://www.nummergegenkummer.de/kinder-und-jugendberatung/kinder-und-jugendtelefon/'],
+    SEELSORGE,
+  ],
+  health: [
+    ['BfArM: Checkliste kombinierte hormonelle Verhütungsmittel (2021)', 'https://www.bfarm.de/SharedDocs/Downloads/DE/Arzneimittel/Pharmakovigilanz/Risikoinformationen/EducationMaterial/Anlagen/g-l/kombinierte-hormonelle-kontrazeptiva-aerzte.pdf?__blob=publicationFile'],
+    ['DGfE: Epilepsie bei Frauen im gebärfähigen Alter', 'https://www.dgfe.org/wegweiser-epilepsie/die-leitlinie-zum-nachlesen/detail/epilepsie-bei-frauen-im-gebaerfaehigen-alter'],
+    ['Embryotox (Charité): Lamotrigin', 'https://www.embryotox.de/arzneimittel/details/ansicht/medikament/lamotrigin'],
+  ],
   daily: [CERVIX],
   peri: [CHECKUP],
   ivg: [

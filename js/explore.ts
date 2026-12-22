@@ -7,6 +7,7 @@ import { t, tn } from './i18n.ts';
 import { articleRow, dailyArticle, themes } from './library.ts';
 import { storiesStrip } from './stories.ts';
 import { pathsRow } from './paths.ts';
+import { hasLoss, young } from './steps.ts';
 import { screen } from './today.ts';
 
 type Tool = [sheet: string, ic: string, name: string, sub: string, show?: boolean];
@@ -19,8 +20,9 @@ function groups(): [string, Tool[]][] {
       ['pregweek', 'baby', t('Semaine par semaine'), t('Ton bébé, ton corps'), preg], ['food', 'leaf', t('Puis-je en manger ?'), t('Aliments et grossesse'), preg], ['kicks', 'heart', t('Mouvements'), t('Compter les mouvements du bébé'), preg], ['contr', 'pulse', t('Contractions'), t('Durée et écart'), preg],
       ['bag', 'check', t('Ma valise'), t('Pour la maternité'), preg], ['birthplan', 'note', t('Mes souhaits'), t('Pour la naissance'), preg],
       ['baby', 'baby', t('Carnet du bébé'), t('Repas, couches, sommeil'), !p.loss && (post || Object.values(s.days).some((d) => d.baby?.length))], ['after', 'heart', t('Après la naissance'), t('Étape par étape'), post && !!p.birth && !p.loss],
+      ['first', 'smile', t('Mes premières règles'), t('Normal, quoi faire, quoi dire'), young()], ['loss', 'leaf', t('Prendre soin de toi'), t('Après la fin d\'une grossesse'), hasLoss()],
       ['ttc', 'heart', t('Mes essais'), t('Ce cycle, en un coup d\'œil'), m === 'conception'], ['perilog', 'temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), m === 'perimenopause'],
-      ['painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage')], ['treat', 'pill', t('Mes traitements'), t('Fer, hormones… à cocher')], ['prevention', 'shield', t('Mes examens'), t('Dépistages et vaccins')], ['bp', 'heart', t('Ma tension'), t('Noter mes mesures')],
+      ['painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage')], ['treat', 'pill', t('Mes traitements'), t('Fer, hormones… à cocher')], ['prevention', 'shield', t('Mes examens'), t('Dépistages et vaccins')], ['bp', 'heart', t('Ma tension'), t('Noter mes mesures')], ['health', 'user', t('Ma santé, en clair'), t('Ce qu\'on m\'a déjà dit')],
       ['cyclelab', 'today', t('Le cycle, jour par jour'), t('Schéma animé'), !preg && !post && m !== 'hormone'], ['protimer', 'drop', t('Minuteur de protection'), t('Quand la changer'), !preg],
     ]],
     [t('Ma santé et mes consultations'), [

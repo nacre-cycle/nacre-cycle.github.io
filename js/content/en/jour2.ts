@@ -4,7 +4,7 @@ export default {
   body: {
     period: [
       [`Backache too`, `Cramps don't always stay in your belly. They can spread to your back and thighs.`, 'painrelief'],
-      [`Clots on your pad`, `A clot is blood that has thickened. If it is bigger than a 2 euro coin, or if you change your pad or tampon every 1 to 2 hours, talk to a doctor.`, 'heavy'],
+      [`Clots on your pad`, `A clot is blood that has thickened. If it is bigger than a 10p coin, or if you change your pad or tampon every 1 to 2 hours, talk to a doctor.`, 'heavy'],
       [`A light smell`, `A light smell is normal, and it changes through the cycle. Nothing to cover up. If you notice a strong, new smell, see a doctor.`, 'hygiene'],
       [`Two days or seven`, `Periods usually last 2 to 7 days. So two people of the same age can have very different periods. Beyond 7 days, ask for advice.`, 'phases'],
       [`Your mood may lift`, `When low mood is linked to the cycle, it often eases in the first days of your period. If it stays, it deserves attention too.`, 'pms'],

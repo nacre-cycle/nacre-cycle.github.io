@@ -36,7 +36,7 @@ export const sourcesOf = (k: string): Src[] => { const x = own[getLang()]?.[k] |
 /** Bloc « Sources et date » d'un contenu, ou rien. */
 export const srcHtml = (k: string, only?: RegExp) => { const s = sourcesOf(k).filter(([, u]) => !only || only.test(u)); return s.length ? `<details class="srcs"><summary>${t('Sources et date')}</summary><ul>${s.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a></li>`).join('')}</ul></details>` : ''; };
 /** Fiches qui ne disent rien de juste sans leur contenu : tant qu'il charge, on le dit, au lieu d'une liste vide. */
-const NEED = new Set(['quiz', 'words', 'point', 'food', 'bag', 'birthplan', 'prevention', 'pregweek', 'after', 'path', 'pstep', 'story']);
+const NEED = new Set(['quiz', 'words', 'point', 'food', 'bag', 'birthplan', 'prevention', 'pregweek', 'after', 'path', 'pstep', 'story', 'loss', 'first']);
 export const waiting = (type: string) => (NEED.has(type) && !content()
   ? `<h2>${t('Un instant')}</h2><p class="muted">${t('Nacre ouvre ce contenu. S\'il ne s\'affiche pas, ferme l\'app et rouvre-la.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>` : '');
 let onReady: (() => void) | null = null;

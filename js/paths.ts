@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 import { content, md, srcHtml } from './content.ts';
 import { isTeen } from './cycles.ts';
+import { conds } from './health.ts';
 
 export interface Path { id: string; t: string; s: string; i: string; steps: { t: string; b: string; go?: [string, string] }[]; end: string }
 /** Parcours proposés selon la situation : les plus utiles d'abord, ceux qui n'ont pas de sens retirés. */
@@ -27,6 +28,8 @@ export function paths(): Path[] {
   const f = FOR[p.mode];
   if (f) return f.map((id) => all.find((x) => x.id === id)!).filter(Boolean);
   const teen = isTeen(S.state, today()), away = ['baby', 'peri', 'trying', 'afterloss', 'backsport', ...(teen ? ['stop', 'pelvic'] : ['first', 'teen'])], front = teen ? ['first', 'teen'] : [];
+  // Une endométriose ou un SOPK déclarés : leur parcours d'abord.
+  const h = conds(S.state); if (h.includes('endo') || h.includes('adeno')) front.push('endo'); if (h.includes('pcos')) front.push('pcos');
   return all.filter((x) => !away.includes(x.id)).sort((x, y) => Number(front.includes(y.id)) - Number(front.includes(x.id)));
 }
 const prog = (id: string) => S.state.settings.paths?.[id]?.done || [];

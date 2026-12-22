@@ -5,6 +5,12 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.102', [
+    t('Ma santé, en clair : dis ce que tu sais déjà (endométriose, migraine, tension…), et Nacre adapte tes lectures, tes questions de consultation et ses mises en garde.'),
+    t('Mes premières règles : ce qui est normal, quand en parler, comment faire et quoi dire.'),
+    t('Après la fin d\'une grossesse, un accompagnement étape par étape, avec des messages tout prêts.'),
+    t('Sur l\'accueil, un seul appui pour noter un rapport ou un test d\'ovulation quand tu essaies d\'avoir un bébé, ou tes bouffées de chaleur.'),
+  ]],
   ['0.101', [
     t('30 nouveaux articles : puberté, vivre avec une endométriose ou un SOPK, fatigue, handicap, images intimes, deuil, relation qui fait mal…'),
     t('Six nouveaux parcours, dont « Mieux vivre avec l\'endométriose », « Mon corps change » et « Rebouger après une naissance », et 140 cartes du jour de plus.'),

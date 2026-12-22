@@ -1,4 +1,5 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
+import { condName, conds, healthCards } from './health.ts';
 import { stats } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
@@ -103,6 +104,7 @@ screen('settings', () => {
   <p class="section-title" role="heading" aria-level="2">${t('Mon profil')}</p>
   <section class="list glass">
     ${li('user', t('Ma situation'), modeLabel(p.mode), 'data-a="open" data-sheet="mode"')}
+    ${li('heart', t('Ma santé, en clair'), conds().length ? (S.state.settings.discreet ? tn(conds().length, '{n} élément', '{n} éléments') : conds().map(condName).join(', ')) : t('Ce qu\'on m\'a déjà dit'), 'data-a="open" data-sheet="health"')}
     ${li('pill', t('Contraception'), contraLabel(p.contra) + (['pill', 'ring', 'patch'].includes(p.contra) ? ' · ' + regimenLabel(p.regimen) : ''), 'data-a="open" data-sheet="contra"')}
     ${li('calendar', t('Durées habituelles'), S.a?.kind === 'normal' && S.a.used.length >= 2 && stats(S.state, S.a).avgCycle ? t('D\'après tes cycles : {c} jours · règles de {p} jours', { c: stats(S.state, S.a).avgCycle!, p: Math.round(stats(S.state, S.a).avgPeriod || S.a.periodLen) }) : cyc + (p.periodLen ? ' · ' + t('règles de {n} jours', { n: p.periodLen }) : ''), 'data-a="open" data-sheet="durations"')}
     ${li('user', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}
@@ -273,7 +275,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
 sheetView('contra', () => {
   const p = S.state.profile;
   return `<h2>${t('Contraception')}</h2><p class="muted">${t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
-  ${contraBody('ct', p.contra, p.regimen, p.packStart)}
+  ${healthCards(['contra', 'epi'])}${contraBody('ct', p.contra, p.regimen, p.packStart)}
   ${stockBlock()}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });

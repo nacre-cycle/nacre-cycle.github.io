@@ -8,7 +8,7 @@ import { whatsNewCard } from './changelog.ts';
 import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
-import { S, on, offerUndo, view, commit, openSheet, toast } from './app.ts';
+import { S, on, offerUndo, undoable, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { dueDays, getLang, t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp } from './i18n.ts';
@@ -27,6 +27,8 @@ import { darkCard } from './catalog.ts';
 import { protimerCard } from './protimer.ts';
 import { treatCard } from './treat.ts';
 import { bpCard } from './bp.ts';
+import { healthHome } from './health.ts';
+import { firstCard, lossCard } from './steps.ts';
 import { ttcCard } from './ttc.ts';
 import { examCard } from './prevention.ts';
 import { afterCard, babyQuick, babyRunCard, babyWeek } from './pregnancy.ts';
@@ -154,7 +156,7 @@ function nextCard() {
     const c = S.state.profile.contra, age = getAge(S.state, T);
     const extra = c === 'copper' || c === 'hiud' ? t('Tu as un stérilet : appelle aujourd\'hui une sage-femme ou un ou une médecin, même sans douleur. Il faut vérifier où se trouve la grossesse.')
       : HORMONAL.includes(c) ? t('Tu prends une contraception hormonale : demande vite à une sage-femme, à un ou une médecin ou en pharmacie s\'il faut l\'arrêter. L\'avoir prise en début de grossesse n\'est pas connu pour nuire.') : '';
-    return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
+    return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${a.lossAt && diff(a.lossAt, T) <= 42 ? `<p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>` : ''}${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
       <button class="btn soft" data-a="m-set" data-v="pregnancy">${t('Passer en mode grossesse')}</button>
       <div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="art-open" data-page="earlypreg">${t('Les premiers signes')}</button><button class="link" data-a="art-open" data-page="ivg">${t('L\'IVG en France')}</button><button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
   }
@@ -253,12 +255,15 @@ function remindersHtml() {
       <p class="small" style="margin:6px 0 12px">${t('Nacre a maintenant sa propre adresse, séparée des autres apps, pour mieux protéger tes données. 1. Crée une sauvegarde. 2. Ouvre la nouvelle adresse et installe-la. 3. Restaure ta sauvegarde (« J\'ai une sauvegarde »).')}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="open" data-sheet="export">${t('1. Sauvegarder')}</button><a class="btn soft" style="text-decoration:none" href="${NEW_HOME}" target="_blank" rel="noopener">${t('2. Ouvrir la nouvelle adresse')}</a></div></section>`;
   }
+  out += healthHome();
   // Pilule du jour (plaquette en cours, hors pause).
   if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && !a.pack.inBreak && s.profile.contra === 'pill') {
     const v = s.days[T]?.pill;
     out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
     <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div>${pillPack(s, a)}</section>`;
   }
+  // Pilule d'hier pas notée : un geste, sans ouvrir la fiche.
+  { const Y = addDays(T, -1), p0 = s.profile.packStart; if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && s.profile.contra === 'pill' && a.pack.day >= 2 && a.pack.day - 1 <= a.pack.active && p0 && p0 <= Y && !s.days[Y]?.pill && Object.keys(s.days).some((x) => x < Y && x >= addDays(T, -14) && s.days[x].pill)) out += `<section class="card glass alert info"><b>${t('Et la pilule d\'hier ?')}</b><div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-d="${Y}" data-v="taken">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-d="${Y}" data-v="missed">${t('Oubliée')}</button></div></section>`; }
   // Règles bientôt.
   if (s.settings.remind.period && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
     const d = diff(T, a.next.from);
@@ -266,7 +271,7 @@ function remindersHtml() {
   }
   // Test négatif noté ces 3 derniers jours, règles toujours pas là : quoi faire ensuite.
   if (a.kind === 'normal' && !a.inPeriod && [0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg') && !a.ptest) out += `<section class="card glass alert info"><b>${t('Test négatif noté')}</b><p class="small" style="margin:4px 0 0">${t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}</p></section>`;
-  out += bpCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
+  out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
@@ -334,6 +339,14 @@ function hardDayCard() {
 }
 
 /* ---------- Saisie rapide : les symptômes et humeurs que tu notes le plus, en un geste ---------- */
+/** En un appui, ce qui compte dans la situation : rapports et test d'ovulation en essayant d'avoir un bébé, bouffées de chaleur en périménopause. */
+function modeChips(d: Day): string {
+  const m = S.state.profile.mode, c = (f: string, v: string, label: string, on: boolean) => `<button class="chip" data-a="q-one" data-f="${f}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+  if (m === 'conception') return `<p class="qlab">${icon('heart', 15)}${t('Mes essais')}</p><div class="chips">${S.state.settings.show.sex ? c('sex', 'unprotected', t('Rapport'), d.sex === 'unprotected' || d.sex === 'protected') : ''}${c('lh', 'pos', t('Test d\'ovulation positif'), d.lh === 'pos')}${c('lh', 'neg', t('Négatif'), d.lh === 'neg')}</div>`;
+  if (m === 'perimenopause') return `<p class="qlab">${icon('temp', 15)}${t('Bouffées de chaleur')}</p><div class="chips">${([[0, t('Aucune')], [1, '1'], [3, t('2 à 4')], [5, t('5 ou plus')]] as [number, string][]).map(([n, l]) => c('hot', String(n), l, d.hot === n)).join('')}</div>`;
+  return '';
+}
+on('q-one', (el) => editToday((d) => { const f = el.dataset.f as 'sex' | 'lh' | 'hot', v: any = f === 'hot' ? Number(el.dataset.v) : el.dataset.v; if (f === 'sex' && d.sex === 'protected') return; if (d[f] === v) delete d[f]; else (d as any)[f] = v; }));
 function quickCard() {
   const T = today();
   const d = S.state.days[T] || {};
@@ -345,7 +358,7 @@ function quickCard() {
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
   return `${darkCard(d)}<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
-    ${sayBar()}
+    ${sayBar()}${modeChips(d)}
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${detailBtn(T, d)}
     <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}<button class="chip more" data-a="open" data-sheet="pick" data-kind="sym" data-date="${T}">${icon('search', 16)} ${t('Tout voir')}</button></div>
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}<button class="chip more" data-a="open" data-sheet="pick" data-kind="mood" data-date="${T}">${icon('search', 16)} ${t('Tout voir')}</button></div>
@@ -408,7 +421,12 @@ on('flow-today', (el) => {
 on('period-end', () => openSheet({ type: 'endday' }));
 on('period-start-close', () => { S.sheets = []; periodStart(); });
 on('alert-close', (el) => commit((s) => { s.alerts.dismissed[el.dataset.id!] = el.dataset.key!; }));
-on('pill', (el) => commit(() => { const d = touch(today()); d.pill = el.dataset.v as any; }));
+on('pill', (el) => {
+  const D = el.dataset.d, v = el.dataset.v as any, set = () => { const d = touch(D || today()); d.pill = v; };
+  if (!D) { commit(set); return; }
+  undoable(t('C\'est noté.'), set); // pilule d'hier : la carte s'en va, un appui par erreur se reprend
+  if (v === 'missed') openSheet({ type: 'urgent', what: 'pill' });
+});
 on('export-snooze', () => commit((s) => { s.settings.exportSnooze = Date.now(); }));
 on('fertile-ack', () => commit((s) => { s.settings.fertileAck = true; }));
 on('fertile-off', () => commit((s) => { s.settings.fertile = false; s.settings.fertileAck = true; }));

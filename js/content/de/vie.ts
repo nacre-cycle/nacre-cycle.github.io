@@ -277,7 +277,7 @@ Eine Fehlgeburt kann sehr wehtun, auch ganz am Anfang. Oder weniger, als du dach
 - Blutungen, die schwächer werden, oft über ein bis zwei Wochen.
 - Die Periode kommt meist nach 4 bis 6 Wochen zurück, manchmal nach 8, und der Zyklus spielt sich in einigen Monaten wieder ein.
 
-Ruh dich aus, wenn du es brauchst. Frag, welches Mittel du gegen die Schmerzen nehmen kannst. Um das Infektionsrisiko zu senken, nimm Binden statt Tampon oder Tasse und warte mit Sex etwa zwei Wochen und bis die Blutung aufgehört hat. Nach einem frühen Verlust ist eine neue Schwangerschaft schon nach zwei Wochen möglich: Wenn du jetzt keine möchtest, denk an Verhütung.
+Ruh dich aus, wenn du es brauchst. Frag, welches Mittel du gegen die Schmerzen nehmen kannst. Am Anfang sind Binden praktischer als Tampon oder Tasse: So siehst du, wie viel du blutest. Mit Sex musst du nach einer frühen Fehlgeburt laut deutscher Leitlinie nicht warten; manche Praxen raten trotzdem zu etwa zwei Wochen und bis die Blutung aufgehört hat. Frag, was für dich gilt. Nach einem frühen Verlust ist eine neue Schwangerschaft schon nach zwei Wochen möglich: Wenn du jetzt keine möchtest, denk an Verhütung.
 
 ## Das Herz
 Traurigkeit, Wut, Leere, Schuldgefühle, Neid auf eine andere Schwangerschaft: All das kann kommen und in Wellen wiederkehren, zum Beispiel am errechneten Geburtstermin. Auch deine Partnerin oder dein Partner kann leiden, anders oder zu einem anderen Zeitpunkt.

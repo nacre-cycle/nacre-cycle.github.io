@@ -1,5 +1,6 @@
 // Ce que le rapport de consultation doit dire d'abord (0.96) : grossesse, test, contraception et ses dates, saignements hors règles, règles en cours.
 // Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
+import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
 import { lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period } from './cycles.ts';
 import { fmtMY, fmtShort, t, tn } from './i18n.ts';
@@ -38,7 +39,7 @@ export const flowCell = (s: State, p: Period) => (known(s, p) ? flowLabel(FL[max
 /** Début des essais, si la personne l'a donné. */
 const trying = (s: State) => (s.profile.mode === 'conception' && s.settings.ttc ? [t('Essais de grossesse depuis {d}', { d: fmtMY(s.settings.ttc + '-01') })] : []);
 export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
-  const p = s.profile, T = a.today, out: string[] = [...trying(s)];
+  const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);
   const pos = a.ptest || (a.kind === 'pregnancy' ? null : lastPositive(s, T, 56));
   if (pos) out.push(t('Test de grossesse positif le {d}.', { d: fmtShort(pos) }));
   if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));

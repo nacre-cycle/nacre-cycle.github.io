@@ -74,5 +74,8 @@ const s: Record<string, [string, string][]> = {
   partnerpp: [[`Conass: sono seguro do bebê (2026)`, `https://www.conass.org.br/?p=56295`]],
   firstperioddad: [SBP],
   paths: [FERT, HUAP, SBP, CAD, D100, CVV],
+  perte: [[`Planalto: CLT, artigo 395 (duas semanas de repouso pago)`, `https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm`], HUAP, [`Conselho Federal de Medicina: atendimento e sigilo depois de um aborto (2004)`, `https://portal.cfm.org.br/noticias/ministerio-da-saude-orienta-medicos-a-socorrerem-vitimas-de-aborto/`], CVV],
+  premieres: [SBP, D100],
+  health: [[`Planejamento Familiar, manual global (OMS e parceiros): quem pode usar cada método`, `https://fphandbook.org/sites/default/files/legacy/remindersheets/Portuguese-AppendixD.pdf`], [`Prefeitura de São Paulo e Liga Brasileira de Epilepsia: métodos contraceptivos e epilepsia (2022)`, `https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/saude/Contracepcao_PMSP_5_4_2022.pdf`]],
 };
 export default s;

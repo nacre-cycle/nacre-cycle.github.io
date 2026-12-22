@@ -279,12 +279,18 @@ const PICKS: Record<string, string[]> = {
   hormone: ['hormone', 'spotting', 'infections', 'contraception'], // 0.70.25
 };
 let pickCache = { key: '', k: '' };
+/** Rempli par js/health.ts (évite une boucle d'imports). */
+let healthPick: () => string[] = () => [];
+export const setHealthPick = (f: () => string[]) => { healthPick = f; };
 export function dailyArticle(s: State, a: Analysis): string {
   const mode = s.profile.mode;
   const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
-  const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'babyloss', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key];
+  const list = [...(key === 'postpartum' && s.profile.loss ? ['afterbirth', 'babyloss', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key])];
   const read = s.settings.read || [];
+  // Une santé déclarée passe devant : ses articles d'abord, tant qu'ils ne sont pas lus.
+  const mine = healthPick().filter((k) => allArticles().some((x) => x[0] === k));
+  if (mine.length && !['pregnancy', 'postpartum'].includes(key)) list.unshift(...mine.filter((k) => !list.includes(k)));
   const unread = list.filter((k) => !read.includes(k));
   // Tout lu pour ce moment du cycle : un autre article pas encore lu, plutôt que le même encore une fois.
   const more = unread.length > 3 || !['period', 'follicular', 'fertile', 'luteal', 'other'].includes(key) ? [] : [...new Set(['period', 'follicular', 'fertile', 'luteal', 'other'].flatMap((x) => PICKS[x] || []))].filter((k) => !read.includes(k) && !unread.includes(k));

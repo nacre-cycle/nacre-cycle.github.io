@@ -75,5 +75,17 @@ const s: Record<string, [string, string][]> = {
   afterloss: [amico],
   babyloss: [['CiaoLapo: sostegno nel lutto perinatale', 'https://www.ciaolapo.it/'], amico],
   infertmind: [pma, amico],
+  perte: [
+    amico,
+    ['ISS: indicazioni operative sull\'IVG farmacologica (2023)', 'https://www.epicentro.iss.it/ivg/pdf/Indicazioni-operative-IVG-farmacologica_ISS-ott-2023.pdf'],
+    ['Normattiva: decreto legislativo 151/2001, articolo 19', 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2001-03-26;151~art19'],
+    ['INPS: congedo di maternità per lavoratrici dipendenti', 'https://www.inps.it/it/it/dettaglio-scheda.it.schede-servizio-strumento.schede-servizi.50586.indennit-per-congedo-di-maternit-e-di-paternit-alternativo-per-lavoratrici-e-lavoratori-dipendenti.html'],
+    ['ASST Brianza: gestione dell\'aborto spontaneo nel primo trimestre', 'https://www.asst-brianza.it/web/uploads/files/10439.pdf'],
+  ],
+  premieres: [azzurro, ['Manuale MSD: sindrome di Reye e aspirina', 'https://www.msdmanuals.com/it/professionale/pediatria/malattie-neurologiche-pediatriche/sindrome-di-reye']],
+  health: [
+    ['AIFA: lista di controllo per la contraccezione ormonale combinata (2021)', 'https://www.aifa.gov.it/documents/20142/1313724/2021.05.17_lista_controllo_per_prescrittori.pdf'],
+    ['Regione Piemonte: contraccezione ormonale, controindicazioni e farmaci (2014)', 'https://www.regione.piemonte.it/web/media/30320/download'],
+  ],
 };
 export default s;

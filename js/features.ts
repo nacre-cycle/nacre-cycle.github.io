@@ -20,6 +20,8 @@ const FEATURES = (): Feat[] => [
   ['pill', t('Ma contraception'), t('Pilule, stérilet, implant, anneau, patch'), 'data-sheet="contra"'],
   ['pill', t('Mes traitements'), t('Fer, hormones… à cocher'), 'data-sheet="treat"', 'medicament medicaments fer comprime cachet hormone thm iron medication tablets hierro medicamento ferro remedio medikament eisen tabletten farmaci pastiglie'],
   ['heart', t('Ma tension'), t('Noter mes mesures'), 'data-sheet="bp"', 'tension arterielle hypertension blood pressure presion arterial hipertension pressao blutdruck pressione ipertensione'],
+  ['user', t('Ma santé, en clair'), t('Endométriose, migraine, tension…'), 'data-sheet="health"', 'maladie diagnostic endometriose sopk migraine epilepsie diabete thyroide phlebite condition health enfermedad doenca krankheit malattia'],
+  ['smile', t('Mes premières règles'), t('Normal, quoi faire, quoi dire'), 'data-sheet="first"', 'premieres regles ado collegue fille first period primera regla primeira menstruacao erste periode prime mestruazioni'],
   ['temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"', 'mes signes menopause bouffees'],
   ['sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-sheet="urgent"', 'pilule oubliee capote preservatif lendemain'],
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],

@@ -138,6 +138,9 @@ export interface Settings {
   babyRun?: { k: 'l' | 'r' | 'sleep'; t: number }; // tétée ou sommeil en cours
   ex?: { pelvic?: string[]; stretch?: string[] }; // jours où un exercice a été fait
   sndVol?: number; // volume des sons apaisants
+  health?: string[]; // santé déclarée (0.102), clés de js/health.ts
+  lossOff?: string; // accompagnement après une fin de grossesse masqué (sa date)
+  healthOk?: string; // mise en garde vue sur l'accueil
   saved?: string[]; // articles gardés pour plus tard (0.99)
   storySeen?: string; // dernier jour où les cartes du jour ont été ouvertes
   paths?: Record<string, { done: number[]; at: string }>; // parcours : étapes faites, dernier jour
@@ -216,7 +219,7 @@ export function normalize(s: any): State {
   settings.remind = typed(d.settings.remind, s.settings?.remind);
   const st = settings as any; // réglages facultatifs (absents des valeurs par défaut)
   if (st.ptestOff !== undefined && !isIso(st.ptestOff)) delete st.ptestOff;
-  for (const k of ['read', 'saved', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
+  for (const k of ['read', 'health', 'saved', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
   for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
