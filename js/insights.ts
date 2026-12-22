@@ -7,6 +7,7 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtNum, fmtWd } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
+import { computeAlerts } from './alerts.ts';
 import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
 import { level, weekAhead } from './week.ts';
@@ -216,8 +217,9 @@ export function chancesLine(s: State, a: Analysis): string {
 /* ---------- Quand consulter ? Des repères, jamais un diagnostic ---------- */
 interface Flag { title: string; why: string; page: string }
 export function consultFlags(s: State, a: Analysis): Flag[] {
-  const out: Flag[] = [];
-  if (a.kind === 'pregnancy') return out;
+  // D'abord ce qui presse : une alerte urgente du jour, même fermée sur l'accueil, reste écrite ici.
+  const out: Flag[] = computeAlerts(s, a).filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency' }));
+  if (a.kind === 'pregnancy' || a.ptest) return out;
   const ps = a.periods.filter((p) => diff(p.end, a.today) >= 2).slice(-3);
   if (ps.length >= 2) {
     const painful = ps.filter((p) => { for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) if ((s.days[d]?.pain || 0) >= 3) return true; return false; }).length;

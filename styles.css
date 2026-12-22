@@ -924,14 +924,14 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 330px; margin: 6px auto 12px; }
 .bodies figure { margin: 0; text-align: center; }
 .bodies figcaption { font-size: 12px; color: var(--ink3); margin-top: 4px; }
-.body { display: block; width: 100%; height: auto; border-radius: 20px; background: var(--field); touch-action: manipulation; }
-.body.tap { cursor: pointer; }
+.bmap { display: block; width: 100%; height: auto; border-radius: 20px; background: var(--field); touch-action: manipulation; }
+.bmap.tap { cursor: pointer; }
 .bd-skin { fill: var(--skin); }
 .bd-skin .ln { fill: none; stroke: var(--skin); stroke-linecap: round; stroke-linejoin: round; }
 :root { --skin: #E9E1EA; } [data-theme="dark"] { --skin: #5C536C; }
 .bz { fill: transparent; }
-.body.tap .bz { stroke: var(--ink3); stroke-width: .6; stroke-dasharray: 1.6 2; opacity: .75; }
-.body .bz.on { fill: var(--rose); fill-opacity: var(--v); stroke: var(--rose); stroke-width: 1; stroke-dasharray: none; opacity: 1; }
+.bmap.tap .bz { stroke: var(--ink3); stroke-width: .6; stroke-dasharray: 1.6 2; opacity: .75; }
+.bmap .bz.on { fill: var(--rose); fill-opacity: var(--v); stroke: var(--rose); stroke-width: 1; stroke-dasharray: none; opacity: 1; }
 .pz-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 40px; }
 .pl-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 350px) { .pl-nums { grid-template-columns: 1fr; gap: 4px; } .pl-nums > div { display: flex; align-items: baseline; gap: 10px; } .pl-nums b { min-width: 44px; font-size: 26px; } }
@@ -946,7 +946,7 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .pl-bars u { position: absolute; left: 0; right: 0; bottom: 0; background: var(--rose); }
 .pl-bars b { font-size: 10px; font-weight: 500; color: var(--ink3); margin-top: 5px; text-align: center; line-height: 1.15; }
 .lg.pl-s { background: var(--rose); } .lg.pl-a { background: color-mix(in srgb, var(--rose) 32%, transparent); }
-#print .bodies { max-width: 260px; margin: 6px 0; } #print .body { background: none; } #print, #pdfsrc { --skin: #E6E1E8; --rose: #CF6585; }
+#print .bodies { max-width: 260px; margin: 6px 0; } #print .bmap { background: none; } #print, #pdfsrc { --skin: #E6E1E8; --rose: #CF6585; }
 .alert .small .link, .hold-hint .link { padding: 0; font-size: inherit; }
 
 /* Mon accueil (0.74) */
@@ -1038,3 +1038,7 @@ html[data-z="2"] .libchips .chip { max-width: 100%; white-space: normal; text-al
 
 /* Contenu masqué quand l'app passe en arrière-plan avec un code (0.85) */
 body.veiled #app { visibility: hidden; }
+
+/* Premier lancement : sur un petit téléphone, le bouton principal reste visible sans faire défiler (0.88). */
+.ob > .btn:not(.soft) { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; }
+.obsub { margin: -2px 0 14px; padding: 0 4px; }

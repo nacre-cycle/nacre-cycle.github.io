@@ -401,6 +401,10 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const o = analyze(old, '2026-01-05'); ok(diff('2026-01-01', o.next.to) < 45, 'longue pause dans les notes : pas de cycle de 3 ans');
 }
 {
+  const l = defaultState(); l.onboarded = true; for (const d of ['2025-01-01', '2026-04-01']) for (let i = 0; i < 4; i++) l.days[addDays(d, i)] = { flow: 'medium' };
+  eq(stats(l, analyze(l, '2026-04-10')).avgCycle, null, 'historique : une pause de 15 mois n\'est pas une moyenne');
+}
+{
   // Ménopause : un spotting après plus d'un an compte.
   const s = defaultState(); s.onboarded = true;
   Object.assign(s.profile, { mode: 'perimenopause' });

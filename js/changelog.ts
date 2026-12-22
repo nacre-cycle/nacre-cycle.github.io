@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.88', [t('Première ouverture plus courte : ta situation d\'abord, puis seulement les questions qui te concernent.'), t('« Quand consulter ? » reprend maintenant les alertes urgentes, et l\'historique ne prend plus une longue pause pour un cycle.')]],
   ['0.87', [t('Un test de grossesse positif est maintenant pris en compte : plus de « retard », des repères clairs, et une alerte en cas de saignement ou de douleur forte. Le mode grossesse alerte aussi.'), t('Corrections : date du jour dans la bande sous le cercle après 90 jours, très longs retards, patch et anneau, et 7 messages restés en français dans les autres langues.')]],
   ['0.86', [t('Après un accouchement : les saignements des premières semaines ne sont plus comptés comme des règles (ils faussaient l\'historique et les prévisions).'), t('Nouvelle page « Après l\'accouchement : quand appeler », et un accueil qui s\'adapte au temps passé depuis la naissance.')]],
   ['0.85', [t('Tes données mieux protégées : Nacre ouverte deux fois (onglet et app) ne peut plus rien écraser, et le contenu est masqué dès que tu quittes l\'app.'), t('Faux code renforcé : il est maintenant bien plus difficile à distinguer du vrai.')]],

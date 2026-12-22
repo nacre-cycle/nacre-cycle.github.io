@@ -96,11 +96,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- Premier lancement ---------- */
-const STEPS = ['welcome', 'last', 'durations', 'contra', 'situation', 'age', 'lock', 'done'];
+/** La situation d'abord : on ne demande ensuite que ce qui a un sens (pas de durée de cycle ni de contraception à une personne enceinte,
+ * pas de dernières règles juste après un accouchement). */
+const stepsFor = (m?: Mode) => ['welcome', 'situation', 'last', 'durations', 'contra', 'age', 'lock', 'done'].filter((x) =>
+  !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')));
 
 view('onboarding', () => {
+  const dr = S.ob.draft, STEPS = stepsFor(dr.mode);
   const step = STEPS[S.ob.step];
-  const dr = S.ob.draft;
   const T = today();
   const nSteps = STEPS.length - 2;
   const prog = `<div class="obtop"><button class="iconbtn" data-a="ob-back" aria-label="${t('Retour')}">${icon('left')}</button><div class="progress" aria-hidden="true">${STEPS.slice(1, -1).map((_, i) => `<i class="${i < S.ob.step ? 'on' : ''}"></i>`).join('')}</div><span class="small" aria-live="polite">${t('{a} sur {b}', { a: Math.min(S.ob.step, nSteps), b: nSteps })}</span></div>`;
@@ -121,11 +124,11 @@ view('onboarding', () => {
       <p class="center small" style="margin:8px 0 0">${t('Tu viens de Flo, Clue, drip ou Apple Santé ? Tu peux aussi reprendre ton historique ici.')}</p></div>`;
   }
   if (step === 'last') {
-    body = `<h1>${t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
+    body = `<h1>${dr.mode === 'pregnancy' ? t('Premier jour des dernières règles avant la grossesse') : t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
       <input class="field" type="date" id="ob-last" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
-      <div class="chips" style="margin-top:12px"><button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button><button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
+      <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
       <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
-      <div class="chips">${[7, 14, 21, 28].map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>`;
+      <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140] : [7, 14, 21, 28]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>`;
   }
   if (step === 'durations') {
     body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
@@ -141,8 +144,7 @@ view('onboarding', () => {
   if (step === 'situation') {
     const modes: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone'];
     body = `<h1>${t('Ta situation en ce moment')}</h1><p class="muted">${t('Nacre s\'adapte. Choisis ce qui te correspond le mieux.')}</p>
-      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>`).join('')}
-      ${dr.mode === 'postpartum' ? `<label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change">` : ''}`;
+      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>${m === 'postpartum' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change"></div>` : ''}`).join('')}`;
   }
   if (step === 'age') {
     const y = Number(T.slice(0, 4));
@@ -173,11 +175,11 @@ view('onboarding', () => {
       <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Pense à créer de temps en temps une sauvegarde chiffrée (Réglages, puis Sauvegarder). Nacre te le rappellera chaque mois.')}</p></div>
       <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
   }
-  return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${nav()}</div>`;
+  return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${nav(undefined, step === 'last' || step === 'age')}</div>`; // ailleurs, une réponse est déjà choisie : « Passer » ferait doublon
 });
 
 const dr = () => S.ob.draft;
-const next = () => { S.ob.step = Math.min(STEPS.length - 1, S.ob.step + 1); render(); window.scrollTo(0, 0); };
+const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.step + 1); render(); window.scrollTo(0, 0); };
 on('ob-next', next);
 on('ob-skip', next);
 on('ob-restore', () => { S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
@@ -222,6 +224,11 @@ on('ob-finish', async () => {
 async function commitOnboarding(d: any) {
   const s = S.state;
   const p = s.profile;
+  // Une réponse donnée avant de changer de situation ne compte que si la question se pose encore.
+  const asked = stepsFor(d.mode);
+  if (!asked.includes('last')) delete d.lastStart;
+  if (!asked.includes('durations')) { delete d.cyc; delete d.cycleLen; delete d.periodLen; }
+  if (!asked.includes('contra')) { delete d.contra; delete d.regimen; delete d.packStart; }
   if (d.lastStart) {
     p.lastStart = d.lastStart;
     // On note aussi ces règles dans le calendrier (flux moyen, modifiable), sur la durée habituelle.

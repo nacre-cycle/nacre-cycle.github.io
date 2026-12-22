@@ -30,7 +30,7 @@ const BODY = `<g class="bd-skin"><ellipse cx="60" cy="21" rx="13" ry="15.5"/><pa
 /** Une face du corps. `w` : force de 0 à 1 par zone (carte de chaleur) ; sinon zones choisies pleines. */
 function figure(side: 'f' | 'b', w: Record<string, number>, tap: boolean, label: string): string {
   const zs = side === 'f' ? FRONT : BACK;
-  return `<svg class="body${tap ? ' tap' : ''}" viewBox="12 2 96 188" role="img" aria-label="${esc(label)}" ${tap ? `data-a="pz-map" data-side="${side}"` : ''}>
+  return `<svg class="bmap${tap ? ' tap' : ''}" viewBox="12 2 96 188" role="img" aria-label="${esc(label)}" ${tap ? `data-a="pz-map" data-side="${side}"` : ''}>
     ${BODY}${zs.map((z) => { const v = w[z.k] || 0; return `<ellipse cx="${z.x}" cy="${z.y}" rx="${z.rx}" ry="${z.ry}" class="bz${v ? ' on' : ''}" ${v ? `style="--v:${(0.25 + 0.75 * v).toFixed(2)}"` : ''}/>`; }).join('')}</svg>`;
 }
 export function bodyMap(w: Record<string, number>, tap = false): string {

@@ -398,7 +398,8 @@ function compute(s: State, today: string): Analysis {
 
 /** Statistiques simples (onglet Historique). */
 export function stats(s: State, a: Analysis) {
-  const cs = a.cycles.filter((c) => !c.excluded).slice(-12);
+  // Une très longue pause signalée (plus de 120 jours) est presque toujours un arrêt des notes : pas une « moyenne de 399 jours ».
+  const cs = a.cycles.filter((c) => !c.excluded && !(c.flagged && c.length > 120)).slice(-12);
   const lens = cs.map((c) => c.length);
   const pl = a.periods.filter((x) => diff(x.end, a.today) >= 2).slice(-12).map((x) => x.len);
   const count: Record<string, number> = {};

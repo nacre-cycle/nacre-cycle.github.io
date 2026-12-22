@@ -154,7 +154,7 @@ const MODES: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'per
 export const modeHelp = (m: Mode) => ({
   standard: t('Prévisions des règles et de la fenêtre fertile.'),
   conception: t('Fenêtre fertile mise en avant, température et tests d\'ovulation.'),
-  pregnancy: t('Prévisions et alertes en pause, semaines de grossesse.'),
+  pregnancy: t('Semaines de grossesse, suivi et signes à surveiller. Prévisions en pause.'),
   postpartum: t('Prévisions en pause jusqu\'au retour des règles.'),
   perimenopause: t('Cycles qui changent, bouffées de chaleur, sommeil.'),
   hormone: t('Testostérone ou autre traitement : saignements qui s\'espacent ou s\'arrêtent, sans alerte de retard.'),

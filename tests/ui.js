@@ -95,6 +95,14 @@ export async function testUi(ok, { langs = ['fr', 'en', 'es', 'pt', 'de', 'it'] 
     }
   }
   for (const [k, w] of [...seen].slice(0, 25)) ok(false, `écran — ${k} (${w.length} cas, ex. ${w[0]})`);
+  // Première ouverture : chaque écran s'affiche, dans chaque langue et chaque situation ; on ne demande que ce qui a un sens.
+  for (const lang of langs) for (const [mode, n] of [['standard', 6], ['conception', 5], ['pregnancy', 4], ['postpartum', 4], ['perimenopause', 6], ['hormone', 6]]) {
+    await loadLang(lang); const s = defaultState(lang); s.settings.lang = lang; S.state = s; S.sheets = []; const seen = new Set();
+    for (let i = 0; i <= n + 1; i++) { S.ob = { step: i, draft: { mode, lastStart: addDays(T, -10), contra: 'pill', regimen: '21_7' } }; render(); count++; const p = problem(page); ok(!p, `première ouverture ${mode}/${lang}, étape ${i} : ${p}`); seen.add(page); }
+    ok(seen.size === n + 2 && page.includes('ob-finish'), `première ouverture ${mode} : ${n} questions`);
+  }
+  // « Quand consulter ? » ne dit jamais « rien à signaler » quand une alerte urgente est active, même fermée sur l'accueil.
+  { await loadLang('fr'); const p = person({ mode: 'pregnancy', pregStart: addDays(T, -80) }, null); p.days[T] = { flow: 'light' }; p.alerts.dismissed.A13 = `${T}|1|0`; S.state = p; S.tab = 'today'; S.sheets = []; render(); const home = page.includes('pendant la grossesse demande'); S.sheets = [{ type: 'consult' }]; render(); ok(!home && page.includes('Saignement ou douleur pendant la grossesse') && !page.includes('Rien de particulier'), 'consulter : alerte urgente fermée toujours visible'); }
   // Une fiche ajoutée plus tard doit être ajoutée ici : sinon elle ne serait jamais contrôlée.
   const src = fs.readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8')).join('\n');
   const missing = [...src.matchAll(/sheetView\('([\w-]+)'/g)].map((m) => m[1]).filter((n) => !SHEETS.some(([k]) => k === n));

@@ -23,6 +23,8 @@ import { reportTemp } from './temps.ts';
 sheetView('why', () => {
   const a = S.a;
   const lens = a.used.map((c) => c.length);
+  // Aucune date affichée : expliquer un calcul n'aurait pas de sens.
+  if (!a.next) return `<h2>${t('Pourquoi ces dates ?')}</h2><div class="prose"><p>${a.kind === 'none' ? t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.') : a.lost ? t('Tes règles sont trop en retard sur leur rythme habituel pour qu\'une date ait un sens. Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.') : t('Dans ta situation actuelle, Nacre ne prévoit pas tes règles.')}</p></div><button class="btn soft" data-a="open" data-sheet="info" data-page="sources">${t('Repères et sources')}</button>`;
   let how: string;
   if (a.kind === 'pack') how = t('Avec une pilule (ou un anneau, un patch) prise avec une pause, le saignement arrive pendant la semaine de pause. Ce n\'est pas des règles au sens strict : c\'est un saignement dû à l\'arrêt des hormones. Nacre le prévoit d\'après le premier jour de ta plaquette.');
   else if (a.basis === 'history') how = t('Nacre regarde la durée de tes derniers cycles (au maximum 12) et calcule, pour chaque jour, la chance que tes règles commencent. Les cycles récents comptent plus, un cycle inhabituel compte peu.') + ' ' + t('Chaque matin sans règles, le calcul est refait.');
@@ -173,7 +175,7 @@ export function reportHtml() {
   return `<h1>${t('Résumé du cycle menstruel')}</h1>
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>
-  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')} : ${modeLabel(p.mode)} · ${t('Contraception')} : ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
+  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')} : ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')} : ${fmtShort(p.birth)})` : ''} · ${t('Contraception')} : ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
   <h2>${t('En résumé')}</h2>
   <p>${t('Cycles complets notés')} : ${st.n} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   ${a.lastStart ? `<p>${t('Dernières règles le {d}.', { d: fmtShort(a.lastStart) })}</p>` : ''}

@@ -2437,5 +2437,9 @@ const d: Record<string, string> = {
   "Appelle ta maternité aujourd'hui, même si tu as un rendez-vous prévu.": "Ligue hoje para a maternidade, mesmo que já tenha consulta marcada.",
   "Un test de grossesse positif est maintenant pris en compte : plus de « retard », des repères clairs, et une alerte en cas de saignement ou de douleur forte. Le mode grossesse alerte aussi.": "Um teste de gravidez positivo agora é levado em conta: sem “atraso”, com orientações claras e um alerta se você anotar sangramento ou dor forte. O modo gravidez também avisa.",
   "Corrections : date du jour dans la bande sous le cercle après 90 jours, très longs retards, patch et anneau, et 7 messages restés en français dans les autres langues.": "Correções: data de hoje na faixa abaixo do círculo depois de 90 dias, atrasos muito longos, adesivo e anel, e 7 mensagens que continuavam em francês nos outros idiomas.",
+  "Semaines de grossesse, suivi et signes à surveiller. Prévisions en pause.": "Semanas de gravidez, acompanhamento e sinais de atenção. Previsões em pausa.",
+  "Tes règles sont trop en retard sur leur rythme habituel pour qu'une date ait un sens. Dès qu'elles reviennent, note-les : les prévisions repartiront de là.": "Sua menstruação está atrasada demais em relação ao ritmo habitual para uma data fazer sentido. Assim que voltar, anote: as previsões recomeçam a partir daí.",
+  "Première ouverture plus courte : ta situation d'abord, puis seulement les questions qui te concernent.": "Primeira abertura mais curta: primeiro a sua situação, depois só as perguntas que valem para você.",
+  "« Quand consulter ? » reprend maintenant les alertes urgentes, et l'historique ne prend plus une longue pause pour un cycle.": "“Quando procurar ajuda?” agora inclui os alertas urgentes, e o histórico não confunde mais uma longa pausa com um ciclo.",
 };
 export default d;
