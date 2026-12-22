@@ -810,8 +810,6 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 /* Carte « Nouveau dans Nacre » (0.59) */
 .wnew b { display: inline-flex; align-items: center; gap: 6px; }
 .wnew b svg { color: var(--lilac-tx); }
-.wnew ul { margin: 8px 0 4px; padding-left: 18px; font-size: 14px; line-height: 1.45; color: var(--ink2); }
-.wnew li + li { margin-top: 4px; }
 /* Tes prévisions passées (0.62) */
 .prose ul.btl { list-style: none; padding: 0; margin: 8px 0; }
 .btl li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink3) 18%, transparent); }
@@ -1027,3 +1025,8 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 /* Très grand texte sur petit écran (0.81.3) */
 @media (max-width: 360px) { html[data-z="2"] .tiles { grid-template-columns: 1fr; } }
 html[data-z="2"] .libchips .chip { max-width: 100%; white-space: normal; text-align: left; height: auto; padding-block: 8px; }
+
+/* Nouveautés en une ligne (0.82) */
+.wnew { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 18px; }
+.wnew-b { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 52px; text-align: left; }
+.wnew-b .ic:first-child { color: var(--lilac-tx); } .wnew-b .lt { flex: 1; min-width: 0; } .wnew-b small { display: block; font-size: 13px; color: var(--ink3); }

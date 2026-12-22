@@ -2295,5 +2295,8 @@ const d: Record<string, string> = {
   "Demande à la pharmacie quand reprendre ta pilule : après l'ulipristal, il faut parfois attendre 5 jours.": "Frag in der Apotheke, wann du deine Pille wieder nehmen sollst: Nach Ulipristal muss man manchmal 5 Tage warten.",
   "Les pilules d'urgence n'agissent plus, mais un stérilet au cuivre est parfois encore possible : appelle un ou une professionnelle de santé aujourd'hui.": "Die Pille danach wirkt nicht mehr, aber eine Kupferspirale ist manchmal noch möglich: Ruf heute medizinisches Fachpersonal an.",
   "La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d'oubli.": "Maßgeblich ist die Packungsbeilage deiner Pille: Einige haben eigene Anweisungen fürs Vergessen.",
+  "{n} nouveauté à découvrir": "{n} Neuerung zu entdecken",
+  "{n} nouveautés à découvrir": "{n} Neuerungen zu entdecken",
+  "Accueil plus court : tes prochaines règles en premier, le reste ensuite.": "Kürzerer Startbildschirm: zuerst deine nächste Periode, dann der Rest.",
 };
 export default d;

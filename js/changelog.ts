@@ -1,10 +1,11 @@
 // Journal des changements lisible (0.48.0) : chaque version en une ou deux lignes, pour que rien ne change en silence.
-import { S, on, sheetView, commit } from './app.ts';
+import { S, on, sheetView, commit, openSheet } from './app.ts';
 import { APP_VERSION } from './core.ts';
 import { icon } from './icons.ts';
-import { t } from './i18n.ts';
+import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.82', [t('Accueil plus court : tes prochaines règles en premier, le reste ensuite.')]],
   ['0.81', [t('Oubli de pilule et contraception d\'urgence : consignes complétées après relecture (préservatifs jusqu\'aux prochaines règles après une pilule d\'urgence, comprimés inactifs, stérilet).'), t('Calendrier : plus un jour prévu est rose, plus tes règles sont probables ce jour-là. Et tu peux isoler la douleur ou un symptôme pour voir quand il revient.')]],
   ['0.80', [t('Périménopause : un compteur des mois sans règles à la place du « retard », et tes signes mois par mois (bouffées de chaleur, sueurs, sommeil, humeur).')]],
   ['0.79', [t('Oubli ou rapport à risque ? Quelques questions, puis quoi faire maintenant : pilule oubliée, contraception d\'urgence, délais.')]],
@@ -77,9 +78,8 @@ export function whatsNewCard(): string {
   if (!fresh.length) return '';
   const items = fresh.filter(([v]) => v !== '0.59').flatMap(([, xs]) => xs); // la 0.59 annonce cette carte elle-même
   if (!items.length) return '';
-  const shown = items.slice(0, 3);
-  return `<section class="card glass wnew"><div class="row" style="justify-content:space-between;align-items:center"><b>${icon('spark', 18)} ${t('Nouveau dans Nacre')}</b><span class="small">${APP_VERSION}</span></div>
-  <ul>${shown.map((x) => `<li>${x}</li>`).join('')}</ul>
-  <div class="row" style="justify-content:space-between;margin-top:4px">${items.length > shown.length ? `<button class="link" data-a="open" data-sheet="changelog">${t('Tout voir ({n})', { n: items.length })}</button>` : '<span></span>'}<button class="link" data-a="wnew-ok">${t('J\'ai vu')}</button></div></section>`;
+  // Une ligne : le détail est à un toucher, et l'accueil reste court (0.82).
+  return `<section class="card glass wnew"><button class="wnew-b" data-a="wnew-open">${icon('spark', 20)}<span class="lt"><b>${t('Nouveau dans Nacre')}</b><small>${tn(items.length, '{n} nouveauté à découvrir', '{n} nouveautés à découvrir')}</small></span>${icon('chev', 18, 'chev')}</button><button class="iconbtn" data-a="wnew-ok" aria-label="${t('J\'ai vu')}">${icon('close', 18)}</button></section>`;
 }
+on('wnew-open', () => { S.state.settings.seenLog = currentMinor(); commit(); openSheet({ type: 'changelog' }); });
 on('wnew-ok', () => commit((s) => { s.settings.seenLog = currentMinor(); }));

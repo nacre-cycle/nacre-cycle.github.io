@@ -2295,5 +2295,8 @@ const d: Record<string, string> = {
   "Demande à la pharmacie quand reprendre ta pilule : après l'ulipristal, il faut parfois attendre 5 jours.": "Pergunte na farmácia quando retomar a pílula: depois do ulipristal, às vezes é preciso esperar 5 dias.",
   "Les pilules d'urgence n'agissent plus, mais un stérilet au cuivre est parfois encore possible : appelle un ou une professionnelle de santé aujourd'hui.": "As pílulas de emergência já não funcionam, mas às vezes ainda é possível um DIU de cobre: ligue hoje para um profissional de saúde.",
   "La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d'oubli.": "A bula da sua pílula é a referência: algumas têm instruções próprias para esquecimento.",
+  "{n} nouveauté à découvrir": "{n} novidade para descobrir",
+  "{n} nouveautés à découvrir": "{n} novidades para descobrir",
+  "Accueil plus court : tes prochaines règles en premier, le reste ensuite.": "Tela inicial mais curta: primeiro a próxima menstruação, depois o resto.",
 };
 export default d;

@@ -211,6 +211,18 @@ function remindersHtml() {
     const d = diff(T, a.next.from);
     if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer d\'ici {n} jour.', 'Tes règles pourraient commencer d\'ici {n} jours.')}</p>${kitCard(a.next.from)}</section>`;
   }
+  out += visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
+  // Première fois que la fenêtre fertile s'affiche.
+  if (a.fertile && !s.settings.fertileAck) {
+    out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
+  }
+  return out;
+}
+
+/** Entretien : utile, jamais urgent. Placé après les deux premières cartes pour laisser l'essentiel en haut (0.82). */
+function upkeepHtml() {
+  const s = S.state, a = S.a;
+  let out = whatsNewCard();
   // Sauvegarde mensuelle.
   const days = Object.keys(s.days).length;
   const last = s.settings.lastExport || 0;
@@ -218,12 +230,7 @@ function remindersHtml() {
   if (s.settings.remind.export && !s.demo && days >= 10 && Date.now() - Math.max(last, snooze) > 30 * 864e5) {
     out += `<section class="card glass alert info"><b>${t('Pense à ta sauvegarde')}</b><p class="small" style="margin:4px 0 8px">${t('Tes données sont seulement sur ce téléphone. Une sauvegarde chiffrée te protège si tu le perds ou le changes.')}</p><div class="row"><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button><button class="link" style="color:var(--ink2)" data-a="export-snooze">${t('Plus tard')}</button></div></section>`;
   }
-  out += visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s) + yearCard(s, a);
-  // Première fois que la fenêtre fertile s'affiche.
-  if (a.fertile && !s.settings.fertileAck) {
-    out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
-  }
-  return out;
+  return out + yearCard(s, a);
 }
 
 screen('today', () => {
@@ -244,8 +251,9 @@ screen('today', () => {
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
   const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => dailyArticle(s, a) };
+  const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${whatsNewCard()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${shown.slice(0, 2).join('')}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */
