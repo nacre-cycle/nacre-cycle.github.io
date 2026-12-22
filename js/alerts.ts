@@ -126,7 +126,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   // Saignement qui dure et continue : on n'attend pas qu'il s'arrête pour le dire. (Sous contraception hormonale, les longs saignements
   // légers sont courants : seulement au-delà de 14 jours.)
   const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.len > (suppressed ? 14 : maxLen);
-  if (going && !early && a.kind !== 'postpartum') out.push({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.len, m: maxLen } });
+  if (going && !early && a.kind !== 'postpartum') out.unshift({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.len, m: maxLen } });
   if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
     out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', text: teen
       ? 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.'

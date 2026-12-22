@@ -9,7 +9,7 @@ import { myRemCards } from './myrem.ts';
 import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
+import { t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtNum } from './i18n.ts';
 import { detailBtn, dropDetail } from './pain.ts';
 import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
@@ -73,38 +73,40 @@ function ring(inner: string, parts: string, touch: { attrs: string; mark: string
 </div>`;
 }
 
+/** Un mot au centre du cercle : plus il est long (allemand…), plus il est petit. */
+const word = (x: string) => `<span class="n sm${x.length > 13 ? ' xs' : x.length > 8 ? ' s2' : ''}">${x}</span>`;
 function mainVisual() {
   const a = S.a;
   const p = S.state.profile;
-  if (a.ptest) return ring(`<span class="k">${t('Test positif')}</span><span class="n sm">${fmtDM(a.ptest)}</span>`, '');
+  if (a.ptest) return ring(`<span class="k">${t('Test positif')}</span>${word(fmtDMs(a.ptest))}`, '');
   if (a.kind === 'pregnancy') {
     const w = a.pregnancyWeek;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse')}</span>` : `<span class="n sm">${t('Grossesse')}</span>`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
+    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse')}</span>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
   }
   if (a.kind === 'postpartum') {
     // Les premiers jours en jours, puis en semaines, puis en mois : « semaine 42 » ne parle à personne.
     const n = p.birth ? diff(p.birth, today()) : null;
     const [v, u] = n === null ? [0, ''] : n < 14 ? [n, tn(n, 'jour', 'jours')] : n < 91 ? [Math.floor(n / 7), t('semaines')] : [monthsSince(p.birth!, today()), t('mois')];
-    return ring(n !== null && n >= 0 ? `<span class="n">${v}</span><span class="k">${u}</span><span class="k">${t('depuis l\'accouchement')}</span>` : `<span class="n sm">${t('Post-partum')}</span>`, '');
+    return ring(n !== null && n >= 0 ? `<span class="n md">${v}</span><span class="k">${u}</span><span class="k">${t('depuis l\'accouchement')}</span>` : `${word(t('Post-partum'))}`, '');
   }
   if (a.kind === 'pack' && a.pack) {
     const k = a.pack;
     const parts = arc(k.active + 1, 28, 28, 'url(#gr)') + arc(1, k.active, 28, 'url(#gf)', 6) + marker(k.day - 0.5, 28);
-    return ring(k.inBreak ? `<span class="k">${t('Semaine')}</span><span class="n sm">${t('de pause')}</span><span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${p.contra === 'pill' ? t('Comprimé') : t('Jour')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
+    return ring(k.inBreak ? `<span class="k">${t('Semaine')}</span>${word(t('de pause'))}<span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${p.contra === 'pill' ? t('Comprimé') : t('Jour')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
   }
   // Sans cycle (contraception continue, traitement hormonal) : jours depuis le dernier saignement, plutôt qu'un « jour 153 du cycle ».
   if (a.kind === 'suppressed' && a.lastStart && a.cycleDay !== null && a.cycleDay > 60) {
     const n = diff(a.lastStart, today());
-    return ring(`<span class="n">${n}</span><span class="k">${tn(n, 'jour sans saignement', 'jours sans saignement')}</span>`, '');
+    return ring(`<span class="n md">${n}</span><span class="k">${tn(n, 'jour sans saignement', 'jours sans saignement')}</span>`, '');
   }
   if (a.kind === 'suppressed' && !a.lastStart) {
-    return ring(`<span class="n sm">${t('Nacre')}</span><span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');
+    return ring(`${word(t('Nacre'))}<span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');
   }
-  if (a.paused) return ring(`<span class="n">${diff(a.paused, today())}</span><span class="k">${tn(diff(a.paused, today()), 'jour', 'jours')}</span><span class="k">${a.lossAt === a.paused ? t('depuis la fin de la grossesse') : t('depuis l\'arrêt')}</span>`, '');
+  if (a.paused) return ring(`<span class="n md">${diff(a.paused, today())}</span><span class="k">${tn(diff(a.paused, today()), 'jour', 'jours')}</span><span class="k">${a.lossAt === a.paused ? t('depuis la fin de la grossesse') : t('depuis l\'arrêt')}</span>`, '');
   if (a.cycleDay === null) {
-    return ring(`<span class="n sm">${t('Bienvenue')}</span><span class="k">${t('Note tes règles pour commencer')}</span>`, '');
+    return ring(`${word(t('Bienvenue'))}<span class="k">${t('Note tes règles pour commencer')}</span>`, '');
   }
-  if (a.kind === 'normal' && a.cycleDay > 90) return ring(`<span class="n">${a.cycleDay - 1}</span><span class="k">${t('jours')}</span><span class="k">${t('depuis tes règles')}</span>`, '');
+  if (a.kind === 'normal' && a.cycleDay > 90) return ring(`<span class="n md">${a.cycleDay - 1}</span><span class="k">${t('jours')}</span><span class="k">${t('depuis tes règles')}</span>`, '');
   const L = Math.max(a.len, a.cycleDay);
   let parts = '';
   if (a.kind === 'normal') {

@@ -1042,3 +1042,9 @@ body.veiled #app { visibility: hidden; }
 /* Premier lancement : sur un petit téléphone, le bouton principal reste visible sans faire défiler (0.88). */
 .ob > .btn:not(.soft) { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; }
 .obsub { margin: -2px 0 14px; padding: 0 4px; }
+/* Textes du cercle : jamais jusqu'au bord. */
+.disc .k { max-width: 112px; text-wrap: balance; }
+.disc .n.sm { font-size: 26px; }
+.disc .n.md { font-size: 48px; }
+.disc .n.s2 { font-size: 20px; }
+.disc .n.xs { font-size: 16px; line-height: 1.2; max-width: 124px; }
