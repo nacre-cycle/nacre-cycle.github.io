@@ -91,7 +91,7 @@ const put = (days: Record<string, Day>, d: string, patch: Day) => {
 };
 
 const SYM_MAP: [RegExp, string][] = [
-  [/fever/, 'fever'], [/cramp/, 'cramps'], [/head/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne/, 'acne'],
+  [/fever|fi[eè]vre|fiebre|febre|fieber|febbre/, 'fever'], [/cramp|kr[aä]mpf|c[oó]lic/, 'cramps'], [/head|mal de t[eê]te|maux de t[eê]te|dolor de cabeza|dor de cabe[cç]a|kopfschmerz|mal di testa/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne/, 'acne'],
   [/fatigue|tired|exhaust/, 'fatigue'], [/diarr/, 'diarrhea'], [/constip/, 'constipation'], [/digest|gas\b|stomach/, 'digestive'], [/crav/, 'cravings'], [/back/, 'backache'], [/nause/, 'nausea'],
   [/dizz|vertig/, 'dizziness'], [/migrain/, 'migraine'], [/insomn|sleepless/, 'insomnia'], [/oily/, 'oilyskin'], [/hair.?loss/, 'hairloss'], [/hot.?flash|hot.?flush/, 'hotflash'], [/appetite/, 'appetite'],
 ];
@@ -124,6 +124,7 @@ function parseCsv(text: string): ImportResult {
   const iNote = col(/^notes?(\.value)?$/) >= 0 ? col(/^notes?(\.value)?$/) : head.findIndex((h) => /note/.test(h) && !/^(temperature|bleeding|mucus|cervix|sex|desire|mood|pain)\./.test(h));
   const iNoFlow = col(/^bleeding\.exclude$/), iNoTemp = col(/^temperature\.exclude$/);
   const iPain = head.findIndex((h) => /^pain/.test(h));
+  const iSym = head.findIndex((h) => /^(?:symptom|sympt[oô]m|s[ií]ntoma|sintom)/.test(h));
   const drip = head.some((h) => h.startsWith('bleeding.'));
   const days: Record<string, Day> = {};
   for (const c of rows.slice(1)) {
@@ -146,6 +147,9 @@ function parseCsv(text: string): ImportResult {
       head.forEach((h, k) => { const p = /\.(value|feeling|texture)$/.test(h) ? (h.startsWith('bleeding') ? null : DRIP_COL[h]?.[c[k]]) : yes(k) ? DRIP_COL.true[h] : null; if (p) put(days, d, toDay(p)); });
       head.forEach((h, k) => { if (/\.note$/.test(h) && c[k]) put(days, d, { note: c[k] }); }); // notes de température, d'humeur… après la note du jour
       if (on('sex.condom')) put(days, d, { sex: 'protected' }); else if (on('sex.partner') && on('sex.none')) put(days, d, { sex: 'unprotected' });
+    } else if (iSym >= 0 && c[iSym]) {
+      // Tableau simple : « crampes, fièvre ». Un mot inconnu devient une étiquette, plutôt que d'être perdu ; « aucun » n'est rien.
+      for (const x of c[iSym].split(/[,;|/+]/).map((v) => v.trim()).filter((v) => v && !/^(?:-|0|no|none|non|aucun|aucune|rien|ninguno|nada|nenhum|keine|nessuno)(?![a-z])/i.test(v))) { const k = symOf(x); put(days, d, k.length ? { sym: k } : { tags: [x.slice(0, 30)] }); }
     } else if (iPain >= 0) {
       const s = symOf(head.map((h, i) => (/^pain\./.test(h) && yes(i) ? h.slice(5) : '')).filter(Boolean));
       if (s.length) put(days, d, { sym: s });
