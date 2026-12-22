@@ -154,7 +154,15 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => rend
 function applyUpdate(w: ServiceWorker) {
   let done = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done) { done = true; location.reload(); } });
-  store.flush().finally(() => w.postMessage('skip'));
+  // La version proposée a pu être remplacée par une plus récente entre-temps : on s'adresse à celle qui attend maintenant.
+  // Et un enregistrement lent ne bloque pas la mise à jour plus de 3 secondes.
+  Promise.race([store.flush(), new Promise((r) => setTimeout(r, 3000))]).catch(() => {}).then(async () => {
+    const reg = await navigator.serviceWorker.getRegistration().catch(() => undefined);
+    const send = (x: ServiceWorker) => x.postMessage('skip');
+    const next = reg?.installing;
+    if (next) next.addEventListener('statechange', () => { if (next.state === 'installed') send(next); });
+    send(reg?.waiting || w);
+  });
   setTimeout(() => location.reload(), 10000); // filet
 }
 function showUpdate(w: ServiceWorker) {
