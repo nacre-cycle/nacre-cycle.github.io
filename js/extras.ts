@@ -187,7 +187,7 @@ export function yearStats(s: State, a: Analysis, y: number) {
 export const recapYear = () => { const T = today(); const m = Number(T.slice(5, 7)), y = Number(T.slice(0, 4)); return m === 12 ? y : m === 1 ? y - 1 : null; };
 export function yearCard(s: State, a: Analysis): string {
   const y = recapYear();
-  if (!y || s.demo || (s.settings as any).yearSeen === String(y) || yearStats(s, a, y).periods < 2) return '';
+  if (!y || s.demo || (s.settings as any).yearSeen === String(y) || yearStats(s, a, y).periods < 4) return '';
   return `<section class="card glass" style="text-align:left"><p class="eyebrow">${t('Ton année {y}', { y })}</p><h3>${t('Ton année en résumé')}</h3><p class="small" style="margin:4px 0 10px">${t('Tes cycles, tes symptômes, ce que tu as noté. Calculé sur ton téléphone.')}</p><div class="row" style="gap:14px"><button class="btn small-btn" data-a="open" data-sheet="year" data-y="${y}">${t('Voir')}</button><button class="link" style="color:var(--ink2)" data-a="year-hide" data-y="${y}">${t('Masquer')}</button></div></section>`;
 }
 on('year-hide', (el) => commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }));
@@ -199,7 +199,7 @@ sheetView('year', (sh) => {
   <div class="stats" style="margin-top:12px">
     ${big(st.periods, t(st.periods === 1 ? 'règles (1 fois)' : 'fois tes règles'))}
     ${big(st.avg ?? '–', t('jours de cycle en moyenne'))}
-    ${big(st.periodDays, tn(st.periodDays, 'jour de règles', 'jours de règles'))}
+    ${big(st.periodDays, tn(st.periodDays, 'jour de règles au total', 'jours de règles au total'))}
     ${big(st.logged, tn(st.logged, 'jour noté', 'jours notés'))}
   </div>
   ${st.min !== null ? `<p class="muted" style="margin-top:12px">${t('Ton cycle le plus court a duré {a} jours, le plus long {b} jours.', { a: st.min, b: st.max! })}</p>` : ''}

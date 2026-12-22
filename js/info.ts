@@ -3,7 +3,7 @@
 import { telBtns } from './tel.ts';
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
-import { beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore } from './reportfacts.ts';
+import { guessed, beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore } from './reportfacts.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on, toast } from './app.ts';
 import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
@@ -171,7 +171,7 @@ export function reportHtml() {
   const from = b.periods.slice(-13)[0]?.start, rows = [...b.periods].reverse().filter((x) => x.start >= from!).map((x) => {
     const c = cs.find((y) => y.start === x.start);
     if (!c) return periodRow(s, a, b, x, symCount);
-    return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${lenCell(s, c.period)}</td><td>${flowCell(s, c.period)}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
+    return `<tr><td>${guessed(s, c.period) ? '~ ' : ''}${fmtShort(c.start)}</td><td>${guessed(s, c.period) ? '~ ' : ''}${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${lenCell(s, c.period)}</td><td>${flowCell(s, c.period)}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
   const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
   return `<h1>${t('Résumé du cycle menstruel')}</h1>
@@ -183,6 +183,7 @@ export function reportHtml() {
   <p>${t('Cycles complets notés')} : ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   <h2>${t('Derniers cycles')}</h2>
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
+  ${b.periods.some((x) => guessed(s, x)) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}

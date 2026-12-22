@@ -3,13 +3,13 @@
 // Numéros vérifiés le 22/12/2026 : 3114.fr, samhsa.gov et fcc.gov (988), nhs.uk (116 123, 0808 2000 247), sanidad.gob.es (024), gov.br (180), UNICEF Brasil (188),
 // familienportal.de et gesund.bund.de (0800 111 0 111, 116 016), telefonoamico.it, 1522 (Dipartimento per le Pari Opportunità), thehotline.org.
 import { S, on, render } from './app.ts';
-import { esc } from './core.ts';
+import { diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { getLang, t } from './i18n.ts';
 import { telBtns } from './tel.ts';
 import type { Said } from './say.ts';
 
-export type Care = 'distress' | 'violence' | 'risk' | 'pill' | 'loss' | 'preg' | 'uti' | 'undo' | 'between' | 'stopped';
+export type Care = 'distress' | 'violence' | 'risk' | 'pill' | 'loss' | 'preg' | 'uti' | 'undo' | 'between' | 'stopped' | 'ended';
 const w = (alts: string) => new RegExp(`(?<![a-z])(?:${alts})`);
 const RULES: [Care, RegExp][] = [
   ['distress', w('(?:envie|besoin|veux|voudrais|prefere(?:rais)?) (?:de |d )?mourir|me tuer(?![a-z])|suicid|suizid|selbstmord|en finir avec (?:la|ma) vie|(?:plus|pas) (?:envie de|vouloir|veux) vivre|me faire du mal|me scarifi|me mutil|idees noires'
@@ -34,8 +34,8 @@ const RULES: [Care, RegExp][] = [
 ];
 /** Langage SMS, fautes et autres tournures (relecture du 22/12/2026). */
 const MORE: Partial<Record<Care, RegExp>> = {
-  distress: w('mourir(?![a-z])(?! de )|killing myself|wish i (?:was|were) dead|(?:veux|vais|voudrais|envie d) (?:d )?en finir(?![a-z])|dont (?:want|wanna) (?:to )?live|don t wanna live|better off dead|no (?:puedo mas con mi vida|tengo ganas de vivir)|(?:j ?)?(?:veu|vx|veux|ve) (?:plus vivre|mourir|crever)|peux plus de vivre|envie d ?en finir|me coup(?:e|er) les (?:bras|veines)|j?me (?:fais|fait) du mal|kill my self|want to be alive|end it all|kms(?![a-z])|(?:quiero|kiero) (?:morir|matar)|me quiero (?:morir|matar)|acabar (?:con|com a) (?:mi|minha) vida|me cort[eo] (?:los brazos|las venas|de proposito)|qro morrer|aguento mais viver|leben nehmen|ritze mich|nicht mehr da sein|vog?l?i?j?o (?:morire|farla finita)|mi taglio(?! (?:i|le) (?:capelli|unghie))'),
-  violence: w('(?:alors que|quand) je (?:ne |le )?(?:voulais|voulait) pas|(?:j ai|j avais|je lui ai) dit non|did ?n ?t want (?:it|to have sex)|no (?:queria|quise) (?:y|pero) (?:el|me)|(?:il|elle|on|copain|mec|mari|ex|pere|frere) ma (?:force|frapp|viol|touch|tap|battu)|(?:sans|sin|senza)(?: que je| mon| mi| il mio)? (?:veuille|consent\\w*|consenso)|jai dit non|j ai dit non|made me have sex|i said no|chok(?:ed|es) me|me golpe|me agrid|sem eu querer|mich geschlagen|nein gesagt|ohne dass ich wollte'),
+  distress: w('(?:vie|life|vida|leben|vita) .{0,16}(?:vaut (?:plus|pas|rien)|vale (?:nada|a pena|niente)|sens(?![a-z])|worth|pointless|sentido|sinn|wert|senso)|a quoi bon vivre|worth living|(?:veux|voudrais|envie de|quisiera|queria|quiero|vorrei|voglio) (?:disparaitre|desaparecer|sumir|sparire)|si je disparai|(?:be|was|were|am) dead|better off without me|(?:lieber|ware) tot|(?:estar|essere) mort[ao]|(?:plus|pas|not?|dont want to|nao|non|nie mehr|no) (?:me |mi )?(?:reveiller|wake up tomorrow|acordar|despert|svegliarmi|aufwachen)|(?:hurt|harm|cutt)ing myself|verletze mich|(?:cachets|pills|pastillas|remedios?|tabletten|pastiglie|pillole).{0,20}(?:expres|mourir|to die|end (?:it|things)|morir|morrer|sterben|morire)|no quiero estar aqui|mourir(?![a-z])(?! de )|killing myself|wish i (?:was|were) dead|(?:veux|vais|voudrais|envie d) (?:d )?en finir(?![a-z])|dont (?:want|wanna) (?:to )?live|don t wanna live|better off dead|no (?:puedo mas con mi vida|tengo ganas de vivir)|(?:j ?)?(?:veu|vx|veux|ve) (?:plus vivre|mourir|crever)|peux plus de vivre|envie d ?en finir|me coup(?:e|er) les (?:bras|veines)|j?me (?:fais|fait) du mal|kill my self|want to be alive|end it all|kms(?![a-z])|(?:quiero|kiero) (?:morir|matar)|me quiero (?:morir|matar)|acabar (?:con|com a) (?:mi|minha) vida|me cort[eo] (?:los brazos|las venas|de proposito)|qro morrer|aguento mais viver|leben nehmen|ritze mich|nicht mehr da sein|vog?l?i?j?o (?:morire|farla finita)|mi taglio(?! (?:i|le) (?:capelli|unghie))'),
+  violence: w('(?:peur|scared|afraid|miedo|medo|angst|paura) (?:de|of|a|do|vor|di|del) (?:mon |my |mi |meu |meinem |mio )?(?:mari|copain|mec|conjoint|pere|husband|boyfriend|partner|dad|marido|novio|pareja|namorado|mann|freund|vater|marito|ragazzo|compagno|padre|ex)(?![a-z])|me menac|threat(?:ens?|ened) (?:me|to)|me (?:amenaz|ameac)|bedroht mich|mi minacci|abus[a-z]* (?:de|di) (?:moi|mi|me|mim)(?![a-z])|abused me|m oblige a (?:coucher|baiser|faire l amour)|(?:touche|touched|toco|tocou) (?:me|les seins|les fesses)|touched me|grop(?:ed|ing)|manose|begrapsch|palpeggi|passou a mao|(?:pushed|slapped|kicked|punched|grabbed) me|(?:alors que|quand) je (?:ne |le )?(?:voulais|voulait) pas|(?:j ai|j avais|je lui ai) dit non|did ?n ?t want (?:it|to have sex)|no (?:queria|quise) (?:y|pero) (?:el|me)|(?:il|elle|on|copain|mec|mari|ex|pere|frere) ma (?:force|frapp|viol|touch|tap|battu)|(?:sans|sin|senza)(?: que je| mon| mi| il mio)? (?:veuille|consent\\w*|consenso)|jai dit non|j ai dit non|made me have sex|i said no|chok(?:ed|es) me|me golpe|me agrid|sem eu querer|mich geschlagen|nein gesagt|ohne dass ich wollte'),
   risk: w('(?:a|avait|avons|ai) rien mis(?![a-z])|rien utilise|(?:fait|hicimos|fizemos|fatto) (?:l amour )?(?:sans rien|sin nada|sem nada|senza niente)|jou[iy]t? (?:dedans|en moi)|(?:use|used|using) (?:any )?protection|c[ua]me? inside|(?:vino|corrio|gozou) (?:a?dentro)|venuto dentro|ohne gummi|in mir gekommen'),
   pill: w('saut[a-z]* (?:un|une|mon|ma|1|2|deux) (?:comprime|pilule)|pilule.{0,8}(?:en|de) retard|pill.{0,10} late(?![a-z])|late pill|(?:oubli|zap+)[a-z]*.{0,10}pill?ule|esquec.{0,20}anticoncep|pille.{0,10}verge|scordat.{0,10}pillola'),
   preg: w('enc[ie]{1,2}n?te(?![a-z])|pregnen|embaras|schwnag|incita(?![a-z])'),
@@ -43,7 +43,8 @@ const MORE: Partial<Record<Care, RegExp>> = {
   uti: w('(?:mal|douleurs?|pique).{0,14}(?:urin|pipi)|hurts?.{0,12} (?:pee|urinat)|(?:dolor|duele|molestia) al orinar|(?:dor|doi).{0,8} urinar|schmerz.{0,14}wasserlass|(?:dolore|male).{0,10} (?:urin|pipi)|cystite|cistit|blasenentz|(?:sting|quema|queima).{0,18}(?:pee|pis|orin|xixi)|brenn.{0,20}pipi'),
   undo: w('^(?:[a-z0-9]+ ){0,5}(?:trompee? de (?:date|jour)|wrong (?:date|day)|equivoque de (?:fecha|dia)|(?:data|dia) errad[ao]|falsche[nrs]? (?:tag|datum)|(?:data|giorno) sbagliat[ao])$|sup+rim[a-z]* .{0,14}regle|(?:regle|period|regla|menstruacao|periode|ciclo|mestruazioni).{0,8}(?:par erreur|by mistake|por error|errado|falsch|per sbaglio)'),
   between: w('saigne.{0,14}pas mes regle|not on my period|sin estar con la regla|zwischenblutung'),
-  stopped: w('(?:pas|plus|jamais) (?:eu )?(?:mes|de) regles?.{0,12}(?:depuis|ca fait)|(?:depuis|ca fait) .{0,18}(?:pas|plus|sans) (?:eu )?(?:mes |de |les )?regles?|no period (?:for|in|since)|(?:haven t|have not|not) had (?:my|a) period|(?:no|sin) .{0,16}(?:regla|periodo).{0,10}(?:desde|hace)|hace .{0,16}(?:sin|no) .{0,16}(?:regla|periodo)|(?:sem|nao) .{0,14}menstrua.{0,12}(?: ha | faz |desde)|(?:keine|nicht) .{0,8}periode.{0,12}seit|seit .{0,18}keine periode|(?:non|senza) .{0,18}(?:mestruazion|ciclo).{0,10} da ')
+  stopped: w('(?:pas|plus|jamais) (?:eu )?(?:mes|de) regles?.{0,12}(?:depuis|ca fait)|(?:depuis|ca fait) .{0,18}(?:pas|plus|sans) (?:eu )?(?:mes |de |les )?regles?|no period (?:for|in|since)|(?:haven t|have not|not) had (?:my|a) period|(?:no|sin) .{0,16}(?:regla|periodo).{0,10}(?:desde|hace)|hace .{0,16}(?:sin|no) .{0,16}(?:regla|periodo)|(?:sem|nao) .{0,14}menstrua.{0,12}(?: ha | faz |desde)|(?:keine|nicht) .{0,8}periode.{0,12}seit|seit .{0,18}keine periode|(?:non|senza) .{0,18}(?:mestruazion|ciclo).{0,10} da '),
+  ended: w('regles? (?:sont |est |c est )?(?:fini|termin|arrete)|(?:fini|fin de) (?:mes |les )?regles?|period (?:is |has |just )?(?:over|ended|finished|stopped)|(?:regla|periodo) (?:se )?(?:ha )?(?:termin|acab)|se me fue la regla|menstruacao (?:ja )?(?:acab|termin|parou)|periode (?:ist )?(?:vorbei|zu ende|beendet)|(?:mestruazioni|ciclo) (?:sono |e )?(?:finit|terminat)')
 };
 /** Tournures de tous les jours qui ressemblent à une alerte sans en être une : retirées avant de lire. */
 const IDIOMS = /(?<![a-z])(?:(?:crampes?|chef|boss|cramps|colicos?|colicas?|krampfe|crampi)(?: \w+){0,3} (?:me tuer|matarme|me matar|umbringen|uccidermi)|(?:mourir|die|morir(?:me)?|morrer|sterben|morire) (?:de (?:rire|chaud|faim|honte|la verguenza|tanta vergonha)|laughing|vor \w+|dal ridere)|me matar de \w+|me cortar o cabelo|(?:cut|cutting) myself shaving|(?:forcee?|oblig[oa]u?|forzo|costretta) (?:a )?(?:manger|comer|mangiare|parar)|(?:work|arbeit)(?: \w+){0,2} (?:forced me|gezwungen)|(?:heat|news|sun|sol|sole|sonne)(?: \w+){0,2} (?:hit|pega|picchia)|(?:hit|beat) me (?:hard|at)|me pego un susto|me bateu uma? \w+|me pega el sol|schlagt mich nieder|mi picchia in testa|abusato d(?:i|ei) \w+|(?:pas|t|not|no|nao|non(?: ho)?) (?:oublie|forget|olvide|esqueci|dimenticato) (?:ma|my|la|a) (?:pilule|pill|pastilla|pilula|pillola)|nicht vergessen|(?:pas|not|no estoy|nao estou|nicht|non sono) (?:enceinte|pregnant|embarazada|gravida|schwanger|incinta)|(?:copine|sister|hermana|irma|schwester|sorella)(?: \w+){0,2} (?:enceinte|pregnant|embarazada|gravida|schwanger|incinta)|prote[a-z]+ solare?|plan b for)/g;
@@ -51,6 +52,7 @@ const plain = (q: string) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\
 export function careOf(q: string): Care[] {
   const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), out = RULES.filter(([k, r]) => r.test(f) || MORE[k]?.test(f)).map(([k]) => k);
   if (MORE.stopped!.test(f)) out.push('stopped');
+  else if (MORE.ended!.test(f)) out.push('ended');
   return out.includes('loss') ? out.filter((k) => k !== 'preg') : out;
 }
 /** Ce que ces mots changent dans la saisie proposée : « effacer mes règles » n'en ajoute pas, « entre mes règles » n'en est pas, « last night » est hier. */
@@ -82,12 +84,12 @@ const LINES: Record<string, { d: [string, string][]; v: [string, string][] }> = 
   it: { d: [['0223272327', 'Italia: Telefono Amico']], v: [['1522', 'Italia: antiviolenza e stalking']] },
 };
 const SHOWN: Record<string, string> = { '116123': '116 123', '18007997233': '1-800-799-7233', '08082000247': '0808 2000 247', '08001110111': '0800 111 0 111', '116016': '116 016', '0223272327': '02 2327 2327', '0800059595': '0800 05 95 95' };
-const tels = (k: 'd' | 'v') => `<div class="telrow care-tel">${(LINES[getLang()] || LINES.fr)[k].map(([n, l]) => `<a class="btn soft tel-btn" href="tel:${n}">${icon('phone', 18)}<span><b>${SHOWN[n] || n}</b><small>${esc(l)}</small></span></a>`).join('')}</div>`;
+export const tels = (k: 'd' | 'v') => `<div class="telrow care-tel">${(LINES[getLang()] || LINES.fr)[k].map(([n, l]) => `<a class="btn soft tel-btn" href="tel:${n}">${icon('phone', 18)}<span><b>${SHOWN[n] || n}</b><small>${esc(l)}</small></span></a>`).join('')}</div>`;
 const link = (label: string, attrs: string) => `<button class="btn soft" data-a="open" ${attrs}>${label}</button>`;
 const art = (label: string, page: string) => `<button class="link" data-a="art-open" data-page="${page}">${label}</button>`;
 const card = (cls: string, title: string, text: string, more: string) => `<section class="card glass alert ${cls} say-care" role="status"><h3>${title}</h3><p class="muted" style="margin:0 0 10px">${text}</p>${more}</section>`;
 
-const BLEED = w('saign|sang(?![a-z])|bleed|blood|sangr|blut|sanguin');
+const BLEED = w('saign|sang(?![a-z])|sangue|bleed|blood|sangr|blut|sanguin|spotting|manchad|manchando|pertes (?:brunes|marron|rouges|roses)|escape|schmierblut|perdite');
 const MUCH = w('beaucoup|abondan|enorm|hemorragi|heavy|heavily|a lot|mucho|mucha|abundan|muito|muita|stark|viel|molto|tanto|caillot|clots');
 /** Les réponses, avant tout le reste. Ce qui peut être noté reste proposé dessous. */
 export function careHtml(q: string, said: Said): string {
@@ -108,7 +110,10 @@ export function careHtml(q: string, said: Said): string {
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
   if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
   if (has('stopped') && mode !== 'pregnancy') out += card('info', t('Pas de règles depuis un moment'), t('Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + art(t('Causes possibles'), 'late'));
+  if (has('ended') && S.a?.periods.length && diff(S.a.periods[S.a.periods.length - 1].start, today()) <= 21) out += card('info', t('Fin de tes règles'), t('Choisis le dernier jour de saignement.'), link(t('Noter la fin'), 'data-sheet="endday"'));
   return out;
 }
+/** Toujours visible, que la phrase soit comprise ou non : aucune liste de mots ne reconnaît tous les appels à l'aide. */
+export const helpLink = () => `<p class="center say-help"><button class="link" data-a="open" data-sheet="info" data-page="help">${icon('heart', 16)} ${t('Besoin d\'aide ? Numéros utiles')}</button></p>`;
 /** Ouvre le calendrier, prêt à corriger. */
 on('cal-fix', () => { S.sheets = []; S.tab = 'calendar'; S.calEdit = true; render(); window.scrollTo(0, 0); });

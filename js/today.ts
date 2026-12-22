@@ -229,7 +229,7 @@ function alertsHtml() {
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
     <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>
-    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
+    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }
 
@@ -289,7 +289,7 @@ screen('today', () => {
       : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       // Loin des règles attendues : le geste du jour est de noter sa journée. Le début des règles reste juste dessous, avec une confirmation (0.95).
       : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('Mes règles ont commencé')}</button>`
-      : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
+      : `<button class="btn" data-a="go-start">${t('Mes règles ont commencé')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
   // Ordre : le cercle, puis l'action principale tout de suite (sans faire défiler), puis l'essentiel, puis le reste.
@@ -307,7 +307,7 @@ screen('today', () => {
 function hardDayCard() {
   return `<section class="card glass hardday" aria-label="${t('Journée difficile')}">
     <b>${t('Journée difficile ?')}</b>
-    <p class="small" style="margin:4px 0 12px">${t('Tu as noté une douleur forte. Prends soin de toi : le reste peut attendre.')}</p>
+    <p class="small" style="margin:4px 0 12px">${t('Prends soin de toi : le reste peut attendre.')}</p>
     <div class="hd-acts">
       <button class="hd" data-a="open" data-sheet="pain">${icon('pulse', 20)}<span>${t('Préciser ma douleur')}</span></button>
       <button class="hd" data-a="open" data-sheet="breathe">${icon('leaf', 20)}<span>${t('Respirer 2 minutes')}</span></button>

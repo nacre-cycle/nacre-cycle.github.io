@@ -2570,5 +2570,15 @@ const d: Record<string, string> = {
   "Pas de règles depuis un moment": "No period for a while",
   "Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.": "If your last period isn't logged here, add it: Nacre will answer better. After 3 months without a period, medical advice is recommended.",
   "Flux retiré pour aujourd'hui.": "Flow removed for today.",
+  "Besoin d'aide ? Numéros utiles": "Need help? Useful numbers",
+  "Choisis le dernier jour de saignement.": "Choose the last day of bleeding.",
+  "Noter la fin": "Log the end",
+  "Fièvre": "Fever",
+  "Prends soin de toi : le reste peut attendre.": "Take care of yourself: everything else can wait.",
+  "Corriger la fin": "Correct the end date",
+  "jour de règles au total": "period day in total",
+  "jours de règles au total": "period days in total",
+  "~ : date approximative, donnée à la première ouverture de l'app.": "~: approximate date, given when the app was first opened.",
+  "« Dis-le à Nacre » montre toujours un accès aux numéros d'aide et comprend la fièvre. L'accueil se répète moins, et la fin des règles se corrige plus facilement.": "The free-text box always shows a link to help numbers and understands fever. The home screen repeats itself less, and the end of your period is easier to correct.",
 };
 export default d;

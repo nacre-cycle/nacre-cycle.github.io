@@ -131,6 +131,7 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   const lots = !!take(c.notneg);
   const over = !question && c.over.test(x), nose = c.nose.test(x), almost = c.almost.test(x);
   for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
+  if (c.fever.test(x)) keys.push('sym:fever');
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
   const drop = (k: string) => nose || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
   if (keys.some(drop)) { const keep = keys.filter((k) => !drop(k)); keys.length = 0; keys.push(...keep); if (!keys.length) return { found: [], nums, test: '' }; }

@@ -38,6 +38,7 @@ export function periodRecap(): string {
     <p class="recap-main">${facts.join(', ')}.</p>
     ${cmp.length ? `<p class="small" style="margin:4px 0 0">${t('Par rapport aux précédentes : {x}.', { x: cmp.join(', ') })}</p>` : ''}
     ${sc !== null ? `<p class="small" style="margin:4px 0 0">${t('Score de flux : {n}.', { n: sc })}${sc >= 100 ? ' ' + t('C\'est élevé : parles-en si ça se répète.') : ''}</p>` : ''}
+    <button class="link" data-a="open" data-sheet="endday" style="margin-top:6px">${t('Corriger la fin')}</button>
   </section>`;
 }
 on('recap-hide', (el) => commit((s) => { s.settings.recapSeen = el.dataset.v; }));

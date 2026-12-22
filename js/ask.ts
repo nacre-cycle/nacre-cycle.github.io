@@ -13,7 +13,7 @@ import { actLabel, prodLabel } from './more.ts';
 import { dropDetail, impactLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
-import { careFix, careHtml, careOf, tidy } from './care.ts';
+import { careFix, careHtml, careOf, helpLink, tidy } from './care.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
 const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
@@ -252,7 +252,7 @@ sheetView('say', (sh) => {
     const lost = !care && !entry && !reply && !more ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
     body = care + reply + entry + more + lost;
   }
-  return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>`;
+  return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });
 
 const top = () => S.sheets[S.sheets.length - 1];

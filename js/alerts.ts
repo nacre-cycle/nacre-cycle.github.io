@@ -4,7 +4,7 @@ import { addDays, diff, today } from './core.ts';
 import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
-export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth'; p?: Record<string, string | number> }
+export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number> }
 
 export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15'];
 
@@ -136,7 +136,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   // Flux très abondant : 2 jours ou plus dans les mêmes règles (les plus récentes).
   const lastP = a.periods[a.periods.length - 1];
   if (!early && a.kind !== 'postpartum' && !out.some((x) => x.id === 'A11') && lastP && diff(lastP.end, a.today) <= 40 && lastP.days.filter((d) => s.days[d]?.flow === 'xheavy').length >= 2) {
-    out.push({ id: 'A5', key: lastP.start, title: 'Flux très abondant', text: 'Tes règles ont l\'air très abondantes. Un flux abondant peut fatiguer (manque de fer). Ça vaut le coup d\'en parler à un ou une professionnelle de santé.', link: 'emergency' });
+    out.push({ id: 'A5', key: lastP.start, title: 'Flux très abondant', text: 'Tes règles ont l\'air très abondantes. Un flux abondant peut fatiguer (manque de fer). Ça vaut le coup d\'en parler à un ou une professionnelle de santé.', link: 'heavy' });
   }
 
   // Retard : fin de la fourchette + 5 jours.
@@ -205,7 +205,9 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
 /** Alertes à afficher : ni désactivées, ni fermées pour ce cycle. */
 export function visibleAlerts(s: State, a: Analysis) {
-  return computeAlerts(s, a).filter((x) => !s.settings.disabledAlerts.includes(x.id) && !covered(s.alerts.dismissed[x.id], x.key)).sort((x, y) => Number(!!y.urgent) - Number(!!x.urgent));
+  // Règles longues ou abondantes, une semaine après leur fin : l'accueil passe à autre chose, « Quand consulter ? » les garde.
+  const lp = a.periods[a.periods.length - 1], old = !!lp && diff(lp.end, a.today) > 7;
+  return computeAlerts(s, a).filter((x) => !(old && (x.id === 'A4' || x.id === 'A5'))).filter((x) => !s.settings.disabledAlerts.includes(x.id) && !covered(s.alerts.dismissed[x.id], x.key)).sort((x, y) => Number(!!y.urgent) - Number(!!x.urgent));
 }
 
 /** Note les nouvelles alertes dans le journal (une fois par clé). Renvoie true si le journal a changé. */

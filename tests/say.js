@@ -66,7 +66,7 @@ export function testSay(eq, ok) {
   eq(days('en', '7/10 pain').map((x) => x[0]), ['12-22'], 'dis-le (en) : 7/10');
   note('fr', '36.7 ce matin', [['12-22', { temp: 36.7 }]]);
   note('en', 'temp 36.6', [['12-22', { temp: 36.6 }]]);
-  eq(days('fr', 'fièvre 38,2 et mal de tête').map((x) => x[1]), [{ sym: ['headache'] }], 'dis-le : la fièvre n\'est pas une température basale');
+  eq(days('fr', 'fièvre 38,2 et mal de tête').map((x) => x[1]), [{ sym: ['fever', 'headache'] }], 'dis-le : la fièvre n\'est pas une température basale');
   note('fr', 'mes règles ont commencé il y a une semaine', [['12-15', { flow: 'medium' }]]);
   note('en', 'period 2 weeks ago', [['12-08', { flow: 'medium' }]]);
   note('de', 'Periode vor einer Woche', [['12-15', { flow: 'medium' }]]);

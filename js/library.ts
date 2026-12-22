@@ -214,7 +214,9 @@ export function dailyArticle(s: State, a: Analysis): string {
   const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key];
   const read = s.settings.read || [];
   const unread = list.filter((k) => !read.includes(k));
-  const pool = unread.length ? unread : list;
+  // Tout lu pour ce moment du cycle : un autre article pas encore lu, plutôt que le même encore une fois.
+  const more = unread.length > 3 || !['period', 'follicular', 'fertile', 'luteal', 'other'].includes(key) ? [] : [...new Set(['period', 'follicular', 'fertile', 'luteal', 'other'].flatMap((x) => PICKS[x] || []))].filter((k) => !read.includes(k) && !unread.includes(k));
+  const pool = unread.length + more.length ? [...unread, ...more] : list;
   const doy = Math.floor((parse(today()).getTime() - parse(today().slice(0, 4) + '-01-01').getTime()) / 864e5);
   // Le même article toute la journée, même une fois lu.
   const ck = today() + key;

@@ -27,8 +27,10 @@ export function beforePregnancy(s: State, a: Analysis): Analysis {
   const out = (d: string) => d >= x.from && d <= x.to;
   return { ...a, periods: a.periods.filter((p) => !out(p.start)), cycles: a.cycles.filter((c) => !out(c.start) && !out(c.next)) };
 }
+/** Date donnée à la première ouverture (« il y a environ 2 semaines ») et jours remplis d'office, jamais retouchés : approximatif. */
+export const guessed = (s: State, p: Period) => s.profile.lastStart === p.start && p.days.every((d, i) => s.days[d]?.flow === 'medium' && (i === 0 || !!s.days[d]?.auto));
 /** Un seul jour noté, jamais déclaré fini : la durée et le flux ne sont pas connus. */
-const known = (s: State, p: Period) => p.len > 1 || !!s.days[p.end]?.end;
+const known = (s: State, p: Period) => !guessed(s, p) && (p.len > 1 || !!s.days[p.end]?.end);
 export const lenCell = (s: State, p: Period) => (known(s, p) ? String(p.len) : '–');
 export const flowCell = (s: State, p: Period) => (known(s, p) ? flowLabel(FL[maxFlow(s, p)]) : '–');
 
@@ -70,7 +72,7 @@ export function otherBleeding(s: State, b: Analysis): string {
 /** Des règles sans cycle complet (les plus récentes, ou les dernières avant une grossesse) : la durée du cycle n'est pas connue. */
 export function periodRow(s: State, a: Analysis, b: Analysis, p: Period, sym: (from: string, to: string) => string): string {
   const last = p === b.periods[b.periods.length - 1] && a.lastStart === p.start, pain = painTold(s.days, addDays(p.start, -1), p.end);
-  return `<tr><td>${fmtShort(p.start)}</td><td>${last && (a.next || a.inPeriod) ? t('en cours') : '–'}</td><td>${last && a.inPeriod && known(s, p) ? t('{n}, en cours', { n: p.len }) : lenCell(s, p)}</td><td>${flowCell(s, p)}</td><td>${pain ? painLabel(maxPain(s, addDays(p.start, -1), p.end)) : '–'}</td><td>${esc(sym(addDays(p.start, -1), last ? a.today : p.end))}</td></tr>`;
+  return `<tr><td>${guessed(s, p) ? '~ ' : ''}${fmtShort(p.start)}</td><td>${last && (a.next || a.inPeriod) ? t('en cours') : '–'}</td><td>${last && a.inPeriod && known(s, p) ? t('{n}, en cours', { n: p.len }) : lenCell(s, p)}</td><td>${flowCell(s, p)}</td><td>${pain ? painLabel(maxPain(s, addDays(p.start, -1), p.end)) : '–'}</td><td>${esc(sym(addDays(p.start, -1), last ? a.today : p.end))}</td></tr>`;
 }
 
 /** Score de flux et gros caillots, notés dans la fiche du jour (gratuit). */

@@ -7,7 +7,7 @@ export const painLabel = (n: number) => [t('Aucune'), t('Légère'), t('Moyenne'
 export const symLabel = (k: string) => ({
   cramps: t('Crampes'), headache: t('Maux de tête'), bloating: t('Ballonnements'), breasts: t('Seins sensibles'), acne: t('Acné'),
   fatigue: t('Fatigue'), digestive: t('Troubles digestifs'), cravings: t('Envies'), backache: t('Mal de dos'), nausea: t('Nausées'),
-  hotflash: t('Bouffées de chaleur'), constipation: t('Constipation'), diarrhea: t('Diarrhée'), dizziness: t('Vertiges'), oilyskin: t('Peau grasse'), hairloss: t('Chute de cheveux'), appetite: t('Plus d\'appétit'), migraine: t('Migraine'), spotting_pain: t('Douleur à l\'ovulation'), insomnia: t('Insomnie'), hair: t('Pilosité'), dryness: t('Sécheresse intime'), joints: t('Douleurs articulaires'),
+  fever: t('Fièvre'), hotflash: t('Bouffées de chaleur'), constipation: t('Constipation'), diarrhea: t('Diarrhée'), dizziness: t('Vertiges'), oilyskin: t('Peau grasse'), hairloss: t('Chute de cheveux'), appetite: t('Plus d\'appétit'), migraine: t('Migraine'), spotting_pain: t('Douleur à l\'ovulation'), insomnia: t('Insomnie'), hair: t('Pilosité'), dryness: t('Sécheresse intime'), joints: t('Douleurs articulaires'),
 } as Record<string, string>)[k] ?? k;
 export const moodLabel = (k: string) => ({
   calm: t('Calme'), happy: t('Joie'), irritable: t('Irritable'), anxious: t('Anxiété'), sad: t('Triste'), sensitive: t('Sensible'), low: t('Sans énergie'),

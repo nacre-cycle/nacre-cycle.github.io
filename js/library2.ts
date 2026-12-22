@@ -1,6 +1,7 @@
 // Bibliothèque, deuxième lot (2026-12-21) : nouveaux articles santé, sources de chaque article et date de rédaction.
 // Contenus généraux, sourcés, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 // Fichier autonome : à brancher dans library.ts (libPages, LIB) et dans la page d'article (sources + date).
+import { tels } from './care.ts';
 import { getLang, t } from './i18n.ts';
 
 const P = (s: string) => `<p>${s}</p>`;
@@ -201,7 +202,7 @@ export const libPages2: Record<string, () => string> = {
     P(t('<b>En danger immédiat, appelle le 15, le 17 ou le 112, ou envoie un SMS au 114.</b>'));
     return page(t('Ressources d\'aide'),
     P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +
-      (getLang() === 'fr' ? fr + abroad : abroad + `<div class="telrow"><a class="btn soft tel-btn" href="tel:112">${t('Appeler le {n}', { n: '112' })}</a></div>` + H(t('Numéros en France')) + fr));
+      (getLang() === 'fr' ? fr + abroad : H(t('Le moral')) + tels('d') + H(t('Violences et protection')) + tels('v') + abroad + `<div class="telrow"><a class="btn soft tel-btn" href="tel:112">${t('Appeler le {n}', { n: '112' })}</a></div>` + H(t('Numéros en France')) + fr));
   },
 
   restart: () => page(t('Nouveau départ'),

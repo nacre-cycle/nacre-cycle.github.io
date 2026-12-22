@@ -142,7 +142,7 @@ export interface State {
 
 export const SYMPTOMS = ['cramps', 'headache', 'bloating', 'breasts', 'acne', 'fatigue', 'digestive', 'cravings', 'backache', 'nausea'];
 /** Symptômes en plus, masqués au départ (à afficher dans « Mes symptômes »). */
-export const SYMPTOMS_MORE = ['constipation', 'diarrhea', 'dizziness', 'insomnia', 'oilyskin', 'hairloss', 'appetite', 'migraine', 'hotflash', 'spotting_pain'];
+export const SYMPTOMS_MORE = ['fever', 'constipation', 'diarrhea', 'dizziness', 'insomnia', 'oilyskin', 'hairloss', 'appetite', 'migraine', 'hotflash', 'spotting_pain'];
 export const MOODS = ['calm', 'happy', 'irritable', 'anxious', 'sad', 'sensitive', 'low'];
 export const PAIN_AREAS = ['belly', 'back', 'head', 'breasts', 'legs'];
 export const DISCHARGE = ['dry', 'sticky', 'creamy', 'eggwhite', 'unusual'];

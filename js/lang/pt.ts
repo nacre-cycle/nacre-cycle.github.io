@@ -2570,5 +2570,15 @@ const d: Record<string, string> = {
   "Pas de règles depuis un moment": "Sem menstruação há algum tempo",
   "Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.": "Se sua última menstruação não está registrada aqui, adicione-a: o Nacre responderá melhor. Depois de 3 meses sem menstruar, recomenda-se orientação médica.",
   "Flux retiré pour aujourd'hui.": "Fluxo removido para hoje.",
+  "Besoin d'aide ? Numéros utiles": "Precisa de ajuda? Números úteis",
+  "Choisis le dernier jour de saignement.": "Escolha o último dia de sangramento.",
+  "Noter la fin": "Registrar o fim",
+  "Fièvre": "Febre",
+  "Prends soin de toi : le reste peut attendre.": "Cuide de você: o resto pode esperar.",
+  "Corriger la fin": "Corrigir o fim",
+  "jour de règles au total": "dia de menstruação no total",
+  "jours de règles au total": "dias de menstruação no total",
+  "~ : date approximative, donnée à la première ouverture de l'app.": "~: data aproximada, informada na primeira abertura do app.",
+  "« Dis-le à Nacre » montre toujours un accès aux numéros d'aide et comprend la fièvre. L'accueil se répète moins, et la fin des règles se corrige plus facilement.": "A caixa de texto livre sempre mostra um acesso aos números de ajuda e entende a febre. A tela inicial se repete menos, e o fim da menstruação é mais fácil de corrigir.",
 };
 export default d;
