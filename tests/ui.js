@@ -1,0 +1,108 @@
+// Affiche tous les écrans et toutes les fiches, pour tous les profils et dans les 6 langues, sans navigateur (DOM factice).
+// Vérifie : pas d'exception, pas de « undefined », « NaN » ou variable {x} oubliée, balises équilibrées, texte saisi toujours échappé.
+// Lancé par `npm run verify` et par la publication automatique (npm test).
+const listeners = {};
+const mkEl = () => {
+  const el = { style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, children: [], childNodes: [], scrollTop: 0, attributes: [], value: '',
+    setAttribute() {}, getAttribute: () => null, removeAttribute() {}, hasAttribute: () => false, appendChild() {}, append() {}, remove() {}, focus() {}, blur() {}, click() {}, contains: () => false,
+    querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, scrollIntoView() {}, closest: () => null, matches: () => false, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }), getTotalLength: () => 100, getPointAtLength: () => ({ x: 1, y: 1 }) };
+  return el;
+};
+const app = mkEl();
+let html = '';
+Object.defineProperty(app, 'innerHTML', { get: () => html, set: (v) => { html = v; } });
+const store = new Map();
+const def = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+def('localStorage', { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) });
+def('document', { getElementById: (id) => (id === 'app' ? app : null), querySelector: () => null, querySelectorAll: () => [], createElement: mkEl, createElementNS: mkEl, documentElement: mkEl(), body: mkEl(), head: mkEl(), addEventListener: (n, f) => { (listeners[n] ||= []).push(f); }, activeElement: null, title: '', visibilityState: 'visible', hidden: false });
+def('window', globalThis);
+def('addEventListener', () => {});
+def('matchMedia', () => ({ matches: false, addEventListener() {} }));
+def('requestAnimationFrame', () => 0); def('cancelAnimationFrame', () => {}); def('scrollTo', () => {}); def('scrollY', 0); def('innerWidth', 375); def('innerHeight', 800);
+def('CSS', { escape: (s) => s });
+def('history', { state: null, pushState() {}, replaceState() {}, back() {} });
+def('location', { hostname: 'localhost', pathname: '/', search: '', href: 'http://localhost/', reload() {} });
+def('navigator', { language: 'fr', languages: ['fr'], onLine: true });
+def('Notification', undefined);
+
+const names = ['today', 'entry', 'calendar', 'info', 'settings', 'data', 'lock', 'tools', 'library', 'insights', 'home', 'cyclelab', 'urgent', 'peri', 'extras', 'more', 'plus', 'review', 'links', 'compare', 'beforeafter', 'temps', 'visits', 'moments', 'myrem', 'kit', 'safety', 'changelog', 'ask', 'pain', 'pms', 'say'];
+const fs = await import('node:fs');
+for (const n of names) if (fs.existsSync(new URL(`../js/${n}.ts`, import.meta.url))) await import(`../js/${n}.ts`);
+const { S, render } = await import('../js/app.ts');
+const { addDays, setToday } = await import('../js/core.ts');
+const { loadLang } = await import('../js/i18n.ts');
+const { defaultState } = await import('../js/model.ts');
+
+const T = '2026-12-22'; setToday(T);
+const EVIL = '<img src=x onerror=alert(1)>"\'&';
+function person(prof, lens, since, o = {}) {
+  const s = defaultState('fr'); s.onboarded = true; Object.assign(s.profile, prof); s.settings.plus = o.plus ?? true;
+  if (!lens) return s;
+  const st = [addDays(T, -since)]; for (const L of lens) st.unshift(addDays(st[0], -L));
+  st.forEach((x, n) => { for (let i = 0; i < 5; i++) { const d = addDays(x, i); if (d <= T) s.days[d] = { flow: ['heavy', 'xheavy', 'medium', 'light', 'spotting'][i], pain: 3 - Math.min(3, i), painAreas: ['lowbelly'], painWhen: ['stool'], painImpact: 2, painRelief: 1 + (n % 3), sym: ['cramps', EVIL], symHi: ['cramps'], mood: ['irritable'], meds: ['antiinflam'], sleep: 1 }; }
+    for (let i = 7; i < 26; i += 2) { const d = addDays(x, i); if (d <= T && !s.days[d]) s.days[d] = { mood: [i > 18 ? 'sad' : 'calm'], sym: i > 20 ? ['bloating'] : [], temp: i > 15 ? 36.8 : 36.4, energy: 2, stress: 3, sleepH: 7, act: ['run'], tags: [EVIL], note: EVIL, sex: 'unprotected', hot: 3, night: true, weight: 60 }; } });
+  Object.assign(s.settings, { customSym: [EVIL], customMood: [EVIL], tags: [EVIL], kit: { items: [EVIL], done: [], for: '' }, moments: [{ id: 'a', label: EVIL, from: addDays(T, 5), to: addDays(T, 9) }], myRem: [{ id: 'b', label: EVIL, rep: 'none', date: T }], visits: [{ id: 'c', date: addDays(T, 1), who: EVIL, q: [{ x: EVIL }], notes: EVIL }], ba: { date: addDays(T, -90), label: EVIL } });
+  for (const k in s.settings.show) s.settings.show[k] = true;
+  return s;
+}
+export const PEOPLE = {
+  'vide': person({}, null), 'sans Nacre+': person({ birthYear: 1995 }, [28, 29, 27, 30], 10, { plus: false }), 'règles en cours': person({ birthYear: 1995 }, [28, 29, 28, 30, 27, 28], 1), 'retard': person({}, [28, 28, 28, 28], 36),
+  'variable': person({ irregular: true }, [25, 60, 35, 80, 41], 30), 'cycle de 60 jours': person({}, [60, 61, 60], 30), 'ado': person({ birthYear: 2011 }, [24, 40, 33], 15), 'conception': person({ mode: 'conception' }, [28, 29, 30], 13),
+  'grossesse': person({ mode: 'pregnancy', pregStart: addDays(T, -140) }, [28, 28], 140), 'post-partum': person({ mode: 'postpartum', birth: addDays(T, -50) }, null), 'périménopause': person({ mode: 'perimenopause', birthYear: 1976 }, [30, 52, 26, 41], 160),
+  'après la ménopause': person({ mode: 'perimenopause', birthYear: 1970 }, [30, 400], 3), 'traitement hormonal': person({ mode: 'hormone' }, [30, 45], 120), 'pilule': person({ contra: 'pill', regimen: '21_7', packStart: addDays(T, -9) }, [28, 28], 17), 'pilule en continu': person({ contra: 'pill', regimen: 'cont', packStart: addDays(T, -5) }, [28], 80), 'stérilet': person({ contra: 'hiud', contraDate: '2024-01-10', contraYears: 5 }, [28, 28], 11),
+};
+const pages = [...fs.readFileSync(new URL('../tests/audit-browser.js', import.meta.url), 'utf8').matchAll(/const pages = '([^']+)'/g)][0][1].split(' ');
+const D1 = addDays(T, -1);
+export const SHEETS = [['day', { date: T }], ['day', { date: D1 }], ['why'], ['home'], ['cyclelab'], ['cyclelab', { d: 15 }], ['perilog'], ['pms'], ['pain', { date: D1, list: true }], ['painlog', { m: 12 }], ['urgent'], ['urgent', { ans: { what: 'pill', type: 'combi', late: '24', week: 'last', sex: 'yes' } }], ['urgent', { ans: { what: 'sex', since: 'late' } }],
+  ['say'], ['say', { q: 'crampes hier et ' + EVIL }], ['say', { q: 'mes règles demain ?' }], ['say', { q: 'migraine' }], ['report'], ['consult'], ['trends'], ['symstats'], ['symstats', { f: 'sym', k: EVIL }], ['notes'], ['library'], ['library', { q: 'fer' }], ['review'], ['compare'], ['compare', { sym: 'cramps' }], ['links'], ['beforeafter'], ['temps'], ['visits'], ['visit', { id: 'c' }], ['moments'], ['myrem'], ['kit'], ['year', { y: '2026' }],
+  ['plus'], ['changelog'], ['alertlog'], ['alerts'], ['reminders'], ['mode'], ['contra'], ['durations'], ['birth'], ['categories'], ['pin'], ['bio'], ['decoy'], ['autoerase'], ['autolock'], ['custom', { kind: 'sym' }], ['custom', { kind: 'mood' }], ['custom', { kind: 'tags' }], ['startday'], ['endday'], ['pastp'], ['gostart'], ['export'], ['import'], ['csv'], ['wipe'], ['ics'], ['partner'], ['breathe'], ['kicks'], ['contr'], ...pages.map((page) => ['info', { page }])];
+
+const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'wbr']);
+/** Première balise mal fermée, ou null. */
+function unbalanced(h) {
+  const st = [];
+  for (const m of h.matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g)) {
+    const [, close, tag, , self] = m, k = tag.toLowerCase();
+    if (VOID.has(k) || self) continue;
+    if (!close) st.push(k); else if (st.pop() !== k) return `</${k}> vers « ${h.slice(Math.max(0, m.index - 60), m.index + 10)} »`;
+  }
+  return st.length ? `<${st.pop()}> jamais fermé` : null;
+}
+function problem(h) {
+  if (!h || h.length < 40) return 'vide';
+  if (h.includes('<img src=x')) return 'texte saisi non échappé';
+  const txt = h.replace(/<style[\s\S]*?<\/style>/g, '');
+  const m = /\bundefined\b|\bNaN\b|\[object |Invalid Date|\{(?:n|a|b|d|m|o|r|v|l|c|p|h|y|f|k)\}/.exec(txt);
+  if (m) return `« ${m[0]} » dans « ${txt.slice(Math.max(0, m.index - 50), m.index + 30).replace(/\s+/g, ' ')} »`;
+  return unbalanced(h);
+}
+export async function testUi(ok, { langs = ['fr', 'en', 'es', 'pt', 'de', 'it'] } = {}) {
+  const seen = new Map(); let count = 0;
+  for (const lang of langs) {
+    await loadLang(lang);
+    for (const [who, s] of Object.entries(PEOPLE)) {
+      S.state = structuredClone(s); S.state.settings.lang = lang; S.locked = false; S.month = T.slice(0, 7); S.calView = 'month'; S.calLayer = '';
+      const shot = (label, set) => { count++; set(); try { render(); const p = problem(html); if (p) { const k = `${label} : ${p}`; seen.set(k, (seen.get(k) || []).concat(`${who}/${lang}`)); } } catch (e) { const k = `${label} : EXCEPTION ${e.message}`; seen.set(k, (seen.get(k) || []).concat(`${who}/${lang}`)); } };
+      for (const tab of ['today', 'calendar', 'history', 'settings']) shot('onglet ' + tab, () => { S.tab = tab; S.sheets = []; });
+      shot('calendrier année', () => { S.tab = 'calendar'; S.calView = 'year'; S.calYear = 2026; });
+      shot('calendrier calque', () => { S.calView = 'month'; S.calLayer = 's:cramps'; });
+      shot('calendrier calque piégé', () => { S.calLayer = 's:' + EVIL; });
+      S.calLayer = ''; S.tab = 'today';
+      for (const [type, x] of SHEETS) shot('fiche ' + type + (x?.page ? ':' + x.page : ''), () => { S.sheets = [{ type, ...structuredClone(x || {}) }]; });
+    }
+  }
+  for (const [k, w] of [...seen].slice(0, 25)) ok(false, `écran — ${k} (${w.length} cas, ex. ${w[0]})`);
+  // Une fiche ajoutée plus tard doit être ajoutée ici : sinon elle ne serait jamais contrôlée.
+  const src = fs.readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8')).join('\n');
+  const missing = [...src.matchAll(/sheetView\('([\w-]+)'/g)].map((m) => m[1]).filter((n) => !SHEETS.some(([k]) => k === n));
+  ok(!missing.length, `écrans : fiches jamais contrôlées : ${missing.join(', ')}`);
+  ok(count > 5000, `écrans : ${count} affichages contrôlés`);
+  S.state = null; S.sheets = [];
+  return count;
+}
+if (process.argv[1]?.endsWith('ui.js')) {
+  let bad = 0; const t0 = performance.now();
+  const n = await testUi((c, m) => { if (!c) { bad++; console.error('ÉCHEC :', m); } });
+  console.log(`${bad ? bad + ' problème(s)' : 'Écrans OK'} — ${n} affichages en ${Math.round(performance.now() - t0)} ms`);
+  process.exit(bad ? 1 : 0);
+}

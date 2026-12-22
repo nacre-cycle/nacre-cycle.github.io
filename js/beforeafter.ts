@@ -29,7 +29,7 @@ function table(b: Side, a: Side): string {
     ${row(t('Douleur la plus forte'), b.pain, a.pain, '', 0.5, painFmt)}
     ${row(t('Jours douloureux'), b.painDays, a.painDays, ' ' + t('j'), 0.5)}
     ${row(t('Jours de flux abondant'), b.heavy, a.heavy, ' ' + t('j'), 0.5)}
-    ${keys.map((x) => row(symLabel(x.k), pct(x.pb), pct(x.pa), ' %', 15, (v) => String(Math.round(v)))).join('')}
+    ${keys.map((x) => row(esc(symLabel(x.k)), pct(x.pb), pct(x.pa), ' %', 15, (v) => String(Math.round(v)))).join('')}
   </tbody></table>
   <p class="small muted" style="margin:8px 0 0">${t('Moyennes par cycle complet (6 au plus de chaque côté). Jours douloureux : douleur moyenne ou forte pendant les règles. Symptômes : part des cycles où ils ont été notés. Le cycle en cours au moment du changement n\'est pas compté.')}</p>`;
 }
