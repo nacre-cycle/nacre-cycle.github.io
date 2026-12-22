@@ -111,7 +111,7 @@ const topN = (o: Record<string, number>, lab: (k: string) => string, n = 3) => O
 /** Signes à signaler, d'après ce qui est noté (au moins 2 jours pour chacun). */
 export function painSigns(p: PainSum): string[] {
   const out: string[] = [];
-  if (p.stopped >= 2) out.push(tn(p.stopped, 'La douleur a perturbé ta journée {n} jour', 'La douleur a perturbé tes journées {n} jours'));
+  if (p.stopped >= 2) out.push(tn(p.stopped, 'La douleur a perturbé {n} journée', 'La douleur a perturbé {n} journées'));
   if (p.relief[1] >= 2) out.push(t('{n} fois, le médicament n\'a pas soulagé', { n: p.relief[1] }));
   if ((p.when.sex || 0) >= 2) out.push(t('Douleur pendant ou après les rapports, {n} fois', { n: p.when.sex }));
   if ((p.when.stool || 0) >= 2) out.push(t('Douleur en allant à la selle, {n} fois', { n: p.when.stool }));

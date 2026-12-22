@@ -87,7 +87,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** « Entre le 3 et le 7 janvier » : le premier jour sans le mois s'il est le même (sauf en anglais). */
 export function fmtRange(a: string, b: string) {
   const same = a.slice(0, 7) === b.slice(0, 7);
-  const left = same && lang !== 'en' ? String(parse(a).getDate()) : fmtDM(a);
+  const left = same && lang !== 'en' ? (lang === 'fr' && a.endsWith('-01') ? '1er' : String(parse(a).getDate())) : fmtDM(a);
   return t('Entre le {a} et le {b}', { a: left, b: fmtDM(b) });
 }
 

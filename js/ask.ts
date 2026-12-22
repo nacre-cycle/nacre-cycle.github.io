@@ -101,7 +101,7 @@ function answer(ask: Ask): string {
     if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
     if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : ''), why);
     const w = chanceWithin(a, 7);
-    if (a.late > 0) return ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) + (w !== null ? ' ' + t('D\'ici une semaine : {o}, hors grossesse.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
+    if (a.late > 0) return ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) + (w !== null ? ' ' + t('Si tu n\'es pas enceinte : {o} qu\'elles arrivent d\'ici une semaine.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
     const d = diff(T, a.next.from);
     return ans(ask.k === 'late' ? t('Non, pas de retard') : fmtRange(a.next.from, a.next.to), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
   }
@@ -160,7 +160,7 @@ const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 /* ---------- Fonctions et réglages ---------- */
 const FEATURES = (): [string, string, string, string][] => [
   ['down', t('Sauvegarder (fichier chiffré)'), t('Changer de téléphone, copie de sécurité'), 'data-sheet="export"'],
-  ['up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip'), 'data-sheet="import"'],
+  ['up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip, Apple Santé'), 'data-sheet="import"'],
   ['lock', t('Code de verrouillage'), t('Protéger l\'ouverture de l\'app'), 'data-sheet="pin"'],
   ['bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-sheet="reminders"'],
   ['bell', t('Mes rappels'), t('Rendez-vous, traitement, ce que tu veux'), 'data-sheet="myrem"'],
@@ -170,7 +170,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
   ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
   ['note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-sheet="categories"'],
-  ['print', t('Rapport pour un ou une professionnelle de santé'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"'],
+  ['print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"'],
   ['file', t('Exporter en tableau (CSV)'), t('Excel, tableur'), 'data-sheet="csv"'],
   ['calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-sheet="ics"'],
   ['heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-sheet="partner"'],

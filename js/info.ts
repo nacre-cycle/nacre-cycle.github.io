@@ -42,8 +42,8 @@ sheetView('why', () => {
     ${a.signal ? `<p>${signalLine(a)} ${a.luteal.n ? t('Chez toi, les règles arrivent environ {n} jours après l\'ovulation (mesuré sur tes cycles).', { n: Math.round(a.luteal.mean) }) : t('Les règles arrivent en général 12 à 14 jours après l\'ovulation : c\'est plus précis que la durée du cycle.')}</p>` : ''}
     ${a.basis === 'history' && a.kind === 'normal' ? `<p>${t('Durée retenue : {n} jours.', { n: a.len })}</p>` : ''}
     ${a.wide ? `<p>${t('Tes cycles varient beaucoup : plutôt que d\'afficher de fausses dates précises, Nacre montre une fourchette large. C\'est normal à certaines périodes de la vie, et ça n\'a rien d\'inquiétant en soi.')}</p>` : ''}
-    ${a.recentStop ? `<p>${t('Tu as arrêté une contraception hormonale récemment : le cycle peut mettre quelques mois à se stabiliser, la confiance reste faible pendant 3 cycles.')}</p>` : ''}
-    ${flagged ? `<p>${t('Un cycle de durée inhabituelle est signalé dans l\'historique. S\'il s\'agit d\'un oubli de saisie, tu peux l\'exclure du calcul.')}</p>` : ''}
+    ${a.recentStop ? `<p>${t('Tu as arrêté une contraception hormonale récemment : le cycle peut mettre quelques mois à se stabiliser. Les prévisions restent moins sûres pendant 3 cycles.')}</p>` : ''}
+    ${flagged ? `<p>${t('Un cycle de durée inhabituelle est signalé dans l\'historique. Il ne compte pas dans le calcul, sauf si tu choisis de le garder.')}</p>` : ''}
     ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la fourchette en silence : elle affiche le retard, et les chances jour par jour tiennent compte du temps déjà passé.')}</p>` : ''}
     ${list}
     ${pastChecks()}
@@ -85,7 +85,7 @@ const pages: Record<string, () => string> = {
     <li>${t('ta cicatrice (périnée ou césarienne) est plus douloureuse, très rouge ou coule ;')}</li>
     <li>${t('uriner te brûle ou devient difficile.')}</li></ul>
     <p>${t('Personne ne répond ? Appelle le 15 ou le 112. Et si quelque chose t\'inquiète sans être dans cette liste, appelle aussi : c\'est toujours une bonne raison.')}</p>
-    <p>${t('Montre cette page à un proche : il peut remarquer certains signes avant toi.')}</p>
+    <p>${t('Montre cette page à une personne proche : elle peut remarquer certains signes avant toi.')}</p>
     ${S.state?.profile.loss ? '' : `<p class="small">${t('Ces signes sont les mêmes si ton bébé est décédé ou si la grossesse s\'est arrêtée tard. Dans « Ma situation », tu peux demander à Nacre de ne plus parler de bébé.')} <button class="link" data-a="open" data-sheet="mode">${t('Ma situation')}</button></p>`}
     <p>${S.state?.profile.loss ? `<button class="link" data-a="art-open" data-page="help">${t('Ressources d\'aide')}</button>` : `<button class="link" data-a="art-open" data-page="postpartum">${t('Le retour des règles, le baby blues, la dépression du post-partum')}</button>`}</p></div>`,
   late: () => `<h2>${t('Un retard de règles')}</h2><div class="prose">
@@ -102,7 +102,7 @@ const pages: Record<string, () => string> = {
     <li><b>Wilcox et al. 1995</b>, NEJM : ${t('la fenêtre fertile compte 6 jours : les 5 jours avant l\'ovulation et le jour de l\'ovulation.')}</li>
     <li><b>Mayo Clinic, StatPearls (NCBI)</b> : ${t('signes de règles abondantes, absence de règles (Nacre conseille de consulter après 3 mois).')}</li>
     </ul>
-    <p class="small">${t('Ces repères servent à t\'informer, pas à poser un diagnostic. Les textes de santé de Nacre doivent encore être relus par des professionnels de santé avant la sortie officielle.')}</p></div>`,
+    <p class="small">${t('Ces repères servent à t\'informer, pas à poser un diagnostic. Les textes de santé de Nacre n\'ont pas encore été relus par un ou une professionnelle de santé.')}</p></div>`,
   privacy: () => `<h2>${icon('shield', 22)} ${t('Ce que Nacre voit et ne voit pas')}</h2><div class="prose">
     <p><b>${t('Nacre ne voit rien.')}</b> ${t('Tout ce que tu notes reste sur ce téléphone, chiffré. Il n\'y a pas de compte, pas de serveur qui reçoit tes données, pas de publicité, pas d\'outil de mesure d\'audience, pas de traceur.')}</p>
     <ul>
@@ -186,10 +186,10 @@ export function reportHtml() {
   ${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
-sheetView('report', () => `<h2>${t('Rapport pour un ou une professionnelle de santé')}</h2>
+sheetView('report', () => `<h2>${t('Rapport pour ma consultation')}</h2>
   <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
   <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<table style="width:100%;border-collapse:collapse;font-size:11px">')}</div>
-  ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles, symptômes selon le moment du cycle et courbe de température inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport santé complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle, température')}</small></span>${icon('chev', 18, 'chev')}</button>`}
+  ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles, symptômes selon le moment du cycle et courbe de température inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle, température')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   <button class="btn" data-a="pdf-report">${icon('share', 20)} ${t('Partager en PDF')}</button>
   <button class="btn soft" data-a="print-report">${icon('print', 20)} ${t('Imprimer')}</button>
   <p class="small">${t('Le PDF n\'est pas chiffré : partage-le seulement avec une personne de confiance.')}</p>`);

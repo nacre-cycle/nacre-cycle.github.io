@@ -53,7 +53,7 @@ function reviewHtml(s: State, idx: number) {
     const gone = top(prev.sym, 5).filter(([k]) => !cur.sym[k]).map(([k]) => symLabel(k));
     if (gone.length) changes.push(t('Pas noté ce cycle-ci, contrairement au précédent : {l}.', { l: gone.join(', ') }));
   }
-  if (cur.spotting >= 2) changes.push(tn(cur.spotting, 'Spotting en dehors des règles : {n} jour.', 'Spotting en dehors des règles : {n} jours.'));
+  if (cur.spotting >= 2) changes.push(tn(cur.spotting, 'Traces de sang en dehors des règles : {n} jour.', 'Traces de sang en dehors des règles : {n} jours.'));
   const tiles = [
     [String(c.length), t('jours de cycle')],
     [String(c.period.len), t('jours de règles')],

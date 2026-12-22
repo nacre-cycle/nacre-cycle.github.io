@@ -2,7 +2,7 @@
 import { t } from './i18n.ts';
 import type { Contra, Flow, Mode } from './model.ts';
 
-export const flowLabel = (f: Flow) => ({ spotting: t('Spotting'), light: t('Léger'), medium: t('Moyen'), heavy: t('Abondant'), xheavy: t('Très abondant') })[f];
+export const flowLabel = (f: Flow) => ({ spotting: t('Traces de sang'), light: t('Léger'), medium: t('Moyen'), heavy: t('Abondant'), xheavy: t('Très abondant') })[f];
 export const painLabel = (n: number) => [t('Aucune'), t('Légère'), t('Moyenne'), t('Forte')][n] ?? '';
 export const symLabel = (k: string) => ({
   cramps: t('Crampes'), headache: t('Maux de tête'), bloating: t('Ballonnements'), breasts: t('Seins sensibles'), acne: t('Acné'),

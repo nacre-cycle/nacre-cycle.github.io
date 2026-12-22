@@ -45,10 +45,10 @@ const SHORT = (): Record<Kind, string> => ({
 const KIND_TEXT = (): Record<Kind, string> => ({
   period: t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.'),
   predicted: t('Tes règles pourraient arriver autour de ce jour. C\'est une estimation, avec une marge.'),
-  follicular: t('Les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.'),
+  follicular: t('Entre les règles et l\'ovulation, les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.'),
   fertile: isTeen(S.state, today()) ? t('L\'ovulation approche. Les pertes peuvent devenir plus filantes.') : t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.'),
   ovulation: t('L\'ovule est libéré autour de ces jours : c\'est le moment le plus fertile du cycle, selon l\'estimation.'),
-  luteal: t('La progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
+  luteal: t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
   none: '',
 });
 const DOT: Record<Kind, string> = { period: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: '#B8AACB', luteal: '#D9A99A', none: '#B8AACB' };

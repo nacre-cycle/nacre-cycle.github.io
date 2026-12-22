@@ -15,7 +15,7 @@ const when = (d: string) => { const n = diff(today(), d); return n === 0 ? t('au
 
 sheetView('visits', (sh) => {
   const head = `<h2>${t('Carnet de consultation')}</h2><p class="muted">${t('Prépare tes questions avant un rendez-vous, coche-les pendant, note ce qu\'on t\'a dit après. Tout reste chiffré sur ton téléphone.')}</p>`;
-  if (!isPlus()) return head + plusLock(t('Carnet de consultation'), t('Tes questions prêtes, et ce que le médecin a dit')) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+  if (!isPlus()) return head + plusLock(t('Carnet de consultation'), t('Tes questions prêtes, et ce qu\'on t\'a dit')) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const T = today();
   const all = [...(S.state.settings.visits || [])].sort((a, b) => (a.date < b.date ? 1 : -1));
   const up = all.filter((v) => v.date >= T).reverse(), past = all.filter((v) => v.date < T);

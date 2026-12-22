@@ -70,9 +70,9 @@ export function phaseOf(a: Analysis, date = a.today): 'period' | 'follicular' | 
 }
 const PHASES = () => ({
   period: [t('Règles'), t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.')],
-  follicular: [t('Phase folliculaire'), t('Les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.')],
+  follicular: [t('Phase folliculaire'), t('Entre les règles et l\'ovulation, les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.')],
   fertile: [t('Fenêtre fertile estimée'), t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.')],
-  luteal: [t('Phase lutéale'), t('La progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.')],
+  luteal: [t('Phase lutéale'), t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.')],
 } as Record<string, string[]>);
 export function phaseCard(s: State, a: Analysis): string {
   const p = phaseOf(a);
@@ -138,7 +138,7 @@ sheetView('notes', (sh) => {
   const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || fold(S.state.days[d].note!).includes(q))).sort().reverse();
   const any = Object.values(S.state.days).some((x) => x.note);
   if (!any) return `<h2>${t('Mes notes')}</h2>
-  <div class="empty glass card" style="margin-top:12px">${icon('note', 28)}<b>${t('Ton carnet est vide')}</b><p class="small">${t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.')}</p></div>
+  <div class="empty glass card" style="margin-top:12px">${icon('note', 28)}<b>${t('Aucune note pour l\'instant')}</b><p class="small">${t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.')}</p></div>
   <button class="btn" data-a="open" data-sheet="day" data-date="${today()}">${t('Écrire une note pour aujourd\'hui')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   return `<h2>${t('Mes notes')}</h2>
@@ -177,7 +177,7 @@ const SIZE: Record<number, [number, number]> = {
 };
 function weekTip(w: number): string {
   if (w < 8) return t('Les premières semaines : fatigue, nausées et seins sensibles sont fréquents. Pense à prendre rendez-vous pour le suivi de grossesse.');
-  if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 13 SA.');
+  if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 13 SA (semaines comptées depuis tes dernières règles).');
   if (w < 14) return t('Fin du premier trimestre : c\'est souvent le moment de la première échographie. Les nausées diminuent pour beaucoup de personnes.');
   if (w < 20) return t('Deuxième trimestre : souvent plus d\'énergie. Les premiers mouvements se sentent en général entre 16 et 22 semaines.');
   if (w < 28) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');

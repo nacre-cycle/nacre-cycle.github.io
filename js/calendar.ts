@@ -57,7 +57,7 @@ screen('calendar', () => {
     const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? 'lay ' : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
     const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtShort(d) : fmtShort(d),
-      has('bleed') ? t('Règles') : has('spot') ? t('Spotting') : has('pred') ? t('Règles prévues') : '',
+      has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
       on ? layers.find(([k]) => k === layer)![1] : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', '));
     cells += out
@@ -86,7 +86,7 @@ screen('calendar', () => {
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
       <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
-      <span><i class="sw spot"></i>${t('Spotting')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
+      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
   </section>
@@ -127,7 +127,7 @@ function dayPeek(d: string): string {
   const cls = dayClasses(d);
   const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
   const status: string[] = [];
-  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Spotting') : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
@@ -225,21 +225,21 @@ screen('history', () => {
     <p class="section-title" role="heading" aria-level="2">${t('Douleur, humeur, symptômes')}</p><div class="tiles">
     ${tile('painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'))}
     ${tile('pms', 'moon', t('Avant mes règles'), t('Syndrome prémenstruel ou pas ?'))}
-    ${tile('symstats', 'search', t('Par symptôme'), t('Quand ça revient'))}
+    ${tile('symstats', 'search', t('Analyse par symptôme'), t('Quand ça revient'))}
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
     </div>
     <p class="section-title" role="heading" aria-level="2">${t('Santé et rendez-vous')}</p><div class="tiles">
     ${tile('consult', 'info', t('Quand consulter ?'), (() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler'); })())}
-    ${tile('visits', 'file', t('Consultations'), t('Mes questions, ce qu\'on m\'a dit'), true)}
+    ${tile('visits', 'file', t('Carnet de consultation'), t('Mes questions, ce qu\'on m\'a dit'), true)}
     ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
     ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
     </div>`;
   const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
     const flag = c.excluded
-      ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Réintégrer')}</button></div>`
+      ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Remettre dans le calcul')}</button></div>`
       : c.flagged
-        ? `<div class="small" style="margin-top:6px;color:var(--amber-tx)">${t('Durée inhabituelle : saisie oubliée ?')}</div><div class="row" style="gap:14px"><button class="link" data-a="cyc-excl" data-s="${c.start}">${t('Exclure du calcul')}</button><button class="link" style="color:var(--ink2)" data-a="cyc-ok" data-s="${c.start}">${t('C\'est juste')}</button></div>`
+        ? `<div class="small" style="margin-top:6px;color:var(--amber-tx)">${t('Durée inhabituelle : saisie oubliée ?')}</div><div class="row" style="gap:14px"><button class="link" data-a="cyc-excl" data-s="${c.start}">${t('Exclure du calcul')}</button><button class="link" style="color:var(--ink2)" data-a="cyc-ok" data-s="${c.start}">${t('Garder ce cycle')}</button></div>`
         : '';
     const fl = maxFlow(s, c.period);
     const pain = maxPain(s, c.period.start, c.period.end);
@@ -281,7 +281,7 @@ screen('history', () => {
   <p class="section-title" role="heading" aria-level="2">${t('Garder une trace')}</p>
   <section class="list glass">
     <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour un ou une professionnelle de santé')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
+    <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour ma consultation')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="alertlog">${icon('bell')}<span class="lt"><b>${t('Journal des alertes')}</b><small>${tn(s.alerts.log.length, '{n} message', '{n} messages')}</small></span>${icon('chev', 18, 'chev')}</button>
   </section>`;

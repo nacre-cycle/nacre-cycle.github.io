@@ -26,7 +26,7 @@ view('lock', () => {
     return `${bg()}<div class="lockscreen"><div style="max-width:380px">
       <h1 style="font-size:24px">${t('Code oublié ?')}</h1>
       <p class="muted">${store.hasBio() ? t('Déverrouille avec le verrou de ton téléphone, puis choisis un nouveau code dans les réglages.') : t('Ton code protège la clé de chiffrement : sans lui, Nacre ne peut pas lire tes données. Si tu as une sauvegarde .nacre, tu peux tout effacer puis la restaurer avec son mot de passe.')}</p>
-      ${store.hasBio() ? `<button class="btn" data-a="lk-bio">${icon('finger', 20)} ${t('Utiliser le verrou du téléphone')}</button>` : ''}
+      ${store.hasBio() ? `<button class="btn" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}
       <button class="btn soft" data-a="lk-wipe">${t('Tout effacer et recommencer')}</button>
       <button class="link" data-a="lk-back">${t('Retour')}</button></div></div>`;
   }
@@ -38,7 +38,7 @@ view('lock', () => {
     <p class="muted" style="margin:6px 0 0" aria-live="polite">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? t('Code incorrect') : t('Tape ton code')}</p>
     <div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots}</div>
     <div class="keypad">${keys}
-      ${store.hasBio() ? `<button class="ghost" data-a="lk-bio" aria-label="${t('Utiliser le verrou du téléphone')}">${icon('finger', 26)}</button>` : '<span></span>'}
+      ${store.hasBio() ? `<button class="ghost" data-a="lk-bio" aria-label="${t('Déverrouiller avec le téléphone')}">${icon('finger', 26)}</button>` : '<span></span>'}
       <button class="glass" data-a="lk-key" data-k="0">0</button>
       <button class="ghost" data-a="lk-del" aria-label="${t('Effacer')}">${icon('left', 24)}</button>
     </div>
@@ -172,7 +172,7 @@ view('onboarding', () => {
         const half = dr.cyc === 'var' ? 7 : 5;
         return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p><b>${t('Prochaines règles : {d}', { d: fmtLong(nx) })}</b><small>${t('À {n} jours près pour commencer : la fourchette se resserre à chaque cycle noté.', { n: half })}</small></section>`;
       })()}
-      <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Pense à créer de temps en temps une sauvegarde chiffrée (Réglages, puis Sauvegarder). Nacre te le rappellera chaque mois.')}</p></div>
+      <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Crée de temps en temps une sauvegarde chiffrée dans Réglages. Nacre te le rappellera chaque mois.')}</p></div>
       <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
   }
   return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${nav(undefined, step === 'last' || step === 'age')}</div>`; // ailleurs, une réponse est déjà choisie : « Passer » ferait doublon

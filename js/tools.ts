@@ -86,8 +86,8 @@ export function notifSection(): string {
   const st = S.state.settings;
   const supported = 'Notification' in window;
   const status = !st.notif ? ''
-    : st.notifBg ? `<p class="small" style="margin:0 16px 12px">${t('Actif. Android choisit le moment (en général une fois par jour, dans la journée). Le texte reste neutre : rien sur ta santé. Les dates des rappels, elles, sont gardées en clair sur ce téléphone.')}</p>`
-      : `<p class="small" style="margin:0 16px 12px;color:var(--amber-tx)">${t('Ton navigateur ne permet pas encore les rappels en arrière-plan. Installe Nacre sur l\'écran d\'accueil (Chrome sur Android), puis désactive et réactive. Sinon, ils arriveront avec la version Play Store.')}</p>`;
+    : st.notifBg ? `<p class="small" style="margin:0 16px 12px">${t('Actif. Android choisit l\'heure, en général une fois par jour. Le texte ne dit rien de ta santé. Les dates des rappels ne sont pas chiffrées sur ce téléphone.')}</p>`
+      : `<p class="small" style="margin:0 16px 12px;color:var(--amber-tx)">${t('Ton navigateur ne permet pas encore les rappels quand Nacre est fermée. Installe Nacre sur l\'écran d\'accueil (avec Chrome sur Android), puis désactive et réactive les notifications.')}</p>`;
   return `<p class="section-title" role="heading" aria-level="3">${t('Sur ce téléphone')}</p><section class="list glass">
     <div class="li">${icon('bell')}<span class="lt"><b>${t('Notifications')}</b><small>${supported ? t('Expérimental : texte neutre, jamais de détail de santé') : t('Pas disponibles dans ce navigateur')}</small></span><button class="switch" role="switch" aria-checked="${!!st.notif}" data-a="notif-tog" ${supported ? '' : 'disabled'}><span class="sr">${st.notif ? t('Activé') : t('Désactivé')}</span></button></div>
     ${status}
@@ -197,7 +197,7 @@ on('ics-go', async () => {
 });
 
 /* ---------- Partager avec un ou une partenaire (sans serveur) ---------- */
-const PHASE_NAME = () => ({ period: t('règles'), follicular: t('phase folliculaire'), fertile: t('fenêtre fertile estimée'), luteal: t('phase lutéale') } as Record<string, string>);
+const PHASE_NAME = () => ({ period: t('règles'), follicular: t('première partie du cycle'), fertile: t('fenêtre fertile estimée'), luteal: t('deuxième partie du cycle') } as Record<string, string>);
 const SUPPORT = () => ({
   period: t('fatigue et crampes ; la chaleur, le repos et un peu de patience aident.'),
   follicular: t('plus d\'énergie : un bon moment pour des projets à deux.'),

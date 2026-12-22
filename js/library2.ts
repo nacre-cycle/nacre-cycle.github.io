@@ -34,7 +34,7 @@ export const libPages2: Record<string, () => string> = {
     ]) +
     P(t('Plus rarement, ces saignements peuvent être le signe d\'un cancer : c\'est pour cela qu\'il faut les faire vérifier.')) +
     P(t('<b>Sans attendre</b> : appelle le 15 ou le 112 si tu as une douleur forte et soudaine au ventre, un malaise, des vertiges, une douleur au bout de l\'épaule ou un saignement très abondant. Si une grossesse est possible et que tu as mal au ventre, consulte le jour même, même si tu saignes peu.')) +
-    P(t('Dans Nacre, note ces jours en « Spotting ». Ils ne comptent pas comme des règles dans les prévisions, et tu pourras les montrer en consultation.'))),
+    P(t('Dans Nacre, note ces jours en « Traces de sang ». Ils ne comptent pas comme des règles dans les prévisions, et tu pourras les montrer en consultation.'))),
 
   iron: () => page(t('Fer et règles abondantes'),
     P(t('Les règles font perdre du fer. Quand elles sont abondantes, les réserves peuvent baisser petit à petit jusqu\'à une carence, voire une anémie (manque de globules rouges). C\'est l\'une des causes les plus fréquentes d\'anémie dans le monde, et elle passe souvent inaperçue.')) +
@@ -141,7 +141,7 @@ export const libPages2: Record<string, () => string> = {
     ]) +
     H(t('Après')) +
     P(t('Les effets sont en général légers et passent vite : nausées, maux de tête, petits saignements. Les règles suivantes peuvent arriver un peu en avance ou en retard.')) +
-    P(t('<b>Fais un test de grossesse</b> si tes règles ont plus de 5 à 7 jours de retard, si elles sont inhabituelles, ou 3 semaines après le rapport.')) +
+    P(t('<b>Fais un test de grossesse</b> si tes règles ont plus de 7 jours de retard, si elles sont inhabituelles, ou 3 semaines après le rapport.')) +
     P(t('Si tu en as souvent besoin, ce n\'est pas un reproche : c\'est peut-être le signe qu\'une autre contraception t\'irait mieux. Le numéro ') + TEL('0800081111', '0800 08 11 11') + t(' (gratuit, anonyme) peut t\'orienter.'))),
 
   endometriosis: () => page(t('L\'endométriose'),

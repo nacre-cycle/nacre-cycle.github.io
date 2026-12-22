@@ -165,7 +165,7 @@ export const recapYear = () => { const T = today(); const m = Number(T.slice(5, 
 export function yearCard(s: State, a: Analysis): string {
   const y = recapYear();
   if (!y || s.demo || (s.settings as any).yearSeen === String(y) || yearStats(s, a, y).periods < 2) return '';
-  return `<section class="card glass" style="text-align:left"><p class="eyebrow">${t('Ton année {y}', { y })}</p><h3>${t('Ton année en résumé')}</h3><p class="small" style="margin:4px 0 10px">${t('Tes cycles, tes symptômes, ce que tu as noté. Calculé sur ton téléphone.')}</p><div class="row" style="gap:14px"><button class="btn small-btn" data-a="open" data-sheet="year" data-y="${y}">${t('Voir')}</button><button class="link" style="color:var(--ink2)" data-a="year-hide" data-y="${y}">${t('Plus tard')}</button></div></section>`;
+  return `<section class="card glass" style="text-align:left"><p class="eyebrow">${t('Ton année {y}', { y })}</p><h3>${t('Ton année en résumé')}</h3><p class="small" style="margin:4px 0 10px">${t('Tes cycles, tes symptômes, ce que tu as noté. Calculé sur ton téléphone.')}</p><div class="row" style="gap:14px"><button class="btn small-btn" data-a="open" data-sheet="year" data-y="${y}">${t('Voir')}</button><button class="link" style="color:var(--ink2)" data-a="year-hide" data-y="${y}">${t('Masquer')}</button></div></section>`;
 }
 on('year-hide', (el) => commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }));
 sheetView('year', (sh) => {
@@ -246,7 +246,7 @@ sheetView('contr', (sh) => {
     : `<button class="kickbtn" data-a="contr-start">${t('Début')}</button>`}</div>
   ${regular ? `<section class="card glass alert urgent"><b>${t('Contractions régulières et rapprochées')}</b><p class="small" style="margin:4px 0 0">${t('Suis les consignes de ta maternité, ou appelle-la maintenant.')}</p></section>` : ''}
   ${rows ? `<section class="list glass">${rows}</section><div class="center"><button class="link" style="color:var(--ink2)" data-a="contr-clear">${t('Effacer la liste d\'aujourd\'hui')}</button></div>` : ''}
-  <p class="small" style="margin-top:14px;color:var(--danger)"><b>${t('Avant 37 SA, des contractions régulières, même espacées : appelle ta maternité sans attendre.')}</b></p>
+  <p class="small" style="margin-top:14px;color:var(--danger)"><b>${t('Avant 37 SA (semaines comptées depuis tes dernières règles), des contractions régulières, même espacées : appelle ta maternité sans attendre.')}</b></p>
   <p class="small" style="margin-top:8px;color:var(--danger)">${t('Perte de liquide, saignement, fièvre, douleur continue, maux de tête qui durent, troubles de la vue ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.')}</p>`;
 });
 on('contr-start', () => { top().start = Date.now(); render(); if (navigator.vibrate) navigator.vibrate(20); });
@@ -272,7 +272,7 @@ export function postpartumMood(s: State): string {
   for (let i = 0; i < 14; i++) if ((s.days[addDays(today(), -i)]?.mood || []).some((m) => m === 'sad' || m === 'anxious' || m === 'low')) n++;
   if (n < 5) return '';
   if (s.profile.loss) return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Ce que tu traverses est lourd, et personne ne devrait le porter sans aide. Ta sage-femme, ton médecin ou une association peuvent t\'accompagner.')}</p><button class="link" data-a="art-open" data-page="help">${t('Ressources d\'aide')}</button></section>`;
-  return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Tu as noté une humeur triste, anxieuse ou sans énergie plusieurs jours ces deux dernières semaines. Après une naissance, c\'est fréquent, et ça se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI.')}</p><button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></section>`;
+  return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Tu as noté une humeur triste, anxieuse ou sans énergie plusieurs jours ces deux dernières semaines. Après une naissance, c\'est fréquent, et ça se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI (protection maternelle et infantile).')}</p><button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></section>`;
 }
 export function postpartumOvulation(s: State): string {
   const p = s.profile;
@@ -295,7 +295,7 @@ export const healthPages: Record<string, () => string> = {
     <p>${t('Signes qui méritent d\'en parler : douleur qui résiste aux antidouleurs habituels, douleur pendant les rapports, en allant aux toilettes pendant les règles, ou douleur qui s\'aggrave avec les années.')}</p>
     <p>${t('Le rapport de Nacre (Historique) aide à montrer l\'intensité et la fréquence de tes douleurs.')}</p></div>`,
   heavy: () => `<h2>${t('Règles abondantes')}</h2><div class="prose">
-    <p>${t('Tes règles sont peut-être trop abondantes si tu dois changer de protection toutes les heures ou presque pendant plusieurs heures, te lever la nuit pour en changer, si tu as des caillots plus gros qu\'une pièce de 2 €, ou si elles durent plus de 7 jours.')}</p>
+    <p>${t('Tes règles sont peut-être trop abondantes si tu dois changer de protection toutes les 1 à 2 heures, te lever la nuit pour en changer, si tu as des caillots plus gros qu\'une pièce de 2 €, ou si elles durent plus de 7 jours. Si tu traverses une protection toutes les heures pendant plusieurs heures, consulte en urgence.')}</p>
     <p>${t('Elles peuvent fatiguer et causer un manque de fer (anémie) : essoufflement, vertiges, grande fatigue. Des solutions existent : parles-en à un ou une professionnelle de santé.')}</p>
     <p>${t('Saignement très abondant avec malaise, vertiges forts ou pâleur : consulte en urgence.')}</p>
     <p><button class="link" data-a="open" data-sheet="info" data-page="iron">${t('Fer et règles abondantes')}</button></p></div>`,

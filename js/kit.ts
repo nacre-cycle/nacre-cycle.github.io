@@ -35,7 +35,7 @@ sheetView('kit', (sh) => {
   ${sugg.length ? `<p class="section-title" role="heading" aria-level="3">${t('Suggestions')}</p><div class="chips">${sugg.map((x) => `<button class="chip sm" data-a="kit-add" data-v="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>` : ''}
   <p class="section-title" role="heading" aria-level="3">${t('Autre chose')}</p>
   <div class="vadd"><input class="field" maxlength="40" placeholder="${t('Ex. : lingettes')}" value="${esc(sh.v || '')}" data-in="kit-v" data-enter="kit-add-own" aria-label="${t('Autre chose')}" autocomplete="off"><button class="btn sm" data-a="kit-add-own" aria-label="${t('Ajouter')}">${icon('plus', 18)}</button></div>
-  ${S.state.settings.remind.period ? '' : `<p class="small" style="margin:12px 2px">${t('Le rappel « règles bientôt » est désactivé : active-le dans Réglages › Rappels pour voir ton kit sur l\'accueil.')}</p>`}
+  ${S.state.settings.remind.period ? '' : `<p class="small" style="margin:12px 2px">${t('Le rappel « Règles à venir » est désactivé : active-le dans Réglages, Rappels, pour voir ton kit sur l\'accueil.')}</p>`}
   <button class="btn soft" data-a="sheet-close" style="margin-top:14px">${t('Terminé')}</button>`;
 });
 const add = (v: string) => {

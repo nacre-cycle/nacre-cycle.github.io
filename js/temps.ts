@@ -82,7 +82,7 @@ const tn3 = (n: number, out: number) => out === 1 ? t('{n} mesures, dont 1 exclu
 
 sheetView('temps', (sh) => {
   const head = `<h2>${t('Ma courbe de température')}</h2>`;
-  if (!isPlus()) return head + `<p class="muted">${t('Ligne de base, mesures exclues, glaire et tests sous la courbe, cycles précédents, export en image.')}</p>` + plusLock(t('Courbe de température détaillée'), t('Pour suivre la méthode symptothermique de près')) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+  if (!isPlus()) return head + `<p class="muted">${t('Ligne de base, mesures exclues, glaire et tests sous la courbe, cycles précédents, export en image.')}</p>` + plusLock(t('Courbe de température détaillée'), t('Pour suivre ta température et ta glaire de près')) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const list = spans();
   if (!list.length) return head + `<p class="muted">${t('Note le début de tes règles et ta température au réveil pour voir ta courbe.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const ci = Math.min(Number(sh.ci || 0), list.length - 1);
@@ -96,7 +96,7 @@ sheetView('temps', (sh) => {
   </section>
   <p class="small" style="margin:10px 2px">${t('Touche un point pour exclure une mesure faussée (fièvre, nuit courte, réveil tardif, alcool) ; touche-le à nouveau pour la remettre.')}</p>
   <button class="btn soft" data-a="tp-export">${icon('share', 18)} ${t('Enregistrer en image')}</button>
-  <p class="small muted" style="margin:10px 2px">${t('La symptothermie demande un apprentissage. Cette courbe aide à observer ; seule, elle ne sert pas de contraception.')}</p>
+  <p class="small muted" style="margin:10px 2px">${t('La symptothermie (suivre sa température et sa glaire) demande un apprentissage. Cette courbe aide à observer ; seule, elle ne sert pas de contraception.')}</p>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
 on('tp-cyc', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.ci = Math.max(0, Number(el.dataset.v)); render(); });

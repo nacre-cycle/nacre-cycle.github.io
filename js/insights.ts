@@ -68,7 +68,7 @@ function phaseInCycle(s: State, c: Cycle, d: string): Ph {
   return 'follicular';
 }
 const PH_NAMES = () => ({ period: t('Règles'), follicular: t('Folliculaire'), fertile: t('Fertile'), luteal: t('Lutéale') } as Record<Ph, string>);
-const PH_LONG = () => ({ period: t('pendant tes règles'), follicular: t('en phase folliculaire'), fertile: t('pendant ta fenêtre fertile estimée'), luteal: t('en phase lutéale') } as Record<Ph, string>);
+const PH_LONG = () => ({ period: t('pendant tes règles'), follicular: t('après tes règles (phase folliculaire)'), fertile: t('pendant ta fenêtre fertile estimée'), luteal: t('après l\'ovulation (phase lutéale)') } as Record<Ph, string>);
 
 type NumField = 'energy' | 'sleep' | 'stress' | 'libido' | 'pain';
 function byPhase(s: State, a: Analysis, f: NumField) {
@@ -107,7 +107,7 @@ function bars30(s: State, f: 'sleepH' | 'water', max: number, unit: string) {
 
 sheetView('trends', () => {
   const s = S.state, a = S.a, T = today();
-  let out = `<h2>${t('Courbes et tendances')}</h2><p class="muted">${t('Ce que tes saisies racontent, calculé sur ton téléphone.')}</p>`;
+  let out = `<h2>${t('Courbes')}</h2><p class="muted">${t('Ce que tes saisies racontent, calculé sur ton téléphone.')}</p>`;
   let any = false;
   // Selon la phase.
   const fields: [NumField, string, string[]][] = [

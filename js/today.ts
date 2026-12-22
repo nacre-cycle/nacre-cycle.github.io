@@ -143,7 +143,7 @@ function nextCard() {
       : HORMONAL.includes(c) ? t('Tu prends une contraception hormonale : demande vite à une sage-femme, à un ou une médecin ou en pharmacie s\'il faut l\'arrêter. L\'avoir prise en début de grossesse n\'est pas connu pour nuire.') : '';
     return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
       <button class="btn soft" data-a="m-set" data-v="pregnancy">${t('Passer en mode grossesse')}</button>
-      <div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="art-open" data-page="earlypreg">${t('Les premiers signes')}</button><button class="link" data-a="art-open" data-page="ivg">${t('L\'IVG en France')}</button><button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ce n\'est plus d\'actualité')}</button></div></section>`;
+      <div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="art-open" data-page="earlypreg">${t('Les premiers signes')}</button><button class="link" data-a="art-open" data-page="ivg">${t('L\'IVG en France')}</button><button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
   }
   // Périménopause : au-delà de 60 jours, un « retard de 160 jours » n'aurait aucun sens.
   if (periFirst()) return periCard();
@@ -151,11 +151,11 @@ function nextCard() {
     return `<section class="card glass"><p class="eyebrow">${t('Traitement hormonal')}</p><h3>${t('Pas de prévision pour l\'instant')}</h3><p class="muted">${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${t('la testostérone n\'est pas une contraception. Une grossesse reste possible en cas de rapport pénis-vagin, même sans règles.')}</p><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
   }
   if (a.kind === 'suppressed') {
-    return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Les saignements peuvent être imprévisibles avec ta contraception. Tu peux quand même tout noter : ton historique reste utile, par exemple pour en parler à un ou une professionnelle de santé.')}</p>${['pill', 'ring', 'patch'].includes(S.state.profile.contra) && !S.state.profile.regimen ? `<p class="small" style="margin-top:8px">${t('Ta contraception a une semaine de pause ? Indique-le, et Nacre te dira quand tombe ton saignement.')} <button class="link" data-a="open" data-sheet="contra">${t('Ma contraception')}</button></p>` : ''}</section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Avec ta contraception, les saignements peuvent être imprévisibles. Tu peux quand même les noter, pour toi ou pour une consultation.')}</p>${['pill', 'ring', 'patch'].includes(S.state.profile.contra) && !S.state.profile.regimen ? `<p class="small" style="margin-top:8px">${t('Ta contraception a une semaine de pause ? Indique-le, et Nacre te dira quand tombe ton saignement.')} <button class="link" data-a="open" data-sheet="contra">${t('Ma contraception')}</button></p>` : ''}</section>`;
   }
   if (a.kind === 'pregnancy') {
     const ref = a.pregRef;
-    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé à partir du premier jour de tes dernières règles (40 semaines). En France, la date retenue est une semaine plus tard (41 SA) : {d}. Ton suivi médical donnera la date de référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : '';
+    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé depuis le premier jour de tes dernières règles (40 semaines). En France, on compte une semaine de plus : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : '';
     return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p>${due}<h3>${t('Prévisions en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. Si tu saignes ou si tu as une douleur forte, demande un avis médical sans attendre.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
   // Date connue mais mode déjà changé : pendant 6 semaines, cette carte reste plus juste que « Pas encore de prévision ».
@@ -244,7 +244,7 @@ function remindersHtml() {
   // Règles bientôt.
   if (s.settings.remind.period && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
     const d = diff(T, a.next.from);
-    if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer d\'ici {n} jour.', 'Tes règles pourraient commencer d\'ici {n} jours.')}</p>${kitCard(a.next.from)}</section>`;
+    if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
   }
   out += visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.

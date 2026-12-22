@@ -27,18 +27,18 @@ export const libPages: Record<string, () => string> = {
     P(t('Ces infections sont très fréquentes et se soignent bien. Elles ne sont pas un signe de manque d\'hygiène.')) +
     H(t('Mycose')) + P(t('Démangeaisons, brûlures, pertes blanches et épaisses. Elle est favorisée par les antibiotiques, la grossesse ou l\'humidité. Des traitements existent en pharmacie ; si c\'est la première fois, si ça revient souvent, si tu es enceinte, si tu allaites ou si tu as moins de 16 ans, consulte.')) +
     H(t('Vaginose bactérienne')) + P(t('Pertes grisâtres avec une odeur de poisson, souvent plus forte après les rapports. Elle se traite avec un médicament sur ordonnance.')) +
-    H(t('Infections sexuellement transmissibles')) + P(t('Beaucoup ne donnent aucun symptôme. Un dépistage est conseillé après un rapport sans préservatif ou avec un nouveau ou une nouvelle partenaire ; en France, il est gratuit dans les CeGIDD, et possible sans ordonnance en laboratoire (gratuit avant 26 ans ; ensuite, le test du VIH est gratuit et les autres sont remboursés en partie).')) +
+    H(t('Infections sexuellement transmissibles')) + P(t('Beaucoup ne donnent aucun symptôme. Un dépistage est conseillé après un rapport sans préservatif ou avec un nouveau ou une nouvelle partenaire ; en France, il est gratuit dans les CeGIDD (centres de dépistage), et possible sans ordonnance en laboratoire (gratuit avant 26 ans ; ensuite, le test du VIH est gratuit et les autres sont remboursés en partie).')) +
     P(t('Évite les douches vaginales et les savons parfumés : ils déséquilibrent la flore et favorisent les infections.'))),
   contraception: () => page(t('Choisir sa contraception'),
     P(t('Il n\'y a pas de contraception idéale pour tout le monde. La meilleure est celle qui te convient, et que tu peux utiliser sans difficulté.')) +
     UL([t('<b>Préservatif</b> : la seule méthode qui protège aussi des infections sexuellement transmissibles.'), t('<b>Pilule</b> : à prendre chaque jour ; efficace si on l\'oublie rarement.'), t('<b>Stérilet (DIU) hormonal ou au cuivre</b> : posé pour plusieurs années, très efficace, on n\'y pense plus.'), t('<b>Implant</b> : un petit bâtonnet sous la peau du bras, pour 3 ans environ.'), t('<b>Anneau, patch, injection</b> : des hormones, avec un rythme mensuel, hebdomadaire ou trimestriel.')]) +
     P(t('Les méthodes avec œstrogènes (pilule combinée, anneau, patch) ne conviennent pas à tout le monde : signale si tu fumes, si tu as des migraines avec aura, ou un antécédent de phlébite, d\'embolie ou d\'AVC, chez toi ou dans ta famille.')) +
     P(t('Les méthodes basées sur le calendrier ou les applications sont beaucoup moins fiables. La fenêtre fertile de Nacre est une estimation : elle ne doit pas servir de contraception.')) +
-    P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, la contraception est gratuite jusqu\'à 26 ans.'))),
+    P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, la contraception est gratuite avant 26 ans.'))),
   conceive: () => page(t('Essayer d\'avoir un bébé'),
     P(t('Pour une personne en bonne santé de moins de 35 ans, environ 8 couples sur 10 obtiennent une grossesse en un an.')) +
     UL([t('Les rapports tous les 2 à 3 jours tout au long du cycle suffisent : pas besoin de viser un jour précis.'), t('Les jours les plus favorables sont les 2 à 3 jours avant l\'ovulation.'), t('Commence l\'acide folique (vitamine B9) au moins un mois avant d\'essayer : il protège le développement du bébé.'), t('Arrêter le tabac et l\'alcool aide, pour les deux partenaires.')]) +
-    P(t('Les tests d\'ovulation, la glaire et la température (mode conception de Nacre) aident à repérer la période fertile.')) +
+    P(t('Les tests d\'ovulation, la glaire et la température (situation « Je souhaite une grossesse ») aident à repérer la période fertile.')) +
     P(t('Consulte après un an d\'essais, ou après 6 mois à partir de 35 ans, ou plus tôt si tes cycles sont très irréguliers ou douloureux.'))),
   earlypreg: () => page(t('Premiers signes de grossesse'),
     P(t('Le signe le plus fréquent est un retard de règles. D\'autres signes peuvent apparaître : seins tendus, nausées, fatigue, envies fréquentes d\'uriner. Ils ressemblent souvent à ceux d\'avant les règles.')) +
@@ -75,7 +75,7 @@ export const libPages: Record<string, () => string> = {
     P(t('En périménopause, les sueurs nocturnes gênent souvent le sommeil : il existe des solutions, parles-en.'))),
   mood: () => page(t('Humeur et cycle'),
     P(t('Les variations d\'humeur au fil du cycle sont fréquentes : irritabilité, tristesse ou anxiété en fin de cycle, plus d\'élan après les règles.')) +
-    P(t('Quand ces changements sont très forts, au point de gêner les relations, le travail ou les études, et qu\'ils disparaissent quelques jours après le début des règles, on parle de trouble dysphorique prémenstruel (TDPM). Il se soigne.')) +
+    P(t('Quand ces changements sont très forts, au point de gêner les relations, le travail ou les études, et qu\'ils disparaissent quelques jours après le début des règles, on parle de trouble dysphorique prémenstruel. Il se soigne.')) +
     P(t('Noter ton humeur dans Nacre pendant 2 ou 3 cycles aide à voir si elle suit ton cycle. L\'« Analyse par symptôme » le montre.')) +
     P(t('<b>Si tu as des idées noires, n\'attends pas</b> : en France, le 3114 répond jour et nuit, gratuitement.'))),
   menopause: () => page(t('La ménopause'),
@@ -106,7 +106,7 @@ const LIB = () => [
     ['sport', t('Sport et cycle'), t('Bouger pendant les règles')],
     ['food', t('Alimentation, fer et cycle'), t('Fatigue, envies de sucré')],
     ['sleep', t('Sommeil et cycle'), t('Mieux dormir avant les règles')],
-    ['mood', t('Humeur et cycle'), t('Variations normales et TDPM')],
+    ['mood', t('Humeur et cycle'), t('Variations normales, et quand en parler')],
   ]],
   [t('Contraception'), [
     ['contraception', t('Choisir sa contraception'), t('Les méthodes, en bref')],

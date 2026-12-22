@@ -16,7 +16,7 @@ export const ALERT_LABELS: Record<string, string> = {
   A4: 'Règles longues',
   A5: 'Flux très abondant',
   A6: 'Retard',
-  A7: 'Plus de règles depuis 3 mois',
+  A7: 'Pas de règles depuis 3 mois',
   A8: 'Saignements entre les règles',
   A9: 'Douleurs fortes répétées',
   A10: 'Saignement après la ménopause',
@@ -118,7 +118,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Retard : fin de la fourchette + 5 jours.
   if (a.kind === 'normal' && !pp && !peri && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
-    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Ça peut venir du stress, d\'un voyage, d\'une maladie, du sport, d\'un changement de poids, ou d\'une grossesse. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
+    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 
   // Plus de règles depuis 90 jours.
@@ -126,10 +126,10 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   if (!a.ptest && !hormonalSupp && !pp && !p.breastfeeding && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
     if (peri) {
       if ((a.daysSinceLast ?? 0) < 365) {
-        out.push({ id: 'A7', key: a.lastStart, title: 'Plus de règles depuis 3 mois', text: 'Ça fait plus de 3 mois sans règles. Pendant la périménopause, c\'est fréquent. On parle de ménopause après 12 mois sans règles. Si tu as un doute ou des symptômes gênants, tu peux en parler à un ou une professionnelle de santé.' });
+        out.push({ id: 'A7', key: a.lastStart, title: 'Pas de règles depuis 3 mois', text: 'Ça fait plus de 3 mois sans règles. Pendant la périménopause, c\'est fréquent. On parle de ménopause après 12 mois sans règles. Si tu as un doute ou des symptômes gênants, tu peux en parler à un ou une professionnelle de santé.' });
       }
     } else {
-      out.push({ id: 'A7', key: a.lastStart, title: 'Plus de règles depuis 3 mois', text: age !== null && age >= 45 ? 'Ça fait 3 mois sans règles. Après 45 ans, la périménopause est une cause fréquente, mais pas la seule : une grossesse reste possible. Un avis médical aide à y voir clair. Tu peux aussi passer Nacre en mode périménopause dans « Ma situation ».' : 'Ça fait 3 mois sans règles. Les causes possibles sont nombreuses (stress, sport intense, alimentation, poids, grossesse…). Un avis médical est conseillé.' });
+      out.push({ id: 'A7', key: a.lastStart, title: 'Pas de règles depuis 3 mois', text: age !== null && age >= 45 ? 'Ça fait 3 mois sans règles. Après 45 ans, la périménopause est une cause fréquente, mais pas la seule : une grossesse reste possible. Un avis médical aide à y voir clair. Tu peux aussi passer Nacre en mode périménopause dans « Ma situation ».' : 'Ça fait 3 mois sans règles. Les causes possibles sont nombreuses (stress, sport intense, alimentation, poids, grossesse…). Un avis médical est conseillé.' });
     }
   }
 

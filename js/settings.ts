@@ -94,8 +94,8 @@ screen('settings', () => {
     ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
     ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
     ${prot ? li('key', t('Faux code'), store.hasDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
-    ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas d\'emblème, textes neutres'), 'set-discreet', st.discreet)}
-    ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut : l\'app se verrouille et s\'efface de l\'écran') : t('Ajoute d\'abord un code : sans lui, Nacre se rouvre sans rien demander'), 'set-qexit', !!st.quickExit)}
+    ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas de logo, textes neutres'), 'set-discreet', st.discreet)}
+    ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
     ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}
   </section>
   <p class="section-title" role="heading" aria-level="2">${t('Apparence')}</p>
@@ -113,12 +113,12 @@ screen('settings', () => {
   <p class="section-title" role="heading" aria-level="2">${t('Mes données')}</p>
   <section class="list glass">
     ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: fmtStamp(st.lastExport) }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
-    ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip'), 'data-a="open" data-sheet="import"')}
+    ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip, Apple Santé'), 'data-a="open" data-sheet="import"')}
     ${li('file', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
-    ${li('print', t('Rapport pour un ou une professionnelle de santé'), '', 'data-a="open" data-sheet="report"')}
+    ${li('print', t('Rapport pour ma consultation'), '', 'data-a="open" data-sheet="report"')}
     ${li('calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-a="open" data-sheet="ics"')}
     ${li('heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-a="open" data-sheet="partner"')}
-    ${s.demo ? li('trash', t('Retirer les données de démonstration'), '', 'data-a="demo-off"') : ''}
+    ${s.demo ? li('trash', t('Tout retirer (démonstration et mes notes)'), '', 'data-a="demo-off"') : ''}
     ${li('trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-a="open" data-sheet="wipe"')}
   </section>
   <p class="section-title" role="heading" aria-level="2">${t('Aide')}</p>
@@ -211,7 +211,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   if (p && c === 'injection') dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
     <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${[8, 10, 12, 13].map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || 12) === w}">${t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
   if (p && (c === 'hiud' || c === 'copper' || c === 'implant')) dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la pose')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
-    <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te le rappellera avant l\'échéance.')}</p>`;
+    <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te préviendra avant la fin.')}</p>`;
   if (p && c === 'pill' && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Premier jour de ta plaquette actuelle')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change"><p class="small">${t('Facultatif : sert seulement à suivre ton stock de plaquettes.')}</p>`;
   if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">`;
   return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${reg}${dates}`;
@@ -300,7 +300,7 @@ sheetView('categories', () => {
   ${row('meds', 'pill', t('Médicaments'), t('Antidouleurs, fer…'))}
   ${row('dis', 'drop', t('Pertes'), '')}
   ${row('sex', 'heart', t('Rapports'), t('Masqué par défaut'))}
-  ${row('temp', 'temp', t('Température, tests, glaire'), t('Toujours affichés en mode grossesse souhaitée'))}
+  ${row('temp', 'temp', t('Température, tests, glaire'), t('Toujours affichés si tu souhaites une grossesse'))}
   <section class="list glass" style="margin-top:12px">${li('spark', t('Mes symptômes'), t('Masquer, ajouter, symptômes en plus'), 'data-a="open" data-sheet="custom" data-kind="sym"')}${li('smile', t('Mes humeurs'), t('Masquer, ajouter'), 'data-a="open" data-sheet="custom" data-kind="mood"')}${li('note', t('Mes étiquettes'), t('Tes propres mots-clés'), 'data-a="open" data-sheet="custom" data-kind="tags"')}</section>
   <button class="btn" data-a="sheet-close">${t('Terminé')}</button>`;
 });
