@@ -151,6 +151,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['bell', t('Mes rappels'), t('Rendez-vous, traitement, ce que tu veux'), 'data-sheet="myrem"'],
   ['pill', t('Ma contraception'), t('Pilule, stérilet, implant, anneau, patch'), 'data-sheet="contra"'],
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
+  ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
   ['note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-sheet="categories"'],
   ['print', t('Rapport pour un ou une professionnelle de santé'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"'],
   ['file', t('Exporter en tableau (CSV)'), t('Excel, tableur'), 'data-sheet="csv"'],

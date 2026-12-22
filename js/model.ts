@@ -108,6 +108,8 @@ export interface Settings {
   recapSeen?: string; // résumé de fin de règles déjà masqué (début des règles)
   reviewSeen?: string; // bilan du cycle déjà vu (début du cycle)
   read?: string[]; // articles de la bibliothèque déjà lus
+  home?: string[]; // accueil : ordre des cartes (0.74)
+  homeOff?: string[]; // cartes masquées
   noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »
   notif?: boolean; // notifications (best effort)
   notifBg?: boolean; // rappels en arrière-plan acceptés par le navigateur
@@ -170,7 +172,7 @@ export function normalize(s: any): State {
   settings.show = typed(d.settings.show, s.settings?.show);
   settings.remind = typed(d.settings.remind, s.settings?.remind);
   const st = settings as any; // réglages facultatifs (absents des valeurs par défaut)
-  for (const k of ['read']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
+  for (const k of ['read', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
   for (const k of ['seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
@@ -182,7 +184,7 @@ export function normalize(s: any): State {
   list('moments', (m) => str(m.id) && str(m.label) && isIso(m.from) && isIso(m.to));
   list('myRem', (r) => str(r.id) && str(r.label) && isIso(r.date) && ['none', 'week', 'month', 'cycle'].includes(r.rep) && (r.done === undefined || Array.isArray(r.done)));
   list('visits', (v) => str(v.id) && isIso(v.date) && str(v.who) && Array.isArray(v.q) && v.q.every((q: any) => obj(q) && str(q.x)) && (v.notes === undefined || str(v.notes)));
-  for (const k of ['tags', 'customSym', 'customMood', 'hiddenSym', 'hiddenMood']) if (Array.isArray(st[k])) st[k] = st[k].filter(str);
+  for (const k of ['tags', 'customSym', 'customMood', 'hiddenSym', 'hiddenMood', 'home', 'homeOff']) if (Array.isArray(st[k])) st[k] = st[k].filter(str);
   const profile = typed(d.profile, s.profile);
   // 0.70.57 : mêmes bornes que les réglages (15 à 90 j, 1 à 15 j) ; une valeur hors limites (sauvegarde modifiée) faussait les prévisions.
   for (const [k, lo, hi] of [['cycleLen', 15, 90], ['periodLen', 1, 15]] as const) {

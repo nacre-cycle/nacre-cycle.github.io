@@ -10,6 +10,7 @@ import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
 import { detailBtn, dropDetail } from './pain.ts';
+import { homeOrder } from './home.ts';
 import { sayBar } from './ask.ts';
 import { signalLine, weekChances } from './chances.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
@@ -239,8 +240,9 @@ screen('today', () => {
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
+  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => forecastCard(s, a), care: () => selfCareCard(s, a), article: () => dailyArticle(s, a) };
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${whatsNewCard()}${remindersHtml()}${periodRecap()}${nextCard()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${quickCard()}${S.ringSel ? '' : phaseCard(S.state, a)}${forecastCard(s, a)}${selfCareCard(s, a)}${dailyArticle(s, a)}${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${whatsNewCard()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) + pregnancyPlan(a) + pregnancyTools() : ''}${homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */
