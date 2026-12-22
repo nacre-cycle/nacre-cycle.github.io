@@ -10,11 +10,12 @@ import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLa
 import { searchArticles } from './library.ts';
 import { isEmptyDay, type Day, type Flow, type State } from './model.ts';
 import { actLabel, prodLabel } from './more.ts';
+import { dropDetail, impactLabel, whenLabel } from './pain.ts';
 import { fold, understand, type Ask, type Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 
-const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas'] as const;
-const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
+const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
+const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
 const three = (a: string, b: string, c: string) => (n: any) => [a, b, c][Number(n) - 1] ?? String(n);
 /** « Flux : Moyen », avec l'espace avant les deux-points en français seulement. */
 const nv = (n: string, v: any) => n + (getLang() === 'fr' ? '\u00a0: ' : ': ') + v;
@@ -23,6 +24,7 @@ function scalar(f: string, v: any): string {
   switch (f) {
     case 'flow': return nv(t('Flux'), flowLabel(v as Flow));
     case 'pain': return nv(t('Douleur'), painLabel(v));
+    case 'painImpact': return nv(t('Journée'), impactLabel(v));
     case 'sleep': return nv(t('Sommeil'), three(t('Mauvais'), t('Moyen'), t('Bon'))(v));
     case 'energy': return nv(t('Énergie'), three(t('Basse'), t('Moyenne'), t('Haute'))(v));
     case 'stress': return nv(t('Stress'), three(t('Faible'), t('Moyen'), t('Élevé'))(v));
@@ -154,6 +156,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['file', t('Exporter en tableau (CSV)'), t('Excel, tableur'), 'data-sheet="csv"'],
   ['calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-sheet="ics"'],
   ['heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-sheet="partner"'],
+  ['pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'), 'data-sheet="painlog"'],
   ['search', t('Analyse par symptôme'), t('Quand ça revient'), 'data-sheet="symstats"'],
   ['sun', t('Courbes'), t('Énergie, sommeil, stress'), 'data-sheet="trends"'],
   ['info', t('Quand consulter ?'), t('Ce que tes notes signalent'), 'data-sheet="consult"'],
@@ -241,7 +244,7 @@ on('say-save', () => {
         if ((LISTS as readonly string[]).includes(b.f)) {
           d[b.f] = [...new Set([...(d[b.f] || []), b.v])];
           if (b.f === 'sym' && said.days.find((x) => x.date === date)!.patch.symHi?.includes(b.v)) d.symHi = [...new Set([...(d.symHi || []), b.v])];
-        } else { d[b.f] = b.v; if (b.f === 'pain' && !b.v) delete d.painAreas; if (b.f === 'flow') delete d.auto; }
+        } else { d[b.f] = b.v; if (b.f === 'pain' && !b.v) dropDetail(d); if (b.f === 'flow') delete d.auto; }
         if (SHOW[b.f]) s.settings.show[SHOW[b.f]] = true;
       }
       if (d.painAreas?.length && !d.pain) delete d.painAreas;

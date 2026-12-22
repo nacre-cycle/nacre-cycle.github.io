@@ -9,6 +9,7 @@ import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isE
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
 import { moreEntry } from './more.ts';
+import { detailBtn, dropDetail } from './pain.ts';
 import { usualKeys } from './ringtouch.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
@@ -51,7 +52,7 @@ sheetView('day', (sh) => {
   const nNoted = (d.flow ? 1 : 0) + (d.pain !== undefined ? 1 : 0) + (d.sym?.length || 0) + (d.mood?.length || 0) + (d.tags?.length || 0) + (d.note ? 1 : 0);
   const jump = [['flow', t('Flux')], ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
-  const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${PAIN_AREAS.map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div></div>` : '';
+  const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${[...PAIN_AREAS, ...(d.painAreas || []).filter((k) => !PAIN_AREAS.includes(k))].map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>${detailBtn(date, d)}</div>` : '';
   const hi = (k: string) => !!d.symHi?.includes(k);
   const syms = symList(date).map((k) => chip('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="hi-b" aria-hidden="true">++</span><span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k) ? 'hi' : '')).join('');
   const moods = moodList(date).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
@@ -133,7 +134,7 @@ on('d-flow', (el) => edit((d) => {
 on('d-pain', (el) => edit((d) => {
   const v = Number(el.dataset.v);
   if (d.pain === v) delete d.pain; else d.pain = v;
-  if (!d.pain) delete d.painAreas;
+  if (!d.pain) dropDetail(d);
 }));
 on('d-toggle', (el) => edit((d) => {
   const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds' | 'tags' | 'act' | 'prod';

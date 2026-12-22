@@ -9,6 +9,7 @@ import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
+import { detailBtn, dropDetail } from './pain.ts';
 import { sayBar } from './ask.ts';
 import { signalLine, weekChances } from './chances.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
@@ -248,6 +249,7 @@ function hardDayCard() {
     <b>${t('Journée difficile ?')}</b>
     <p class="small" style="margin:4px 0 12px">${t('Tu as noté une douleur forte. Prends soin de toi : le reste peut attendre.')}</p>
     <div class="hd-acts">
+      <button class="hd" data-a="open" data-sheet="pain">${icon('pulse', 20)}<span>${t('Préciser ma douleur')}</span></button>
       <button class="hd" data-a="open" data-sheet="breathe">${icon('leaf', 20)}<span>${t('Respirer 2 minutes')}</span></button>
       <button class="hd" data-a="open" data-sheet="info" data-page="pain">${icon('heart', 20)}<span>${t('Ce qui peut soulager')}</span></button>
       <button class="hd" data-a="open" data-sheet="consult">${icon('info', 20)}<span>${t('Quand consulter ?')}</span></button>
@@ -269,7 +271,7 @@ function quickCard() {
   return `<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
     ${sayBar()}
-    <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>
+    <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${detailBtn(T, d)}
     <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}</div>
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}</div>
     ${S.state.profile.mode === 'conception' ? `<p class="qlab">${icon('drop', 15)}${t('Glaire')}</p><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => `<button class="chip" data-a="q-mucus" data-v="${k}" aria-pressed="${d.mucus === k}">${mucusLabel(k)}</button>`).join('')}</div>` : ''}
@@ -293,7 +295,7 @@ on('q-toggle', (el) => editToday((d) => {
   if (!d[f]!.length) delete d[f];
 }));
 on('q-mucus', (el) => editToday((d) => { const v = el.dataset.v!; if (d.mucus === v) delete d.mucus; else d.mucus = v; }));
-on('q-pain', (el) => editToday((d) => { const v = Number(el.dataset.v); if (d.pain === v) delete d.pain; else d.pain = v; if (!d.pain) delete d.painAreas; }));
+on('q-pain', (el) => editToday((d) => { const v = Number(el.dataset.v); if (d.pain === v) delete d.pain; else d.pain = v; if (!d.pain) dropDetail(d); }));
 on('q-copy', () => {
   const y = S.state.days[addDays(today(), -1)] || {};
   editToday((d) => {

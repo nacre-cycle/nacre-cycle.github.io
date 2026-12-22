@@ -12,7 +12,7 @@ export const symLabel = (k: string) => ({
 export const moodLabel = (k: string) => ({
   calm: t('Calme'), happy: t('Joie'), irritable: t('Irritable'), anxious: t('Anxiété'), sad: t('Triste'), sensitive: t('Sensible'), low: t('Sans énergie'),
 } as Record<string, string>)[k] ?? k;
-export const areaLabel = (k: string) => ({ belly: t('Ventre'), back: t('Dos'), head: t('Tête'), breasts: t('Poitrine'), legs: t('Jambes') } as Record<string, string>)[k] ?? k;
+export const areaLabel = (k: string) => ({ belly: t('Ventre'), back: t('Dos'), head: t('Tête'), breasts: t('Poitrine'), legs: t('Jambes'), lowbelly: t('Bas du ventre'), sideR: t('Côté droit'), sideL: t('Côté gauche'), pelvis: t('Vulve, vagin'), lowback: t('Bas du dos'), buttocks: t('Fesses, sacrum'), shoulders: t('Épaules') } as Record<string, string>)[k] ?? k;
 export const disLabel = (k: string) => ({ dry: t('Sèches'), sticky: t('Collantes'), creamy: t('Crémeuses'), eggwhite: t('Filantes (blanc d\'œuf)'), unusual: t('Inhabituelles') } as Record<string, string>)[k] ?? k;
 export const medLabel = (k: string) => ({ painkiller: t('Antidouleur'), antiinflam: t('Anti-inflammatoire'), iron: t('Fer'), other: t('Autre médicament') } as Record<string, string>)[k] ?? k;
 export const mucusLabel = (k: string) => ({ dry: t('Sèche'), sticky: t('Collante'), creamy: t('Crémeuse'), watery: t('Aqueuse'), eggwhite: t('Blanc d\'œuf') } as Record<string, string>)[k] ?? k;

@@ -206,6 +206,7 @@ screen('history', () => {
     ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
     ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
     ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
+    ${tile('painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'))}
     ${tile('symstats', 'search', t('Par symptôme'), t('Quand ça revient'))}
     ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
     ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}

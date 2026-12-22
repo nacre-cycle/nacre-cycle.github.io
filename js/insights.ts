@@ -9,6 +9,8 @@ import { t, tn, fmtDM, fmtNum } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import type { Analysis, Cycle } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
+import { painSigns } from './pain.ts';
+import { painSummary } from './painsum.ts';
 import { habitsSoon } from './extras.ts';
 
 /* ---------- Prévision : ce que tu notes souvent à ce moment du cycle ---------- */
@@ -207,6 +209,11 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
     if (painful >= 2) out.push({ title: t('Douleurs fortes pendant les règles'), why: t('Notées pendant {n} de tes {m} dernières règles.', { n: painful, m: ps.length }), page: 'pain' });
     const heavy = ps.filter((p) => p.len > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2).length;
     if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }), page: 'heavy' });
+  }
+  // Journal de la douleur (0.73) : signes notés sur 6 mois.
+  if (!out.some((f) => f.page === 'pain')) {
+    const sg = painSigns(painSummary(s, a, addDays(a.today, -183), a.today));
+    if (sg.length) out.push({ title: t('Douleurs à faire évaluer'), why: sg[0] + (sg.length > 1 ? ' ' + tn(sg.length - 1, '(et {n} autre signe)', '(et {n} autres signes)') : ''), page: 'endometriosis' });
   }
   // Score de flux (PBAC) de 100 ou plus sur des règles récentes.
   const scored = a.periods.slice(-3).map((p) => periodScore(s, p)).filter((n): n is number => n !== null);

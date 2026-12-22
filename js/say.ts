@@ -8,7 +8,7 @@ export const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u
 const LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT' };
 
 /** Ce qu'une phrase dit d'une journée : champs simples, et listes à ajouter. */
-export type Patch = Partial<Pick<Day, 'flow' | 'pain' | 'sleep' | 'sleepH' | 'energy' | 'stress' | 'libido' | 'temp' | 'weight' | 'water' | 'sex' | 'pill' | 'lh' | 'ptest' | 'mucus' | 'dis' | 'night' | 'painAreas' | 'sym' | 'symHi' | 'mood' | 'act' | 'meds' | 'prod' | 'tags'>>;
+export type Patch = Partial<Pick<Day, 'flow' | 'pain' | 'sleep' | 'sleepH' | 'energy' | 'stress' | 'libido' | 'temp' | 'weight' | 'water' | 'sex' | 'pill' | 'painWhen' | 'painImpact' | 'lh' | 'ptest' | 'mucus' | 'dis' | 'night' | 'painAreas' | 'sym' | 'symHi' | 'mood' | 'act' | 'meds' | 'prod' | 'tags'>>;
 export type Ask =
   | { k: 'next' | 'last' | 'late' | 'fertile' | 'length' | 'day' }
   | { k: 'on'; date: string }
@@ -141,6 +141,8 @@ function toPatch(parts: Part[], test: string): Patch {
     for (const { k, neg, lvl } of part.found) {
       const i = k.indexOf(':'), f = i < 0 ? k : k.slice(0, i), v = i < 0 ? '' : k.slice(i + 1);
       if (k === 'nopain') p.pain ??= 0;
+      else if (f === 'when') { p.pain ??= 2; add('painWhen', v); }
+      else if (f === 'impact') p.painImpact = Math.max(p.painImpact || 0, Number(v));
       else if (f === 'pain') {
         if (neg) p.pain ??= 0;
         else { p.pain = Math.max(p.pain || 0, lvl >= 2 ? 3 : lvl === 0 ? 1 : 2); if (v) add('painAreas', v); }

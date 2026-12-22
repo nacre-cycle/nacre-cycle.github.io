@@ -23,6 +23,8 @@ export function testSay(eq, ok) {
   note('fr', 'Jambes sans repos et voyage le 12', [['12-12', { sym: ['Jambes sans repos'], tags: ['Voyage'] }]]);
   note('fr', 'test d\'ovulation positif', [['12-22', { lh: 'pos' }]]);
   note('fr', 'rapport non protégé samedi', [['12-19', { sex: 'unprotected' }]]);
+  note('fr', 'mal en urinant, pas pu travailler', [['12-22', { pain: 2, painWhen: ['urine'], painImpact: 2 }]]);
+  note('en', 'pain during sex yesterday', [['12-21', { pain: 2, painWhen: ['sex'] }]]);
   note('fr', 'crampes demain', []); // rien dans le futur
   note('fr', 'réunion avec Paul', []);
   ask('fr', 'Quand arrivent mes prochaines règles ?', { k: 'next' });

@@ -1,7 +1,7 @@
 // Tests de la logique de Nacre : prévisions, alertes, chiffrement, import. Lancer : npm test
 // Seuls les calculs sont testés (pas l'affichage). Node lit directement les fichiers TypeScript.
 import { addDays, diff, setToday, APP_VERSION } from '../js/core.ts';
-import { defaultState, normalize } from '../js/model.ts';
+import { cleanDays as cleanDays0, defaultState, normalize } from '../js/model.ts';
 import { fit, given, lengthDist, lutealOf, shortest } from '../js/predict.ts';
 import { analyze, chanceWithin, periods, tempShift, stats } from '../js/cycles.ts';
 import { computeAlerts } from '../js/alerts.ts';
@@ -683,6 +683,25 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   ok(diff(calm.center, b.center) >= 4 && diff(calm.center, b.center) <= 6, 'ovulation tardive : la date centrale suit (ovulation + 13 j)');
   ok(b.fertile.to >= addDays(last, 20) && b.fertile.from <= calm.fertile.from, 'hors projet de grossesse, la fenêtre fertile s\'élargit, jamais ne se resserre');
   s.profile.mode = 'perimenopause'; ok(!analyze(s, addDays(last, 32)).fertile, 'périménopause : fenêtre fertile toujours masquée');
+}
+/* ---------- Journal de la douleur (0.73) ---------- */
+{
+  const { painSummary } = await import('../js/painsum.ts');
+  const { s, starts, last } = make([28, 28, 28]);
+  for (const st of starts) { s.days[st] = { ...s.days[st], pain: 3, painAreas: ['lowbelly', 'lowback'], painWhen: ['stool'], painImpact: 2, painRelief: 1 }; s.days[addDays(st, 1)] = { ...s.days[addDays(st, 1)], pain: 1, painAreas: ['lowbelly'] }; }
+  s.days[addDays(starts[1], 14)] = { pain: 2, painWhen: ['sex'] };
+  s.days[addDays(starts[1], 15)] = { pain: 0, painAreas: ['head'] };
+  const T = addDays(last, 4), a = analyze(s, T), p = painSummary(s, a, starts[0], T);
+  eq([p.days, p.strong, p.stopped, p.outside], [9, 4, 4, 1], 'douleur : jours, forts, perturbés, hors règles');
+  eq([p.zones, p.when, p.relief], [{ lowbelly: 8, lowback: 4 }, { stool: 4, sex: 1 }, [0, 4, 0, 0]], 'douleur : zones, moments, soulagement (un jour sans douleur ne compte pas)');
+  eq(p.byCycle.map((c) => [c.days, c.strong]), [[2, 1], [3, 1], [2, 1], [2, 1]], 'douleur : jours par cycle');
+  eq(painSummary(s, a, addDays(T, -2), T).days, 0, 'douleur : période sans douleur');
+  // Aller-retour CSV, avec les nouveaux champs et le flux très abondant (perdu à la réimportation avant 0.73).
+  const { csvText, readNacreCsv } = await import('../js/csv.ts');
+  const d0 = { '2026-03-01': { flow: 'xheavy', pain: 3, painAreas: ['lowbelly', 'sideR'], painKind: ['stab'], painWhen: ['sex', 'urine'], painImpact: 0, painRelief: 3 } };
+  const back = readNacreCsv?.(csvText(d0, { notes: true }));
+  if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
+  eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
 /* ---------- Dis-le à Nacre (0.72) ---------- */
 {

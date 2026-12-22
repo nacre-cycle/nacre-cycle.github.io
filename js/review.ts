@@ -102,6 +102,7 @@ export function suggestedQuestions(): string[] {
   const fl = consultFlags(S.state, S.a);
   const q: string[] = fl.map((f) => {
     switch (f.page) {
+      case 'endometriosis':
       case 'pain': return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');
       case 'heavy': return t('Mes règles sont abondantes ou j\'ai des saignements entre les règles : faut-il vérifier mon taux de fer ou faire une échographie ?');
       case 'pcos': return t('Mes cycles sont très courts ou très longs : faut-il chercher une cause (thyroïde, SOPK, autre) ?');

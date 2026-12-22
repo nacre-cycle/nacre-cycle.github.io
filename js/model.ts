@@ -12,6 +12,10 @@ export interface Day {
   auto?: boolean; // jour de règles rempli automatiquement (« Mes règles sont finies »)
   pain?: number; // 0 aucune · 1 légère · 2 moyenne · 3 forte
   painAreas?: string[];
+  painKind?: string[]; // type de douleur (0.73)
+  painWhen?: string[]; // moments : rapport, selle, urine…
+  painImpact?: number; // 0 rien · 1 gêne · 2 activités annulées · 3 au lit
+  painRelief?: number; // médicament : 1 n'a pas soulagé · 2 un peu · 3 oui
   sym?: string[];
   symHi?: string[]; // symptômes d'intensité forte (appui long, 0.67)
   mood?: string[];
@@ -226,8 +230,8 @@ function typed<T extends object>(def: T, v: unknown): T {
 
 // 0.70.41 : une sauvegarde abîmée ou modifiée à la main (symptômes en texte, température « abc », date impossible…)
 // faisait planter l'affichage. On garde tout ce qui est lisible et on écarte seulement les valeurs du mauvais type.
-const LISTS = ['painAreas', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
-const NUMS = ['pain', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
+const LISTS = ['painAreas', 'painKind', 'painWhen', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
+const NUMS = ['pain', 'painImpact', 'painRelief', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
 const TEXTS = ['dis', 'sex', 'pill', 'lh', 'mucus', 'ptest', 'lochia', 'note'];
 const okDate = (k: string) => isIso(k);
 export function cleanDay(v: any): Day | null {

@@ -2,7 +2,7 @@
 // comme les exports des autres apps) ; listes séparées par « | ». Les notes ne sont incluses que si on le demande.
 import type { Day } from './model.ts';
 
-export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'note'];
+export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'pain_type', 'pain_when', 'pain_impact', 'pain_relief', 'note'];
 
 // 0.70.53 : une cellule qui commence par = + - @ (une note « =LIEN(…) » par exemple) serait exécutée comme une formule
 // par Excel ou LibreOffice. On la fait précéder d'une apostrophe (règle OWASP) ; les nombres ne sont pas touchés.
@@ -17,7 +17,7 @@ export function csvText(days: Record<string, Day>, opts: { from?: string; notes:
     if (opts.from && d < opts.from) continue;
     const x = days[d];
     const pb = x.pbac ? Object.entries(x.pbac).filter(([, n]) => n).map(([k, n]) => `${k}:${n}`).join('|') : '';
-    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi)];
+    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.painRelief];
     if (opts.notes) row.push(x.note);
     if (row.slice(1).every((v) => v === undefined || v === '' || v === null)) continue; // jour sans rien d'exportable
     lines.push(row.map(q).join(','));
@@ -67,10 +67,14 @@ export function readNacreCsv(text: string): Record<string, Day> {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
     const x: Day = {};
     const set = <K extends keyof Day>(k: K, v: Day[K] | undefined) => { if (v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) x[k] = v; };
-    if (['spotting', 'light', 'medium', 'heavy'].includes(g('flow'))) x.flow = g('flow') as Day['flow'];
+    if (['spotting', 'light', 'medium', 'heavy', 'xheavy'].includes(g('flow'))) x.flow = g('flow') as Day['flow'];
     if (g('pbac')) { const pb: Record<string, number> = {}; for (const it of list(g('pbac'))) { const [k, n] = it.split(':'); if (/^(pl|pm|ph|tl|tm|th|cs|cl|fl)$/.test(k) && Number(n) > 0) pb[k] = Number(n); } if (Object.keys(pb).length) x.pbac = pb; }
     set('pain', lvl(g('pain')));
     set('painAreas', list(g('pain_areas')));
+    set('painKind', list(g('pain_type')));
+    set('painWhen', list(g('pain_when')));
+    set('painImpact', lvl(g('pain_impact')));
+    set('painRelief', lvl(g('pain_relief')) || undefined);
     set('sym', list(g('symptoms')));
     set('symHi', list(g('symptoms_strong')).filter((k) => x.sym?.includes(k)));
     set('mood', list(g('mood')));
