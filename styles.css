@@ -1007,3 +1007,11 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 
 /* Oubli ou rapport à risque (0.79) */
 .ug-res ol { margin: 6px 0 8px; padding-left: 20px; } .ug-res li { margin: 8px 0; font-size: 14px; line-height: 1.45; } .ug-res li::marker { font-weight: 700; color: var(--ink2); }
+
+/* Périménopause (0.80) */
+.pe-dots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin: 10px 0 12px; }
+.pe-dots i { height: 10px; border-radius: 5px; background: var(--line); } .pe-dots i.on { background: var(--lilac); }
+.pe-s { margin-top: 14px; } .pe-s b { font-size: 14px; font-weight: 600; }
+.pe-b { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: end; margin-top: 4px; }
+.pe-b span { display: flex; flex-direction: column; align-items: center; min-width: 0; } .pe-b em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink2); }
+.pe-b i { width: 100%; max-width: 30px; border-radius: 6px; background: var(--lilac); margin: 3px 0 4px; } .pe-b small { font-size: 11px; color: var(--ink3); }

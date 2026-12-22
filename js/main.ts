@@ -18,6 +18,7 @@ import './insights.ts';
 import './home.ts';
 import './cyclelab.ts';
 import './urgent.ts';
+import './peri.ts';
 import './plus.ts';
 import './safety.ts';
 import './review.ts';

@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.80', [t('Périménopause : un compteur des mois sans règles à la place du « retard », et tes signes mois par mois (bouffées de chaleur, sueurs, sommeil, humeur).')]],
   ['0.79', [t('Oubli ou rapport à risque ? Quelques questions, puis quoi faire maintenant : pilule oubliée, contraception d\'urgence, délais.')]],
   ['0.78', [t('Avant mes règles : compare la semaine avant et la semaine après tes règles, pour savoir si tes jours difficiles viennent du cycle.')]],
   ['0.77', [t('Ta semaine à venir : les symptômes probables pour chacun des 7 prochains jours, d\'après tes propres cycles.')]],

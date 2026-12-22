@@ -703,6 +703,16 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- Périménopause (0.80) ---------- */
+{
+  const { monthsBetween, periSummary } = await import('../js/perisum.ts');
+  eq([monthsBetween('2026-01-15', '2026-02-14'), monthsBetween('2026-01-15', '2026-02-15'), monthsBetween('2025-12-31', '2026-12-30'), monthsBetween('2025-12-31', '2026-12-31')], [0, 1, 11, 12], 'mois entiers sans règles');
+  const { s, last } = make([30, 45], { mode: 'perimenopause' });
+  const T = addDays(last, 200); s.days[addDays(T, -3)] = { hot: 3, night: true, sleep: 1, mood: ['irritable'] }; s.days[addDays(T, -2)] = { sym: ['hotflash'] };
+  const p = periSummary(s, analyze(s, T));
+  eq([p.months, p.full, p.rows.length, p.rows.reduce((x, r) => x + r.hot, 0), p.rows.reduce((x, r) => x + r.night, 0)], [6, false, 6, 2, 1], 'périménopause : mois et signes comptés');
+  ok(periSummary(s, analyze(s, addDays(last, 400))).full, 'périménopause : 12 mois atteints');
+}
 /* ---------- Oubli ou rapport à risque (0.79) ---------- */
 {
   const { advice } = await import('../js/urgentrules.ts');

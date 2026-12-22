@@ -96,6 +96,7 @@ function answer(ask: Ask): string {
   const why = go(t('Pourquoi ces dates ?'), 'data-sheet="why"');
   if (ask.k === 'next' || ask.k === 'late') {
     if (!a.next) return none;
+    if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
     if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : ''), why);
     const w = chanceWithin(a, 7);
     if (a.late > 0) return ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) + (w !== null ? ' ' + t('D\'ici une semaine : {o}, hors grossesse.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
@@ -162,6 +163,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-sheet="reminders"'],
   ['bell', t('Mes rappels'), t('Rendez-vous, traitement, ce que tu veux'), 'data-sheet="myrem"'],
   ['pill', t('Ma contraception'), t('Pilule, stérilet, implant, anneau, patch'), 'data-sheet="contra"'],
+  ['temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"'],
   ['sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-sheet="urgent"'],
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
   ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
