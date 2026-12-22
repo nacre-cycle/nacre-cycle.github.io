@@ -10,7 +10,7 @@ import { telBtns } from './tel.ts';
 import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
 import { NOAINS, articleTitle } from './library.ts';
-import { AFTERSEX, SHOTDONE, SHOTLATE, AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence } from './signs.ts';
+import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence } from './signs.ts';
 
 export type Care = 'distress' | 'violence' | 'risk' | 'pill' | 'loss' | 'preg' | 'uti' | 'undo' | 'between' | 'stopped' | 'ended';
 const w = (alts: string) => new RegExp(`(?<![a-z])(?:${alts})`);
@@ -105,7 +105,6 @@ export function careFix(q: string, said: Said, yesterday: string, today: string)
   if (crampsOnly(f)) for (const d of days) { delete d.patch.flow; if (d.patch.pain === undefined || STRONGPAIN.test(f)) d.patch.pain = STRONGPAIN.test(f) ? 3 : 2; }
   if (SPOTW.test(f)) for (const d of days) if (d.patch.flow === 'medium') d.patch.flow = 'spotting';
   if (WENTOFF.test(f)) for (const d of days) delete d.patch.flow;
-  if (AFTERSEX.test(f)) for (const d of days) if (d.patch.flow) d.patch.flow = 'spotting';
   if (/lendemain|morning after|plan b|dia despues|dia seguinte|danach|giorno dopo|ellaone|norlevo/.test(f)) for (const d of days) delete d.patch.pill; // ce n'est pas la pilule quotidienne ; le rapport, lui, reste noté
   const kin = /(?<![a-z])(?:ma|my|mi|minha|meine|mia) (?:fille|soeur|mere|copine|amie|daughter|sister|mum|mom|friend|hija|hermana|madre|amiga|filha|irma|mae|tochter|schwester|mutter|freundin|figlia|sorella|mamma|amica)(?![a-z])/.test(f), when = /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? yesterday : today;
   const put = (k: 'sym' | 'mood' | 'meds' | 'painWhen', v: string) => { const d = days[0] || (days.push({ date: when, patch: {} }), days[0]), xs = ((d.patch as any)[k] ||= []); if (!xs.includes(v)) xs.push(v); };
@@ -149,8 +148,7 @@ export function careFix(q: string, said: Said, yesterday: string, today: string)
     }
   }
   const late = !said.ask && !days.length && LATE.test(f) && !arrived(f);
-  const next = !said.ask && /(?<![a-z])(?:quando (?:vai|que vai|e que) desce|quand (?:est ce que )?(?:ca|elles) (?:va|vont) (?:arriver|venir)|when (?:am i|will i) (?:due|come on))/.test(f);
-  return { ...said, ask: late ? { k: 'late' } : next ? { k: 'next' } : said.ask, days: days.filter((d) => Object.keys(d.patch).length).sort((a, b) => (a.date < b.date ? -1 : 1)) };
+  return { ...said, ask: late ? { k: 'late' } : said.ask, days: days.filter((d) => Object.keys(d.patch).length).sort((a, b) => (a.date < b.date ? -1 : 1)) };
 }
 /** Singulier et langage SMS : « g mes regle » se lit « j'ai mes règles ». */
 export const tidy = (q: string) => (getLang() === 'fr' ? q.replace(/(?<![\p{L}])(mes|les|des|mé|mais)\s+r([eèé])gle(?![\p{L}])/giu, 'mes r$2gles') : q);
@@ -210,10 +208,6 @@ export function careHtml(q: string, said: Said): string {
   if (AFTERYEAR(f)) out += card('', t('Saignement après la ménopause'), t('Un saignement après un an ou plus sans règles se montre rapidement à un ou une médecin, même léger, même une seule fois. C\'est souvent sans gravité, mais il faut en chercher la cause.'), art(t('La ménopause'), 'menopause'));
   if (STOOLBLOOD(f)) out += card('info', t('Du sang dans les selles'), t('Montre-le à un ou une médecin dans les jours qui viennent, même s\'il revient avec tes règles. S\'il y en a beaucoup, ou avec un malaise, appelle le 15 ou le 112.'), art(t('L\'endométriose'), 'endometriosis'));
   if (ECTAKEN.test(f)) out += card('info', t('Pilule du lendemain prise'), t('Elle ne protège pas des rapports suivants : préservatif jusqu\'aux prochaines règles. Si tu as vomi dans les 3 heures, demande vite en pharmacie s\'il faut en reprendre une. Fais un test si tes règles ont plus de 7 jours de retard, ou 3 semaines après le rapport.'), art(t('La contraception d\'urgence'), 'ec'));
-  if (AFTERSEX.test(f) && mode !== 'pregnancy' && !isPreg(f)) out += card('info', t('Saigner après un rapport'), t('C\'est souvent sans gravité, mais parles-en à un ou une médecin, surtout si ça se répète : un examen du col ou un dépistage peut être utile. Saignement abondant : appelle le 15 ou le 112.'), (articleTitle('painsex') ? art(articleTitle('painsex'), 'painsex') : ''));
-  const inj = S.state.profile.contra === 'injection';
-  if (SHOTLATE.test(f)) out += card('info', t('Injection en retard'), t('Elle ne protège peut-être plus. Préservatif dès maintenant, et contacte vite la personne qui te suit ou une pharmacie : le délai toléré dépend du produit.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="other"'));
-  else if (inj && SHOTDONE.test(f)) out += card('info', t('Injection faite'), t('Mets la date à jour, pour que le prochain rappel tombe juste.'), link(t('Mettre à jour'), 'data-sheet="contra"'));
   if (TSS(f)) out += card('', t('Signes d\'urgence'), t('C\'est le moment de changer. Fièvre soudaine, éruption, malaise, vomissements ou diarrhée : retire-la et appelle le 15 ou le 112.'), telBtns() + (articleTitle('tampon') ? art(articleTitle('tampon'), 'tampon') : ''));
   const bleeds = BLEED.test(f.replace(NOTBLEED, ' ')), sos = telBtns() + link(t('Signes d\'urgence'), 'data-sheet="info" data-page="emergency"');
   const came = arrived(f), hoped = came && hopedNot(f);

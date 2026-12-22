@@ -203,13 +203,5 @@ export const EXTRA: [RegExp, 'sym' | 'mood' | 'meds' | 'night' | 'when' | 'flow'
   [w('drenched in sweat|(?:soaked|sweated through) (?:the |my )(?:sheets|pyjamas|pajamas)|night sweats|empap\\w* (?:las sabanas|el pijama)|nassgeschwitzt|sudore notturno|lenzuola bagnate|draps trempes'), 'night', '1'],
   [w('(?:pris|took|taken|tome|tomei|genommen|preso|prendo) (?:\\w+ ){0,2}oki(?![a-z])|brufen|aulin|moment act|enantyum|dolalgial|voltaren|ponstan|buscofen'), 'meds', 'antiinflam'], [w('ho preso un moment(?! )'), 'meds', 'antiinflam'],
   [w('(?:faccio|fare) la cacca|andando (?:in bagno|di corpo)|when i (?:poo|poop)|beim (?:kacken|stuhlgang)|quand je fais caca|al hacer caca|quando faco coco'), 'when', 'stool'],
-  [w('ciclo (?:abbondante|fortissimo)|(?:primo|secondo) giorno (?:di|del) ciclo|ciclo oggi|oggi (?:il )?ciclo'), 'flow', 'medium'],
-  [w('dolores musculares|muscle aches|dores musculares|muskelschmerzen|dolori muscolari|douleurs musculaires'), 'sym', 'muscles'],
   [w('flood\\w* through|se me sale (?:todo|por todos lados)|vazando tudo|lauft (?:alles )?durch'), 'flow', 'xheavy'],
 ];
-
-/** Saigner après un rapport : des traces, et un avis à demander. */
-export const AFTERSEX = w('(?:saign\\w*|sang) (?:\\w+ ){0,3}apres (?:les |un |le |mes )?(?:rapports?|sexe|l amour)|bleed\\w* (?:\\w+ ){0,2}after (?:having )?sex|sangr\\w* (?:\\w+ ){0,3}(?:despues de|depois d\\w*|tras) (?:\\w+ )?(?:relacion\\w*|relacao|relacoes|sexo|transar)|blut\\w* (?:\\w+ ){0,2}nach dem sex|(?:perdo sangue|sanguin\\w*) (?:\\w+ ){0,2}dopo (?:i |un |il )?(?:rapport\\w|sesso)');
-/** L'injection contraceptive : faite, ou en retard. */
-export const SHOTDONE = w('(?:tomei|fiz|apliquei) (?:a |minha )?injecao|(?:j ai eu|fait|recu) (?:mon |ma |l )?(?:injection|piqure)(?! de (?:vaccin|fer))|had my (?:depo|injection|jab|shot)(?! (?:for|against))|me (?:puse|pusieron|han puesto) la inyeccion|(?:hatte|bekam|bekommen) (?:\\w+ )?(?:dreimonatsspritze|spritze)|fatto l iniezione');
-export const SHOTLATE = w('(?:esqueci|perdi|atras\\w*) (?:\\w+ ){0,3}injecao|injecao (?:\\w+ )?atrasad\\w*|(?:oublie|rate|retard) (?:\\w+ ){0,4}(?:injection|piqure)|injection (?:\\w+ )?en retard|(?:missed|late for|forgot) (?:my )?(?:depo|injection|jab|shot)|(?:olvide|retras\\w*) (?:\\w+ ){0,3}inyeccion|(?:spritze) (?:\\w+ )?(?:vergessen|verpasst|zu spat)|(?:dimenticat\\w|saltat\\w) l iniezione');
