@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.75', [t('Le cycle, jour par jour : un schéma animé montre ce qui se passe dans l\'utérus et les ovaires, avec les hormones, calé sur ta durée de cycle.')]],
   ['0.74', [t('Mon accueil : range les cartes dans l\'ordre que tu veux et masque celles qui ne te servent pas.')]],
   ['0.73', [t('Ma douleur : touche la silhouette là où tu as mal, dis comment, quand, et ce que ça change dans ta journée. Une synthèse claire à montrer en consultation, aussi dans le rapport.'), t('Correction : le flux « Très abondant » était perdu en réimportant un tableau CSV.')]],
   ['0.72', [t('Écris une phrase (« grosses crampes et mal de tête hier ») : Nacre comprend et te propose de la noter. Sans intelligence artificielle, sans connexion.'), t('Pose une question (« est-ce que j\'aurai mes règles à Noël ? », « combien de migraines ? ») : la réponse vient de tes propres notes.')]],

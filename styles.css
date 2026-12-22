@@ -959,3 +959,25 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .hm-mv button[disabled] { opacity: .25; }
 .hm-off .lt { opacity: .5; }
 .home-edit { font-weight: 500; color: var(--ink2); margin-top: 6px; min-height: 44px; }
+
+/* Le cycle, jour par jour (0.75) */
+.cl-head { display: flex; align-items: center; justify-content: space-between; min-height: 36px; }
+.cl-day { font-size: 26px; font-weight: 700; letter-spacing: -.03em; font-feature-settings: 'tnum' 1; }
+.cl-svg { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; }
+.cl-ut { fill: color-mix(in srgb, var(--rose) 16%, var(--skin)); stroke: color-mix(in srgb, var(--rose) 40%, var(--skin)); stroke-width: 1.5; }
+.cl-tube { fill: none; stroke: color-mix(in srgb, var(--rose) 24%, var(--skin)); stroke-width: 11; stroke-linecap: round; }
+.cl-fim { fill: none; stroke: color-mix(in srgb, var(--rose) 24%, var(--skin)); stroke-width: 4; stroke-linecap: round; }
+.cl-ov { fill: color-mix(in srgb, var(--lilac) 14%, var(--skin)); stroke: color-mix(in srgb, var(--lilac) 34%, var(--skin)); stroke-width: 1.5; }
+.cl-f { fill: color-mix(in srgb, var(--lilac) 45%, #fff); }
+.cl-f.big { fill: color-mix(in srgb, var(--lilac) 26%, #fff); stroke: var(--lilac); stroke-width: 1.4; }
+.cl-horm { display: block; margin-top: 4px; }
+.cl-ctl { display: flex; align-items: center; gap: 12px; margin: 4px 0; }
+.cl-ctl .iconbtn { background: linear-gradient(180deg, var(--btn1), var(--btn2)); color: var(--btn-ink); }
+.cl-ctl input { flex: 1; min-width: 0; height: 44px; accent-color: var(--lilac); }
+.cl-info h3 { margin: 0 0 6px; font-size: 17px; }
+.cl-info p { margin: 6px 0; font-size: 14px; color: var(--ink2); }
+.cl-info { min-height: 210px; }
+.cl-me { display: flex; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.cl-me .ic { color: var(--rose-tx); margin-top: 2px; }
+.cl-horm path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cl-horm .hE { stroke: var(--rose); } .cl-horm .hP { stroke: var(--lilac); } .cl-horm .hL { stroke: var(--amber); }

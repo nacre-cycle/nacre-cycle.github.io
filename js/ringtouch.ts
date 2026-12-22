@@ -94,7 +94,7 @@ function discSel(m: Model, i: number) {
 /* ---------- Courbe type des hormones ----------
    Allure moyenne d'un cycle (œstrogènes, progestérone, LH), recalée sur TA durée de cycle et ton ovulation estimée.
    Ce ne sont pas tes valeurs : seule une prise de sang les mesure. Sources : Reed & Carr, Endotext (NCBI, 2018). */
-function hormones(len: number, ov: number) {
+export function hormones(len: number, ov: number) {
   const W = 300, H = 64, n = Math.max(len, ov + 4);
   const x = (d: number) => 6 + (d / (n - 1)) * (W - 12);
   const g = (d: number, c: number, w: number) => Math.exp(-((d - c) ** 2) / (2 * w * w));

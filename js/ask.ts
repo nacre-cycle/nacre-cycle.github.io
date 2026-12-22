@@ -117,7 +117,7 @@ function answer(ask: Ask): string {
     if (a.kind === 'pregnancy' && a.pregnancyWeek !== null) return ans(`${t('Semaine')} ${a.pregnancyWeek}`, t('de grossesse'));
     if (a.cycleDay === null) return none;
     const ph = a.inPeriod ? t('Règles') : a.kind !== 'normal' || !phaseKnown(s, a) || !a.ovulation ? '' : T < a.ovulation.from ? t('Phase folliculaire') : T <= a.ovulation.to ? t('Autour de l\'ovulation') : t('Phase lutéale');
-    return ans(t('Jour {n} du cycle', { n: a.cycleDay }), ph ? ph + '.' : t('Depuis le {d}', { d: fmtShort(a.lastStart!) }) + '.', go(t('Le cycle expliqué'), 'data-sheet="info" data-page="phases"'));
+    return ans(t('Jour {n} du cycle', { n: a.cycleDay }), ph ? ph + '.' : t('Depuis le {d}', { d: fmtShort(a.lastStart!) }) + '.', go(t('Voir ce qui se passe'), 'data-sheet="cyclelab"'));
   }
   if (ask.k === 'on') {
     const r = a.kind === 'normal' ? momentRisk({ id: '', label: '', from: ask.date, to: ask.date }, a) : { p: -1, win: null };
@@ -158,6 +158,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-sheet="ics"'],
   ['heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-sheet="partner"'],
   ['pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'), 'data-sheet="painlog"'],
+  ['today', t('Le cycle, jour par jour'), t('Schéma animé, hormones, ovulation'), 'data-sheet="cyclelab"'],
   ['search', t('Analyse par symptôme'), t('Quand ça revient'), 'data-sheet="symstats"'],
   ['sun', t('Courbes'), t('Énergie, sommeil, stress'), 'data-sheet="trends"'],
   ['info', t('Quand consulter ?'), t('Ce que tes notes signalent'), 'data-sheet="consult"'],

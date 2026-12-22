@@ -82,7 +82,7 @@ export function phaseCard(s: State, a: Analysis): string {
   const [title, text] = p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];
-  return `<section class="card glass phase"><p class="eyebrow">${t('Ta phase aujourd\'hui')}</p><h3 style="margin:2px 0 4px">${title}</h3><p class="small" style="margin:0">${text} <button class="link" data-a="open" data-sheet="info" data-page="phases">${t('Le cycle expliqué')}</button></p></section>`;
+  return `<section class="card glass phase"><p class="eyebrow">${t('Ta phase aujourd\'hui')}</p><h3 style="margin:2px 0 4px">${title}</h3><p class="small" style="margin:0">${text} <button class="link" data-a="open" data-sheet="cyclelab">${t('Voir ce qui se passe')}</button></p></section>`;
 }
 
 /* ---------- Analyse par symptôme (carte de chaleur jour du cycle × cycle) ---------- */
@@ -263,7 +263,7 @@ on('year-share', async (el) => {
 
 /* ---------- Pages d'aide associées ---------- */
 export const morePages: Record<string, () => string> = {
-  phases: () => `<h2>${t('Le cycle expliqué')}</h2>
+  phases: () => `<h2>${t('Le cycle expliqué')}</h2><button class="btn soft" data-a="open" data-sheet="cyclelab">${icon('today', 18)} ${t('Le cycle, jour par jour')}</button>
     <p>${t('Un cycle commence le premier jour des règles et se termine la veille des suivantes. Chez l\'adulte, il dure le plus souvent entre 24 et 38 jours.')}</p>
     <h3>${t('Règles')}</h3><p>${t('La muqueuse de l\'utérus s\'élimine. Elles durent en général de 3 à 7 jours.')}</p>
     <h3>${t('Phase folliculaire')}</h3><p>${t('Un follicule mûrit dans l\'ovaire et les œstrogènes augmentent. Sa durée varie beaucoup d\'une personne à l\'autre : c\'est elle qui rend les cycles plus ou moins longs.')}</p>
