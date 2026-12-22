@@ -5,6 +5,8 @@ import type { State } from './model.ts';
 
 export interface PainSum {
   days: number; strong: number; // jours avec douleur, dont forte
+  told: number; // jours où la gêne a été précisée (sinon, on ne sait pas)
+  meds: number; // jours avec antidouleur ou anti-inflammatoire, douleur notée ou non
   stopped: number; // jours où des activités ont été annulées, ou au lit
   outside: number; // jours de douleur moyenne ou forte en dehors des règles (et de la veille)
   zones: Record<string, number>; kind: Record<string, number>; when: Record<string, number>;
@@ -12,7 +14,7 @@ export interface PainSum {
   byCycle: { start: string; days: number; strong: number }[];
 }
 export function painSummary(s: State, a: Analysis, from: string, to: string): PainSum {
-  const p: PainSum = { days: 0, strong: 0, stopped: 0, outside: 0, zones: {}, kind: {}, when: {}, relief: [0, 0, 0, 0], byCycle: [] };
+  const p: PainSum = { days: 0, strong: 0, told: 0, meds: 0, stopped: 0, outside: 0, zones: {}, kind: {}, when: {}, relief: [0, 0, 0, 0], byCycle: [] };
   const inc = (o: Record<string, number>, ks?: string[]) => { for (const k of ks || []) o[k] = (o[k] || 0) + 1; };
   const starts = a.periods.map((x) => x.start).filter((x) => x <= to);
   const by: Record<string, { start: string; days: number; strong: number }> = {};
@@ -21,9 +23,11 @@ export function painSummary(s: State, a: Analysis, from: string, to: string): Pa
   for (const d of Object.keys(s.days).sort()) {
     if (d < from || d > to) continue;
     const x = s.days[d];
+    if (x.meds?.some((m) => m === 'painkiller' || m === 'antiinflam')) p.meds++;
     if (!((x.pain || 0) > 0)) continue;
     p.days++;
     if (x.pain! >= 3) p.strong++;
+    if (x.painImpact !== undefined) p.told++;
     if ((x.painImpact || 0) >= 2) p.stopped++;
     if (x.pain! >= 2 && !spans.some((q) => d >= q.from && d <= q.to)) p.outside++;
     inc(p.zones, x.painAreas); inc(p.kind, x.painKind); inc(p.when, x.painWhen);

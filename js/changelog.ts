@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.96', [t('Rapport de consultation plus complet : test ou grossesse, dates de contraception, règles en cours, autres saignements, douleur et médicaments. « Quand consulter » reprend tout ce que l\'accueil signale.')]],
   ['0.95', [t('Sur l\'accueil, le bouton principal suit ton cycle : « Noter ma journée » la plupart du temps, « Mes règles ont commencé » quand elles approchent.')]],
   ['0.94', [t('Les rappels d\'anneau, de patch, d\'injection et de rendez-vous arrivent aussi en notification, et le mode discret ne laisse plus le nom de l\'app dans les fichiers. Une valeur mal tapée n\'efface plus l\'ancienne.')]],
   ['0.93', [t('Import de Flo, Clue et drip bien plus complet : intensité du flux jour par jour, symptômes, humeurs, tests, glaire, température et notes. Mensinator et Peri sont aussi acceptés.')]],

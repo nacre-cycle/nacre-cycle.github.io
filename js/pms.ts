@@ -33,6 +33,6 @@ sheetView('pms', () => {
 export function reportPms(): string {
   const p = pmsSummary(S.state, S.a);
   if (p.verdict === 'few' || p.verdict === 'none') return '';
-  return `<h2>${t('Humeur et symptômes, avant et après les règles')}</h2><p>${p.verdict === 'pre' ? t('Jours difficiles regroupés avant les règles sur {a} cycles suivis sur {n}.', { a: p.clear, n: p.cycles.length }) : p.verdict === 'more' ? t('Jours difficiles tout au long du cycle, plus fréquents avant les règles ({n} cycles suivis).', { n: p.cycles.length }) : t('Jours difficiles aussi fréquents après les règles qu\'avant ({n} cycles suivis).', { n: p.cycles.length })}</p>
+  return `<h2>${t('Humeur et symptômes, avant et après les règles')}</h2><p>${p.verdict === 'pre' ? t('Jours difficiles regroupés avant les règles sur {a} cycles suivis sur {n}.', { a: p.clear, n: p.cycles.length }) : p.verdict === 'more' ? t('Jours difficiles tout au long du cycle, plus fréquents avant les règles ({n} cycles suivis).', { n: p.cycles.length }) : p.verdict === 'after' ? t('Jours difficiles plus fréquents après les règles qu\'avant ({n} cycles suivis).', { n: p.cycles.length }) : t('Jours difficiles aussi fréquents après les règles qu\'avant ({n} cycles suivis).', { n: p.cycles.length })}</p>
   <table><thead><tr><th>${t('Signe')}</th><th>${t('7 jours avant')}</th><th>${t('Semaine après')}</th></tr></thead><tbody>${p.items.map((x) => `<tr><td>${esc(name(x.k))}</td><td>${pc(x.pre)} %</td><td>${pc(x.post)} %</td></tr>`).join('')}</tbody></table>`;
 }

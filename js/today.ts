@@ -99,7 +99,7 @@ function mainVisual() {
   // Sans cycle (contraception continue, traitement hormonal) : jours depuis le dernier saignement, plutôt qu'un « jour 153 du cycle ».
   if (a.kind === 'suppressed' && a.lastStart && a.cycleDay !== null && a.cycleDay > 60) {
     const n = diff(a.lastStart, today());
-    return ring(`<span class="n md">${n}</span><span class="k">${tn(n, 'jour sans saignement', 'jours sans saignement')}</span>`, '');
+    return ring(`<span class="n md">${n}</span><span class="k">${tn(n, 'jour sans règles', 'jours sans règles')}</span>`, '');
   }
   if (a.kind === 'suppressed' && !a.lastStart) {
     return ring(`${word(t('Nacre'))}<span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');

@@ -89,17 +89,18 @@ export function periods(days: Record<string, Day>): Period[] {
 }
 
 /** `usual` : durée habituelle déclarée, ou false si les cycles sont connus pour varier (peu d'historique : on ne signale alors rien de plus). */
-export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false): Cycle[] {
+export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false): Cycle[] {
   const cs: Cycle[] = [];
   for (let i = 0; i + 1 < ps.length; i++) {
     cs.push({ start: ps[i].start, next: ps[i + 1].start, length: diff(ps[i].start, ps[i + 1].start), period: ps[i], flagged: false, excluded: false });
   }
+  // Périménopause : 28 puis 70 jours, c'est courant ; un cycle court d'au moins 21 jours y est un vrai cycle.
   const med = median(cs.slice(-12).map((c) => c.length));
   // Avec un ou deux cycles, la médiane ne dit rien : on compare au plus court (28 puis 84 jours : deux règles oubliées), ou à la durée déclarée.
   const few = cs.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...cs.map((c) => c.length))) : 0;
   for (const c of cs) {
     // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
-    c.flagged = !kept.includes(c.start) && (c.length < 0.5 * med || c.length > 1.7 * med || (cs.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
+    c.flagged = !kept.includes(c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || c.length > 1.7 * med || (cs.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
     c.excluded = excluded.includes(c.start);
   }
   return cs;
@@ -212,7 +213,7 @@ function compute(s: State, today: string): Analysis {
     if (before.length) { lost0 = lost1 = before[0].start; for (const x of before) if (diff(lost1, x.start) <= 21) lost1 = x.start; }
   }
   const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21));
-  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen)
+  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause')
     .filter((c) => !birth || !(c.start <= birth && c.next > birth))
     .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0));
   // Après un accouchement, seuls les cycles qui suivent comptent.

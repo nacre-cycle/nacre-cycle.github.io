@@ -1,6 +1,5 @@
 // Bilan du cycle (Nacre+) et compléments du rapport santé (0.20.0, nuit du 2026-12-21).
 // Tout est calculé sur le téléphone à partir des saisies ; rien n'est envoyé.
-import { periodScore } from './flow.ts';
 import { S, on, sheetView, commit } from './app.ts';
 import { addDays, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
@@ -59,7 +58,7 @@ function reviewHtml(s: State, idx: number) {
     [String(c.length), t('jours de cycle')],
     [String(c.period.len), t('jours de règles')],
     [painTold(s.days, c.start, addDays(c.next, -1)) ? String(cur.pain) : '–', t('jours avec douleur')],
-    cur.sleep !== null ? [String(cur.sleep).replace('.', ','), t('h de sommeil en moyenne')] : [String(cur.strong), t('jours de douleur forte')],
+    cur.sleep !== null ? [String(cur.sleep).replace('.', ','), t('h de sommeil en moyenne')] : [painTold(s.days, c.start, addDays(c.next, -1)) ? String(cur.strong) : '–', t('jours de douleur forte')],
   ];
   const sy = top(cur.sym), mo = top(cur.mood);
   return `<p class="muted" style="margin-top:4px">${t('Du {a} au {b}', { a: fmtDMs(c.start), b: fmtDMs(addDays(c.next, -1)) })} · ${tn(cur.logged, '{n} jour noté', '{n} jours notés')}</p>
@@ -102,6 +101,15 @@ export function reportQuestions(): string {
 export function suggestedQuestions(): string[] {
   const fl = consultFlags(S.state, S.a);
   const q: string[] = fl.map((f) => {
+    // Une alerte urgente demande un appel, pas une question à garder pour plus tard.
+    if (f.urgent) return '';
+    if (f.id === 'ptest') return t('Mon test de grossesse est positif : quelles sont les prochaines étapes ?');
+    if (S.a.ptest) return '';
+    if (f.id === 'afterTest') return t('J\'ai saigné après un test de grossesse positif : faut-il un contrôle ?');
+    if (f.id === 'A10') return t('J\'ai saigné après plus d\'un an sans règles : quels examens faire ?');
+    if (f.id === 'A14') return t('Je n\'ai pas saigné pendant ma pause, après un oubli : que faut-il vérifier ?');
+    if (f.id === 'A6') return t('Mes règles ont du retard : que faut-il vérifier ?');
+    if (f.id === 'A3') return t('Mes cycles sont irréguliers : faut-il chercher une cause ?');
     switch (f.page) {
       case 'endometriosis': return t('J\'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?');
       case 'pain': return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');
@@ -112,8 +120,8 @@ export function suggestedQuestions(): string[] {
       default: return f.title;
     }
   });
-  if (S.state.profile.contra !== 'none' && S.a.kind !== 'pregnancy') q.push(t('Ma contraception actuelle est-elle toujours la plus adaptée pour moi ?'));
-  return q;
+  if (S.state.profile.contra !== 'none' && S.a.kind !== 'pregnancy' && !S.a.ptest) q.push(t('Ma contraception actuelle est-elle toujours la plus adaptée pour moi ?'));
+  return [...new Set(q.filter(Boolean))];
 }
 export function reportPlus(): string {
   if (!isPlus()) return '';
@@ -143,13 +151,13 @@ export function reportPlus(): string {
     .map(([k, v]) => `<tr><td>${esc(symLabel(k))}</td>${v.map((n) => `<td>${n} / ${cs.length}</td>`).join('')}</tr>`).join('');
   let heavyDays = 0, painDays = 0, strong = 0;
   for (const c of cs) for (let d = c.start; d < c.next; d = addDays(d, 1)) { const x2 = s.days[d]; if (x2?.flow === 'heavy' || x2?.flow === 'xheavy') heavyDays++; if (x2?.pain) { painDays++; if (x2.pain >= 3) strong++; } }
+  const told = cs.some((c) => painTold(s.days, c.start, addDays(c.next, -1)));
   const bleed = cs.reduce((p, c) => p + c.period.days.filter((d) => BLEED.includes(s.days[d]?.flow as any)).length, 0);
   return `<h2>${t('Durée des cycles')}</h2>${chart}
   <h2>${t('Symptômes selon le moment du cycle')}</h2>
   <p style="font-size:9pt">${t('Nombre de cycles où le symptôme a été noté au moins une fois.')}</p>
   <table><thead><tr><th>${t('Symptôme')}</th><th>${t('Pendant les règles')}</th><th>${t('7 jours avant')}</th><th>${t('Reste du cycle')}</th></tr></thead><tbody>${rows || `<tr><td colspan="4">–</td></tr>`}</tbody></table>
-  ${cs.some((c) => periodScore(s, c.period) !== null) ? `<h2>${t('Score de flux (PBAC) par règles')}</h2><p>${cs.map((c) => { const n = periodScore(s, c.period); return n === null ? '' : `${esc(fmtDMs(c.start))} : ${n}`; }).filter(Boolean).join(' · ')}</p><p style="font-size:9pt">${t('Méthode de Higham (1990) : 100 ou plus est un repère de règles abondantes.')}</p>` : ''}
   <h2>${t('Sur ces {n} cycles', { n: cs.length })}</h2>
-  <p>${t('Jours de saignement')} : ${bleed} · ${t('Jours de flux abondant')} : ${heavyDays} · ${t('Jours avec douleur')} : ${painDays} (${t('dont forte')} : ${strong})</p>
+  <p>${t('Jours de saignement')} : ${bleed} · ${t('Jours de flux abondant')} : ${heavyDays} · ${t('Jours avec douleur')} : ${told ? `${painDays} (${t('dont forte')} : ${strong})` : '–'}</p>
   <p style="font-size:9pt">${t('Période couverte : du {a} au {b}.', { a: fmtShort(cs[0].start), b: fmtShort(addDays(cs[cs.length - 1].next, -1)) })}</p>`;
 }

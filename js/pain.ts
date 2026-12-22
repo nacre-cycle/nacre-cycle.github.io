@@ -133,7 +133,7 @@ sheetView('painlog', (sh) => {
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
   const bars = p.byCycle.length >= 2 ? `<section class="card glass"><h3>${t('Jours douloureux par cycle')}</h3><div class="pl-bars" role="img" aria-label="${esc(p.byCycle.map((c) => `${fmtDM(c.start)} : ${c.days}`).join(', '))}">${p.byCycle.map((c) => { const mx = Math.max(...p.byCycle.map((x) => x.days), 1); return `<span><em>${c.days}</em><i style="height:${Math.round((c.days / mx) * 72) + 3}px"><u style="height:${c.days ? Math.round((c.strong / c.days) * 100) : 0}%"></u></i><b>${fmtDMs(c.start)}</b></span>`; }).join('')}</div><p class="small" style="margin:10px 0 0"><i class="lg pl-s"></i> ${t('douleur forte')} · <i class="lg pl-a"></i> ${t('légère ou moyenne')}</p></section>` : '';
   return `${head}
-    <section class="card glass pl-top"><div class="pl-nums">${cell(p.days, tn(p.days, 'jour douloureux', 'jours douloureux'))}${cell(p.strong, tn(p.strong, 'jour de douleur forte', 'jours de douleur forte'))}${cell(p.stopped, tn(p.stopped, 'journée perturbée', 'journées perturbées'))}</div></section>
+    <section class="card glass pl-top"><div class="pl-nums">${cell(p.days, tn(p.days, 'jour douloureux', 'jours douloureux'))}${cell(p.strong, tn(p.strong, 'jour de douleur forte', 'jours de douleur forte'))}${cell(p.told ? p.stopped : '–', tn(p.stopped, 'journée perturbée', 'journées perturbées'))}</div></section>
     ${signs.length ? `<section class="card glass alert"><h3>${t('À signaler en consultation')}</h3><ul class="pl-signs">${signs.map((x) => `<li>${x}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">${t('Une douleur qui empêche de vivre normalement n\'est pas une fatalité. Ces signes peuvent avoir plusieurs causes, dont l\'endométriose : seul un examen permet de savoir.')} <button class="link" data-a="art-open" data-page="endometriosis">${t('L\'endométriose')}</button></p></section>` : ''}
     ${zones ? `<section class="card glass"><h3>${t('Où tu as mal')}</h3>${bodyMap(heat(p.zones))}<p class="small" style="margin:8px 0 0">${t('Plus c\'est foncé, plus c\'est fréquent : {l}.', { l: topN(p.zones, areaLabel) })}</p></section>` : ''}
     ${bars}
@@ -146,10 +146,11 @@ on('pl-m', (el) => { S.sheets[S.sheets.length - 1].m = el.dataset.v; render(); }
 /** Partie « Douleur » du rapport imprimable (gratuite). */
 export function reportPain(s: State, a: Analysis): string {
   const T = today(), p = painSummary(s, a, addDays(T, -183), T);
-  if (!p.days || !(Object.keys(p.zones).length || p.stopped || Object.keys(p.when).length || Object.keys(p.kind).length)) return '';
+  if (!p.days) return '';
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
   return `<h2>${t('Douleur, 6 derniers mois')}</h2>
-  <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)')} · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}</p>
+  <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${p.told ? tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)') : t('gêne au quotidien non précisée')} · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}</p>
+  ${p.meds ? `<p>${tn(p.meds, '{n} jour avec un antidouleur ou un anti-inflammatoire', '{n} jours avec un antidouleur ou un anti-inflammatoire')}</p>` : ''}
   ${Object.keys(p.zones).length ? `${bodyMap(heat(p.zones))}<p>${t('Zones (nombre de jours)')} : ${topN(p.zones, areaLabel, 6)}</p>` : ''}
   ${Object.keys(p.kind).length ? `<p>${t('Type')} : ${topN(p.kind, kindLabel, 6)}</p>` : ''}
   ${Object.keys(p.when).length ? `<p>${t('Moments')} : ${topN(p.when, whenLabel, 5)}</p>` : ''}

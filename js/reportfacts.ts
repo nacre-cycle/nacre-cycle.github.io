@@ -1,0 +1,81 @@
+// Ce que le rapport de consultation doit dire d'abord (0.96) : grossesse, test, contraception et ses dates, saignements hors règles, règles en cours.
+// Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
+import { addDays, diff, esc } from './core.ts';
+import { lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period } from './cycles.ts';
+import { fmtShort, t, tn } from './i18n.ts';
+import { contraLabel, flowLabel, painLabel } from './labels.ts';
+import { HORMONAL, type State } from './model.ts';
+import { periodScore } from './flow.ts';
+
+const FL = ['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const;
+/** Règles notées après un test positif des 8 dernières semaines : sans doute la fin de cette grossesse, pas des règles. */
+export function afterTest(s: State, a: Analysis): { pos: string; from: string; to: string } | null {
+  const pos = a.kind === 'pregnancy' ? null : a.ptest || lastPositive(s, a.today, 56);
+  const first = pos && a.periods.find((p) => p.end >= pos);
+  if (!pos || !first) return null;
+  const run = a.periods.filter((p) => p.start >= first.start && diff(first.start, p.start) <= 21);
+  return { pos, from: first.start, to: run[run.length - 1].start };
+}
+/** Un saignement noté pendant une grossesse n'est pas des règles, et ne ferme pas un cycle. */
+export function beforePregnancy(s: State, a: Analysis): Analysis {
+  if (a.kind === 'pregnancy') {
+    const cut = a.pregRef ? addDays(a.pregRef, 10) : addDays(a.today, -21); // date inconnue : au moins les 3 dernières semaines
+    return { ...a, periods: a.periods.filter((p) => p.start <= cut), cycles: a.cycles.filter((c) => c.next <= cut) };
+  }
+  const x = afterTest(s, a);
+  if (!x) return a;
+  const out = (d: string) => d >= x.from && d <= x.to;
+  return { ...a, periods: a.periods.filter((p) => !out(p.start)), cycles: a.cycles.filter((c) => !out(c.start) && !out(c.next)) };
+}
+/** Un seul jour noté, jamais déclaré fini : la durée et le flux ne sont pas connus. */
+const known = (s: State, p: Period) => p.len > 1 || !!s.days[p.end]?.end;
+export const lenCell = (s: State, p: Period) => (known(s, p) ? String(p.len) : '–');
+export const flowCell = (s: State, p: Period) => (known(s, p) ? flowLabel(FL[maxFlow(s, p)]) : '–');
+
+/** Lignes du contexte, chacune avec sa date. `b` : analyse sans les saignements de grossesse. */
+export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
+  const p = s.profile, T = a.today, out: string[] = [];
+  const pos = a.ptest || (a.kind === 'pregnancy' ? null : lastPositive(s, T, 56));
+  if (pos) out.push(t('Test de grossesse positif le {d}.', { d: fmtShort(pos) }));
+  if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));
+  if (a.lossAt && p.pregEnd && diff(p.pregEnd, T) <= 365) out.push(t('Fin de grossesse notée le {d}.', { d: fmtShort(p.pregEnd) }));
+  if (p.birth && p.birth <= T && p.mode !== 'postpartum' && diff(p.birth, T) <= 365) out.push(`${t('Date de l\'accouchement')} : ${fmtShort(p.birth)}.`);
+  // Contraception : depuis quand, ou arrêtée quand.
+  if (p.contra !== 'none') {
+    if (p.contraDate) out.push(`${p.contra === 'injection' ? t('Date de la dernière injection') : t('Date de la pose')} : ${fmtShort(p.contraDate)}.`);
+    else if (p.contraSince) out.push(t('Contraception notée dans Nacre depuis le {d}.', { d: fmtShort(p.contraSince) }));
+  }
+  if (p.contraStop && !HORMONAL.includes(p.contra)) out.push(t('Contraception hormonale arrêtée le {d}', { d: fmtShort(p.contraStop) }) + (p.contraPrev ? ` (${contraLabel(p.contraPrev)})` : '') + '.');
+  if (p.contra === 'pill') {
+    const n = Object.keys(s.days).filter((d) => d > addDays(T, -91) && d <= T && s.days[d].pill === 'missed').length;
+    if (n) out.push(tn(n, '{n} comprimé noté comme oublié ces 3 derniers mois.', '{n} comprimés notés comme oubliés ces 3 derniers mois.'));
+  }
+  // Dernières règles : avant la grossesse s'il y en a une ; après une perte ou un arrêt, les dernières notées.
+  const lp = b.periods[b.periods.length - 1];
+  const last = a.kind === 'pregnancy' ? a.pregRef : p.mode === 'postpartum' ? a.lastStart : lp?.start || a.lastStart;
+  if (last) out.push(t('Dernières règles le {d}.', { d: fmtShort(last) }));
+  return out;
+}
+
+/** Saignements des 3 derniers mois qui ne sont pas dans les règles du rapport (traces, grossesse, après une naissance ou une perte). */
+export function otherBleeding(s: State, b: Analysis): string {
+  const T = b.today, inP = new Set(b.periods.flatMap((p) => p.days)), days: State['days'] = {};
+  for (const d in s.days) if (d > addDays(T, -91) && d <= T && s.days[d].flow && !inP.has(d)) days[d] = { flow: s.days[d].flow === 'spotting' ? 'light' : s.days[d].flow };
+  const runs = periods(days).reverse();
+  if (!runs.length) return '';
+  const n = Object.keys(days).length;
+  return `<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''} : ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}`;
+}
+
+/** Des règles sans cycle complet (les plus récentes, ou les dernières avant une grossesse) : la durée du cycle n'est pas connue. */
+export function periodRow(s: State, a: Analysis, b: Analysis, p: Period, sym: (from: string, to: string) => string): string {
+  const last = p === b.periods[b.periods.length - 1] && a.lastStart === p.start, pain = painTold(s.days, addDays(p.start, -1), p.end);
+  return `<tr><td>${fmtShort(p.start)}</td><td>${last && (a.next || a.inPeriod) ? t('en cours') : '–'}</td><td>${last && a.inPeriod && known(s, p) ? t('{n}, en cours', { n: p.len }) : lenCell(s, p)}</td><td>${flowCell(s, p)}</td><td>${pain ? painLabel(maxPain(s, addDays(p.start, -1), p.end)) : '–'}</td><td>${esc(sym(addDays(p.start, -1), last ? a.today : p.end))}</td></tr>`;
+}
+
+/** Score de flux et gros caillots, notés dans la fiche du jour (gratuit). */
+export function reportScore(s: State, b: Analysis): string {
+  const rows = b.periods.slice(-6).reverse().map((p) => ({ p, n: periodScore(s, p), c: p.days.reduce((x, d) => x + (s.days[d]?.pbac?.cl || 0), 0) })).filter((x) => x.n !== null);
+  if (!rows.length) return '';
+  return `<h2>${t('Score de flux (PBAC) par règles')}</h2><ul>${rows.map((x) => `<li>${fmtShort(x.p.start)} : ${x.n}${x.c ? ` (${t('gros caillots : {n}', { n: x.c })})` : ''}</li>`).join('')}</ul><p style="font-size:9pt">${t('Méthode de Higham (1990) : 100 ou plus est un repère de règles abondantes.')}</p>`;
+}

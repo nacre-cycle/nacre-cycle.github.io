@@ -3,11 +3,12 @@
 import { telBtns } from './tel.ts';
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
+import { beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore } from './reportfacts.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on, toast } from './app.ts';
 import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
-import { maxFlow, maxPain, stats, painTold } from './cycles.ts';
+import { maxPain, stats, painTold } from './cycles.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
 import { fullChances, signalLine } from './chances.ts';
@@ -16,7 +17,7 @@ import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
 import { libPages, ALL_PAGES } from './library.ts';
-import { confLabel, contraLabel, flowLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
+import { confLabel, contraLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
 import { reportPms } from './pms.ts';
 import { reportPain } from './pain.ts';
 import { reportTemp } from './temps.ts';
@@ -158,33 +159,34 @@ sheetView('alertlog', () => {
 
 /* ---------- Rapport pour un ou une professionnelle de santé ---------- */
 export function reportHtml() {
-  const s = S.state, a = S.a;
-  const st = stats(s, a);
+  const s = S.state, a = S.a, b = beforePregnancy(s, a);
+  const st = stats(s, b);
   const p = s.profile;
-  const cs = a.cycles.slice(-12).reverse();
+  const cs = b.cycles.slice(-12).reverse(), total = b.cycles.filter((c) => !c.excluded && !c.flagged).length;
   const symCount = (from: string, to: string) => {
     const c: Record<string, number> = {}, hi: Record<string, number> = {};
     for (let d = from; d <= to; d = addDays(d, 1)) for (const k of s.days[d]?.sym || []) { c[k] = (c[k] || 0) + 1; if (s.days[d]?.symHi?.includes(k)) hi[k] = (hi[k] || 0) + 1; }
     return Object.entries(c).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => symLabel(k) + (hi[k] ? ' ++' : '')).join(', ');
   };
-  const rows = cs.map((c) => {
-    const fl = maxFlow(s, c.period);
-    return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${c.period.len}</td><td>${flowLabel((['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const)[fl])}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
+  const from = b.periods.slice(-13)[0]?.start, rows = [...b.periods].reverse().filter((x) => x.start >= from!).map((x) => {
+    const c = cs.find((y) => y.start === x.start);
+    if (!c) return periodRow(s, a, b, x, symCount);
+    return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${lenCell(s, c.period)}</td><td>${flowCell(s, c.period)}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
   const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
   return `<h1>${t('Résumé du cycle menstruel')}</h1>
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>
   <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')} : ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')} : ${fmtShort(p.birth)})` : ''} · ${t('Contraception')} : ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
+  ${contextFacts(s, a, b).map((x) => `<p>${esc(x)}</p>`).join('')}
   <h2>${t('En résumé')}</h2>
-  <p>${t('Cycles complets notés')} : ${st.n} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
-  ${a.lastStart ? `<p>${t('Dernières règles le {d}.', { d: fmtShort(a.lastStart) })}</p>` : ''}
+  <p>${t('Cycles complets notés')} : ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   <h2>${t('Derniers cycles')}</h2>
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
-  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles peut-être oubliées) : cycle non compté dans les moyennes.')}</p>` : ''}
+  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportQuestions()}
+  ${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', () => `<h2>${t('Rapport pour ma consultation')}</h2>

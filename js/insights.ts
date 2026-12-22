@@ -10,8 +10,9 @@ import { moodLabel, symLabel } from './labels.ts';
 import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
 import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
-import { BLEED, type Day, type State } from './model.ts';
+import { BLEED, HORMONAL, type Day, type State } from './model.ts';
 import { ovuKnown } from './when.ts';
+import { afterTest, beforePregnancy } from './reportfacts.ts';
 import { level, weekAhead } from './week.ts';
 import { painSigns } from './pain.ts';
 import { painSummary } from './painsum.ts';
@@ -219,12 +220,28 @@ export function chancesLine(s: State, a: Analysis): string {
 }
 
 /* ---------- Quand consulter ? Des repères, jamais un diagnostic ---------- */
-interface Flag { title: string; why: string; page: string }
+interface Flag { title: string; why: string; page: string; id?: string; urgent?: boolean }
 export function consultFlags(s: State, a: Analysis): Flag[] {
   // D'abord ce qui presse : une alerte urgente du jour, même fermée sur l'accueil, reste écrite ici.
-  const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency' }));
-  if (a.kind === 'pregnancy' || a.ptest) return out;
-  const ps = a.periods.filter((p) => diff(p.end, a.today) >= 2).slice(-3);
+  const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency', id: x.id, urgent: x.id !== 'A10' }));
+  if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
+  // Ce que l'accueil signale est toujours repris ici, même la première fois.
+  const home = () => {
+    for (const [id, page] of [['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {
+      const x = al.find((y) => y.id === id);
+      if (!x || out.some((f) => f.id === id || f.page === page || f.title === t(x.title)) || (!['A4', 'A5', 'A7', 'A14'].includes(id) && s.settings.disabledAlerts.includes(id))) continue;
+      out.push({ title: t(x.title), why: t(x.text, x.p), page, id });
+    }
+    return out;
+  };
+  if (a.kind === 'pregnancy') return out;
+  if (a.ptest) return home();
+  // Un cycle semble reparti après un test positif : le saignement a pu être la fin de cette grossesse.
+  const at = a.lossAt ? null : afterTest(s, a);
+  if (at) out.push({ title: t('Saignement après un test positif'), why: t('Tu as noté un test positif le {d}, puis un saignement. Si tu n\'en as pas encore parlé, un contrôle est conseillé.', { d: fmtDM(at.pos) }), page: 'earlypreg', id: 'afterTest' });
+  // Seulement les 6 derniers mois, et depuis le début de la contraception hormonale en cours : avant, les règles ne disent plus rien d'aujourd'hui.
+  const pr = s.profile, since = [addDays(a.today, -183), HORMONAL.includes(pr.contra) ? (pr.contra !== 'injection' && pr.contraDate) || pr.contraSince || '' : ''].sort()[1];
+  const recent = beforePregnancy(s, a).periods.filter((p) => p.start >= since), ps = recent.filter((p) => diff(p.end, a.today) >= 2).slice(-3);
   if (ps.length >= 2) {
     const painful = ps.filter((p) => { for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) if ((s.days[d]?.pain || 0) >= 3) return true; return false; }).length;
     if (painful >= 2) out.push({ title: t('Douleurs fortes pendant les règles'), why: t('Notées pendant {n} de tes {m} dernières règles.', { n: painful, m: ps.length }), page: 'pain' });
@@ -237,16 +254,17 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
     if (sg.length) out.push({ title: t('Douleurs à faire évaluer'), why: sg[0] + (sg.length > 1 ? ' ' + tn(sg.length - 1, '(et {n} autre signe)', '(et {n} autres signes)') : ''), page: 'endometriosis' });
   }
   // Score de flux (PBAC) de 100 ou plus sur des règles récentes.
-  const scored = a.periods.slice(-3).map((p) => periodScore(s, p)).filter((n): n is number => n !== null);
+  const scored = recent.slice(-3).map((p) => periodScore(s, p)).filter((n): n is number => n !== null);
   if (scored.some((n) => n >= 100) && !out.some((f) => f.page === 'heavy')) out.push({ title: t('Score de flux élevé'), why: t('Score de {n} sur des règles récentes : 100 ou plus est un repère de règles abondantes.', { n: Math.max(...scored) }), page: 'heavy' });
   // Saignements entre les règles (hors des règles et des 2 jours autour).
   const from = addDays(a.today, -90);
   const lochia = lochiaEnd(s); // les saignements d'après naissance ne sont pas « entre les règles »
   const inOrNear = (d: string) => a.periods.some((p) => d >= addDays(p.start, -2) && d <= addDays(p.end, 2));
-  const between = Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d) && !(lochia && d >= s.profile.birth! && d <= lochia)).length;
+  const ended = (d: string) => !!a.lossAt && d >= a.lossAt && !a.periods.some((p) => p.start > a.lossAt! && p.start <= d); // fin d'une grossesse : jamais « entre les règles »
+  const between = Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d) && !(lochia && d >= s.profile.birth! && d <= lochia) && !ended(d)).length;
   if (between >= 2 && a.kind === 'normal') out.push({ title: t('Saignements entre les règles'), why: tn(between, '{n} jour sur les 3 derniers mois.', '{n} jours sur les 3 derniers mois.'), page: 'heavy' });
   if (a.kind === 'normal') {
-    const cs = a.cycles.filter((c) => !c.excluded).slice(-6);
+    const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-6);
     const odd = cs.filter((c) => c.length < 21 || c.length > 45).length;
     if (odd >= 2) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de 45 jours.', { n: odd, m: cs.length }), page: 'pcos' });
     if (a.daysSinceLast !== null && a.daysSinceLast >= 90 && s.profile.mode !== 'perimenopause') out.push({ title: t('Pas de règles depuis 3 mois'), why: tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), page: 'late' });
@@ -257,9 +275,7 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
     const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => m === 'sad' || m === 'low' || m === 'anxious')) n++; return n >= 3; }).length;
     if (low >= 2) out.push({ title: t('Humeur difficile avant les règles'), why: t('Plusieurs jours avant {n} de tes {m} dernières règles.', { n: low, m: cs.length }), page: 'mood' });
   }
-  // Ce que l'accueil signale est toujours repris ici, même la première fois.
-  for (const [id, page] of [['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill']]) { const x = al.find((y) => y.id === id); if (x && !out.some((f) => f.page === page)) out.push({ title: t(x.title), why: t(x.text, x.p), page }); }
-  return out;
+  return home();
 }
 sheetView('consult', () => {
   const fl = consultFlags(S.state, S.a);
