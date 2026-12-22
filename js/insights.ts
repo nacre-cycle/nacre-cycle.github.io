@@ -5,13 +5,28 @@ import { periodScore } from './flow.ts';
 import { S, on, sheetView, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtNum } from './i18n.ts';
+import { t, tn, fmtDM, fmtNum, fmtWd } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import type { Analysis, Cycle } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
+import { level, weekAhead } from './week.ts';
 import { painSigns } from './pain.ts';
 import { painSummary } from './painsum.ts';
 import { habitsSoon } from './extras.ts';
+
+/* ---------- Ta semaine à venir (0.77) ---------- */
+export function weekCard(s: State, a: Analysis): string {
+  const rows = weekAhead(s, a);
+  if (!rows.length) return '';
+  const T = today(), ds = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(T, i));
+  const name = (k: string) => (k === 'pain' ? t('Douleur') : k === 'flow' ? t('Règles') : k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)));
+  const say = rows.map((r) => { const d = ds.filter((_, i) => level(r.p[i]) >= 2); const d1 = d.length ? d : ds.filter((_, i) => level(r.p[i]) === 1); return `${name(r.k)} : ${d.length ? t('probable') : t('possible')} ${d1.map(fmtDM).join(', ')}`; }).join('. ');
+  return `<section class="card glass wk7"><h3>${t('Ta semaine à venir')}</h3>
+    <div class="wk7-g" role="img" aria-label="${esc(say)}">${ds.map((d, i) => `<b class="${i ? '' : 'now'}">${i ? fmtWd(d) : t('Auj.')}</b>`).join('')}
+    ${rows.map((r) => `<span class="wk7-n">${esc(name(r.k))}</span>${r.p.map((p) => `<i class="l${level(p)}${r.k === 'flow' ? ' fl' : ''}"></i>`).join('')}`).join('')}</div>
+    <p class="small wk7-l" aria-hidden="true"><span><i class="l1"></i>${t('possible')}</span><span><i class="l2"></i>${t('probable')}</span><span><i class="l3"></i>${t('presque à chaque cycle')}</span></p>
+    <p class="small" style="margin:8px 0 0">${t('D\'après ce que tu as noté aux mêmes moments de tes cycles. Une tendance, pas une certitude.')}</p></section>`;
+}
 
 /* ---------- Prévision : ce que tu notes souvent à ce moment du cycle ---------- */
 export function forecastCard(s: State, a: Analysis): string {

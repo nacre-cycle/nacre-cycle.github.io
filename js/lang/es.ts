@@ -2155,5 +2155,12 @@ const d: Record<string, string> = {
   "Imprimer": "Imprimir",
   "Le PDF n'est pas chiffré : partage-le seulement avec une personne de confiance.": "El PDF no está cifrado: compártelo solo con alguien de confianza.",
   "Le PDF n'a pas pu être créé. Essaie « Imprimer ».": "No se pudo crear el PDF. Prueba «Imprimir».",
+  "Ta semaine à venir : les symptômes probables pour chacun des 7 prochains jours, d'après tes propres cycles.": "Tu próxima semana: los síntomas probables de cada uno de los próximos 7 días, según tus propios ciclos.",
+  "Ta semaine à venir": "Tu próxima semana",
+  "Symptômes probables, jour par jour": "Síntomas probables, día a día",
+  "probable": "probable",
+  "possible": "posible",
+  "presque à chaque cycle": "casi en cada ciclo",
+  "D'après ce que tu as noté aux mêmes moments de tes cycles. Une tendance, pas une certitude.": "Según lo que anotaste en los mismos momentos de tus ciclos. Una tendencia, no una certeza.",
 };
 export default d;

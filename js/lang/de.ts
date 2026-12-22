@@ -2155,5 +2155,12 @@ const d: Record<string, string> = {
   "Imprimer": "Drucken",
   "Le PDF n'est pas chiffré : partage-le seulement avec une personne de confiance.": "Das PDF ist nicht verschlüsselt: Teile es nur mit einer Person deines Vertrauens.",
   "Le PDF n'a pas pu être créé. Essaie « Imprimer ».": "Das PDF konnte nicht erstellt werden. Versuch es mit „Drucken“.",
+  "Ta semaine à venir : les symptômes probables pour chacun des 7 prochains jours, d'après tes propres cycles.": "Deine kommende Woche: wahrscheinliche Symptome für jeden der nächsten 7 Tage, nach deinen eigenen Zyklen.",
+  "Ta semaine à venir": "Deine kommende Woche",
+  "Symptômes probables, jour par jour": "Wahrscheinliche Symptome, Tag für Tag",
+  "probable": "wahrscheinlich",
+  "possible": "möglich",
+  "presque à chaque cycle": "fast in jedem Zyklus",
+  "D'après ce que tu as noté aux mêmes moments de tes cycles. Une tendance, pas une certitude.": "Nach deinen Einträgen zu denselben Zeitpunkten deiner Zyklen. Eine Tendenz, keine Gewissheit.",
 };
 export default d;

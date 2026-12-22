@@ -984,3 +984,14 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 
 #pdfsrc { position: fixed; left: -9999px; top: 0; width: 600px; color: #2A2530; }
 @media print { #pdfsrc { display: none; } }
+
+/* Ta semaine à venir (0.77) */
+.wk7-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: center; margin-top: 8px; }
+.wk7-g b { font-size: 11px; font-weight: 500; color: var(--ink3); text-align: center; }
+.wk7-g b.now { color: var(--ink); font-weight: 700; }
+.wk7-n { grid-column: 1 / -1; font-size: 13px; font-weight: 550; line-height: 1.2; color: var(--ink); margin-top: 7px; }
+.wk7 i { display: block; height: 18px; border-radius: 7px; background: var(--line); --c: var(--lilac); }
+.wk7 i.fl { --c: var(--rose); }
+.wk7 i.l1 { background: color-mix(in srgb, var(--c) 34%, transparent); } .wk7 i.l2 { background: color-mix(in srgb, var(--c) 62%, transparent); } .wk7 i.l3 { background: var(--c); }
+.wk7-l { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; }
+.wk7-l span { display: inline-flex; align-items: center; gap: 6px; } .wk7-l i { width: 14px; height: 14px; border-radius: 5px; }

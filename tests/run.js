@@ -703,6 +703,22 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- Ta semaine à venir (0.77) ---------- */
+{
+  const { weekAhead } = await import('../js/week.ts');
+  const { s, starts, last } = make([28, 28, 28, 28]);
+  eq(weekAhead(s, analyze(s, addDays(last, 26))), [], 'semaine : sans symptôme noté, rien');
+  for (const st of starts) { s.days[st].sym = ['cramps']; s.days[addDays(st, -2)] = { mood: ['irritable'] }; s.days[addDays(st, 13)] = { sym: ['headache'] }; }
+  delete s.days[addDays(starts[0], -2)];
+  const a = analyze(s, addDays(last, 24)), rows = weekAhead(s, a), by = Object.fromEntries(rows.map((r) => [r.k, r.p]));
+  ok(rows[0].k === 'flow', 'semaine : les règles en premier');
+  const top = (p) => p.indexOf(Math.max(...p));
+  eq([top(by['s:cramps']), top(by['m:irritable'])], [4, 2], 'semaine : crampes le 1er jour des règles, irritabilité 2 jours avant');
+  ok(!by['s:headache'], 'semaine : un symptôme de milieu de cycle n\'apparaît pas avant les règles');
+  ok(rows.every((r) => r.p.every((p) => p >= 0 && p <= 1)), 'semaine : chances entre 0 et 1');
+  const mid = Object.fromEntries(weekAhead(s, analyze(s, addDays(last, 10))).map((r) => [r.k, r.p]));
+  ok(top(mid['s:headache']) === 3 && !mid['s:cramps'], 'semaine : au milieu du cycle, le mal de tête du 14e jour');
+}
 /* ---------- PDF (0.76) ---------- */
 {
   const { makePdf, wrap, width, clean } = await import('../js/pdf.ts');
