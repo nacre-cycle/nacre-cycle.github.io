@@ -128,6 +128,18 @@ const LIBALL = () => {
 };
 const allArticles = () => LIBALL().flatMap(([, xs]) => xs);
 
+/** Articles qui parlent de ces mots (débuts de mots, sans accents), les plus proches d'abord : titre, puis résumé, puis texte. */
+export function searchArticles(words: string[]): string[][] {
+  const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ');
+  const need = Math.max(1, Math.ceil(words.length / 2));
+  return allArticles().map((x) => {
+    const [k, title, sub] = x, a = flat(title), b = flat(sub), c = flat(((libPages as any)[k] || (libPages2 as any)[k] || (() => ''))().replace(/<[^>]+>/g, ' '));
+    let hit = 0, score = 0;
+    for (const w of words) { const p = ' ' + w, n = c.split(p).length - 1; if (a.includes(p) || b.includes(p) || n) hit++; score += (a.includes(p) ? 12 : 0) + (b.includes(p) ? 5 : 0) + Math.min(6, n); }
+    return { x, hit, score };
+  }).filter((o) => o.hit >= need && o.score >= 3).sort((p, q) => q.score - p.score).map((o) => o.x);
+}
+
 const row = ([k, title, sub]: string[], read: string[]) =>
   `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
 

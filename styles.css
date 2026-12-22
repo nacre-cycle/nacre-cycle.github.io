@@ -902,3 +902,22 @@ html[data-theme="dark"] .toast-undo { color: var(--rose-l); }
 .chf svg { display: block; width: 100%; height: auto; }
 .chf .row { margin: 6px 0 4px; }
 .chf figcaption { line-height: 1.45; }
+
+/* Dis-le à Nacre (0.72) */
+.saybar { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0 16px; margin: 10px 0 4px; border-radius: 25px; text-align: left; font-size: 14px; color: var(--ink2); }
+.saybar .ic { color: var(--lilac-tx); }
+.saybar span { flex: 1; min-width: 0; }
+.sheet:has(#say-q) { height: calc(100dvh - 40px); max-height: none; }
+textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: content; resize: none; font-size: 16px; line-height: 1.4; }
+.say-ex { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.say-ex .chip { text-align: left; padding-block: 10px; border-radius: 20px; }
+.say-priv { display: flex; gap: 8px; margin-top: 18px; }
+.say-priv .ic { margin-top: 2px; }
+.say-day { font-size: 14px; font-weight: 650; margin: 14px 0 8px; }
+.say-day:first-of-type { margin-top: 8px; }
+.say-card .chip[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+.say-card .btn { margin: 16px 0 6px; }
+.say-old { color: var(--ink3); font-weight: 500; margin-left: 2px; }
+.say-note { display: flex; align-items: center; gap: 12px; min-height: 44px; width: 100%; text-align: left; font-size: 14px; color: var(--ink2); }
+.sheet .say-ans h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.2; }
+.say-ans .link { margin-top: 4px; }

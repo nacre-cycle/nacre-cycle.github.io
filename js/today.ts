@@ -9,6 +9,7 @@ import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
+import { sayBar } from './ask.ts';
 import { signalLine, weekChances } from './chances.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
@@ -223,7 +224,7 @@ function remindersHtml() {
 screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
-  const head = `<header class="top"><h1 class="sr">${t('Aujourd\'hui')}</h1>${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
+  const head = `<header class="top"><h1 class="sr">${t('Aujourd\'hui')}</h1>${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span><button class="iconbtn glass" data-a="open" data-sheet="say" aria-label="${t('Dis-le à Nacre')}">${icon('search', 20)}</button>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
   const legend = a.kind === 'normal' && a.cycleDay !== null ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : t('Fenêtre fertile estimée')}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
@@ -267,6 +268,7 @@ function quickCard() {
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtNum(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
   return `<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
+    ${sayBar()}
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>
     <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}</div>
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}</div>

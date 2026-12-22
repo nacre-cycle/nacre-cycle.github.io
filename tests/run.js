@@ -365,6 +365,7 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
   for (const m of src.matchAll(/(?:title|text|label|A\d+): '((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
   for (const m of src.matchAll(/\btn\([^,]+,\s*'((?:[^'\\]|\\.)*)',\s*'((?:[^'\\]|\\.)*)'/g)) { keys.add(m[1].replace(/\\'/g, "'")); keys.add(m[2].replace(/\\'/g, "'")); }
+  keys.delete('');
   for (const l of ['en', 'es', 'pt', 'de', 'it']) {
     const d = (await import(`../js/lang/${l}.ts`)).default;
     const miss = [...keys].filter((k) => !d[k]);
@@ -682,6 +683,16 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   ok(diff(calm.center, b.center) >= 4 && diff(calm.center, b.center) <= 6, 'ovulation tardive : la date centrale suit (ovulation + 13 j)');
   ok(b.fertile.to >= addDays(last, 20) && b.fertile.from <= calm.fertile.from, 'hors projet de grossesse, la fenêtre fertile s\'élargit, jamais ne se resserre');
   s.profile.mode = 'perimenopause'; ok(!analyze(s, addDays(last, 32)).fertile, 'périménopause : fenêtre fertile toujours masquée');
+}
+/* ---------- Dis-le à Nacre (0.72) ---------- */
+{
+  const { testSay, testExamples } = await import('./say.js');
+  testSay(eq, ok);
+  const src = fs.readFileSync(new URL('../js/ask.ts', import.meta.url), 'utf8');
+  const fr = [...src.slice(src.indexOf('EXAMPLES = ()')).split('];')[0].matchAll(/t\('((?:[^'\\]|\\.)*)'\)/g)].map((m) => m[1].replace(/\\'/g, "'"));
+  const langs = { fr };
+  for (const l of ['en', 'es', 'pt', 'de', 'it']) { const d = (await import(`../js/lang/${l}.ts`)).default; langs[l] = fr.map((k) => d[k] || k); }
+  testExamples(eq, ok, langs);
 }
 setToday(null);
 void diff;
