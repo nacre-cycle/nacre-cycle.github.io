@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.89', [t('Un saignement qui dure est signalé sans attendre qu\'il s\'arrête, et n\'est plus pris pour un nouveau cycle.'), t('Prévisions en pause après une fausse couche, une IVG ou l\'arrêt d\'une contraception, au lieu d\'un faux « retard ». Changer de contraception ne réutilise plus les anciennes dates.')]],
   ['0.88', [t('Première ouverture plus courte : ta situation d\'abord, puis seulement les questions qui te concernent.'), t('« Quand consulter ? » reprend maintenant les alertes urgentes, et l\'historique ne prend plus une longue pause pour un cycle.')]],
   ['0.87', [t('Un test de grossesse positif est maintenant pris en compte : plus de « retard », des repères clairs, et une alerte en cas de saignement ou de douleur forte. Le mode grossesse alerte aussi.'), t('Corrections : date du jour dans la bande sous le cercle après 90 jours, très longs retards, patch et anneau, et 7 messages restés en français dans les autres langues.')]],
   ['0.86', [t('Après un accouchement : les saignements des premières semaines ne sont plus comptés comme des règles (ils faussaient l\'historique et les prévisions).'), t('Nouvelle page « Après l\'accouchement : quand appeler », et un accueil qui s\'adapte au temps passé depuis la naissance.')]],

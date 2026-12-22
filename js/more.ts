@@ -46,7 +46,7 @@ function monthlyDue(s: State, a: Analysis): boolean {
 }
 export function monthlyReminders(s: State, a: Analysis): string {
   const r = s.settings.remind, done = s.settings.remDone || {};
-  if (!monthlyDue(s, a)) return '';
+  if (!monthlyDue(s, a) || a.kind === 'pregnancy' || a.ptest) return '';
   const card = (k: string, title: string, text: string, page: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 8px">${text}</p>
     <div class="row"><button class="link" data-a="rem-done" data-k="${k}">${t('C\'est fait')}</button><button class="link" style="color:var(--ink2)" data-a="open" data-sheet="info" data-page="${page}">${t('Comment faire ?')}</button></div></section>`;
   let out = '';

@@ -25,7 +25,7 @@ export function weekAhead(s: State, a: Analysis, days = 7): Row[] {
     const p = Array.from({ length: days }, (_, n) => {
       const i = g + n;
       let sum = 0;
-      a.dist!.forEach((w, L) => { if (w > 0.0005) sum += w * (i >= L ? rate(k, i - L, false) : i <= L / 2 ? rate(k, i, false) : rate(k, L - i, true)); });
+      a.dist!.forEach((w, L) => { if (w > 0.0005) sum += w * (i >= L ? rate(k, i - L, false) : k === 'flow' && !a.inPeriod && i <= L / 2 ? 0 : i <= L / 2 ? rate(k, i, false) : rate(k, L - i, true)); });
       return sum;
     });
     return { k, p, max: Math.max(...p) };

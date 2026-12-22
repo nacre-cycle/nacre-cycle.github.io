@@ -42,7 +42,7 @@ export interface Analysis {
   fertileProvisional: boolean; // moins de 2 cycles complets : marge élargie, « provisoire »
   ovuConfirmed: string | null; // conception : montée de température détectée
   lhPositive: string | null;
-  pack: { day: number; active: number; breakStart: string; breakEnd: string; inBreak: boolean } | null;
+  pack: { day: number; active: number; breakStart: string; breakEnd: string; inBreak: boolean; follows: boolean } | null;
   pregnancyWeek: number | null;
   pregRef: string | null; // premier jour des dernières règles avant la grossesse
   daysSinceLast: number | null;
@@ -53,6 +53,8 @@ export interface Analysis {
   sd1: number; // variation d'un cycle à l'autre (jours)
   sdMean: number; // incertitude sur la durée moyenne (jours)
   signal: { kind: 'temp' | 'lh'; date: string } | null; // ovulation repérée ce cycle : la prévision s'appuie dessus
+  paused: string | null; // fin de grossesse ou arrêt de contraception hormonale, sans saignement depuis : pas de prévision
+  lossAt: string | null; // début d'une grossesse interrompue (premier saignement, ou jour du changement de mode)
   lost: boolean; // trop longtemps après la date prévue : plus de prévision
   ptest: string | null; // test de grossesse positif encore d'actualité : plus de prévision, plus de « retard »
   luteal: { mean: number; n: number }; // délai ovulation → règles (n cycles mesurés)
@@ -86,15 +88,18 @@ export function periods(days: Record<string, Day>): Period[] {
   return out;
 }
 
-export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = []): Cycle[] {
+/** `usual` : durée habituelle déclarée, ou false si les cycles sont connus pour varier (peu d'historique : on ne signale alors rien de plus). */
+export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false): Cycle[] {
   const cs: Cycle[] = [];
   for (let i = 0; i + 1 < ps.length; i++) {
     cs.push({ start: ps[i].start, next: ps[i + 1].start, length: diff(ps[i].start, ps[i + 1].start), period: ps[i], flagged: false, excluded: false });
   }
   const med = median(cs.slice(-12).map((c) => c.length));
+  // Avec un ou deux cycles, la médiane ne dit rien : on compare au plus court (28 puis 84 jours : deux règles oubliées), ou à la durée déclarée.
+  const few = cs.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...cs.map((c) => c.length))) : 0;
   for (const c of cs) {
-    // Avec un ou deux cycles seulement, la médiane ne dit rien : plus de 120 jours ressemble plutôt à une longue pause dans les notes.
-    c.flagged = !kept.includes(c.start) && (c.length < 0.5 * med || c.length > 1.7 * med || (cs.length < 3 && c.length > 120));
+    // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
+    c.flagged = !kept.includes(c.start) && (c.length < 0.5 * med || c.length > 1.7 * med || (cs.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
     c.excluded = excluded.includes(c.start);
   }
   return cs;
@@ -162,6 +167,8 @@ export function lochiaEnd(s: State): string | null {
 export function analyze(s: State, today: string): Analysis {
   const a = compute(s, today);
   positiveTest(s, a);
+  // Saignement qui dure plus de deux semaines : l'ovulation n'est pas estimable.
+  if (a.inPeriod && a.periodDay! > 14) Object.assign(a, { fertile: null, ovulation: null, fertileReason: 'long' });
   // Plus de 45 jours après la fin de la fourchette : le calcul n'a plus rien à dire. Aucune date, nulle part, jusqu'aux prochaines règles.
   if (a.kind === 'normal' && a.late > 45) Object.assign(a, { lost: true }, NO_DATES);
   return a;
@@ -192,8 +199,21 @@ function compute(s: State, today: string): Analysis {
   // (cycles, durée des règles, alertes), même une fois revenue à un autre mode. Ce qui sépare les règles d'avant et d'après une
   // grossesse n'est pas un cycle non plus.
   const birth = p.birth && p.birth <= today ? p.birth : null;
-  const ps = periods(past).filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA));
-  const all = cycles(ps, s.cycles.excluded, s.cycles.kept).filter((c) => !birth || !(c.start <= birth && c.next > birth));
+  // Grossesse interrompue : le mode a pu être changé quelques jours après le début des saignements ; on part de ce début.
+  // Les saignements commencés dans les 3 semaines ne sont pas des règles : ils ne relancent aucune prévision.
+  const lossEnd = p.pregEnd && p.pregEnd <= today && p.mode !== 'pregnancy' && !(birth && birth >= p.pregEnd) ? p.pregEnd : null;
+  const runs = periods(past);
+  let lost0: string | null = lossEnd, lost1: string | null = lossEnd; // premier et dernier saignement de cette perte
+  if (lossEnd) {
+    // Le mode a pu être changé des semaines après : on remonte à 8 semaines, jamais avant 3 semaines de grossesse.
+    const low = max(addDays(lossEnd, -56), p.pregStart && p.pregStart < lossEnd ? addDays(p.pregStart, 21) : '');
+    const before = runs.filter((x) => x.start >= low && x.start < lossEnd);
+    if (before.length) { lost0 = lost1 = before[0].start; for (const x of before) if (diff(lost1, x.start) <= 21) lost1 = x.start; }
+  }
+  const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21));
+  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen)
+    .filter((c) => !birth || !(c.start <= birth && c.next > birth))
+    .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0));
   // Après un accouchement, seuls les cycles qui suivent comptent.
   const after = p.mode === 'postpartum' ? birth : null;
   const relevant = all.filter((c) => !after || c.start > after);
@@ -203,6 +223,14 @@ function compute(s: State, today: string): Analysis {
   let lastStart = lastP && (!birth || lastP.start > birth) ? lastP.start : null; // les règles d'avant la grossesse ne disent plus rien d'aujourd'hui
   // Date déclarée au premier lancement : seulement tant qu'aucune règle n'est notée.
   if (p.lastStart && !lastStart && p.lastStart <= today && !(birth && p.lastStart <= addDays(birth, LOCHIA))) lastStart = p.lastStart;
+  // Grossesse interrompue, ou contraception hormonale arrêtée : tant qu'aucun saignement n'est revenu, les dernières règles ne disent rien.
+  // (Un saignement de pause, jusqu'à 1 semaine avant l'arrêt d'une pilule, compte.)
+  let paused: string | null = null;
+  if (p.mode !== 'perimenopause' && p.mode !== 'hormone' && p.mode !== 'pregnancy') {
+    const stop = p.contraStop && p.contraStop <= today && !(birth && birth >= p.contraStop) ? p.contraStop : null;
+    for (const [end, slack] of [[lost0, 0], [stop, 7]] as [string | null, number][]) if (end && (!lastStart || lastStart < addDays(end, -slack)) && (!paused || end > paused)) paused = end;
+    if (paused) lastStart = null;
+  }
 
   const a: Analysis = {
     today, periods: ps, cycles: all, used, lastStart,
@@ -212,16 +240,19 @@ function compute(s: State, today: string): Analysis {
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null, pregRef: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
-    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false,
+    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false, paused, lossAt: lost0,
   };
 
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
-  const donePeriods = ps.filter((x) => diff(x.end, today) >= 2).slice(-6);
+  // Des règles « de 1 jour » sont presque toujours un début noté sans la suite : durée inconnue, sauf si on les a déclarées finies.
+  const closed = !!lastP && !!s.periodDone && s.periodDone >= addDays(lastP.start, -3) && s.periodDone <= lastP.end;
+  const donePeriods = ps.filter((x) => diff(x.end, today) >= 2 && (x.len > 1 || past[x.end]?.end || (closed && x === lastP))).slice(-6);
   a.periodLen = donePeriods.length ? Math.round(median(donePeriods.map((x) => x.len))) : p.periodLen || 5;
   // Règles en cours : saignement noté hier ou aujourd'hui, ou encore dans la durée habituelle (tant que ce n'est pas déclaré fini).
-  if (lastP && s.periodDone !== lastP.start) {
+  if (lastP && !closed) {
     const since = diff(lastP.start, today);
-    if (since >= 0 && since < 15 && (diff(lastP.end, today) <= 1 || since < Math.max(3, a.periodLen))) {
+    // Un saignement qui continue reste le même, même après 16 ou 22 jours : ni nouveau cycle, ni phase, ni fenêtre fertile.
+    if (since >= 0 && (diff(lastP.end, today) <= 1 || since < Math.min(15, Math.max(3, a.periodLen)))) {
       a.inPeriod = true;
       a.periodDay = since + 1;
     }
@@ -268,9 +299,13 @@ function compute(s: State, today: string): Analysis {
       const day = diff(start, today) + 1;
       const breakStart = addDays(start, active);
       const breakEnd = addDays(start, 27);
-      a.pack = { day, active, breakStart, breakEnd, inBreak: day > active };
+      // La plaquette d'avant est connue si celle-ci suit le même rythme (sinon la pause a été sautée, ou la prise vient de commencer).
+      const follows = k > 0 || (!!p.packPrev && p.packPrev < p.packStart && diff(p.packPrev, p.packStart) % 28 === 0);
+      a.pack = { day, active, breakStart, breakEnd, inBreak: day > active, follows };
       // Saignement de privation : en général 1 à 4 jours après le début de la pause.
-      const bs = day > active + 4 ? addDays(breakStart, 28) : breakStart;
+      // Il est déjà fini pour cette pause : la date suivante est celle de la prochaine.
+      const over = closed && lastP!.start >= addDays(breakStart, -2);
+      const bs = day > active + 4 || over ? addDays(breakStart, 28) : breakStart;
       a.next = { from: addDays(bs, 1), to: addDays(bs, 4) };
       a.center = addDays(bs, 2);
       a.confidence = 'mid';
@@ -340,6 +375,7 @@ function compute(s: State, today: string): Analysis {
     }
   }
   if (after && relevant.length < 3) a.confidence = 'low';
+  if (lost0 && all.filter((c) => c.start > lost0!).length < 3) a.confidence = 'low'; // les premiers cycles après une perte varient souvent
 
   a.center = addDays(lastStart, clamp(quantile(dist, 0.5), w.from, w.to));
   a.next = { from: addDays(lastStart, w.from), to: addDays(lastStart, w.to) };
@@ -398,10 +434,10 @@ function compute(s: State, today: string): Analysis {
 
 /** Statistiques simples (onglet Historique). */
 export function stats(s: State, a: Analysis) {
-  // Une très longue pause signalée (plus de 120 jours) est presque toujours un arrêt des notes : pas une « moyenne de 399 jours ».
-  const cs = a.cycles.filter((c) => !c.excluded && !(c.flagged && c.length > 120)).slice(-12);
+  // Mêmes cycles que la prévision : un cycle signalé (saisie oubliée ?) ne compte que si on a choisi de le garder.
+  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-12);
   const lens = cs.map((c) => c.length);
-  const pl = a.periods.filter((x) => diff(x.end, a.today) >= 2).slice(-12).map((x) => x.len);
+  const pl = a.periods.filter((x) => diff(x.end, a.today) >= 2 && (x.len > 1 || s.days[x.end]?.end)).slice(-12).map((x) => x.len);
   const count: Record<string, number> = {};
   const since = cs.length ? cs[0].start : '0000';
   for (const d in s.days) if (d >= since) for (const k of s.days[d].sym || []) count[k] = (count[k] || 0) + 1;

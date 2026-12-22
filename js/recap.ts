@@ -15,6 +15,7 @@ export function periodRecap(): string {
   if (a.kind !== 'normal' || a.inPeriod || a.periods.length < 1) return '';
   const p = a.periods[a.periods.length - 1];
   const since = diff(p.end, T);
+  if (p.len === 1 && s.periodDone !== p.start) return ''; // un seul jour noté : durée inconnue
   if (since < 1 || since > 3 || s.settings.recapSeen === p.start) return '';
   const prev = a.periods.length > 1 ? a.periods[a.periods.length - 2] : null;
   const fl = maxFlow(s, p), pain = maxPain(s, p.start, p.end);

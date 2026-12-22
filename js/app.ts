@@ -95,7 +95,10 @@ on('undo', () => {
 
 /** Modifie l'état, enregistre (chiffré) et réaffiche. */
 export function commit(fn?: (s: State) => void) {
+  const p = S.state.profile, was = p?.lastStart && !!S.state.days[p.lastStart]?.flow;
   fn?.(S.state);
+  // Date donnée au premier lancement : si on efface ce jour-là, elle ne doit pas continuer à faire des prévisions.
+  if (was && S.state.profile.lastStart && !S.state.days[S.state.profile.lastStart]?.flow) delete S.state.profile.lastStart;
   store.save(S.state);
   render();
 }

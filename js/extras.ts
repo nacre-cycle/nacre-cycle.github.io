@@ -24,7 +24,7 @@ export const byUsage = (list: string[], u: Record<string, number>) => list.map((
 /* ---------- Rappels de contraception ---------- */
 const card = (title: string, text: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 0">${text}</p></section>`;
 export function contraReminders(s: State, a: Analysis): string {
-  if (!s.settings.remind.contra) return '';
+  if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return ''; // enceinte : aucun rappel de contraception
   const p = s.profile, T = today();
   let out = '';
   // Anneau et patch avec semaine de pause : suit le cycle de 28 jours.

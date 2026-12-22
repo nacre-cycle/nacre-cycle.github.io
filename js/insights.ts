@@ -218,7 +218,7 @@ export function chancesLine(s: State, a: Analysis): string {
 interface Flag { title: string; why: string; page: string }
 export function consultFlags(s: State, a: Analysis): Flag[] {
   // D'abord ce qui presse : une alerte urgente du jour, même fermée sur l'accueil, reste écrite ici.
-  const out: Flag[] = computeAlerts(s, a).filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency' }));
+  const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency' }));
   if (a.kind === 'pregnancy' || a.ptest) return out;
   const ps = a.periods.filter((p) => diff(p.end, a.today) >= 2).slice(-3);
   if (ps.length >= 2) {
@@ -253,6 +253,8 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
     const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => m === 'sad' || m === 'low' || m === 'anxious')) n++; return n >= 3; }).length;
     if (low >= 2) out.push({ title: t('Humeur difficile avant les règles'), why: t('Plusieurs jours avant {n} de tes {m} dernières règles.', { n: low, m: cs.length }), page: 'mood' });
   }
+  // Ce que l'accueil signale est toujours repris ici, même la première fois.
+  for (const [id, page] of [['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill']]) { const x = al.find((y) => y.id === id); if (x && !out.some((f) => f.page === page)) out.push({ title: t(x.title), why: t(x.text, x.p), page }); }
   return out;
 }
 sheetView('consult', () => {

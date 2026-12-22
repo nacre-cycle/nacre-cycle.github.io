@@ -96,6 +96,13 @@ function answer(ask: Ask): string {
   const why = go(t('Pourquoi ces dates ?'), 'data-sheet="why"');
   if (a.ptest && ['next', 'late', 'fertile', 'day'].includes(ask.k)) return ans(t('Ton test est positif'), t('Nacre a mis ses prévisions en pause.'));
   if (a.lost && ['next', 'late', 'fertile'].includes(ask.k)) return ans(t('Pas de date possible en ce moment'), tn(a.daysSinceLast!, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
+  if (a.paused && a.kind === 'none' && ['next', 'late', 'fertile', 'day'].includes(ask.k)) return ans(t('Pas de date possible en ce moment'), t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.'));
+  // Sous pilule, « en retard » n'a pas de sens : ce qui compte est le saignement de la dernière pause.
+  if (ask.k === 'late' && a.kind === 'pack' && a.pack) {
+    const from = a.pack.inBreak ? a.pack.breakStart : addDays(a.pack.breakStart, -28), to = a.pack.inBreak ? T : addDays(a.pack.breakEnd, -26);
+    let bled = false; for (let d = from; d <= to && d <= T; d = addDays(d, 1)) if (s.days[d]?.flow) bled = true;
+    if (!bled && (a.pack.inBreak || a.pack.follows) && !(a.pack.inBreak && a.pack.day - a.pack.active < 5)) return ans(t('Pas de saignement noté pendant ta pause'), t('Ça arrive sous contraception hormonale. Mais si tu as oublié des comprimés, vomi ou pris un nouveau médicament, fais un test de grossesse : il est fiable 3 semaines après le dernier rapport à risque.'), go(t('Oubli ou rapport à risque ?'), 'data-sheet="urgent"'));
+  }
   if (ask.k === 'next' || ask.k === 'late') {
     if (!a.next) return none;
     if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
@@ -109,7 +116,7 @@ function answer(ask: Ask): string {
     const p = a.periods[a.periods.length - 1];
     if (!p) return ans(t('Pas encore de règles notées'), t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.'));
     const n = diff(p.start, T);
-    return ans(fmtLong(p.start), (n ? tn(n, 'Il y a {n} jour.', 'Il y a {n} jours.') : t('Aujourd\'hui') + '.') + (a.inPeriod ? '' : ' ' + tn(p.len, 'Elles ont duré {n} jour.', 'Elles ont duré {n} jours.')), go(t('Voir ce jour'), `data-sheet="day" data-date="${p.start}"`));
+    return ans(fmtLong(p.start), (n ? tn(n, 'Il y a {n} jour.', 'Il y a {n} jours.') : t('Aujourd\'hui') + '.') + (a.inPeriod || p.len === 1 ? '' : ' ' + tn(p.len, 'Elles ont duré {n} jour.', 'Elles ont duré {n} jours.')), go(t('Voir ce jour'), `data-sheet="day" data-date="${p.start}"`));
   }
   if (ask.k === 'fertile') {
     if (!a.fertile) return ans(t('Pas de fenêtre fertile affichée'), a.kind === 'normal' && !s.settings.fertile ? t('Tu as choisi de ne pas l\'afficher (Réglages, Saisie et prévisions).') : t('Nacre ne peut pas l\'estimer dans ta situation actuelle.'));

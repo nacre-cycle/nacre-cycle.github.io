@@ -86,7 +86,7 @@ export function reviewCard(s: State): string {
   const a = S.a;
   if (!isPlus() || a.kind !== 'normal' || !a.cycles.length || a.cycleDay === null || a.cycleDay > 5) return '';
   const c = a.cycles[a.cycles.length - 1];
-  if (s.settings.reviewSeen === c.start) return '';
+  if (s.settings.reviewSeen === c.start || c.flagged || c.excluded) return '';
   return `<section class="card glass rvcard"><div class="row between"><p class="eyebrow" style="margin:0">${t('Bilan du cycle')} ${plusBadge()}</p><button class="iconbtn sm" data-a="rv-hide" data-v="${c.start}" aria-label="${t('Masquer')}">${icon('close', 16)}</button></div>
     <p style="margin:6px 0 10px">${t('Ton cycle du {d} est terminé : {n} jours. Regarde ce qui a changé.', { d: fmtDMs(c.start), n: c.length })}</p>
     <button class="btn soft sm" data-a="open" data-sheet="review">${t('Voir le bilan')}</button></section>`;

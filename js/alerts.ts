@@ -1,12 +1,12 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
 import { addDays, diff, today } from './core.ts';
-import { getAge, isTeen, lastPositive, maxPain, recentBirth, type Analysis, type Period } from './cycles.ts';
+import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
 export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth'; p?: Record<string, string | number> }
 
-export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13'];
+export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15'];
 
 /** Libellés courts (réglages « alertes désactivables une par une »). Textes en français : la traduction se fait à l'affichage. */
 export const ALERT_LABELS: Record<string, string> = {
@@ -20,6 +20,8 @@ export const ALERT_LABELS: Record<string, string> = {
   A8: 'Saignements entre les règles',
   A9: 'Douleurs fortes répétées',
   A10: 'Saignement après la ménopause',
+  A15: 'Saignement ou douleur après la grossesse',
+  A14: 'Pas de saignement pendant la pause',
   A13: 'Saignement ou douleur pendant la grossesse',
   A12: 'Test positif, saignement ou douleur',
   A11: 'Saignement ou douleur après l\'accouchement',
@@ -100,11 +102,32 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     if (h) out.push({ id: 'A11', key: hit + (h.flow === 'xheavy' ? 'f' : '') + ((h.pain || 0) >= 3 ? 'd' : ''), urgent: true, title: 'Saignement ou douleur après l\'accouchement', text: 'Tu as noté un saignement très abondant ou une douleur forte. Après un accouchement, certains signes demandent un avis tout de suite : prends une minute pour les vérifier.', link: 'afterbirth' });
   }
 
+  // Pilule, anneau ou patch : aucun saignement pendant la dernière pause, alors qu'un oubli a été noté sur cette plaquette.
+  if (a.kind === 'pack' && a.pack?.follows && !a.ptest && a.pack.day <= 21) {
+    const st = addDays(a.today, -(a.pack.day - 1) - 28), br = addDays(st, a.pack.active), end = addDays(a.today, -(a.pack.day - 1) + 2);
+    let missed = false, bled = false, seen = false;
+    for (let d = st; d <= end && d <= a.today; d = addDays(d, 1)) { const x = s.days[d]; if (d < br && x) seen = true; if (d < br && x?.pill === 'missed') missed = true; if (d >= br && x?.flow) bled = true; }
+    if (seen && missed && !bled && diff(end, a.today) >= 0) out.push({ id: 'A14', key: st, title: 'Pas de saignement pendant la pause', text: 'Tu n\'as pas noté de saignement pendant ta dernière pause, et tu avais noté un oubli. L\'absence de saignement arrive sous contraception hormonale, mais après un oubli, fais un test de grossesse. Il est fiable 3 semaines après le dernier rapport à risque.' });
+  }
+
+  // Dans les 6 semaines après une grossesse interrompue (fausse couche, IVG) : saignement très abondant ou douleur forte.
+  if (a.lossAt && !early && diff(a.lossAt, a.today) <= 42) {
+    const w2 = trouble(s, a.today, addDays(a.lossAt, -1));
+    // Et un saignement qui n'en finit pas : plus de 14 jours s'il reste moyen ou abondant, plus de 21 jours même léger.
+    const run = periods(s.days).filter((x) => x.start >= a.lossAt! && diff(x.end, a.today) <= 1 && x.start <= a.today).pop();
+    const long = !!run && (run.len > 21 || (run.len > 14 && s.days[run.end]?.flow !== 'light'));
+    if (long || (w2 && (w2.f === 3 || w2.p))) out.push({ id: 'A15', key: w2 && (w2.f === 3 || w2.p) ? w2.key : run!.start + ':long', urgent: true, title: 'Saignement ou douleur après la grossesse', text: 'Contacte aujourd\'hui l\'équipe qui te suit. Si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si tu fais un malaise ou si personne ne répond, appelle le 15 ou le 112.', link: 'emergency' });
+  }
+
   // Règles longues : les dernières règles terminées.
   const done = a.periods.filter((x) => diff(x.end, a.today) >= 2);
   const lastDone = done[done.length - 1];
   const maxLen = teen ? 7 : 8;
-  if (!early && a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
+  // Saignement qui dure et continue : on n'attend pas qu'il s'arrête pour le dire. (Sous contraception hormonale, les longs saignements
+  // légers sont courants : seulement au-delà de 14 jours.)
+  const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.len > (suppressed ? 14 : maxLen);
+  if (going && !early && a.kind !== 'postpartum') out.push({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.len, m: maxLen } });
+  if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
     out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', text: teen
       ? 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.'
       : 'Tes règles ont duré plus de 8 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.' });
@@ -123,7 +146,11 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Plus de règles depuis 90 jours.
   const hormonalSupp = suppressed || (HORMONAL.includes(p.contra) && a.kind !== 'normal');
-  if (!a.ptest && !hormonalSupp && !pp && !p.breastfeeding && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
+  // L'allaitement n'explique une absence de règles que dans l'année qui suit la naissance.
+  const nursing = !!p.breastfeeding && !!p.birth && diff(p.birth, a.today) <= 365;
+  // Après l'arrêt d'une contraception ou une grossesse interrompue, on compte depuis ce jour-là.
+  if (a.paused && a.kind === 'none' && !a.ptest && !pp && !nursing && diff(a.paused, a.today) >= (p.contraPrev === 'injection' && a.paused === p.contraStop ? 90 + 84 : 90)) out.push({ id: 'A7', key: a.paused, title: 'Pas de règles depuis 3 mois', text: 'Tes règles ne sont pas revenues depuis 3 mois. Ça peut prendre du temps, mais un avis médical est conseillé. Si une grossesse est possible, fais un test.' });
+  if (!a.ptest && !hormonalSupp && !pp && !nursing && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
     if (peri) {
       if ((a.daysSinceLast ?? 0) < 365) {
         out.push({ id: 'A7', key: a.lastStart, title: 'Pas de règles depuis 3 mois', text: 'Ça fait plus de 3 mois sans règles. Pendant la périménopause, c\'est fréquent. On parle de ménopause après 12 mois sans règles. Si tu as un doute ou des symptômes gênants, tu peux en parler à un ou une professionnelle de santé.' });

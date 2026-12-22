@@ -314,6 +314,7 @@ function markEnd(end: string) {
       if (d?.auto) { delete d.flow; delete d.auto; if (isEmptyDay(d)) delete s.days[x]; }
     }
     s.periodDone = lp.start;
+    if (s.days[end]) s.days[end].end = true; // fin confirmée : même un seul jour compte alors comme une vraie durée
   });
   closeSheet();
   toast(t('C\'est noté.'));

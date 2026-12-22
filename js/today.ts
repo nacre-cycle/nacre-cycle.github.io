@@ -100,6 +100,7 @@ function mainVisual() {
   if (a.kind === 'suppressed' && !a.lastStart) {
     return ring(`<span class="n sm">${t('Nacre')}</span><span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');
   }
+  if (a.paused) return ring(`<span class="n">${diff(a.paused, today())}</span><span class="k">${tn(diff(a.paused, today()), 'jour', 'jours')}</span><span class="k">${a.lossAt === a.paused ? t('depuis la fin de la grossesse') : t('depuis l\'arrêt')}</span>`, '');
   if (a.cycleDay === null) {
     return ring(`<span class="n sm">${t('Bienvenue')}</span><span class="k">${t('Note tes règles pour commencer')}</span>`, '');
   }
@@ -166,6 +167,7 @@ function nextCard() {
   if (a.lost) {
     return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas de date possible en ce moment')}</h3><p class="muted">${tn(a.daysSinceLast!, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')}</p><button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button></section>`;
   }
+  if (a.paused && a.kind === 'none') return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${a.lossAt === a.paused ? t('Après la fin d\'une grossesse, les règles reviennent souvent en 4 à 8 semaines.') : S.state.profile.contraPrev === 'injection' ? t('Après une injection, le retour des règles peut prendre jusqu\'à un an.') : t('Après l\'arrêt d\'une contraception hormonale, le retour des règles peut prendre quelques semaines, parfois quelques mois.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')} ${t('Une grossesse est possible avant leur retour.')}</p></section>`;
   if (a.kind === 'none' || !a.next) {
     if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas encore de prévision')}</h3><p class="muted">${t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.')}</p></section>`;
@@ -277,7 +279,7 @@ screen('today', () => {
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod && !a.ptest
       ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button>`
-      : (inLochia(s, T) && a.kind !== 'pack') || a.ptest ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
+      : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
@@ -285,7 +287,7 @@ screen('today', () => {
   // Jour difficile : douleur forte notée aujourd'hui (ou règles abondantes et douloureuses) → l'accueil se simplifie :
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
-  const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
+  const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && !(a.lossAt && diff(a.lossAt, T) <= 42) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
   const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => dailyArticle(s, a) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;

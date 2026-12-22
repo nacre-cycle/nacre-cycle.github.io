@@ -1,7 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { stats } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
-import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
+import { S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
@@ -177,26 +177,41 @@ sheetView('mode', () => {
 on('m-set', (el) => commit((s) => {
   const m = el.dataset.v as Mode, was = s.profile.mode, p = s.profile;
   s.profile.mode = m;
+  // Choisi par erreur puis quitté aussitôt : la date mise par défaut s'en va avec.
+  const undone = was === 'postpartum' && !!p.birthAuto && !!p.birth && diff(p.birth, today()) <= 2;
+  if (undone && m !== 'postpartum') { delete p.birth; delete p.birthAuto; }
+  // Retour au mode grossesse dans les 3 semaines : c'est la même grossesse (appui par erreur ailleurs), sa date est gardée.
+  let back = false;
+  if (m === 'pregnancy' && was !== m) {
+    // La même grossesse, seulement après une erreur : accouchement tapé puis annulé, ou mode quitté depuis moins de 3 semaines sans nouveau test.
+    back = undone || (!!p.pregEnd && diff(p.pregEnd, today()) <= 21 && !(S.a.ptest && S.a.ptest > p.pregEnd));
+    if (p.pregEnd && !back) delete p.pregStart;
+    if (!back) p.pregIn = today();
+    delete p.pregEnd;
+  }
   // Début de grossesse : les dernières règles commencées il y a au moins 3 semaines (un saignement plus récent n'est pas ce début : aucun
   // test n'est positif si tôt). Un début plus ancien que ces règles, ou de plus de 300 jours, vient d'une grossesse précédente.
-  if (m === 'pregnancy' && was !== 'pregnancy') {
-    const lmp = S.a.periods.filter((x) => diff(x.start, today()) >= 21 && (!p.birth || x.start > p.birth) && (!S.a.ptest || x.start < S.a.ptest)).pop()?.start || (S.a.lastStart && diff(S.a.lastStart, today()) >= 21 ? S.a.lastStart : undefined);
+  if (m === 'pregnancy' && was !== 'pregnancy' && !(back && p.pregStart)) {
+    const since = S.a.lossAt && (!S.a.lastStart || S.a.lastStart < S.a.lossAt) ? S.a.lossAt : undefined; // enceinte de nouveau avant le retour des règles
+    const lmp = since || S.a.periods.filter((x) => diff(x.start, today()) >= 21 && (!p.birth || x.start > p.birth) && (!S.a.ptest || x.start < S.a.ptest)).pop()?.start || (S.a.lastStart && diff(S.a.lastStart, today()) >= 21 ? S.a.lastStart : undefined);
     if (!p.pregStart || diff(p.pregStart, today()) > 300 || (p.birth && p.pregStart < p.birth) || (lmp && p.pregStart < addDays(lmp, -7))) p.pregStart = lmp;
   }
+  // Grossesse interrompue : les règles d'avant ne disent plus rien. (Mode choisi et quitté aussitôt : simple erreur.)
+  if (was === 'pregnancy' && m !== 'pregnancy' && m !== 'postpartum') { if (!p.pregIn || diff(p.pregIn, today()) > 1) p.pregEnd = today(); }
   // Fin du mode grossesse (naissance, fausse couche, IVG…) : l'ancien test positif ne doit pas revenir.
   if (was === 'pregnancy' && m !== 'pregnancy') s.settings.ptestOff = lastPositive(s, today(), 300) || undefined;
   // Nouvel accouchement : la date du précédent ne doit pas servir. Mais un appui par erreur sur « grossesse » ne doit rien effacer :
   // il faut que le précédent date de plus de 200 jours.
-  if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); }
+  if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); p.birthAuto = true; }
   if (m === 'conception') s.settings.fertile = true;
 }));
 /** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */
-on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum'; if (!p.birth || diff(p.birth, today()) > 200) { delete p.loss; p.birth = today(); } }); openSheet({ type: 'mode' }); });
+on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum'; if (!p.birth || diff(p.birth, today()) > 200) { delete p.loss; p.birth = today(); p.birthAuto = true; } }); openSheet({ type: 'mode' }); });
 on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
 on('m-loss', () => commit((s) => { if (s.profile.loss) delete s.profile.loss; else { s.profile.loss = true; delete s.profile.breastfeeding; } }));
 on('m-bf', () => commit((s) => { s.profile.breastfeeding = !s.profile.breastfeeding; }));
 onInput('m-preg', (el) => commit((s) => { s.profile.pregStart = (el as HTMLInputElement).value || undefined; }));
-onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputElement).value || undefined; }));
+onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputElement).value || undefined; delete s.profile.birthAuto; }));
 
 /* ---------- Contraception ---------- */
 export const CONTRAS: Contra[] = ['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'];
@@ -241,19 +256,29 @@ on('ct-stock', (el) => commit((s) => {
   const from = addDays(today(), -(pk.day - 1)); // début de la plaquette en cours
   if (n === 0) delete s.profile.pillStock; else s.profile.pillStock = { n, from };
 }));
+/** Dates propres à chaque méthode (plaquette, pose, injection), gardées le temps de la session : changer par erreur puis revenir ne perd rien. */
+const kept: Record<string, Record<string, unknown>> = {}; // valable le jour même seulement
+const METHOD_KEYS = ['packStart', 'pillStock', 'contraDate', 'contraYears', 'injWeeks', 'packPrev', 'contraStop'] as const;
+onLock(() => { for (const k in kept) delete kept[k]; });
 on('ct-set', (el) => commit((s) => {
   const prev = s.profile.contra;
   const next = el.dataset.v as Contra;
-  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) s.profile.contraStop = today();
+  if (prev === next) return;
+  // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
+  const q = s.profile as any;
+  kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), on: today() };
+  for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
+  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { s.profile.contraStop = today(); s.profile.contraPrev = prev; }
   if (HORMONAL.includes(next)) delete s.profile.contraStop;
   s.profile.contra = next;
+  if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
   if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';
 }));
 onInput('c-date', (el) => commit((s) => { s.profile.contraDate = (el as HTMLInputElement).value || undefined; }));
 on('c-inj', (el) => commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }));
 on('c-years', (el) => commit((s) => { s.profile.contraYears = Number(el.dataset.v); }));
 on('ct-reg', (el) => commit((s) => { s.profile.regimen = el.dataset.v as any; }));
-onInput('ct-pack', (el) => commit((s) => { s.profile.packStart = (el as HTMLInputElement).value || undefined; }));
+onInput('ct-pack', (el) => commit((s) => { const p = s.profile, v = (el as HTMLInputElement).value || undefined; if (p.packStart && v && v > p.packStart) p.packPrev = p.packStart; p.packStart = v; }));
 
 /* ---------- Durées, année de naissance ---------- */
 sheetView('durations', () => {

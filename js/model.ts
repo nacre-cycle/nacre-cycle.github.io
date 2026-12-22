@@ -33,6 +33,7 @@ export interface Day {
   hot?: number; // bouffées de chaleur (nombre)
   night?: boolean; // sueurs nocturnes
   lochia?: string; // saignements après l'accouchement
+  end?: boolean; // dernier jour de règles déclarées finies
   note?: string;
   weight?: number; // kg
   sleepH?: number; // heures de sommeil
@@ -62,10 +63,15 @@ export interface Profile {
   lastStart?: string; // dernières règles déclarées à l'accueil
   contra: Contra;
   regimen?: '21_7' | '24_4' | 'cont'; // pilule, anneau, patch
+  packPrev?: string; // plaquette d'avant, quand la date a été corrigée
   packStart?: string; // 1er jour de la plaquette actuelle
+  contraPrev?: Contra; // méthode hormonale arrêtée à cette date
   contraStop?: string; // arrêt d'une contraception hormonale
   mode: Mode;
   birth?: string; // date de l'accouchement (post-partum)
+  birthAuto?: boolean; // date mise par défaut au choix du mode, jamais confirmée
+  pregIn?: string; // jour où le mode grossesse a été choisi
+  pregEnd?: string; // fin d'une grossesse sans naissance (fausse couche, IVG) : les règles d'avant ne disent plus rien
   breastfeeding?: boolean;
   loss?: boolean; // bébé décédé : Nacre ne parle plus de bébé, d'allaitement ni de nouvelle grossesse
   pregStart?: string; // 1er jour des dernières règles avant la grossesse
@@ -199,7 +205,7 @@ export function normalize(s: any): State {
   // 0.70.58 : dates du profil au bon format, choix connus (sinon valeur par défaut) ; pas de contrôle « dans le futur »
   // ici (une horloge de téléphone qui recule rendrait fausses des dates justes).
   const pr = profile as any;
-  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
+  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'pregIn', 'pregEnd']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
@@ -252,7 +258,7 @@ export function cleanDay(v: any): Day | null {
   }
   for (const k of NUMS) if (d[k] !== undefined && !(typeof d[k] === 'number' && isFinite(d[k]))) delete d[k];
   for (const k of TEXTS) if (d[k] !== undefined && typeof d[k] !== 'string') delete d[k];
-  for (const k of ['auto', 'tempOut', 'night']) if (d[k] !== undefined && typeof d[k] !== 'boolean') delete d[k];
+  for (const k of ['auto', 'tempOut', 'night', 'end']) if (d[k] !== undefined && typeof d[k] !== 'boolean') delete d[k];
   if (d.pbac !== undefined && (typeof d.pbac !== 'object' || !d.pbac || Array.isArray(d.pbac))) delete d.pbac;
   for (const k of ['kicks', 'contr']) if (d[k] !== undefined) {
     if (!Array.isArray(d[k])) delete d[k];
@@ -272,7 +278,7 @@ export function cleanDays(days: any): Record<string, Day> {
 }
 
 /** Un jour est-il vide (rien de noté) ? */
-export const isEmptyDay = (d: Day | undefined) => !d || Object.keys(d).filter((k) => k !== 'u' && k !== 'auto').every((k) => {
+export const isEmptyDay = (d: Day | undefined) => !d || Object.keys(d).filter((k) => k !== 'u' && k !== 'auto' && k !== 'end').every((k) => {
   const v = (d as any)[k];
   return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
 });

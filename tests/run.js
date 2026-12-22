@@ -367,6 +367,32 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   ok(hit({ flow: 'xheavy' }) && hit({ pain: 3 }) && !hit({ flow: 'medium', pain: 1 }) && !hit({ pain: 3 }, 100), 'alerte après la naissance : seulement si très abondant ou douleur forte');
 }
 {
+  // Enchaînements de vie (0.89) : ce qui est dit doit rester vrai d'un jour à l'autre.
+  const mk = (starts, prof = {}, more = {}) => { const s = defaultState(); s.onboarded = true; Object.assign(s.profile, prof); for (const [d, n = 5, f = 'medium'] of starts) for (let i = 0; i < n; i++) s.days[addDays(d, i)] = { flow: f }; Object.assign(s, more); return s; };
+  const go = (s, T) => { const a = analyze(s, T); return { a, al: computeAlerts(s, a).map((x) => x.id) }; };
+  const reg = [['2026-01-01'], ['2026-01-29'], ['2026-02-26']];
+  for (const n of [9, 16, 22, 30]) { const T = addDays('2026-03-26', n - 1), { a, al } = go(mk([...reg, ['2026-03-26', n]]), T); ok(a.inPeriod && a.periodDay === n && al.includes('A4'), `saignement continu de ${n} j : toujours le même, et signalé avant la fin`); }
+  ok(!go(mk([...reg, ['2026-03-26', 9, 'light']], { contra: 'implant' }), '2026-04-03').al.includes('A4'), 'implant : 9 j de saignement léger, pas d\'alerte');
+  // Grossesse interrompue sans saignement noté.
+  { const s = mk(reg, { pregEnd: '2026-05-10' }), { a, al } = go(s, '2026-06-20'); ok(a.kind === 'none' && a.paused === '2026-05-10' && !a.next && !al.length, 'après une grossesse interrompue : ni retard ni prévision'); ok(go(s, '2026-08-10').al.includes('A7'), '… et un repère après 3 mois sans règles');
+    for (let i = 0; i < 6; i++) s.days[addDays('2026-05-05', i)] = { flow: 'heavy' }; const b = go(s, '2026-05-12'); ok(b.a.paused === '2026-05-05' && !b.a.next && !b.a.inPeriod && !b.al.length, 'saignement de la perte noté : pas des règles, aucune prévision ni alerte');
+    s.days['2026-05-11'] = { flow: 'xheavy', pain: 3 }; const u = go(s, '2026-05-12').al; ok(u.includes('A15') && !u.includes('A5'), 'saignement très abondant après une grossesse interrompue : alerte adaptée');
+    for (let i = 0; i < 5; i++) s.days[addDays('2026-06-10', i)] = { flow: 'medium' }; const r = go(s, '2026-06-20').a; ok(r.lastStart === '2026-06-10' && r.next && !r.cycles.some((c) => c.next === '2026-06-10'), 'retour des règles : la prévision repart, la grossesse n\'est pas un cycle'); }
+  // Arrêt d'une contraception hormonale.
+  { const { a, al } = go(mk([['2025-02-01']], { contra: 'none', contraStop: '2026-05-01' }), '2026-05-01'); ok(!a.next && a.late === 0 && !al.length, 'retrait d\'implant : pas de « 3 mois sans règles » le jour même'); ok(go(mk([['2025-02-01']], { contra: 'none', contraStop: '2026-05-01' }), '2026-08-05').al.includes('A7'), '… mais 3 mois après l\'arrêt, oui');
+    const c = go(mk([...reg, ['2026-03-26']], { contra: 'none', contraStop: '2026-04-01' }), '2026-04-10').a; ok(c.next && c.recentStop, 'arrêt juste après un saignement de pause : prévision large, comme avant'); }
+  // Un seul jour noté : durée inconnue.
+  { const s = mk([['2026-03-26', 1]], { periodLen: 5 }), a = go(s, '2026-03-29').a; ok(a.inPeriod && a.periodLen === 5, 'un seul jour noté : règles encore en cours au 4e jour'); eq(stats(s, analyze(s, '2026-04-10')).avgPeriod, null, 'un seul jour noté : pas de « durée moyenne de 1 jour »'); }
+  // Règles déclarées finies, puis début corrigé d'un jour.
+  { const s = mk([...reg, ['2026-03-26', 4]], {}, { periodDone: '2026-03-26' }); s.days['2026-03-25'] = { flow: 'light' }; ok(!go(s, '2026-03-30').a.inPeriod, 'corriger le début ne rouvre pas des règles finies'); }
+  // 28 puis 84 jours : oubli probable, pas des cycles « très variables ».
+  { const s = mk([['2026-01-01'], ['2026-01-29'], ['2026-04-23']]), a = go(s, '2026-04-30').a; ok(!a.wide && a.used.length === 1 && a.cycles[1].flagged, 'deux règles oubliées avec peu d\'historique : signalées'); s.profile.irregular = true; ok(!analyze(s, '2026-04-30').cycles[1].flagged, '… sauf cycles connus pour varier'); eq(stats(s, a).avgCycle, 28, 'historique : même durée que la prévision'); }
+  // Pilule : saignement de pause déjà fini ; oubli sans saignement.
+  { const s = mk([['2026-03-23', 3]], { contra: 'pill', regimen: '21_7', packStart: '2026-03-01' }, { periodDone: '2026-03-23' }), a = go(s, '2026-03-25').a; ok(a.next.from > '2026-04-10', 'saignement de pause fini : la date suivante est la prochaine pause');
+    const o = mk([], { contra: 'pill', regimen: '21_7', packStart: '2026-03-01' }); for (let i = 0; i < 21; i++) o.days[addDays('2026-03-01', i)] = { pill: i > 9 && i < 13 ? 'missed' : 'taken' }; ok(!go(o, '2026-03-28').al.includes('A14') && go(o, '2026-04-02').al.includes('A14'), 'oubli puis aucune pause saignée : test conseillé'); o.days['2026-03-24'] = { flow: 'light' }; ok(!go(o, '2026-04-02').al.includes('A14'), '… pas si un saignement est noté'); }
+  ok(go(mk([['2026-01-01']], { breastfeeding: true, birth: '2023-01-01' }), '2026-04-15').al.includes('A7'), '« J\'allaite » oublié depuis 3 ans : ne cache plus l\'absence de règles');
+}
+{
   // Test de grossesse positif : plus de retard ni de prévision ; un saignement ou une douleur forte ensuite demande un avis.
   const mk = (days, prof = {}) => { const s = defaultState(); s.onboarded = true; Object.assign(s.profile, prof); for (const d of ['2026-01-01', '2026-01-29', '2026-02-26']) for (let i = 0; i < 5; i++) s.days[addDays(d, i)] = { flow: 'medium' }; for (const [d, x] of Object.entries(days)) s.days[d] = x; return s; };
   const go = (s, T) => { const a = analyze(s, T); return { a, al: computeAlerts(s, a).map((x) => x.id) }; };

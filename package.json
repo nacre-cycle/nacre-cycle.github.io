@@ -7,9 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit -p .",
-    "test": "tsc --noEmit -p . && node tests/run.js && node tests/ui.js && node tests/monkey.js 150 && node tests/yearsim.js && node tests/store.js",
+    "test": "tsc --noEmit -p . && node tests/run.js && node tests/ui.js && node tests/monkey.js 150 && node tests/yearsim.js && node tests/store.js && node tests/life.js",
     "test:tz": "node tests/tz.js",
-    "verify": "tsc --noEmit -p . && node tests/run.js && node tests/ui.js && node tests/monkey.js 150 && node tests/yearsim.js && node tests/store.js && node tests/tz.js && vite build"
+    "verify": "tsc --noEmit -p . && node tests/run.js && node tests/ui.js && node tests/monkey.js 150 && node tests/yearsim.js && node tests/store.js && node tests/life.js && node tests/tz.js && vite build"
   },
   "devDependencies": {
     "@fontsource-variable/sora": "^5.3.1",
