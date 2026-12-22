@@ -44,6 +44,7 @@ export interface Analysis {
   lhPositive: string | null;
   pack: { day: number; active: number; breakStart: string; breakEnd: string; inBreak: boolean } | null;
   pregnancyWeek: number | null;
+  pregRef: string | null; // premier jour des dernières règles avant la grossesse
   daysSinceLast: number | null;
   recentStop: boolean;
   dist: Dist | null; // probabilité de chaque durée de ce cycle, sachant que les règles ne sont pas encore arrivées
@@ -52,6 +53,8 @@ export interface Analysis {
   sd1: number; // variation d'un cycle à l'autre (jours)
   sdMean: number; // incertitude sur la durée moyenne (jours)
   signal: { kind: 'temp' | 'lh'; date: string } | null; // ovulation repérée ce cycle : la prévision s'appuie dessus
+  lost: boolean; // trop longtemps après la date prévue : plus de prévision
+  ptest: string | null; // test de grossesse positif encore d'actualité : plus de prévision, plus de « retard »
   luteal: { mean: number; n: number }; // délai ovulation → règles (n cycles mesurés)
 }
 
@@ -90,7 +93,8 @@ export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [
   }
   const med = median(cs.slice(-12).map((c) => c.length));
   for (const c of cs) {
-    c.flagged = !kept.includes(c.start) && (c.length < 0.5 * med || c.length > 1.7 * med);
+    // Avec un ou deux cycles seulement, la médiane ne dit rien : plus de 120 jours ressemble plutôt à une longue pause dans les notes.
+    c.flagged = !kept.includes(c.start) && (c.length < 0.5 * med || c.length > 1.7 * med || (cs.length < 3 && c.length > 120));
     c.excluded = excluded.includes(c.start);
   }
   return cs;
@@ -156,6 +160,30 @@ export function lochiaEnd(s: State): string | null {
   return run && run.end > lim ? run.end : lim;
 }
 export function analyze(s: State, today: string): Analysis {
+  const a = compute(s, today);
+  positiveTest(s, a);
+  // Plus de 45 jours après la fin de la fourchette : le calcul n'a plus rien à dire. Aucune date, nulle part, jusqu'aux prochaines règles.
+  if (a.kind === 'normal' && a.late > 45) Object.assign(a, { lost: true }, NO_DATES);
+  return a;
+}
+/** Test de grossesse positif : tant qu'il est d'actualité, ni prévision, ni retard, ni phase. Il cesse de l'être si un test négatif suit,
+ * si on le dit (settings.ptestOff), ou 14 jours après le début de vrais saignements (un nouveau cycle est reparti). */
+const NO_DATES = { next: null, center: null, upcoming: [], fertile: null, ovulation: null, dist: null, anchor: null, signal: null };
+/** Dernier test de grossesse positif depuis `n` jours, sans test négatif ni accouchement ensuite. */
+export function lastPositive(s: State, today: string, n: number): string | null {
+  const last = Object.keys(s.days).filter((d) => d <= today && s.days[d].ptest && diff(d, today) <= n).sort().pop();
+  const b = s.profile.birth;
+  return last && s.days[last].ptest === 'pos' && !(b && b >= last && b <= today) ? last : null;
+}
+function positiveTest(s: State, a: Analysis) {
+  if (s.profile.mode === 'pregnancy') return;
+  const last = lastPositive(s, a.today, 280);
+  if (!last || s.settings.ptestOff === last) return;
+  const real = Object.keys(s.days).filter((d) => d >= last && d <= a.today && isBleed(s.days[d])).sort()[0];
+  if (real && diff(real, a.today) > 14) return;
+  Object.assign(a, { ptest: last, late: 0, fertileReason: 'ptest' }, NO_DATES);
+}
+function compute(s: State, today: string): Analysis {
   const p = s.profile;
   // Un saignement daté après aujourd'hui (import, horloge, fuseau horaire) ne compte pas.
   const past: Record<string, Day> = {};
@@ -182,9 +210,9 @@ export function analyze(s: State, today: string): Analysis {
     inPeriod: false, periodDay: null,
     kind: 'normal', len: 28, periodLen: 5, half: 5, wide: false, confidence: 'low', basis: 'default',
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
-    ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null,
+    ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null, pregRef: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
-    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 },
+    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false,
   };
 
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
@@ -201,7 +229,9 @@ export function analyze(s: State, today: string): Analysis {
 
   if (p.mode === 'pregnancy') {
     a.kind = 'pregnancy';
-    const ref = p.pregStart || lastStart;
+    // Sans date donnée : les dernières règles d'il y a au moins 3 semaines (un saignement récent, pendant la grossesse, n'en est pas le début).
+    const ref = p.pregStart || ps.filter((x) => diff(x.start, today) >= 21).pop()?.start || (ps.length ? null : lastStart);
+    a.pregRef = ref;
     a.pregnancyWeek = ref ? Math.floor(diff(ref, today) / 7) : null;
     return a;
   }

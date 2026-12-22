@@ -76,7 +76,7 @@ sheetView('day', (sh) => {
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
   }
-  if (p.mode === 'conception' || p.mode === 'pregnancy' || st.show.temp) {
+  if (p.mode === 'conception' || p.mode === 'pregnancy' || st.show.temp || d.ptest || (date === T && S.a.late > 0)) {
     more += `<h3>${icon('info', 18)}${t('Test de grossesse')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.ptest === 'neg', 'data-f="ptest"')}${chip('d-str', 'pos', t('Positif'), d.ptest === 'pos', 'data-f="ptest"')}</div>`;
   }
   if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;

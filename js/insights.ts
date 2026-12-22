@@ -194,7 +194,7 @@ on('breathe-go', () => {
 });
 export function selfCareCard(s: State, a: Analysis): string {
   const d = s.days[today()];
-  if (!(a.inPeriod || (d?.pain || 0) >= 2 || (d?.stress || 0) >= 3)) return '';
+  if (a.ptest || !(a.inPeriod || (d?.pain || 0) >= 2 || (d?.stress || 0) >= 3)) return '';
   return `<button class="card glass selfcare" data-a="open" data-sheet="breathe"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée et conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button>`;
 }
 

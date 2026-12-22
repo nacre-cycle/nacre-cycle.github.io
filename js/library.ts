@@ -5,7 +5,7 @@ import { S, on, onInput, sheetView, commit, openSheet, render } from './app.ts';
 import { esc, today, parse } from './core.ts';
 import { icon } from './icons.ts';
 import { t } from './i18n.ts';
-import type { Analysis } from './cycles.ts';
+import { isTeen, type Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 import { phaseOf } from './more.ts';
 
@@ -43,7 +43,7 @@ export const libPages: Record<string, () => string> = {
   earlypreg: () => page(t('Premiers signes de grossesse'),
     P(t('Le signe le plus fréquent est un retard de règles. D\'autres signes peuvent apparaître : seins tendus, nausées, fatigue, envies fréquentes d\'uriner. Ils ressemblent souvent à ceux d\'avant les règles.')) +
     P(t('Un test urinaire est fiable à partir du jour où les règles étaient attendues. S\'il est négatif mais que les règles n\'arrivent pas, refais-en un quelques jours plus tard.')) +
-    P(t('Un saignement au début de la grossesse n\'est pas toujours grave, mais il demande un avis médical le jour même. Douleur forte au ventre ou à l\'épaule, malaise ou saignement abondant : appelle le 15 ou le 112.')) +
+    P(t('Un saignement ou une douleur forte en début de grossesse n\'est pas toujours grave, mais demande un avis médical le jour même. Va aux urgences si tu saignes et que tu as mal au ventre, même d\'un seul côté, ou de la fièvre. Saignement abondant, douleur très forte, douleur à l\'épaule ou malaise : appelle le 15 ou le 112.')) +
     P(t('Si la grossesse est confirmée, tu peux passer Nacre en mode grossesse dans Réglages, « Ma situation ».'))),
   postpartum: () => page(t('Le retour des règles après l\'accouchement'),
     P(t('Les saignements des premières semaines (lochies) ne sont pas des règles. Ils diminuent peu à peu pendant 4 à 6 semaines.')) +
@@ -211,7 +211,7 @@ export function dailyArticle(s: State, a: Analysis): string {
   const mode = s.profile.mode;
   const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
-  const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'help'] : PICKS[key];
+  const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key];
   const read = s.settings.read || [];
   const unread = list.filter((k) => !read.includes(k));
   const pool = unread.length ? unread : list;

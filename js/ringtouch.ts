@@ -7,7 +7,7 @@ import { phaseKnown } from './when.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDMs, fmtWd } from './i18n.ts';
 import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
-import type { Analysis } from './cycles.ts';
+import { isTeen, type Analysis } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
 import * as store from './store.ts';
 
@@ -46,7 +46,7 @@ const KIND_TEXT = (): Record<Kind, string> => ({
   period: t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.'),
   predicted: t('Tes règles pourraient arriver autour de ce jour. C\'est une estimation, avec une marge.'),
   follicular: t('Les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.'),
-  fertile: t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.'),
+  fertile: isTeen(S.state, today()) ? t('L\'ovulation approche. Les pertes peuvent devenir plus filantes.') : t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.'),
   ovulation: t('L\'ovule est libéré autour de ces jours : c\'est le moment le plus fertile du cycle, selon l\'estimation.'),
   luteal: t('La progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
   none: '',
@@ -56,7 +56,7 @@ const DOT: Record<Kind, string> = { period: '#CF6585', predicted: '#E7A0B4', fer
 /* ---------- Modèle : les jours du cycle en cours, dans le même ordre que le cercle ---------- */
 interface Model { dates: string[]; kinds: Kind[]; todayIdx: number }
 function model(s: State, a: Analysis): Model | null {
-  if (a.kind !== 'normal' || a.cycleDay === null || !a.lastStart) return null;
+  if (a.kind !== 'normal' || a.cycleDay === null || !a.lastStart || a.cycleDay > 90) return null; // au-delà, « aujourd'hui » tomberait hors du cercle
   const L = Math.min(90, Math.max(a.len, a.cycleDay)); // même longueur que le dessin du cercle (today.ts)
   const dates: string[] = [], kinds: Kind[] = [];
   for (let i = 0; i < L; i++) { const d = addDays(a.lastStart, i); dates.push(d); kinds.push(dayKind(s, a, d)); }

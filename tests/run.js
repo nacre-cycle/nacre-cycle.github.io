@@ -367,6 +367,40 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   ok(hit({ flow: 'xheavy' }) && hit({ pain: 3 }) && !hit({ flow: 'medium', pain: 1 }) && !hit({ pain: 3 }, 100), 'alerte après la naissance : seulement si très abondant ou douleur forte');
 }
 {
+  // Test de grossesse positif : plus de retard ni de prévision ; un saignement ou une douleur forte ensuite demande un avis.
+  const mk = (days, prof = {}) => { const s = defaultState(); s.onboarded = true; Object.assign(s.profile, prof); for (const d of ['2026-01-01', '2026-01-29', '2026-02-26']) for (let i = 0; i < 5; i++) s.days[addDays(d, i)] = { flow: 'medium' }; for (const [d, x] of Object.entries(days)) s.days[d] = x; return s; };
+  const go = (s, T) => { const a = analyze(s, T); return { a, al: computeAlerts(s, a).map((x) => x.id) }; };
+  const pos = { '2026-03-30': { ptest: 'pos' } };
+  for (const prof of [{}, { mode: 'conception' }, { contra: 'pill', regimen: '21_7', packStart: '2026-03-20' }, { contra: 'implant' }]) { const { a, al } = go(mk(pos, prof), '2026-04-20'); ok(a.ptest === '2026-03-30' && !a.next && a.late === 0 && !a.fertile && !al.includes('A6'), `test positif (${JSON.stringify(prof)}) : ni retard ni prévision`); }
+  ok(!go(mk(pos), '2026-06-15').al.includes('A7'), 'test positif : pas « 3 mois sans règles »');
+  ok(!go(mk({ ...pos, '2026-04-02': { ptest: 'neg' } }), '2026-04-05').a.ptest, 'test négatif ensuite : la prévision reprend');
+  { const s = mk(pos); s.settings.ptestOff = '2026-03-30'; ok(!go(s, '2026-04-05').a.ptest, '« plus d\'actualité » : la prévision reprend'); }
+  ok(go(mk({ ...pos, '2026-04-08': { flow: 'spotting' } }), '2026-04-10').al.includes('A12') && go(mk({ ...pos, '2026-04-10': { pain: 3 } }), '2026-04-10').al.includes('A12') && !go(mk(pos), '2026-04-10').al.includes('A12'), 'test positif puis saignement même léger, ou douleur forte : avis le jour même');
+  { const s = mk(pos); for (let i = 0; i < 6; i++) s.days[addDays('2026-04-08', i)] = { flow: 'heavy' }; ok(go(s, '2026-04-20').a.ptest && !go(s, '2026-04-20').a.next && !go(s, '2026-04-25').a.ptest && go(s, '2026-04-25').a.next, 'vrais saignements : le cycle repart après 14 jours'); }
+  ok(!go(mk(pos, { mode: 'pregnancy', pregStart: '2026-02-26' }), '2026-04-10').a.ptest && !go(mk({ '2026-01-10': { ptest: 'pos' } }), '2026-03-10').a.ptest, 'mode grossesse, ou test d\'un cycle passé : sans effet');
+  // Grossesse : un saignement même léger, ou une douleur forte, alerte ; les règles d'avant la grossesse non.
+  const pg = (d, x) => go(mk({ [d]: x }, { mode: 'pregnancy', pregStart: '2026-02-26' }), '2026-05-10').al.includes('A13');
+  ok(pg('2026-05-10', { flow: 'spotting' }) && pg('2026-05-09', { pain: 3 }) && !pg('2026-05-10', { pain: 2 }) && !pg('2026-05-01', { flow: 'light' }), 'grossesse : saignement ou douleur forte alerte');
+  ok(!go(mk({}, { mode: 'pregnancy', pregStart: '2026-02-26' }), '2026-02-28').al.length, 'mode grossesse choisi pendant les dernières règles : pas de fausse alerte');
+  { const one = (s, T, id = 'A12') => computeAlerts(s, analyze(s, T)).find((x) => x.id === id), s = mk({ ...pos, '2026-04-05': { flow: 'spotting' }, '2026-04-06': { flow: 'spotting' } });
+    const k1 = one(s, '2026-04-05').key; ok(one(s, '2026-04-06').key.startsWith(k1), 'même saignement le lendemain : une alerte fermée ne revient pas');
+    s.days['2026-04-10'] = { flow: 'xheavy' }; ok(one(s, '2026-04-10').key !== k1 && !go(s, '2026-04-10').al.includes('A5'), 'saignement qui s\'aggrave : l\'alerte revient, sans parler de règles abondantes');
+    { const { visibleAlerts } = await import('../js/alerts.ts');
+      for (const [m, id, prof] of [['test positif', 'A12', {}], ['grossesse', 'A13', { mode: 'pregnancy', pregStart: '2026-02-26' }]]) for (const [n, d1, d2, back] of [['douleur puis flux très fort', { pain: 3 }, { flow: 'xheavy' }, true], ['flux très fort puis douleur', { flow: 'xheavy' }, { pain: 3 }, true], ['spotting puis abondant', { flow: 'spotting' }, { flow: 'heavy' }, true], ['abondant puis léger', { flow: 'heavy' }, { flow: 'light' }, false], ['spotting deux jours', { flow: 'spotting' }, { flow: 'spotting' }, false]]) {
+        const x = mk({ ...pos, '2026-04-08': d1 }, prof); x.alerts.dismissed[id] = one(x, '2026-04-08', id).key; x.days['2026-04-09'] = d2;
+        eq(visibleAlerts(x, analyze(x, '2026-04-09')).some((y) => y.id === id), back, `${m}, alerte fermée puis ${n}`);
+      } }
+    s.days['2026-04-21'] = { pain: 3 }; ok(one(s, '2026-04-21'), 'douleur forte 16 j après le début du saignement : alerte');
+    s.settings.ptestOff = '2026-03-30'; ok(one(s, '2026-04-21') && !analyze(s, '2026-04-21').ptest, '« plus d\'actualité » retire la carte, pas la surveillance');
+    s.days['2026-04-28'] = { flow: 'light' }; ok(!one(s, '2026-04-28'), '… mais un saignement léger ne sonne plus'); s.days['2026-06-05'] = { pain: 3 }; ok(!one(s, '2026-06-05'), 'surveillance finie après 8 semaines');
+    const t2 = (n) => { const x = mk({ [addDays('2026-02-26', n)]: { flow: 'light' } }, { mode: 'pregnancy', pregStart: '2026-02-26' }); return one(x, addDays('2026-02-26', n), 'A13').text; }; ok(/jour même/.test(t2(60)) && /tout de suite/.test(t2(100)) && !/jour même/.test(t2(100)), 'après 3 mois : la maternité tout de suite');
+    const np = mk({ '2026-05-10': { flow: 'light' } }, { mode: 'pregnancy' }); ok(/jour même/.test(one(np, '2026-05-10', 'A13').text), 'sans date donnée : le saignement du jour n\'est pas pris pour le début de la grossesse');
+    for (const d in np.days) if (d < '2026-05-01') delete np.days[d]; ok(/tout de suite/.test(one(np, '2026-05-10', 'A13').text), 'terme inconnu : consigne la plus prudente'); }
+  // Une seule règle très ancienne ne fait pas prévoir la suivante dans quatre mois.
+  const old = defaultState(); old.onboarded = true; for (const d of ['2023-01-01', '2026-01-01']) for (let i = 0; i < 4; i++) old.days[addDays(d, i)] = { flow: 'medium' };
+  const o = analyze(old, '2026-01-05'); ok(diff('2026-01-01', o.next.to) < 45, 'longue pause dans les notes : pas de cycle de 3 ans');
+}
+{
   // Ménopause : un spotting après plus d'un an compte.
   const s = defaultState(); s.onboarded = true;
   Object.assign(s.profile, { mode: 'perimenopause' });
@@ -388,6 +422,9 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
   for (const m of src.matchAll(/(?:title|text|label|A\d+): '((?:[^'\\]|\\.)*)'/g)) keys.add(m[1].replace(/\\'/g, "'"));
   for (const m of src.matchAll(/\btn\([^,]+,\s*'((?:[^'\\]|\\.)*)',\s*'((?:[^'\\]|\\.)*)'/g)) { keys.add(m[1].replace(/\\'/g, "'")); keys.add(m[2].replace(/\\'/g, "'")); }
+  // Textes choisis par une condition : t(x ? 'a' : 'b'), et toutes les phrases des alertes (traduites plus loin, pas sur place).
+  for (const m of src.matchAll(/\bt\(\s*[^'(),]*\?\s*'((?:[^'\\]|\\.)*)'\s*:\s*'((?:[^'\\]|\\.)*)'/g)) { keys.add(m[1].replace(/\\'/g, "'")); keys.add(m[2].replace(/\\'/g, "'")); }
+  for (const m of fs.readFileSync(path.join(root, 'js', 'alerts.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) if (/^\p{Lu}.{20,}\.$/u.test(m[1])) keys.add(m[1].replace(/\\'/g, "'"));
   keys.delete('');
   for (const l of ['en', 'es', 'pt', 'de', 'it']) {
     const d = (await import(`../js/lang/${l}.ts`)).default;

@@ -37,7 +37,7 @@ export function notifPlan(s: State, a: Analysis): { d: string; b: string }[] {
   const items: { d: string; b: string }[] = [];
   const add = (d: string, b: string) => { if (d >= T && !items.some((x) => x.d === d)) items.push({ d, b }); };
   // Pilule : chaque jour de comprimé actif.
-  if (r.pill && s.profile.contra === 'pill' && a.kind === 'pack' && a.pack) {
+  if (r.pill && s.profile.contra === 'pill' && a.kind === 'pack' && a.pack && !a.ptest) {
     for (let i = 0; i < 21; i++) {
       const day = ((a.pack.day - 1 + i) % 28) + 1;
       if (day <= a.pack.active) add(addDays(T, i), t('C\'est le moment de ton rappel du jour.'));

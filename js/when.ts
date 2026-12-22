@@ -6,7 +6,7 @@ import type { Day, State } from './model.ts';
 /** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
  * avec des cycles très variables ou pendant un retard : l'ovulation n'y est pas estimable, la phase serait inventée.
  * Une montée de température confirmée reste une vraie information. */
-export const phaseKnown = (s: State, a: Analysis) => !!a.ovuConfirmed || !(s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5);
+export const phaseKnown = (s: State, a: Analysis) => !a.ptest && (!!a.ovuConfirmed || !(s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5));
 
 /** Fenêtres des 12 prochaines règles : l'incertitude s'accumule d'un cycle à l'autre (0.71). */
 export function forecast(a: Analysis, n = 12) {

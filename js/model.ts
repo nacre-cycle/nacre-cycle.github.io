@@ -87,6 +87,7 @@ export interface Settings {
   hiddenMood: string[];
   customMood: string[];
   disabledAlerts: string[];
+  ptestOff?: string; // test positif (date) que l'on a dit ne plus être d'actualité
   autolock: number; // secondes (0 = immédiat)
   discreet: boolean;
   remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean; strings: boolean; breast: boolean };

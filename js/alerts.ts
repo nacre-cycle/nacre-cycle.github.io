@@ -1,12 +1,12 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
 import { addDays, diff, today } from './core.ts';
-import { getAge, isTeen, maxPain, recentBirth, type Analysis, type Period } from './cycles.ts';
+import { getAge, isTeen, lastPositive, maxPain, recentBirth, type Analysis, type Period } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
 export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth'; p?: Record<string, string | number> }
 
-export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11'];
+export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13'];
 
 /** Libellés courts (réglages « alertes désactivables une par une »). Textes en français : la traduction se fait à l'affichage. */
 export const ALERT_LABELS: Record<string, string> = {
@@ -20,14 +20,40 @@ export const ALERT_LABELS: Record<string, string> = {
   A8: 'Saignements entre les règles',
   A9: 'Douleurs fortes répétées',
   A10: 'Saignement après la ménopause',
+  A13: 'Saignement ou douleur pendant la grossesse',
+  A12: 'Test positif, saignement ou douleur',
   A11: 'Saignement ou douleur après l\'accouchement',
 };
 
+/** Début de grossesse (ameli, NHS) : saignement ou douleur. */
+const EARLY = 'Un saignement ou une douleur forte en début de grossesse n\'est pas toujours grave, mais demande un avis médical le jour même. Va aux urgences si tu saignes et que tu as mal au ventre, même d\'un seul côté, ou de la fièvre. Saignement abondant, douleur très forte, douleur à l\'épaule ou malaise : appelle le 15 ou le 112.';
+/** Saignement ou douleur forte noté ces 3 derniers jours (après `from`). `f` : 1 léger, 2 abondant, 3 très abondant ; `p` : douleur forte.
+ * La clé dit depuis quand et quels signes : une alerte fermée revient si l'un d'eux s'aggrave ou apparaît (voir `covered`). */
+function trouble(s: State, T: string, from: string): { f: number; p: number; key: string } | null {
+  const flow = (d: string) => (d <= from ? 0 : ({ spotting: 1, light: 1, medium: 1, heavy: 2, xheavy: 3 } as Record<string, number>)[s.days[d]?.flow || ''] || 0);
+  const pain = (d: string) => (d > from && (s.days[d]?.pain || 0) >= 3 ? 1 : 0);
+  const last = [T, addDays(T, -1), addDays(T, -2)], f = Math.max(...last.map(flow)), p = Math.max(...last.map(pain));
+  if (!f && !p) return null;
+  let start = T;
+  for (let d = T, gap = 0; gap < 3 && diff(d, T) < 60; d = addDays(d, -1)) if (flow(d) || pain(d)) { start = d; gap = 0; } else gap++;
+  return { f, p, key: `${start}|${f}|${p}` };
+}
+/** Une alerte fermée le reste tant que c'est le même épisode et qu'aucun signe n'est plus fort. */
+const covered = (closed: string | undefined, key: string) => {
+  if (!closed || closed === key) return closed === key;
+  const [a, f, p] = closed.split('|'), [b, g, q] = key.split('|');
+  return p !== undefined && q !== undefined && a === b && +g <= +f && +q <= +p;
+};
 /** Calcule les alertes valables aujourd'hui (avant filtrage des alertes fermées ou désactivées). */
 export function computeAlerts(s: State, a: Analysis): Alert[] {
   const out: Alert[] = [];
   const p = s.profile;
-  if (p.mode === 'pregnancy') return out;
+  if (p.mode === 'pregnancy') {
+    // Pendant la grossesse, une seule alerte : saignement (même léger) ou douleur forte noté ces 3 derniers jours.
+    const w = trouble(s, a.today, p.pregStart ? addDays(p.pregStart, 10) : '');
+    if (w) out.push({ id: 'A13', key: w.key, urgent: true, title: 'Saignement ou douleur pendant la grossesse', text: a.pregnancyWeek !== null && a.pregnancyWeek < 14 ? EARLY : 'Après 3 mois de grossesse, un saignement, même léger, ou une douleur forte demande un avis tout de suite : appelle ta maternité ou vas-y. Si elle ne répond pas, ou en cas de saignement abondant ou de malaise, appelle le 15 ou le 112.', link: 'emergency' });
+    return out;
+  }
   const horm = p.mode === 'hormone';
   const teen = isTeen(s, a.today);
   const age = getAge(s, a.today);
@@ -39,7 +65,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const keyLast = cs.length ? cs[cs.length - 1].start : 'none';
   const ppFew = pp && cs.filter((c) => !p.birth || c.start > addDays(p.birth, 42)).length < 3;
 
-  if (a.kind === 'normal' && !ppFew && !horm) {
+  if (a.kind === 'normal' && !ppFew && !horm && !a.ptest) {
     const short = teen ? 21 : 24;
     const long = teen ? 45 : 38;
     if (last2.length === 2 && last2.every((c) => c.length < short)) {
@@ -61,6 +87,12 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // 12 semaines après un accouchement : saignement très abondant ou douleur forte noté aujourd'hui ou hier. Ne dépend que de la date
   // (pas du mode ni du retour des règles) : une hémorragie tardive ressemble justement à des règles qui reviennent.
+  // Test de grossesse positif, puis saignement ou douleur forte (fausse couche, grossesse extra-utérine). La surveillance dure 8 semaines
+  // après le test, même si la carte a été retirée ou si un cycle semble reparti : alors, seulement en cas de douleur ou de flux très forts.
+  const pos = lastPositive(s, a.today, 56), w = pos && trouble(s, a.today, addDays(pos, -1));
+  if (w && (a.ptest || w.f === 3 || w.p)) out.push({ id: 'A12', key: w.key, urgent: true, title: 'Test positif, saignement ou douleur', text: EARLY, link: 'emergency' });
+  const early = out.some((x) => x.id === 'A12');
+
   const recent = recentBirth(s, a.today);
   if (recent) {
     const hit = [a.today, addDays(a.today, -1)].find((d) => (!p.birth || p.birth > a.today || d >= p.birth) && (s.days[d]?.flow === 'xheavy' || (s.days[d]?.pain || 0) >= 3)), h = hit && s.days[hit];
@@ -72,7 +104,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const done = a.periods.filter((x) => diff(x.end, a.today) >= 2);
   const lastDone = done[done.length - 1];
   const maxLen = teen ? 7 : 8;
-  if (a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
+  if (!early && a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
     out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', text: teen
       ? 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.'
       : 'Tes règles ont duré plus de 8 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.' });
@@ -80,7 +112,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Flux très abondant : 2 jours ou plus dans les mêmes règles (les plus récentes).
   const lastP = a.periods[a.periods.length - 1];
-  if (a.kind !== 'postpartum' && !out.some((x) => x.id === 'A11') && lastP && diff(lastP.end, a.today) <= 40 && lastP.days.filter((d) => s.days[d]?.flow === 'xheavy').length >= 2) {
+  if (!early && a.kind !== 'postpartum' && !out.some((x) => x.id === 'A11') && lastP && diff(lastP.end, a.today) <= 40 && lastP.days.filter((d) => s.days[d]?.flow === 'xheavy').length >= 2) {
     out.push({ id: 'A5', key: lastP.start, title: 'Flux très abondant', text: 'Tes règles ont l\'air très abondantes. Un flux abondant peut fatiguer (manque de fer). Ça vaut le coup d\'en parler à un ou une professionnelle de santé.', link: 'emergency' });
   }
 
@@ -91,13 +123,13 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Plus de règles depuis 90 jours.
   const hormonalSupp = suppressed || (HORMONAL.includes(p.contra) && a.kind !== 'normal');
-  if (!hormonalSupp && !pp && !p.breastfeeding && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
+  if (!a.ptest && !hormonalSupp && !pp && !p.breastfeeding && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
     if (peri) {
       if ((a.daysSinceLast ?? 0) < 365) {
         out.push({ id: 'A7', key: a.lastStart, title: 'Plus de règles depuis 3 mois', text: 'Ça fait plus de 3 mois sans règles. Pendant la périménopause, c\'est fréquent. On parle de ménopause après 12 mois sans règles. Si tu as un doute ou des symptômes gênants, tu peux en parler à un ou une professionnelle de santé.' });
       }
     } else {
-      out.push({ id: 'A7', key: a.lastStart, title: 'Plus de règles depuis 3 mois', text: 'Ça fait 3 mois sans règles. Les causes possibles sont nombreuses (stress, sport intense, alimentation, poids, grossesse…). Un avis médical est conseillé.' });
+      out.push({ id: 'A7', key: a.lastStart, title: 'Plus de règles depuis 3 mois', text: age !== null && age >= 45 ? 'Ça fait 3 mois sans règles. Après 45 ans, la périménopause est une cause fréquente, mais pas la seule : une grossesse reste possible. Un avis médical aide à y voir clair. Tu peux aussi passer Nacre en mode périménopause dans « Ma situation ».' : 'Ça fait 3 mois sans règles. Les causes possibles sont nombreuses (stress, sport intense, alimentation, poids, grossesse…). Un avis médical est conseillé.' });
     }
   }
 
@@ -146,7 +178,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
 /** Alertes à afficher : ni désactivées, ni fermées pour ce cycle. */
 export function visibleAlerts(s: State, a: Analysis) {
-  return computeAlerts(s, a).filter((x) => !s.settings.disabledAlerts.includes(x.id) && s.alerts.dismissed[x.id] !== x.key);
+  return computeAlerts(s, a).filter((x) => !s.settings.disabledAlerts.includes(x.id) && !covered(s.alerts.dismissed[x.id], x.key)).sort((x, y) => Number(!!y.urgent) - Number(!!x.urgent));
 }
 
 /** Note les nouvelles alertes dans le journal (une fois par clé). Renvoie true si le journal a changé. */

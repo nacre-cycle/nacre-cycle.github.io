@@ -1,5 +1,6 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { stats } from './cycles.ts';
+import { lastPositive } from './cycles.ts';
 import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
@@ -161,7 +162,7 @@ export const modeHelp = (m: Mode) => ({
 sheetView('mode', () => {
   const p = S.state.profile;
   const extra = p.mode === 'pregnancy'
-    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${p.pregStart || S.a.lastStart || ''}" data-in="m-preg" data-on="change">`
+    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change">`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
          ${p.loss ? '' : `<div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`}
@@ -176,13 +177,21 @@ sheetView('mode', () => {
 on('m-set', (el) => commit((s) => {
   const m = el.dataset.v as Mode, was = s.profile.mode, p = s.profile;
   s.profile.mode = m;
-  // Nouvelle grossesse : le début de la précédente (avant le dernier accouchement) ne vaut plus.
-  if (m === 'pregnancy' && (!p.pregStart || (p.birth && p.pregStart < p.birth))) p.pregStart = S.a.lastStart || undefined;
+  // Début de grossesse : les dernières règles commencées il y a au moins 3 semaines (un saignement plus récent n'est pas ce début : aucun
+  // test n'est positif si tôt). Un début plus ancien que ces règles, ou de plus de 300 jours, vient d'une grossesse précédente.
+  if (m === 'pregnancy' && was !== 'pregnancy') {
+    const lmp = S.a.periods.filter((x) => diff(x.start, today()) >= 21 && (!p.birth || x.start > p.birth) && (!S.a.ptest || x.start < S.a.ptest)).pop()?.start || (S.a.lastStart && diff(S.a.lastStart, today()) >= 21 ? S.a.lastStart : undefined);
+    if (!p.pregStart || diff(p.pregStart, today()) > 300 || (p.birth && p.pregStart < p.birth) || (lmp && p.pregStart < addDays(lmp, -7))) p.pregStart = lmp;
+  }
+  // Fin du mode grossesse (naissance, fausse couche, IVG…) : l'ancien test positif ne doit pas revenir.
+  if (was === 'pregnancy' && m !== 'pregnancy') s.settings.ptestOff = lastPositive(s, today(), 300) || undefined;
   // Nouvel accouchement : la date du précédent ne doit pas servir. Mais un appui par erreur sur « grossesse » ne doit rien effacer :
   // il faut que le précédent date de plus de 200 jours.
   if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); }
   if (m === 'conception') s.settings.fertile = true;
 }));
+/** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */
+on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum'; if (!p.birth || diff(p.birth, today()) > 200) { delete p.loss; p.birth = today(); } }); openSheet({ type: 'mode' }); });
 on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
 on('m-loss', () => commit((s) => { if (s.profile.loss) delete s.profile.loss; else { s.profile.loss = true; delete s.profile.breastfeeding; } }));
 on('m-bf', () => commit((s) => { s.profile.breastfeeding = !s.profile.breastfeeding; }));

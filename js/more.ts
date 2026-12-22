@@ -6,7 +6,7 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtShort, fmtNum, fmtDMs } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
-import type { Analysis } from './cycles.ts';
+import { isTeen, type Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
 import { cycleDay, phaseKnown } from './when.ts';
 import type { Day, State } from './model.ts';
@@ -60,7 +60,7 @@ on('rem-done', (el) => { commit((s) => { s.settings.remDone = { ...(s.settings.r
 
 /* ---------- Phase du jour ---------- */
 export function phaseOf(a: Analysis, date = a.today): 'period' | 'follicular' | 'fertile' | 'luteal' | null {
-  if (a.kind !== 'normal' || !a.lastStart || a.cycleDay === null) return null;
+  if (a.kind !== 'normal' || !a.lastStart || a.cycleDay === null || a.ptest || a.lost) return null;
   if (a.inPeriod) return 'period';
   const ov = a.ovuConfirmed || a.ovulation?.to;
   if (a.fertile && date >= a.fertile.from && date <= a.fertile.to) return 'fertile';
@@ -76,10 +76,12 @@ const PHASES = () => ({
 } as Record<string, string[]>);
 export function phaseCard(s: State, a: Analysis): string {
   const p = phaseOf(a);
-  if (!p) return '';
+  if (!p || s.profile.mode === 'hormone') return ''; // sous testostérone, « les hormones sont au plus bas » serait faux
   // 0.70.21 : périménopause ou cycles très variables : l'ovulation n'est pas estimable, une phase hors règles serait inventée.
   if (p !== 'period' && !phaseKnown(s, a)) return '';
-  const [title, text] = p === 'fertile' && a.fertileProvisional
+  const [title, text] = p === 'fertile' && isTeen(s, today())
+    ? [t(a.fertileProvisional ? 'Fenêtre fertile provisoire' : 'Fenêtre fertile estimée'), t('L\'ovulation approche. Les pertes peuvent devenir plus filantes.')]
+    : p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];
   return `<section class="card glass phase"><p class="eyebrow">${t('Ta phase aujourd\'hui')}</p><h3 style="margin:2px 0 4px">${title}</h3><p class="small" style="margin:0">${text} <button class="link" data-a="open" data-sheet="cyclelab">${t('Voir ce qui se passe')}</button></p></section>`;
@@ -181,6 +183,9 @@ function weekTip(w: number): string {
   if (w < 28) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');
   if (w < 34) return t('Troisième trimestre : le compteur de mouvements peut t\'aider à connaître le rythme de ton bébé.');
   if (w < 37) return t('C\'est le moment de préparer la valise et de noter le trajet vers la maternité.');
+  // HAS (déclenchement, 2008) : surveillance toutes les 48 h dès 41 SA + 0.
+  if (w >= 42) return t('Appelle ta maternité aujourd\'hui, même si tu as un rendez-vous prévu.');
+  if (w >= 41) return t('À partir de 41 SA, la maternité surveille le bébé tous les deux jours environ. Si tu n\'as pas de rendez-vous prévu, appelle-la aujourd\'hui.');
   return t('Le bébé peut arriver à tout moment. Le minuteur de contractions t\'aidera à savoir quand partir.');
 }
 export function pregnancyWeek(a: Analysis): string {
@@ -189,9 +194,9 @@ export function pregnancyWeek(a: Analysis): string {
   const sz = SIZE[Math.min(41, Math.max(8, w))];
   const tri = w < 15 ? 1 : w < 29 ? 2 : 3;
   return `<section class="card glass"><p class="eyebrow">${t('Semaine {n} · trimestre {m}', { n: w, m: tri })}</p>
-    ${w >= 8 ? `<h3 style="margin:2px 0 6px">${t('Environ {a} cm et {b}', { a: fmtNum(sz[0]), b: sz[1] >= 1000 ? fmtNum(Math.round(sz[1] / 100) / 10) + ' kg' : sz[1] + ' g' })}</h3>` : `<h3 style="margin:2px 0 6px">${w < 6 ? t('Tout début de grossesse') : t('Ton bébé mesure quelques millimètres')}</h3>`}
+    ${w >= 42 ? `<h3 style="margin:2px 0 6px">${t('Le terme est dépassé')}</h3>` : w >= 8 ? `<h3 style="margin:2px 0 6px">${t('Environ {a} cm et {b}', { a: fmtNum(sz[0]), b: sz[1] >= 1000 ? fmtNum(Math.round(sz[1] / 100) / 10) + ' kg' : sz[1] + ' g' })}</h3>` : `<h3 style="margin:2px 0 6px">${w < 6 ? t('Tout début de grossesse') : t('Ton bébé mesure quelques millimètres')}</h3>`}
     <p class="small" style="margin:0">${weekTip(w)}</p>
-    <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères moyens : chaque grossesse est différente. Ton suivi médical fait référence.')}</p></section>`;
+    <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères moyens : chaque grossesse est différente. Ton suivi médical fait référence.')}</p>${w >= 37 ? `<button class="${w >= 42 ? 'btn soft' : 'link'}" style="margin-top:10px" data-a="m-born">${t('J\'ai accouché')}</button>` : ''}</section>`;
 }
 
 /* ---------- Suivi de grossesse en France (0.36, à faire relire) ----------
@@ -213,7 +218,7 @@ const PREG_STEPS = (): [number, number, string, string][] => [
 let planAll = false;
 on('plan-all', () => { planAll = !planAll; render(); });
 export function pregnancyPlan(a: Analysis): string {
-  const ref = S.state.profile.pregStart || a.lastStart;
+  const ref = a.pregRef;
   if (!ref) return '';
   const sa = Math.floor(diff(ref, today()) / 7);
   // Sur l'accueil : les étapes en cours et la suivante ; le reste d'un toucher (0.83).

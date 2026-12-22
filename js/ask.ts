@@ -94,6 +94,8 @@ function answer(ask: Ask): string {
   const s = S.state, a = S.a, T = today();
   const none = ans(t('Pas de prévision pour l\'instant'), a.kind === 'none' ? t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.') : t('Dans ta situation actuelle, Nacre ne prévoit pas tes règles.'), go(t('Ma situation'), 'data-sheet="mode"'));
   const why = go(t('Pourquoi ces dates ?'), 'data-sheet="why"');
+  if (a.ptest && ['next', 'late', 'fertile', 'day'].includes(ask.k)) return ans(t('Ton test est positif'), t('Nacre a mis ses prévisions en pause.'));
+  if (a.lost && ['next', 'late', 'fertile'].includes(ask.k)) return ans(t('Pas de date possible en ce moment'), tn(a.daysSinceLast!, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
   if (ask.k === 'next' || ask.k === 'late') {
     if (!a.next) return none;
     if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
@@ -121,7 +123,7 @@ function answer(ask: Ask): string {
   }
   if (ask.k === 'day') {
     if (a.kind === 'pregnancy' && a.pregnancyWeek !== null) return ans(`${t('Semaine')} ${a.pregnancyWeek}`, t('de grossesse'));
-    if (a.pack) return a.pack.inBreak ? ans(t('Semaine de pause'), t('jour {n}', { n: a.pack.day - a.pack.active })) : ans(`${t('Comprimé')} ${a.pack.day}`, t('sur {n}', { n: a.pack.active }) + '.');
+    if (a.pack) return a.pack.inBreak ? ans(t('Semaine de pause'), t('jour {n}', { n: a.pack.day - a.pack.active })) : ans(`${s.profile.contra === 'pill' ? t('Comprimé') : t('Jour')} ${a.pack.day}`, t('sur {n}', { n: a.pack.active }) + '.');
     if (a.cycleDay === null) return none;
     if (a.kind === 'suppressed' && a.cycleDay > 60) { const n = diff(a.lastStart!, T); return ans(`${n} ${tn(n, 'jour sans saignement', 'jours sans saignement')}`, t('Depuis le {d}', { d: fmtShort(a.lastStart!) }) + '.'); }
     const ph = a.inPeriod ? t('Règles') : a.kind !== 'normal' || !phaseKnown(s, a) || !a.ovulation ? '' : a.fertile && T >= a.fertile.from && T < a.ovulation.from ? t('Fenêtre fertile estimée') : T < a.ovulation.from ? t('Phase folliculaire') : T <= a.ovulation.to ? t('Autour de l\'ovulation') : t('Phase lutéale');
