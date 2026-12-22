@@ -10,7 +10,7 @@ import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM, fmtNum } from './i18n.ts';
 import { detailBtn, dropDetail } from './pain.ts';
-import { periCard } from './peri.ts';
+import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
 import { sayBar } from './ask.ts';
 import { signalLine, weekChances } from './chances.ts';
@@ -118,7 +118,7 @@ function nextCard() {
   const a = S.a;
   const T = today();
   // Périménopause : au-delà de 60 jours, un « retard de 160 jours » n'aurait aucun sens.
-  if (S.state.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return periCard();
+  if (periFirst()) return periCard();
   if (a.kind === 'suppressed' && S.state.profile.mode === 'hormone') {
     return `<section class="card glass"><p class="eyebrow">${t('Traitement hormonal')}</p><h3>${t('Pas de prévision pour l\'instant')}</h3><p class="muted">${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${t('la testostérone n\'est pas une contraception. Une grossesse reste possible en cas de rapport pénis-vagin, même sans règles.')}</p><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
   }

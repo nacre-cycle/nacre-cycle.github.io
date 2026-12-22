@@ -11,9 +11,12 @@ const pausedBy = () => { const c = S.state.profile.contra; return ['pill', 'hiud
 function counter(p: Peri): string {
   if (p.days === null) return `<p class="muted" style="margin:0">${t('Note tes dernières règles pour lancer le compteur.')}</p>`;
   if (pausedBy()) return `<p class="muted" style="margin:0">${t('Avec une contraception hormonale, l\'absence de règles ne dit rien de la ménopause : le compteur n\'est pas utilisé.')}</p>`;
+  if (p.back) return `<h2>${t('Un saignement après 12 mois sans règles')}</h2><p class="muted" style="margin:0">${t('Ce n\'est pas un retour de règles ordinaire. C\'est souvent sans gravité, mais il faut toujours en chercher la cause : prends rendez-vous rapidement, même si le saignement était léger.')}</p>`;
   if (p.full) return `<h2>${t('12 mois sans règles, ou plus')}</h2>${dots(12)}<p class="muted" style="margin:0">${t('C\'est ce qu\'on appelle la ménopause, si rien d\'autre n\'explique l\'arrêt des règles. Un bilan avec un ou une professionnelle de santé est une bonne idée.')}</p><p class="small" style="margin:8px 0 0"><b>${t('À partir de maintenant, tout saignement, même léger, doit être signalé rapidement.')}</b></p>`;
   return `<h2>${p.months ? t('{n} mois sans règles', { n: p.months }) : tn(p.days, '{n} jour sans règles', '{n} jours sans règles')}</h2>${dots(p.months)}<p class="muted" style="margin:0">${t('On parle de ménopause après 12 mois consécutifs sans règles. Si elles reviennent, le compteur repart de zéro : c\'est fréquent.')}</p>`;
 }
+/** Faut-il montrer cette carte à la place de « Prochaines règles » ? */
+export const periFirst = () => S.state.profile.mode === 'perimenopause' && (periSummary(S.state, S.a).back || (!S.a.inPeriod && (S.a.daysSinceLast ?? 0) >= 60));
 /** Accueil : remplace « Prochaines règles » quand les règles se sont espacées (un « retard » n'a plus de sens). */
 export function periCard(): string {
   const p = periSummary(S.state, S.a);
@@ -26,7 +29,7 @@ sheetView('perilog', () => {
     const v = p.rows.map((r) => r[k] as number), mx = Math.max(...v);
     return mx ? `<div class="pe-s"><b>${label}</b><div class="pe-b" role="img" aria-label="${label} : ${p.rows.map((r, i) => `${fmtMon(r.m + '-01')} ${v[i]}`).join(', ')}">${v.map((n, i) => `<span><em>${n || ''}</em><i style="height:${n ? Math.round((n / Math.max(mx, 5)) * 40) + 3 : 2}px"></i><small>${fmtMon(p.rows[i].m + '-01')}</small></span>`).join('')}</div></div>` : '';
   }).join('');
-  const g = p.gaps, spread = g.length >= 2 ? Math.max(...g) - Math.min(...g) : 0;
+  const g = p.gaps, spread = p.jump; // écart entre deux cycles qui se suivent
   return `<h2>${t('Ma périménopause')}</h2>
     <section class="card glass">${counter(p)}</section>
     ${g.length >= 2 ? `<section class="card glass"><h3>${t('Tes cycles')}</h3><p class="muted" style="margin:0">${t('Durée des derniers : {l} jours.', { l: g.join(', ') })} ${spread >= 7 ? t('Des écarts de 7 jours ou plus d\'un cycle à l\'autre sont typiques de cette période.') : t('Ils restent assez réguliers.')}</p></section>` : ''}

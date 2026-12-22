@@ -8,7 +8,7 @@ import type { Day, State } from './model.ts';
 export const HARD_MOODS = ['irritable', 'anxious', 'sad', 'sensitive', 'low'];
 export interface Side { days: number; hard: number; count: Record<string, number> } // jours notés, jours difficiles, par signe
 export interface PmsCycle { start: string; pre: Side; post: Side }
-export type Verdict = 'few' | 'pre' | 'always' | 'none';
+export type Verdict = 'few' | 'pre' | 'more' | 'always' | 'none';
 export interface Pms { cycles: PmsCycle[]; verdict: Verdict; items: { k: string; pre: number; post: number }[]; clear: number }
 
 const logged = (x: Day | undefined) => !!x && !!(x.mood?.length || x.sym?.length || x.energy || x.stress || x.sleep || x.pain !== undefined || x.note);
@@ -42,7 +42,7 @@ export function pmsSummary(s: State, a: Analysis): Pms {
   let verdict: Verdict = 'few';
   if (cycles.length >= 2) {
     const p = sum('pre', (x) => x.hard) / nPre, q = sum('post', (x) => x.hard) / nPost;
-    verdict = clear >= 2 && clear >= cycles.length * 0.6 ? 'pre' : q >= 0.4 && p >= 0.4 ? 'always' : 'none';
+    verdict = clear >= 2 && clear >= cycles.length * 0.6 ? 'pre' : q >= 0.4 && p >= 0.4 ? (p - q >= 0.2 ? 'more' : 'always') : 'none';
   }
   return { cycles, verdict, items, clear };
 }

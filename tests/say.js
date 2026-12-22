@@ -86,6 +86,17 @@ export function testSay(eq, ok) {
   eq(days('en', 'less tired today').map((x) => x[1].symHi), [undefined], 'dis-le (en) : moins fatigué n\'est pas « très »');
   note('fr', 'le 05/12 règles', [['12-05', { flow: 'medium' }]]);
 
+  // Troisième relecture (0.81.2).
+  note('fr', 'règles arrivées ce matin', [['12-22', { flow: 'medium' }]]);
+  note('fr', 'mes règles sont arrivées hier', [['12-21', { flow: 'medium' }]]);
+  note('it', 'mestruazioni arrivate oggi', [['12-22', { flow: 'medium' }]]);
+  none('fr', 'je porte 30 kg', 'il fait 36,5 degrés dehors', 'température 38.2', 'je vais prendre un doliprane', 'règles de grammaire', 'peur d\'avoir une migraine', 'mon fils a de la fièvre et mal à la tête', 'serviette de plage', 'pas très fatiguée');
+  none('en', 'lifted 30 kg', '36.5 degrees outside', 'I will take an ibuprofen', 'period drama on tv', 'the headache went away', 'stress test at the hospital', 'sad movie', 'anxious dog');
+  note('fr', 'saignements après rapport', [['12-22', { flow: 'spotting' }]]);
+  eq(days('fr', 'moins de crampes qu\'hier').map((x) => x[0]), ['12-22'], 'dis-le : comparer à hier ne date pas d\'hier');
+  note('fr', 'pas trop mal au ventre', [['12-22', { pain: 1, painAreas: ['belly'] }]]);
+  note('fr', 'ma fille est malade et moi j\'ai mal à la tête', [['12-22', { sym: ['headache'] }]]);
+
   // Solidité : n'importe quel texte, dans n'importe quelle langue, sans plantage ni valeur hors limites.
   let seed = 5; const rnd = (n) => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n;
   const bank = 'le 31/2 99/99 du au 3 7 30 février crampes § §0§ 36,9 999 kg ?? ... pas très et ((( [a-z]* \\ 😀 hier il y a 45 jours depuis règles 0 jours 12h dormi'.split(' ');

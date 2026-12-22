@@ -117,12 +117,14 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   }
 
   // Saignement après plus d'un an sans règles (périménopause déclarée).
-  // Compte aussi le spotting, et la date déclarée si rien d'autre n'est noté avant.
+  // Tout saignement compte, même léger ; l'écart se mesure depuis les dernières vraies règles (un spotting isolé ne remet pas
+  // le compteur à zéro), ou depuis la date déclarée si rien d'autre n'est noté avant.
   if (peri) {
     const bl = Object.keys(s.days).filter((k) => k <= a.today && s.days[k].flow).sort();
     let hit: string | null = null;
     for (let i = bl.length - 1; i >= 0 && diff(bl[i], a.today) <= 60; i--) {
-      const prev = i > 0 ? bl[i - 1] : p.lastStart && p.lastStart < bl[i] ? p.lastStart : null;
+      const real = bl.slice(0, i).filter((k) => s.days[k].flow !== 'spotting').pop();
+      const prev = real ? real : p.lastStart && p.lastStart < bl[i] ? p.lastStart : null;
       if (prev && diff(prev, bl[i]) >= 365) { hit = bl[i]; break; }
     }
     if (hit) {

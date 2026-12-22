@@ -86,7 +86,8 @@ on('pz', (el) => edit((d) => {
   if (f === 'painImpact') { const n = Number(v); if (d.painImpact === n) delete d.painImpact; else d.painImpact = n; }
   else if (f === 'painRelief') {
     const n = Number(v);
-    if (!n || d.painRelief === n) delete d.painRelief;
+    if (!n) { delete d.painRelief; d.meds = d.meds?.filter((m) => m !== 'painkiller' && m !== 'antiinflam'); if (!d.meds?.length) delete d.meds; } // « Pas pris » : aucun antidouleur ce jour-là
+    else if (d.painRelief === n) delete d.painRelief;
     else { d.painRelief = n; if (!d.meds?.some((m) => m === 'painkiller' || m === 'antiinflam')) d.meds = [...(d.meds || []), 'painkiller']; }
   } else flip(d, f as 'painAreas', v);
 }));

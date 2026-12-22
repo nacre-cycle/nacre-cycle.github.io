@@ -266,8 +266,8 @@ export const toolPages: Record<string, () => string> = {
     <p><b>${t('La notice de ta pilule fait foi.')}</b> ${t('Voici les repères généraux. En cas de doute, un ou une pharmacienne peut te répondre tout de suite, sans rendez-vous.')}</p>
     <h3>${t('Pilule combinée (œstrogène et progestatif)')}</h3>
     <ul><li>${t('Moins de 12 heures de retard : prends-la dès que tu y penses, puis la suivante à l\'heure habituelle. La protection est maintenue.')}</li>
-    <li>${t('Plus de 12 heures : prends la dernière pilule oubliée tout de suite (même si ça fait deux le même jour), continue la plaquette normalement, et utilise des préservatifs pendant les 7 jours suivants.')}</li>
-    <li>${t('Si l\'oubli tombe dans les 7 derniers comprimés actifs : enchaîne directement avec la plaquette suivante, sans faire de pause.')}</li></ul>
+    <li>${t('Plus de 12 heures : prends la dernière pilule oubliée tout de suite (même si ça fait deux le même jour), continue la plaquette normalement, et utilise des préservatifs pendant les 7 jours suivants (jusqu\'aux prochaines règles si tu prends une contraception d\'urgence).')}</li>
+    <li>${t('Si l\'oubli tombe dans les 7 derniers comprimés actifs : enchaîne directement avec la plaquette suivante, sans faire de pause.')}</li><li>${t('Un comprimé inactif oublié (placebo) ne change rien : jette-le.')}</li></ul>
     <h3>${t('Pilule progestative seule')}</h3>
     <p>${t('Le délai de tolérance est de 12 heures pour certaines (désogestrel), de 3 heures seulement pour d\'autres. Au-delà : prends-la tout de suite, continue, et utilise des préservatifs pendant 7 jours (ou la durée indiquée par la notice).')}</p>
     <h3>${t('Un rapport sans protection ?')}</h3>

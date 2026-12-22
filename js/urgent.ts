@@ -6,7 +6,7 @@ import { S, on, sheetView, render, commit, closeSheet, toast } from './app.ts';
 import { addDays, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM } from './i18n.ts';
-import { advice, type Answers } from './urgentrules.ts';
+import { advice, hasBreak, isOver, testIn, type Answers } from './urgentrules.ts';
 
 const opt = (k: string, v: string, label: string, on: boolean) => `<button class="chip" data-a="ug" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 const ask = (title: string, k: keyof Answers, xs: [string, string][], a: Answers) => `<h3>${title}</h3><div class="chips">${xs.map(([v, l]) => opt(k, v, l, a[k] === v)).join('')}</div>`;
@@ -20,9 +20,9 @@ sheetView('urgent', (sh) => {
   if (a.what === 'pill') {
     q += ask(t('Quelle pilule ?'), 'type', [['combi', t('Combinée (la plus courante)')], ['deso', t('Progestative au désogestrel')], ['dros', t('Progestative à la drospirénone')], ['levo', t('Progestative au lévonorgestrel')], ['idk', t('Je ne sais pas')]], a);
     if (a.type) q += ask(t('Combien de retard ?'), 'late', [['3', t('Moins de 3 heures')], ['12', t('Entre 3 et 12 heures')], ['24', t('Entre 12 et 24 heures')], ['more', t('Plus de 24 heures, ou plusieurs comprimés')]], a);
-    if (a.late && advice({ ...a, sex: 'no', week: 'mid' })?.over) {
-      if (a.type === 'combi' || a.type === 'idk') q += ask(t('Où en es-tu dans la plaquette ?'), 'week', [['first', t('7 premiers comprimés')], ['mid', t('Au milieu')], ['last', t('7 derniers comprimés actifs')]], a);
-      q += ask(t('Un rapport dans les 5 jours avant l\'oubli, ou depuis ?'), 'sex', [['yes', t('Oui')], ['no', t('Non')]], a);
+    if (isOver(a)) {
+      if (hasBreak(a)) q += ask(t('Où en es-tu dans la plaquette ?'), 'week', [['first', t('7 premiers comprimés')], ['mid', t('Au milieu')], ['last', t('7 derniers comprimés actifs')], ['inactive', t('Un comprimé inactif (placebo)')]], a);
+      if (a.week !== 'inactive') q += ask(t('Un rapport dans les 5 jours avant l\'oubli, ou depuis ?'), 'sex', [['yes', t('Oui')], ['no', t('Non')]], a);
     }
   }
   if (a.what === 'sex') q += ask(t('Il y a combien de temps ?'), 'since', [['1', t('Moins de 24 heures')], ['3', t('1 à 3 jours')], ['5', t('3 à 5 jours')], ['late', t('Plus de 5 jours')]], a);
@@ -32,17 +32,20 @@ sheetView('urgent', (sh) => {
     covered: t('La protection est maintenue.'),
     now: t('Prends tout de suite le dernier comprimé oublié, même si ça fait deux le même jour. Les autres comprimés oubliés : laisse-les.'),
     continue: t('Continue ensuite la plaquette à l\'heure habituelle.'),
+    placebo: t('Un comprimé inactif ne contient pas d\'hormones : jette-le et continue la plaquette à l\'heure habituelle.'),
+    condomEc: t('Utilise des préservatifs jusqu\'à tes prochaines règles, même après la pilule d\'urgence.'),
+    restart: t('Demande à la pharmacie quand reprendre ta pilule : après l\'ulipristal, il faut parfois attendre 5 jours.'),
     condom7: t('Utilise des préservatifs pendant les 7 jours qui suivent.'),
     nobreak: t('Enchaîne avec la plaquette suivante, sans pause ni comprimés inactifs.'),
     ec: t('Une contraception d\'urgence est conseillée : va en pharmacie dès maintenant, sans ordonnance dans beaucoup de pays. Plus elle est prise tôt, mieux elle marche.'),
     both: t('Deux pilules d\'urgence sont possibles : au lévonorgestrel (jusqu\'à 3 jours) ou à l\'ulipristal (jusqu\'à 5 jours). La pharmacie t\'aide à choisir.'),
     uli: t('À ce stade, la pilule d\'urgence à l\'ulipristal est la plus adaptée : elle agit jusqu\'à 5 jours après le rapport.'),
     iud: t('Le stérilet au cuivre, posé dans les 5 jours, est la méthode la plus efficace. Appelle un cabinet médical, une sage-femme ou un centre de santé sexuelle.'),
-    toolate: t('Le délai de la contraception d\'urgence est dépassé. Appelle un ou une professionnelle de santé pour faire le point.'),
+    toolate: t('Les pilules d\'urgence n\'agissent plus, mais un stérilet au cuivre est parfois encore possible : appelle un ou une professionnelle de santé aujourd\'hui.'),
     test: t('Fais un test de grossesse 3 semaines après le rapport, ou si tes règles ont plus de 7 jours de retard.'),
     tell: t('En pharmacie, signale ta pilule habituelle, un allaitement et tes médicaments (épilepsie, VIH, millepertuis) : ça peut changer le choix et la reprise de ta pilule.'),
     sti: t('Un rapport sans préservatif peut aussi transmettre une infection : un dépistage est possible.'),
-    leaflet: t('La notice de ta pilule fait foi : certaines acceptent un délai plus long.'),
+    leaflet: t('La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d\'oubli.'),
   };
   const res = r ? `<section class="card glass alert ${r.ec ? 'urgent' : 'info'} ug-res" role="status"><h3>${r.ec ? t('À faire aujourd\'hui') : r.over ? t('Ce qu\'il faut faire') : t('Pas d\'inquiétude')}</h3><ol>${r.steps.map((k) => `<li>${txt[k]}</li>`).join('')}</ol>
     ${r.steps.includes('test') ? `<button class="btn soft" data-a="ug-rem">${icon('bell', 18)} ${t('Me rappeler le test le {d}', { d: fmtDM(addDays(today(), testIn(a))) })}</button>` : ''}
@@ -50,7 +53,6 @@ sheetView('urgent', (sh) => {
   return `<h2>${t('Oubli ou rapport à risque ?')}</h2><p class="muted">${t('Quelques questions pour savoir quoi faire maintenant. Tes réponses ne sont pas enregistrées.')}</p>${q}${res}
     <p class="small" style="margin-top:14px">${t('Repères généraux, pas un avis médical. En cas de doute, une pharmacie peut te répondre tout de suite.')} <button class="link" data-a="open" data-sheet="info" data-page="help">${t('Numéros utiles')}</button></p>`;
 });
-const testIn = (a: Answers) => 21 - ({ '1': 0, '3': 2, '5': 4, late: 6 } as Record<string, number>)[a.since || '1'];
 const top = () => S.sheets[S.sheets.length - 1];
 on('ug', (el) => {
   const a: Answers = top().ans, k = el.dataset.k as keyof Answers;

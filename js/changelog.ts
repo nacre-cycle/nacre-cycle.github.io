@@ -5,7 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
-  ['0.81', [t('Calendrier : plus un jour prévu est rose, plus tes règles sont probables ce jour-là. Et tu peux isoler la douleur ou un symptôme pour voir quand il revient.')]],
+  ['0.81', [t('Oubli de pilule et contraception d\'urgence : consignes complétées après relecture (préservatifs jusqu\'aux prochaines règles après une pilule d\'urgence, comprimés inactifs, stérilet).'), t('Calendrier : plus un jour prévu est rose, plus tes règles sont probables ce jour-là. Et tu peux isoler la douleur ou un symptôme pour voir quand il revient.')]],
   ['0.80', [t('Périménopause : un compteur des mois sans règles à la place du « retard », et tes signes mois par mois (bouffées de chaleur, sueurs, sommeil, humeur).')]],
   ['0.79', [t('Oubli ou rapport à risque ? Quelques questions, puis quoi faire maintenant : pilule oubliée, contraception d\'urgence, délais.')]],
   ['0.78', [t('Avant mes règles : compare la semaine avant et la semaine après tes règles, pour savoir si tes jours difficiles viennent du cycle.')]],

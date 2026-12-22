@@ -726,20 +726,35 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq([p.months, p.full, p.rows.length, p.rows.reduce((x, r) => x + r.hot, 0), p.rows.reduce((x, r) => x + r.night, 0)], [6, false, 6, 2, 1], 'périménopause : mois et signes comptés');
   ok(periSummary(s, analyze(s, addDays(last, 400))).full, 'périménopause : 12 mois atteints');
 }
-/* ---------- Oubli ou rapport à risque (0.79) ---------- */
+/* ---------- Oubli ou rapport à risque (0.79, relu en 0.81.2) ---------- */
 {
-  const { advice } = await import('../js/urgentrules.ts');
-  const pill = (type, late, week, sex) => advice({ what: 'pill', type, late, week, sex });
-  for (const [ty, ok12] of [['combi', true], ['deso', true], ['dros', true], ['levo', false], ['idk', false]]) {
-    eq([pill(ty, '3').over, pill(ty, '12', 'mid', 'no').over, pill(ty, '24', 'mid', 'no').over], [false, !ok12, true], `pilule ${ty} : retard toléré`);
-  }
-  eq(pill('combi', '24', 'mid', 'no').steps, ['now', 'continue', 'condom7'], 'pilule combinée, plus de 12 h : reprendre et préservatifs 7 jours');
-  eq(pill('combi', 'more', 'last', 'yes').steps, ['ec', 'now', 'continue', 'condom7', 'nobreak', 'tell', 'test'], 'fin de plaquette et rapport : urgence, puis pas de pause');
-  ok(!pill('deso', '24', undefined, 'no').steps.includes('nobreak'), 'progestative : jamais de consigne de pause (elle n\'en a pas)');
-  ok(pill('combi', '24') === null && advice({ what: 'pill' }) === null && advice({}) === null, 'pas de conseil sans les réponses nécessaires');
-  eq(advice({ what: 'sex', since: '3' }).steps.slice(0, 3), ['ec', 'both', 'iud'], 'rapport de moins de 3 jours : deux pilules ou stérilet');
+  const { advice, testIn } = await import('../js/urgentrules.ts');
+  const all = [];
+  for (const type of ['combi', 'deso', 'dros', 'levo', 'idk']) for (const late of ['3', '12', '24', 'more']) for (const week of ['first', 'mid', 'last', 'inactive']) for (const sex of ['yes', 'no']) all.push({ type, late, week, sex, r: advice({ what: 'pill', type, late, week, sex }) });
+  const bad = (f) => all.filter((x) => x.r && f(x)).map((x) => [x.type, x.late, x.week, x.sex].join('/'));
+  eq(all.filter((x) => !x.r).length, 0, 'urgence : une réponse pour chaque combinaison complète');
+  eq(bad((x) => !x.r.over && x.week !== 'inactive' && (x.late === '24' || x.late === 'more' || (x.late === '12' && ['levo', 'idk'].includes(x.type)))), [], 'urgence : jamais « protection maintenue » au-delà du délai');
+  eq(bad((x) => x.r.ec !== (x.r.over && x.sex === 'yes')), [], 'urgence : conseillée si et seulement si oubli et rapport récent');
+  eq(bad((x) => x.r.ec && (!x.r.steps.includes('condomEc') || x.r.steps.includes('condom7') || !x.r.steps.includes('iud') || !x.r.steps.includes('test'))), [], 'urgence : préservatifs jusqu\'aux règles, stérilet et test toujours cités');
+  eq(bad((x) => x.r.over && !x.r.ec && !x.r.steps.includes('condom7')), [], 'oubli sans rapport : préservatifs 7 jours');
+  eq(bad((x) => x.r.over && x.r.steps.includes('nobreak') !== (x.week === 'last' && ['combi', 'dros', 'idk'].includes(x.type))), [], 'fin de plaquette : enchaîner, seulement si la pilule a une pause');
+  eq(bad((x) => x.r.over && !x.r.steps.includes('leaflet')), [], 'oubli : la notice toujours citée');
+  eq(advice({ what: 'pill', type: 'dros', late: 'more', week: 'inactive' }).steps, ['placebo', 'covered'], 'comprimé inactif oublié : rien à craindre');
+  ok(advice({ what: 'pill', type: 'combi', late: '24', week: 'mid' }) === null && advice({ what: 'pill' }) === null && advice({}) === null, 'pas de conseil sans les réponses nécessaires');
+  for (const since of ['1', '3', '5', 'late']) { const r = advice({ what: 'sex', since }); ok(r.steps.includes('condomEc') && r.steps.includes('test') && r.steps.includes('sti'), `rapport à risque (${since}) : préservatifs, test, dépistage`); }
   ok(advice({ what: 'sex', since: '5' }).steps.includes('uli') && !advice({ what: 'sex', since: '5' }).steps.includes('both'), 'rapport de 3 à 5 jours : ulipristal ou stérilet');
-  ok(!advice({ what: 'sex', since: 'late' }).ec && advice({ what: 'sex', since: 'late' }).steps.includes('test'), 'plus de 5 jours : test et avis médical');
+  // Le test ne tombe jamais avant 21 jours, même si le rapport est au plus récent de la tranche.
+  eq([['1', 0], ['3', 1], ['5', 3], ['late', 5]].map(([since, n]) => testIn({ since }) + n), [21, 21, 21, 21], 'rappel du test : jamais avant 3 semaines');
+}
+/* ---------- Saignement après la ménopause (0.81.2) ---------- */
+{
+  const { periSummary } = await import('../js/perisum.ts');
+  const { s, last } = make([30, 40], { mode: 'perimenopause' });
+  s.days[addDays(last, 210)] = { flow: 'spotting' }; // un spotting au milieu ne remet pas le compteur à zéro
+  const T = addDays(last, 430); s.days[T] = { flow: 'light' };
+  const a = analyze(s, T);
+  ok(computeAlerts(s, a).some((x) => x.id === 'A10'), 'saignement après 12 mois : alerte, même avec un spotting entre-temps');
+  ok(periSummary(s, a).back && !periSummary(s, analyze(s, addDays(last, 400))).back, 'saignement après 12 mois : la carte ne dit pas « c\'est fréquent »');
 }
 /* ---------- Corrections du moteur (0.78.2, relecture indépendante) ---------- */
 {
@@ -767,6 +782,7 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   const pre = fill(4, 0);
   eq([pre.verdict, pre.clear, pre.items[0].k, Math.round(pre.items[0].pre * 100), pre.items[0].post], ['pre', 4, 'm:irritable', 80, 0], 'avant mes règles : rythme prémenstruel net');
   eq([fill(4, 4).verdict, fill(1, 0).verdict, fill(0, 0).verdict], ['always', 'none', 'none'], 'avant mes règles : difficile tout le temps, ou rien de net');
+  eq(fill(5, 3).verdict, 'more', 'avant mes règles : tout le cycle, mais plus avant');
   const { s, last } = make([28, 28, 28]);
   eq(pmsSummary(s, analyze(s, addDays(last, 5))).verdict, 'few', 'avant mes règles : sans humeur notée, on ne conclut rien');
 }

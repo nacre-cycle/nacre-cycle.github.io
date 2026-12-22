@@ -4,7 +4,7 @@ import type { Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 
 export interface PeriMonth { m: string; hot: number; night: number; sleep: number; mood: number; logged: number } // jours par mois
-export interface Peri { days: number | null; months: number; full: boolean; gaps: number[]; rows: PeriMonth[] }
+export interface Peri { days: number | null; months: number; full: boolean; back: boolean; jump: number; gaps: number[]; rows: PeriMonth[] }
 
 /** Mois entiers écoulés entre deux dates (15 janvier → 14 février : 0 ; → 15 février : 1). */
 export function monthsBetween(a: string, b: string): number {
@@ -28,5 +28,8 @@ export function periSummary(s: State, a: Analysis, n = 6): Peri {
     if (x.mood?.some((k) => ['irritable', 'anxious', 'sad', 'low'].includes(k))) r.mood++;
   }
   const months = end ? monthsBetween(end, a.today) : 0;
-  return { days: end ? diff(end, a.today) : null, months, full: months >= 12, gaps: a.cycles.filter((c) => !c.excluded).slice(-6).map((c) => c.length), rows };
+  const gaps = a.cycles.filter((c) => !c.excluded).slice(-6).map((c) => c.length);
+  // Un saignement après 12 mois sans règles n'est pas un simple « retour » : à signaler (NHS, saignement après la ménopause).
+  const ps = a.periods, back = ps.length >= 2 && months < 12 && diff(ps[ps.length - 2].end, ps[ps.length - 1].start) >= 365;
+  return { back, jump: Math.max(0, ...gaps.slice(1).map((g, i) => Math.abs(g - gaps[i]))), days: end ? diff(end, a.today) : null, months, full: months >= 12, gaps, rows };
 }

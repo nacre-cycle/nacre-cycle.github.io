@@ -105,7 +105,11 @@ function near1(a: string, b: string) {
   return A(i + 1) === B(i + 1) || A(i) === B(i + 1) || A(i + 1) === B(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && A(i + 2) === B(i + 2));
 }
 
-interface Found { k: string; neg: boolean; lvl: number } // lvl : 0 légère · 1 normale · 2 forte · 3 très forte
+const OUTSIDE = /(?<![a-z])(?:dehors|exterieur|meteo|outside|weather|afuera|fuera|la fora|draussen|fuori)(?![a-z])/;
+const GOING = /(?<![a-z])(?:vais (?:prendre|faire|aller|essayer)|va falloir|i ll|i will|going to|gonna|voy a|vou (?:tomar|fazer)|werde|sto per)(?![a-z])/;
+const SLIGHT = /(?<![a-z])(?:pas (?:trop|tres|si)|not (?:too|very|so|that))(?![a-z])/;
+const ME = /(?<![a-z])(?:j|je|moi|i|im|me|yo|tengo|estoy|eu|tenho|estou|ich|habe|bin|io|ho|sono)(?![a-z])/;
+interface Found { k: string; neg: boolean; slight?: boolean; lvl: number } // lvl : 0 légère · 1 normale · 2 forte · 3 très forte
 interface Part { found: Found[]; nums: Partial<Record<'temp' | 'weight' | 'sleepH' | 'water', number>>; test: '' | 'pos' | 'neg' }
 
 function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], question: boolean): Part {
@@ -115,20 +119,20 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   const take = (r: RegExp) => { const m = r.exec(x); if (m) x = x.slice(0, m.index) + ' ' + x.slice(m.index + m[0].length); return m; };
   const val = (s: string) => Number(s.replace(',', '.'));
   let m = /(?<!\d)(\d{2,3}(?:[.,]\d)?) ?(?:kg|kilos?)(?![a-z])/.exec(x);
-  if (m && val(m[1]) >= 25 && val(m[1]) <= 300) { nums.weight = val(m[1]); x = x.replace(m[0], ' '); }
+  if (m && val(m[1]) >= 25 && val(m[1]) <= 300 && !/(?<![a-z])(?:port|soulev|charg|valise|halter|lift|carr|squat|bench|dumbbell|levant|heb|gehob|sollev)/.test(x)) { nums.weight = val(m[1]); x = x.replace(m[0], ' '); }
   if (c.slept.test(x) && (m = c.hours.exec(x)) && Number(m[1]) <= 16) { nums.sleepH = Math.max(5, Math.min(9, Number(m[1]))); x = x.replace(m[0], ' '); }
   m = /(?<!\d)(3[5-8][.,]\d{1,2})(?!\d)/.exec(x);
   if (m && c.fever.test(x)) x = x.replace(m[0], ' '); // une fièvre n'est pas une température au réveil
-  else if (m && val(m[1]) >= 35 && val(m[1]) <= 38.5) { nums.temp = val(m[1]); x = x.replace(m[0], ' '); }
+  else if (m && val(m[1]) >= 35 && val(m[1]) <= 37.6 && !OUTSIDE.test(x)) { /* au-delà, c'est une fièvre */ nums.temp = val(m[1]); x = x.replace(m[0], ' '); }
   m = /(?<!\d)(\d{1,2}) (?:verres?|glass|glasses|vasos?|copos?|glas|glaser|bicchier[ei])(?![a-z])/.exec(x);
   if (m && !c.drink.test(x)) { nums.water = Math.min(20, Number(m[1])); x = x.replace(m[0], ' '); }
   // Une autre personne, ou « j'ai plus mal » (davantage ? ou plus du tout ?) : on ne devine pas.
-  if (c.family.test(x) || (!question && /(?<!n ai )(?<![a-z])plus mal(?![a-z])/.test(x))) return { found: [], nums: {}, test: '' }; // il s'agit d'une autre personne
+  if ((!question && GOING.test(x)) || c.family.test(x) || (!question && /(?<!n ai )(?<![a-z])plus mal(?![a-z])/.test(x))) return { found: [], nums: {}, test: '' }; // il s'agit d'une autre personne
   const lots = !!take(c.notneg);
   const over = !question && c.over.test(x), nose = c.nose.test(x), almost = c.almost.test(x);
   for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
-  const drop = (k: string) => ((k === 'flow' || k === 'spot') && (over || nose)) || (k === 'pill:missed' && almost) || (k === 'prod:tampon' && nose);
+  const drop = (k: string) => nose || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
   if (keys.some(drop)) { const keep = keys.filter((k) => !drop(k)); keys.length = 0; keys.push(...keep); if (!keys.length) return { found: [], nums, test: '' }; }
   // Fautes de frappe : seulement si rien n'a été reconnu dans ce morceau.
   if (!keys.length) for (const w of x.split(/[^a-z]+/)) {
@@ -138,7 +142,8 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   }
   const neg = c.neg.test(x), hi = lots || c.hi.test(x), very = c.very.test(x), lo = c.lo.test(x);
   const lvl = very && !lo ? (hi ? 3 : 2) : hi && !lo ? 2 : lo ? 0 : 1;
-  return { found: keys.map((k) => ({ k, neg, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) && !neg ? 'pos' : '' };
+  const slight = SLIGHT.test(text); // « pas trop mal » : un peu, pas rien
+  return { found: keys.map((k) => ({ k, neg, slight, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) && !neg ? 'pos' : '' };
 }
 
 const FLOW_LV: Flow[] = ['light', 'medium', 'heavy', 'xheavy'];
@@ -147,13 +152,13 @@ function toPatch(parts: Part[], test: string): Patch {
   const add = (f: string, v: string) => { p[f] = p[f] || []; if (!p[f].includes(v)) p[f].push(v); };
   for (const part of parts) {
     Object.assign(p, part.nums);
-    for (const { k, neg, lvl } of part.found) {
+    for (const { k, neg, slight, lvl } of part.found) {
       const i = k.indexOf(':'), f = i < 0 ? k : k.slice(0, i), v = i < 0 ? '' : k.slice(i + 1);
       if (k === 'nopain') p.pain ??= 0;
       else if (f === 'when') { p.pain ??= 2; add('painWhen', v); }
       else if (f === 'impact') p.painImpact = Math.max(p.painImpact || 0, Number(v));
       else if (f === 'pain') {
-        if (neg) p.pain ??= 0;
+        if (neg) { p.pain = Math.max(p.pain || 0, slight ? 1 : 0); if (slight && v) add('painAreas', v); }
         else { p.pain = Math.max(p.pain || 0, lvl >= 2 ? 3 : lvl === 0 ? 1 : 2); if (v) add('painAreas', v); }
       } else if (f === 'lh' || f === 'ptest') { const r = part.test || test; if (r) p[f] = r; }
       else if (neg || f === 'slept') continue;
@@ -180,9 +185,12 @@ export function understand(text: string, lang: string, today: string, own: { sym
     .map((v) => ({ k: `${f}:${v}`, r: new RegExp(`(?<![a-z0-9])${clean(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`) })));
   const words = [...new Set(flat.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !c.stop.has(w)))];
 
+  // « Moins de crampes qu'hier » : hier sert à comparer, la phrase parle d'aujourd'hui.
+  const plain = flat.replace(/(?<![a-z])(?:qu hier|than yesterday|que ayer|(?:do )?que ontem|als gestern|di ieri)(?![a-z])/g, ' ');
+
   // 1. Les dates : chacune est remplacée par une balise, pour garder sa place dans la phrase.
   const marks: string[][] = [];
-  let x = flat;
+  let x = plain;
   const mark = (m: RegExpExecArray, ds: (string | null)[]) => {
     const ok = ds.filter((d): d is string => !!d);
     if (ok.length) marks.push(ok);
@@ -217,6 +225,9 @@ export function understand(text: string, lang: string, today: string, own: { sym
   // Un morceau qui ne dit que l'intensité (« règles depuis samedi, très abondantes ») complète le précédent.
   const bare = (s: string) => { const p = readPart(c, s, custom, question); return !p.found.length && !Object.keys(p.nums).length && !/§/.test(s) && (c.hi.test(` ${s} `) || c.very.test(` ${s} `) || c.lo.test(` ${s} `)); };
   for (let i = chunks.length - 1; i > 0; i--) if (bare(chunks[i])) chunks.splice(i - 1, 2, chunks[i - 1] + ' ' + chunks[i]);
+  // « Mon fils a de la fièvre et mal à la tête » : la suite parle encore de l'autre personne, jusqu'à « je ».
+  let other = false;
+  for (let i = 0; i < chunks.length; i++) { if (c.family.test(` ${chunks[i]} `)) other = true; else if (other) { if (ME.test(chunks[i])) other = false; else chunks[i] = chunks[i].replace(/[^§\d ]+/g, ' '); } }
   const parts = chunks.map((s) => ({ dates: [...s.matchAll(/§(\d+)§/g)].flatMap((m) => marks[Number(m[1])]), ...readPart(c, s.replace(/§\d+§/g, ' '), custom, question) }));
   const first = parts.find((p) => p.dates.length)?.dates || [today];
   const test = parts.map((p) => p.test).find(Boolean) || '';
