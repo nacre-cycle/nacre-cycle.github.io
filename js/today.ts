@@ -1,5 +1,6 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
 import { telBtns } from './tel.ts';
+import type { Analysis } from './cycles.ts';
 import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
@@ -273,6 +274,9 @@ function upkeepHtml() {
   return out + yearCard(s, a);
 }
 
+/** Les règles sont-elles encore loin ? (plus de 4 jours avant le début de la fourchette, ou milieu de plaquette) Sans prévision : non. */
+const startFar = (a: Analysis) => a.kind === 'pack' ? !!a.pack && !a.pack.inBreak && a.pack.day > 7 && a.pack.active - a.pack.day > 4
+  : a.kind === 'normal' && !!a.next && !a.late && !a.lost && !a.ptest && diff(a.today, a.next.from) > 4;
 screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
@@ -283,6 +287,8 @@ screen('today', () => {
     mainBtn = a.inPeriod && !a.ptest
       ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button>`
       : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
+      // Loin des règles attendues : le geste du jour est de noter sa journée. Le début des règles reste juste dessous, avec une confirmation (0.95).
+      : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('Mes règles ont commencé')}</button>`
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';

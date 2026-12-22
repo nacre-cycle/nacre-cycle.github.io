@@ -66,6 +66,10 @@ start('2026-05-24', {}, [...REG, ['2026-05-24', 22]]); go('2026-06-14'); says(['
 start('2026-05-24', {}, REG); for (const d of ['2026-02-01', '2026-03-01', '2026-03-29', '2026-04-26']) for (let i = 1; i < 5; i++) delete S.state.days[addDays(d, i)]; ok(stats(S.state, A()).avgPeriod === null, 'débuts seuls : durée inconnue'); for (const d of ['2026-03-29', '2026-04-26']) S.state.days[d].end = true; ok(stats(S.state, A()).avgPeriod === 1, 'vraies règles d\'un jour, déclarées finies : comptées');
 start('2026-06-20', { cycleLen: 28 }, [['2026-02-01'], ['2026-03-23'], ['2026-05-12']]); ok(A().used.length === 2, 'vingt-huit jours déclarés, cinquante en vrai : les vrais cycles comptent');
 start('2026-05-10', { lastStart: '2026-05-01' }, [['2026-05-01']]); for (let i = 0; i < 5; i++) await tap('wipe-day', {}), 0; S.state.days = {}; const { commit } = await import('../js/app.ts'); S.state.days['2026-05-01'] = { flow: 'medium' }; commit((s) => { s.days = {}; }); ok(!S.state.profile.lastStart, 'premier jour effacé : plus de prévision fondée dessus');
+/* Bouton principal selon le moment (0.95) */
+{ const main = () => { home(); return /class="mainact"><button[^>]*data-a="([a-z-]+)"/.exec(ui.html())?.[1]; };
+  start('2026-05-05', {}, REG); ok(main() === 'open', 'jour 10 : noter ma journée'); await tap('go-start'); ok(strip(ui.html()).includes('ont commencé aujourd'), '… le début des règles demande une confirmation'); await tap('period-start-close'); ok(S.state.days['2026-05-05']?.flow, '… puis est noté');
+  start('2026-05-22', {}, REG); ok(main() === 'period-start', 'règles proches : elles d\'abord'); go('2026-06-02'); ok(main() === 'period-start', 'en retard : elles d\'abord'); start('2026-05-22', {}, []); ok(main() === 'period-start', 'sans prévision : elles d\'abord'); }
 /* Outils secondaires (0.94) */
 {
   const { notifPlan, icsText } = await import('../js/tools.ts'), { momentRisk, occursOn, bleedChance } = await import('../js/when.ts'), { demoDays } = await import('../js/data.ts'), { monthlyReminders } = await import('../js/more.ts');

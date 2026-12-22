@@ -2503,5 +2503,6 @@ const d: Record<string, string> = {
   "Rien à partager pour l'instant : aucune information n'est choisie, ou Nacre n'a pas de prévision en ce moment.": "Nothing to share yet: no information is selected, or Nacre has no prediction right now.",
   "{n} événement.": "{n} event.",
   "{n} événements.": "{n} events.",
+  "Sur l'accueil, le bouton principal suit ton cycle : « Noter ma journée » la plupart du temps, « Mes règles ont commencé » quand elles approchent.": "On the home screen, the main button follows your cycle: “Log my day” most of the time, “My period started” when it's getting close.",
 };
 export default d;
