@@ -703,6 +703,25 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- Corrections du moteur (0.78.2, relecture indépendante) ---------- */
+{
+  for (const L of [21, 24, 35, 45, 50, 60, 90, 120]) {
+    const { s, last } = make([L, L, L, L]); const a = analyze(s, addDays(last, 5));
+    eq([a.len, a.wide, a.next.from <= addDays(last, L) && a.next.to >= addDays(last, L), a.half <= 4], [L, false, true, true], `cycles réguliers de ${L} jours : prévus à ${L} jours, fourchette étroite`);
+  }
+  const { momentRisk } = await import('../js/when.ts');
+  const R = () => make([28, 28, 29, 28, 27, 28]);
+  { const { s, last } = R(); s.days[addDays(last, 33)] = { lh: 'pos' }; const a = analyze(s, addDays(last, 34)); ok(a.late >= 3 && !a.signal, 'test LH positif après la date attendue : le retard reste visible'); }
+  { const { s, last } = make([35, 34, 36, 35, 35]); const T = [36.35, 36.3, 36.4, 36.35, 36.3, 36.35, 36.6, 36.6, 36.65, 36.3, 36.35, 36.3, 36.35, 36.4, 36.3];
+    T.forEach((t0, i) => { s.days[addDays(last, i)] = { ...s.days[addDays(last, i)], temp: t0 }; });
+    const a = analyze(s, addDays(last, 26)); eq([a.signal, a.late], [null, 0], 'fausse montée de température (elle retombe) : ignorée'); }
+  { const { s, last } = R(); for (let i = 13; i <= 18; i++) s.days[addDays(last, i)] = { lh: 'pos' }; const a = analyze(s, addDays(last, 19)); eq(a.signal.date, addDays(last, 14), 'tests LH positifs plusieurs jours : on part du premier');
+    s.profile.mode = 'conception'; const b = analyze(s, addDays(last, 19)); ok(b.fertile.from <= addDays(last, 9) && b.fertile.to >= addDays(last, 19), 'conception : la fenêtre couvre toute la série de tests positifs'); }
+  { const { s, last } = R(); const day = (n) => ({ id: '', label: '', from: addDays(last, n), to: addDays(last, n) });
+    ok(momentRisk(day(1), analyze(s, last)).p > 0.8, 'règles demain, au 1er jour : oui');
+    ok(momentRisk(day(37), analyze(s, addDays(last, 36))).p > 0.15, 'règles demain, en retard : les chances du jour');
+    ok(analyze(s, addDays(last, 100)).dist === null && chanceWithin(analyze(s, addDays(last, 85)), 7) < 0.75, 'très long retard : jamais de fausse certitude'); }
+}
 /* ---------- Avant mes règles (0.78) ---------- */
 {
   const { pmsSummary } = await import('../js/pmssum.ts');

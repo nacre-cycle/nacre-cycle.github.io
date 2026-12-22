@@ -17,6 +17,7 @@ export function painSummary(s: State, a: Analysis, from: string, to: string): Pa
   const starts = a.periods.map((x) => x.start).filter((x) => x <= to);
   const by: Record<string, { start: string; days: number; strong: number }> = {};
   for (const st of starts) if (st >= from) by[st] = { start: st, days: 0, strong: 0 };
+  const spans = a.periods.filter((q) => q.end >= addDays(from, -1)).map((q) => ({ from: addDays(q.start, -1), to: q.end, start: q.start }));
   for (const d of Object.keys(s.days).sort()) {
     if (d < from || d > to) continue;
     const x = s.days[d];
@@ -24,10 +25,10 @@ export function painSummary(s: State, a: Analysis, from: string, to: string): Pa
     p.days++;
     if (x.pain! >= 3) p.strong++;
     if ((x.painImpact || 0) >= 2) p.stopped++;
-    if (x.pain! >= 2 && !a.periods.some((q) => d >= addDays(q.start, -1) && d <= q.end)) p.outside++;
+    if (x.pain! >= 2 && !spans.some((q) => d >= q.from && d <= q.to)) p.outside++;
     inc(p.zones, x.painAreas); inc(p.kind, x.painKind); inc(p.when, x.painWhen);
     if (x.painRelief && x.painRelief >= 1 && x.painRelief <= 3) p.relief[x.painRelief]++;
-    const st = starts.filter((q) => addDays(q, -1) <= d).pop();
+    let st = ''; for (const q of spans) { if (q.from > d) break; st = q.start; }
     if (st && by[st]) { by[st].days++; if (x.pain! >= 3) by[st].strong++; }
   }
   p.byCycle = Object.values(by).slice(-12);

@@ -48,7 +48,16 @@ export function momentRisk(m: Moment, a: Analysis): { p: number; win: { from: st
   if (!fc.length) return { p: -1, win: null };
   const L = Math.max(2, Math.round(a.periodLen || 5));
   let best = 0, win: { from: string; to: string } | null = null;
+  // Règles en cours : les jours qui restent d'après la durée habituelle.
+  if (a.inPeriod && a.lastStart && m.from <= addDays(a.lastStart, L - 1) && m.to >= a.today) { best = 0.9; win = { from: a.lastStart, to: addDays(a.lastStart, L - 1) }; }
   for (const w of fc) {
+    // Prochaines règles : les chances du jour (mises à jour en cas de retard), pas la fourchette figée.
+    if (w.k === 0 && a.dist && a.lastStart) {
+      let p = 0;
+      a.dist.forEach((x, i) => { if (x > 1e-6) { const s = addDays(a.lastStart!, i); if (s <= m.to && addDays(s, L - 1) >= m.from) p += x; } });
+      if (p > best) { best = p; win = { from: w.from, to: addDays(w.to, L - 1) }; }
+      continue;
+    }
     let tot = 0, hit = 0;
     for (let s = w.from; s <= w.to; s = addDays(s, 1)) {
       const wt = Math.exp(-((diff(w.center, s) / w.sd) ** 2) / 2);

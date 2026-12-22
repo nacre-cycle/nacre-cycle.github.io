@@ -4,7 +4,7 @@
 // 2. un repère de population tant qu'il y a peu de cycles (il s'efface à mesure que les cycles s'ajoutent) ;
 // 3. si l'ovulation est repérée (température, test LH), le délai ovulation → règles, propre à la personne quand il est connu ;
 // 4. les jours déjà passés sans règles sont retirés : la probabilité se met à jour chaque matin.
-export const MIN_LEN = 15, MAX_LEN = 110;
+export const MIN_LEN = 15, MAX_LEN = 200;
 export type Dist = number[]; // index = durée du cycle (jours entre deux premiers jours de règles)
 
 const zero = (): Dist => new Array(MAX_LEN + 1).fill(0);
@@ -25,7 +25,8 @@ export function fit(lengths: number[], prior: Prior) {
     for (let it = 0; it < 12; it++) {
       const w = lengths.map((x, i) => (age[i] * 5) / (4 + (x - m) ** 2 / s2));
       eff = w.reduce((a, b) => a + b, 0);
-      const k0 = s2 / prior.tau ** 2;
+      // Le repère aussi est robuste : des cycles réguliers de 50 ou 60 jours ne doivent pas être ramenés de force vers 29.
+      const k0 = ((s2 / prior.tau ** 2) * 5) / (4 + ((m - prior.mean) / prior.tau) ** 2);
       m = (k0 * prior.mean + w.reduce((a, wi, i) => a + wi * lengths[i], 0)) / (k0 + eff);
       const nu0 = 1.2; // choisi au banc d.essai (tests/bench.js) : bon équilibre entre rythmes réguliers et variables
       s2 = (nu0 * prior.sd ** 2 + w.reduce((a, wi, i) => a + wi * (lengths[i] - m) ** 2, 0)) / (nu0 + age.reduce((a, b) => a + b, 0));

@@ -109,12 +109,24 @@ export function tempShift(days: Record<string, Day>, from: string, to: string): 
   for (let i = 6; i + 2 < pts.length; i++) {
     const base = Math.max(...pts.slice(i - 6, i).map((p) => p.t));
     const three = pts.slice(i, i + 3);
-    if (three.every((p) => p.t > base) && three[2].t >= base + 0.2) return pts[i].d;
+    if (!(three.every((p) => p.t > base) && three[2].t >= base + 0.2)) continue;
+    // La montée doit durer : si les mesures suivantes retombent, ce n'était pas une ovulation (fièvre, mauvaise nuit).
+    const after = pts.slice(i + 3, i + 8);
+    if (after.length >= 2 && after.filter((p) => p.t <= base).length > after.length / 2) continue;
+    return pts[i].d;
   }
   return null;
 }
 
 const lhDays = (days: Record<string, Day>, from: string, to: string) => Object.keys(days).filter((d) => d >= from && d <= to && days[d].lh === 'pos').sort();
+/** Dernière série de tests positifs (jours qui se suivent) : l'ovulation suit le premier. */
+function lhSurge(days: Record<string, Day>, from: string, to: string): { from: string; to: string } | null {
+  const ds = lhDays(days, from, to);
+  if (!ds.length) return null;
+  let i = ds.length - 1;
+  while (i > 0 && diff(ds[i - 1], ds[i]) <= 2) i--;
+  return { from: ds[i], to: ds[ds.length - 1] };
+}
 const min = (a: string, b: string) => (a < b ? a : b), max = (a: string, b: string) => (a > b ? a : b);
 
 /** Probabilité que les règles commencent dans les `n` prochains jours, aujourd'hui compris (null si inconnue). */
@@ -239,9 +251,14 @@ export function analyze(s: State, today: string): Analysis {
   let dist = base, w = w0;
   if (p.mode !== 'hormone') {
     const shift = tempShift(s.days, lastStart, today);
-    const lh = lhDays(s.days, lastStart, today).pop();
-    if (shift) a.signal = { kind: 'temp', date: addDays(shift, -1) };
-    else if (lh) a.signal = { kind: 'lh', date: addDays(lh, 1) };
+    const lh = lhSurge(s.days, lastStart, today);
+    // Un test positif après la fourchette habituelle ne repousse pas la prévision : il peut aussi réagir à une grossesse,
+    // et le retard doit rester visible. Une montée de température très en avance sur l'habitude est jugée douteuse.
+    const lhOk = lh && lh.from <= addDays(lastStart, w0.to);
+    const early = shift && diff(lastStart, shift) - 1 + lut.mean < w0.from - 8;
+    const after = shift && lhOk && lh.from > addDays(shift, 1);
+    if (shift && !early && !after) a.signal = { kind: 'temp', date: addDays(shift, -1) };
+    else if (lhOk) a.signal = { kind: 'lh', date: addDays(lh.from, 1) };
     if (a.signal) {
       // Un test positif annonce l'ovulation sans la prouver (surtout avec des cycles irréguliers) : on garde une part de l'habitude.
       const keep = a.signal.kind === 'temp' ? 0.05 : loose ? 0.3 : 0.12;
@@ -275,7 +292,8 @@ export function analyze(s: State, today: string): Analysis {
   a.late = Math.max(0, diff(a.next.to, today));
   const gone = diff(lastStart, today);
   a.dist = given(dist, gone);
-  if (mass(a.dist, 0, a.dist.length) < 0.5) a.dist = null; // plus de 110 jours : rien d'honnête à dire
+  // Très au-delà de l'habitude : plus rien d'honnête à annoncer jour par jour.
+  if (gone > w.to + 60 || mass(a.dist, 0, a.dist.length) < 0.5) a.dist = null;
   for (let k = 1; k <= 3; k++) { const x = later(a, k); a.upcoming.push({ from: x.from, to: x.to }); }
 
   // Fenêtre fertile et ovulation estimées (jamais de « jours sûrs »).
@@ -299,10 +317,10 @@ export function analyze(s: State, today: string): Analysis {
     const cycleEnd = addDays(a.next.to, 0);
     if (conception) {
       // Test d'ovulation positif : ovulation dans les 1 à 2 jours. Montée de température : ovulation la veille.
-      const lh = lhDays(s.days, lastStart, today);
-      if (lh.length) {
-        a.lhPositive = lh[lh.length - 1];
-        ov = { from: addDays(a.lhPositive, 1), to: addDays(a.lhPositive, 2) };
+      const lh = lhSurge(s.days, lastStart, today);
+      if (lh) {
+        a.lhPositive = lh.from;
+        ov = { from: addDays(lh.from, 1), to: max(addDays(lh.from, 2), addDays(lh.to, 1)) };
       }
       const shift = tempShift(s.days, lastStart, today);
       if (shift) {

@@ -205,7 +205,7 @@ export function chancesLine(s: State, a: Analysis): string {
   const d = s.days[T], y = s.days[addDays(T, -1)];
   let lvl = 0;
   if (T >= a.fertile.from && T <= a.fertile.to) lvl = diff(T, a.fertile.to) <= 3 ? 2 : 1;
-  if (a.lhPositive && diff(a.lhPositive, T) >= 0 && diff(a.lhPositive, T) <= 1) lvl = 2;
+  if (a.lhPositive && T >= a.lhPositive && T <= (a.ovulation?.to ?? a.lhPositive)) lvl = 2;
   if (d?.mucus === 'eggwhite' || d?.mucus === 'watery' || y?.mucus === 'eggwhite') lvl = Math.max(lvl, d?.mucus === 'eggwhite' ? 2 : 1);
   if (a.ovuConfirmed && T > addDays(a.ovuConfirmed, 1)) lvl = 0;
   const name = [t('faibles'), t('moyennes'), t('élevées')][lvl];
