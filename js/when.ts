@@ -18,18 +18,19 @@ export function forecast(a: Analysis, n = 12) {
 
 
 /** Chance (0 à 1) d'avoir ses règles un jour à venir : dates possibles × durée habituelle (0.81). */
-const bleedMemo = new WeakMap<Analysis, Map<string, number>>();
+const bleedMemo = new WeakMap<Analysis, { m: Map<string, number>; fc: ReturnType<typeof forecast> }>();
 export function bleedChance(a: Analysis, d: string): number {
   if (a.kind !== 'normal' || !a.lastStart || !a.center || !a.dist || d < a.today) return 0; // sans estimation du jour, rien pour la suite non plus
-  let m = bleedMemo.get(a);
-  if (!m) bleedMemo.set(a, m = new Map());
+  let memo = bleedMemo.get(a);
+  if (!memo) bleedMemo.set(a, memo = { m: new Map(), fc: forecast(a, 14).slice(1) });
+  const { m, fc } = memo;
   const hit = m.get(d);
   if (hit !== undefined) return hit;
   const L = Math.max(2, Math.round(a.periodLen || 5)), i = diff(a.lastStart, d);
   let p = a.inPeriod && i < L ? 0.9 : 0;
   if (a.dist) for (let k = Math.max(0, i - L + 1); k <= i && k < a.dist.length; k++) p += a.dist[k];
   // Cycles suivants : autour de chaque centre, de plus en plus étalé.
-  for (const w of forecast(a, 8).slice(1)) {
+  for (const w of fc) {
     const off = diff(w.center, d);
     if (off < -4 * w.sd || off > 4 * w.sd + L) continue;
     for (let k = 0; k < L; k++) p += Math.exp(-(((off - k) / w.sd) ** 2) / 2) / (w.sd * 2.5066);

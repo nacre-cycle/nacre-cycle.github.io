@@ -5,15 +5,17 @@ import { addDays, parse, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtRange, fmtMon } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
-import { forecast } from './when.ts';
+import { bleedChance, forecast } from './when.ts';
 export { forecast } from './when.ts';
 
-function kind(d: string, a: Analysis, fc: ReturnType<typeof forecast>) {
+function kind(d: string, a: Analysis) {
   const x = S.state.days[d];
   if (x?.flow && x.flow !== 'spotting') return 'b';
   if (d > today()) {
-    for (const w of fc) if (d >= addDays(w.center, -1) && d <= addDays(w.center, 1 + Math.max(0, a.periodLen - 3))) return 'p';
-    for (const w of fc) if (d >= w.from && d <= w.to) return 'm';
+    // Mêmes chances que la vue mois (0.81.1).
+    const p = bleedChance(a, d);
+    if (p >= 0.45) return 'p';
+    if (p >= 0.2) return 'm';
   }
   if (a.fertile && d >= a.fertile.from && d <= a.fertile.to) return 'f';
   return '';
@@ -31,7 +33,7 @@ export function yearView(): string {
     const lead = (parse(first).getDay() + 6) % 7;
     let cells = '';
     for (let i = 0; i < lead; i++) cells += '<i></i>';
-    for (let d = first; d.slice(0, 7) === m; d = addDays(d, 1)) cells += `<i class="${kind(d, a, fc)}${d === T ? ' t' : ''}"></i>`;
+    for (let d = first; d.slice(0, 7) === m; d = addDays(d, 1)) cells += `<i class="${kind(d, a)}${d === T ? ' t' : ''}"></i>`;
     const name = fmtMon(first);
     months += `<button class="ym" data-a="cal-go" data-m="${m}" data-view="month"><b>${name}</b><span class="ymg">${cells}</span></button>`;
   }
