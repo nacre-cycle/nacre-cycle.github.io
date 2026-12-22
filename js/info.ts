@@ -16,6 +16,7 @@ import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
 import { libPages } from './library.ts';
 import { confLabel, contraLabel, flowLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
+import { reportPms } from './pms.ts';
 import { reportPain } from './pain.ts';
 import { reportTemp } from './temps.ts';
 
@@ -144,7 +145,7 @@ export function reportHtml() {
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${reportPain(s, a)}${reportPlus()}${reportTemp()}${reportQuestions()}
+  ${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', () => `<h2>${t('Rapport pour un ou une professionnelle de santé')}</h2>

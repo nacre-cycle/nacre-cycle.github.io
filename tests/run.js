@@ -703,6 +703,16 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- Avant mes règles (0.78) ---------- */
+{
+  const { pmsSummary } = await import('../js/pmssum.ts');
+  const fill = (preBad, postBad) => { const { s, starts, last } = make([28, 28, 28, 28]); for (const st of starts.slice(1)) for (let i = 1; i <= 5; i++) { const p = addDays(st, -i), q = addDays(st, 5 + i); s.days[p] = { ...s.days[p], mood: [i <= preBad ? 'irritable' : 'calm'] }; s.days[q] = { ...s.days[q], mood: [i <= postBad ? 'irritable' : 'calm'] }; } return pmsSummary(s, analyze(s, addDays(last, 20))); };
+  const pre = fill(4, 0);
+  eq([pre.verdict, pre.clear, pre.items[0].k, Math.round(pre.items[0].pre * 100), pre.items[0].post], ['pre', 4, 'm:irritable', 80, 0], 'avant mes règles : rythme prémenstruel net');
+  eq([fill(4, 4).verdict, fill(1, 0).verdict, fill(0, 0).verdict], ['always', 'none', 'none'], 'avant mes règles : difficile tout le temps, ou rien de net');
+  const { s, last } = make([28, 28, 28]);
+  eq(pmsSummary(s, analyze(s, addDays(last, 5))).verdict, 'few', 'avant mes règles : sans humeur notée, on ne conclut rien');
+}
 /* ---------- Ta semaine à venir (0.77) ---------- */
 {
   const { weekAhead } = await import('../js/week.ts');

@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.78', [t('Avant mes règles : compare la semaine avant et la semaine après tes règles, pour savoir si tes jours difficiles viennent du cycle.')]],
   ['0.77', [t('Ta semaine à venir : les symptômes probables pour chacun des 7 prochains jours, d\'après tes propres cycles.')]],
   ['0.76', [t('Le rapport pour un ou une professionnelle de santé se partage maintenant en PDF, en un geste, avec les dessins et les tableaux.')]],
   ['0.75', [t('Le cycle, jour par jour : un schéma animé montre ce qui se passe dans l\'utérus et les ovaires, avec les hormones, calé sur ta durée de cycle.')]],

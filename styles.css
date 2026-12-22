@@ -995,3 +995,12 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .wk7 i.l1 { background: color-mix(in srgb, var(--c) 34%, transparent); } .wk7 i.l2 { background: color-mix(in srgb, var(--c) 62%, transparent); } .wk7 i.l3 { background: var(--c); }
 .wk7-l { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; }
 .wk7-l span { display: inline-flex; align-items: center; gap: 6px; } .wk7-l i { width: 14px; height: 14px; border-radius: 5px; }
+
+/* Avant mes règles (0.78) */
+.pm-l { display: flex; gap: 16px; margin: 0 0 6px; } .pm-l span { display: inline-flex; align-items: center; gap: 6px; } .pm-l i { width: 14px; height: 8px; border-radius: 4px; }
+.pm-l .pre, .pm-b .pre { background: var(--lilac); } .pm-l .post, .pm-b .post { background: color-mix(in srgb, var(--mint) 60%, transparent); }
+.pm-i { margin: 12px 0 0; } .pm-i b { font-size: 14px; font-weight: 600; }
+.pm-i > div { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.pm-b { flex: 1; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; } .pm-b i { display: block; height: 100%; border-radius: 5px; }
+.pm-i em { font-style: normal; font-size: 12px; color: var(--ink2); width: 40px; text-align: right; font-feature-settings: 'tnum' 1; }
+.pm-c { list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; } .pm-c li { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); } .pm-c li:first-child { border-top: 0; } .pm-c span:not(:first-child) { color: var(--ink2); }
