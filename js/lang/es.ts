@@ -2191,5 +2191,8 @@ const d: Record<string, string> = {
   "Jours difficiles aussi fréquents après les règles qu'avant ({n} cycles suivis).": "Días difíciles tan frecuentes después de la regla como antes ({n} ciclos seguidos).",
   "Signe": "Señal",
   "Semaine après": "Semana después",
+  "Comprendre mon cycle": "Entender mi ciclo",
+  "Douleur, humeur, symptômes": "Dolor, ánimo, síntomas",
+  "Santé et rendez-vous": "Salud y citas",
 };
 export default d;

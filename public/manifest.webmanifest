@@ -39,6 +39,17 @@
       ]
     },
     {
+      "name": "Dis-le avec tes mots",
+      "short_name": "Dire",
+      "url": "./?go=say",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Nouveau cycle",
       "short_name": "Cycle",
       "url": "./?go=start",

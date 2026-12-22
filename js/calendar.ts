@@ -201,19 +201,25 @@ screen('history', () => {
     </div>
   </section>`;
   const tile = (sheet: string, ic: string, title: string, sub: string, plus = false) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}${plus && !isPlus() ? ' ' + plusBadge() : ''}</b><small>${sub}</small></button>`;
-  const tiles = `<p class="section-title" role="heading" aria-level="2">${t('Explorer')}</p><div class="tiles">
-    ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
+  const tiles = `
+    <p class="section-title" role="heading" aria-level="2">${t('Comprendre mon cycle')}</p><div class="tiles">
+    ${tile('cyclelab', 'today', t('Le cycle, jour par jour'), t('Ce qui se passe dans ton corps'))}
+    ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
     ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
-    ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
-    ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
+    ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
+    </div>
+    <p class="section-title" role="heading" aria-level="2">${t('Douleur, humeur, symptômes')}</p><div class="tiles">
     ${tile('painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'))}
     ${tile('pms', 'moon', t('Avant mes règles'), t('Syndrome prémenstruel ou pas ?'))}
     ${tile('symstats', 'search', t('Par symptôme'), t('Quand ça revient'))}
-    ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
-    ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
-    ${tile('visits', 'file', t('Consultations'), t('Mes questions, ce qu\'on m\'a dit'), true)}
+    ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
+    </div>
+    <p class="section-title" role="heading" aria-level="2">${t('Santé et rendez-vous')}</p><div class="tiles">
     ${tile('consult', 'info', t('Quand consulter ?'), (() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler'); })())}
-  </div>`;
+    ${tile('visits', 'file', t('Consultations'), t('Mes questions, ce qu\'on m\'a dit'), true)}
+    ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
+    ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
+    </div>`;
   const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
     const flag = c.excluded

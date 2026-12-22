@@ -1,6 +1,6 @@
 // « Dis-le à Nacre » (0.72), l'écran : on écrit une phrase, Nacre propose ce qu'elle a compris (rien n'est noté sans accord),
 // répond aux questions avec les données notées, et retrouve articles et réglages. Tout reste sur le téléphone.
-import { S, on, onInput, sheetView, render, commit, offerUndo } from './app.ts';
+import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { chanceWithin, stats } from './cycles.ts';
 import { odds, signalLine } from './chances.ts';
@@ -187,6 +187,7 @@ function found(words: string[]): string {
 /** Exemples : ce sont de vraies phrases, comprises dans chaque langue (tests/say.js). */
 export const EXAMPLES = () => [t('Grosses crampes et mal de tête hier'), t('Règles abondantes depuis hier'), t('Quand arrivent mes prochaines règles ?'), t('Est-ce que j\'aurai mes règles à Noël ?'), t('Combien de fois ai-je eu mal à la tête ?')];
 
+on('go-say', () => openSheet({ type: 'say' })); // raccourci de l'icône (0.78.1)
 sheetView('say', (sh) => {
   const q: string = sh.q || '';
   const first = !sh.started;
