@@ -56,15 +56,15 @@ screen('calendar', () => {
     const on = !!layer && !out && layerHas(d, layer);
     const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? 'lay ' : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
-    const label = [d === T ? t('Aujourd\'hui') + ', ' + fmtShort(d) : fmtShort(d),
+    const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtShort(d) : fmtShort(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Spotting') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
-      on ? layers.find(([k]) => k === layer)![1] : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', ');
+      on ? layers.find(([k]) => k === layer)![1] : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', '));
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
         ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
-        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${esc(label)}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${Number(d.slice(8))}</button>`;
+        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];

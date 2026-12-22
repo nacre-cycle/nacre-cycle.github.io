@@ -1,7 +1,7 @@
 // Affiche tous les écrans et toutes les fiches, pour tous les profils et dans les 6 langues, sans navigateur (DOM factice).
 // Vérifie : pas d'exception, pas de « undefined », « NaN » ou variable {x} oubliée, balises équilibrées, texte saisi toujours échappé.
 // Lancé par `npm run verify` et par la publication automatique (npm test).
-const listeners = {};
+export const listeners = {};
 const mkEl = () => {
   const el = { style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, children: [], childNodes: [], scrollTop: 0, attributes: [], value: '',
     setAttribute() {}, getAttribute: () => null, removeAttribute() {}, hasAttribute: () => false, appendChild() {}, append() {}, remove() {}, focus() {}, blur() {}, click() {}, contains: () => false,
@@ -9,8 +9,8 @@ const mkEl = () => {
   return el;
 };
 const app = mkEl();
-let html = '';
-Object.defineProperty(app, 'innerHTML', { get: () => html, set: (v) => { html = v; } });
+let page = '';
+Object.defineProperty(app, 'innerHTML', { get: () => page, set: (v) => { page = v; } });
 const store = new Map();
 const def = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
 def('localStorage', { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) });
@@ -23,7 +23,7 @@ def('CSS', { escape: (s) => s });
 def('history', { state: null, pushState() {}, replaceState() {}, back() {} });
 def('location', { hostname: 'localhost', pathname: '/', search: '', href: 'http://localhost/', reload() {} });
 def('navigator', { language: 'fr', languages: ['fr'], onLine: true });
-def('Notification', undefined);
+def('Notification', undefined); def('confirm', () => true); def('alert', () => {}); def('prompt', () => null);
 
 const names = ['today', 'entry', 'calendar', 'info', 'settings', 'data', 'lock', 'tools', 'library', 'insights', 'home', 'cyclelab', 'urgent', 'peri', 'extras', 'more', 'plus', 'review', 'links', 'compare', 'beforeafter', 'temps', 'visits', 'moments', 'myrem', 'kit', 'safety', 'changelog', 'ask', 'pain', 'pms', 'say'];
 const fs = await import('node:fs');
@@ -68,7 +68,8 @@ function unbalanced(h) {
   }
   return st.length ? `<${st.pop()}> jamais fermé` : null;
 }
-function problem(h) {
+export const html = () => page;
+export function problem(h) {
   if (!h || h.length < 40) return 'vide';
   if (h.includes('<img src=x')) return 'texte saisi non échappé';
   const txt = h.replace(/<style[\s\S]*?<\/style>/g, '');
@@ -82,12 +83,13 @@ export async function testUi(ok, { langs = ['fr', 'en', 'es', 'pt', 'de', 'it'] 
     await loadLang(lang);
     for (const [who, s] of Object.entries(PEOPLE)) {
       S.state = structuredClone(s); S.state.settings.lang = lang; S.locked = false; S.month = T.slice(0, 7); S.calView = 'month'; S.calLayer = '';
-      const shot = (label, set) => { count++; set(); try { render(); const p = problem(html); if (p) { const k = `${label} : ${p}`; seen.set(k, (seen.get(k) || []).concat(`${who}/${lang}`)); } } catch (e) { const k = `${label} : EXCEPTION ${e.message}`; seen.set(k, (seen.get(k) || []).concat(`${who}/${lang}`)); } };
+      const shot = (label, set) => { count++; set(); try { render(); const p = problem(page); if (p) { const k = `${label} : ${p}`; seen.set(k, (seen.get(k) || []).concat(`${who}/${lang}`)); } } catch (e) { const k = `${label} : EXCEPTION ${e.message}`; seen.set(k, (seen.get(k) || []).concat(`${who}/${lang}`)); } };
       for (const tab of ['today', 'calendar', 'history', 'settings']) shot('onglet ' + tab, () => { S.tab = tab; S.sheets = []; });
       shot('calendrier année', () => { S.tab = 'calendar'; S.calView = 'year'; S.calYear = 2026; });
       shot('calendrier calque', () => { S.calView = 'month'; S.calLayer = 's:cramps'; });
       shot('calendrier calque piégé', () => { S.calLayer = 's:' + EVIL; });
-      S.calLayer = ''; S.tab = 'today';
+      shot('calendrier calque piégé, modification', () => { S.calEdit = true; });
+      S.calEdit = false; S.calLayer = ''; S.tab = 'today';
       for (const [type, x] of SHEETS) shot('fiche ' + type + (x?.page ? ':' + x.page : ''), () => { S.sheets = [{ type, ...structuredClone(x || {}) }]; });
     }
   }
