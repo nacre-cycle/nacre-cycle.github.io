@@ -291,7 +291,7 @@ on('ct-stock', (el) => commit((s) => {
 }));
 /** Dates propres à chaque méthode (plaquette, pose, injection), gardées le temps de la session : changer par erreur puis revenir ne perd rien. */
 const kept: Record<string, Record<string, unknown>> = {}; // valable le jour même seulement
-const METHOD_KEYS = ['packStart', 'pillStock', 'contraDate', 'contraYears', 'injWeeks', 'packPrev', 'contraStop'] as const;
+const METHOD_KEYS = ['packStart', 'pillStock', 'contraDate', 'contraYears', 'injWeeks', 'packPrev', 'contraStop', 'contraFrom'] as const;
 onLock(() => { for (const k in kept) delete kept[k]; });
 on('ct-set', (el) => commit((s) => {
   const prev = s.profile.contra;
@@ -299,7 +299,7 @@ on('ct-set', (el) => commit((s) => {
   if (prev === next) return;
   // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
   const q = s.profile as any;
-  kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), on: today() };
+  kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
   if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; } } // choisie hier ou aujourd'hui : simple erreur
   // Première méthode hormonale : sert à savoir dans quels cycles l'ovulation a un sens. Choisie puis retirée aussitôt : simple erreur.
@@ -307,6 +307,7 @@ on('ct-set', (el) => commit((s) => {
   else if (q.hormoFrom && !q.contraStop && diff(q.hormoFrom, today()) <= 1) delete q.hormoFrom;
   if (HORMONAL.includes(next)) delete s.profile.contraStop;
   s.profile.contra = next;
+  q.contraFrom = today();
   if (!(HORMONAL.includes(prev) && HORMONAL.includes(next))) q.contraSince = today(); // d'une méthode hormonale à une autre : la même période
   if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
   if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';

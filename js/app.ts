@@ -21,7 +21,7 @@ export const S = {
   calLayer: '' as string, // ce que montre le calendrier ('' = tout, 'pain', 's:crampes', 'm:humeur')
   calSel: '' as string, // jour choisi dans le calendrier ('' = aujourd'hui)
   toast: '' as string,
-  ob: { step: 0, draft: {} as any, restored: false },
+  ob: { step: 0, draft: {} as any },
   ringSel: '' as string, // jour choisi sur le cercle de l'accueil ('' = aujourd'hui)
   go: '' as string, // raccourci de l'icône (?go=log, ?go=start), appliqué une fois l'app ouverte
 };

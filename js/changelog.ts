@@ -5,7 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
-  ['0.98', [t('« Dis-le à Nacre » montre toujours un accès aux numéros d\'aide et comprend la fièvre. L\'accueil se répète moins, et la fin des règles se corrige plus facilement.')]],
+  ['0.98', [t('Corrections : la fin des règles se corrige et s\'annule, et « mes règles sont arrivées » est toujours proposé à noter.'), t('« Dis-le à Nacre » montre toujours un accès aux numéros d\'aide et comprend la fièvre. L\'accueil se répète moins, et la fin des règles se corrige plus facilement.')]],
   ['0.97', [t('« Dis-le à Nacre » reconnaît les moments difficiles et propose tout de suite de l\'aide. Un début de règles noté par erreur s\'annule d\'un geste, et la recherche des réglages comprend les mots de tous les jours.')]],
   ['0.96', [t('Rapport de consultation plus complet : test ou grossesse, dates de contraception, règles en cours, autres saignements, douleur et médicaments. « Quand consulter » reprend tout ce que l\'accueil signale.')]],
   ['0.95', [t('Sur l\'accueil, le bouton principal suit ton cycle : « Noter ma journée » la plupart du temps, « Mes règles ont commencé » quand elles approchent.')]],

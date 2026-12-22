@@ -1068,3 +1068,5 @@ body.veiled #app { visibility: hidden; }
 [lang="de"] .disc .k { font-size: 12px; } .ptools .btn { padding-left: 8px; padding-right: 8px; }
 .care-tel .tel-btn { justify-content: flex-start; text-align: left; height: auto; min-height: 60px; padding: 10px 20px; gap: 14px; } .care-tel .tel-btn b { font-size: 18px; } .care-tel .tel-btn span { display: flex; flex-direction: column; white-space: normal; } .care-tel .tel-btn small { font-weight: 500; opacity: .8; } .say-care .link + .link { margin-left: 14px; }
 .say-help { margin: 10px 0 0; } .say-help .link { display: inline-flex; align-items: center; gap: 8px; }
+.sheet > .muted + .section-title { margin-top: 18px; }
+.rep-tab { overflow-x: auto; margin: 0 -4px; } .rep-tab table { min-width: 100%; border-collapse: collapse; font-size: 12px; } .rep-tab th, .rep-tab td { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); } .rep-tab td:not(:last-child) { white-space: nowrap; } .rep-tab td:last-child { min-width: 130px; } .rep-tab td[colspan] { white-space: normal; }

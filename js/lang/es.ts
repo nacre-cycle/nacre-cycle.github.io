@@ -2580,5 +2580,7 @@ const d: Record<string, string> = {
   "jours de règles au total": "días de regla en total",
   "~ : date approximative, donnée à la première ouverture de l'app.": "~: fecha aproximada, indicada al abrir la app por primera vez.",
   "« Dis-le à Nacre » montre toujours un accès aux numéros d'aide et comprend la fièvre. L'accueil se répète moins, et la fin des règles se corrige plus facilement.": "El cuadro de texto libre muestra siempre un acceso a los números de ayuda y entiende la fiebre. El inicio se repite menos y el final de la regla se corrige más fácilmente.",
+  "Corrections : la fin des règles se corrige et s'annule, et « mes règles sont arrivées » est toujours proposé à noter.": "Correcciones: el final de la regla se puede corregir y deshacer, y una regla que dices que ha llegado siempre se propone para anotar.",
+  "La fin ne peut pas être avant le début, le {d}.": "El final no puede ser antes del inicio, el {d}.",
 };
 export default d;

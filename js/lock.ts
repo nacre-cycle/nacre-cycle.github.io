@@ -204,15 +204,14 @@ on('ob-next', next);
 on('ob-skip', next);
 // Première ouverture : seule une sauvegarde de Nacre contient déjà les réponses. Fiche fermée, ou historique venu d'une autre app :
 // on revient aux questions, sinon contraception et grossesse ne seraient jamais demandées.
-let restoring = false;
+// « obPending » est enregistré avec l'état : app fermée au milieu, ou restauration annulée, les questions reviennent quand même.
 onRender(() => {
-  if (!restoring || S.sheets.length) return;
-  restoring = false;
-  if (!S.state.onboarded || S.ob.restored) return;
+  if (!S.state?.obPending || S.sheets.length || S.locked) return;
+  delete S.state.obPending;
   S.state.onboarded = false; S.tab = 'today'; S.ob.step = Object.keys(S.state.days).length ? 1 : 0;
-  dropUndo(); setTimeout(render, 0);
+  dropUndo(); store.save(S.state); setTimeout(render, 0);
 });
-on('ob-restore', () => { restoring = true; S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
+on('ob-restore', () => { S.state.onboarded = true; S.state.obPending = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
 onInput('ob-last', (el) => {
   // 0.70.51 : une date tapée dans le futur (le max du champ n'est pas toujours appliqué au clavier) était acceptée.
   const v = (el as HTMLInputElement).value;

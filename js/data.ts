@@ -152,7 +152,6 @@ on('im-open', async () => {
   }
 });
 on('im-restore', (el) => {
-  S.ob.restored = true; // première ouverture : une vraie sauvegarde contient déjà les réponses
   const st: State = S.sheets[S.sheets.length - 1].state;
   const snap = JSON.stringify(S.state);
   if (el.dataset.v === 'replace') {
@@ -161,10 +160,11 @@ on('im-restore', (el) => {
     const ask = t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?') + (lost ? '\n\n' + tn(lost, '{n} jour noté sur ce téléphone n\'est pas dans la sauvegarde : il sera effacé.', '{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.') : '');
     if (!confirm(ask)) return;
     const keepLang = S.state.settings.lang;
-    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
+    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, obPending: undefined, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
   } else {
     commit((s) => {
       dropDemo(s);
+      delete s.obPending; // première ouverture : une sauvegarde de Nacre contient déjà les réponses
       s.days = mergeDays(s.days, st.days);
       s.cycles.excluded = [...new Set([...s.cycles.excluded, ...st.cycles.excluded])];
     });

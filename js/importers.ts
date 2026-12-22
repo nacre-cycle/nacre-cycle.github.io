@@ -91,7 +91,7 @@ const put = (days: Record<string, Day>, d: string, patch: Day) => {
 };
 
 const SYM_MAP: [RegExp, string][] = [
-  [/cramp/, 'cramps'], [/head/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne/, 'acne'],
+  [/fever/, 'fever'], [/cramp/, 'cramps'], [/head/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne/, 'acne'],
   [/fatigue|tired|exhaust/, 'fatigue'], [/diarr/, 'diarrhea'], [/constip/, 'constipation'], [/digest|gas\b|stomach/, 'digestive'], [/crav/, 'cravings'], [/back/, 'backache'], [/nause/, 'nausea'],
   [/dizz|vertig/, 'dizziness'], [/migrain/, 'migraine'], [/insomn|sleepless/, 'insomnia'], [/oily/, 'oilyskin'], [/hair.?loss/, 'hairloss'], [/hot.?flash|hot.?flush/, 'hotflash'], [/appetite/, 'appetite'],
 ];

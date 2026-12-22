@@ -66,6 +66,7 @@ export interface Profile {
   packPrev?: string; // plaquette d'avant, quand la date a été corrigée
   packStart?: string; // 1er jour de la plaquette actuelle
   contraSince?: string; // jour où la méthode a été choisie
+  contraFrom?: string; // jour où la méthode actuelle a été choisie (contraSince : début de la période sous hormones)
   hormoFrom?: string; // première contraception hormonale choisie dans Nacre (absente si elle est plus ancienne)
   contraPrev?: Contra; // méthode hormonale arrêtée à cette date
   contraStop?: string; // arrêt d'une contraception hormonale
@@ -135,6 +136,7 @@ export interface State {
   settings: Settings;
   cycles: { excluded: string[]; kept: string[] };
   alerts: { dismissed: Record<string, string>; log: { id: string; at: string; key: string }[] };
+  obPending?: boolean; // première ouverture interrompue par un import : les questions restent à poser
   periodDone?: string; // début des règles déclarées « finies »
   demo?: boolean;
   decoyOn?: boolean; // un faux code est choisi (connu du vrai carnet seulement)
@@ -208,7 +210,7 @@ export function normalize(s: any): State {
   // 0.70.58 : dates du profil au bon format, choix connus (sinon valeur par défaut) ; pas de contrôle « dans le futur »
   // ici (une horloge de téléphone qui recule rendrait fausses des dates justes).
   const pr = profile as any;
-  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'hormoFrom', 'pregIn', 'pregEnd']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
+  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'contraFrom', 'hormoFrom', 'pregIn', 'pregEnd']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;

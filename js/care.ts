@@ -47,8 +47,24 @@ const MORE: Partial<Record<Care, RegExp>> = {
   ended: w('regles? (?:sont |est |c est )?(?:fini|termin|arrete)|(?:fini|fin de) (?:mes |les )?regles?|period (?:is |has |just )?(?:over|ended|finished|stopped)|(?:regla|periodo) (?:se )?(?:ha )?(?:termin|acab)|se me fue la regla|menstruacao (?:ja )?(?:acab|termin|parou)|periode (?:ist )?(?:vorbei|zu ende|beendet)|(?:mestruazioni|ciclo) (?:sono |e )?(?:finit|terminat)')
 };
 /** Tournures de tous les jours qui ressemblent à une alerte sans en être une : retirées avant de lire. */
-const IDIOMS = /(?<![a-z])(?:(?:crampes?|chef|boss|cramps|colicos?|colicas?|krampfe|crampi)(?: \w+){0,3} (?:me tuer|matarme|me matar|umbringen|uccidermi)|(?:mourir|die|morir(?:me)?|morrer|sterben|morire) (?:de (?:rire|chaud|faim|honte|la verguenza|tanta vergonha)|laughing|vor \w+|dal ridere)|me matar de \w+|me cortar o cabelo|(?:cut|cutting) myself shaving|(?:forcee?|oblig[oa]u?|forzo|costretta) (?:a )?(?:manger|comer|mangiare|parar)|(?:work|arbeit)(?: \w+){0,2} (?:forced me|gezwungen)|(?:heat|news|sun|sol|sole|sonne)(?: \w+){0,2} (?:hit|pega|picchia)|(?:hit|beat) me (?:hard|at)|me pego un susto|me bateu uma? \w+|me pega el sol|schlagt mich nieder|mi picchia in testa|abusato d(?:i|ei) \w+|(?:pas|t|not|no|nao|non(?: ho)?) (?:oublie|forget|olvide|esqueci|dimenticato) (?:ma|my|la|a) (?:pilule|pill|pastilla|pilula|pillola)|nicht vergessen|(?:pas|not|no estoy|nao estou|nicht|non sono) (?:enceinte|pregnant|embarazada|gravida|schwanger|incinta)|(?:copine|sister|hermana|irma|schwester|sorella)(?: \w+){0,2} (?:enceinte|pregnant|embarazada|gravida|schwanger|incinta)|prote[a-z]+ solare?|plan b for)/g;
+const IDIOMS = /(?<![a-z])(?:(?:crampes?|chef|boss|cramps|colicos?|colicas?|krampfe|crampi)(?: \w+){0,3} (?:me tuer|matarme|me matar|umbringen|uccidermi)|(?:mourir|die|morir(?:me)?|morrer|sterben|morire) (?:de (?:rire|chaud|faim|honte|la verguenza|tanta vergonha)|laughing|vor \w+|dal ridere)|me matar de \w+|me cortar o cabelo|(?:cut|cutting) myself shaving|(?:forcee?|oblig[oa]u?|forzo|costretta) (?:a )?(?:manger|comer|mangiare|parar)|(?:work|arbeit)(?: \w+){0,2} (?:forced me|gezwungen)|(?:heat|news|sun|sol|sole|sonne)(?: \w+){0,2} (?:hit|pega|picchia)|(?:hit|beat) me (?:hard|at)|me pego un susto|me bateu uma? \w+|me pega el sol|schlagt mich nieder|mi picchia in testa|abusato d(?:i|ei) \w+|(?:pas|t|not|no|nao|non(?: ho)?) (?:oublie|forget|olvide|esqueci|dimenticato) (?:ma|my|la|a) (?:pilule|pill|pastilla|pilula|pillola)|nicht vergessen|(?:pas|pas etre|pas etais|not|wasn t|isn t|no estoy|no estaba|no estar|nao estou|nao estava|nao estar|nicht|non sono|non ero|non essere) (?:enceinte|pregnant|embarazada|gravida|schwanger|incinta)|(?:copine|sister|hermana|irma|schwester|sorella)(?: \w+){0,2} (?:enceinte|pregnant|embarazada|gravida|schwanger|incinta)|prote[a-z]+ solare?|plan b for)/g;
 const plain = (q: string) => q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
+/** Les règles viennent d'arriver, et la phrase le dit : elles se notent, même si on parle aussi de grossesse ou de retard. */
+const ARRIVED = w('j ?ai (?:enfin |bien |eu )?mes regles?(?! depuis)|regles? (?:sont |est |ont )?(?:enfin )?(?:arriv|revenu|commenc|debarqu)|premieres? regles?|retour de couches|got my period|period (?:has |have |just |finally |is )*(?:came|come|started|arrived|here|back)|first period'
+  + '|me (?:ha |han )?(?:bajado|bajo|vino|venido|llego|llegado) (?:por fin )?la regla|primera regla|tengo la regla|(?:desceu|veio|chegou) (?:a )?(?:minha )?menstruacao|menstruacao (?:finalmente )?(?:desceu|veio|chegou|comecou|voltou)|menstruei|primeira menstruacao'
+  + '|habe? .{0,14}meine (?:periode|tage)|periode .{0,12}(?:gekommen|begonnen|zuruck)|erste periode|mestruazioni .{0,10}(?:arrivat|iniziat|cominciat|tornat|venut)|mi sono (?:venute|arrivate|tornate)|prime mestruazioni|ho (?:le mestruazioni|il ciclo)');
+/** « Pas arrivées », « no me ha bajado », « non ho il ciclo » : le contraire. */
+const NOTYET = w('meine (?:tage|periode) (?:immer )?(?:noch )?nicht|(?:pas|jamais|plus|not|never|haven t|hasn t|no|nunca|nao|nicht|noch nicht|kein[a-z]*|non|mai) (?:[a-z]+ ){0,3}?(?:eu |got |had |me (?:ha |han )?(?:bajado|bajo|vino|venido|llego|llegado)|tengo la regla|tenido|desceu|veio|chegou|menstruei|arriv|commenc|started|come|came|gekommen|begonnen|(?:mi )?sono (?:venute|arrivate|tornate)|ho (?:le mestruazioni|il ciclo))');
+const arrived = (f: string) => ARRIVED.test(f) && !NOTYET.test(f.replace(/(?:pas|jamais|no|non|nao) (?:eu |tenido |avuto |tive )?(?:de |mes |my |la )?(?:regles?|period|regla|menstruacao) (?:depuis|for|desde|hace) .*/, ' '));
+/** La grossesse est affirmée, au présent. */
+const IS_PREG = w('(?:je suis|chui|jsuis|j suis) (?:bien |vraiment )?enceinte|i ?(?: a)?m (?:\\w+ ){0,3}pregnant|estoy (?:\\w+ )?embarazada|(?:estou|to) (?:\\w+ )?gravida|ich bin (?:\\w+ ){0,2}schwanger|schwanger (?:in|im) |sono (?:\\w+ )?incinta|(?:enceinte|embarazada|gravida) de |incinta di |weeks pregnant');
+/** « Je pensais que j'étais enceinte » n'affirme rien : retiré avant de lire. */
+const isPreg = (f: string) => IS_PREG.test(f.replace(/(?:dachte|glaubte|thought|pensais|croyais|pensaba|creia|pensei|achei|achava|pensavo|credevo)(?: [a-z]+){0,3} (?:schwanger|pregnant|enceinte|embarazada|gravida|incinta)/g, ' '));
+const hopedNot = (f: string) => HOPED.test(f) && !isPreg(f);
+/** N'importe quel mot pour les règles : dit par une personne enceinte, c'est un saignement. */
+const PERIOD = w('regles?(?![a-z])|period(?![a-z])|regla(?![a-z])|menstrua|periode(?![a-z])|meine tage|ciclo(?![a-z])|mestruazion');
+/** Grossesse espérée, crainte ou écartée : la personne ne dit pas qu'elle est enceinte. */
+const HOPED = w('esper|pens(?:ais|ait)|croy(?:ais|ait)|peur d|hoped|hoping|thought i|esperaba|pensaba|creia|pensei|achei|achava|esperava|hoffte|gehofft|dachte|speravo|pensavo|credevo');
 export function careOf(q: string): Care[] {
   const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), out = RULES.filter(([k, r]) => r.test(f) || MORE[k]?.test(f)).map(([k]) => k);
   if (MORE.stopped!.test(f)) out.push('stopped');
@@ -59,12 +75,19 @@ export function careOf(q: string): Care[] {
 export function careFix(q: string, said: Said, yesterday: string, today: string): Said {
   const c = careOf(q), f = plain(q);
   let days = said.days.map((d) => ({ ...d, patch: { ...d.patch } }));
+  // « Enfin arrivées aujourd'hui, pas eu de règles depuis 2 mois » : les deux moitiés se contredisent pour l'analyseur ; on propose le début.
+  if (arrived(f) && c.includes('stopped') && !said.question && !days.some((d) => d.patch.flow)) {
+    const date = /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? yesterday : today, day = days.find((d) => d.date === date);
+    if (day) day.patch.flow = 'medium'; else days.push({ date, patch: { flow: 'medium' } });
+  }
   // Enceinte (ou après une perte non déclarée), un saignement n'est pas un début de règles ; en mode grossesse, le noter déclenche l'alerte.
-  const p = S.state.profile, notPeriod = c.includes('undo') || c.includes('stopped') || (c.includes('preg') && p.mode !== 'pregnancy') || (c.includes('loss') && !S.a?.lossAt);
+  const p = S.state.profile, notPeriod = c.includes('undo') || (p.mode !== 'pregnancy' && isPreg(f)) || (c.includes('stopped') && !arrived(f)) || (!(arrived(f) && (!c.includes('preg') || hopedNot(f))) && ((c.includes('preg') && p.mode !== 'pregnancy') || (c.includes('loss') && !S.a?.lossAt)));
   for (const d of days) { if (notPeriod) delete d.patch.flow; else if (c.includes('between') && d.patch.flow) d.patch.flow = 'spotting'; }
   if (/(?<![a-z])(?:last night|anoche|ontem a noite|gestern abend|ieri sera|hier soir)(?![a-z])/.test(f)) {
     const now = days.find((d) => d.date === today);
-    if (now && !days.some((d) => d.date === yesterday)) {
+    // « Mal dormi la nuit dernière » parle du sommeil ; « ce matin » dans la même phrase : on ne déplace rien.
+    const slept = now && (['sleep', 'sleepH', 'night'] as const).some((k) => now.patch[k] !== undefined), both = /(?<![a-z])(?:aujourd hui|ce matin|today|this morning|hoy|esta manana|hoje|esta manha|heute|oggi|stamattina)(?![a-z])/.test(f);
+    if (now && !slept && !both && !days.some((d) => d.date === yesterday)) {
       const past: any = {}, rest: any = {};
       for (const k in now.patch) (['sleep', 'sleepH', 'energy', 'night'].includes(k) ? rest : past)[k] = (now.patch as any)[k];
       days = [{ date: yesterday, patch: past }, { date: today, patch: rest }, ...days.filter((d) => d !== now)];
@@ -99,18 +122,21 @@ export function careHtml(q: string, said: Said): string {
   if (has('distress')) out += card('', t('Tu n\'as pas à affronter ça sans aide'), t('Si tu penses à mourir ou à te faire du mal, parle à quelqu\'un maintenant : ces personnes sont là pour écouter, sans juger. En danger immédiat, appelle le 15 ou le 112.'), tels('d') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
   if (has('violence')) out += card('', t('Ce n\'est pas de ta faute'), t('Tu peux en parler, de façon confidentielle, à des personnes formées. Après un rapport forcé, va aux urgences dès que possible, même sans porter plainte : des soins peuvent éviter une grossesse ou une infection. En danger immédiat, appelle le 17 ou le 112.'), tels('v') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
   const f = plain(q), bleeds = BLEED.test(f), sos = telBtns() + link(t('Signes d\'urgence'), 'data-sheet="info" data-page="emergency"');
-  const pregBleed = bleeds && (mode === 'pregnancy' || has('preg')) && !has('loss');
+  const came = arrived(f), hoped = came && hopedNot(f);
+  // Dans le doute, l'urgence d'abord : enceinte, tout mot de saignement ou de règles la montre, même avec « fausse couche » dans la phrase.
+  const says = bleeds || came || (PERIOD.test(f) && !said.question && !has('stopped') && !NOTYET.test(f));
+  const pregBleed = says && (mode === 'pregnancy' || isPreg(f) || ((bleeds || came) && has('preg') && !hoped && !has('loss')));
   if (pregBleed) out += card('', t('Saignement pendant une grossesse'), t('Enceinte, un saignement demande un avis médical le jour même. Après 3 mois de grossesse, appelle ta maternité tout de suite. Si tu saignes beaucoup, ou en cas de douleur forte ou de malaise, appelle le 15 ou le 112.'), sos);
   else if (has('loss') && bleeds && MUCH.test(f)) out += card('', t('Saignement ou douleur après la grossesse'), t('Contacte aujourd\'hui l\'équipe qui te suit. Si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si tu fais un malaise ou si personne ne répond, appelle le 15 ou le 112.'), sos);
   const risk = has('risk') || said.days.some((d) => d.patch.sex === 'unprotected'), pill = has('pill') || said.days.some((d) => d.patch.pill === 'missed');
   if (risk && !wants) out += card('info', t('Rapport à risque ?'), t('Une contraception d\'urgence est possible jusqu\'à 5 jours après. Plus elle est prise tôt, plus elle est efficace.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="sex"'));
   else if (pill && !wants) out += card('info', t('Pilule oubliée ?'), t('Ce qu\'il faut faire dépend du retard et du type de pilule. Quelques questions suffisent.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="pill"'));
   if (has('loss')) out += card('info', t('Après la fin d\'une grossesse'), mode === 'pregnancy' ? t('Prends le temps qu\'il te faut. Dans « Ma situation », dis à Nacre que cette grossesse s\'est arrêtée. Et voici les signes à surveiller.') : t('Prends le temps qu\'il te faut. Voici les signes à surveiller.'), (mode === 'pregnancy' ? link(t('Ma situation'), 'data-sheet="mode"') : '') + art(t('Fausse couche'), 'miscarriage') + ' ' + art(t('IVG'), 'ivg'));
-  if (has('preg') && mode !== 'pregnancy' && !pregBleed) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
+  if (has('preg') && mode !== 'pregnancy' && !pregBleed && !hoped) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
   if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
-  if (has('stopped') && mode !== 'pregnancy') out += card('info', t('Pas de règles depuis un moment'), t('Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + art(t('Causes possibles'), 'late'));
-  if (has('ended') && S.a?.periods.length && diff(S.a.periods[S.a.periods.length - 1].start, today()) <= 21) out += card('info', t('Fin de tes règles'), t('Choisis le dernier jour de saignement.'), link(t('Noter la fin'), 'data-sheet="endday"'));
+  if (has('stopped') && mode !== 'pregnancy' && !came) out += card('info', t('Pas de règles depuis un moment'), t('Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + art(t('Causes possibles'), 'late'));
+  if (has('ended') && S.a?.periods.length && (S.a.inPeriod || diff(S.a.periods[S.a.periods.length - 1].end, today()) <= 3)) out += card('info', t('Fin de tes règles'), t('Choisis le dernier jour de saignement.'), link(t('Noter la fin'), 'data-sheet="endday"'));
   return out;
 }
 /** Toujours visible, que la phrase soit comprise ou non : aucune liste de mots ne reconnaît tous les appels à l'aide. */

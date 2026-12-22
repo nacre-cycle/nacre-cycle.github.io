@@ -28,7 +28,7 @@ export function beforePregnancy(s: State, a: Analysis): Analysis {
   return { ...a, periods: a.periods.filter((p) => !out(p.start)), cycles: a.cycles.filter((c) => !out(c.start) && !out(c.next)) };
 }
 /** Date donnée à la première ouverture (« il y a environ 2 semaines ») et jours remplis d'office, jamais retouchés : approximatif. */
-export const guessed = (s: State, p: Period) => s.profile.lastStart === p.start && p.days.every((d, i) => s.days[d]?.flow === 'medium' && (i === 0 || !!s.days[d]?.auto));
+export const guessed = (s: State, p: Period) => s.profile.lastStart === p.start && !p.days.some((d) => s.days[d]?.end) && p.days.every((d, i) => s.days[d]?.flow === 'medium' && (i === 0 || !!s.days[d]?.auto));
 /** Un seul jour noté, jamais déclaré fini : la durée et le flux ne sont pas connus. */
 const known = (s: State, p: Period) => !guessed(s, p) && (p.len > 1 || !!s.days[p.end]?.end);
 export const lenCell = (s: State, p: Period) => (known(s, p) ? String(p.len) : '–');
@@ -45,7 +45,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   // Contraception : depuis quand, ou arrêtée quand.
   if (p.contra !== 'none') {
     if (p.contraDate) out.push(`${p.contra === 'injection' ? t('Date de la dernière injection') : t('Date de la pose')} : ${fmtShort(p.contraDate)}.`);
-    else if (p.contraSince) out.push(t('Contraception notée dans Nacre depuis le {d}.', { d: fmtShort(p.contraSince) }));
+    else if (p.contraFrom || p.contraSince) out.push(t('Contraception notée dans Nacre depuis le {d}.', { d: fmtShort((p.contraFrom || p.contraSince)!) }));
   }
   if (p.contraStop && !HORMONAL.includes(p.contra)) out.push(t('Contraception hormonale arrêtée le {d}', { d: fmtShort(p.contraStop) }) + (p.contraPrev ? ` (${contraLabel(p.contraPrev)})` : '') + '.');
   if (p.contra === 'pill') {
