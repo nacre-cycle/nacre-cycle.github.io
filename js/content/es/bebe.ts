@@ -161,7 +161,7 @@ En España, la sanidad pública cubre estas técnicas, también para mujeres sin
 ## Por dónde empezar
 Pide cita con un médico o una médica o una matrona, que te orientará a un centro. Los plazos pueden ser largos, sobre todo con una donación de semen.
 
-! Durante el tratamiento, un vientre muy hinchado y doloroso, un aumento de peso brusco o vómitos: contacta con el equipo con urgencia. Dificultad para respirar, dolor en el pecho o desmayo: llama al 112.
+! Durante el tratamiento, un vientre muy hinchado y doloroso, un aumento de peso brusco o vómitos: contacta con el equipo con urgencia. Dificultad para respirar, dolor en el pecho o mareo fuerte o desmayo: llama al 112.
 `,
   },
   ectopic: {
@@ -286,7 +286,7 @@ Bebe, come algo un rato antes, y para antes de agotarte. El objetivo no es el re
 - una pantorrilla se hincha o se pone dura y dolorosa;
 - el bebé se mueve menos de lo habitual.
 
-! Dolor en el pecho, desmayo o gran dificultad para respirar: llama al 112.
+! Dolor en el pecho, mareo fuerte o desmayo o gran dificultad para respirar: llama al 112.
 `,
   },
   preghealth: {
@@ -316,7 +316,7 @@ Dolor de espalda, acidez, estreñimiento, piernas pesadas: estas molestias son m
 - tienes contracciones regulares o un dolor de espalda inusual antes de las 37 semanas;
 - el bebé se mueve menos de lo habitual.
 
-! Dolor de cabeza fuerte, alteraciones de la vista, dolor bajo las costillas, hinchazón repentina de la cara o de las manos: contacta con la maternidad de inmediato. Puede ser una preeclampsia. Convulsiones, desmayo, sangrado abundante o pantorrilla dolorosa con falta de aire: llama al 112.
+! Dolor de cabeza fuerte, alteraciones de la vista, dolor bajo las costillas, hinchazón repentina de la cara o de las manos: contacta con la maternidad de inmediato. Puede ser una preeclampsia. Convulsiones, mareo fuerte o desmayo, sangrado abundante o pantorrilla dolorosa con falta de aire: llama al 112.
 `,
   },
   birthsigns: {
@@ -351,7 +351,7 @@ El parto empieza por lo general con contracciones regulares, cada vez más fuert
 ## Mientras tanto
 Camina, bebe, date un baño o una ducha, descansa. Avisa a la persona que te acompaña, si la tienes. Ten tus papeles y tu bolsa cerca de la puerta.
 
-! Ganas irreprimibles de empujar, sangrado abundante o desmayo: llama al 112, sin ponerte en camino. Después de romper aguas, si notas o ves un cordón, llama también: ponte de rodillas, con la cabeza y los brazos en el suelo, sin tocarlo.
+! Ganas irreprimibles de empujar, sangrado abundante o mareo fuerte o desmayo: llama al 112, sin ponerte en camino. Después de romper aguas, si notas o ves un cordón, llama también: ponte de rodillas, con la cabeza y los brazos en el suelo, sin tocarlo.
 `,
   },
   csection: {
@@ -383,7 +383,7 @@ Una cesárea de urgencia puede dejar un recuerdo difícil. Puedes pedir volver a
 
 El artículo [[afterbirth|después del parto: cuándo llamar]] completa esta lista.
 
-! Sangrado repentino y muy abundante, desmayo, falta de aire, dolor en el pecho, o dolor de cabeza fuerte con la vista borrosa: llama al 112. Una pantorrilla hinchada y dolorosa requiere una valoración ese mismo día.
+! Sangrado repentino y muy abundante, mareo fuerte o desmayo, falta de aire, dolor en el pecho, o dolor de cabeza fuerte con la vista borrosa: llama al 112. Una pantorrilla hinchada y dolorosa requiere una valoración ese mismo día.
 `,
   },
   breastfeeding: {
@@ -441,7 +441,7 @@ En España, la sanidad pública prevé una visita posparto en el primer mes, y s
 
 Para el ciclo, lee [[postpartum|la vuelta de la regla]].
 
-! Sangrado repentino y muy abundante, desmayo, falta de aire, dolor de cabeza fuerte con problemas de vista, o ganas de hacerte daño o de hacérselo al bebé: llama al 112.
+! Sangrado repentino y muy abundante, mareo fuerte o desmayo, falta de aire, dolor de cabeza fuerte con problemas de vista, o ganas de hacerte daño o de hacérselo al bebé: llama al 112.
 `,
   },
   postsex: {

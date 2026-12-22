@@ -96,7 +96,7 @@ Si propone un controllo dopo **un anno di tentativi** senza gravidanza, con rapp
 ## I primi esami
 **Lato ovaie e utero**: un prelievo di sangue per gli ormoni, poi un'ecografia, spesso per via vaginale. Una radiografia o un'ecografia con un mezzo di contrasto può verificare se le tube sono aperte.
 
-**Lato sperma**: uno spermiogramma, cioè l'analisi dello sperma. Si fa fin dall'inizio, perché la causa può venire dall'una, dall'altra, o da entrambe le parti. Leggi [[malefertility|fertilità lato sperma]].
+**Per lo sperma**: uno spermiogramma, cioè l'analisi dello sperma. Si fa fin dall'inizio, perché la causa può venire dall'una, dall'altra, o da entrambe le parti. Leggi [[malefertility|fertilità lato sperma]].
 
 Ogni esame deve esserti spiegato. Puoi fare domande, chiedere una pausa o rifiutare.
 
@@ -110,7 +110,7 @@ Porta le date delle tue mestruazioni, le tue terapie e i tuoi vecchi esami. Il [
 `,
   },
   malefertility: {
-    t: `La fertilità lato sperma`,
+    t: `Sperma e fertilità`,
     s: `Una causa frequente, spesso dimenticata`,
     b: `
 Quando una gravidanza tarda, la causa può venire anche dallo sperma. Il controllo dovrebbe quindi iniziare da entrambe le parti allo stesso tempo. Non dice nulla sulla virilità né sulla vita sessuale.
@@ -161,7 +161,7 @@ In Italia, la legge apre la PMA solo alle coppie maggiorenni di sesso diverso, s
 ## Da dove cominciare
 Prendi un appuntamento con un medico o una medica o con un'ostetrica, che ti indirizzerà a un centro. I tempi possono essere lunghi, soprattutto con una donazione di sperma.
 
-! Durante la terapia, una pancia molto gonfia e dolorante, un aumento di peso brusco o vomito: contatta subito l'équipe. Difficoltà a respirare, dolore al petto o malessere: chiama il 112.
+! Durante la terapia, una pancia molto gonfia e dolorante, un aumento di peso brusco o vomito: contatta subito l'équipe. Difficoltà a respirare, dolore al petto o malore: chiama il 112.
 `,
   },
   ectopic: {
@@ -170,7 +170,7 @@ Prendi un appuntamento con un medico o una medica o con un'ostetrica, che ti ind
     b: `
 Una gravidanza extrauterina si sviluppa fuori dall'utero, quasi sempre in una tuba. Riguarda circa 1 gravidanza su 90 nel Regno Unito. Non può proseguire, e diventa pericolosa se la tuba si rompe.
 
-! Dolore brusco e forte alla pancia, dolore alla punta della spalla, malessere, vertigini o grande pallore: chiama il 112 subito, anche senza un test di gravidanza.
+! Dolore brusco e forte alla pancia, dolore alla punta della spalla, malore, vertigini o grande pallore: chiama il 112 subito, anche senza un test di gravidanza.
 
 ## I segni
 Compaiono più spesso tra la 4ª e la 12ª settimana:
@@ -286,7 +286,7 @@ Bevi, mangia un po' prima, e fermati prima dell'esaurimento. Lo scopo non è la 
 - un polpaccio si gonfia o diventa duro e dolorante;
 - il bebè si muove meno del solito.
 
-! Dolore al petto, malessere o grande difficoltà a respirare: chiama il 112.
+! Dolore al petto, malore o grande difficoltà a respirare: chiama il 112.
 `,
   },
   preghealth: {
@@ -316,7 +316,7 @@ Mal di schiena, bruciore di stomaco, stitichezza, gambe pesanti: questi fastidi 
 - hai contrazioni regolari o un mal di schiena insolito prima delle 37 settimane;
 - il bebè si muove meno del solito.
 
-! Forte mal di testa, disturbi della vista, dolore sotto le costole, gonfiore improvviso di viso o mani: contatta subito il punto nascita. Può essere una pre-eclampsia. Convulsioni, malessere, perdita di sangue abbondante o polpaccio dolorante con fiato corto: chiama il 112.
+! Forte mal di testa, disturbi della vista, dolore sotto le costole, gonfiore improvviso di viso o mani: contatta subito il punto nascita. Può essere una pre-eclampsia. Convulsioni, malore, perdita di sangue abbondante o polpaccio dolorante con fiato corto: chiama il 112.
 `,
   },
   birthsigns: {
@@ -351,7 +351,7 @@ Il travaglio inizia in genere con contrazioni regolari, sempre più forti e ravv
 ## Nell'attesa
 Cammina, bevi, fai un bagno o una doccia, riposa. Avvisa la persona che ti accompagna, se ne hai una. Tieni i documenti e la borsa vicino alla porta.
 
-! Voglia irrefrenabile di spingere, perdita di sangue abbondante o malessere: chiama il 112, senza metterti in viaggio. Dopo la rottura delle acque, se senti o vedi un cordone, chiama anche: mettiti in ginocchio, testa e braccia a terra, senza toccarlo.
+! Voglia irrefrenabile di spingere, perdita di sangue abbondante o malore: chiama il 112, senza metterti in viaggio. Dopo la rottura delle acque, se senti o vedi un cordone, chiama anche: mettiti in ginocchio, testa e braccia a terra, senza toccarlo.
 `,
   },
   csection: {
@@ -383,7 +383,7 @@ Un cesareo d'urgenza può lasciare un ricordo difficile. Puoi chiedere di rivede
 
 L'articolo [[afterbirth|dopo il parto: quando chiamare]] completa questo elenco.
 
-! Perdita di sangue improvvisa e molto abbondante, malessere, fiato corto, dolore al petto, o forte mal di testa con vista offuscata: chiama il 112. Un polpaccio gonfio e dolorante richiede un parere lo stesso giorno.
+! Perdita di sangue improvvisa e molto abbondante, malore, fiato corto, dolore al petto, o forte mal di testa con vista offuscata: chiama il 112. Un polpaccio gonfio e dolorante richiede un parere lo stesso giorno.
 `,
   },
   breastfeeding: {
@@ -441,7 +441,7 @@ In Italia, il consultorio familiare offre assistenza gratuita dopo il parto. Pre
 
 Per il ciclo, leggi [[postpartum|il ritorno delle mestruazioni]].
 
-! Perdita di sangue improvvisa e molto abbondante, malessere, fiato corto, forte mal di testa con disturbi della vista, o voglia di farti del male o di farne al bebè: chiama il 112.
+! Perdita di sangue improvvisa e molto abbondante, malore, fiato corto, forte mal di testa con disturbi della vista, o voglia di farti del male o di farne al bebè: chiama il 112.
 `,
   },
   postsex: {

@@ -119,8 +119,8 @@ export const libPages2: Record<string, () => string> = {
     P(t('Ces signes peuvent indiquer une grossesse extra-utérine ou une complication, qui doivent être prises en charge en urgence.')) +
     H(t('Ensuite')) +
     P(t('Selon la situation, on peut attendre que la grossesse s\'évacue seule, prendre un médicament ou faire une aspiration. Si ton groupe sanguin est rhésus négatif, signale-le : selon l\'âge de la grossesse, une injection est parfois proposée.')) +
-    P(t('Les règles reviennent en général 4 à 6 semaines après. Une nouvelle grossesse est possible dès le cycle suivant, si tu le souhaites.')) +
-    P(t('Après trois fausses couches de suite, un bilan est proposé pour en chercher la cause.')) +
+    P(t('Les règles reviennent en général 4 à 6 semaines après. Une nouvelle grossesse est possible très vite, parfois avant même le retour des règles.')) +
+    P(t('Après deux ou trois fausses couches, un bilan peut être proposé pour en chercher la cause.')) +
     H(t('Prendre soin de toi')) +
     P(t('La tristesse, la colère ou le sentiment de vide sont des réactions normales, même très tôt dans la grossesse. Ton ou ta partenaire peut aussi en souffrir. En France, depuis 2024, l\'arrêt de travail après une fausse couche est indemnisé sans jour de carence, avec un formulaire prévu pour cela : demande-le. Un soutien psychologique peut t\'être proposé : n\'hésite pas à le demander.'))),
 

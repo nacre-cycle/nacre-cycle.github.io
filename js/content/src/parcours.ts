@@ -19,5 +19,11 @@ export default {
     ['Santé publique France — Tabac et 39 89', 'https://www.santepubliquefrance.fr/linfo-accessible-a-tous/tabac'],
     ['Ameli — Périménopause : symptômes et contraception', 'https://www.ameli.fr/assure/sante/themes/menopause/perimenopause-premenopause-symptomes-et-contraception'],
     ['NHS — IUD: getting it fitted or removed', 'https://www.nhs.uk/contraception/methods-of-contraception/iud-coil/getting-it-fitted-or-removed/'],
+    ['NHS — Miscarriage: afterwards', 'https://www.nhs.uk/conditions/miscarriage/afterwards/'],
+    ['OMS — Polycystic ovary syndrome', 'https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome'],
+    ['OMS — Endometriosis', 'https://www.who.int/news-room/fact-sheets/detail/endometriosis'],
+    ['ACOG — Your changing body: puberty', 'https://www.acog.org/womens-health/faqs/your-changing-body-puberty-in-girls'],
+    ['NHS — Your post-pregnancy body', 'https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/'],
+    ['Royal United Hospitals (NHS) — Return to running', 'https://www.ruh.nhs.uk/patients/patient_information/PHY047_Return_to_running.pdf'],
   ] as [string, string][],
 };

@@ -14,7 +14,7 @@ export default {
       size: `una semilla de sésamo`, len: 0.2, wt: null,
       baby: `El cerebro y la médula espinal empiezan a formarse. El corazón se va colocando y pronto latirá.`,
       body: `El retraso de la regla suele ser la primera señal. Puedes orinar más a menudo, o no soportar ciertos olores.`,
-      tip: `Un sangrado o un dolor en la parte baja del vientre requiere una valoración médica ese mismo día. Dolor muy fuerte, desmayo, dolor en el hombro o sangrado abundante: llama al 112.`,
+      tip: `Un sangrado o un dolor en la parte baja del vientre requiere una valoración médica ese mismo día. Dolor muy fuerte, mareo fuerte o desmayo, dolor en el hombro o sangrado abundante: llama al 112.`,
     },
     6: {
       size: `un guisante`, len: 0.6, wt: null,

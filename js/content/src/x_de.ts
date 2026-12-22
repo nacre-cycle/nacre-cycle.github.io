@@ -16,6 +16,9 @@ const MELDEN: [string, string] = ['Mutterschutzgesetz, § 15: Mitteilung an den 
 const RAUCH: [string, string] = ['DKFZ: 10 Tipps für den Rauchstopp (2026)', 'https://www.dkfz.de/fileadmin/user_upload/Krebspraevention/Download/pdf/Infografiken_und_Faltblaetter/2026_10-hilfreiche-Tipps-damit-der-Rauchstopp-gelingt.pdf'];
 const EIZELLE: [string, string] = ['Embryonenschutzgesetz, § 1', 'https://www.gesetze-im-internet.de/eschg/__1.html'];
 const NOTFALL: [string, string] = ['gesund.bund.de: Notfallverhütung', 'https://gesund.bund.de/en/notfallverhuetung'];
+const SEELSORGE: [string, string] = ['TelefonSeelsorge', 'https://www.telefonseelsorge.de/telefon/'];
+const KUMMER: [string, string] = ['Nummer gegen Kummer: Online-Beratung und Telefon', 'https://www.nummergegenkummer.de/kinder-und-jugendberatung/online-beratung/'];
+const VERLUST: [string, string] = ['gesund.bund.de: Ein Kind verlieren', 'https://gesund.bund.de/wege-im-gesundheitswesen/schwangerschaft-und-geburt/schwangerschaft/fehlgeburt'];
 const s: Record<string, [string, string][]> = {
   smear: [CERVIX],
   hpv: [STIKO],
@@ -71,7 +74,35 @@ const s: Record<string, [string, string][]> = {
     ['BIÖG (kindergesundheit-info.de): Die Untersuchungen U1 bis U9', 'https://www.kindergesundheit-info.de/themen/frueherkennung-u1-u9-und-j1/untersuchungen-u1-bis-u9/die-untersuchungen-u1-bis-u9/'],
     STIKO, MURL, KURSE,
   ],
-  paths: [RAUCH],
+  paths: [RAUCH, SEELSORGE, KUMMER, KURSE],
+  bodychange: [SEELSORGE],
+  eating: [['BIÖG: Telefonberatung zu Essstörungen', 'https://essstoerungen.bioeg.de/hilfe-finden/welche-beratung-gibt-es/telefonberatung/'], SEELSORGE],
+  pcoslife: [['DDG und DGE: Aus PCOS wird PMOS (2026)', 'https://www.ddg.info/fileadmin/user_upload/09_Presse/Pressemitteilungen/2026/20260626_PM_DDG_DGE_PMOS_F.pdf'], SEELSORGE],
+  pillmeds: [
+    ['AkdÄ: Tirzepatid und Verhütung (2026)', 'https://www.akdae.de/arzneimittelsicherheit/drug-safety-mail/newsdetail/drug-safety-mail-2026-38'],
+    ['BIÖG (familienplanung.de): Die Pille danach', 'https://www.familienplanung.de/verhuetung/verhuetungspannen/pille-danach/'],
+  ],
+  transperiod: [SEELSORGE],
+  neuro: [SEELSORGE],
+  infertmind: [SEELSORGE],
+  relation: [PEP, ['BAG Täterarbeit Häusliche Gewalt: Beratungsstellen', 'https://www.bag-taeterarbeit.de/beratungsstellen/']],
+  sexting: [
+    KUMMER,
+    ['JUUUPORT: Beratung', 'https://www.juuuport.de/hilfe/beratung'],
+    ['Polizeiliche Kriminalprävention: Melden statt teilen', 'https://polizei-beratung.de/fileadmin/Medien/333-FB-Melden-statt-teilen-Erziehungsberechtigte.pdf'],
+    ['Internet-Beschwerdestelle (eco und FSM)', 'https://www.internet-beschwerdestelle.de/'],
+    ['Strafgesetzbuch, § 184b', 'https://www.gesetze-im-internet.de/stgb/__184b.html'],
+    ['Strafgesetzbuch, § 184c', 'https://www.gesetze-im-internet.de/stgb/__184c.html'],
+    SEELSORGE,
+  ],
+  afterabort: [
+    ['IQWiG: Nach einem Schwangerschaftsabbruch', 'https://www.gesundheitsinformation.de/nach-einem-schwangerschaftsabbruch.html'],
+    ['BIÖG (familienplanung.de): medikamentöser Abbruch', 'https://www.familienplanung.de/schwangerschaftskonflikt/schwangerschaftsabbruch/der-medikamentoese-schwangerschaftsabbruch/'],
+    SEELSORGE,
+  ],
+  afterloss: [VERLUST, SEELSORGE],
+  babyloss: [VERLUST, SEELSORGE],
+  partnerpp: [['BIÖG (kindergesundheit-info.de): Schlafumgebung', 'https://www.kindergesundheit-info.de/themen/schlafen/0-12-monate/schlafumgebung/']],
   daily: [CERVIX],
   peri: [CHECKUP],
   ivg: [

@@ -15,7 +15,7 @@ export default {
       size: `un seme di sesamo`, len: 0.2, wt: null,
       baby: `Il cervello e il midollo spinale cominciano a formarsi. Il cuore prende posto e presto batterà.`,
       body: `Il ritardo delle mestruazioni è spesso il primo segno. Puoi urinare più spesso, o non sopportare più certi odori.`,
-      tip: `Una perdita di sangue o un dolore nel basso ventre richiede un parere medico lo stesso giorno. Dolore molto forte, malessere, dolore alla spalla o perdita di sangue abbondante: chiama il 112.`,
+      tip: `Una perdita di sangue o un dolore nel basso ventre richiede un parere medico lo stesso giorno. Dolore molto forte, malore, dolore alla spalla o perdita di sangue abbondante: chiama il 112.`,
     },
     6: {
       size: `una lenticchia`, len: 0.6, wt: null,

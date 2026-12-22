@@ -24,7 +24,7 @@ Cambialo **ogni 4-6 ore al massimo**. Alcuni consigli arrivano a 8 ore: noi teni
 
 > Da sapere: dopo una sindrome da shock tossico, le protezioni interne sono sconsigliate. Chiedi un parere medico prima di riprenderle.
 
-! Febbre alta improvvisa, eruzione cutanea simile a una scottatura, vomito, diarrea o malessere con un assorbente interno: toglilo e chiama il 112.
+! Febbre alta improvvisa, eruzione cutanea simile a una scottatura, vomito, diarrea o malore con un assorbente interno: toglilo e chiama il 112.
 `,
   },
   cup: {
@@ -53,7 +53,7 @@ Sono stati descritti rari casi di spirale spostata al momento di togliere una co
 
 Se inserirla ti fa male, fermati e parlane con un medico o una medica, o con un'ostetrica.
 
-! Febbre alta improvvisa, eruzione cutanea, vomito o malessere: togli la coppetta e chiama il 112.
+! Febbre alta improvvisa, eruzione cutanea, vomito o malore: togli la coppetta e chiama il 112.
 `,
   },
   pantypads: {
@@ -136,7 +136,7 @@ Le mestruazioni non obbligano a smettere lo sport. Non obbligano nemmeno a strin
 ## Quando parlarne
 Se il dolore o l'abbondanza delle mestruazioni ti fa rinunciare spesso alla piscina, allo sport o alle uscite, parlane con un medico o una medica, o con un'ostetrica. Esistono soluzioni. Puoi annotare come ti senti in [[@painlog|Il mio dolore]] per mostrarlo.
 
-! Febbre alta improvvisa, eruzione cutanea, vomito o malessere con un assorbente interno o una coppetta: togli la protezione e chiama il 112.
+! Febbre alta improvvisa, eruzione cutanea, vomito o malore con un assorbente interno o una coppetta: togli la protezione e chiama il 112.
 `,
   },
   travel: {
@@ -234,7 +234,7 @@ Lo stress è una spiegazione frequente, non l'unica. Se una gravidanza è possib
 - Respirare lentamente per qualche minuto: [[@breathe|Un momento per te]] ti guida.
 - Darti un solo piccolo obiettivo alla volta.
 
-Meglio non contare su alcol, fumo o altre droghe: possono peggiorare il malessere.
+Meglio non contare su alcol, fumo o altre droghe: possono peggiorare il malore.
 
 ## Quando andare dal medico
 - Le mestruazioni mancano da 3 mesi: va cercata una causa, anche se pensi allo stress.
@@ -321,7 +321,7 @@ Una contraccezione ormonale può ridurre o eliminare le mestruazioni, quindi il 
 
 Vai dal medico se gli antidolorifici non calmano, se perdi lezioni o lavoro, se il dolore aumenta, compare in età adulta o dura prima e dopo le mestruazioni. L'articolo [[pain|mestruazioni dolorose]] aiuta a fare chiarezza, e [[@painlog|Il mio dolore]] a descriverlo.
 
-! Dolore brusco e molto forte, malessere, o forte dolore mentre una gravidanza è possibile: chiama il 112.
+! Dolore brusco e molto forte, malore, o forte dolore mentre una gravidanza è possibile: chiama il 112.
 `,
   },
   talkteen: {

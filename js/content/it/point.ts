@@ -17,7 +17,7 @@ export default [
     ],
     more: `Nel frattempo, annota il numero di protezioni al giorno, i coaguli, le perdite di notte e la durata. Alla visita, puoi chiedere un prelievo di sangue per verificare il ferro, e se un'ecografia sarebbe utile. Esistono terapie, con o senza ormoni. Non interrompere un farmaco prescritto senza parlarne.`,
     art: 'heavy',
-    note: `Se inzuppi una protezione ogni ora per diverse ore, o se perdi molto sangue con un malessere o una grande debolezza, chiama il 112. Anche perdite di sangue con febbre, o con ritardo delle mestruazioni e mal di pancia, richiedono una visita urgente.`,
+    note: `Se inzuppi una protezione ogni ora per diverse ore, o se perdi molto sangue con un malore o una grande debolezza, chiama il 112. Anche perdite di sangue con febbre, o con ritardo delle mestruazioni e mal di pancia, richiedono una visita urgente.`,
   },
   {
     id: 'pain', t: `I miei dolori`, s: `Mestruazioni dolorose, endometriosi`,
@@ -36,7 +36,7 @@ export default [
     ],
     more: `Nel frattempo, il calore, un'attività dolce e un antidolorifico consigliato in farmacia possono aiutare. Se una gravidanza è possibile, niente antinfiammatori senza parere medico. Alla visita, puoi chiedere se un'ecografia è utile, quali terapie esistono, e cosa fare se l'esame è normale ma il dolore resta.`,
     art: 'endometriosis',
-    note: `Un dolore improvviso e molto forte nel basso ventre, o un dolore con un malessere: chiama il 112. Mal di pancia con febbre, un ritardo delle mestruazioni o un test di gravidanza positivo: vai subito dal medico.`,
+    note: `Un dolore improvviso e molto forte nel basso ventre, o un dolore con un malore: chiama il 112. Mal di pancia con febbre, un ritardo delle mestruazioni o un test di gravidanza positivo: vai subito dal medico.`,
   },
   {
     id: 'pcos', t: `I miei cicli irregolari`, s: `Mestruazioni diradate, pelle, peluria, PCOS`,
@@ -74,7 +74,7 @@ export default [
     ],
     more: `Nel frattempo, varia le fonti di ferro: carne o pesce se ne mangi, lenticchie, fagioli, verdure a foglia verde. Evita tè e caffè in grande quantità. Non prendere ferro senza parere: chiedi prima un prelievo di sangue, con la ferritina, e parla di ciò che potrebbe spiegare una carenza.`,
     art: 'iron',
-    note: `Sangue rosso o nero nelle feci, o se sputi o vomiti sangue: vai dal medico senza aspettare. Con un malessere, una perdita di sangue abbondante, un dolore al petto o fiato corto a riposo, chiama il 112.`,
+    note: `Sangue rosso o nero nelle feci, o se sputi o vomiti sangue: vai dal medico senza aspettare. Con un malore, una perdita di sangue abbondante, un dolore al petto o fiato corto a riposo, chiama il 112.`,
   },
   {
     id: 'mood', t: `Il mio umore prima delle mestruazioni`, s: `Sindrome premestruale, DDPM`,
@@ -111,7 +111,7 @@ export default [
     ],
     more: `Nel frattempo, una camera fresca, più strati di vestiti leggeri e meno alcol possono aiutare. Alla visita, parla anche di contraccezione, perché una gravidanza resta possibile, e chiedi i benefici e i rischi di una terapia per te, con o senza ormoni.`,
     art: 'peri',
-    note: `Una perdita di sangue dopo 12 mesi senza mestruazioni, anche lieve, anche una sola volta: prendi un appuntamento senza aspettare. Se perdi molto sangue con un malessere, o se il cuore batte all'impazzata con un dolore al petto, chiama il 112.`,
+    note: `Una perdita di sangue dopo 12 mesi senza mestruazioni, anche lieve, anche una sola volta: prendi un appuntamento senza aspettare. Se perdi molto sangue con un malore, o se il cuore batte all'impazzata con un dolore al petto, chiama il 112.`,
   },
   {
     id: 'pelvic', t: `Il mio perineo`, s: `Perdite di urina, pesantezza, sensazione di palla`,

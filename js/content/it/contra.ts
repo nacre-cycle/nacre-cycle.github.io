@@ -234,7 +234,7 @@ Una gravidanza è possibile. Vai a vedere [[@urgent|Dimenticanza o rapporto a ri
 ## Quando parlarne?
 Se hai un'irritazione o cistiti che ritornano: un altro metodo ti andrebbe forse meglio.
 
-! Febbre improvvisa, malessere ed eruzione cutanea mentre ne porti uno: toglilo e chiama il 112. Lo shock tossico è molto raro, ma grave.
+! Febbre improvvisa, malore ed eruzione cutanea mentre ne porti uno: toglilo e chiama il 112. Lo shock tossico è molto raro, ma grave.
 `,
   },
   c_sterile: {

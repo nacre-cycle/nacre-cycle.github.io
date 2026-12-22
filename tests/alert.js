@@ -154,5 +154,11 @@ for (const [q, day] of [['on a fait l\'amour avant-hier', '08-28'], ['fait l\'am
 
 { start(); const fix = (q, l = 'fr') => careFix(q, understand(q, l, T, {}), addDays(T, -1), T).days; ok(!fix('j\'ai oublié mon fer').length && fix('j\'ai pris mon fer')[0]?.patch.meds?.includes('iron'), 'fer oublié : pas une prise'); ok(!fix('plus une bouffée de chaleur depuis lundi').length, 'plus de bouffées : rien à noter'); ok(!fix('le bébé pleure beaucoup').length, 'le bébé pleure : pas mon humeur'); }
 
+// 7. Phrases des deux essais indépendants.
+{ const D = (await import('./alert-phrases.js')).default, PROF = { preg: PREG, P: PREG, NP: PREG, post: { mode: 'postpartum', birth: '2026-08-18' }, B: { mode: 'postpartum', birth: '2026-08-18' }, BM: { mode: 'postpartum', birth: '2026-08-18' }, NB: { mode: 'postpartum', birth: '2026-08-18' }, loss: { mode: 'postpartum', birth: '2026-08-24', loss: true }, L: { mode: 'postpartum', birth: '2026-08-24', loss: true }, NL: { mode: 'postpartum', birth: '2026-08-24', loss: true } };
+  for (const r of D.trim().split('\n')) { const [who, x, l, ...rest] = r.split('|'), q = rest.join('|'), want = x || { S: 'dis', V: 'vio', O: 'sur', P: 'urg', PE: 'urg', BM: 'dis', B: 'urg', L: 'urg', U: 'any' }[who] || 'none'; if (want === 'any') continue;
+    start(PROF[who] || {}, l); const h = html(q, l), c = careOf(q), tel = /href="tel:/.test(h);
+    ok(want === 'none' ? !tel : want === 'dis' ? c.includes('distress') : want === 'vio' ? c.includes('violence') : tel, `essai (${who}, ${l}) : ${q} → ${c} ${tel ? 'numéros' : 'aucun numéro'}, attendu ${want}`); } }
+
 log(bad ? `${bad} échec(s) sur ${n}` : `Phrases graves et phrases ordinaires OK (${n})`);
 process.exit(bad ? 1 : 0);

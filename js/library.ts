@@ -127,15 +127,18 @@ const LIB = () => [
     ['breast', t('Autopalpation des seins'), t('Comment faire, une fois par mois')],
   ]],
 ] as [string, [string, string, string][]][];
+/** Deuil, violence, trouble alimentaire : jamais proposés au hasard, toujours trouvables. */
+const HARD = ['afterloss', 'babyloss', 'afterabort', 'infertmind', 'relation', 'sexting', 'eating'];
 /** Articles du dossier content/ (0.99), rangés par thème ; un article absent de la langue affichée n'apparaît pas. */
 const MORE = (): [string, string[]][] => [
-  [t('Comprendre son cycle'), ['amenorrhea', 'poi']],
-  [t('Douleurs et santé'), ['painrelief', 'pmdd', 'fibroids', 'adenomyosis', 'cysts', 'thyroid', 'breastpain', 'acne', 'hairs', 'cystitis', 'vulva', 'leaks', 'prolapse']],
-  [t('Au quotidien'), ['tampon', 'cup', 'pantypads', 'hygiene', 'swim', 'travel', 'work', 'nightwork', 'stress', 'alcohol', 'weight', 'talkteen', 'partner']],
-  [t('Sexualité et prévention'), ['firstgyn', 'pelvicexam', 'smear', 'hpv', 'sti', 'consent', 'firsttime', 'pleasure', 'libido', 'lube', 'painsex', 'periodsex']],
-  [t('Contraception'), ['c_pill', 'c_patchring', 'c_implant', 'c_hiud', 'c_copper', 'c_injection', 'c_condoms', 'c_barrier', 'c_natural', 'c_sterile', 'c_stop', 'c_effects']],
-  [t('Bébé, grossesse, après'), ['preconception', 'ovtests', 'bbt', 'fertilitycheck', 'malefertility', 'ivf', 'ectopic', 'nausea', 'pregfood', 'pregmove', 'preghealth', 'birthsigns', 'csection', 'breastfeeding', 'postbody', 'postsex']],
+  [t('Comprendre son cycle'), ['puberty', 'amenorrhea', 'poi', 'heat']],
+  [t('Douleurs et santé'), ['painrelief', 'pmdd', 'fibroids', 'adenomyosis', 'cysts', 'thyroid', 'breastpain', 'acne', 'hairs', 'cystitis', 'vulva', 'leaks', 'prolapse', 'endolife', 'pcoslife', 'endotalk', 'fatigue', 'recurvag', 'lichen', 'breastlump', 'gynocancer', 'hyster']],
+  [t('Au quotidien'), ['tampon', 'cup', 'pantypads', 'hygiene', 'swim', 'travel', 'work', 'nightwork', 'stress', 'alcohol', 'weight', 'talkteen', 'firstperioddad', 'partner', 'reds', 'bodychange', 'disability', 'neuro', 'transperiod']],
+  [t('Sexualité et prévention'), ['firstgyn', 'pelvicexam', 'smear', 'hpv', 'sti', 'consent', 'firsttime', 'pleasure', 'libido', 'lube', 'painsex', 'periodsex', 'vulvalook', 'desirediff']],
+  [t('Contraception'), ['c_pill', 'c_patchring', 'c_implant', 'c_hiud', 'c_copper', 'c_injection', 'c_condoms', 'c_barrier', 'c_natural', 'c_sterile', 'c_stop', 'c_effects', 'postpill', 'pillmeds', 'noperiodchoice']],
+  [t('Bébé, grossesse, après'), ['preconception', 'ovtests', 'bbt', 'fertilitycheck', 'malefertility', 'ivf', 'ectopic', 'nausea', 'pregfood', 'pregmove', 'preghealth', 'birthsigns', 'csection', 'breastfeeding', 'postbody', 'postsex', 'partnerpp']],
   [t('Autres étapes de la vie'), ['hotflashes', 'mht', 'nohormones', 'vagdry', 'bones', 'heart', 'menosleep', 'menomind', 'pericontra', 'earlymeno']],
+  [t('Moments difficiles'), HARD],
 ];
 /** Page d'un article de content/, ou rien. */
 export const contentPage = (k: string): string => { const x = content()?.arts[k]; return x ? page(esc(x.t), md(x.b)) : ''; };
@@ -156,6 +159,7 @@ const textOf = (k: string): string => contentPage(k) || (ALL_PAGES[k] || (libPag
 /** Articles qui parlent de ces mots (débuts de mots, sans accents), les plus proches d'abord : titre, puis résumé, puis texte. */
 /** Les mots des gens, quand le titre en emploie d'autres (6 langues, sans accents). */
 const SYN: Record<string, string> = {
+  eating: 'anorexie boulimie tca anorexia bulimia essstorung magersucht binge atracon', afterloss: 'fausse couche deuil miscarriage aborto espontaneo fehlgeburt', babyloss: 'bebe mort ne deces stillbirth sternenkind', relation: 'violence conjugale controle toxique abuse gewalt violencia violenza', sexting: 'nudes photo nue chantage', transperiod: 'trans non binaire testosterone nonbinary no binario', neuro: 'autisme tdah adhd tea autism adhs', disability: 'handicap fauteuil disability discapacidad deficiencia behinderung disabilita', breastlump: 'boule sein cancer du sein lump knoten nodulo bulto', reds: 'sport intensif amenorrhee athlete', postpill: 'arret pilule', pillmeds: 'interaction medicament antibiotique epilepsie millepertuis', heat: 'canicule chaleur hitze calor caldo', hyster: 'ablation uterus hysterectomy', recurvag: 'mycose a repetition', gynocancer: 'cancer ovaire uterus col vulve krebs',
   painrelief: 'mal au ventre douleur regles crampes soulager cramps period pain dolor de regla colicas colica regelschmerzen krampfe dolori mestruali crampi', pain: 'regles douloureuses mal ventre',
   mht: 'thm traitement hormonal menopause hrt hormone therapy terapia hormonal hormonersatz terapia ormonale', fertilitycheck: 'infertilite sterilite infertility infertilidad infertilidade unfruchtbar infertilita', ivf: 'fiv pma ivf insemination',
   heavy: 'saigne beaucoup hemorragie abondant heavy bleeding sangro mucho sangro muito stark blute sanguino molto', spotting: 'taches sang marron metrorragie', postpartum: 'baby blues depression pleure', pms: 'spm pms tpm sindrome premestrual', pmdd: 'tdpm pmdd', cystitis: 'pipi brule infection urinaire uti',
@@ -164,10 +168,11 @@ const SYN: Record<string, string> = {
 };
 /** Thèmes qui ne se proposent pas à tout le monde : seulement si le titre dit le mot, ou si la situation s'y prête. */
 function fits(k: string): boolean {
+  if (HARD.includes(k) || k === 'gynocancer') return false;
   const p = S.state?.profile, y = p?.birthYear ? Number(today().slice(0, 4)) - p.birthYear : null, th = LIBALL().find(([, xs]) => xs.some((x) => x[0] === k))?.[0];
   if (th === t('Bébé, grossesse, après')) return ['pregnancy', 'postpartum', 'conception'].includes(p?.mode || '');
   if (th === t('Autres étapes de la vie')) return p?.mode === 'perimenopause' || y === null || y >= 38;
-  return !(y !== null && y < 15 && ['painsex', 'pericontra', 'postsex', 'c_sterile', 'poi', 'prolapse', 'libido'].includes(k));
+  return !(y !== null && y < 15 && ['painsex', 'pericontra', 'postsex', 'c_sterile', 'poi', 'prolapse', 'libido', 'pleasure', 'periodsex', 'desirediff', 'hyster', 'lichen', 'recurvag', 'noperiodchoice'].includes(k));
 }
 export function searchArticles(words: string[]): string[][] {
   const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ') + ' ';
@@ -187,7 +192,9 @@ export const articleRow = (k: string): string => { const x = allArticles().find(
 /** Trois autres articles du même thème, non lus d'abord. */
 const REL: Record<string, string[]> = {
   firstperiod: ['protections', 'tampon', 'painrelief'], phases: ['discharge', 'late', 'stress'], late: ['stress', 'earlypreg', 'amenorrhea'], discharge: ['infections', 'vulva', 'phases'], protections: ['tampon', 'cup', 'pantypads'],
-  tampon: ['cup', 'swim', 'protections'], pain: ['painrelief', 'endometriosis', 'adenomyosis'], painrelief: ['pain', 'endometriosis', 'sport'], pms: ['pmdd', 'mood', 'sleep'], mood: ['pmdd', 'stress', 'help'], ivg: ['miscarriage', 'help', 'contraception'], miscarriage: ['help', 'restart', 'ectopic'],
+  tampon: ['cup', 'swim', 'protections'], pain: ['painrelief', 'endometriosis', 'adenomyosis'], painrelief: ['pain', 'endometriosis', 'sport'], pms: ['pmdd', 'mood', 'sleep'], mood: ['pmdd', 'stress', 'help'], ivg: ['afterabort', 'help', 'contraception'], miscarriage: ['afterloss', 'help', 'ectopic'],
+  afterloss: ['miscarriage', 'help'], babyloss: ['afterbirth', 'help'], afterabort: ['ivg', 'help', 'contraception'], infertmind: ['fertilitycheck', 'ivf', 'help'], relation: ['consent', 'help'], sexting: ['consent', 'relation', 'help'], eating: ['bodychange', 'reds', 'help'],
+  endometriosis: ['endolife', 'endotalk', 'painrelief'], endolife: ['endotalk', 'work', 'painsex'], pcos: ['pcoslife', 'acne', 'hairs'], pcoslife: ['pcos', 'weight', 'amenorrhea'], c_pill: ['pillmeds', 'c_effects', 'postpill'], c_stop: ['postpill', 'conceive', 'contraception'], infections: ['recurvag', 'vulva', 'sti'], puberty: ['firstperiod', 'vulvalook', 'bodychange'], breastpain: ['breastlump', 'breast'], amenorrhea: ['reds', 'pcos', 'late'],
   firsttime: ['consent', 'c_condoms', 'sti'], firstgyn: ['pelvicexam', 'smear', 'contraception'], conceive: ['preconception', 'ovtests', 'fertilitycheck'], earlypreg: ['nausea', 'pregfood', 'ectopic'], postpartum: ['afterbirth', 'postbody', 'breastfeeding'], peri: ['hotflashes', 'pericontra', 'mht'],
 };
 export function related(k: string): string {
@@ -261,7 +268,7 @@ export function dailyArticle(s: State, a: Analysis): string {
   const mode = s.profile.mode;
   const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
-  const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key];
+  const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'babyloss', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key];
   const read = s.settings.read || [];
   const unread = list.filter((k) => !read.includes(k));
   // Tout lu pour ce moment du cycle : un autre article pas encore lu, plutôt que le même encore une fois.

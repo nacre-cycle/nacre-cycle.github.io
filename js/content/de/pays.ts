@@ -22,7 +22,7 @@ export default {
    [
     "08001110111",
     "0800 111 0 111",
-    "**Telefonseelsorge**: kostenlos, anonym, Tag und Nacht. Auch unter 116 123."
+    "**TelefonSeelsorge**: kostenlos, anonym, Tag und Nacht. Auch unter 116 123."
    ],
    [
     "116111",

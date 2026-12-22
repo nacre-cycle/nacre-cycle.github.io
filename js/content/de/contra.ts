@@ -348,7 +348,7 @@ Bei mehreren davon erlauben die Studien nicht zu sagen, ob die Verhütung die Ur
 - Nach einer vergessenen Pille oder Erbrechen: [[@urgent|Pille vergessen oder Sex mit Risiko?]].
 
 ## Die Stimmung
-Unter hormoneller Verhütung wurden Depressionen berichtet. Wenn deine Stimmung sinkt, geh zur Ärztin oder zum Arzt, ohne 3 Monate zu warten. Wenn du dunkle Gedanken hast, ruf die Telefonseelsorge an (0800 111 0 111, kostenlos, rund um die Uhr).
+Unter hormoneller Verhütung wurden Depressionen berichtet. Wenn deine Stimmung sinkt, geh zur Ärztin oder zum Arzt, ohne 3 Monate zu warten. Wenn du dunkle Gedanken hast, ruf die TelefonSeelsorge an (0800 111 0 111, kostenlos, rund um die Uhr).
 
 ## Das Meningeom-Risiko
 Bei manchen Gestagenen steigt das Risiko für diesen meist gutartigen Tumor. Es bleibt sehr gering bei Desogestrel und Etonogestrel (manche Pillen, das Implantat, der Ring) und steigt mit den Jahren. Bei der Spritze ist es höher. Hör nicht ohne Rat auf, aber geh schnell zur Ärztin oder zum Arzt bei anhaltenden Kopfschmerzen, Seh- oder Gleichgewichtsstörungen.

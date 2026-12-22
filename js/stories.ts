@@ -6,7 +6,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 import { content, mdLine } from './content.ts';
 import { articleTitle } from './library.ts';
-import { isTeen, lastPositive, type Analysis } from './cycles.ts';
+import { getAge, isTeen, lastPositive, type Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 import { phaseOf } from './more.ts';
 import { phaseKnown } from './when.ts';
@@ -35,18 +35,20 @@ const ICON = { body: 'pulse', tip: 'leaf', fact: 'spark', ask: 'smile' };
 export function stories(s: State, a: Analysis): Story[] {
   const c = content()?.daily, m = moment(s, a);
   if (!c || !m) return [];
-  const n = Math.floor(parse(today()).getTime() / 864e5), age = isTeen(s, today());
+  const n = Math.floor(parse(today()).getTime() / 864e5), age = isTeen(s, today()), y = getAge(s, today());
   const pick = (xs: any[], shift = 0) => (xs?.length ? xs[(n + shift) % xs.length] : null);
   const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };
   // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
   const f = age && m === 'fertile' ? 'follicular' : m;
   add('body', pick(c.body[f] || c.body.other));
   add('tip', pick(c.tips[f] || c.tips.other, 1));
-  if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(c.facts, 5));
+  if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(y !== null && y < 15 ? c.facts.filter((x: string[]) => !SEXUAL.includes(x[2])) : c.facts, 5));
   const q = pick(c.ask[f] || c.ask.other);
   if (q) out.push({ k: 'ask', t: q, b: t('Une minute suffit, et tes prévisions y gagnent.'), art: '' });
   return out;
 }
+/** Sujets gardés pour plus tard dans les cartes : les articles restent lisibles par qui les cherche. */
+const SEXUAL = ['pleasure', 'periodsex', 'painsex', 'c_hiud', 'c_copper', 'malefertility', 'ec', 'postpartum', 'menopause', 'bones', 'heart'];
 const seen = () => S.state.settings.storySeen === today();
 export function storiesStrip(s: State, a: Analysis, home = false): string {
   const xs = stories(s, a);

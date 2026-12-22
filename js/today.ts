@@ -26,6 +26,7 @@ import { likeYesterday, moodList, symList } from './entry.ts';
 import { darkCard } from './catalog.ts';
 import { protimerCard } from './protimer.ts';
 import { treatCard } from './treat.ts';
+import { bpCard } from './bp.ts';
 import { ttcCard } from './ttc.ts';
 import { examCard } from './prevention.ts';
 import { afterCard, babyQuick, babyRunCard, babyWeek } from './pregnancy.ts';
@@ -260,7 +261,7 @@ function remindersHtml() {
     const d = diff(T, a.next.from);
     if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
   }
-  out += babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
+  out += bpCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;

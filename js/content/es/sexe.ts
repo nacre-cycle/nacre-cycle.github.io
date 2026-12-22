@@ -26,7 +26,7 @@ Si el dolor es fuerte, se repite, o te hace evitar las relaciones. Un médico o 
 
 No esperes si hay flujo inusual o sangrados después de una relación. Si has vivido violencia, también puedes encontrar escucha: [[help|recursos de ayuda]].
 
-! Dolor de vientre repentino y muy fuerte, desmayo o sangrado abundante: llama al 112. Dolor en la parte baja del vientre con fiebre o una prueba de embarazo positiva: consulta ese mismo día.
+! Dolor de vientre repentino y muy fuerte, mareo fuerte o desmayo o sangrado abundante: llama al 112. Dolor en la parte baja del vientre con fiebre o una prueba de embarazo positiva: consulta ese mismo día.
 `,
   },
   pleasure: {
@@ -203,7 +203,7 @@ No es culpa tuya, aunque no hayas dicho que no, aunque fuera hace mucho tiempo. 
 
 Puedes recibir atención, denuncies o no. Si es reciente, ve a urgencias lo antes posible: un tratamiento contra el VIH se empieza lo antes posible, siempre antes de 72 horas, y una [[ec|anticoncepción de urgencia]] es posible hasta 5 días después. Si puedes, no te laves antes y guarda la ropa: ayuda a conservar pruebas. Si ya lo has hecho, ven igualmente.
 
-! En peligro ahora, o con una herida o un desmayo: llama al 112.
+! En peligro ahora, o con una herida o un mareo fuerte o desmayo: llama al 112.
 `,
   },
   sti: {

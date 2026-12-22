@@ -20,7 +20,7 @@ function groups(): [string, Tool[]][] {
       ['bag', 'check', t('Ma valise'), t('Pour la maternité'), preg], ['birthplan', 'note', t('Mes souhaits'), t('Pour la naissance'), preg],
       ['baby', 'baby', t('Carnet du bébé'), t('Repas, couches, sommeil'), !p.loss && (post || Object.values(s.days).some((d) => d.baby?.length))], ['after', 'heart', t('Après la naissance'), t('Étape par étape'), post && !!p.birth && !p.loss],
       ['ttc', 'heart', t('Mes essais'), t('Ce cycle, en un coup d\'œil'), m === 'conception'], ['perilog', 'temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), m === 'perimenopause'],
-      ['painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage')], ['treat', 'pill', t('Mes traitements'), t('Fer, hormones… à cocher')], ['prevention', 'shield', t('Mes examens'), t('Dépistages et vaccins')],
+      ['painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage')], ['treat', 'pill', t('Mes traitements'), t('Fer, hormones… à cocher')], ['prevention', 'shield', t('Mes examens'), t('Dépistages et vaccins')], ['bp', 'heart', t('Ma tension'), t('Noter mes mesures')],
       ['cyclelab', 'today', t('Le cycle, jour par jour'), t('Schéma animé'), !preg && !post && m !== 'hormone'], ['protimer', 'drop', t('Minuteur de protection'), t('Quand la changer'), !preg],
     ]],
     [t('Ma santé et mes consultations'), [

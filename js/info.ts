@@ -22,6 +22,7 @@ import { confLabel, contraLabel, modeLabel, painLabel, regimenLabel, symLabel } 
 import { reportPms } from './pms.ts';
 import { reportPoints } from './learn.ts';
 import { reportTreat } from './treat.ts';
+import { reportBp } from './bp.ts';
 import { reportPain } from './pain.ts';
 import { reportTemp } from './temps.ts';
 
@@ -193,7 +194,7 @@ export function reportHtml() {
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
+  ${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportBp()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', () => `<h2>${t('Rapport pour ma consultation')}</h2>

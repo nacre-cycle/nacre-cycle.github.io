@@ -9,7 +9,7 @@ export default {
       mind: `Alegría, vacío, lágrimas, nada especial: todas las reacciones existen. El vínculo con un bebé puede tardar.`,
       baby: `Come poco cada vez, pero a menudo, a veces cada 1 a 3 horas. Acuéstalo siempre boca arriba, sobre una superficie plana, en su propia cuna, tanto para la noche como para las siestas.`,
       todo: `En España, puedes inscribir al bebé desde el hospital en las 72 horas después del nacimiento, o en el Registro Civil en un plazo de 10 días. Pregunta en la maternidad cómo hacerlo.`,
-      watch: `Sangrado que empapa varias compresas grandes en dos horas, desmayo, dolor de cabeza violento, vista borrosa o dificultad para respirar: avisa al equipo enseguida o, en casa, llama al 112.`,
+      watch: `Sangrado que empapa varias compresas grandes en dos horas, mareo fuerte o desmayo, dolor de cabeza violento, vista borrosa o dificultad para respirar: avisa al equipo enseguida o, en casa, llama al 112.`,
     },
     {
       from: 3, to: 6, t: `La vuelta a casa`,
@@ -97,7 +97,7 @@ export default {
       mind: `Esta fecha puede despertar recuerdos del parto, dulces o difíciles. Si vuelven sin cesar o te impiden dormir, habla con un médico o una médica, una matrona o un psicólogo o una psicóloga.`,
       baby: `Se sienta, reacciona a su nombre y luego se pone de pie agarrándose; muchos bebés todavía no caminan solos al año. Si pierde algo que sabía hacer, pide una valoración médica.`,
       todo: `En España, al bebé le tocan vacunas a los 11 y a los 12 meses. Si piensas en otro embarazo, pregunta qué plazo te conviene: a menudo se aconsejan al menos 12 meses.`,
-      watch: `Dolor en el pecho, desmayo, dolor de cabeza violento o ideas de hacerte daño: llama al 112, y precisa que has dado a luz en el último año.`,
+      watch: `Dolor en el pecho, mareo fuerte o desmayo, dolor de cabeza violento o ideas de hacerte daño: llama al 112, y precisa que has dado a luz en el último año.`,
     },
   ],
   write: [

@@ -9,7 +9,7 @@ export default {
       mind: `Gioia, vuoto, lacrime, niente di speciale: tutte le reazioni esistono. Il legame con un bebè può richiedere tempo.`,
       baby: `Mangia poco alla volta, ma spesso, a volte ogni 1-3 ore. Mettilo sempre sulla schiena, in piano, nel suo letto, sia per la notte sia per i sonnellini.`,
       todo: `In Italia, la nascita si dichiara in comune entro 10 giorni, oppure direttamente nell'ospedale del parto entro 3 giorni. Chiedi al punto nascita come fare.`,
-      watch: `Perdita di sangue che inzuppa più assorbenti grandi in due ore, malessere, mal di testa violento, vista offuscata o difficoltà a respirare: avvisa subito l'équipe o, a casa, chiama il 112.`,
+      watch: `Perdita di sangue che inzuppa più assorbenti grandi in due ore, malore, mal di testa violento, vista offuscata o difficoltà a respirare: avvisa subito l'équipe o, a casa, chiama il 112.`,
     },
     {
       from: 3, to: 6, t: `Il ritorno a casa`,
@@ -97,7 +97,7 @@ export default {
       mind: `Questa data può risvegliare ricordi della nascita, dolci o difficili. Se tornano di continuo o ti impediscono di dormire, parlane con un medico o una medica, un'ostetrica o uno psicologo o una psicologa.`,
       baby: `Sta seduto, reagisce al suo nome, poi si mette in piedi tenendosi; molti bebè non camminano ancora da soli a 1 anno. Se perde qualcosa che sapeva fare, chiedi un parere medico.`,
       todo: `In Italia, sono previsti vaccini a 10 mesi e a 12 mesi, tra cui quelli contro morbillo, parotite, rosolia, varicella e meningococchi ACWY. Se pensi a un'altra gravidanza, chiedi quale intervallo ti conviene: spesso si consigliano almeno 12 mesi.`,
-      watch: `Dolore al petto, malessere, mal di testa violento o idee di farti del male: chiama il 112, e precisa che hai partorito nell'ultimo anno.`,
+      watch: `Dolore al petto, malore, mal di testa violento o idee di farti del male: chiama il 112, e precisa che hai partorito nell'ultimo anno.`,
     },
   ],
   write: [

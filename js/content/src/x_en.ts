@@ -5,6 +5,10 @@ const SAM: [string, string] = ['Samaritans: Talk to us on the phone', 'https://w
 const VAC: [string, string] = ['NHS: Vaccinations and when to have them', 'https://www.nhs.uk/vaccinations/nhs-vaccinations-and-when-to-have-them/'];
 const CHECK: [string, string] = ['NHS: Your 6-week postnatal check', 'https://www.nhs.uk/baby/support-and-services/your-6-week-postnatal-check/'];
 const HC: [string, string] = ['NHS: NHS Health Check', 'https://www.nhs.uk/tests-and-treatments/nhs-health-check/'];
+const LOSS: [string, string] = ['NHS: Miscarriage, afterwards', 'https://www.nhs.uk/conditions/miscarriage/afterwards/'];
+const INF: [string, string] = ['NHS: Infertility', 'https://www.nhs.uk/conditions/infertility/'];
+const CHILD: [string, string] = ['CEOP Education: Reporting nude images (Childline, Report Remove)', 'https://www.ceopeducation.co.uk/11_18/lets-talk-about/online-safety/reporting-nude-images/'];
+const SAFE: [string, string] = ['GOV.UK: Domestic abuse, how to get help', 'https://www.gov.uk/guidance/domestic-abuse-how-to-get-help'];
 const s: Record<string, [string, string][]> = {
   smear: [
     ["NHS: When you'll be invited for cervical screening", 'https://www.nhs.uk/tests-and-treatments/cervical-screening/when-youll-be-invited/'],
@@ -28,7 +32,23 @@ const s: Record<string, [string, string][]> = {
   postbody: [CHECK],
   pt_mood: [SAM],
   pt_peri: [HC],
-  paths: [['NHS: Find your local Stop Smoking Service', 'https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/find-your-local-stop-smoking-service/'], SAM],
+  paths: [['NHS: Find your local Stop Smoking Service', 'https://www.nhs.uk/better-health/quit-smoking/ready-to-quit-smoking/find-your-local-stop-smoking-service/'], SAM, LOSS, INF, CHILD, SAFE, CHECK],
+  bodychange: [SAM],
+  eating: [['NHS: Eating disorders (Beat helpline)', 'https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/eating-disorders/overview/'], ['Beat: Helplines', 'https://www.beateatingdisorders.org.uk/get-information-and-support/get-help-for-myself/i-need-support-now/helplines/'], SAM],
+  pcoslife: [SAM],
+  breastlump: [['NHS: Breast lumps', 'https://www.nhs.uk/symptoms/breast-lump/']],
+  hyster: [['NHS: Hysterectomy, recovery', 'https://www.nhs.uk/tests-and-treatments/hysterectomy/recovery/']],
+  recurvag: [['NHS: Bacterial vaginosis', 'https://www.nhs.uk/conditions/bacterial-vaginosis/'], ['NHS: Thrush in men and women', 'https://www.nhs.uk/conditions/thrush-in-men-and-women/']],
+  pillmeds: [['NHS: Sickness or diarrhoea with the combined pill', 'https://www.nhs.uk/contraception/methods-of-contraception/combined-pill/sickness-or-diarrhoea/'], ['MHRA: GLP-1 medicines, what you need to know', 'https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know']],
+  transperiod: [SAM],
+  neuro: [SAM],
+  relation: [SAFE, ['NHS: Getting help for domestic violence', 'https://www.nhs.uk/live-well/getting-help-for-domestic-violence/'], ['Respect Phoneline', 'https://respectphoneline.org.uk/'], PEP],
+  sexting: [CHILD, ['Internet Watch Foundation: Report Remove', 'https://www.iwf.org.uk/our-technology/report-remove/'], ['Revenge Porn Helpline', 'https://revengepornhelpline.org.uk/'], ['National Crime Agency: Sextortion', 'https://www.nationalcrimeagency.gov.uk/what-we-do/crime-threats/kidnap-and-extortion/sextortion'], SAM],
+  afterabort: [['NHS: Abortion, recovery', 'https://www.nhs.uk/tests-and-treatments/abortion/recovery/'], ['BPAS: Abortion aftercare', 'https://www.bpas.org/abortion-care/abortion-aftercare/'], SAM],
+  afterloss: [LOSS, SAM],
+  babyloss: [['NHS: What happens if your unborn baby dies (Sands helpline)', 'https://www.nhs.uk/conditions/stillbirth/what-happens/'], ['Sands: Helpline', 'https://www.sands.org.uk/support-you/how-we-offer-support/helpline'], SAM],
+  infertmind: [INF, SAM],
+  daily: [['NHS: IUD, getting it fitted or removed', 'https://www.nhs.uk/contraception/methods-of-contraception/iud-coil/getting-it-fitted-or-removed/'], CHECK],
   ivg: [["NHS: What an abortion is", 'https://www.nhs.uk/tests-and-treatments/abortion/what-is/'], ["NHS: Preparing for an abortion", 'https://www.nhs.uk/tests-and-treatments/abortion/preparing/'], ["NHS: Abortion, what happens", 'https://www.nhs.uk/tests-and-treatments/abortion/what-happens/'], ["NHS: Abortion, recovery", 'https://www.nhs.uk/tests-and-treatments/abortion/recovery/'], ["NHS: Help and support with an abortion", 'https://www.nhs.uk/tests-and-treatments/abortion/support/'], ["Abortion Act 1967, section 1", 'https://www.legislation.gov.uk/ukpga/1967/87/section/1'], ["nidirect: Abortion services (Northern Ireland)", 'https://www.nidirect.gov.uk/articles/abortion-services'], ["Scottish Government: Early medical abortion at home, evaluation", 'https://gov.scot/publications/evaluation-telemedicine-early-medical-abortion-home-scotland/pages/5']],
   ec: [["NHS: Emergency contraception", 'https://www.nhs.uk/contraception/emergency-contraception/'], ["NHS: Where to get the emergency contraceptive pill", 'https://www.nhs.uk/contraception/methods-of-contraception/emergency-contraceptive-pill-morning-after-pill/where-to-get-it/']],
   contraception: [["NHS: Where to get contraception", 'https://www.nhs.uk/contraception/where-to-get-contraception/'], ["NHS: What is the contraceptive implant?", 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-implant/what-is-it/']],

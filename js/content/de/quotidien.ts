@@ -243,7 +243,7 @@ Besser nicht auf Alkohol, Tabak oder andere Drogen setzen: Sie können alles noc
 
 Eine Ärztin oder ein Arzt kann dir bei beidem helfen, beim Körper und bei der Stimmung. Wenn du Gewalt erlebt hast, nennt die Seite [[help|Hilfsangebote]] kostenlose Nummern.
 
-! Wenn du Gedanken an Suizid hast, bleib nicht ohne Hilfe: Die Telefonseelsorge (0800 111 0 111) antwortet rund um die Uhr, kostenlos. Bei unmittelbarer Gefahr ruf die 112 an.
+! Wenn du Gedanken an Suizid hast, bleib nicht ohne Hilfe: Die TelefonSeelsorge (0800 111 0 111) antwortet rund um die Uhr, kostenlos. Bei unmittelbarer Gefahr ruf die 112 an.
 `,
   },
   alcohol: {
@@ -381,7 +381,7 @@ Der Zyklus gehört der Person selbst. Schau nicht ohne Erlaubnis in die App und 
 ## Wann du zum Arztbesuch ermutigen solltest
 Wenn der Schmerz ein normales Leben verhindert, die Blutungen sehr stark sind oder die Stimmung jeden Monat vor der Periode einbricht. Ein einfacher Satz genügt: „Das scheint wirklich schwer, sollen wir einen Termin suchen?“ Die Entscheidung bleibt bei der Person.
 
-! Schwächeanfall, plötzlicher, sehr starker Schmerz oder sehr starke Blutung: Ruf die 112 an. Wenn die Person von Suizid spricht, bleib bei ihr und ruf die Telefonseelsorge an (0800 111 0 111) oder die 112.
+! Schwächeanfall, plötzlicher, sehr starker Schmerz oder sehr starke Blutung: Ruf die 112 an. Wenn die Person von Suizid spricht, bleib bei ihr und ruf die TelefonSeelsorge an (0800 111 0 111) oder die 112.
 `,
   },
 };

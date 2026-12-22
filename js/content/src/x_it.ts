@@ -11,6 +11,9 @@ const ivg: L = ['ISS: opuscolo sull\'interruzione volontaria di gravidanza', 'ht
 const dpcm: L = ['Esami gratuiti prima e durante la gravidanza, DPCM 12 gennaio 2017 (sito AOGOI)', 'https://www.aogoi.it/media/1951/esenti-ticket-maternita.pdf'];
 const test: L = ['ISS: Telefono Verde AIDS e IST', 'https://www.uniticontrolaids.it/Repository/Struttura/Contenuti/TelefonoVerdeAIDSeIST.html'];
 const v1522: L = ['1522: numero antiviolenza e stalking', 'https://www.1522.eu/'];
+const garante: L = ['Garante della privacy: revenge porn', 'https://www.garanteprivacy.it/temi/revengeporn'];
+const azzurro: L = ['Telefono Azzurro', 'https://azzurro.it/'];
+const pma: L = ['ISS: opuscolo sulla PMA (sito Humanitas)', 'https://www.humanitas.it/wp-content/uploads/2023/05/PMA-Procreazione-Medicalmente-Assistita_accesso-ai-servizi_ISS.pdf'];
 const s: Record<string, [string, string][]> = {
   smear: [screen],
   hpv: [vacc, screen],
@@ -44,7 +47,7 @@ const s: Record<string, [string, string][]> = {
     ['EpiCentro ISS: vaccinazioni in gravidanza', 'https://www.epicentro.iss.it/vaccini/donne-gravidanza'],
   ],
   after_weeks: [vacc, esami, amico],
-  paths: [['ISS: Telefono Verde contro il Fumo', 'https://www.iss.it/numeri-verdi/-/asset_publisher/LXvuDqwiaG9G/content/id/3858513'], amico],
+  paths: [['ISS: Telefono Verde contro il Fumo', 'https://www.iss.it/numeri-verdi/-/asset_publisher/LXvuDqwiaG9G/content/id/3858513'], amico, azzurro, ['114 Emergenza Infanzia', 'https://www.114.it/'], pma],
   ivg: [ivg, ['EpiCentro ISS: interruzione volontaria di gravidanza, informazioni generali', 'https://www.epicentro.iss.it/ivg/informazioni-generali']],
   miscarriage: [dpcm],
   ec: [contra, ['AIFA: contraccezione d\'emergenza senza ricetta anche per le minorenni', 'https://www.aifa.gov.it/-/aifa-abolisce-anche-per-le-minorenni-l-obbligo-di-ricetta-per-la-contraccezione-di-emergenza-fino-a-cinque-giorni-dopo']],
@@ -56,5 +59,21 @@ const s: Record<string, [string, string][]> = {
   mood: [amico],
   postpartum: [esami, amico],
   help: [amico, v1522, ['114 Emergenza Infanzia', 'https://www.114.it/'], ['Telefono Azzurro', 'https://azzurro.it/'], test],
+  bodychange: [amico],
+  eating: [['ISS: piattaforma sui disturbi alimentari, centri di cura', 'https://piattaformadisturbialimentari.iss.it/'], amico],
+  pcoslife: [['Società Italiana di Endocrinologia: la PCOS cambia nome', 'https://societaitalianadiendocrinologia.it/wp-content/uploads/2026/05/PCOS-cambia-nome_News_maggio26.pdf'], amico],
+  pillmeds: [['AIFA: tirzepatide e contraccettivi orali (dicembre 2026)', 'https://www.aifa.gov.it/-/nota-informativa-importante-sicurezza-niis-mounjaro-tirzepatide']],
+  transperiod: [amico],
+  neuro: [amico],
+  relation: [v1522, ppe, ['Ministero della Giustizia: centri per uomini autori di violenza (CUAV)', 'https://www.giustizia.it/giustizia/page/it/elenco_centri_autori_violenza_cuav']],
+  sexting: [garante, azzurro, ['Take It Down, in italiano', 'https://takeitdown.ncmec.org/it/'], ['Polizia Postale: segnala online', 'https://www.commissariatodips.it/segnalazioni/segnala-online/index.html'], amico],
+  afterabort: [
+    ['ISS: indicazioni operative sull\'IVG farmacologica (2023)', 'https://www.epicentro.iss.it/ivg/pdf/Indicazioni-operative-IVG-farmacologica_ISS-ott-2023.pdf'],
+    ['AOGOI: raccomandazioni sul trattamento farmacologico dell\'aborto', 'https://aogoi.it/media/9646/21-raccomandazioni-tfa-min.pdf'],
+    ivg, amico,
+  ],
+  afterloss: [amico],
+  babyloss: [['CiaoLapo: sostegno nel lutto perinatale', 'https://www.ciaolapo.it/'], amico],
+  infertmind: [pma, amico],
 };
 export default s;

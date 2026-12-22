@@ -321,7 +321,7 @@ Un anticonceptivo hormonal puede reducir o suprimir la regla y, con ella, el dol
 
 Consulta si los analgésicos no calman, si faltas a clase o al trabajo, si el dolor aumenta, aparece en la edad adulta o dura antes y después de la regla. El artículo [[pain|reglas dolorosas]] ayuda a verlo claro, y [[@painlog|Mi dolor]] a describirlo.
 
-! Dolor brusco y muy fuerte, desmayo, o dolor fuerte cuando es posible un embarazo: llama al 112.
+! Dolor brusco y muy fuerte, mareo fuerte o desmayo, o dolor fuerte cuando es posible un embarazo: llama al 112.
 `,
   },
   talkteen: {

@@ -49,6 +49,7 @@ export interface Day {
   contr?: { s: number; e: number }[]; // contractions : début, fin (ms)
   feAuto?: boolean; // fer ajouté aux médicaments par « Mes traitements »
   tx?: Record<string, string[]>; // traitements pris : identifiant → moments cochés (0.102)
+  bp?: { t: number; s: number; d: number; p?: number }[]; // tension (0.101) : heure, haut, bas, pouls
   baby?: { k: 'l' | 'r' | 'bo' | 'wet' | 'dirty' | 'sleep'; t: number; e?: number; ml?: number }[]; // carnet du bébé (0.101) : quoi, début, fin, quantité
   u?: number; // dernière modification (fusion des imports)
 }
@@ -230,7 +231,7 @@ export function normalize(s: any): State {
   if (st.prodT !== undefined && !(obj(st.prodT) && ['pad', 'tampon', 'cup', 'underwear', 'disc', 'liner'].includes(st.prodT.k) && okMs(st.prodT.at) && st.prodT.h > 0 && st.prodT.h <= 24)) delete st.prodT;
   if (st.babyRun !== undefined && !(obj(st.babyRun) && ['l', 'r', 'sleep'].includes(st.babyRun.k) && okMs(st.babyRun.t))) delete st.babyRun;
   if (st.ttc !== undefined && !(str(st.ttc) && /^\d{4}-(0[1-9]|1[0-2])$/.test(st.ttc))) delete st.ttc;
-  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times)) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
+  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
   if (st.examOff !== undefined && !str(st.examOff)) delete st.examOff;
   if (st.exams !== undefined) st.exams = obj(st.exams) ? Object.fromEntries(Object.entries(st.exams).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && str(v) && /^\d{4}-(0[1-9]|1[0-2])$/.test(v as string))) : {};
   if (st.points !== undefined) st.points = obj(st.points) ? Object.fromEntries(Object.entries(st.points).filter(([k, v]: any) => /^[\w-]{1,40}$/.test(k) && obj(v) && isIso(v.at)).map(([k, v]: any) => [k, { at: v.at, yes: nums(v.yes), ...(v.un > 0 && v.un < 100 ? { un: v.un } : {}) }])) : {};
@@ -311,6 +312,7 @@ export function cleanDay(v: any): Day | null {
   for (const k of ['auto', 'tempOut', 'night', 'end', 'feAuto']) if (d[k] !== undefined && typeof d[k] !== 'boolean') delete d[k];
   if (d.pbac !== undefined && (typeof d.pbac !== 'object' || !d.pbac || Array.isArray(d.pbac))) delete d.pbac;
   if (d.tx !== undefined) { const x: any = {}; if (obj(d.tx)) for (const k in d.tx) if (/^[\w-]{1,40}$/.test(k) && Array.isArray(d.tx[k])) { const l = d.tx[k].filter((y: any) => ['am', 'noon', 'pm', 'night'].includes(y)); if (l.length) x[k] = l; } if (Object.keys(x).length) d.tx = x; else delete d.tx; }
+  if (d.bp !== undefined) { const nb = (n: any, a: number, b: number) => Number.isFinite(n) && n >= a && n <= b; d.bp = Array.isArray(d.bp) ? d.bp.filter((x: any) => x && okMs(x.t) && nb(x.s, 60, 260) && nb(x.d, 30, 160) && x.s - x.d >= 10).map((x: any) => ({ t: x.t, s: x.s, d: x.d, ...(nb(x.p, 30, 220) ? { p: x.p } : {}) })) : []; if (!d.bp.length) delete d.bp; }
   if (d.baby !== undefined) { d.baby = Array.isArray(d.baby) ? d.baby.filter((x: any) => x && ['l', 'r', 'bo', 'wet', 'dirty', 'sleep'].includes(x.k) && okMs(x.t) && (x.e === undefined || okMs(x.e)) && (x.ml === undefined || Number.isFinite(x.ml))) : []; if (!d.baby.length) delete d.baby; }
   for (const k of ['kicks', 'contr']) if (d[k] !== undefined) {
     if (!Array.isArray(d[k])) delete d[k];

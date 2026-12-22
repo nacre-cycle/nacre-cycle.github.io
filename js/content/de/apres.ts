@@ -65,7 +65,7 @@ export default {
       mind: `Eine Depression kann jetzt beginnen, auch wenn am Anfang alles gut war. Sie betrifft etwa 1 von 6 Personen zwei Monate nach einer Geburt, und auch eine Partnerperson kann sie haben.`,
       baby: `Es folgt mit den Augen dem, was sich bewegt, und macht andere Laute als Weinen. Auf dem Bauch, ganz wach und unter deiner Aufsicht, beginnt es den Kopf zu heben; zum Schlafen immer auf dem Rücken.`,
       todo: `Mit 2 Monaten sind die Sechsfach-Impfung und die Impfungen gegen Pneumokokken und Meningokokken B empfohlen. Die Schluckimpfung gegen Rotaviren beginnt schon ab 6 Wochen: Frag jetzt danach.`,
-      watch: `Gedanken, dir oder deinem Baby etwas anzutun: Ruf sofort die 112 an; die Telefonseelsorge (0800 111 0 111) antwortet ebenfalls rund um die Uhr.`,
+      watch: `Gedanken, dir oder deinem Baby etwas anzutun: Ruf sofort die 112 an; die TelefonSeelsorge (0800 111 0 111) antwortet ebenfalls rund um die Uhr.`,
     },
     {
       from: 84, to: 119, t: `Der vierte Monat`,

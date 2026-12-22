@@ -35,7 +35,7 @@ const p: Path[] = [
     { t: 'Essen, ohne zu kämpfen', b: `Heißhunger auf Süßes ist häufig. Regelmäßige Mahlzeiten mit etwas Sättigendem vermeiden große Löcher. Verzicht verstärkt den Heißhunger oft.` },
     { t: 'Schlafen', b: `Der Schlaf ist am Zyklusende empfindlicher. Geh an diesen Tagen etwas früher ins Bett, in ein kühles Zimmer.\n\n[[sleep|Schlaf und Zyklus]]` },
     { t: 'Es sagen', b: `Du kannst eine nahestehende Person vorwarnen: „Diese Woche bin ich dünnhäutig. Was mir hilft, ist …“ Wer sagt, was hilft, erspart sich viele Missverständnisse.\n\n[[partner|Ein Leitfaden zum Teilen]]` },
-    { t: 'Wenn es zu viel ist', b: `Wenn du dich jeden Monat nicht mehr wiedererkennst und Beziehungen oder Arbeit darunter leiden, kann es eine prämenstruelle dysphorische Störung sein. Es gibt Behandlungen.\n\n[[pmdd|Mehr dazu]]\n\n! Wenn du an den Tod denkst, sprich jetzt mit jemandem: Die Telefonseelsorge (0800 111 0 111) antwortet rund um die Uhr. Bei unmittelbarer Gefahr ruf die 112 an.` },
+    { t: 'Wenn es zu viel ist', b: `Wenn du dich jeden Monat nicht mehr wiedererkennst und Beziehungen oder Arbeit darunter leiden, kann es eine prämenstruelle dysphorische Störung sein. Es gibt Behandlungen.\n\n[[pmdd|Mehr dazu]]\n\n! Wenn du an den Tod denkst, sprich jetzt mit jemandem: Die TelefonSeelsorge (0800 111 0 111) antwortet rund um die Uhr. Bei unmittelbarer Gefahr ruf die 112 an.` },
   ] },
   { id: 'sleep', t: 'Besser schlafen', s: 'Sieben kleine Einstellungen', i: 'moon', end: 'Behalte die zwei Einstellungen, die am besten funktioniert haben. Das reicht.', steps: [
     { t: 'Eine feste Aufstehzeit', b: `Etwa zur gleichen Zeit aufzustehen, auch am Wochenende, hilft mehr, als früh ins Bett zu gehen. Wähl eine Zeit, die machbar ist.` },

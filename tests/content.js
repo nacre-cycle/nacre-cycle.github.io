@@ -41,7 +41,7 @@ for (const lang of ['fr', 'en', 'es', 'pt', 'de', 'it']) {
   for (const [p, s] of strings(c)) {
     n++; const at = `${lang}${p}`;
     if (!s.trim() && !/\/(art|note|2)$/.test(p)) fail(`${at} : vide`);
-    if (/<\/?[a-z]|\$\{|undefined|\]\][^\s.,;:!?)»”"'’\-–|]/i.test(s)) fail(`${at} : balise ou code : ${s.slice(0, 80)}`);
+    if (/<\/?[a-z]|\$\{|undefined|\]\][^\s.,;:!?)»”*"'’\-–|]/i.test(s)) fail(`${at} : balise ou code : ${s.slice(0, 80)}`);
     if (/[a-zé]·[a-zé]|\(e\)|\(ne\)|\/a\b/i.test(s)) fail(`${at} : écriture à éviter : ${/.{20}(?:·|\(e\)|\(ne\)|\/a\b).{0,10}/.exec(s)?.[0]}`);
     if (/ — | – (?!\d)/.test(s) && lang === 'fr') fail(`${at} : tiret long`);
     if ((s.match(/\*\*/g) || []).length % 2) fail(`${at} : gras non fermé`);

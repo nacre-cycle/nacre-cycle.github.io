@@ -204,7 +204,7 @@ Für Vitamine und Nahrungsergänzungsmittel sind die Belege schwach.
 ## Und jetzt
 Vereinbare einen Termin und bring deine Notizen mit. Du kannst sagen: „Jeden Monat vor meiner Periode geht es mir gar nicht mehr gut.“ Wenn man dir nicht zuhört, hol dir eine zweite Meinung.
 
-! Wenn du Gedanken an Suizid hast, auch nur kurz, warte nicht auf die Periode. Ruf die Telefonseelsorge an (0800 111 0 111, kostenlos, rund um die Uhr). Bei unmittelbarer Gefahr ruf die 112 an.
+! Wenn du Gedanken an Suizid hast, auch nur kurz, warte nicht auf die Periode. Ruf die TelefonSeelsorge an (0800 111 0 111, kostenlos, rund um die Uhr). Bei unmittelbarer Gefahr ruf die 112 an.
 `,
   },
   breastpain: {

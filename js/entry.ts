@@ -165,6 +165,7 @@ on('d-toggle', (el) => edit((d) => {
   list.has(v) ? list.delete(v) : list.add(v);
   d[f] = [...list];
   if (!d[f]!.length) delete d[f];
+  if (v === 'iron') delete d.feAuto; // noté à la main : « Mes traitements » n'y touche plus
   if (f === 'sym' && d.symHi) { d.symHi = d.symHi.filter((k) => list.has(k)); if (!d.symHi.length) delete d.symHi; }
 }));
 /** Appui long sur un symptôme (0.67) : intensité forte, ou retour à normale. */

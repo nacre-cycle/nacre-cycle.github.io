@@ -1151,3 +1151,6 @@ body.veiled #app { visibility: hidden; }
 .idea { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin: 0 0 8px; padding: 10px 14px; border-radius: 14px; background: var(--lilac-t); font-size: 14px; } .idea span { flex: 1; min-width: 0; }
 .prose .call { margin: 14px 0; line-height: 1.5; }
 .prose p .link, .prose li .link, .wds .link, .stv .link { display: inline; min-height: 0; padding: 0; line-height: inherit; text-align: left; font-size: inherit; }
+.bpf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 12px; } .bpf .lab { margin: 0; } .bpf .field { margin-top: 6px; text-align: center; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bpn { font-size: 30px; font-weight: 700; line-height: 1.1; margin: 0 0 6px; font-variant-numeric: tabular-nums; } .bpv h3 { margin: 0 0 4px; } .bpt summary { cursor: pointer; font-weight: 600; min-height: 32px; } .bpt ul { margin: 6px 0 0; padding-left: 18px; }
+.say-net .telrow { margin-top: 10px; }

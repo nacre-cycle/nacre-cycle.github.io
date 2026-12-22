@@ -40,6 +40,11 @@ export function merge3(base: any, disk: State, mine: State): State {
       const l = sets(ks(o?.baby), ks(x.baby), ks(y.baby)).map((q) => by[q]).sort((p: any, q: any) => p.t - q.t);
       days[k] = { ...days[k] }; if (l.length) days[k].baby = l; else delete days[k].baby;
     }
+    if (x.bp || y.bp) {
+      const by = Object.fromEntries([...(x.bp || []), ...(y.bp || [])].map((e: any) => [e.t, e])), ks = (l: any) => (l || []).map((e: any) => String(e.t));
+      const l = sets(ks(o?.bp), ks(x.bp), ks(y.bp)).map((q) => by[q]).sort((p: any, q: any) => p.t - q.t);
+      days[k] = { ...days[k] }; if (l.length) days[k].bp = l; else delete days[k].bp;
+    }
     if (x.tx || y.tx) { const tx = fields(o?.tx, x.tx || {}, y.tx || {}, 0, (p, q) => q ?? p); days[k] = { ...days[k] }; if (Object.keys(tx).length) days[k].tx = tx; else delete days[k].tx; }
   }
   return { ...rest, days } as State;

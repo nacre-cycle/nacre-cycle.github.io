@@ -5,6 +5,12 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.101', [
+    t('30 nouveaux articles : puberté, vivre avec une endométriose ou un SOPK, fatigue, handicap, images intimes, deuil, relation qui fait mal…'),
+    t('Six nouveaux parcours, dont « Mieux vivre avec l\'endométriose », « Mon corps change » et « Rebouger après une naissance », et 140 cartes du jour de plus.'),
+    t('Ma tension : note tes mesures, vois ta moyenne et sache quand appeler.'),
+    t('« Dis-le à Nacre » reconnaît bien mieux les situations graves, et montre les numéros d\'aide quand il ne comprend pas.'),
+  ]],
   ['0.100', [
     t('« Dis-le à Nacre » répond à 130 questions courantes (tampon, retard, pilule, grossesse, pertes…), toujours sans connexion ni intelligence artificielle.'),
     t('Moments difficiles, grossesse et suites de naissance : l\'aide et les signes d\'alerte passent en premier.'),

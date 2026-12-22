@@ -77,7 +77,7 @@ export default [
   { w: `prolapsus`, d: `Une descente de la vessie, de l'utérus ou du rectum, qui appuie dans le vagin. On ressent parfois une pesanteur ou une boule.`, art: 'prolapse' },
   { w: `prostaglandines`, d: `Des substances qui font se contracter l'utérus pendant les règles. Les anti-inflammatoires en réduisent la fabrication, ce qui calme la douleur.`, art: 'pain' },
   { w: `règles`, d: `L'écoulement de sang et de muqueuse de l'utérus par le vagin, au début de chaque cycle. Elles durent en général 2 à 7 jours.`, art: 'phases' },
-  { w: `SOPK`, d: `Le syndrome des ovaires polykystiques : un déséquilibre hormonal qui peut espacer les règles et donner de l'acné ou des poils épais. Un nouveau nom se met en place : syndrome métabolique, ovarien et polyendocrinien.`, art: 'pcos' },
+  { w: `SOPK`, d: `Le syndrome des ovaires polykystiques : un déséquilibre hormonal qui peut espacer les règles et donner de l'acné ou des poils épais. Un nouveau nom se met en place : syndrome ovarien métabolique polyendocrinien.`, art: 'pcos' },
   { w: `spéculum`, d: `L'instrument qui écarte doucement les parois du vagin pour voir le col. Tu peux demander une petite taille, ou le refuser.`, art: 'pelvicexam' },
   { w: `spotting`, d: `De petites pertes de sang en dehors des règles, souvent brunes. Si elles reviennent, parles-en.`, art: 'spotting' },
   { w: `stérilet`, d: `Un petit dispositif placé dans l'utérus pour éviter une grossesse, au cuivre ou avec une hormone. On dit aussi DIU.`, art: 'c_copper' },

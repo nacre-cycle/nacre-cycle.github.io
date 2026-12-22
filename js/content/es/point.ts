@@ -17,7 +17,7 @@ export default [
     ],
     more: `Mientras tanto, anota el número de protecciones al día, los coágulos, las fugas por la noche y la duración. En la consulta, puedes pedir un análisis de sangre para comprobar el hierro, y si una ecografía sería útil. Existen tratamientos, con o sin hormonas. No dejes un medicamento recetado sin hablarlo antes.`,
     art: 'heavy',
-    note: `Si empapas una protección cada hora durante varias horas, o si sangras mucho con desmayo o mucha debilidad, llama al 112. Sangrado con fiebre, o con retraso de la regla y dolor de vientre, también requiere una consulta urgente.`,
+    note: `Si empapas una protección cada hora durante varias horas, o si sangras mucho con mareo fuerte o desmayo o mucha debilidad, llama al 112. Sangrado con fiebre, o con retraso de la regla y dolor de vientre, también requiere una consulta urgente.`,
   },
   {
     id: 'pain', t: `Mis dolores`, s: `Reglas dolorosas, endometriosis`,
@@ -36,7 +36,7 @@ export default [
     ],
     more: `Mientras tanto, el calor, una actividad suave y un analgésico aconsejado en la farmacia pueden ayudar. Si es posible un embarazo, no tomes antiinflamatorios sin consejo médico. En la consulta, puedes preguntar si una ecografía es útil, qué tratamientos existen y qué hacer si el examen es normal pero el dolor continúa.`,
     art: 'endometriosis',
-    note: `Un dolor repentino y muy fuerte en la parte baja del vientre, o un dolor con desmayo: llama al 112. Dolor de vientre con fiebre, con retraso de la regla o con una prueba de embarazo positiva: consulta con urgencia.`,
+    note: `Un dolor repentino y muy fuerte en la parte baja del vientre, o un dolor con mareo fuerte o desmayo: llama al 112. Dolor de vientre con fiebre, con retraso de la regla o con una prueba de embarazo positiva: consulta con urgencia.`,
   },
   {
     id: 'pcos', t: `Mis ciclos irregulares`, s: `Reglas espaciadas, piel, vello, SOP`,
@@ -74,7 +74,7 @@ export default [
     ],
     more: `Mientras tanto, varía las fuentes de hierro: carne o pescado si los comes, lentejas, alubias, verduras de hoja verde. Evita el té y el café en grandes cantidades. No tomes hierro sin consejo: pide primero un análisis de sangre, con la ferritina, y habla de lo que podría explicar una falta.`,
     art: 'iron',
-    note: `Sangre roja o negra en las heces, o si escupes o vomitas sangre: consulta sin esperar. Con desmayo, un sangrado abundante, dolor en el pecho o dificultad para respirar en reposo, llama al 112.`,
+    note: `Sangre roja o negra en las heces, o si escupes o vomitas sangre: consulta sin esperar. Con mareo fuerte o desmayo, un sangrado abundante, dolor en el pecho o dificultad para respirar en reposo, llama al 112.`,
   },
   {
     id: 'mood', t: `Mi ánimo antes de la regla`, s: `Síndrome premenstrual, TDPM`,
@@ -111,7 +111,7 @@ export default [
     ],
     more: `Mientras tanto, un dormitorio fresco, varias capas de ropa ligera y menos alcohol pueden ayudar. En la consulta, habla también de anticoncepción, porque un embarazo sigue siendo posible, y pregunta los beneficios y los riesgos de un tratamiento para ti, con o sin hormonas.`,
     art: 'peri',
-    note: `Un sangrado tras 12 meses sin regla, aunque sea leve, aunque sea una sola vez: pide cita sin esperar. Si sangras mucho con desmayo, o si el corazón se te acelera con dolor en el pecho, llama al 112.`,
+    note: `Un sangrado tras 12 meses sin regla, aunque sea leve, aunque sea una sola vez: pide cita sin esperar. Si sangras mucho con mareo fuerte o desmayo, o si el corazón se te acelera con dolor en el pecho, llama al 112.`,
   },
   {
     id: 'pelvic', t: `Mi suelo pélvico`, s: `Pérdidas, pesadez, sensación de bulto`,

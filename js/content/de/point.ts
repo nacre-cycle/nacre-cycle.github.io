@@ -92,7 +92,7 @@ export default [
     ],
     more: `Notiere bis dahin mindestens zwei Zyklen lang jeden Tag deine Stimmung: Diese Notizen helfen beim Termin sehr. Bewegung, guter Schlaf und wenig Alkohol können etwas lindern. Du kannst fragen, was es gibt: Therapie, Pille, Antidepressivum. Wenn es dir den ganzen Monat schlecht geht, sag das auch, denn es ist behandelbar.`,
     art: 'pmdd',
-    note: `Wenn du an Suizid denkst oder Angst hast, dir etwas anzutun, warte weder auf die Periode noch auf einen Termin. Ruf die Telefonseelsorge an (0800 111 0 111, kostenlos, rund um die Uhr). Bei unmittelbarer Gefahr ruf die 112 an.`,
+    note: `Wenn du an Suizid denkst oder Angst hast, dir etwas anzutun, warte weder auf die Periode noch auf einen Termin. Ruf die TelefonSeelsorge an (0800 111 0 111, kostenlos, rund um die Uhr). Bei unmittelbarer Gefahr ruf die 112 an.`,
   },
   {
     id: 'peri', t: `Meine Perimenopause`, s: `Zyklen, Hitzewallungen, Schlaf`,

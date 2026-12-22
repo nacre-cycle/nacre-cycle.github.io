@@ -26,7 +26,7 @@ Se il dolore è forte, ritorna, o ti fa evitare i rapporti. Un medico o una medi
 
 Non aspettare in caso di perdite insolite o di sanguinamento dopo un rapporto. Se hai vissuto violenze, puoi anche trovare ascolto: [[help|risorse di aiuto]].
 
-! Dolore alla pancia improvviso e molto forte, malessere o perdita di sangue abbondante: chiama il 112. Male al basso ventre con febbre o un test di gravidanza positivo: vai dal medico lo stesso giorno.
+! Dolore alla pancia improvviso e molto forte, malore o perdita di sangue abbondante: chiama il 112. Male al basso ventre con febbre o un test di gravidanza positivo: vai dal medico lo stesso giorno.
 `,
   },
   pleasure: {
@@ -203,7 +203,7 @@ Non è colpa tua, anche se non hai detto no, anche se è stato tanto tempo fa. P
 
 Puoi ricevere cure, che tu faccia denuncia o no. Se è recente, vai al pronto soccorso il prima possibile: una terapia contro l'HIV si inizia entro 48 ore, e una [[ec|contraccezione d'emergenza]] è possibile fino a 5 giorni. Se puoi, non lavarti prima e conserva i vestiti: aiuta a conservare delle prove. Se è già successo, vieni comunque.
 
-! In pericolo adesso, con una ferita o un malessere: chiama il 112. Contro la violenza, anche il 1522 risponde giorno e notte, gratuitamente.
+! In pericolo adesso, con una ferita o un malore: chiama il 112. Contro la violenza, anche il 1522 risponde giorno e notte, gratuitamente.
 `,
   },
   sti: {

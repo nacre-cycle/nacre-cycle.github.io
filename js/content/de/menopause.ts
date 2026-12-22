@@ -247,7 +247,7 @@ Vereinbare einen Termin, wenn:
 
 Man wird auch nach anderen Ursachen suchen, etwa der [[thyroid|Schilddrüse]]. Für ein erstes Gespräch in einer psychotherapeutischen Sprechstunde brauchst du keine Überweisung, und die Krankenkasse zahlt. Einen Termin vermittelt auch die 116 117.
 
-! Wenn du Gedanken an Suizid hast: Ruf die Telefonseelsorge an (0800 111 0 111, kostenlos, rund um die Uhr). Bei unmittelbarer Gefahr ruf die 112 an.
+! Wenn du Gedanken an Suizid hast: Ruf die TelefonSeelsorge an (0800 111 0 111, kostenlos, rund um die Uhr). Bei unmittelbarer Gefahr ruf die 112 an.
 `,
   },
   pericontra: {
