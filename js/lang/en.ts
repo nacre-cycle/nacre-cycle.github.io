@@ -2278,5 +2278,8 @@ const d: Record<string, string> = {
   "Si ces signes gênent ton quotidien, ne reste pas sans solution : traitement hormonal, autres médicaments, aide pour le sommeil. Le choix se fait avec un ou une professionnelle de santé, selon tes antécédents.": "If these signs disrupt your daily life, there are options: hormone treatment, other medicines, help with sleep. The choice is made with a health professional, depending on your history.",
   "{n} jour sans règles": "{n} day without a period",
   "{n} jours sans règles": "{n} days without a period",
+  "Afficher dans le calendrier": "Show in the calendar",
+  "Règles prévues : plus c'est rose, plus c'est probable": "Expected period: the pinker, the more likely",
+  "Calendrier : plus un jour prévu est rose, plus tes règles sont probables ce jour-là. Et tu peux isoler la douleur ou un symptôme pour voir quand il revient.": "Calendar: the pinker an expected day, the more likely your period is that day. And you can single out pain or a symptom to see when it comes back.",
 };
 export default d;

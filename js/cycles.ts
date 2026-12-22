@@ -47,6 +47,7 @@ export interface Analysis {
   daysSinceLast: number | null;
   recentStop: boolean;
   dist: Dist | null; // probabilité de chaque durée de ce cycle, sachant que les règles ne sont pas encore arrivées
+  anchor: string | null; // en retard : la date la plus probable maintenant, d'où partent les cycles suivants
   mean: number; // durée moyenne estimée (non arrondie)
   sd1: number; // variation d'un cycle à l'autre (jours)
   sdMean: number; // incertitude sur la durée moyenne (jours)
@@ -57,8 +58,8 @@ export interface Analysis {
 /** Part de la probabilité contenue dans la fourchette affichée : environ 3 fois sur 4. */
 export const COVER = 0.75;
 /** Fourchette des règles k cycles après les prochaines : l'incertitude s'accumule. */
-export function later(a: Pick<Analysis, 'center' | 'mean' | 'half' | 'sd1' | 'sdMean'>, k: number) {
-  const c = addDays(a.center!, Math.round(k * a.mean));
+export function later(a: Pick<Analysis, 'center' | 'anchor' | 'mean' | 'half' | 'sd1' | 'sdMean'>, k: number) {
+  const c = addDays(a.anchor || a.center!, Math.round(k * a.mean));
   const s0 = a.half / 1.15;
   const sd = Math.sqrt(s0 * s0 + k * a.sd1 ** 2 + (k * a.sdMean) ** 2);
   const h = k ? Math.min(14, Math.max(a.half + 1, Math.round(1.15 * sd))) : a.half;
@@ -162,7 +163,7 @@ export function analyze(s: State, today: string): Analysis {
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
-    dist: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 },
+    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 },
   };
 
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
@@ -294,6 +295,7 @@ export function analyze(s: State, today: string): Analysis {
   a.dist = given(dist, gone);
   // Très au-delà de l'habitude : plus rien d'honnête à annoncer jour par jour.
   if (gone > w.to + 60 || mass(a.dist, 0, a.dist.length) < 0.5) a.dist = null;
+  if (a.late > 0) a.anchor = a.dist ? addDays(lastStart, quantile(a.dist, 0.5)) : today;
   for (let k = 1; k <= 3; k++) { const x = later(a, k); a.upcoming.push({ from: x.from, to: x.to }); }
 
   // Fenêtre fertile et ovulation estimées (jamais de « jours sûrs »).

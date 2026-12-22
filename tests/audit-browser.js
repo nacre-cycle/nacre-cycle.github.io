@@ -21,6 +21,9 @@ window.__audit = async (only) => {
       if (!sa && (r.right > W + 1 || r.left < -1)) issues.push(`${label} | hors écran | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${Math.round(r.left)}-${Math.round(r.right)}`);
       const hasText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       const cs = getComputedStyle(e);
+      // Mot écrasé : un texte court coupé lettre par lettre sur plusieurs lignes.
+      const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
+      if (hasText && own.length > 3 && !/\s/.test(own) && !e.children.length) { const g = document.createRange(); g.selectNodeContents(e); const ls = new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size; if (ls > 1 && own.length / ls < 6) issues.push(`${label} | mot écrasé | ${e.tagName}.${e.className} "${own}" sur ${ls} lignes`); }
       if (hasText && e.scrollWidth > e.clientWidth + 2 && cs.overflowX === 'visible' && e.clientWidth > 0 && cs.display !== 'inline') issues.push(`${label} | texte déborde | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${e.scrollWidth}>${e.clientWidth}`);
     }
     const leaves = els.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.tabbar,.toast,.dfoot'));

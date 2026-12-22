@@ -18,6 +18,7 @@ export const S = {
   calView: 'month' as 'month' | 'year',
   calYear: 0,
   calEdit: false,
+  calLayer: '' as string, // ce que montre le calendrier ('' = tout, 'pain', 's:crampes', 'm:humeur')
   calSel: '' as string, // jour choisi dans le calendrier ('' = aujourd'hui)
   toast: '' as string,
   ob: { step: 0, draft: {} as any },

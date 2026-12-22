@@ -6,7 +6,8 @@ import { S, on, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
-import { cycleDay } from './when.ts';
+import { bleedChance, cycleDay } from './when.ts';
+import { odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
 import { fmtMon } from './i18n.ts';
@@ -24,11 +25,7 @@ function dayClasses(d: string) {
   const c: string[] = [];
   if (day?.flow && day.flow !== 'spotting') c.push('bleed');
   else if (day?.flow === 'spotting') c.push('spot');
-  else if (d > T || (a.late === 0 && d >= T)) {
-    if (a.kind === 'normal' || a.kind === 'pack') {
-      if (inWin(d, a.next) || a.upcoming.some((w) => inWin(d, w))) c.push('pred');
-    }
-  }
+  else if (d >= T && (a.kind === 'pack' ? inWin(d, a.next) : bleedChance(a, d) >= 0.2)) c.push('pred');
   if (!c.includes('bleed') && a.kind === 'normal') {
     if (inWin(d, a.fertile)) c.push('fert');
     if (inWin(d, a.ovulation)) c.push('ovu');
@@ -46,23 +43,28 @@ screen('calendar', () => {
   const start = addDays(first, -((parse(first).getDay() + 6) % 7)); // lundi
   const T = today();
   const sel = S.calSel || T;
+  const layers = calLayers();
+  if (S.calLayer && !layers.some(([k]) => k === S.calLayer)) S.calLayer = '';
+  const layer = S.calLayer;
   let cells = weekdaysShort().map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('');
   for (let i = 0; i < 42; i++) {
     const d = addDays(start, i);
     if (i >= 35 && d.slice(0, 7) !== m) break;
     const out = d.slice(0, 7) !== m;
     // Ce que les couleurs disent, aussi pour le lecteur d'écran.
-    const cls = out || S.calEdit ? '' : dayClasses(d);
+    const p = out || S.calEdit || layer ? 0 : bleedChance(S.a, d);
+    const on = !!layer && !out && layerHas(d, layer);
+    const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? 'lay ' : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
     const label = [d === T ? t('Aujourd\'hui') + ', ' + fmtShort(d) : fmtShort(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Spotting') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
-      has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', ');
+      on ? layers.find(([k]) => k === layer)![1] : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', ');
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
         ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
-        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}">${Number(d.slice(8))}</button>`;
+        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];
@@ -79,10 +81,11 @@ screen('calendar', () => {
     <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
     ${S.calEdit ? `<p class="caledit-hint">${t('Touche chaque jour de saignement pour l\'ajouter ou l\'enlever.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter plusieurs mois d\'un coup')}</button></p>` : ''}
     <div class="cal${S.calEdit ? ' editing' : ''}" id="calgrid">${cells}</div>
+    ${S.calEdit || layers.length < 2 ? '' : `<div class="chips scrollx cal-lay" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-lay" data-v="" aria-pressed="${!layer}">${t('Tout')}</button>${layers.map(([k, l]) => `<button class="chip sm" data-a="cal-lay" data-v="${esc(k)}" aria-pressed="${k === layer}">${esc(l)}</button>`).join('')}</div>`}
     ${S.calEdit ? '' : dayPeek(sel)}
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
-      <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues')}</span>
+      <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
       <span><i class="sw spot"></i>${t('Spotting')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
@@ -103,6 +106,17 @@ on('cal-sel', (el) => {
   render();
 });
 
+/** Ce qu'on peut isoler dans le calendrier : la douleur et les signes les plus notés (12 derniers mois). */
+function calLayers(): [string, string][] {
+  const n: Record<string, number> = {}, from = addDays(today(), -365);
+  let pain = 0;
+  for (const d in S.state.days) if (d >= from) { const x = S.state.days[d]; if (x.pain) pain++; for (const k of x.sym || []) n['s:' + k] = (n['s:' + k] || 0) + 1; for (const k of x.mood || []) n['m:' + k] = (n['m:' + k] || 0) + 1; }
+  const top = Object.entries(n).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k]) => [k, k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))] as [string, string]);
+  return [...(pain >= 2 ? [['pain', t('Douleur')] as [string, string]] : []), ...top];
+}
+const layerHas = (d: string, k: string) => { const x = S.state.days[d]; return !!x && (k === 'pain' ? (x.pain || 0) > 0 : k[0] === 's' ? !!x.sym?.includes(k.slice(2)) : !!x.mood?.includes(k.slice(2))); };
+on('cal-lay', (el) => { S.calLayer = el.dataset.v || ''; render(); });
+
 /** Jour du cycle pour une date passée ou future (estimation au-delà des prochaines règles). */
 const cycleDayOf = (d: string) => cycleDay(S.a, d, today());
 
@@ -114,7 +128,7 @@ function dayPeek(d: string): string {
   const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
   const status: string[] = [];
   if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Spotting') : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
-  else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}</span>`);
+  else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
   const logged = [

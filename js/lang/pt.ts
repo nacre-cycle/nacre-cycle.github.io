@@ -2278,5 +2278,8 @@ const d: Record<string, string> = {
   "Si ces signes gênent ton quotidien, ne reste pas sans solution : traitement hormonal, autres médicaments, aide pour le sommeil. Le choix se fait avec un ou une professionnelle de santé, selon tes antécédents.": "Se esses sinais atrapalham o seu dia a dia, há opções: tratamento hormonal, outros remédios, ajuda para o sono. A escolha é feita com um profissional de saúde, conforme o seu histórico.",
   "{n} jour sans règles": "{n} dia sem menstruação",
   "{n} jours sans règles": "{n} dias sem menstruação",
+  "Afficher dans le calendrier": "Mostrar no calendário",
+  "Règles prévues : plus c'est rose, plus c'est probable": "Menstruação prevista: quanto mais rosa, mais provável",
+  "Calendrier : plus un jour prévu est rose, plus tes règles sont probables ce jour-là. Et tu peux isoler la douleur ou un symptôme pour voir quand il revient.": "Calendário: quanto mais rosa um dia previsto, mais provável a menstruação nesse dia. E você pode isolar a dor ou um sintoma para ver quando volta.",
 };
 export default d;

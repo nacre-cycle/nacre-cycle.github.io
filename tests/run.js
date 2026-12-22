@@ -703,6 +703,19 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- Calendrier par probabilités (0.81) ---------- */
+{
+  const { bleedChance } = await import('../js/when.ts');
+  const { s, last } = make([28, 28, 28, 28, 28]);
+  const a = analyze(s, addDays(last, 10)), p = (n) => bleedChance(a, addDays(last, n));
+  ok(p(30) > 0.75 && p(20) < 0.1 && p(9) === 0, 'calendrier : jour central très probable, milieu de cycle non, passé jamais');
+  ok(p(58) > 0.3 && p(58) < p(30), 'calendrier : le cycle suivant est moins sûr');
+  ok(Array.from({ length: 120 }, (_, i) => p(10 + i)).every((x) => x >= 0 && x <= 1), 'calendrier : toujours entre 0 et 1');
+  const late = analyze(s, addDays(last, 34)); ok(bleedChance(late, addDays(last, 35)) > 0.3, 'calendrier : en retard, les prochains jours restent probables');
+  ok(late.upcoming[0].from > a.upcoming[0].from, 'en retard : les cycles suivants se décalent');
+  eq(Array.from({ length: 60 }, (_, i) => bleedChance(analyze(s, addDays(last, 160)), addDays(last, 160 + i))).filter((x) => x > 0), [], 'calendrier : après 160 jours, plus aucun jour teinté');
+  ok(bleedChance(analyze(s, addDays(last, 1)), addDays(last, 2)) >= 0.9, 'calendrier : règles en cours, demain aussi');
+}
 /* ---------- Périménopause (0.80) ---------- */
 {
   const { monthsBetween, periSummary } = await import('../js/perisum.ts');
