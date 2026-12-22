@@ -76,6 +76,8 @@ export function undoable(msg: string, fn: (s: State) => void) {
   commit(fn);
   offerUndo(snap, msg);
 }
+/** Des données d'une autre copie viennent d'arriver : « Annuler » les effacerait, on le retire. */
+export function dropUndo() { if (undoSnap) { undoSnap = ''; S.toast = ''; } }
 /** Propose « Annuler » pour revenir à un état noté avant (JSON.stringify(S.state)). */
 export function offerUndo(snap: string, msg: string) {
   undoSnap = snap;
@@ -99,7 +101,11 @@ export function commit(fn?: (s: State) => void) {
 }
 
 /** Verrouille : oublie la clé, les données déchiffrées et tout code tapé. */
+const lockFns: (() => void)[] = [];
+/** Appelé à chaque verrouillage. */
+export const onLock = (f: () => void) => lockFns.push(f);
 export async function lockApp() {
+  for (const f of lockFns) f();
   await store.lock();
   S.locked = true;
   S.sheets = [];

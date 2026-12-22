@@ -64,7 +64,7 @@ on('ex-go', async () => {
   if (pw.length < 8) return replaceSheet({ ...sh, pw, err: t('Le mot de passe doit faire au moins 8 caractères.') });
   if (pw !== pw2) return replaceSheet({ ...sh, pw, err: t('Les deux mots de passe ne correspondent pas.') });
   toast(t('Chiffrement…'));
-  const content = await sealFile(JSON.stringify(S.state), pw);
+  const content = await sealFile(JSON.stringify({ ...S.state, decoyOn: undefined }), pw);
   const name = `${S.state.settings.discreet ? 'carnet' : 'nacre'}-${today()}.nacre`;
   if (await deliver(name, content, 'application/octet-stream')) {
     commit((s) => { s.settings.lastExport = Date.now(); });
@@ -159,7 +159,7 @@ on('im-restore', (el) => {
     const ask = t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?') + (lost ? '\n\n' + tn(lost, '{n} jour noté sur ce téléphone n\'est pas dans la sauvegarde : il sera effacé.', '{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.') : '');
     if (!confirm(ask)) return;
     const keepLang = S.state.settings.lang;
-    S.state = { ...st, onboarded: true, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
+    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
   } else {
     commit((s) => {
       dropDemo(s);
@@ -215,12 +215,14 @@ on('wipe-go', async () => {
 
 /* ---------- Données de démonstration ---------- */
 /** Génère 8 cycles réalistes pour essayer l'app (marqués comme démonstration, retirables). */
-export function demoDays(): Record<string, Day> {
+export function demoDays(seed = 0): Record<string, Day> {
   const days: Record<string, Day> = {};
-  const lens = [29, 27, 30, 28, 31, 28, 29, 27];
-  let rnd = 7;
+  let lens = [29, 27, 30, 28, 31, 28, 29, 27];
+  let rnd = seed || 7;
   const r = () => ((rnd = (rnd * 9301 + 49297) % 233280) / 233280);
-  let start = addDays(today(), -lens.reduce((x, y) => x + y, 0) - 9);
+  // Avec une graine : un autre rythme à chaque fois (second carnet).
+  if (seed) { const mu = 26 + Math.round(r() * 6); lens = Array.from({ length: 6 + Math.round(r() * 4) }, () => mu + Math.round((r() - 0.5) * 5)); }
+  let start = addDays(today(), -lens.reduce((x, y) => x + y, 0) - (seed ? Math.round(r() * 22) : 9));
   for (const L of [...lens, 0]) {
     const plen = 4 + Math.round(r() * 2);
     const flows: Flow[] = ['medium', 'heavy', 'medium', 'light', 'light', 'light'];

@@ -92,9 +92,9 @@ screen('settings', () => {
     ${li('lock', t('Code de verrouillage'), prot ? t('Activé') : t('Désactivé (recommandé : l\'activer)'), 'data-a="open" data-sheet="pin"')}
     ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
     ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
-    ${prot ? li('key', t('Faux code'), store.hasDecoy() && !store.isDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
+    ${prot ? li('key', t('Faux code'), store.hasDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
     ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas d\'emblème, textes neutres'), 'set-discreet', st.discreet)}
-    ${liSw('close', t('Sortie rapide'), t('Un bouton en haut : l\'app se verrouille et s\'efface de l\'écran'), 'set-qexit', !!st.quickExit)}
+    ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut : l\'app se verrouille et s\'efface de l\'écran') : t('Ajoute d\'abord un code : sans lui, Nacre se rouvre sans rien demander'), 'set-qexit', !!st.quickExit)}
     ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}
   </section>
   <p class="section-title" role="heading" aria-level="2">${t('Apparence')}</p>
@@ -352,20 +352,24 @@ on('pin-next', async () => {
   const step = sh.step || (store.isProtected() ? 'menu' : 'new');
   if (step === 'new') {
     if (!/^\d{4,6}$/.test(v)) return replaceSheet({ ...sh, step, err: t('Le code doit faire de 4 à 6 chiffres.') });
+    const fl = store.forcedLen();
+    if (fl && v.length !== fl) return replaceSheet({ ...sh, step, err: t('Le code doit faire {n} chiffres.', { n: fl }) });
     if (/^(\d)\1+$/.test(v) || '0123456789'.includes(v) || '9876543210'.includes(v)) return replaceSheet({ ...sh, step, err: t('Ce code est trop facile à deviner.') });
     return replaceSheet({ type: 'pin', step: 'confirm', first: v });
   }
   if (step === 'confirm') {
     if (v !== sh.first) return replaceSheet({ type: 'pin', step: 'new', err: t('Les deux codes ne correspondent pas. Recommence.') });
-    const bioLost = await store.setPin(S.state, v);
+    let bioLost = false, decoyLost = false;
+    try { ({ bioLost, decoyLost } = await store.setPin(S.state, v)); } catch { return replaceSheet({ type: 'pin', step: 'new', err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
     closeSheet();
-    toast(bioLost ? t('Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.') : t('Code activé. Tes données sont protégées par ton code.'));
+    toast(decoyLost ? t('Code enregistré. Ton faux code a été retiré, car il doit avoir la même longueur : choisis-en un nouveau.') : bioLost ? t('Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.') : t('Code activé. Tes données sont protégées par ton code.'));
     return;
   }
   if (step === 'old-change' || step === 'old-remove') {
     if (!(await store.checkPin(v))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
     if (step === 'old-change') return replaceSheet({ type: 'pin', step: 'new' });
-    await store.removePin(S.state);
+    if (store.isDecoy()) return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') });
+    try { await store.removePin(S.state); } catch { return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
     closeSheet();
     toast(t('Code désactivé.'));
   }
@@ -396,7 +400,7 @@ on('bio-off', async () => {
   else replaceSheet({ ...S.sheets[S.sheets.length - 1], err: t('Code incorrect.') });
 });
 
-sheetView('autolock', () => `<h2>${t('Verrouillage automatique')}</h2><p class="muted">${t('Quand Nacre passe en arrière-plan, elle se verrouille après ce délai.')}</p>
+sheetView('autolock', () => `<h2>${t('Verrouillage automatique')}</h2><p class="muted">${t('Quand tu quittes Nacre, son contenu est masqué. Elle demande ton code si tu reviens après ce délai.')}</p>
   ${[0, 60, 300, 900].map((n) => `<button class="choice glass" data-a="autolock" data-v="${n}" aria-pressed="${S.state.settings.autolock === n}"><span class="grow">${lockLabel(n)}</span>${S.state.settings.autolock === n ? icon('check', 20) : ''}</button>`).join('')}`);
 on('autolock', (el) => { commit((s) => { s.settings.autolock = Number(el.dataset.v); }); closeSheet(); });
 

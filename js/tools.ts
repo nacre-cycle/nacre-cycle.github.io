@@ -1,6 +1,7 @@
 // Bloc 1 de la 0.12 (2026-12-19) : ce que les grosses apps ont et qu'on peut faire sans serveur.
 // Notifications (best effort, Android installé), raccourcis de l'icône, export vers l'agenda,
 // partage avec un ou une partenaire (envoyé par la personne elle-même), plaquette de pilule.
+import { isDecoy } from './store.ts';
 import { myRemDates } from './myrem.ts';
 import { S, on, sheetView, commit, openSheet, replaceSheet, toast, onRender } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -55,7 +56,7 @@ let lastPlan = '', planT: any = 0;
 function syncNotif() {
   clearTimeout(planT);
   planT = setTimeout(() => {
-    if (!S.state || S.locked || !S.a) return;
+    if (!S.state || S.locked || !S.a || isDecoy()) return; // l'autre carnet ne touche pas aux rappels du vrai
     const st = S.state.settings;
     const plan = st.notif ? { on: true, title: st.discreet ? 'Carnet' : 'Nacre', items: notifPlan(S.state, S.a) } : { on: false, items: [] };
     const js = JSON.stringify(plan);
@@ -85,7 +86,7 @@ export function notifSection(): string {
   const st = S.state.settings;
   const supported = 'Notification' in window;
   const status = !st.notif ? ''
-    : st.notifBg ? `<p class="small" style="margin:0 16px 12px">${t('Actif. Android choisit le moment (en général une fois par jour, dans la journée). Le texte reste neutre : rien sur ta santé.')}</p>`
+    : st.notifBg ? `<p class="small" style="margin:0 16px 12px">${t('Actif. Android choisit le moment (en général une fois par jour, dans la journée). Le texte reste neutre : rien sur ta santé. Les dates des rappels, elles, sont gardées en clair sur ce téléphone.')}</p>`
       : `<p class="small" style="margin:0 16px 12px;color:var(--amber-tx)">${t('Ton navigateur ne permet pas encore les rappels en arrière-plan. Installe Nacre sur l\'écran d\'accueil (Chrome sur Android), puis désactive et réactive. Sinon, ils arriveront avec la version Play Store.')}</p>`;
   return `<p class="section-title" role="heading" aria-level="3">${t('Sur ce téléphone')}</p><section class="list glass">
     <div class="li">${icon('bell')}<span class="lt"><b>${t('Notifications')}</b><small>${supported ? t('Expérimental : texte neutre, jamais de détail de santé') : t('Pas disponibles dans ce navigateur')}</small></span><button class="switch" role="switch" aria-checked="${!!st.notif}" data-a="notif-tog" ${supported ? '' : 'disabled'}><span class="sr">${st.notif ? t('Activé') : t('Désactivé')}</span></button></div>

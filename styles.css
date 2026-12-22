@@ -1035,3 +1035,6 @@ html[data-z="2"] .libchips .chip { max-width: 100%; white-space: normal; text-al
 [data-theme="dark"] .cd[style*="--p"] { background: color-mix(in srgb, var(--rose) calc(var(--p) * .62), transparent); }
 [data-theme="dark"] .cd.fert[style*="--p"] { background: linear-gradient(color-mix(in srgb, var(--rose) calc(var(--p) * .62), transparent), color-mix(in srgb, var(--rose) calc(var(--p) * .62), transparent)), var(--lilac-t); }
 [data-theme="dark"] .peek .small { color: var(--ink2); }
+
+/* Contenu masqué quand l'app passe en arrière-plan avec un code (0.85) */
+body.veiled #app { visibility: hidden; }

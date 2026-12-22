@@ -1,0 +1,166 @@
+// Stockage chiffré : code, faux code, deux copies ouvertes, pannes d'écriture, horloge déréglée. Base factice (transactions atomiques), vrai chiffrement.
+let bad = 0, n = 0;
+const ok = (c, m) => { n++; if (!c) { bad++; console.error('ÉCHEC :', m); } };
+/* ---------- IndexedDB en mémoire ---------- */
+const bases = new Map();
+let line = Promise.resolve();
+let fail = '', left = Infinity; // fail : 'abort' ou 'error' ; left : nombre d'écritures avant une « coupure » (l'app est tuée)
+const fakeDb = (name) => ({
+  createObjectStore() {}, close() {},
+  transaction(_s, mode) {
+    const data = bases.get(name), q = [], w = new Map(), gone = new Set(), tx = { error: null };
+    const req = (f) => { const r = {}; q.push(() => { r.result = f(); r.onsuccess?.(); }); return r; };
+    tx.objectStore = () => ({
+      get: (k) => req(() => (gone.has(k) ? undefined : structuredClone(w.has(k) ? w.get(k) : data.get(k)))),
+      put: (v, k) => req(() => { w.set(k, v instanceof CryptoKey ? v : structuredClone(v)); gone.delete(k); }),
+      delete: (k) => req(() => { gone.add(k); w.delete(k); }),
+    });
+    line = line.then(async () => {
+      await null;
+      while (q.length) { q.shift()(); await null; }
+      if (mode === 'readwrite' && (w.size || gone.size)) {
+        if (left-- <= 0) return; // tuée avant la fin : rien n'est écrit, rien ne répond
+        if (fail) { tx.error = new Error('panne simulée'); if (fail === 'error') tx.onerror?.(); tx.onabort?.(); return; }
+        for (const [k, v] of w) data.set(k, v);
+        for (const k of gone) data.delete(k);
+      }
+      tx.oncomplete?.(); await null;
+    });
+    return tx;
+  },
+});
+globalThis.indexedDB = {
+  open(name) { const r = {}; setTimeout(() => { if (!bases.has(name)) bases.set(name, new Map()); r.result = fakeDb(name); r.onupgradeneeded?.(); r.onsuccess?.(); }, 0); return r; },
+  deleteDatabase(name) { const r = {}; setTimeout(() => { bases.delete(name); r.onsuccess?.(); }, 0); return r; },
+};
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.location = { hostname: 'localhost', protocol: 'https:' };
+console.error = ((f) => (...a) => { if (!String(a[0]).includes('panne simulée') && !(a[0] instanceof Error && /panne/.test(a[0].message))) f(...a); })(console.error);
+const { defaultState } = await import('../js/model.ts');
+let id = 0;
+/** Une copie de l'app (module à part). `stale` compte les demandes de rechargement, `errs` les échecs signalés. */
+const copy = async (start = true) => {
+  const m = await import(`../js/store.ts?copie=${id++}`), c = { ...m, stale: 0, errs: 0 };
+  m.setDecoyText(() => JSON.stringify({ ...defaultState(), onboarded: true, days: { '2026-01-01': { note: 'z'.repeat(900) } } }));
+  m.setSaveErrorHandler(() => { c.errs++; });
+  m.setConflictHandlers(() => {}, () => { c.stale++; });
+  if (start) c.first = await m.boot();
+  return c;
+};
+const raw = () => bases.get('nacre');
+const reset = () => { bases.clear(); fail = ''; left = Infinity; };
+const mk = (note) => { const s = defaultState(); s.onboarded = true; s.days['2026-05-01'] = { note, u: 1 }; return s; };
+const note = (s, d = '2026-05-01') => s?.days?.[d]?.note;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Résout en « bloqué » si la promesse ne répond jamais. */
+const T = (p, ms = 4000) => Promise.race([Promise.resolve(p).then((v) => ({ v }), (e) => ({ e })), sleep(ms).then(() => ({ stuck: true }))]);
+const put = async (c, s, d, x, u = 5) => { s.days[d] = { note: x, u }; c.save(s); await c.flush(); };
+const fresh = async (pin) => { const c = await copy(); return pin ? T(c.unlockPin(pin)).then((r) => Object.assign(c, { st: r.v })) : Object.assign(c, { st: c.first.state }); };
+/** Un carnet avec un code (et un faux code). */
+const setup = async (pin, fake) => { reset(); const a = await copy(), s = mk('vrai'); await a.create(s); if (pin) await a.setPin(s, pin); if (fake) await a.setDecoy(fake, mk('faux'), s); return [a, s]; };
+
+/* ---------- Ouverture, code ---------- */
+{
+  const [a, s] = await setup(); await put(a, s, '2026-05-01', 'deux');
+  const b = await fresh(); ok(note(b.st) === 'deux', 'sans code : relu tel quel');
+  await b.setPin(b.st, '4827');
+  ok(!raw().has('dk') && raw().get('meta').alt && raw().has('blob2') && !b.hasDecoy(), 'avec un code : clé en clair effacée, second carnet toujours présent, aucun faux code annoncé');
+  await b.lock();
+  ok(await b.unlockPin('0000') === null && note(await b.unlockPin('4827')) === 'deux', 'mauvais code refusé, bon code accepté');
+  const st = (await fresh('4827')).st, c = await fresh('4827');
+  const job = c.setPin(c.st, '593174'); c.st.days['2026-05-02'] = { note: 'pendant', u: 2 }; c.save(c.st); c.flush(); await job; await c.flush();
+  ok(st && note((await fresh('593174')).st, '2026-05-02') === 'pendant', 'saisie pendant un changement de code : gardée et lisible');
+  await c.removePin(c.st); const d = await fresh(); ok(d.first.status === 'open' && note(d.st, '2026-05-02') === 'pendant' && !raw().has('blob2') && !d.st.decoyOn, 'code retiré : ouverture directe, plus de second carnet');
+}
+/* ---------- Faux code ---------- */
+{
+  const [a, s] = await setup('1379', '2468'); ok(a.hasDecoy() && s.decoyOn, 'faux code enregistré'); await a.lock();
+  const d = await a.unlockPin('2468'); ok(a.isDecoy() && note(d) === 'faux' && !a.hasDecoy(), 'faux code : autre carnet, qui ne parle pas du vrai');
+  ok(!(await a.checkPin('0000')) && await a.checkPin('2468'), 'dans l\'autre carnet, seul le faux code est accepté');
+  await put(a, d, '2026-05-03', 'intrus'); await a.setPin(d, '8642'); await a.setDecoy('7777', mk('x'), d); ok(a.hasDecoy(), 'faux code créé dans l\'autre carnet : même apparence, sans effet'); await a.lock();
+  ok(await a.unlockPin('2468') === null && note(await a.unlockPin('8642'), '2026-05-03') === 'intrus', 'faux code changé : seul le nouveau ouvre l\'autre carnet');
+  ok(await a.enableBio(d, '8642') === 'unsupported' && a.forcedLen() === 4 && (await T(a.setPin(d, '123456'))).e, 'autre carnet : longueur imposée, ne touche pas au secours du vrai');
+  await a.wipe(); const e = await copy(); ok(e.first.status === 'locked', 'tout supprimer dans l\'autre carnet : le vrai reste protégé');
+  const v = await e.unlockPin('8642'); ok(e.isDecoy() && !v.onboarded && !Object.keys(v.days).length, 'l\'autre carnet est vide'); await e.lock();
+  const t = await e.unlockPin('1379'); ok(note(t) === 'vrai' && !note(t, '2026-05-03') && e.hasDecoy(), 'le vrai carnet est intact');
+  const r = await e.setPin(t, '135790'); ok(r.decoyLost && !e.hasDecoy() && !t.decoyOn, 'code plus long : faux code retiré et annoncé');
+  ok(!(await fresh('8642')).st && note((await fresh('135790')).st) === 'vrai', 'ancien faux code mort, vrai carnet ouvert');
+  await e.setDecoy('246802', mk('f'), t); await e.removeDecoy(t); ok(!(await fresh('246802')).st && !(await fresh('135790')).hasDecoy(), 'faux code retiré : ne s\'ouvre plus');
+  ok(raw().get('meta').alt && raw().has('blob2') && !JSON.stringify([...raw().entries()]).includes('decoyOn'), 'la base ne dit pas s\'il y a un faux code');
+}
+/* ---------- Base d'avant la 0.85, et coupures pendant la mise à jour ---------- */
+for (const withDecoy of [false, true]) for (const first of withDecoy ? ['1379', '2468'] : ['1379']) for (const cut of [Infinity, 0, 1]) {
+  const [a, s] = await setup('1379', withDecoy ? '2468' : ''); delete s.decoyOn;
+  const m = raw().get('meta'); if (!withDecoy) { delete m.alt; raw().delete('blob2'); }
+  a.save(s); await a.flush(); // l'ancienne version n'écrivait pas decoyOn
+  left = cut; const b = await copy(); await T(b.unlockPin(first), 900); await T(b.flush(), 300); left = Infinity; line = Promise.resolve();
+  const c = await fresh('1379'); ok(note(c.st) === 'vrai' && c.hasDecoy() === withDecoy && raw().get('meta').alt && raw().has('blob2'), `mise à jour (${withDecoy ? 'faux code' : 'code'}, ouvert avec ${first}, coupure ${cut}) : carnet lisible, faux code bien reconnu`);
+}
+/* ---------- Pannes d'écriture (téléphone plein) ---------- */
+for (const f of ['abort', 'error']) {
+  const [a, s] = await setup('1379'); const m = raw().get('meta'); delete m.alt; delete s.decoyOn; a.save(s); await a.flush(); await a.lock(); fail = f;
+  const b = await copy(), r = await T(b.unlockPin('1379')); ok(note(r.v) === 'vrai', `téléphone plein (${f}) : le bon code ouvre quand même`);
+  b.save(r.v); ok(!(await T(b.flush())).stuck && b.errs > 0, `téléphone plein (${f}) : l'échec est signalé, rien ne reste bloqué`);
+  ok((await T(b.setPin(r.v, '2846'))).e && !(await T(b.lock())).stuck, `téléphone plein (${f}) : changement de code refusé proprement, verrou possible`);
+  fail = ''; ok(note((await fresh('1379')).st) === 'vrai', `téléphone plein (${f}) : l'ancien code reste le bon`);
+  const [c, sc] = await setup(); fail = f; await T(c.setPin(sc, '1379')); fail = ''; await put(c, sc, '2026-06-01', 'après'); ok(note((await fresh()).st, '2026-06-01') === 'après', `code impossible à poser (${f}) : les saisies suivantes sont gardées`);
+  const [d, sd] = await setup('1379'); fail = f; await T(d.removePin(sd)); fail = ''; await put(d, sd, '2026-06-01', 'après'); const e = await fresh('1379'); ok(note(e.st, '2026-06-01') === 'après' && !e.hasDecoy(), `retrait de code raté (${f}) : rien n'est perdu`);
+}
+/* ---------- Deux copies ouvertes ---------- */
+{
+  const [a, s] = await setup(), b = await fresh(); await put(a, s, '2026-06-01', 'de A'); ok(await b.changed() === 'newer', 'l\'autre copie voit qu\'il y a du nouveau');
+  s.settings.discreet = true; s.settings.tags = ['voyage']; a.save(s); await a.flush();
+  b.st.profile.birthYear = 1990; delete b.st.days['2026-05-01']; await put(b, b.st, '2026-06-02', 'de B');
+  const x = (await fresh()).st; ok(note(x, '2026-06-01') === 'de A' && note(x, '2026-06-02') === 'de B' && x.settings.discreet && x.settings.tags[0] === 'voyage' && x.profile.birthYear === 1990 && !x.days['2026-05-01'], 'deux copies : saisies, réglages et effacement des deux côtés gardés');
+  ok(b.st.settings.discreet && note(b.st, '2026-06-01') === 'de A', 'la copie en cours affiche aussi ce qui vient de l\'autre');
+  await put(a, s, '2026-06-05', 'encore'); const p = b.catchUp(b.st); b.st.days['2026-06-06'] = { note: 'pendant la lecture', u: 9 }; b.save(b.st); ok(await p, 'rattrapage'); await b.flush();
+  const y = (await fresh()).st; ok(note(y, '2026-06-05') === 'encore' && note(y, '2026-06-06') === 'pendant la lecture', 'saisie pendant le rattrapage : rien n\'est perdu');
+}
+{ // listes, réglages par défaut, longueur du code, effacement pendant une écriture
+  const [a, s] = await setup(), b = await fresh(); s.settings.visits = [{ id: 'a', date: '2026-01-01', who: 'A', q: [] }]; a.save(s); await a.flush(); b.st.settings.visits = [{ id: 'b', date: '2026-01-02', who: 'B', q: [] }]; b.save(b.st); await b.flush();
+  ok((await fresh()).st.settings.visits.map((v) => v.id).sort().join() === 'a,b', 'rendez-vous ajoutés dans les deux copies : les deux gardés');
+  await a.catchUp(s); s.settings.visits = s.settings.visits.filter((v) => v.id !== 'b'); a.save(s); await a.flush(); await b.catchUp(b.st); ok(b.st.settings.visits.length === 1, 'rendez-vous supprimé : supprimé des deux côtés');
+  const [c, sc] = await setup(); const old = structuredClone(sc); delete old.settings.autolock; c.save(old); await c.flush(); const d = await fresh(), e = await fresh(); d.st.settings.autolock = 0; d.save(d.st); await d.flush(); await put(e, e.st, '2026-06-01', 'x'); ok((await fresh()).st.settings.autolock === 0, 'un réglage par défaut jamais touché ne bat pas un vrai choix');
+  const [f, sf] = await setup('135790'); const g = await copy(); await f.setPin(sf, '1379'); await g.peek(); ok(g.getMeta().pin.len === 4 && note(await g.unlockPin('1379')) === 'vrai', 'écran verrouillé : suit la nouvelle longueur du code');
+  const [h, sh] = await setup(); sh.days['2026-06-01'] = { note: 'x' }; h.save(sh); h.flush(); await h.wipe(); ok(!h.stale && !bases.has('nacre'), 'tout effacer pendant une écriture : effacement complet');
+}
+{ // code posé puis retiré ailleurs : la clé a changé sans que ça se voie
+  const [a, s] = await setup(), b = await fresh(); await a.setPin(s, '1379'); await a.removePin(s);
+  ok(await b.changed() === 'newer' && !(await b.catchUp(b.st)), 'clé changée ailleurs : cette copie sait qu\'elle est périmée');
+  await put(b, b.st, '2026-06-01', 'trop tard'); ok(b.stale > 0 && note((await fresh()).st) === 'vrai', 'une copie périmée ne rend jamais le carnet illisible');
+}
+for (const act of ['mauvais code', 'bon ancien code', 'retirer le faux code', 'créer un faux code', 'changer le code', 'saisie']) {
+  const [a, s] = await setup('1379', '2468'), b = await fresh('1379'); await a.setPin(s, '2846');
+  await T(act === 'mauvais code' ? b.checkPin('0000') : act === 'bon ancien code' ? b.checkPin('1379') : act === 'retirer le faux code' ? b.removeDecoy(b.st) : act === 'créer un faux code' ? b.setDecoy('9753', mk('g'), b.st) : act === 'changer le code' ? b.setPin(b.st, '5317') : put(b, b.st, '2026-06-01', 'x'));
+  const c = await fresh('2846'); ok(note(c.st) === 'vrai' && (act === 'bon ancien code' || b.stale > 0), `code changé dans une copie, « ${act} » dans l'autre : le nouveau code ouvre toujours le carnet`);
+  ok(note((await fresh('2468')).st) === 'faux', `… et le faux code aussi (${act})`);
+}
+{
+  const [a, s] = await setup('1379'), b = await fresh('1379'); await a.setDecoy('2468', mk('faux'), s); await put(b, b.st, '2026-06-02', 'b');
+  ok((await fresh('1379')).hasDecoy() && b.hasDecoy(), 'faux code créé ailleurs : pas oublié par l\'autre copie');
+  await b.checkPin('0000'); ok(note((await fresh('2468')).st) === 'faux', '… et toujours valable après un mauvais code');
+  const [c, sc] = await setup(), d = await fresh(); await put(c, sc, '2026-06-01', 'de C'); await d.setPin(d.st, '1379'); ok(note((await fresh('1379')).st, '2026-06-01') === 'de C', 'poser un code n\'efface pas ce que l\'autre copie a écrit');
+  const [e, se] = await setup('1379'), f = await copy(); await e.removePin(se); ok(await f.unlockPin('1379') === null && f.stale > 0, 'code retiré ailleurs : l\'écran verrouillé se recharge au lieu de dire « code incorrect »');
+  const [g] = await setup(), h = await fresh(); await g.wipe(); const i = await copy(); await i.create(mk('neuf')); await put(h, h.st, '2026-06-01', 'fantôme'); ok(note((await fresh()).st) === 'neuf' && h.stale > 0, 'tout effacé ailleurs : l\'ancienne copie n\'écrit pas par-dessus');
+}
+/* ---------- Erreurs de code et horloge ---------- */
+{
+  const [a] = await setup('1379', '2468'); await a.lock(); for (let i = 0; i < 4; i++) await a.unlockPin('0000');
+  await a.unlockPin('2468'); await a.lock(); await a.unlockPin('0000');
+  ok(a.lockedFor() > 0 && await a.unlockPin('1379') === null, 'le faux code ne remet pas les essais à zéro');
+  const now = Date.now; Date.now = () => now() + 3600e3; ok(a.lockedFor() > 0, 'avancer l\'heure du téléphone n\'efface pas l\'attente'); Date.now = now;
+  const [b] = await setup('1379'); await b.lock(); Date.now = () => now() + 365 * 864e5; for (let i = 0; i < 5; i++) await b.unlockPin('0000'); Date.now = now;
+  const c = await copy(); ok(c.lockedFor() > 0 && c.lockedFor() <= 30, 'date déréglée puis corrigée : attente normale');
+  const [z] = await setup('1379'); await z.lock(); Date.now = () => now() + 365 * 864e5; for (let i = 0; i < 5; i++) await z.unlockPin('0000'); Date.now = now; z.lockedFor();
+  const pn = performance.now.bind(performance); performance.now = () => pn() + 40e3; Date.now = () => now() + 40e3; ok(z.lockedFor() === 0 && note(await z.unlockPin('1379')) === 'vrai', 'date corrigée sans fermer l\'app : l\'attente se termine aussi'); performance.now = pn; Date.now = now;
+  const [y] = await setup('1379'); await y.lock(); for (let i = 0; i < 5; i++) await y.unlockPin('0000');
+  Date.now = () => now() + 40e3; const d = await copy(); ok(d.lockedFor() === 0 && note(await d.unlockPin('1379')) === 'vrai', '… et elle se termine vraiment'); Date.now = now;
+}
+/* ---------- Verrou pendant une écriture ---------- */
+{
+  const [a, s] = await setup('1379', '2468'); s.days['2026-07-01'] = { note: 'avant', u: 1 }; a.save(s); const p = a.lock(); s.days['2026-07-02'] = { note: 'juste après', u: 1 }; a.save(s); await p; await sleep(400);
+  const d = await a.unlockPin('2468'); ok(!note(d, '2026-07-01') && !note(d, '2026-07-02') && note(d) === 'faux', 'rien du vrai carnet ne passe dans l\'autre'); await sleep(400); await a.lock();
+  const v = await a.unlockPin('1379'); ok(note(v, '2026-07-01') === 'avant' && note(v, '2026-07-02') === 'juste après', 'la saisie faite au moment du verrou est gardée');
+}
+console.log(bad ? `${bad} échec(s) sur ${n}` : `Stockage OK (${n})`);
+process.exit(bad ? 1 : 0);

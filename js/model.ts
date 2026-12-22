@@ -100,6 +100,7 @@ export interface Settings {
   plus?: boolean; // Nacre+ activé (test, pas de paiement pour l'instant)
   palette?: 'perle' | 'lagon' | 'sauge' | 'aurore' | 'nuit'; // couleurs de l'app (Nacre+)
   quickExit?: boolean; // bouton « sortie rapide » toujours visible
+  lastDay?: string; // dernier jour d'ouverture (garde-fou de l'effacement automatique)
   autoErase?: number; // effacer les jours de plus de N ans (0 = jamais)
   textSize?: number; // 0 normale · 1 grande · 2 très grande (0.66)
   seenLog?: string; // dernière version (x.y) dont les nouveautés ont été vues
@@ -126,6 +127,7 @@ export interface State {
   alerts: { dismissed: Record<string, string>; log: { id: string; at: string; key: string }[] };
   periodDone?: string; // début des règles déclarées « finies »
   demo?: boolean;
+  decoyOn?: boolean; // un faux code est choisi (connu du vrai carnet seulement)
 }
 
 export const SYMPTOMS = ['cramps', 'headache', 'bloating', 'breasts', 'acne', 'fatigue', 'digestive', 'cravings', 'backache', 'nausea'];
@@ -202,6 +204,8 @@ export function normalize(s: any): State {
   if (pr.birthYear !== undefined && !(Number.isInteger(pr.birthYear) && pr.birthYear >= 1900 && pr.birthYear <= 2100)) delete pr.birthYear;
   for (const k of ['contraYears', 'injWeeks']) if (pr[k] !== undefined && !(typeof pr[k] === 'number' && pr[k] > 0 && pr[k] < 100)) delete pr[k];
   if (pr.pillStock !== undefined && !(obj(pr.pillStock) && Number.isFinite(pr.pillStock.n) && isIso(pr.pillStock.from))) delete pr.pillStock;
+  // Identifiants repris dans des attributs HTML : lettres, chiffres et tirets seulement.
+  for (const k of ['moments', 'myRem', 'visits']) if (Array.isArray(st[k])) for (const x of st[k]) if (!/^[\w-]{1,40}$/.test(x.id)) x.id = 'x' + Math.random().toString(36).slice(2, 10);
   const alerts = typed(d.alerts, s.alerts);
   alerts.log = alerts.log.filter((l: any) => l && typeof l === 'object' && typeof l.id === 'string');
   return {

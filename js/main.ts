@@ -1,6 +1,6 @@
 // Démarrage de Nacre : chargement chiffré, verrouillage automatique, fonctionnement hors ligne.
 import '../styles.css';
-import { S, listen, render, lockApp, toast } from './app.ts';
+import { S, dropUndo, listen, render, lockApp, onLock, toast } from './app.ts';
 import { getLang, guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
 import { OLD_HOST, NEW_HOME, today } from './core.ts';
 import { defaultState } from './model.ts';
@@ -87,6 +87,12 @@ let hiddenAt = 0;
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) {
     hiddenAt = Date.now();
+    const at = S.sheets[S.sheets.length - 1]?.type;
+    if (S.state && !S.locked && store.isProtected()) {
+      // Contenu masqué tout de suite : l'aperçu des applications récentes ne montre rien.
+      document.body.classList.add('veiled');
+      if (S.state.settings.autolock === 0 && at !== 'import' && at !== 'export') { await lockApp().catch(() => {}); return; }
+    }
     await store.flush();
     return;
   }
@@ -94,11 +100,38 @@ document.addEventListener('visibilitychange', async () => {
   // Retour du sélecteur de fichier ou du partage pendant une sauvegarde : on laisse finir (5 min max).
   const top = S.sheets[S.sheets.length - 1]?.type;
   const fileFlow = (top === 'import' || top === 'export') && away < 300000;
-  if (!S.locked && S.state && store.isProtected() && hiddenAt && away >= S.state.settings.autolock * 1000 && !fileFlow) {
-    await lockApp();
+  const due = !S.locked && S.state && store.isProtected() && hiddenAt && away >= S.state.settings.autolock * 1000 && !fileFlow;
+  // Jamais d'écran vide, quoi qu'il arrive ; mais jamais le carnet non plus si le verrou était dû.
+  setTimeout(() => { if (document.hidden || !document.body.classList.contains('veiled')) return; if (due && !S.locked) location.reload(); else document.body.classList.remove('veiled'); }, 3000);
+  if (due) {
+    await lockApp().catch((e) => { console.error(e); location.reload(); });
   }
+  document.body.classList.remove('veiled');
+  await syncCopies();
   refreshDay();
 });
+
+// Nacre ouverte deux fois (onglet et app installée) : les deux copies partagent les mêmes données (0.85).
+// Au retour, on relit ce que l'autre a écrit ; à l'écriture, store.ts fusionne ; un verrouillage vaut pour toutes les copies.
+store.setConflictHandlers(() => { dropUndo(); setTimeout(() => { if (S.state && !S.locked) render(); }, 0); }, () => location.reload());
+let syncing = false;
+async function syncCopies() {
+  if (S.locked && !syncing) { await store.peek().catch(() => {}); if (S.locked) render(); return; }
+  if (S.locked || !S.state || syncing) return;
+  syncing = true;
+  try {
+    const c = await store.changed().catch(() => 'same' as const);
+    if (S.locked || !S.state) return;
+    if (c === 'stale' || (c === 'newer' && !(await store.catchUp(S.state)))) location.reload();
+  } finally { syncing = false; }
+}
+window.addEventListener('focus', () => { syncCopies(); }); // deux fenêtres visibles côte à côte
+try {
+  const bc = new BroadcastChannel('nacre');
+  let fromOther = false;
+  bc.onmessage = async () => { if (S.locked || !S.state || !store.isProtected()) return; fromOther = true; await lockApp(); fromOther = false; };
+  onLock(() => { if (!fromOther) bc.postMessage('lock'); });
+} catch { /* navigateur ancien */ }
 
 // 0.70.36 : l'app restée ouverte d'un jour à l'autre (arrière-plan, ou passage de minuit) affichait encore
 // « aujourd'hui » à la date de la veille. On redessine quand le jour change, sauf pendant une saisie (fiche ouverte :

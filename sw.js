@@ -3,6 +3,8 @@
 const VERSION = 'nacre-dev';
 const FILES = [];
 const OLD = /^nacre-0\.[0-8]\.\d+$/;
+// Les versions d'avant la 0.85 écrivaient sans vérifier : aucune ne doit rester ouverte à côté de la nouvelle.
+const UNSAFE = /^nacre-0\.([0-7]?\d|8[0-4])\.\d+$/;
 let migrating = false;
 self.addEventListener('install', (e) => {
   // Fichiers frais du serveur. La nouvelle version attend : l'app propose « Mettre à jour » (jamais de rechargement surprise).
@@ -13,7 +15,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('message', (e) => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('nacre-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  e.waitUntil(caches.keys().then((ks) => { if (ks.some((k) => UNSAFE.test(k))) migrating = true; return Promise.all(ks.filter((k) => k.startsWith('nacre-') && k !== VERSION).map((k) => caches.delete(k))); }).then(() => self.clients.claim())
     // Venant d'une vieille version : on recharge les pages ouvertes pour afficher la nouvelle tout de suite.
     .then(() => migrating && self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.navigate(c.url).catch(() => {})))));
 });

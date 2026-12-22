@@ -1,27 +1,49 @@
 // Protections en plus (0.18.0, nuit du 2026-12-21) : faux code, sortie rapide, effacement automatique.
 // Pensé pour les situations où quelqu'un pourrait forcer l'accès au téléphone. Tout reste gratuit.
 import { S, on, sheetView, commit, closeSheet, replaceSheet, toast, lockApp, onRender } from './app.ts';
-import { addDays, today } from './core.ts';
+import { addDays, diff, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 import { normalize, type State } from './model.ts';
 import { demoDays } from './data.ts';
 import * as store from './store.ts';
+import { analyze } from './cycles.ts';
+import { currentMinor } from './changelog.ts';
 
 /* ---------- Faux code ---------- */
-/** Le second carnet : une app d'apparence normale, avec quelques règles plausibles, sans les vraies données. */
+/** Le second carnet : une app d'apparence normale, avec des règles plausibles et propres à lui, sans les vraies données. */
 function decoyState(): State {
-  const s = normalize(null);
+  const s = normalize(null), me = S.state?.settings;
   s.onboarded = true;
-  s.days = demoDays();
-  s.settings.theme = S.state.settings.theme;
-  s.settings.lang = S.state.settings.lang;
-  s.settings.ringHint = true;
+  s.days = demoDays(1 + Math.floor(Math.random() * 1e6));
+  s.created = Object.keys(s.days).sort()[0] || s.created;
+  if (me) for (const k of ['theme', 'lang', 'discreet', 'textSize', 'quickExit', 'autolock', 'palette', 'plus'] as const) if (me[k] !== undefined) (s.settings as any)[k] = me[k];
+  Object.assign(s.settings, { ringHint: true, fertileAck: true, seenLog: currentMinor(), lastExport: Date.now() - 9 * 864e5 });
   return s;
+}
+store.setDecoyText(() => JSON.stringify(decoyState()));
+/** À l'ouverture de l'autre carnet : il continue de vivre (règles récentes, mêmes réglages d'affichage), sinon il paraîtrait abandonné. */
+export function freshenDecoy(s: State) {
+  s.settings.seenLog = currentMinor();
+  try {
+    s.settings.discreet = localStorage.getItem('nacre-d') === '1';
+    s.settings.textSize = Number(localStorage.getItem('nacre-z')) || 0;
+    const th = localStorage.getItem('nacre-t'); if (th === 'light' || th === 'dark' || th === 'auto') s.settings.theme = th;
+    const l = localStorage.getItem('nacre-l'); if (l) s.settings.lang = l;
+  } catch {}
+  if (!s.onboarded) return;
+  const T = today(), a = analyze(s, T);
+  let st = a.lastStart, n = 0;
+  while (st && n++ < 40) {
+    st = addDays(st, Math.max(21, Math.round(a.len + (Math.random() - 0.5) * 3)));
+    if (st > T) break;
+    (['medium', 'heavy', 'medium', 'light'] as const).forEach((flow, i) => { const d = addDays(st!, i); if (d <= T) s.days[d] = { ...(s.days[d] || {}), flow, u: Date.now() }; });
+  }
+  store.save(s);
 }
 sheetView('decoy', (sh) => {
   const len = store.getMeta()?.pin?.len || 4;
-  const has = store.hasDecoy() && !store.isDecoy();
+  const has = store.hasDecoy();
   if (!sh.step && has) {
     return `<h2>${t('Faux code')}</h2>
     <p class="muted">${t('Un faux code est enregistré. Tapé sur l\'écran de verrouillage, il ouvre un carnet sans tes vraies données.')}</p>
@@ -48,11 +70,13 @@ on('decoy-save', async () => {
   if (!new RegExp(`^\\d{${len}}$`).test(v)) return replaceSheet({ ...sh, err: t('Le faux code doit faire {n} chiffres.', { n: len }) });
   if (v === old) return replaceSheet({ ...sh, err: t('Le faux code doit être différent de ton vrai code.') });
   if (!(await store.checkPin(old))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
-  if (!store.isDecoy()) await store.setDecoy(v, decoyState());
+  try { await store.setDecoy(v, decoyState(), S.state); } catch { return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
+  commit();
   closeSheet();
   toast(t('Faux code enregistré.'));
 });
-on('decoy-off', async () => { await store.removeDecoy(); closeSheet(); toast(t('Faux code retiré.')); });
+on('decoy-off', async () => { try { await store.removeDecoy(S.state); } catch { return toast(t('Impossible d\'enregistrer sur ce téléphone. Réessaie.')); }
+  commit(); closeSheet(); toast(t('Faux code retiré.')); });
 
 /* ---------- Sortie rapide ---------- */
 // Un bouton toujours visible en haut de l'écran : l'app se verrouille et laisse place à une page web neutre.
@@ -84,8 +108,16 @@ function purge() {
   if (key === lastPurge) return;
   lastPurge = key;
   const cut = addDays(today(), -365 * s.settings.autoErase);
+  // Date du téléphone déréglée, ou très longue absence : on demande avant d'effacer (c'est définitif).
+  const seen = s.settings.lastDay || Object.keys(s.days).sort().pop(), jump = !!seen && Math.abs(diff(seen, today())) > 200;
   const old = Object.keys(s.days).filter((d) => d < cut);
-  if (!old.length) return;
-  commit((st) => { for (const d of old) delete st.days[d]; });
+  if (old.length && jump && !confirm(t('La date du téléphone a beaucoup changé depuis ta dernière visite. Effacer {n} jours anciens ?', { n: old.length }))) return;
+  if (!old.length && seen === today()) return;
+  commit((st) => {
+    st.settings.lastDay = today();
+    for (const d of old) delete st.days[d];
+    if (st.alerts.log.some((l) => l.at < cut)) st.alerts.log = st.alerts.log.filter((l) => l.at >= cut);
+    if (st.settings.visits?.some((v) => v.date < cut)) st.settings.visits = st.settings.visits.filter((v) => v.date >= cut);
+  });
 }
 onRender(() => { if (S.state && !S.locked && S.state.settings.autoErase) setTimeout(purge, 0); });

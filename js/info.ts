@@ -82,12 +82,12 @@ const pages: Record<string, () => string> = {
     <p><b>${t('Nacre ne voit rien.')}</b> ${t('Tout ce que tu notes reste sur ce téléphone, chiffré. Il n\'y a pas de compte, pas de serveur qui reçoit tes données, pas de publicité, pas d\'outil de mesure d\'audience, pas de traceur.')}</p>
     <ul>
     <li>${t('Tes données sont chiffrées (AES-256) dans la mémoire du navigateur de ce téléphone.')}</li>
-    <li>${t('Avec un code, la clé de chiffrement est elle-même protégée par ce code.')}</li>
-    <li>${t('L\'app ne fait aucune connexion après son installation : une règle de sécurité du navigateur bloque toute connexion vers l\'extérieur.')}</li>
-    <li>${t('Les sauvegardes .nacre sont chiffrées avec le mot de passe que tu choisis. Sans lui, personne ne peut les lire, pas même nous.')}</li>
+    <li>${t('Avec un code, la clé de chiffrement est elle-même protégée par ce code. Six chiffres protègent bien mieux que quatre.')}</li>
+    <li>${t('Tes données ne sont jamais envoyées. L\'app contacte seulement son hébergeur (GitHub) pour chercher les mises à jour : il voit alors une adresse internet, comme n\'importe quel site, jamais ce que tu notes.')}</li>
+    <li>${t('Les sauvegardes .nacre sont chiffrées avec le mot de passe que tu choisis. Choisis-le long : c\'est lui qui les protège, et nous ne pouvons pas le retrouver.')}</li>
     <li>${t('Tes données ne seront jamais vendues, ni partagées, ni utilisées pour de la publicité.')}</li>
     </ul>
-    <p class="small">${t('Limite honnête : quelqu\'un qui a ton téléphone déverrouillé et connaît ton code peut ouvrir Nacre. Le verrou de ton téléphone reste la première protection.')}</p></div>`,
+    <p class="small">${t('Limite honnête : sans code, toute personne qui a ton téléphone déverrouillé peut ouvrir Nacre. Un code court arrête une personne, pas un ordinateur qui aurait copié tout le contenu du téléphone. Si tu actives le déverrouillage par le téléphone, qui connaît le code du téléphone peut ouvrir Nacre. Le verrou de ton téléphone reste la première protection.')}</p></div>`,
   faq: () => `<h2>${t('Questions fréquentes')}</h2><div class="prose">
     <h3>${t('Pourquoi une fourchette et pas une date ?')}</h3><p>${t('Aucun cycle n\'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.')}</p>
     <h3>${t('Mes données sont-elles sauvegardées ?')}</h3><p>${t('Elles sont enregistrées sur ce téléphone, chiffrées. Elles ne partent nulle part. Si tu perds ton téléphone ou si tu effaces les données du navigateur, elles disparaissent : crée régulièrement une sauvegarde chiffrée (Réglages, puis Sauvegarder).')}</p>
@@ -116,7 +116,7 @@ sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();
   return `<h2>${t('Journal des alertes')}</h2>
   <p class="muted">${t('Les messages santé affichés par Nacre, avec leur date.')}</p>
-  ${log.length ? `<section class="list glass" style="margin-top:12px">${log.map((l) => `<div class="li"><span class="lt"><b>${t(ALERT_LABELS[l.id] || l.id)}</b><small>${fmtShort(l.at)}</small></span></div>`).join('')}</section>` : `<p class="small">${t('Aucun message pour l\'instant.')}</p>`}
+  ${log.length ? `<section class="list glass" style="margin-top:12px">${log.map((l) => `<div class="li"><span class="lt"><b>${esc(t(ALERT_LABELS[l.id] || l.id))}</b><small>${fmtShort(l.at)}</small></span></div>`).join('')}</section>` : `<p class="small">${t('Aucun message pour l\'instant.')}</p>`}
   <button class="btn soft" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button>`;
 });
 
@@ -135,7 +135,7 @@ export function reportHtml() {
     const fl = maxFlow(s, c.period);
     return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : ''}</td><td>${c.period.len}</td><td>${flowLabel((['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const)[fl])}</td><td>${painLabel(maxPain(s, c.period.start, c.period.end))}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
-  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${t(ALERT_LABELS[l.id] || l.id)}</li>`).join('');
+  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
   return `<h1>${t('Résumé du cycle menstruel')}</h1>
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>

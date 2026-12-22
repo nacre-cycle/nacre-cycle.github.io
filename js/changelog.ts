@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.85', [t('Tes données mieux protégées : Nacre ouverte deux fois (onglet et app) ne peut plus rien écraser, et le contenu est masqué dès que tu quittes l\'app.'), t('Faux code renforcé : il est maintenant bien plus difficile à distinguer du vrai.')]],
   ['0.84', [t('Textes de santé relus et complétés avec des sources publiques : signes d\'urgence, grossesse, contraception d\'urgence, migraines, durée de port des protections, horaires des numéros d\'aide.')]],
   ['0.83', [t('Grossesse : l\'accueil va à l\'essentiel, avec l\'étape en cours et la suivante. Toute la frise reste à un toucher.')]],
   ['0.82', [t('Accueil plus court : tes prochaines règles en premier, le reste ensuite.')]],

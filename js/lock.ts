@@ -9,6 +9,7 @@ import { CONTRAS, contraBody, modeHelp } from './settings.ts';
 import { bg } from './today.ts';
 import * as store from './store.ts';
 import { currentMinor } from './changelog.ts';
+import { freshenDecoy } from './safety.ts';
 
 /* ---------- Verrou ---------- */
 let pin = '';
@@ -47,6 +48,7 @@ view('lock', () => {
 });
 
 async function unlocked(st: any) {
+  if (store.isDecoy()) freshenDecoy(st);
   S.state = st;
   S.locked = false;
   pin = '';
@@ -63,8 +65,8 @@ on('lk-key', async (el) => {
   if (pin.length < len) return render();
   busy = true;
   render();
-  const st = await store.unlockPin(pin);
-  busy = false;
+  let st: any = null;
+  try { st = await store.unlockPin(pin); } catch (e) { console.error(e); toast(t('Nacre n\'a pas pu lire ses données. Ferme et rouvre l\'app.')); } finally { busy = false; }
   if (st) return unlocked(st);
   pin = '';
   err = true;
@@ -108,7 +110,7 @@ view('onboarding', () => {
     return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
       <span class="pearl big" aria-hidden="true"></span>
       <h1 class="center">${t('Bienvenue dans Nacre')}</h1>
-      <p class="center muted" style="font-size:17px">${t('Tes données restent sur ton téléphone. Personne d\'autre ne peut les lire.')}</p>
+      <p class="center muted" style="font-size:17px">${t('Tes données restent sur ton téléphone. Elles ne sont jamais envoyées.')}</p>
       <ul class="bullets">
         <li>${icon('shield')}<span>${t('Tout est chiffré sur ton téléphone. Pas de compte, pas de publicité, pas de traceur.')}</span></li>
         <li>${icon('calendar')}<span>${t('Note tes règles en un geste : Nacre apprend ton rythme et te donne des prévisions honnêtes, en fourchette.')}</span></li>
@@ -244,7 +246,7 @@ async function commitOnboarding(d: any) {
   if (HORMONAL.includes(p.contra)) s.settings.fertile = true;
   s.onboarded = true;
   s.settings.seenLog = currentMinor();
-  if (d.pin) await store.setPin(s, d.pin);
+  if (d.pin && !(store.forcedLen() && d.pin.length !== store.forcedLen())) { try { await store.setPin(s, d.pin); } catch { toast(t('Impossible d\'enregistrer sur ce téléphone. Réessaie.')); } }
   commit();
 }
 void CONTRAS;
