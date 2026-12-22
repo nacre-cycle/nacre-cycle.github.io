@@ -10,6 +10,7 @@ import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
 import { moreEntry } from './more.ts';
 import { detailBtn, dropDetail } from './pain.ts';
+import { NOAINS } from './library.ts';
 import { usualKeys } from './ringtouch.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
@@ -82,7 +83,7 @@ sheetView('day', (sh) => {
   }
   if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;
   if (p.contra === 'pill') more += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
-  if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>`;
+  if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>${p.mode === 'pregnancy' && d.meds?.includes('antiinflam') ? `<p class="small" style="color:var(--danger)" role="status">${NOAINS()}</p>` : ''}`;
 
   return `<div class="shead">
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, -1)}" aria-label="${t('Jour précédent')}">${icon('left')}</button>

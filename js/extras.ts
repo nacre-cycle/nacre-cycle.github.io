@@ -1,5 +1,6 @@
 // Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
+import { NOAINS } from './library.ts';
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -37,9 +38,9 @@ export function contraReminders(s: State, a: Analysis): string {
     if (now) out += card(t('Aujourd\'hui'), now + '.');
     else if (next) out += card(t('Demain'), next + '.');
   }
-  // Anneau et patch en continu : changement toutes les 4 semaines (anneau) ou chaque semaine (patch).
+  // Anneau et patch en continu : changement toutes les 3 semaines (anneau, notice : au-delà de 4 la protection peut baisser) ou chaque semaine (patch).
   if ((p.contra === 'ring' || p.contra === 'patch') && p.regimen === 'cont' && p.packStart) {
-    const every = p.contra === 'ring' ? 28 : 7;
+    const every = p.contra === 'ring' ? 21 : 7;
     const n = diff(p.packStart, T);
     if (n >= 0) {
       const left = (every - (n % every)) % every;
@@ -210,7 +211,7 @@ sheetView('kicks', (sh) => {
     : `<button class="btn" data-a="kick-start" style="margin-top:14px">${t('Commencer à compter')}</button>`;
   if (sh.start) setTimeout(tick, 0);
   return `<h2>${t('Mouvements du bébé')}</h2>
-  <p class="muted">${t('Installe-toi au calme, à un moment où ton bébé bouge d\'habitude, et touche le bouton à chaque mouvement. Beaucoup de personnes comptent le temps qu\'il faut pour sentir 10 mouvements.')}</p>
+  <p class="muted">${t('Installe-toi au calme, à un moment où ton bébé bouge d\'habitude, et touche le bouton à chaque mouvement. Il n\'y a pas de nombre normal : l\'important est de connaître le rythme habituel de ton bébé.')}</p>
   ${run}
   ${done.length ? `<h3>${t('Aujourd\'hui')}</h3><div class="chips">${done.map((k) => `<span class="chip">${fmtTime(k.t)} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}</span>`).join('')}</div>` : ''}
   <p class="small" style="margin-top:14px;color:var(--danger)">${t('Si ton bébé bouge moins que d\'habitude, ou si tu as un doute, contacte ta maternité sans attendre, même la nuit.')}</p>`;
@@ -245,7 +246,8 @@ sheetView('contr', (sh) => {
     : `<button class="kickbtn" data-a="contr-start">${t('Début')}</button>`}</div>
   ${regular ? `<section class="card glass alert urgent"><b>${t('Contractions régulières et rapprochées')}</b><p class="small" style="margin:4px 0 0">${t('Suis les consignes de ta maternité, ou appelle-la maintenant.')}</p></section>` : ''}
   ${rows ? `<section class="list glass">${rows}</section><div class="center"><button class="link" style="color:var(--ink2)" data-a="contr-clear">${t('Effacer la liste d\'aujourd\'hui')}</button></div>` : ''}
-  <p class="small" style="margin-top:14px;color:var(--danger)">${t('Perte de liquide, saignement, fièvre, douleur continue ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.')}</p>`;
+  <p class="small" style="margin-top:14px;color:var(--danger)"><b>${t('Avant 37 SA, des contractions régulières, même espacées : appelle ta maternité sans attendre.')}</b></p>
+  <p class="small" style="margin-top:8px;color:var(--danger)">${t('Perte de liquide, saignement, fièvre, douleur continue, maux de tête qui durent, troubles de la vue ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.')}</p>`;
 });
 on('contr-start', () => { top().start = Date.now(); render(); if (navigator.vibrate) navigator.vibrate(20); });
 on('contr-stop', () => {
@@ -287,7 +289,7 @@ export const healthPages: Record<string, () => string> = {
       ['pcos', t('Syndrome des ovaires polykystiques (SOPK)')], ['peri', t('Périménopause')],
     ].map(([k, l]) => `<button class="li" data-a="open" data-sheet="info" data-page="${k}">${icon('book')}<span class="lt"><b>${l}</b></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>`,
   pain: () => `<h2>${t('Règles douloureuses et endométriose')}</h2><div class="prose">
-    <p>${t('Des crampes pendant les règles sont fréquentes. La chaleur (bouillotte), le mouvement doux et certains antidouleurs en vente libre soulagent souvent.')}</p>
+    <p>${t('Des crampes pendant les règles sont fréquentes. La chaleur (bouillotte), le mouvement doux et certains antidouleurs en vente libre soulagent souvent.')} ${NOAINS()}</p>
     <p><b>${t('Une douleur qui t\'empêche d\'aller en cours, au travail ou de dormir n\'est pas « normale ».')}</b> ${t('Elle peut avoir une cause, comme l\'endométriose, qui touche environ une personne réglée sur dix et met souvent des années à être reconnue.')}</p>
     <p>${t('Signes qui méritent d\'en parler : douleur qui résiste aux antidouleurs habituels, douleur pendant les rapports, en allant aux toilettes pendant les règles, ou douleur qui s\'aggrave avec les années.')}</p>
     <p>${t('Le rapport de Nacre (Historique) aide à montrer l\'intensité et la fréquence de tes douleurs.')}</p></div>`,

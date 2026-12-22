@@ -55,10 +55,12 @@ const pages: Record<string, () => string> = {
   emergency: () => `<h2>${icon('sos', 22)} ${t('Signes d\'urgence')}</h2><div class="prose">
     <p>${t('Consulte en urgence (ou appelle le 15, ou le 112 depuis n\'importe quel pays d\'Europe) si :')}</p>
     <ul><li>${t('tu traverses une protection toutes les heures pendant plusieurs heures ;')}</li>
-    <li>${t('tu as des caillots plus gros qu\'une pièce de 2 € ;')}</li>
+    <li>${t('tu as des caillots plus gros qu\'une pièce de 2 € et un flux qui ne ralentit pas ;')}</li>
     <li>${t('tu as un malaise, des vertiges ou un essoufflement avec des saignements abondants ;')}</li>
     <li>${t('tu as une douleur très violente et brutale dans le ventre ;')}</li>
-    <li>${t('tu saignes pendant une grossesse.')}</li></ul>
+    <li>${t('tu as une forte fièvre, une éruption, des vomissements ou un malaise pendant tes règles : retire d\'abord ta protection interne ;')}</li>
+    <li>${t('tu saignes pendant une grossesse ;')}</li>
+    <li>${t('tu es enceinte, avec des maux de tête qui durent, des troubles de la vue, une douleur forte sous les côtes, un gonflement rapide, une perte de liquide ou un bébé qui bouge moins.')}</li></ul>
     <div class="telrow">${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:15">${icon('phone', 18)} ${t('Appeler le {n}', { n: '15' })}</a>` : ''}<a class="btn soft tel-btn" href="tel:112">${icon('phone', 18)} ${t('Appeler le {n}', { n: '112' })}</a></div>
     <p>${t('Nacre ne remplace pas un avis médical. En cas de doute, il vaut toujours mieux demander.')}</p></div>`,
   late: () => `<h2>${t('Un retard de règles')}</h2><div class="prose">
@@ -70,7 +72,7 @@ const pages: Record<string, () => string> = {
     <p>${t('Les seuils utilisés par Nacre viennent de références médicales reconnues :')}</p>
     <ul>
     <li><b>FIGO 2018</b> (Munro et al., Int J Gynecol Obstet) : ${t('un cycle adulte dure en général de 24 à 38 jours, avec au plus 8 jours de règles, et varie de 7 à 9 jours au plus d\'un cycle à l\'autre selon l\'âge.')}</li>
-    <li><b>ACOG</b>, Committee Opinion 651 : ${t('chez les adolescentes, les cycles durent souvent de 21 à 45 jours, et l\'irrégularité est fréquente les premières années.')}</li>
+    <li><b>ACOG</b>, Committee Opinion 651 : ${t('à l\'adolescence, les cycles durent souvent de 21 à 45 jours, et l\'irrégularité est fréquente les premières années.')}</li>
     <li><b>Bull et al. 2019</b>, npj Digital Medicine (612 613 cycles) : ${t('la phase après l\'ovulation dure en moyenne 12 à 13 jours, et la durée des cycles varie beaucoup d\'une personne à l\'autre.')}</li>
     <li><b>Wilcox et al. 1995</b>, NEJM : ${t('la fenêtre fertile compte 6 jours : les 5 jours avant l\'ovulation et le jour de l\'ovulation.')}</li>
     <li><b>Mayo Clinic, StatPearls (NCBI)</b> : ${t('signes de règles abondantes, absence de règles (Nacre conseille de consulter après 3 mois).')}</li>

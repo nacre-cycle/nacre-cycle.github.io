@@ -76,7 +76,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Retard : fin de la fourchette + 5 jours.
   if (a.kind === 'normal' && !pp && !peri && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
-    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Ça peut venir du stress, d\'un voyage, d\'une maladie, du sport, d\'un changement de poids, ou d\'une grossesse. Si une grossesse est possible, un test peut te rassurer.', link: 'late', p: { n: a.late } });
+    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Ça peut venir du stress, d\'un voyage, d\'une maladie, du sport, d\'un changement de poids, ou d\'une grossesse. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 
   // Plus de règles depuis 90 jours.

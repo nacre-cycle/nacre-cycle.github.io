@@ -32,7 +32,8 @@ export const libPages2: Record<string, () => string> = {
       t('après la ménopause (plus de 12 mois sans règles) : tout saignement doit être vu par un ou une médecin ;'),
       t('s\'il est possible que tu sois enceinte : fais un test de grossesse.'),
     ]) +
-    P(t('<b>Sans attendre</b> : saignement abondant avec une douleur forte d\'un côté du ventre, malaise ou vertiges, en particulier en cas de grossesse possible. Appelle le 15 ou le 112.')) +
+    P(t('Plus rarement, ces saignements peuvent être le signe d\'un cancer : c\'est pour cela qu\'il faut les faire vérifier.')) +
+    P(t('<b>Sans attendre</b> : appelle le 15 ou le 112 si tu as une douleur forte et soudaine au ventre, un malaise, des vertiges, une douleur au bout de l\'épaule ou un saignement très abondant. Si une grossesse est possible et que tu as mal au ventre, consulte le jour même, même si tu saignes peu.')) +
     P(t('Dans Nacre, note ces jours en « Spotting ». Ils ne comptent pas comme des règles dans les prévisions, et tu pourras les montrer en consultation.'))),
 
   iron: () => page(t('Fer et règles abondantes'),
@@ -64,8 +65,9 @@ export const libPages2: Record<string, () => string> = {
       t('en parler à un ou une médecin : des traitements de crise existent, et parfois un traitement court pris juste avant les règles ;'),
       t('dormir et manger à heures régulières, boire assez, surtout les jours à risque.'),
     ]) +
-    P(t('<b>Contraception</b> : si tu as des migraines avec aura (troubles de la vue ou des sensations avant la douleur), les pilules avec œstrogènes sont en général déconseillées, à cause du risque d\'AVC. Signale-le toujours à la personne qui te prescrit une contraception.')) +
-    P(t('<b>Sans attendre</b> : mal de tête brutal et très intense, ou avec faiblesse d\'un côté du corps, difficulté à parler, confusion, fièvre et raideur de la nuque. Appelle le 15 ou le 112.'))),
+    P(t('<b>Contraception</b> : si tu as des migraines avec aura (troubles de la vue ou des sensations avant la douleur), les contraceptions avec œstrogènes (certaines pilules, le patch, l\'anneau) sont contre-indiquées, à cause du risque d\'AVC. Si tu en utilises une, parles-en vite à un ou une professionnelle de santé : d\'autres contraceptions sont possibles.')) +
+    P(t('Évite de prendre des antidouleurs plus de 8 jours par mois : en prendre trop souvent peut entretenir les maux de tête.')) +
+    P(t('<b>Sans attendre</b> : mal de tête brutal et très intense, ou avec faiblesse d\'un côté du corps, difficulté à parler, perte de la vue ou vision double, confusion, convulsions, fièvre et raideur de la nuque, ou après un choc à la tête. Appelle le 15 ou le 112.'))),
 
   ivg: () => page(t('L\'IVG en France'),
     P(t('En France, toute personne enceinte peut demander une interruption volontaire de grossesse (IVG), quel que soit son âge. C\'est sa décision, et elle n\'a pas à se justifier. Depuis 2024, cette liberté est inscrite dans la Constitution.')) +
@@ -73,7 +75,7 @@ export const libPages2: Record<string, () => string> = {
     UL([
       t('<b>Jusqu\'à 14 semaines de grossesse</b>, soit 16 semaines après le premier jour des dernières règles (16 SA).'),
       t('<b>IVG médicamenteuse</b> : jusqu\'à 7 semaines de grossesse (9 SA). Elle se fait à l\'hôpital, ou en ville avec un ou une médecin, une sage-femme ou un centre de santé sexuelle.'),
-      t('<b>IVG instrumentale</b> (par aspiration) : jusqu\'à 14 semaines de grossesse (16 SA), dans un établissement de santé, sous anesthésie locale ou générale.'),
+      t('<b>IVG instrumentale</b> (par aspiration) : jusqu\'à 14 semaines de grossesse (16 SA), dans un établissement de santé ou certains centres de santé autorisés, sous anesthésie locale ou générale.'),
     ]) +
     P(t('Si tu penses à une IVG, prends rendez-vous vite : cela laisse le choix de la méthode. Pour les personnes majeures, il n\'y a plus de délai de réflexion obligatoire.')) +
     H(t('Gratuité et confidentialité')) +
@@ -86,6 +88,7 @@ export const libPages2: Record<string, () => string> = {
       t('le recueil de ton consentement écrit, puis l\'IVG ;'),
       t('une consultation de contrôle, 2 à 3 semaines après.'),
     ]) +
+    P(t('<b>Après l\'IVG, contacte vite l\'équipe qui te suit</b> si tu as plus de 38 °C de fièvre, une douleur très forte malgré les antidouleurs, un malaise, ou si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures. Si tu n\'arrives pas à la joindre, ou en cas de malaise, appelle le 15.')) +
     P(t('Une contraception peut commencer dès le jour de l\'IVG si tu le souhaites.')) +
     H(t('S\'informer au bon endroit')) +
     P(t('Certains sites ou numéros se présentent comme neutres mais cherchent à dissuader. Les sources officielles sont le site <b>ivg.gouv.fr</b> et le numéro national « Sexualités, contraception, IVG » : ') + TEL('0800081111', '0800 08 11 11') + t(', gratuit et anonyme.')) +
@@ -110,11 +113,11 @@ export const libPages2: Record<string, () => string> = {
     ]) +
     P(t('Ces signes peuvent indiquer une grossesse extra-utérine ou une complication, qui doivent être prises en charge en urgence.')) +
     H(t('Ensuite')) +
-    P(t('Selon la situation, on peut attendre que la grossesse s\'évacue seule, prendre un médicament ou faire une aspiration. Si ton groupe sanguin est rhésus négatif, signale-le : une injection peut être nécessaire.')) +
+    P(t('Selon la situation, on peut attendre que la grossesse s\'évacue seule, prendre un médicament ou faire une aspiration. Si ton groupe sanguin est rhésus négatif, signale-le : selon l\'âge de la grossesse, une injection est parfois proposée.')) +
     P(t('Les règles reviennent en général 4 à 6 semaines après. Une nouvelle grossesse est possible dès le cycle suivant, si tu le souhaites.')) +
     P(t('Après trois fausses couches de suite, un bilan est proposé pour en chercher la cause.')) +
     H(t('Prendre soin de toi')) +
-    P(t('La tristesse, la colère ou le sentiment de vide sont des réactions normales, même très tôt dans la grossesse. Ton ou ta partenaire peut aussi en souffrir. En France, depuis 2024, l\'arrêt de travail après une fausse couche est indemnisé sans jour de carence. Un soutien psychologique peut t\'être proposé : n\'hésite pas à le demander.'))),
+    P(t('La tristesse, la colère ou le sentiment de vide sont des réactions normales, même très tôt dans la grossesse. Ton ou ta partenaire peut aussi en souffrir. En France, depuis 2024, l\'arrêt de travail après une fausse couche est indemnisé sans jour de carence, avec un formulaire prévu pour cela : demande-le. Un soutien psychologique peut t\'être proposé : n\'hésite pas à le demander.'))),
 
   ec: () => page(t('La contraception d\'urgence'),
     P(t('Après un rapport sans contraception, ou si ta contraception a pu échouer (oubli de pilule, préservatif qui a craqué), une contraception d\'urgence peut éviter une grossesse. <b>Plus elle est prise tôt, plus elle est efficace.</b>')) +
@@ -129,9 +132,10 @@ export const libPages2: Record<string, () => string> = {
     H(t('Bon à savoir')) +
     UL([
       t('Elle n\'interrompt pas une grossesse déjà installée : ce n\'est pas une IVG.'),
-      t('Elle ne protège pas pour les rapports suivants. Utilise des préservatifs jusqu\'aux prochaines règles, et demande au pharmacien ou à la pharmacienne comment reprendre ta contraception habituelle.'),
+      t('Elle ne protège pas pour les rapports suivants. Utilise des préservatifs jusqu\'aux prochaines règles, et demande en pharmacie quand et comment reprendre ta contraception habituelle : l\'ulipristal peut rendre une pilule, un patch ou un anneau moins efficace pendant un temps.'),
       t('Si tu vomis dans les 3 heures après la prise, il faut reprendre un comprimé.'),
       t('Certains médicaments (contre l\'épilepsie, certains traitements du VIH, le millepertuis) peuvent la rendre moins efficace : signale-les.'),
+      t('Signale aussi si tu allaites, si tu as un asthme sévère ou une maladie grave du foie. Ne prends pas les deux pilules d\'urgence ensemble.'),
       t('Elle pourrait être moins efficace chez les personnes de poids élevé ; les données sont discutées. Le stérilet au cuivre n\'est pas concerné : demande conseil.'),
       t('Elle ne protège pas des infections sexuellement transmissibles : un dépistage peut être utile.'),
     ]) +
@@ -180,14 +184,14 @@ export const libPages2: Record<string, () => string> = {
     ]) +
     H(t('Violences et protection')) +
     UL([
-      TEL('3919', '3919') + t(' — <b>Violences Femmes Info</b> : pour les victimes de violences conjugales, sexuelles ou autres, et leur entourage. Anonyme, jour et nuit.'),
-      TEL('0800059595', '0800 05 95 95') + t(' — <b>Viols Femmes Informations</b> : écoute et conseils après des violences sexuelles. Anonyme.'),
+      TEL('3919', '3919') + t(' — <b>Violences Femmes Info</b> : pour les victimes de violences conjugales, sexuelles ou autres, et leur entourage. Anonyme, jour et nuit. Ce n\'est pas un numéro d\'urgence : en danger immédiat, appelle le 17 ou envoie un SMS au 114.'),
+      TEL('0800059595', '0800 05 95 95') + t(' — <b>Viols Femmes Informations</b> : écoute et conseils après des violences sexuelles. Anonyme. Du lundi au vendredi, de 10 h à 19 h.'),
       TEL('119', '119') + t(' — <b>Allô Enfance en danger</b> : si tu as moins de 18 ans et que tu es en danger, ou si tu t\'inquiètes pour un enfant. Jour et nuit.'),
     ]) +
     H(t('Sexualité, contraception, IVG')) +
     UL([
-      TEL('0800081111', '0800 08 11 11') + t(' — <b>Sexualités, contraception, IVG</b> : des réponses à tes questions, sans jugement. Anonyme.'),
-      TEL('0800235236', '0 800 235 236') + t(' — <b>Fil Santé Jeunes</b> : pour les 12 à 25 ans, sur la santé, le corps, le moral, les relations. Anonyme.'),
+      TEL('0800081111', '0800 08 11 11') + t(' — <b>Sexualités, contraception, IVG</b> : des réponses à tes questions, sans jugement. Anonyme. Du lundi au samedi, de 9 h à 20 h (métropole).'),
+      TEL('0800235236', '0 800 235 236') + t(' — <b>Fil Santé Jeunes</b> : pour les 12 à 25 ans, sur la santé, le corps, le moral, les relations. Anonyme. Tous les jours, de 9 h à 23 h.'),
     ]) +
     H(t('Le moral')) +
     UL([
@@ -231,7 +235,7 @@ export const libPages2: Record<string, () => string> = {
       t('Des crampes ou des sensations qui ressemblent au syndrome prémenstruel peuvent continuer, même sans saignement.'),
     ]) +
     H(t('La contraception')) +
-    P(t('<b>La testostérone n\'est pas une contraception.</b> L\'ovulation peut continuer, même sans règles, et une grossesse reste possible en cas de rapport pénis-vagin. De plus, la testostérone est déconseillée pendant une grossesse. Si une grossesse n\'est pas souhaitée, parles-en avec la personne qui suit ton traitement : plusieurs contraceptions sont compatibles.')) +
+    P(t('<b>La testostérone n\'est pas une contraception.</b> L\'ovulation peut continuer, même sans règles, et une grossesse reste possible en cas de rapport pénis-vagin. De plus, la testostérone peut nuire au développement du fœtus : si une grossesse est possible, fais un test et contacte vite la personne qui te suit. Si une grossesse n\'est pas souhaitée, parles-en avec la personne qui suit ton traitement : plusieurs contraceptions sont compatibles.')) +
     H(t('Quand en parler à un ou une professionnelle')) +
     UL([
       t('Des saignements qui reviennent après plusieurs mois sans règles, sans changement de traitement.'),
@@ -419,6 +423,9 @@ export const SOURCES2: Record<string, Src[]> = {
   help: [
     SP_URGENCES,
     S('Arrêtons les violences — 3919', 'https://arretonslesviolences.gouv.fr/'),
+    S('CFCV — Viols Femmes Informations', 'https://cfcv.asso.fr/'),
+    S('Fil Santé Jeunes', 'https://www.filsantejeunes.com/'),
+    S('ivg.gouv.fr — Numéro national', 'https://ivg.gouv.fr/'),
     S('Allô 119 — Enfance en danger', 'https://www.allo119.gouv.fr/'),
     N3114,
   ],

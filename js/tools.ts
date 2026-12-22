@@ -271,7 +271,7 @@ export const toolPages: Record<string, () => string> = {
     <h3>${t('Pilule progestative seule')}</h3>
     <p>${t('Le délai de tolérance est de 12 heures pour certaines (désogestrel), de 3 heures seulement pour d\'autres. Au-delà : prends-la tout de suite, continue, et utilise des préservatifs pendant 7 jours (ou la durée indiquée par la notice).')}</p>
     <h3>${t('Un rapport sans protection ?')}</h3>
-    <p>${t('Si tu as eu un rapport dans les 5 jours avant l\'oubli, la contraception d\'urgence est possible : en pharmacie, sans ordonnance (gratuite en France), le plus tôt possible.')}</p>
+    <p>${t('Si tu as eu un rapport dans les 5 jours avant l\'oubli, ou depuis, la contraception d\'urgence est possible : en pharmacie, sans ordonnance (gratuite en France), le plus tôt possible.')}</p>
     <p class="small">${t('Des vomissements ou une forte diarrhée dans les 3 à 4 heures après la prise comptent comme un oubli.')}</p></div>`,
 };
 

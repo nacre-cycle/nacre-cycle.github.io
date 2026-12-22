@@ -9,6 +9,8 @@ import type { Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 import { phaseOf } from './more.ts';
 
+/** Anti-inflammatoires et grossesse (ANSM) : rappelé partout où l'on parle d'antidouleurs. */
+export const NOAINS = () => t('Enceinte, ne prends pas d\'anti-inflammatoire (ibuprofène, par exemple) sans avis médical : c\'est interdit à partir du 6ᵉ mois, même une seule prise.');
 const P = (s: string) => `<p>${s}</p>`;
 const UL = (xs: string[]) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 const H = (s: string) => `<h3>${s}</h3>`;
@@ -23,13 +25,14 @@ export const libPages: Record<string, () => string> = {
     UL([t('une odeur forte et inhabituelle (par exemple de poisson) ;'), t('des pertes grises, vertes ou jaunes, ou qui ressemblent à du lait caillé ;'), t('des démangeaisons, des brûlures ou une douleur en urinant ;'), t('des saignements en dehors des règles ou après les rapports.')])),
   infections: () => page(t('Mycose, vaginose, infections'),
     P(t('Ces infections sont très fréquentes et se soignent bien. Elles ne sont pas un signe de manque d\'hygiène.')) +
-    H(t('Mycose')) + P(t('Démangeaisons, brûlures, pertes blanches et épaisses. Elle est favorisée par les antibiotiques, la grossesse ou l\'humidité. Des traitements existent en pharmacie ; si c\'est la première fois ou si ça revient souvent, consulte.')) +
+    H(t('Mycose')) + P(t('Démangeaisons, brûlures, pertes blanches et épaisses. Elle est favorisée par les antibiotiques, la grossesse ou l\'humidité. Des traitements existent en pharmacie ; si c\'est la première fois, si ça revient souvent, si tu es enceinte, si tu allaites ou si tu as moins de 16 ans, consulte.')) +
     H(t('Vaginose bactérienne')) + P(t('Pertes grisâtres avec une odeur de poisson, souvent plus forte après les rapports. Elle se traite avec un médicament sur ordonnance.')) +
-    H(t('Infections sexuellement transmissibles')) + P(t('Beaucoup ne donnent aucun symptôme. Un dépistage est conseillé après un rapport sans préservatif ou avec un nouveau ou une nouvelle partenaire ; en France, il est gratuit dans les CeGIDD et sans ordonnance en laboratoire.')) +
+    H(t('Infections sexuellement transmissibles')) + P(t('Beaucoup ne donnent aucun symptôme. Un dépistage est conseillé après un rapport sans préservatif ou avec un nouveau ou une nouvelle partenaire ; en France, il est gratuit dans les CeGIDD, et possible sans ordonnance en laboratoire (gratuit avant 26 ans ; ensuite, le test du VIH est gratuit et les autres sont remboursés en partie).')) +
     P(t('Évite les douches vaginales et les savons parfumés : ils déséquilibrent la flore et favorisent les infections.'))),
   contraception: () => page(t('Choisir sa contraception'),
     P(t('Il n\'y a pas de contraception idéale pour tout le monde. La meilleure est celle qui te convient, et que tu peux utiliser sans difficulté.')) +
     UL([t('<b>Préservatif</b> : la seule méthode qui protège aussi des infections sexuellement transmissibles.'), t('<b>Pilule</b> : à prendre chaque jour ; efficace si on l\'oublie rarement.'), t('<b>Stérilet (DIU) hormonal ou au cuivre</b> : posé pour plusieurs années, très efficace, on n\'y pense plus.'), t('<b>Implant</b> : un petit bâtonnet sous la peau du bras, pour 3 ans environ.'), t('<b>Anneau, patch, injection</b> : des hormones, avec un rythme mensuel, hebdomadaire ou trimestriel.')]) +
+    P(t('Les méthodes avec œstrogènes (pilule combinée, anneau, patch) ne conviennent pas à tout le monde : signale si tu fumes, si tu as des migraines avec aura, ou un antécédent de phlébite, d\'embolie ou d\'AVC, chez toi ou dans ta famille.')) +
     P(t('Les méthodes basées sur le calendrier ou les applications sont beaucoup moins fiables. La fenêtre fertile de Nacre est une estimation : elle ne doit pas servir de contraception.')) +
     P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, la contraception est gratuite jusqu\'à 26 ans.'))),
   conceive: () => page(t('Essayer d\'avoir un bébé'),
@@ -40,21 +43,22 @@ export const libPages: Record<string, () => string> = {
   earlypreg: () => page(t('Premiers signes de grossesse'),
     P(t('Le signe le plus fréquent est un retard de règles. D\'autres signes peuvent apparaître : seins tendus, nausées, fatigue, envies fréquentes d\'uriner. Ils ressemblent souvent à ceux d\'avant les règles.')) +
     P(t('Un test urinaire est fiable à partir du jour où les règles étaient attendues. S\'il est négatif mais que les règles n\'arrivent pas, refais-en un quelques jours plus tard.')) +
-    P(t('Un petit saignement peut arriver au début de la grossesse. Une douleur forte d\'un côté du ventre, avec ou sans saignement, doit faire consulter en urgence.')) +
+    P(t('Un saignement au début de la grossesse n\'est pas toujours grave, mais il demande un avis médical le jour même. Douleur forte au ventre ou à l\'épaule, malaise ou saignement abondant : appelle le 15 ou le 112.')) +
     P(t('Si la grossesse est confirmée, tu peux passer Nacre en mode grossesse dans Réglages, « Ma situation ».'))),
   postpartum: () => page(t('Le retour des règles après l\'accouchement'),
     P(t('Les saignements des premières semaines (lochies) ne sont pas des règles. Ils diminuent peu à peu pendant 4 à 6 semaines.')) +
     P(t('Sans allaitement, les règles reviennent souvent 6 à 8 semaines après la naissance. Avec un allaitement, elles peuvent revenir bien plus tard, parfois après le sevrage.')) +
-    P(t('<b>L\'ovulation a lieu avant le retour des règles</b> : une grossesse est possible avant les premières règles. Parle de contraception lors de la consultation après l\'accouchement.')) +
+    P(t('<b>L\'ovulation a lieu avant le retour des règles</b> : une grossesse est possible avant les premières règles. C\'est possible dès 3 semaines après la naissance, même en allaitant : parle de contraception avant de quitter la maternité.')) +
     P(t('Les premiers cycles sont souvent irréguliers. Note-les quand ils reviennent : Nacre réapprendra ton rythme.')) +
     H(t('Baby blues ou dépression du post-partum ?')) + P(t('Dans les jours qui suivent la naissance, beaucoup de personnes traversent un « baby blues » : pleurs, émotions à fleur de peau, anxiété, fatigue. Il passe en général dans les deux semaines.')) + P(t('Si la tristesse, l\'anxiété ou le sentiment de ne pas y arriver durent plus longtemps, s\'aggravent, ou apparaissent plus tard (jusqu\'à un an après la naissance), il peut s\'agir d\'une dépression du post-partum. Elle est fréquente, elle n\'est la faute de personne, et elle se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI.')) + P(t('<b>En cas d\'idées noires ou de pensées de te faire du mal</b>, appelle le 3114 (France, gratuit, 24 h sur 24) ou le numéro d\'urgence de ton pays.'))),
   firstperiod: () => page(t('Les premières règles'),
     P(t('Les premières règles arrivent en général entre 10 et 16 ans, environ deux ans après le début du développement des seins.')) +
-    P(t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, parfois plus. C\'est normal, le temps que le corps trouve son rythme.')) +
+    P(t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')) +
     P(t('Garde une protection dans ton sac. Serviettes, culottes menstruelles, tampons ou coupe : choisis ce avec quoi tu es à l\'aise.')) +
     P(t('Parles-en à un adulte de confiance ou à un ou une médecin si tu n\'as pas eu tes règles à 15 ans, si elles durent plus de 7 jours, ou si elles sont très douloureuses.'))),
   protections: () => page(t('Bien choisir ses protections'),
-    UL([t('<b>Serviettes et protège-slips</b> : simples, à changer toutes les 4 à 6 heures.'), t('<b>Culottes menstruelles</b> : lavables, jusqu\'à 12 heures selon le flux.'), t('<b>Tampons</b> : à changer toutes les 4 à 6 heures, jamais plus de 8 heures ; prends l\'absorption la plus faible qui suffit.'), t('<b>Coupe et disque menstruels</b> : réutilisables, de 8 à 12 heures, à stériliser entre deux règles.')]) +
+    UL([t('<b>Serviettes et protège-slips</b> : simples, à changer toutes les 4 à 6 heures.'), t('<b>Culottes menstruelles</b> : lavables, jusqu\'à 12 heures selon le flux.'), t('<b>Tampons</b> : à changer toutes les 4 à 6 heures, pas plus ; prends l\'absorption la plus faible qui suffit.'), t('<b>Coupe et disque menstruels</b> : réutilisables, à vider au bout de 6 heures au plus, à stériliser entre deux règles.')]) +
+    P(t('La nuit, préfère une serviette ou une culotte menstruelle.')) +
     H(t('Le syndrome du choc toxique')) +
     P(t('Rare mais grave, il est lié aux protections internes portées trop longtemps. Retire ta protection et consulte en urgence en cas de forte fièvre brutale, d\'éruption comme un coup de soleil, de vomissements, de diarrhée ou de malaise pendant tes règles.'))),
   sport: () => page(t('Sport et cycle'),
@@ -67,7 +71,7 @@ export const libPages: Record<string, () => string> = {
     P(t('En cas de grande fatigue avec des règles abondantes, une simple prise de sang peut vérifier ton taux de fer.'))),
   sleep: () => page(t('Sommeil et cycle'),
     P(t('Juste avant et pendant les règles, le sommeil est souvent moins bon : la baisse des hormones, la température du corps et les douleurs y jouent.')) +
-    UL([t('Une chambre fraîche aide, surtout en fin de cycle quand la température du corps est plus haute.'), t('Une bouillotte ou un antidouleur avant de dormir peut éviter que la douleur te réveille.'), t('Des horaires réguliers et moins d\'écrans le soir aident tout au long du cycle.')]) +
+    UL([t('Une chambre fraîche aide, surtout en fin de cycle quand la température du corps est plus haute.'), t('Une bouillotte ou un antidouleur avant de dormir peut éviter que la douleur te réveille.'), t('Des horaires réguliers et moins d\'écrans le soir aident tout au long du cycle.')]) + P(NOAINS()) +
     P(t('En périménopause, les sueurs nocturnes gênent souvent le sommeil : il existe des solutions, parles-en.'))),
   mood: () => page(t('Humeur et cycle'),
     P(t('Les variations d\'humeur au fil du cycle sont fréquentes : irritabilité, tristesse ou anxiété en fin de cycle, plus d\'élan après les règles.')) +

@@ -175,7 +175,7 @@ const SIZE: Record<number, [number, number]> = {
 };
 function weekTip(w: number): string {
   if (w < 8) return t('Les premières semaines : fatigue, nausées et seins sensibles sont fréquents. Pense à prendre rendez-vous pour le suivi de grossesse.');
-  if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 14 SA.');
+  if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 13 SA.');
   if (w < 14) return t('Fin du premier trimestre : c\'est souvent le moment de la première échographie. Les nausées diminuent pour beaucoup de personnes.');
   if (w < 20) return t('Deuxième trimestre : souvent plus d\'énergie. Les premiers mouvements se sentent en général entre 16 et 22 semaines.');
   if (w < 28) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');
@@ -199,13 +199,14 @@ export function pregnancyWeek(a: Analysis): string {
    Sources : Ameli « Suivi médical de la grossesse », HAS (vaccination coqueluche 2022), Service-Public (déclaration). */
 const PREG_STEPS = (): [number, number, string, string][] => [
   [6, 10, t('Première consultation'), t('Confirmation de la grossesse, premiers examens de sang.')],
-  [11, 14, t('Première échographie'), t('Datation de la grossesse et dépistage, vers 12 SA.')],
+  [11, 13, t('Première échographie'), t('À faire avant 14 SA : datation et dépistage, idéalement vers 12 SA.')],
   [12, 15, t('Déclarer la grossesse'), t('En France : à la CPAM et à la CAF, avant la fin du 3ᵉ mois (15 SA).')],
-  [16, 20, t('Entretien prénatal précoce'), t('Un temps pour parler de tes besoins et de ton projet de naissance, proposé dès le 4ᵉ mois.')],
+  [16, 20, t('Entretien prénatal précoce'), t('Un entretien obligatoire, après la déclaration, pour parler de tes besoins et de ton projet de naissance.')],
   [20, 25, t('Deuxième échographie'), t('Échographie morphologique, vers 22 SA.')],
   [20, 36, t('Vaccin contre la coqueluche'), t('Recommandé pendant la grossesse, de préférence entre 20 et 36 SA.')],
   [24, 28, t('Dépistage du diabète de grossesse'), t('Proposé entre 24 et 28 SA s\'il y a des facteurs de risque.')],
   [30, 35, t('Troisième échographie'), t('Croissance et position du bébé, vers 32 SA.')],
+  [32, 36, t('Vaccin contre la bronchiolite (VRS)'), t('Proposé de septembre à janvier, pour protéger le bébé dès sa naissance.')],
   [32, 37, t('Consultation d\'anesthésie'), t('Au 8ᵉ mois, même si tu ne prévois pas de péridurale.')],
   [40, 41, t('Terme'), t('Le terme est fixé à 41 SA en France, à 40 SA dans beaucoup d\'autres pays.')],
 ];
@@ -225,7 +226,7 @@ export function pregnancyPlan(a: Analysis): string {
   return `<section class="card glass"><p class="eyebrow">${t('Mon suivi de grossesse')}</p><p class="small" style="margin:2px 0 10px">${t('Les grandes étapes du suivi en France, calculées à partir de tes dernières règles (SA : semaines d\'aménorrhée).')}</p>
     <ol class="pplan">${rows}</ol>
     <button class="link" data-a="plan-all" aria-expanded="${planAll}">${planAll ? t('Montrer seulement les prochaines étapes') : t('Voir toutes les étapes ({n})', { n: steps.length })}</button>
-    <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères généraux : ta sage-femme ou ton médecin fixe ton calendrier.')}</p></section>`;
+    <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Grippe : vaccin recommandé à tout moment de la grossesse, pendant la campagne d\'automne-hiver.')} ${t('Repères généraux : ta sage-femme ou ton médecin fixe ton calendrier.')}</p></section>`;
 }
 
 /* ---------- Bilan de l'année en image (sans données de santé précises) ---------- */
@@ -281,5 +282,6 @@ export const morePages: Record<string, () => string> = {
   breast: () => `<h2>${t('Autopalpation des seins')}</h2>
     <p>${t('Une fois par mois, quelques jours après la fin de tes règles. Sans règles, choisis une date fixe.')}</p>
     <p>${t('Devant un miroir, bras le long du corps puis levés : regarde la forme, la peau, les mamelons. Puis, à plat dos, palpe chaque sein avec trois doigts à plat, en petits cercles, en couvrant tout le sein jusqu\'à l\'aisselle.')}</p>
-    <p><b>${t('Consulte')}</b> ${t('si tu remarques une boule, une peau qui se rétracte ou prend l\'aspect d\'une peau d\'orange, un écoulement du mamelon, ou un changement qui persiste après tes règles. La plupart des boules ne sont pas graves, mais il faut les faire examiner.')}</p>`,
+    <p><b>${t('Consulte')}</b> ${t('si tu remarques une boule, une peau qui se rétracte ou prend l\'aspect d\'une peau d\'orange, un écoulement du mamelon, ou un changement qui persiste après tes règles. La plupart des boules ne sont pas graves, mais il faut les faire examiner.')}</p>
+    <p class="small">${t('L\'autopalpation ne remplace pas un examen des seins par un ou une professionnelle, chaque année dès 25 ans, ni la mammographie de dépistage de 50 à 74 ans.')}</p>`,
 };
