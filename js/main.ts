@@ -17,6 +17,7 @@ import './library.ts';
 import './insights.ts';
 import './home.ts';
 import './cyclelab.ts';
+import './urgent.ts';
 import './plus.ts';
 import './safety.ts';
 import './review.ts';

@@ -162,6 +162,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-sheet="reminders"'],
   ['bell', t('Mes rappels'), t('Rendez-vous, traitement, ce que tu veux'), 'data-sheet="myrem"'],
   ['pill', t('Ma contraception'), t('Pilule, stérilet, implant, anneau, patch'), 'data-sheet="contra"'],
+  ['sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-sheet="urgent"'],
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
   ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
   ['note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-sheet="categories"'],

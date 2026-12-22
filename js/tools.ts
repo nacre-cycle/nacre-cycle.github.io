@@ -258,11 +258,11 @@ export function pillPack(s: State, a: Analysis): string {
     cells += `<i class="${cls}${d === T ? ' now' : ''}" title="${fmtDM(d)}">${i > a.pack.active ? '' : i}</i>`;
   }
   return `<div class="pack" aria-label="${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })}">${cells}</div>
-  <p class="small" style="margin:8px 0 0">${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })} · <button class="link" data-a="open" data-sheet="info" data-page="missedpill">${t('J\'ai oublié ma pilule')}</button></p>`;
+  <p class="small" style="margin:8px 0 0">${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })} · <button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button></p>`;
 }
 
 export const toolPages: Record<string, () => string> = {
-  missedpill: () => `<h2>${t('Oubli de pilule : que faire ?')}</h2><div class="prose">
+  missedpill: () => `<h2>${t('Oubli de pilule : que faire ?')}</h2><button class="btn soft" data-a="open" data-sheet="urgent" data-what="pill">${t('Répondre à quelques questions')}</button><div class="prose">
     <p><b>${t('La notice de ta pilule fait foi.')}</b> ${t('Voici les repères généraux. En cas de doute, un ou une pharmacienne peut te répondre tout de suite, sans rendez-vous.')}</p>
     <h3>${t('Pilule combinée (œstrogène et progestatif)')}</h3>
     <ul><li>${t('Moins de 12 heures de retard : prends-la dès que tu y penses, puis la suivante à l\'heure habituelle. La protection est maintenue.')}</li>

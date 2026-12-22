@@ -703,6 +703,21 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- Oubli ou rapport à risque (0.79) ---------- */
+{
+  const { advice } = await import('../js/urgentrules.ts');
+  const pill = (type, late, week, sex) => advice({ what: 'pill', type, late, week, sex });
+  for (const [ty, ok12] of [['combi', true], ['deso', true], ['dros', true], ['levo', false], ['idk', false]]) {
+    eq([pill(ty, '3').over, pill(ty, '12', 'mid', 'no').over, pill(ty, '24', 'mid', 'no').over], [false, !ok12, true], `pilule ${ty} : retard toléré`);
+  }
+  eq(pill('combi', '24', 'mid', 'no').steps, ['now', 'continue', 'condom7'], 'pilule combinée, plus de 12 h : reprendre et préservatifs 7 jours');
+  eq(pill('combi', 'more', 'last', 'yes').steps, ['ec', 'now', 'continue', 'condom7', 'nobreak', 'tell', 'test'], 'fin de plaquette et rapport : urgence, puis pas de pause');
+  ok(!pill('deso', '24', undefined, 'no').steps.includes('nobreak'), 'progestative : jamais de consigne de pause (elle n\'en a pas)');
+  ok(pill('combi', '24') === null && advice({ what: 'pill' }) === null && advice({}) === null, 'pas de conseil sans les réponses nécessaires');
+  eq(advice({ what: 'sex', since: '3' }).steps.slice(0, 3), ['ec', 'both', 'iud'], 'rapport de moins de 3 jours : deux pilules ou stérilet');
+  ok(advice({ what: 'sex', since: '5' }).steps.includes('uli') && !advice({ what: 'sex', since: '5' }).steps.includes('both'), 'rapport de 3 à 5 jours : ulipristal ou stérilet');
+  ok(!advice({ what: 'sex', since: 'late' }).ec && advice({ what: 'sex', since: 'late' }).steps.includes('test'), 'plus de 5 jours : test et avis médical');
+}
 /* ---------- Corrections du moteur (0.78.2, relecture indépendante) ---------- */
 {
   for (const L of [21, 24, 35, 45, 50, 60, 90, 120]) {
