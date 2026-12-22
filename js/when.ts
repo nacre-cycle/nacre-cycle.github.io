@@ -1,6 +1,6 @@
 // Calculs de dates purs (sans affichage), testés par tests/run.js : rappels personnalisés, prévisions à 12 cycles, moments.
 import { addDays, diff } from './core.ts';
-import { later, type Analysis, type Cycle } from './cycles.ts';
+import { later, type Analysis, type Cycle, painTold } from './cycles.ts';
 import type { Day, State } from './model.ts';
 
 /** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
@@ -106,11 +106,14 @@ export function cycleDay(a: Analysis, d: string, today: string): number | null {
 }
 
 /** Avant / après une date (Nacre+, 0.57) : moyennes des cycles complets commencés avant et après. */
-export interface Side { n: number; len: number | null; plen: number | null; pain: number | null; painDays: number | null; heavy: number | null; sym: Record<string, number> }
+/** `told` : cycles où l'on a noté au moins un symptôme, une humeur ou une douleur : seuls ceux-là disent quelque chose des symptômes. */
+export interface Side { n: number; told: number; len: number | null; plen: number | null; pain: number | null; painDays: number | null; heavy: number | null; sym: Record<string, number> }
 export function beforeAfter(cycles: Cycle[], days: Record<string, Day>, date: string): { before: Side; after: Side } {
   const side = (cs: Cycle[]): Side => {
-    const avg = (f: (c: Cycle) => number) => (cs.length ? Math.round((cs.reduce((t, c) => t + f(c), 0) / cs.length) * 10) / 10 : null);
+    const avg = (f: (c: Cycle) => number, on = cs) => (on.length ? Math.round((on.reduce((t, c) => t + f(c), 0) / on.length) * 10) / 10 : null);
     const sym: Record<string, number> = {};
+    const spoke = cs.filter((c) => { for (let d = c.start; d < c.next; d = addDays(d, 1)) { const x = days[d]; if (x && (x.sym?.length || x.mood?.length || x.pain !== undefined)) return true; } return false; });
+    const hurt = cs.filter((c) => painTold(days, c.period.start, addDays(c.period.end, 1)));
     for (const c of cs) {
       const seen = new Set<string>();
       for (let d = c.start; d < c.next; d = addDays(d, 1)) for (const k of days[d]?.sym || []) seen.add(k);
@@ -119,15 +122,16 @@ export function beforeAfter(cycles: Cycle[], days: Record<string, Day>, date: st
     const inPeriod = (c: Cycle, f: (x: Day) => boolean) => { let n = 0; for (let d = c.period.start; d <= c.period.end; d = addDays(d, 1)) if (days[d] && f(days[d])) n++; return n; };
     return {
       n: cs.length,
+      told: spoke.length,
       len: avg((c) => c.length),
       plen: avg((c) => c.period.len),
-      pain: avg((c) => { let m = 0; for (let d = c.period.start; d <= addDays(c.period.end, 1); d = addDays(d, 1)) m = Math.max(m, days[d]?.pain || 0); return m; }),
-      painDays: avg((c) => inPeriod(c, (x) => (x.pain || 0) >= 2)),
+      pain: avg((c) => { let m = 0; for (let d = c.period.start; d <= addDays(c.period.end, 1); d = addDays(d, 1)) m = Math.max(m, days[d]?.pain || 0); return m; }, hurt),
+      painDays: avg((c) => inPeriod(c, (x) => (x.pain || 0) >= 2), hurt),
       heavy: avg((c) => inPeriod(c, (x) => x.flow === 'heavy' || x.flow === 'xheavy')),
       sym,
     };
   };
-  const ok = cycles.filter((c) => !c.excluded);
+  const ok = cycles.filter((c) => !c.excluded && !c.flagged);
   return { before: side(ok.filter((c) => c.next <= date).slice(-6)), after: side(ok.filter((c) => c.start >= date).slice(0, 6)) };
 }
 

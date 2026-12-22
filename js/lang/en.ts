@@ -2453,5 +2453,16 @@ const d: Record<string, string> = {
   "Contacte aujourd'hui l'équipe qui te suit. Si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si tu fais un malaise ou si personne ne répond, appelle le 15 ou le 112.": "Contact your care team today. If you soak a large pad every 30 minutes for more than 2 hours, if you feel faint or pass out, or if nobody answers, call your local emergency number (112 in Europe).",
   "Un saignement qui dure est signalé sans attendre qu'il s'arrête, et n'est plus pris pour un nouveau cycle.": "Prolonged bleeding is flagged without waiting for it to stop, and is no longer mistaken for a new cycle.",
   "Prévisions en pause après une fausse couche, une IVG ou l'arrêt d'une contraception, au lieu d'un faux « retard ». Changer de contraception ne réutilise plus les anciennes dates.": "Predictions pause after a miscarriage, an abortion or stopping contraception, instead of a false “late” message. Changing contraception no longer reuses old dates.",
+  "durée inhabituelle (règles peut-être oubliées) : cycle non compté dans les moyennes.": "unusual length (a period may have been missed): cycle not counted in the averages.",
+  "Pas de lien net pour l'instant. Nacre n'en affiche un que si le hasard l'explique très mal : il faut souvent plusieurs mois de notes (sommeil, stress, étiquettes comme alcool, sport ou café).": "No clear link for now. Nacre only shows one when chance is a very poor explanation: it often takes several months of notes (sleep, stress, tags such as alcohol, sport or coffee).",
+  "Pas de moment précis : c'est noté à différents moments du cycle.": "No specific time: it's logged at different points of the cycle.",
+  "Des cycles dont la durée change beaucoup sont typiques de cette période.": "Cycles that vary a lot in length are typical of this stage.",
+  "Plutôt après tes règles": "More after your period",
+  "Tu notes davantage de jours difficiles la semaine après tes règles que la semaine avant. Ce n'est pas le rythme d'un syndrome prémenstruel.": "You log more difficult days in the week after your period than in the week before. That isn't the pattern of premenstrual syndrome.",
+  "Les analyses n'affirment plus rien que le hasard pourrait expliquer : « Ce qui va avec quoi », « Courbes » et « Analyse par symptôme » montrent moins de choses, mais des choses vraies. Un jour non noté n'est plus pris pour un jour sans douleur.": "Analyses no longer claim anything chance could explain: “What goes with what”, “Charts” and “Analysis by symptom” show fewer things, but true ones. A day without a note is no longer taken for a pain-free day.",
+  "Imports plus sûrs : dates américaines, tableur français, fichiers en plusieurs parties, règles en cours et saignements longs.": "Safer imports: US dates, spreadsheets saved in French, multi-part files, ongoing periods and long bleeding.",
+  "{n} jour de douleur moyenne ou forte en dehors des règles": "{n} day of moderate or severe pain outside your period",
+  "{n} jours de douleur moyenne ou forte en dehors des règles": "{n} days of moderate or severe pain outside your period",
+  "Dans ce fichier, « {d} » veut dire :": "In this file, “{d}” means:",
 };
 export default d;

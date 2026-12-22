@@ -2,13 +2,14 @@
 // Principe des carnets de suivi du syndrome prémenstruel : ce qui compte n'est pas d'avoir des symptômes avant les règles,
 // mais qu'ils disparaissent après. S'ils restent toute l'année, la cause est ailleurs et mérite aussi d'être cherchée.
 import { addDays } from './core.ts';
+import { fisher } from './stat.ts';
 import type { Analysis } from './cycles.ts';
 import type { Day, State } from './model.ts';
 
 export const HARD_MOODS = ['irritable', 'anxious', 'sad', 'sensitive', 'low'];
 export interface Side { days: number; hard: number; count: Record<string, number> } // jours notés, jours difficiles, par signe
 export interface PmsCycle { start: string; pre: Side; post: Side }
-export type Verdict = 'few' | 'pre' | 'more' | 'always' | 'none';
+export type Verdict = 'few' | 'pre' | 'more' | 'always' | 'after' | 'none';
 export interface Pms { cycles: PmsCycle[]; verdict: Verdict; items: { k: string; pre: number; post: number }[]; clear: number }
 
 const logged = (x: Day | undefined) => !!x && !!(x.mood?.length || x.sym?.length || x.energy || x.stress || x.sleep || x.pain !== undefined || x.note);
@@ -29,7 +30,7 @@ function side(s: State, from: string, n: number): Side {
 }
 export function pmsSummary(s: State, a: Analysis): Pms {
   // Les 7 jours avant les règles, et 7 jours après la fin des saignements habituels (jours 6 à 12 du cycle).
-  const cycles = a.cycles.filter((c) => !c.excluded && c.length >= 21).slice(-6)
+  const cycles = a.cycles.filter((c) => !c.excluded && !c.flagged && c.length >= 21).slice(-6)
     .map((c) => ({ start: c.next, pre: side(s, addDays(c.next, -7), 7), post: side(s, addDays(c.next, 5), 7) }))
     .filter((c) => c.pre.days >= 3 && c.post.days >= 3);
   const sum = (w: 'pre' | 'post', f: (x: Side) => number) => cycles.reduce((p, c) => p + f(c[w]), 0);
@@ -39,10 +40,12 @@ export function pmsSummary(s: State, a: Analysis): Pms {
     .filter((x) => Math.max(x.pre, x.post) >= 0.2).sort((x, y) => y.pre - y.post - (x.pre - x.post)).slice(0, 6);
   const share = (x: Side) => x.hard / x.days;
   const clear = cycles.filter((c) => c.pre.hard >= 2 && share(c.pre) >= 2 * share(c.post)).length;
+  /** Écart trop net pour être dû au hasard. */
+  const more = (x: 'pre' | 'post', y: 'pre' | 'post') => fisher(sum(x, (z) => z.hard), sum(x, (z) => z.days), sum(y, (z) => z.hard), sum(y, (z) => z.days)) < 0.02;
   let verdict: Verdict = 'few';
   if (cycles.length >= 2) {
     const p = sum('pre', (x) => x.hard) / nPre, q = sum('post', (x) => x.hard) / nPost;
-    verdict = clear >= 2 && clear >= cycles.length * 0.6 ? 'pre' : q >= 0.4 && p >= 0.4 ? (p - q >= 0.2 ? 'more' : 'always') : 'none';
+    verdict = clear >= 2 && clear >= cycles.length * 0.6 ? 'pre' : q - p >= 0.2 && more('post', 'pre') ? 'after' : p - q >= 0.2 && p >= 0.4 && more('pre', 'post') ? 'more' : q >= 0.4 && p >= 0.4 ? 'always' : 'none';
   }
   return { cycles, verdict, items, clear };
 }

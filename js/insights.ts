@@ -7,6 +7,7 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtNum, fmtWd } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
+import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
 import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
@@ -73,14 +74,14 @@ const PH_LONG = () => ({ period: t('pendant tes règles'), follicular: t('après
 type NumField = 'energy' | 'sleep' | 'stress' | 'libido' | 'pain';
 function byPhase(s: State, a: Analysis, f: NumField) {
   const acc: Record<Ph, number[]> = { period: [], follicular: [], fertile: [], luteal: [] };
-  for (const c of a.cycles.filter((x) => !x.excluded).slice(-6)) {
+  for (const c of a.cycles.filter((x) => !x.excluded && !x.flagged).slice(-6)) {
     for (let d = c.start; d < c.next; d = addDays(d, 1)) {
       const v = s.days[d]?.[f];
       if (typeof v === 'number' && (f === 'pain' || v > 0)) acc[phaseInCycle(s, c, d)].push(v);
     }
   }
   const avg = (xs: number[]) => (xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null);
-  return { period: avg(acc.period), follicular: avg(acc.follicular), fertile: avg(acc.fertile), luteal: avg(acc.luteal), n: Object.values(acc).reduce((x, y) => x + y.length, 0) };
+  return { period: avg(acc.period), follicular: avg(acc.follicular), fertile: avg(acc.fertile), luteal: avg(acc.luteal), raw: acc, n: Object.values(acc).reduce((x, y) => x + y.length, 0) };
 }
 
 /** Courbe simple (SVG) : points datés. */
@@ -127,7 +128,8 @@ sheetView('trends', () => {
     const vals = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).map((p) => [p, r[p]!] as [Ph, number]);
     if (vals.length >= 3) {
       const hi = vals.reduce((x, y) => (y[1] > x[1] ? y : x)), lo = vals.reduce((x, y) => (y[1] < x[1] ? y : x));
-      if (hi[1] - lo[1] >= 0.5) facts.push(t('{f} : en moyenne au plus haut {p}.', { f: name, p: PH_LONG()[hi[0]] }));
+      // Le maximum doit dépasser nettement chacune des autres phases, avec assez de notes : 5 réglages × 4 phases sont comparés.
+      if (hi[1] - lo[1] >= 0.5 && vals.every(([p]) => p === hi[0] || r.raw[p].length < 5 || welch(r.raw[hi[0]], r.raw[p]) >= 2) && welch(r.raw[hi[0]], r.raw[lo[0]]) >= 3.3) facts.push(t('{f} : en moyenne au plus haut {p}.', { f: name, p: PH_LONG()[hi[0]] }));
     }
   }
   if (rows.length) {

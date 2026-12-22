@@ -1,5 +1,6 @@
 // Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
+import { binomTail } from './stat.ts';
 import { NOAINS } from './library.ts';
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -83,11 +84,14 @@ export function habits(s: State, a: Analysis): Habit[] {
   const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-12);
   if (cs.length < 2) return [];
   const count: Record<string, Record<Phase, number>> = {};
+  const span = { period: 0, pre: 0, other: 0, all: 0 }, days = { ...span }; // jours notés, et jours tout court, par phase
   for (const c of cs) {
     for (let d = c.start; d < c.next; d = addDays(d, 1)) {
-      const day = s.days[d];
-      if (!day) continue;
       const ph: Phase = d <= c.period.end ? 'period' : diff(d, c.next) <= 5 ? 'pre' : 'other';
+      days[ph]++; days.all++;
+      const day = s.days[d];
+      if (!day || !(day.sym?.length || day.mood?.length || day.pain !== undefined)) continue;
+      span[ph]++; span.all++;
       for (const f of ['sym', 'mood'] as const) for (const k of day[f] || []) {
         const key = f + ':' + k;
         count[key] ||= { period: 0, pre: 0, other: 0 };
@@ -102,7 +106,9 @@ export function habits(s: State, a: Analysis): Habit[] {
     const [f, k] = key.split(/:(.*)/s) as ['sym' | 'mood', string];
     const best = (['pre', 'period', 'other'] as Phase[]).sort((x, y) => c[y] - c[x])[0];
     const share = c[best] / n;
-    if (share >= 0.6 && best !== 'other') out.push({ k, f, phase: best, share, n });
+    // Au hasard, une phase recevrait déjà sa part des notes : part des jours du cycle pour un symptôme (certaines personnes n'ouvrent l'app que
+    // quand elles ont mal), part des jours notés pour une humeur.
+    if (share >= 0.6 && best !== 'other' && binomTail(c[best], n, f === 'sym' ? days[best] / days.all : span[best] / span.all) < 0.005) out.push({ k, f, phase: best, share, n });
   }
   return out.sort((x, y) => y.n - x.n);
 }
@@ -141,7 +147,7 @@ export function painTrend(s: State, a: Analysis): string {
 export function yearStats(s: State, a: Analysis, y: number) {
   const ys = String(y);
   const ps = a.periods.filter((p) => p.start.startsWith(ys));
-  const cs = a.cycles.filter((c) => c.start.startsWith(ys) && !c.excluded);
+  const cs = a.cycles.filter((c) => c.start.startsWith(ys) && !c.excluded && !c.flagged);
   let logged = 0;
   const periodDays = a.periods.reduce((n, p) => n + p.days.filter((d) => d.startsWith(ys)).length, 0);
   const sym: Record<string, number> = {}, mood: Record<string, number> = {};

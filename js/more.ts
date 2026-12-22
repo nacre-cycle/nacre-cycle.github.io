@@ -1,6 +1,7 @@
 // Deuxième lot de fonctions venues des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // eau, activité, libido, stress, protections ; rappels mensuels (fils du stérilet, autopalpation) ;
 // phase du jour ; analyse par symptôme ; recherche dans les notes ; grossesse semaine par semaine ; bilan en image.
+import { binomTail } from './stat.ts';
 import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -118,10 +119,21 @@ sheetView('symstats', (sh) => {
   const byDay: number[] = [];
   let total = 0, strong = 0;
   starts.forEach((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st, j = 1; x <= end; x = addDays(x, 1), j++) if (s.days[x]?.[f]?.includes(k)) { byDay[j] = (byDay[j] || 0) + 1; total++; if (f === 'sym' && s.days[x]?.symHi?.includes(k)) strong++; } });
-  let peak = 0; byDay.forEach((v, j) => { if (v > (byDay[peak] || 0)) peak = j; });
+  // Le moment où ça revient : les 5 jours de suite qui en rassemblent le plus. On ne l'affirme que si c'est au moins la moitié des notes,
+  // sur au moins 2 cycles, et bien plus que ce que le hasard ferait.
+  const len = Math.max(21, Math.round(a.len || 28));
+  let peak = 0, best = 0;
+  for (let j = 3; j <= Math.max(byDay.length, 5); j++) { let n = 0; for (let x = j - 2; x <= j + 2; x++) n += byDay[x] || 0; if (n > best) { best = n; peak = j; } }
+  // Le jour affiché est le plus noté de ces 5 jours (pas forcément celui du milieu).
+  const mid = peak;
+  for (let x = mid - 2; x <= mid + 2; x++) if ((byDay[x] || 0) > (byDay[peak] || 0)) peak = x;
+  const inCycles = starts.filter((st) => { for (let x = -2; x <= 2; x++) { const d = addDays(st, mid - 1 + x); if (d <= today() && s.days[d]?.[f]?.includes(k)) return true; } return false; }).length;
+  const seenIn = starts.filter((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st; x <= end; x = addDays(x, 1)) if (s.days[x]?.[f]?.includes(k)) return true; return false; }).length;
+  const clear = total >= 4 && best >= total / 2 && inCycles >= 2 && inCycles >= seenIn * 0.6 && binomTail(best, total, 5 / len) < 0.01 / (len / 5);
   const toLate = a.periods.length && a.len ? Math.round(a.len) - peak + 1 : 0;
-  const summary = total < 3 ? t('Pas encore assez de jours notés pour voir un rythme.')
-    : peak && toLate > 0 && toLate <= 7 && peak > 7 ? t('Surtout vers le jour {d} de ton cycle, environ {n} jours avant tes règles.', { d: peak, n: toLate })
+  const summary = total < 4 || seenIn < 2 ? t('Pas encore assez de jours notés pour voir un rythme.')
+    : !clear ? t('Pas de moment précis : c\'est noté à différents moments du cycle.')
+    : toLate > 0 && toLate <= 7 && peak > 7 ? t('Surtout vers le jour {d} de ton cycle, environ {n} jours avant tes règles.', { d: peak, n: toLate })
     : t('Surtout vers le jour {d} de ton cycle.', { d: peak });
   return `<h2>${t('Analyse par symptôme')}</h2>
   <div class="chips scrollx" style="margin-top:10px">${keys.slice(0, 24).map((x) => `<button class="chip" data-a="ss-pick" data-f="${x.f}" data-v="${esc(x.k)}" aria-pressed="${x.f === f && x.k === k}">${lab(x.f, x.k)}</button>`).join('')}</div>

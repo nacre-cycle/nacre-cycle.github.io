@@ -2453,5 +2453,16 @@ const d: Record<string, string> = {
   "Contacte aujourd'hui l'équipe qui te suit. Si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si tu fais un malaise ou si personne ne répond, appelle le 15 ou le 112.": "Entre em contato hoje com a equipe que acompanha você. Se encharcar um absorvente grande a cada 30 minutos por mais de 2 horas, se sentir que vai desmaiar ou se ninguém atender, ligue para o 192 ou o número de emergência local.",
   "Un saignement qui dure est signalé sans attendre qu'il s'arrête, et n'est plus pris pour un nouveau cycle.": "Um sangramento prolongado é sinalizado sem esperar que pare, e não é mais confundido com um novo ciclo.",
   "Prévisions en pause après une fausse couche, une IVG ou l'arrêt d'une contraception, au lieu d'un faux « retard ». Changer de contraception ne réutilise plus les anciennes dates.": "Previsões em pausa depois de um aborto, espontâneo ou induzido, ou da interrupção de um contraceptivo, em vez de um falso “atraso”. Mudar de contraceptivo não reutiliza mais as datas antigas.",
+  "durée inhabituelle (règles peut-être oubliées) : cycle non compté dans les moyennes.": "duração incomum (talvez uma menstruação não anotada): ciclo não contado nas médias.",
+  "Pas de lien net pour l'instant. Nacre n'en affiche un que si le hasard l'explique très mal : il faut souvent plusieurs mois de notes (sommeil, stress, étiquettes comme alcool, sport ou café).": "Nenhuma ligação clara por enquanto. O Nacre só mostra uma quando o acaso explica muito mal: muitas vezes são necessários vários meses de anotações (sono, estresse, etiquetas como álcool, esporte ou café).",
+  "Pas de moment précis : c'est noté à différents moments du cycle.": "Sem um momento específico: está anotado em diferentes momentos do ciclo.",
+  "Des cycles dont la durée change beaucoup sont typiques de cette période.": "Ciclos cuja duração muda muito são típicos desta fase.",
+  "Plutôt après tes règles": "Mais depois da menstruação",
+  "Tu notes davantage de jours difficiles la semaine après tes règles que la semaine avant. Ce n'est pas le rythme d'un syndrome prémenstruel.": "Você anota mais dias difíceis na semana depois da menstruação do que na semana anterior. Esse não é o ritmo de uma síndrome pré-menstrual.",
+  "Les analyses n'affirment plus rien que le hasard pourrait expliquer : « Ce qui va avec quoi », « Courbes » et « Analyse par symptôme » montrent moins de choses, mais des choses vraies. Un jour non noté n'est plus pris pour un jour sans douleur.": "As análises não afirmam mais nada que o acaso possa explicar: “O que combina com o quê”, “Curvas” e “Análise por sintoma” mostram menos coisas, mas verdadeiras. Um dia sem anotação não é mais tratado como um dia sem dor.",
+  "Imports plus sûrs : dates américaines, tableur français, fichiers en plusieurs parties, règles en cours et saignements longs.": "Importações mais seguras: datas americanas, planilhas em francês, arquivos em várias partes, menstruação em andamento e sangramentos longos.",
+  "{n} jour de douleur moyenne ou forte en dehors des règles": "{n} dia de dor média ou forte fora da menstruação",
+  "{n} jours de douleur moyenne ou forte en dehors des règles": "{n} dias de dor média ou forte fora da menstruação",
+  "Dans ce fichier, « {d} » veut dire :": "Neste arquivo, “{d}” quer dizer:",
 };
 export default d;

@@ -6,7 +6,7 @@ import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on, toast } from './app.ts';
 import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
-import { maxFlow, maxPain, stats } from './cycles.ts';
+import { maxFlow, maxPain, stats, painTold } from './cycles.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
 import { fullChances, signalLine } from './chances.ts';
@@ -169,7 +169,7 @@ export function reportHtml() {
   };
   const rows = cs.map((c) => {
     const fl = maxFlow(s, c.period);
-    return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : ''}</td><td>${c.period.len}</td><td>${flowLabel((['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const)[fl])}</td><td>${painLabel(maxPain(s, c.period.start, c.period.end))}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
+    return `<tr><td>${fmtShort(c.start)}</td><td>${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${c.period.len}</td><td>${flowLabel((['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const)[fl])}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
   const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
   return `<h1>${t('Résumé du cycle menstruel')}</h1>
@@ -182,6 +182,7 @@ export function reportHtml() {
   <h2>${t('Derniers cycles')}</h2>
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
+  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles peut-être oubliées) : cycle non compté dans les moyennes.')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
   ${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;

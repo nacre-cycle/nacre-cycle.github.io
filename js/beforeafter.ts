@@ -20,9 +20,9 @@ const painFmt = (v: number) => fmtNum(v) + '/3';
 
 function table(b: Side, a: Side): string {
   const keys = [...new Set([...Object.keys(b.sym), ...Object.keys(a.sym)])]
-    .map((k) => ({ k, pb: b.n ? (b.sym[k] || 0) / b.n : 0, pa: a.n ? (a.sym[k] || 0) / a.n : 0 }))
-    .sort((x, y) => Math.max(y.pb, y.pa) - Math.max(x.pb, x.pa)).slice(0, 5);
-  const pct = (v: number) => Math.round(v * 100);
+    .map((k) => ({ k, pb: b.told ? (b.sym[k] || 0) / b.told : null, pa: a.told ? (a.sym[k] || 0) / a.told : null }))
+    .sort((x, y) => Math.max(y.pb || 0, y.pa || 0) - Math.max(x.pb || 0, x.pa || 0)).slice(0, 5);
+  const pct = (v: number | null) => (v === null ? null : Math.round(v * 100));
   return `<table class="batable"><thead><tr><th></th><th>${t('Avant')}<small>${t('{n} cycles', { n: b.n })}</small></th><th>${t('Après')}<small>${t('{n} cycles', { n: a.n })}</small></th><th></th></tr></thead><tbody>
     ${row(t('Durée du cycle'), b.len, a.len, ' ' + t('j'), 1)}
     ${row(t('Durée des règles'), b.plen, a.plen, ' ' + t('j'), 1)}

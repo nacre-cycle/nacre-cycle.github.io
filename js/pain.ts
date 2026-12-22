@@ -149,7 +149,7 @@ export function reportPain(s: State, a: Analysis): string {
   if (!p.days || !(Object.keys(p.zones).length || p.stopped || Object.keys(p.when).length || Object.keys(p.kind).length)) return '';
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
   return `<h2>${t('Douleur, 6 derniers mois')}</h2>
-  <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)')} · ${tn(p.outside, '{n} jour en dehors des règles', '{n} jours en dehors des règles')}</p>
+  <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)')} · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}</p>
   ${Object.keys(p.zones).length ? `${bodyMap(heat(p.zones))}<p>${t('Zones (nombre de jours)')} : ${topN(p.zones, areaLabel, 6)}</p>` : ''}
   ${Object.keys(p.kind).length ? `<p>${t('Type')} : ${topN(p.kind, kindLabel, 6)}</p>` : ''}
   ${Object.keys(p.when).length ? `<p>${t('Moments')} : ${topN(p.when, whenLabel, 5)}</p>` : ''}

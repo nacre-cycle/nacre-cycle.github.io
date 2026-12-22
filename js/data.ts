@@ -4,8 +4,8 @@ import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, 
 import { addDays, esc, today } from './core.ts';
 import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort } from './i18n.ts';
-import { mergeDays, parseImport, summary, unzipTexts, type ImportResult } from './importers.ts';
+import { t, tn, fmtLong, fmtShort } from './i18n.ts';
+import { decodeText, mergeDays, orderDay, parseImport, parseMany, summary, unzipTexts, type ImportResult } from './importers.ts';
 import { readAppleStream, zipEntryStream } from './apple.ts';
 import { normalize, isEmptyDay, cleanDays, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
@@ -94,6 +94,8 @@ sheetView('import', (sh) => {
     const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', apple: t('Apple Santé'), nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
     return `<h2>${t('Import depuis {app}', { app: name })}</h2>
     <p class="muted">${t('Trouvé : {p} et {o}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles'), o: tn(r.otherDays, '{n} autre jour avec des informations', '{n} autres jours avec des informations') })}</p>
+    ${r.alt && r.sample ? `<section class="card glass"><b>${t('Dans ce fichier, « {d} » veut dire :', { d: esc(r.sample) })}</b><div class="chips" style="margin-top:10px">${[r, r.alt].map((x, i) => ({ x, i, d: orderDay(r.sample!, !!x.mf) })).sort((p, q) => (p.d < q.d ? -1 : 1)).map((o) => `<button class="chip" data-a="im-order" data-v="${o.i}" aria-pressed="${!o.i}">${fmtLong(o.d)}</button>`).join('')}</div></section>` : ''}
+    <p class="small">${t('du {a} au {b}', { a: fmtShort(Object.keys(r.days).sort()[0]), b: fmtShort(Object.keys(r.days).sort().pop()!) })}</p>
     <p class="small">${t('Les jours déjà notés dans Nacre sont gardés ; l\'import complète seulement ce qui manque. Vérifie ensuite ton calendrier.')}</p>
     <button class="btn" data-a="im-other">${t('Importer')}</button>`;
   }
@@ -126,12 +128,11 @@ onInput('im-file', async (el) => {
     }
     if (/\.zip$/i.test(f.name)) {
       const files = await unzipTexts(await f.arrayBuffer());
-      for (const x of files) {
-        try { const r = parseImport(x.text, x.name); if (r.source !== 'unknown' && Object.keys(r.days).length) return replaceSheet({ type: 'import', step: 'other', result: r }); } catch {}
-      }
+      const all = parseMany(files);
+      if (all.source !== 'unknown' && Object.keys(all.days).length) return replaceSheet({ type: 'import', step: 'other', result: all });
       throw new Error('format');
     }
-    const text = await f.text();
+    const text = decodeText(await f.arrayBuffer());
     if (/\.nacre$/i.test(f.name) || text.trim().startsWith('{"nacre"')) return replaceSheet({ type: 'import', step: 'nacre', name: f.name, text });
     const r = parseImport(text, f.name);
     if (r.source === 'unknown' || !Object.keys(r.days).length) throw new Error('format');
@@ -170,6 +171,11 @@ on('im-restore', (el) => {
   store.save(S.state);
   closeAll();
   offerUndo(snap, t('Données restaurées.'));
+});
+/** Jour/mois ambigu : on lit le fichier dans l'autre ordre. */
+on('im-order', (el) => {
+  const sh = S.sheets[S.sheets.length - 1], r: ImportResult = sh.result;
+  if (el.dataset.v === '1' && r.alt) { const { alt, sample, ...rest } = r; replaceSheet({ ...sh, result: { ...alt, alt: rest, sample } }); }
 });
 on('im-other', () => {
   const r: ImportResult = S.sheets[S.sheets.length - 1].result;

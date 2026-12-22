@@ -1,11 +1,11 @@
 // Import depuis d'autres apps (Flo, Clue, drip), entièrement sur l'appareil.
 // Les formats de ces apps ne sont pas tous documentés : la lecture est volontairement tolérante
 // (on cherche des dates et des indications de saignement), et un résumé est montré avant de valider.
-import { addDays, diff, isIso } from './core.ts';
+import { addDays, diff, isIso, today } from './core.ts';
 import { FLOW_RANK, type Day, type Flow } from './model.ts';
-import { isNacreCsv, readNacreCsv } from './csv.ts';
+import { csvRecords, isNacreCsv, readNacreCsv } from './csv.ts';
 
-export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number }
+export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number; /** Dates lues dans l'autre ordre (jour/mois), quand le fichier ne permet pas de trancher. */ alt?: ImportResult; sample?: string; mf?: boolean; /** Jours écartés (dates futures ou impossibles). */ lost?: number }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -22,10 +22,10 @@ export const toDate = (v: unknown): string | null => {
     out = isNaN(+d) ? null : localIso(d);
   } else if (/^\d{4}-\d{2}-\d{2}/.test(s)) out = s.slice(0, 10);
   else {
-    const e = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    const e = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:[ T,].*)?$/); // avec ou sans heure
     if (e) {
       let [a, b] = [Number(e[1]), Number(e[2])];
-      // 31/12/2026 (jour d'abord) par défaut ; 12/31/2026 reconnu quand le jour dépasse 12.
+      if (monthFirst) [a, b] = [b, a];
       if (b > 12 && a <= 12) [a, b] = [b, a];
       out = `${e[3]}-${pad(b)}-${pad(a)}`;
     } else if (typeof v === 'number' && v > 1e11) {
@@ -36,6 +36,30 @@ export const toDate = (v: unknown): string | null => {
   return out && isIso(out) ? out : null;
 };
 
+/** L'ordre jour/mois se décide une fois pour tout le fichier (0.90) : ligne par ligne, « 03/10, 03/11, 03/13 » donnait trois mois différents.
+ * Un nombre au-dessus de 12 tranche ; sinon on propose l'ordre où les dates se suivent de plus près, et l'app demande (`sure: false`). */
+let monthFirst = false;
+const SLASH = /^\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)/;
+export function dateOrder(values: string[]): { monthFirst: boolean; sure: boolean; sample: string } {
+  const all = values.map((v) => SLASH.exec(v)).filter((m): m is RegExpExecArray => !!m).slice(0, 5000);
+  const nums = all.map((m) => [+m[1], +m[2], +m[3]]);
+  if (!nums.length) return { monthFirst: false, sure: true, sample: '' };
+  if (nums.some(([a]) => a > 12)) return { monthFirst: false, sure: true, sample: '' };
+  if (nums.some(([, b]) => b > 12)) return { monthFirst: true, sure: true, sample: '' };
+  const gaps = (mf: boolean) => nums.slice(1).reduce((p, x, i) => { const at = ([a, b, y]: number[]) => Date.UTC(y, (mf ? a : b) - 1, mf ? b : a); return p + Math.abs(at(x) - at(nums[i])); }, 0);
+  const odd = all.find((m) => m[1] !== m[2]);
+  return { monthFirst: gaps(true) < gaps(false), sure: !odd, sample: odd ? odd[0].trim() : '' };
+}
+const toC = (v: number) => (v > 90 && v < 110 ? Math.round(((v - 32) * 5 / 9) * 100) / 100 : v);
+const okTemp = (v: number) => v > 34 && v < 42;
+/** Texte d'un fichier, quel que soit son encodage : UTF-8, UTF-16 (Excel « Texte Unicode ») ou Windows (Excel en français). */
+export function decodeText(buf: ArrayBuffer): string {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0xff && u[1] === 0xfe) return new TextDecoder('utf-16le').decode(u);
+  if (u[0] === 0xfe && u[1] === 0xff) return new TextDecoder('utf-16be').decode(u);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch { return new TextDecoder('windows-1252').decode(u); }
+}
+
 /** Traduit une valeur de flux (texte ou nombre) vers les niveaux de Nacre. */
 export function toFlow(v: unknown, dripScale = false): Flow | null {
   if (v === null || v === undefined || v === '' || v === false) return null;
@@ -45,7 +69,7 @@ export function toFlow(v: unknown, dripScale = false): Flow | null {
     return n > 0 ? 'medium' : null; // échelle inconnue : 0 = rien
   }
   const s = String(v).toLowerCase().trim();
-  if (/^(none|no|non|aucun|false|0)$|\bno flow\b|\bnone\b|pas de/.test(s)) return null;
+  if (/^(none|no|non|aucun|false|0)$|\bno flow\b|\bnone\b|pas de|\b(no|not|without|kein\w*|sin|sem|senza|sans)\s+([^\s,.;]+\s+)?(bleed|period|flow|menstru|blut|sangr|règle|regla)/.test(s)) return null;
   if (/spot/.test(s)) return 'spotting';
   if (/(very|super|très|tres)[ _-]?(light|léger|leger)/.test(s)) return 'light';
   if (/very|super|xheavy|très/.test(s)) return 'xheavy';
@@ -79,46 +103,35 @@ const symOf = (v: unknown): string[] => {
 };
 
 /* ---------- CSV (drip et générique) ---------- */
-function splitCsv(line: string, sep: string) {
-  const out: string[] = [];
-  let cur = '', q = false;
-  for (let i = 0; i < line.length; i++) {
-    const c = line[i];
-    if (q) {
-      if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c;
-    } else if (c === '"') q = true;
-    else if (c === sep) { out.push(cur); cur = ''; } else cur += c;
-  }
-  out.push(cur);
-  return out.map((x) => x.trim());
-}
-
 function parseCsv(text: string): ImportResult {
-  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim());
-  if (!lines.length) return summary('unknown', {}); // fichier vide (0.70.43)
-  const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
-  const head = splitCsv(lines[0], sep).map((h) => h.toLowerCase());
-  if (isNacreCsv(head)) return summary('nacre', readNacreCsv(text));
+  const body = text.replace(/^\uFEFF/, ''), first = body.trimStart().split(/\r?\n/, 1)[0] || '';
+  const count = (c: string) => first.split(c).length;
+  const sep = count('\t') > Math.max(count(';'), count(',')) ? '\t' : count(';') > count(',') ? ';' : ',';
+  // Les guillemets peuvent contenir des retours à la ligne (notes sur plusieurs lignes).
+  const rows = csvRecords(body.trimStart(), sep).map((r) => r.map((x) => x.trim()));
+  if (!rows.length) return summary('unknown', {}); // fichier vide (0.70.43)
+  const head = rows[0].map((h) => h.toLowerCase());
+  if (isNacreCsv(head)) return summary('nacre', readNacreCsv(sep === '\t' ? rows.map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(',')).join('\n') : body, toDate));
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
   const iDate = col(/^(date|day|jour)$/) >= 0 ? col(/^(date|day|jour)$/) : col(/date|day/);
   const iFlow = col(/bleeding\.value|^flow|flux|^period|menstru|bleed/);
   const iTemp = col(/temperature\.value|^temp/);
-  const iNote = col(/note/);
+  const iNote = col(/^notes?(\.value)?$/) >= 0 ? col(/^notes?(\.value)?$/) : head.findIndex((h) => /note/.test(h) && !/^(temperature|bleeding|mucus|cervix|sex|desire|mood|pain)\./.test(h));
+  const iNoFlow = col(/^bleeding\.exclude$/), iNoTemp = col(/^temperature\.exclude$/);
   const iPain = head.findIndex((h) => /^pain/.test(h));
   const drip = head.some((h) => h.startsWith('bleeding.'));
   const days: Record<string, Day> = {};
-  for (const l of lines.slice(1)) {
-    const c = splitCsv(l, sep);
+  for (const c of rows.slice(1)) {
     const d = toDate(c[iDate]);
     if (!d) continue;
     const patch: Day = {};
-    if (iFlow >= 0 && c[iFlow] !== '') {
+    if (iFlow >= 0 && c[iFlow] !== '' && c[iNoFlow] !== 'true') {
       const f = toFlow(c[iFlow], drip);
       if (f) patch.flow = f;
     }
     if (iTemp >= 0 && c[iTemp]) {
-      const t = parseFloat(c[iTemp].replace(',', '.'));
-      if (t > 34 && t < 39) patch.temp = t;
+      const t = toC(parseFloat(c[iTemp].replace(',', '.')));
+      if (okTemp(t)) { patch.temp = t; if (c[iNoTemp] === 'true') patch.tempOut = true; }
     }
     if (iNote >= 0 && c[iNote]) patch.note = c[iNote];
     if (iPain >= 0) {
@@ -137,18 +150,29 @@ function parseJson(data: any): ImportResult {
   let source: ImportResult['source'] = 'json';
   const ranges: [string, string][] = [];
 
-  const visit = (node: any, depth: number) => {
+  // « start / end » tout court n'est une période de règles que sous une clé qui le dit (sinon : abonnement, essai, événement…).
+  const about = (x: string) => /period|cycle|menstr|bleed|regla|règle/i.test(x) && !/remind|notif|predict|forecast|subscri|trial|fertil|ovulat/i.test(x);
+  const visit = (node: any, depth: number, under = '') => {
     if (depth > 8 || node === null || typeof node !== 'object') return;
-    if (Array.isArray(node)) { for (const x of node) visit(x, depth + 1); return; }
+    if (Array.isArray(node)) { for (const x of node) visit(x, depth + 1, under + '/#'); return; }
     const keys = Object.keys(node);
     const lk = keys.map((k) => k.toLowerCase());
     // Début et fin de règles (Flo et autres).
-    const ks = keys.find((k) => /period.?start|start.?date|^start$|cycle.?start/i.test(k));
-    const ke = keys.find((k) => /period.?end|end.?date|^end$/i.test(k));
-    if (ks && toDate(node[ks]) && (!ke || toDate(node[ke]))) {
+    // Chemin jusqu'ici, sans les noms qui ne disent rien (data, items…). Une plage sans nom n'est acceptée que dans une liste.
+    const path = under.split('/').filter((x) => x && x !== '#' && !/^(data|history|items|entries|records|list|results|rows|values)$/i.test(x)), bare = !path.length && under.includes('#');
+    const ks = keys.find((k) => /period.*start/i.test(k)) || keys.find((k) => /start.?date|^start$|cycle.?start/i.test(k));
+    const ke = keys.find((k) => /period.*end/i.test(k)) || keys.find((k) => /end.?date|^end$/i.test(k) && (!ks || !/period/i.test(ks) || (!!toDate(node[k]) && !!toDate(node[ks]) && diff(toDate(node[ks])!, toDate(node[k])!) < 15)));
+    const kind = [node.type, node.category, node.name, node.event].filter((x) => typeof x === 'string').join(' ');
+    const mine = !!ks && (about(ks) || about(path.join('/')) || about(kind) || bare) && !/remind|notif|predict|forecast|subscri|trial/i.test(under + ' ' + kind);
+    // Fin absente ou vide : règles en cours, seul le premier jour est sûr.
+    if (ks && mine && toDate(node[ks]) && (!ke || node[ke] === null || node[ke] === '' || toDate(node[ke]))) {
       const s = toDate(node[ks])!;
-      const e = ke ? toDate(node[ke])! : s;
-      if (diff(s, e) >= 0 && diff(s, e) < 15) { ranges.push([s, e]); source = 'flo'; }
+      let e = (ke && toDate(node[ke])) || s;
+      // Début et fin d'un CYCLE (plus de 14 jours) : seul le début des règles est sûr, avec leur durée si elle est donnée.
+      const name = (path[path.length - 1] || '') + ' ' + kind;
+      const cyc = !/period/i.test(ks) && (/cycle/i.test(ks + name) || (!/period|menstr|bleed/i.test(name) && (bare || /cycle/i.test(under))));
+      if (cyc && diff(s, e) >= 14) { const kl = keys.find((k) => /(period|bleed|menstr).*(length|duration|days)/i.test(k)), n = kl ? Number(node[kl]) : 1; e = addDays(s, (n >= 1 && n <= 15 ? Math.round(n) : 1) - 1); }
+      if (diff(s, e) >= 0 && diff(s, e) < 45) { ranges.push([s, e]); source = 'flo'; }
     }
     // Un jour avec ses valeurs (Clue ancien format : { day, period, pain… }).
     const kd = keys.find((k) => /^(day|date)$/i.test(k)) || keys.find((k) => /^(date_?time|timestamp|logged_?at|log_?date|entry_?date)$/i.test(k));
@@ -163,17 +187,17 @@ function parseJson(data: any): ImportResult {
       if (tyRaw) {
         const ty = tyRaw.toLowerCase();
         const val = node.subcategory ?? node.intensity ?? node.value?.option ?? node.value;
-        if (/period|bleed|flow|spotting/.test(ty)) { const f = toFlow(ty === 'spotting' ? 'spotting' : val ?? 'medium'); if (f) patch.flow = f; if (typeof node.type === 'string') source = 'clue'; }
+        if (/period|bleed|flow|spotting|^menstruation|^menses|^menstruaci|^mestruazion|^règles|^regla/.test(ty) && !/remind|notif|predict|forecast|subscri|trial/.test(ty)) { const f = toFlow(ty === 'spotting' ? 'spotting' : val ?? 'medium'); if (f) patch.flow = f; if (typeof node.type === 'string') source = 'clue'; }
         if (/pain|symptom|digestion|energy|skin|mind|body/.test(ty)) { const s = symOf(node.subcategory ?? node.value); if (s.length) patch.sym = s; }
-        else { const s = symOf(ty); if (s.length && !/period|bleed|flow/.test(ty)) patch.sym = s; } // { name: 'cramps' }
-        if (/temperature|bbt/.test(ty)) { let t = parseFloat(node.value?.value ?? node.value); if (t > 90 && t < 105) t = Math.round(((t - 32) * 5 / 9) * 100) / 100; if (t > 34 && t < 39) patch.temp = t; }
+        else { const s = symOf(ty); if (s.length && !/period|bleed|flow|^menstruation|^menses|^règles|^regla/.test(ty)) patch.sym = s; } // { name: 'cramps' }
+        if (/temperature|bbt/.test(ty)) { const t = toC(parseFloat(node.value?.value ?? node.value)); if (okTemp(t)) patch.temp = t; }
       }
       for (const k of ['pain', 'symptoms', 'tags']) if (node[k]) { const s = symOf(node[k]); if (s.length) patch.sym = [...(patch.sym || []), ...s]; }
       if (typeof node.note === 'string' || typeof node.notes === 'string') patch.note = node.note ?? node.notes;
-      if (typeof node.temperature === 'number') patch.temp = node.temperature;
+      if (typeof node.temperature === 'number' && okTemp(toC(node.temperature))) patch.temp = toC(node.temperature);
       if (Object.keys(patch).length) put(days, d, patch);
     }
-    for (let i = 0; i < keys.length; i++) if (typeof node[keys[i]] === 'object') visit(node[keys[i]], depth + 1);
+    for (let i = 0; i < keys.length; i++) if (typeof node[keys[i]] === 'object') visit(node[keys[i]], depth + 1, under + '/' + keys[i]);
     void lk;
   };
   visit(data, 0);
@@ -182,20 +206,49 @@ function parseJson(data: any): ImportResult {
 }
 
 export function summary(source: ImportResult['source'], days: Record<string, Day>): ImportResult {
-  for (const d of Object.keys(days)) if (!isIso(d)) delete days[d];
+  const all = Object.keys(days).length;
+  for (const d of Object.keys(days)) if (!isIso(d) || d > addDays(today(), 1)) delete days[d]; // une prévision d'une autre app n'est pas une saisie
   const periodDays = Object.values(days).filter((x) => x.flow && x.flow !== 'spotting').length;
-  return { source, days, periodDays, otherDays: Object.keys(days).length - periodDays };
+  return { source, days, periodDays, otherDays: Object.keys(days).length - periodDays, lost: all - Object.keys(days).length };
 }
 
 /** Lit un fichier exporté (texte). Lève une erreur si rien n'est reconnu. */
-export function parseImport(text: string, name = ''): ImportResult {
-  const t = text.trim();
+export const parseImport = (text: string, name = ''): ImportResult => parseMany([{ name, text }]);
+/** Un ou plusieurs fichiers (ZIP) lus avec le MÊME ordre jour/mois. Lève l'erreur du fichier s'il est seul. */
+export function parseMany(files: { name: string; text: string }[]): ImportResult {
+  const fs = files.map((f) => ({ name: f.name, t: f.text.replace(/^\uFEFF/, '').trim() })), o = dateOrder(fs.flatMap((f) => dateValues(f.t)));
+  const read = (mf: boolean): ImportResult => {
+    monthFirst = mf;
+    try {
+      if (fs.length === 1) return parseText(fs[0].t, fs[0].name);
+      return joinResults(fs.flatMap((f) => { try { return [parseText(f.t, f.name)]; } catch { return []; } })) || summary('unknown', {});
+    } finally { monthFirst = false; }
+  };
+  const r = read(o.monthFirst);
+  if (o.sure) return r;
+  const alt = read(!o.monthFirst);
+  // Une lecture qui place des jours dans le futur n'est pas la bonne, si l'autre n'en a aucun.
+  if (r.lost && !alt.lost) return { ...alt, mf: !o.monthFirst };
+  if (alt.lost && !r.lost) return { ...r, mf: o.monthFirst };
+  return { ...r, mf: o.monthFirst, alt: { ...alt, mf: !o.monthFirst }, sample: o.sample };
+}
+/** Ce que veut dire une date ambiguë, dans un ordre ou dans l'autre. */
+export const orderDay = (sample: string, mf: boolean) => { const m = SLASH.exec(sample)!; return `${m[3]}-${pad(+m[mf ? 1 : 2])}-${pad(+m[mf ? 2 : 1])}`; };
+/** Les dates du fichier (jamais les notes) : colonne de date d'un tableau, ou valeurs entières d'un JSON. */
+function dateValues(t: string): string[] {
+  if (t.startsWith('{') || t.startsWith('[')) return [...t.matchAll(/"(\d{1,2}[./-]\d{1,2}[./-]\d{4}[^"]{0,16})"/g)].map((m) => m[1]);
+  const first = t.split(/\r?\n/, 1)[0], n = (c: string) => first.split(c).length, sep = n('\t') > Math.max(n(';'), n(',')) ? '\t' : n(';') > n(',') ? ';' : ',';
+  const rows = csvRecords(t, sep), h = (rows[0] || []).map((x) => x.trim().toLowerCase());
+  const k = h.findIndex((x) => /^(date|day|jour)$/.test(x)) >= 0 ? h.findIndex((x) => /^(date|day|jour)$/.test(x)) : h.findIndex((x) => /date|day/.test(x));
+  return k < 0 ? [] : rows.slice(1).map((r) => r[k] || '');
+}
+function parseText(t: string, name: string): ImportResult {
   if (t.startsWith('{') || t.startsWith('[')) {
     let data: unknown, ok = true;
     try { data = JSON.parse(t); } catch { ok = false; } // JSON abîmé : on tente encore le tableau CSV
     if (ok) return parseJson(data);
   }
-  if (/\.(csv|txt)$/i.test(name) || t.split('\n')[0].includes(',') || t.split('\n')[0].includes(';')) return parseCsv(t);
+  if (/\.(csv|txt)$/i.test(name) || /[,;\t]/.test(t.split('\n')[0])) return parseCsv(t);
   throw new Error('format');
 }
 
@@ -239,8 +292,17 @@ export async function unzipTexts(buf: ArrayBuffer): Promise<{ name: string; text
     if (method === 0) bytes = data;
     else if (method === 8) bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
     else continue;
-    out.push({ name, text: new TextDecoder().decode(bytes) });
+    out.push({ name, text: decodeText(bytes.slice().buffer as ArrayBuffer) });
   }
   return out;
 }
 
+
+/** Plusieurs fichiers dans un même ZIP (règles d'un côté, symptômes de l'autre) : on les réunit. */
+export function joinResults(rs: ImportResult[]): ImportResult | null {
+  const ok = rs.filter((r) => r.source !== 'unknown' && Object.keys(r.days).length);
+  if (!ok.length) return null;
+  const days: Record<string, Day> = {};
+  for (const r of ok) for (const d in r.days) put(days, d, { ...r.days[d] });
+  return { ...summary(ok[0].source, days), lost: ok.reduce((n, r) => n + (r.lost || 0), 0) };
+}

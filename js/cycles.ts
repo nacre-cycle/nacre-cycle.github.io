@@ -454,6 +454,8 @@ export function stats(s: State, a: Analysis) {
 
 /** Le flux le plus fort de règles données. */
 export const maxFlow = (s: State, p: Period) => p.days.reduce((m, d) => Math.max(m, FLOW_RANK[s.days[d]?.flow || 'light']), 0);
+/** Douleur notée au moins une fois (« aucune » comprise) : sinon, on ne sait pas, et on ne compare pas. */
+export const painTold = (days: Record<string, Day>, from: string, to: string) => { for (let d = from; d <= to; d = addDays(d, 1)) if (days[d]?.pain !== undefined) return true; return false; };
 export const maxPain = (s: State, from: string, to: string) => {
   let m = 0;
   for (let d = from; d <= to; d = addDays(d, 1)) m = Math.max(m, s.days[d]?.pain || 0);

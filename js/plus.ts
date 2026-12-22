@@ -115,8 +115,8 @@ sheetView('compare', (sh) => {
     return `<div class="cmprow${r.excluded ? ' ex' : ''}"><span class="cml"><b>${esc(fmtDMs(r.start))}</b><small>${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}</small></span>
       <span class="cmcells" style="grid-template-columns:repeat(${maxL},1fr)">${dots}</span></div>`;
   }).join('');
-  const lens = cs.filter((c) => !c.excluded).map((c) => c.length);
-  const pl = cs.filter((c) => !c.excluded).map((c) => c.period.len);
+  const lens = cs.filter((c) => !c.excluded && !c.flagged).map((c) => c.length);
+  const pl = cs.filter((c) => !c.excluded && !c.flagged).map((c) => c.period.len);
   const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((p, c) => p + c, 0) / xs.length) : 0);
   const spread = lens.length ? Math.max(...lens) - Math.min(...lens) : 0;
   return `<h2>${t('Comparer mes cycles')}</h2>

@@ -2,7 +2,7 @@
 // Durée, flux le plus fort, douleur la plus forte, comparaison avec les règles précédentes (les prochaines dates sont dans la carte suivante).
 import { S, on, commit } from './app.ts';
 import { diff, today } from './core.ts';
-import { maxFlow, maxPain } from './cycles.ts';
+import { maxFlow, maxPain, painTold } from './cycles.ts';
 import { periodScore } from './flow.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDMs } from './i18n.ts';
@@ -28,8 +28,9 @@ export function periodRecap(): string {
     const dl = p.len - prev.len;
     cmp.push(dl === 0 ? t('aussi longues que la dernière fois') : dl > 0 ? tn(dl, '{n} jour de plus que la dernière fois', '{n} jours de plus que la dernière fois') : tn(-dl, '{n} jour de moins que la dernière fois', '{n} jours de moins que la dernière fois'));
     const pp = maxPain(s, prev.start, prev.end);
-    if (pain < pp) cmp.push(t('moins douloureuses'));
-    else if (pain > pp) cmp.push(t('plus douloureuses'));
+    const both = painTold(s.days, p.start, p.end) && painTold(s.days, prev.start, prev.end);
+    if (both && pain < pp) cmp.push(t('moins douloureuses'));
+    else if (both && pain > pp) cmp.push(t('plus douloureuses'));
   }
   const sc = periodScore(s, p);
   return `<section class="card glass recap">

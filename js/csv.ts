@@ -8,7 +8,7 @@ export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms
 // par Excel ou LibreOffice. On la fait précéder d'une apostrophe (règle OWASP) ; les nombres ne sont pas touchés.
 const safe = (s: string) => (/^[=+\-@\t\r]/.test(s) && !/^-?\d+([.,]\d+)?$/.test(s) ? "'" + s : s);
 const q = (v: unknown) => { const s = safe(v === undefined || v === null ? '' : String(v)); return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-const list = (a?: string[]) => a?.join('|');
+const list = (a?: string[]) => a?.map((x) => x.replace(/\|/g, '/')).join('|'); // « | » sépare les valeurs
 
 export function csvText(days: Record<string, Day>, opts: { from?: string; notes: boolean }): string {
   const cols = opts.notes ? CSV_COLS : CSV_COLS.filter((c) => c !== 'note');
@@ -28,6 +28,11 @@ export function csvText(days: Record<string, Day>, opts: { from?: string; notes:
 /* ---------- Relecture d'un export Nacre (0.60) ---------- */
 // Aller-retour complet : un CSV exporté par Nacre (éventuellement retouché dans un tableur, séparateur « ; »
 // compris) redonne exactement les mêmes saisies. Les guillemets peuvent contenir des retours à la ligne.
+/** Le guillemet ouvert en `i` se ferme-t-il vraiment (suivi d'un séparateur, d'une fin de ligne ou de la fin) ? Sinon, c'est du texte. */
+function closes(text: string, i: number, sep: string): boolean {
+  for (let j = i + 1; j < text.length; j++) if (text[j] === '"') { if (text[j + 1] === '"') { j++; continue; } const n = text[j + 1]; return n === undefined || n === sep || n === '\n' || n === '\r' || n === ' '; }
+  return false;
+}
 export function csvRecords(text: string, sep: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [], cur = '', q = false;
@@ -35,7 +40,7 @@ export function csvRecords(text: string, sep: string): string[][] {
     const c = text[i];
     if (q) {
       if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c;
-    } else if (c === '"') q = true;
+    } else if (c === '"' && cur.trim() === '' && closes(text, i, sep)) { q = true; cur = ''; } // un guillemet au milieu d'un mot (5" ) n'ouvre rien
     else if (c === sep) { row.push(cur); cur = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
@@ -51,20 +56,22 @@ export function csvRecords(text: string, sep: string): string[][] {
 
 export const isNacreCsv = (head: string[]) => head.includes('pbac') && head.includes('temperature_excluded');
 
-export function readNacreCsv(text: string): Record<string, Day> {
+export function readNacreCsv(text: string, dateOf: (v: string) => string | null = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)): Record<string, Day> {
   const t = text.replace(/^\uFEFF/, '');
   const first = t.split(/\r?\n/, 1)[0];
   const sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
   const [head, ...rows] = csvRecords(t, sep);
   const h = head.map((x) => x.trim().toLowerCase());
   const days: Record<string, Day> = {};
+  /** Nombre dans des bornes plausibles, sinon ignoré. */
+  const within = (v: string, lo: number, hi: number) => { const n = num(v); return n !== undefined && n >= lo && n <= hi ? n : undefined; };
   const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return Number.isFinite(n) ? n : undefined; };
   const lvl = (v: string) => { const n = num(v); return n !== undefined && n >= 0 && n <= 3 ? Math.round(n) : undefined; };
   const list = (v: string) => v.split('|').map((x) => x.trim()).filter(Boolean);
   for (const r of rows) {
     const g = (k: string) => (r[h.indexOf(k)] ?? '').trim().replace(/^'(?=[=+\-@])/, ''); // apostrophe de l'export retirée
-    const d = g('date');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+    const d = dateOf(g('date')); // un tableur réécrit souvent les dates (03/01/2026)
+    if (!d) continue;
     const x: Day = {};
     const set = <K extends keyof Day>(k: K, v: Day[K] | undefined) => { if (v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)) x[k] = v; };
     if (['spotting', 'light', 'medium', 'heavy', 'xheavy'].includes(g('flow'))) x.flow = g('flow') as Day['flow'];
@@ -80,12 +87,12 @@ export function readNacreCsv(text: string): Record<string, Day> {
     set('mood', list(g('mood')));
     set('energy', lvl(g('energy')));
     set('sleep', lvl(g('sleep')));
-    set('sleepH', num(g('sleep_hours')));
+    set('sleepH', within(g('sleep_hours'), 0, 24));
     set('stress', lvl(g('stress')));
     set('libido', lvl(g('libido')));
-    set('water', num(g('water')));
+    set('water', within(g('water'), 0, 60));
     set('act', list(g('activity')));
-    set('weight', num(g('weight')));
+    set('weight', within(g('weight'), 20, 400));
     set('tags', list(g('tags')));
     set('dis', g('discharge') || undefined);
     set('sex', g('sex') || undefined);
@@ -98,7 +105,7 @@ export function readNacreCsv(text: string): Record<string, Day> {
     if (g('ovulation_test') === 'neg' || g('ovulation_test') === 'pos') x.lh = g('ovulation_test') as Day['lh'];
     set('mucus', g('mucus') || undefined);
     if (g('pregnancy_test') === 'neg' || g('pregnancy_test') === 'pos') x.ptest = g('pregnancy_test') as Day['ptest'];
-    set('hot', num(g('hot_flashes')));
+    set('hot', within(g('hot_flashes'), 0, 200));
     if (g('night_sweats') === '1') x.night = true;
     set('lochia', g('lochia') || undefined);
     if (h.includes('note')) set('note', (r[h.indexOf('note')] ?? '').replace(/^'(?=[=+\-@])/, '') || undefined);

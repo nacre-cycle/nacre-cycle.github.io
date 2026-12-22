@@ -6,7 +6,7 @@ import { addDays, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDMs, fmtShort } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
-import type { Cycle } from './cycles.ts';
+import { painTold, type Cycle } from './cycles.ts';
 import { BLEED, type State } from './model.ts';
 import { consultFlags } from './insights.ts';
 import { isPlus, plusLock, plusBadge } from './plus.ts';
@@ -38,7 +38,7 @@ function reviewHtml(s: State, idx: number) {
   const c = cs[idx];
   const cur = summarize(s, c);
   const prev = idx > 0 ? summarize(s, cs[idx - 1]) : null;
-  const others = cs.slice(Math.max(0, idx - 6), idx).filter((x) => !x.excluded);
+  const others = cs.slice(Math.max(0, idx - 6), idx).filter((x) => !x.excluded && !x.flagged);
   const avg = others.length ? Math.round(others.reduce((p, x) => p + x.length, 0) / others.length) : null;
   const changes: string[] = [];
   if (avg !== null) {
@@ -46,8 +46,9 @@ function reviewHtml(s: State, idx: number) {
     changes.push(Math.abs(d) <= 2 ? t('Durée dans tes habitudes ({n} jours, moyenne {m}).', { n: c.length, m: avg }) : d > 0 ? t('Cycle plus long que d\'habitude : {n} jours au lieu de {m} en moyenne.', { n: c.length, m: avg }) : t('Cycle plus court que d\'habitude : {n} jours au lieu de {m} en moyenne.', { n: c.length, m: avg }));
   }
   if (prev) {
-    if (cur.strong > prev.strong + 1) changes.push(t('Plus de jours de douleur forte que le cycle précédent ({a} contre {b}).', { a: cur.strong, b: prev.strong }));
-    else if (prev.strong > cur.strong + 1) changes.push(t('Moins de jours de douleur forte que le cycle précédent ({a} contre {b}).', { a: cur.strong, b: prev.strong }));
+    const pc = cs[idx - 1], both = painTold(s.days, c.start, addDays(c.next, -1)) && painTold(s.days, pc.start, addDays(pc.next, -1));
+    if (both && cur.strong > prev.strong + 1) changes.push(t('Plus de jours de douleur forte que le cycle précédent ({a} contre {b}).', { a: cur.strong, b: prev.strong }));
+    else if (both && prev.strong > cur.strong + 1) changes.push(t('Moins de jours de douleur forte que le cycle précédent ({a} contre {b}).', { a: cur.strong, b: prev.strong }));
     const newSym = top(cur.sym, 5).filter(([k]) => !prev.sym[k]).map(([k]) => symLabel(k));
     if (newSym.length) changes.push(t('Nouveau ce cycle-ci : {l}.', { l: newSym.join(', ') }));
     const gone = top(prev.sym, 5).filter(([k]) => !cur.sym[k]).map(([k]) => symLabel(k));
@@ -57,7 +58,7 @@ function reviewHtml(s: State, idx: number) {
   const tiles = [
     [String(c.length), t('jours de cycle')],
     [String(c.period.len), t('jours de règles')],
-    [String(cur.pain), t('jours avec douleur')],
+    [painTold(s.days, c.start, addDays(c.next, -1)) ? String(cur.pain) : '–', t('jours avec douleur')],
     cur.sleep !== null ? [String(cur.sleep).replace('.', ','), t('h de sommeil en moyenne')] : [String(cur.strong), t('jours de douleur forte')],
   ];
   const sy = top(cur.sym), mo = top(cur.mood);
