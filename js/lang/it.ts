@@ -2298,5 +2298,8 @@ const d: Record<string, string> = {
   "{n} nouveauté à découvrir": "{n} novità da scoprire",
   "{n} nouveautés à découvrir": "{n} novità da scoprire",
   "Accueil plus court : tes prochaines règles en premier, le reste ensuite.": "Schermata iniziale più corta: prima le prossime mestruazioni, poi il resto.",
+  "Montrer seulement les prochaines étapes": "Mostra solo le prossime tappe",
+  "Voir toutes les étapes ({n})": "Vedi tutte le tappe ({n})",
+  "Grossesse : l'accueil va à l'essentiel, avec l'étape en cours et la suivante. Toute la frise reste à un toucher.": "Gravidanza: la schermata iniziale va all'essenziale, con la tappa in corso e la successiva. Tutta la cronologia resta a un tocco.",
 };
 export default d;

@@ -2298,5 +2298,8 @@ const d: Record<string, string> = {
   "{n} nouveauté à découvrir": "{n} Neuerung zu entdecken",
   "{n} nouveautés à découvrir": "{n} Neuerungen zu entdecken",
   "Accueil plus court : tes prochaines règles en premier, le reste ensuite.": "Kürzerer Startbildschirm: zuerst deine nächste Periode, dann der Rest.",
+  "Montrer seulement les prochaines étapes": "Nur die nächsten Schritte zeigen",
+  "Voir toutes les étapes ({n})": "Alle Schritte ansehen ({n})",
+  "Grossesse : l'accueil va à l'essentiel, avec l'étape en cours et la suivante. Toute la frise reste à un toucher.": "Schwangerschaft: Der Startbildschirm zeigt das Wesentliche, den aktuellen und den nächsten Schritt. Die ganze Übersicht ist einen Tipp entfernt.",
 };
 export default d;

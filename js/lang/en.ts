@@ -2298,5 +2298,8 @@ const d: Record<string, string> = {
   "{n} nouveauté à découvrir": "{n} new thing to discover",
   "{n} nouveautés à découvrir": "{n} new things to discover",
   "Accueil plus court : tes prochaines règles en premier, le reste ensuite.": "Shorter home screen: your next period first, the rest after.",
+  "Montrer seulement les prochaines étapes": "Show only the next steps",
+  "Voir toutes les étapes ({n})": "See all steps ({n})",
+  "Grossesse : l'accueil va à l'essentiel, avec l'étape en cours et la suivante. Toute la frise reste à un toucher.": "Pregnancy: the home screen gets to the point, with the current step and the next one. The full timeline is one tap away.",
 };
 export default d;

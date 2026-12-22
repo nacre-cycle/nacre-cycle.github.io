@@ -2298,5 +2298,8 @@ const d: Record<string, string> = {
   "{n} nouveauté à découvrir": "{n} novedad por descubrir",
   "{n} nouveautés à découvrir": "{n} novedades por descubrir",
   "Accueil plus court : tes prochaines règles en premier, le reste ensuite.": "Inicio más corto: primero tu próxima regla, después el resto.",
+  "Montrer seulement les prochaines étapes": "Mostrar solo los próximos pasos",
+  "Voir toutes les étapes ({n})": "Ver todos los pasos ({n})",
+  "Grossesse : l'accueil va à l'essentiel, avec l'étape en cours et la suivante. Toute la frise reste à un toucher.": "Embarazo: el inicio va a lo esencial, con el paso actual y el siguiente. Toda la cronología sigue a un toque.",
 };
 export default d;

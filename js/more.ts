@@ -209,17 +209,22 @@ const PREG_STEPS = (): [number, number, string, string][] => [
   [32, 37, t('Consultation d\'anesthésie'), t('Au 8ᵉ mois, même si tu ne prévois pas de péridurale.')],
   [40, 41, t('Terme'), t('Le terme est fixé à 41 SA en France, à 40 SA dans beaucoup d\'autres pays.')],
 ];
+let planAll = false;
+on('plan-all', () => { planAll = !planAll; render(); });
 export function pregnancyPlan(a: Analysis): string {
   const ref = S.state.profile.pregStart || a.lastStart;
   if (!ref) return '';
   const sa = Math.floor(diff(ref, today()) / 7);
-  const rows = PREG_STEPS().map(([from, to, title, txt]) => {
+  // Sur l'accueil : les étapes en cours et la suivante ; le reste d'un toucher (0.83).
+  const steps = PREG_STEPS(), nextAt = steps.findIndex(([from]) => sa < from);
+  const rows = steps.filter(([from, to], i) => planAll || (sa >= from && sa <= to) || i === nextAt).map(([from, to, title, txt]) => {
     const state = sa > to ? 'done' : sa >= from ? 'now' : 'next';
     const when = from === to ? fmtShort(addDays(ref, from * 7)) : t('{a} – {b}', { a: fmtDMs(addDays(ref, from * 7)), b: fmtDMs(addDays(ref, to * 7 + 6)) });
     return `<li class="pp ${state}"><i></i><div><b>${title}</b><small>${from === to ? t('{n} SA', { n: from }) : t('{a} à {b} SA', { a: from, b: to })} · ${esc(when)}</small>${state === 'now' ? `<p>${txt}</p>` : ''}</div></li>`;
   }).join('');
   return `<section class="card glass"><p class="eyebrow">${t('Mon suivi de grossesse')}</p><p class="small" style="margin:2px 0 10px">${t('Les grandes étapes du suivi en France, calculées à partir de tes dernières règles (SA : semaines d\'aménorrhée).')}</p>
     <ol class="pplan">${rows}</ol>
+    <button class="link" data-a="plan-all" aria-expanded="${planAll}">${planAll ? t('Montrer seulement les prochaines étapes') : t('Voir toutes les étapes ({n})', { n: steps.length })}</button>
     <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères généraux : ta sage-femme ou ton médecin fixe ton calendrier.')}</p></section>`;
 }
 
