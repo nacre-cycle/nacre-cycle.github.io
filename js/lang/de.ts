@@ -3046,5 +3046,11 @@ const d: Record<string, string> = {
   "Moments difficiles, grossesse et suites de naissance : l'aide et les signes d'alerte passent en premier.": "Schwere Momente, Schwangerschaft und die Zeit nach der Geburt: Hilfe und Warnzeichen kommen zuerst.",
   "Explorer rangé par usage, et une recherche qui trouve aussi les outils et les parcours.": "Entdecken nach Nutzung sortiert, und eine Suche, die auch Tools und Programme findet.",
   "Accueil plus court enceinte, carnet du bébé en un geste après une naissance, date du terme acceptée, et de nouvelles rubriques à noter depuis la fiche du jour.": "Kürzere Startseite in der Schwangerschaft, Babytagebuch mit einem Tipp nach der Geburt, Geburtstermin möglich und neue Kategorien im Tagesblatt.",
+  "Trop de médicaments avalés ?": "Zu viele Medikamente genommen?",
+  "Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c'était pour te faire du mal, dis-le : on t'aidera sans te juger.": "Ruf jetzt die 112 an, auch ohne Beschwerden. Behalte die Packung bei dir. Wenn du dir etwas antun wolltest, sag es: Man hilft dir, ohne zu urteilen.",
+  "Pas d'anti-inflammatoire enceinte": "Keine Entzündungshemmer in der Schwangerschaft",
+  "Petits maux de grossesse": "Schwangerschaftsbeschwerden",
+  "Calculé depuis le premier jour de tes dernières règles, avec les 41 semaines comptées en France. Beaucoup de pays en comptent 40 : {d}. La date donnée par ton suivi médical fait référence.": "Berechnet ab dem ersten Tag deiner letzten Periode, mit den 41 Wochen, die in Frankreich gelten. Viele Länder rechnen mit 40: {d}. Maßgeblich ist das Datum aus deiner Vorsorge.",
+  "{a} prises notées sur {b}": "{a} von {b} Einnahmen eingetragen",
 };
 export default d;

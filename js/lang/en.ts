@@ -3046,5 +3046,11 @@ const d: Record<string, string> = {
   "Moments difficiles, grossesse et suites de naissance : l'aide et les signes d'alerte passent en premier.": "Hard moments, pregnancy and the weeks after a birth: help and warning signs come first.",
   "Explorer rangé par usage, et une recherche qui trouve aussi les outils et les parcours.": "Explore is sorted by use, and search now finds tools and paths too.",
   "Accueil plus court enceinte, carnet du bébé en un geste après une naissance, date du terme acceptée, et de nouvelles rubriques à noter depuis la fiche du jour.": "Shorter home screen in pregnancy, one-tap baby log after a birth, due date accepted, and new categories to log from the day sheet.",
+  "Trop de médicaments avalés ?": "Taken too much medicine?",
+  "Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c'était pour te faire du mal, dis-le : on t'aidera sans te juger.": "Call 112 now (999 in the UK, 911 in the US), even if you feel fine. Keep the packet with you. If you meant to hurt yourself, say so: you will be helped without judgement.",
+  "Pas d'anti-inflammatoire enceinte": "No anti-inflammatories in pregnancy",
+  "Petits maux de grossesse": "Minor pregnancy ailments",
+  "Calculé depuis le premier jour de tes dernières règles, avec les 41 semaines comptées en France. Beaucoup de pays en comptent 40 : {d}. La date donnée par ton suivi médical fait référence.": "Worked out from the first day of your last period, using the 41 weeks counted in France. Many countries count 40: {d}. The date given by your care team is the one that counts.",
+  "{a} prises notées sur {b}": "{a} of {b} doses logged",
 };
 export default d;

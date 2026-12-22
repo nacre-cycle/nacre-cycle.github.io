@@ -190,7 +190,10 @@ function ready(q: string): string {
   const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans"><h3>${esc(title)}</h3><p>${mdLine(txt)}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
   // « Puis-je manger des sushis ? » : la liste des aliments, si l'on parle de grossesse.
   const preg = S.state.profile.mode === 'pregnancy' || /(?: enceinte| grossesse| pregnan| embaraz| gravid| schwanger| incinta)/.test(f);
-  if (preg) { const x = (c.preg?.food || []).map((y: any) => ({ y, n: plainQ(y.n).trim().split(' ').filter((w) => w.length > 3 && f.includes(' ' + w.replace(/[sx]$/, ''))).length })).filter((o: any) => o.n).sort((a: any, b: any) => b.n - a.n)[0]?.y;
+  // Un aliment, seulement si la phrase parle de manger ou se réduit à lui : « douleur vive » n'est pas une question sur les lentilles.
+  const eats = f.trim().split(' ').length <= 3 || /(?<![a-z])(?:mang|boire|bois(?![a-z])|puis je|peux|eat|drink|can i|have(?![a-z])|safe|comer|como(?![a-z])|beber|puedo|posso|comendo|essen|esse(?![a-z])|trink|darf|mangi|bere(?![a-z]))/.test(f);
+  if (preg && eats) { const sg = (w: string) => w.replace(/(?:es|s|x|n|en)$/, ''), ws = f.trim().split(' ').map(sg);
+    const x = (c.preg?.food || []).map((y: any) => ({ y, n: plainQ(y.n).trim().split(' ').filter((w) => w.length > 3 && !/^(?:avec|sans|with|pour|como|crus?|raw|autres?|other|otros|outros|andere|altri|meme|moins|mucho|muito|sehr)$/.test(w) && ws.includes(sg(w))).length })).filter((o: any) => o.n).sort((a: any, b: any) => b.n - a.n)[0]?.y;
     if (x) return card(`${x.n} : ${({ yes: t('Oui'), care: t('Avec précaution'), no: t('À éviter') } as any)[x.ok].toLowerCase()}`, x.why, 'pregfood', `<button class="link" data-a="open" data-sheet="food">${t('Voir tous les aliments')}</button><br>`); }
   const r = answerTo(q, (c.answers || []) as Rep[]);
   if (r) return card(r.q, r.a, r.art);
@@ -234,7 +237,7 @@ sheetView('say', (sh) => {
       <button class="say-note" data-a="say-note" role="switch" aria-checked="${!!sh.note}"><span class="switch" aria-hidden="true" aria-checked="${!!sh.note}"></span><span>${t('Garder aussi ma phrase en note')}</span></button></section>`
       : known ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     // L'aide d'abord, puis ce que disent les notes, puis une réponse toute prête.
-    const helped = !!care && !careOf(q).includes('between'), prep = careOf(q).some((k) => ['distress', 'violence'].includes(k)) ? '' : ready(q);
+    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care), prep = grave || (/data-page="preghealth"/.test(care)) ? '' : ready(q);
     const reply = said.ask && !care ? answer(said.ask) : '';
     const more = !helped && (said.question || said.words.length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
     const lost = !care && !entry && !reply && !more && !prep ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';

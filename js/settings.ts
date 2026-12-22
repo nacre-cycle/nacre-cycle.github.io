@@ -7,7 +7,7 @@ import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, LANGS, fmtNum, fmtStamp } from './i18n.ts';
+import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtStamp } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -241,10 +241,10 @@ on('m-set', (el) => commit((s) => {
 /** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */
 on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum'; if (!p.birth || diff(p.birth, today()) > 200) { delete p.loss; p.birth = today(); p.birthAuto = true; } }); openSheet({ type: 'mode' }); });
 on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
-on('m-loss', () => commit((s) => { if (s.profile.loss) delete s.profile.loss; else { s.profile.loss = true; delete s.profile.breastfeeding; } }));
+on('m-loss', () => commit((s) => { if (s.profile.loss) delete s.profile.loss; else { s.profile.loss = true; delete s.profile.breastfeeding; delete s.settings.babyRun; } }));
 on('m-bf', () => commit((s) => { s.profile.breastfeeding = !s.profile.breastfeeding; }));
 /** En France, la date du terme est fixée à 41 SA ; ailleurs, à 40 semaines. */
-export const dueDays = () => (getLang() === 'fr' ? 287 : 280);
+export { dueDays };
 export const dueLabel = () => (getLang() === 'fr' ? t('Ou la date du terme (41 SA) donnée par ton suivi') : t('Ou la date prévue d\'accouchement (40 semaines)'));
 /** Date du terme → premier jour des dernières règles ; rien si elle est impossible. */
 export const fromDue = (due: string): string | undefined => { const r = /^\d{4}-\d\d-\d\d$/.test(due) ? addDays(due, -dueDays()) : ''; return r && r <= today() && diff(r, today()) <= 301 ? r : undefined; };

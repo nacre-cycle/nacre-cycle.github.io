@@ -29,6 +29,8 @@ const LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', 
 
 let lang = 'fr';
 export const getLang = () => lang;
+/** Durée de grossesse du pays : 41 semaines en France, 40 ailleurs. */
+export const dueDays = () => (getLang() === 'fr' ? 287 : 280);
 export const setLang = (l: string) => {
   lang = LANGS[l] ? l : 'fr';
   document.documentElement.lang = lang;

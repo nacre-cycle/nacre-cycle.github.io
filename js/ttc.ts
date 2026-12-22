@@ -13,9 +13,8 @@ const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(
 /** Quand demander un bilan : 12 mois d'essais, 6 à partir de 35 ans (ameli) ; tout de suite avec des cycles très irréguliers. */
 export function whenToAsk(s: State, T: string): 'now' | 'soon' | null {
   const p = s.profile, age = getAge(s, T);
-  if (p.irregular || S.a?.wide) return 'soon';
-  if (!s.settings.ttc) return null;
-  return monthsBetween(s.settings.ttc, T) >= (age !== null && age >= 35 ? 6 : 12) ? 'now' : null;
+  if (s.settings.ttc && monthsBetween(s.settings.ttc, T) >= (age !== null && age >= 35 ? 6 : 12)) return 'now';
+  return p.irregular || S.a?.wide ? 'soon' : null;
 }
 /** Une ligne de jours : règles, fenêtre estimée, rapports, glaire fertile, test d'ovulation, montée de température. */
 function strip(s: State, start: string, end: string, win: { from: string; to: string } | null, T: string) {
@@ -44,7 +43,7 @@ sheetView('ttc', () => {
       <div class="ttcl"><span><b class="h"></b>${t('Rapport non protégé')}</span><span><b class="l"></b>${t('Test d\'ovulation positif')}</span><span><b class="m"></b>${t('Glaire fertile')}</span></div>
       <p class="small">${t('Un rapport tous les 2 à 3 jours pendant tout le cycle suffit. Pas besoin de viser le jour exact.')}</p>
       <button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Noter ma journée')}</button></section>
-      ${a.center ? `<section class="card glass"><b>${t('Quand faire un test ?')}</b><p class="small" style="margin:4px 0 0">${a.late > 0 ? t('Dès maintenant : tes règles sont en retard.') : t('Il est fiable à partir du jour où tes règles sont attendues, vers le {d}. Plus tôt, un résultat négatif peut être faux.', { d: fmtDM(a.center) })}</p></section>` : ''}`
+      ${a.center ? `<section class="card glass"><b>${t('Quand faire un test ?')}</b><p class="small" style="margin:4px 0 0">${a.late > 0 ? t('Dès maintenant : tes règles sont en retard.') : t('Il est fiable à partir du jour où tes règles sont attendues, vers le {d}. Plus tôt, un résultat négatif peut être faux.', { d: fmtDM(a.wide && a.next ? a.next.to : a.center) })}</p></section>` : ''}`
       : `<p class="muted">${t('Note le premier jour de tes prochaines règles : la frise du cycle apparaîtra ici.')}</p>`}
     ${past ? `<p class="section-title" role="heading" aria-level="3">${t('Cycles précédents')}</p><section class="list glass">${past}</section>` : ''}
     <p class="section-title" role="heading" aria-level="3">${t('Pour aller plus loin')}</p><section class="list glass">${['preconception', 'ovtests', 'bbt', 'malefertility', 'fertilitycheck'].map(art).join('')}</section>

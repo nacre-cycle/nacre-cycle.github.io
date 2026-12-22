@@ -56,6 +56,8 @@ const FEATURES = (): Feat[] => [
   ['sos', t('Signes d\'urgence'), t('Quand appeler tout de suite'), 'data-sheet="info" data-page="emergency"'],
   ['sos', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"', '', 'postpartum'],
   ['heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-sheet="info" data-page="help"', 'triste pleure pleurer violence suicide seule seul depression cry sad llorar chorar weinen piangere'],
+  ['globe', t('Langue'), t('Réglages'), 'data-a2="tab"', 'langue language idioma lingua sprache anglais english espanol deutsch italiano portugues'],
+  ['sun', t('Apparence'), t('Réglages'), 'data-a2="tab"', 'theme sombre clair couleur dark light mode taille texte tema oscuro escuro dunkel scuro police'],
   ['trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-sheet="wipe"'],
   ['shield', t('Ce que Nacre voit et ne voit pas'), t('Vie privée, chiffrement'), 'data-sheet="info" data-page="privacy"', 'donnees confidentialite vie privee privacy data datos dados daten dati'],
 ];
@@ -68,7 +70,8 @@ export function findFeatures(words: string[], max = 3): Feat[] {
   const asks = words.some((w) => /^(?:enceint|grossess|pregnan|embaraz|gravid|schwang|incint)/.test(w));
   const ok = (x: Feat) => (!x[5] || (asks && x[5] === 'pregnancy') || (x[5][0] === '!' ? m !== x[5].slice(1) : m === x[5] || (x[5] === 'postpartum' && !!S.state.profile.birth))) && !(loss && /"baby"|"after"|"kicks"/.test(x[3])) && (!x[3].includes('"wipe"') || st.some((w) => DELETE.test(w)));
   const ways: Feat[] = ((content()?.paths || []) as { id: string; t: string; s: string; i: string }[]).map((p) => [p.i, p.t, `${t('Parcours')} · ${p.s}`, `data-sheet="path" data-id="${p.id}"`]);
-  const need = Math.max(1, Math.ceil(st.length / 2));
-  return [...FEATURES().filter(ok), ...ways].map((x) => ({ x, n: Math.max(hits(x[1]) * 2 + hits(x[2]), hits(x[4] || '') * 2) })).filter((o) => o.n >= need).sort((a, b) => b.n - a.n).slice(0, max).map((o) => o.x);
+  // Deux mots : les deux ; davantage : la plupart. « Règles abondantes » ne propose pas « Ajouter des règles passées ».
+  const need = st.length <= 2 ? st.length : Math.ceil(st.length * 0.6), count = (x: string) => { const f = fold(x); return st.filter((w) => f.includes(' ' + w + (w.length <= 3 ? ' ' : ''))).length; };
+  return [...FEATURES().filter(ok), ...ways].map((x) => ({ x, c: count(`${x[1]} ${x[2]} ${x[4] || ''}`), n: Math.max(hits(x[1]) * 2 + hits(x[2]), hits(x[4] || '') * 2) })).filter((o) => o.c >= need && o.n > 0).sort((a, b) => b.n - a.n).slice(0, max).map((o) => o.x);
 }
-export const featRow = (x: Feat) => `<button class="li" data-a="open" ${x[3]}>${icon(x[0])}<span class="lt"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span>${icon('chev', 18, 'chev')}</button>`;
+export const featRow = (x: Feat) => `<button class="li" ${x[3].startsWith('data-a2') ? 'data-a="tab" data-tab="settings"' : `data-a="open" ${x[3]}`}>${icon(x[0])}<span class="lt"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span>${icon('chev', 18, 'chev')}</button>`;

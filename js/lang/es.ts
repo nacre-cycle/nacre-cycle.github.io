@@ -3046,5 +3046,11 @@ const d: Record<string, string> = {
   "Moments difficiles, grossesse et suites de naissance : l'aide et les signes d'alerte passent en premier.": "Momentos difíciles, embarazo y posparto: la ayuda y las señales de alerta van primero.",
   "Explorer rangé par usage, et une recherche qui trouve aussi les outils et les parcours.": "Explorar, ordenado por uso, y una búsqueda que también encuentra herramientas y recorridos.",
   "Accueil plus court enceinte, carnet du bébé en un geste après une naissance, date du terme acceptée, et de nouvelles rubriques à noter depuis la fiche du jour.": "Inicio más corto en el embarazo, diario del bebé en un gesto tras el parto, fecha prevista aceptada y nuevas categorías desde la ficha del día.",
+  "Trop de médicaments avalés ?": "¿Has tomado demasiados medicamentos?",
+  "Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c'était pour te faire du mal, dis-le : on t'aidera sans te juger.": "Llama ahora al 112, aunque no tengas síntomas. Ten la caja a mano. Si era para hacerte daño, dilo: te ayudarán sin juzgarte.",
+  "Pas d'anti-inflammatoire enceinte": "Sin antiinflamatorios en el embarazo",
+  "Petits maux de grossesse": "Molestias del embarazo",
+  "Calculé depuis le premier jour de tes dernières règles, avec les 41 semaines comptées en France. Beaucoup de pays en comptent 40 : {d}. La date donnée par ton suivi médical fait référence.": "Calculado desde el primer día de tu última regla, con las 41 semanas que se cuentan en Francia. Muchos países cuentan 40: {d}. La fecha de referencia es la que te dé tu equipo médico.",
+  "{a} prises notées sur {b}": "{a} de {b} tomas anotadas",
 };
 export default d;
