@@ -12,7 +12,8 @@ export function monthsBetween(a: string, b: string): number {
   return Math.max(0, (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0));
 }
 export function periSummary(s: State, a: Analysis, n = 6): Peri {
-  const end = a.periods.length ? a.periods[a.periods.length - 1].end : a.lastStart;
+  const lastEnd = a.periods.length ? a.periods[a.periods.length - 1].end : a.lastStart;
+  const end = a.lossAt && (!lastEnd || lastEnd < a.lossAt) ? a.lossAt : lastEnd; // les mois de grossesse ne sont pas des mois sans règles
   const rows: PeriMonth[] = [];
   const [y, m] = a.today.split('-').map(Number);
   for (let i = n - 1; i >= 0; i--) { const t = y * 12 + (m - 1) - i; rows.push({ m: `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`, hot: 0, night: 0, sleep: 0, mood: 0, logged: 0 }); }

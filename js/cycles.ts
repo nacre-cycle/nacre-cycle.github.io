@@ -166,6 +166,7 @@ export function lochiaEnd(s: State): string | null {
 }
 export function analyze(s: State, today: string): Analysis {
   const a = compute(s, today);
+  if (a.inPeriod) a.late = 0; // on ne peut pas saigner et être en retard
   positiveTest(s, a);
   // Saignement qui dure plus de deux semaines : l'ovulation n'est pas estimable.
   if (a.inPeriod && a.periodDay! > 14) Object.assign(a, { fertile: null, ovulation: null, fertileReason: 'long' });
@@ -226,8 +227,8 @@ function compute(s: State, today: string): Analysis {
   // Grossesse interrompue, ou contraception hormonale arrêtée : tant qu'aucun saignement n'est revenu, les dernières règles ne disent rien.
   // (Un saignement de pause, jusqu'à 1 semaine avant l'arrêt d'une pilule, compte.)
   let paused: string | null = null;
-  if (p.mode !== 'perimenopause' && p.mode !== 'hormone' && p.mode !== 'pregnancy') {
-    const stop = p.contraStop && p.contraStop <= today && !(birth && birth >= p.contraStop) ? p.contraStop : null;
+  if (p.mode !== 'pregnancy') {
+    const stop = p.mode !== 'perimenopause' && p.mode !== 'hormone' && p.contraStop && p.contraStop <= today && !(birth && birth >= p.contraStop) ? p.contraStop : null;
     for (const [end, slack] of [[lost0, 0], [stop, 7]] as [string | null, number][]) if (end && (!lastStart || lastStart < addDays(end, -slack)) && (!paused || end > paused)) paused = end;
     if (paused) lastStart = null;
   }

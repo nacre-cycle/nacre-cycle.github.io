@@ -116,6 +116,10 @@ for (const f of ['abort', 'error']) {
   await put(a, s, '2026-06-05', 'encore'); const p = b.catchUp(b.st); b.st.days['2026-06-06'] = { note: 'pendant la lecture', u: 9 }; b.save(b.st); ok(await p, 'rattrapage'); await b.flush();
   const y = (await fresh()).st; ok(note(y, '2026-06-05') === 'encore' && note(y, '2026-06-06') === 'pendant la lecture', 'saisie pendant le rattrapage : rien n\'est perdu');
 }
+{ // journal des alertes : le même id revient souvent
+  const [a, s] = await setup(); const L = (id, key) => ({ id, key, at: '2026-05-01' }); s.alerts.log = [L('A4', 'x'), L('A4', 'y'), L('A9', 'z')]; a.save(s); await a.flush(); const b = await fresh(); s.alerts.log.push(L('A5', 'w')); a.save(s); await a.flush(); b.st.alerts.log.push(L('A4', 'v')); b.save(b.st); await b.flush();
+  ok((await fresh()).st.alerts.log.map((x) => x.id + x.key).sort().join() === 'A4v,A4x,A4y,A5w,A9z', 'journal des alertes : rien de perdu entre deux copies');
+}
 { // listes, réglages par défaut, longueur du code, effacement pendant une écriture
   const [a, s] = await setup(), b = await fresh(); s.settings.visits = [{ id: 'a', date: '2026-01-01', who: 'A', q: [] }]; a.save(s); await a.flush(); b.st.settings.visits = [{ id: 'b', date: '2026-01-02', who: 'B', q: [] }]; b.save(b.st); await b.flush();
   ok((await fresh()).st.settings.visits.map((v) => v.id).sort().join() === 'a,b', 'rendez-vous ajoutés dans les deux copies : les deux gardés');

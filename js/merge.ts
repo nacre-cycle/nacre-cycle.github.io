@@ -8,9 +8,11 @@ const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === 'obj
 /** Listes d'éléments identifiés (rendez-vous, moments, rappels) : fusionnées élément par élément. */
 const hasIds = (x: unknown): x is { id: string }[] => Array.isArray(x) && x.every((e) => isObj(e) && typeof e.id === 'string');
 function lists(b: any, d: { id: string }[], m: { id: string }[]) {
-  const by = (xs: any) => Object.fromEntries((Array.isArray(xs) ? xs : []).map((e: any) => [e.id, e]));
+  // Le journal des alertes contient plusieurs fois le même id (« A4 ») : la clé du message les distingue.
+  const id = (e: any) => (e.key !== undefined ? `${e.id}|${e.key}` : e.id);
+  const by = (xs: any) => Object.fromEntries((Array.isArray(xs) ? xs : []).map((e: any) => [id(e), e]));
   const out = fields(by(b), by(d), by(m), 0, (x, y) => (y === undefined ? x : y));
-  return [...new Set([...m, ...d].map((e) => e.id))].map((id) => out[id]).filter(Boolean);
+  return [...new Set([...m, ...d].map(id))].map((k) => out[k]).filter(Boolean);
 }
 /** `deep` : nombre de niveaux d'objets à fusionner champ par champ. */
 function fields(base: any, disk: any, mine: any, deep: number, pick: (d: any, m: any) => any): any {

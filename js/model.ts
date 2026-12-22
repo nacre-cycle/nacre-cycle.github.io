@@ -65,6 +65,7 @@ export interface Profile {
   regimen?: '21_7' | '24_4' | 'cont'; // pilule, anneau, patch
   packPrev?: string; // plaquette d'avant, quand la date a été corrigée
   packStart?: string; // 1er jour de la plaquette actuelle
+  contraSince?: string; // jour où la méthode a été choisie
   contraPrev?: Contra; // méthode hormonale arrêtée à cette date
   contraStop?: string; // arrêt d'une contraception hormonale
   mode: Mode;
@@ -206,7 +207,7 @@ export function normalize(s: any): State {
   // 0.70.58 : dates du profil au bon format, choix connus (sinon valeur par défaut) ; pas de contrôle « dans le futur »
   // ici (une horloge de téléphone qui recule rendrait fausses des dates justes).
   const pr = profile as any;
-  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'pregIn', 'pregEnd']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
+  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'pregIn', 'pregEnd']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;

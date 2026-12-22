@@ -34,7 +34,7 @@ export function freshenDecoy(s: State) {
   if (!s.onboarded) return;
   const T = today(), a = analyze(s, T);
   let st = a.lastStart, n = 0;
-  while (st && n++ < 40) {
+  while (a.kind === 'normal' && !a.ptest && st && n++ < 40) { // enceinte, sous implant… : des règles seraient absurdes
     st = addDays(st, Math.max(21, Math.round(a.len + (Math.random() - 0.5) * 3)));
     if (st > T) break;
     (['medium', 'heavy', 'medium', 'light'] as const).forEach((flow, i) => { const d = addDays(st!, i); if (d <= T) s.days[d] = { ...(s.days[d] || {}), flow, u: Date.now() }; });

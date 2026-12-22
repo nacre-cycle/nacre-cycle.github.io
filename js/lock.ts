@@ -249,7 +249,7 @@ async function commitOnboarding(d: any) {
   if (d.regimen) p.regimen = d.regimen;
   if (d.packStart) p.packStart = d.packStart;
   if (d.mode) p.mode = d.mode;
-  if (d.birth) p.birth = d.birth;
+  if (d.birth && d.mode === 'postpartum') p.birth = d.birth;
   if (d.mode === 'pregnancy') p.pregStart = d.lastStart || undefined;
   if (d.birthYear) p.birthYear = d.birthYear;
   if (HORMONAL.includes(p.contra)) s.settings.fertile = true;

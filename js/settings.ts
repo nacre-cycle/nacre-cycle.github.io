@@ -179,12 +179,17 @@ on('m-set', (el) => commit((s) => {
   s.profile.mode = m;
   // Choisi par erreur puis quitté aussitôt : la date mise par défaut s'en va avec.
   const undone = was === 'postpartum' && !!p.birthAuto && !!p.birth && diff(p.birth, today()) <= 2;
-  if (undone && m !== 'postpartum') { delete p.birth; delete p.birthAuto; }
+  // Une grossesse précédait-elle ? Alors quitter « post-partum » ne peut pas tout effacer : une vraie naissance (dès le lendemain) garde sa date,
+  // et le jour même, c'est une grossesse terminée autrement. Dans les deux cas, les alertes des semaines suivantes restent actives.
+  const wasPreg = [p.pregIn, p.pregStart].some((x) => !!x && diff(x, today()) <= 300);
+  const wrong = undone && m !== 'postpartum' && (m === 'pregnancy' || !wasPreg || p.birth === today());
+  if (wrong && wasPreg && m !== 'pregnancy') p.pregEnd = today();
+  if (wrong) { delete p.birth; delete p.birthAuto; }
   // Retour au mode grossesse dans les 3 semaines : c'est la même grossesse (appui par erreur ailleurs), sa date est gardée.
   let back = false;
   if (m === 'pregnancy' && was !== m) {
     // La même grossesse, seulement après une erreur : accouchement tapé puis annulé, ou mode quitté depuis moins de 3 semaines sans nouveau test.
-    back = undone || (!!p.pregEnd && diff(p.pregEnd, today()) <= 21 && !(S.a.ptest && S.a.ptest > p.pregEnd));
+    back = (undone && wrong) || (!!p.pregEnd && diff(p.pregEnd, today()) <= 21 && !(S.a.ptest && S.a.ptest > p.pregEnd));
     if (p.pregEnd && !back) delete p.pregStart;
     if (!back) p.pregIn = today();
     delete p.pregEnd;
@@ -203,6 +208,7 @@ on('m-set', (el) => commit((s) => {
   // Nouvel accouchement : la date du précédent ne doit pas servir. Mais un appui par erreur sur « grossesse » ne doit rien effacer :
   // il faut que le précédent date de plus de 200 jours.
   if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); p.birthAuto = true; }
+  if (m === 'postpartum') delete p.pregEnd; // naissance : ce n'était pas une grossesse interrompue
   if (m === 'conception') s.settings.fertile = true;
 }));
 /** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */
@@ -268,9 +274,10 @@ on('ct-set', (el) => commit((s) => {
   const q = s.profile as any;
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
-  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { s.profile.contraStop = today(); s.profile.contraPrev = prev; }
+  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; } } // choisie hier ou aujourd'hui : simple erreur
   if (HORMONAL.includes(next)) delete s.profile.contraStop;
   s.profile.contra = next;
+  q.contraSince = today();
   if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
   if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';
 }));

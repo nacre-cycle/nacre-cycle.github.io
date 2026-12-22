@@ -97,7 +97,7 @@ sheetView('compare', (sh) => {
   const plus = isPlus();
   const span = !plus ? 6 : sh.span === 24 ? 24 : 8; // 8 derniers cycles, ou la frise de 2 ans (environ 24 cycles)
   const cs = a.cycles.slice(-span).reverse();
-  const rows = [...(a.lastStart && a.cycleDay ? [{ start: a.lastStart, length: a.cycleDay, cur: true, excluded: false }] : []), ...cs.map((c) => ({ start: c.start, length: c.length, cur: false, excluded: c.excluded }))];
+  const rows = [...(a.lastStart && a.cycleDay && a.cycleDay <= 90 ? [{ start: a.lastStart, length: a.cycleDay, cur: true, excluded: false }] : []), ...cs.map((c) => ({ start: c.start, length: c.length, cur: false, excluded: c.excluded }))];
   const maxL = Math.max(28, ...rows.map((r) => r.length));
   const focus = plus ? sh.sym || '' : '';
   // Symptômes notés au moins une fois dans ces cycles, pour filtrer.
@@ -112,7 +112,7 @@ sheetView('compare', (sh) => {
       const ov = !r.cur && !c && i === r.length - 14; // ovulation estimée : environ 14 jours avant les règles suivantes
       return `<i class="cc ${c}${ov ? ' o' : ''}${hit ? ' hit' : ''}${r.cur && i === r.length - 1 ? ' now' : ''}"></i>`;
     }).join('');
-    return `<div class="cmprow${r.excluded ? ' ex' : ''}"><span class="cml"><b>${esc(fmtDMs(r.start))}</b><small>${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}</small></span>
+    return `<div class="cmprow${r.excluded ? ' ex' : ''}" role="img" aria-label="${esc(`${fmtDMs(r.start)} : ${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}, ${t('Durée des règles')} ${tn(cells.filter((c) => c === 'p').length, '{n} jour', '{n} jours')}`)}"><span class="cml"><b>${esc(fmtDMs(r.start))}</b><small>${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}</small></span>
       <span class="cmcells" style="grid-template-columns:repeat(${maxL},1fr)">${dots}</span></div>`;
   }).join('');
   const lens = cs.filter((c) => !c.excluded && !c.flagged).map((c) => c.length);

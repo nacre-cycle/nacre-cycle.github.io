@@ -1,6 +1,6 @@
 // « Dis-le à Nacre » (0.72), l'écran : on écrit une phrase, Nacre propose ce qu'elle a compris (rien n'est noté sans accord),
 // répond aux questions avec les données notées, et retrouve articles et réglages. Tout reste sur le téléphone.
-import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet } from './app.ts';
+import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { chanceWithin, stats } from './cycles.ts';
 import { odds, signalLine } from './chances.ts';
@@ -71,7 +71,7 @@ function bits(said: Said): Bit[] {
 const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customMood, tags: s.settings.tags });
 // L'analyseur et son vocabulaire (6 langues) ne sont chargés qu'à l'ouverture de la fiche : l'app démarre plus vite.
 let say: typeof import('./say.ts') | null = null;
-const loadSay = () => { if (!say) import('./say.ts').then((m) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => {}); };
+const loadSay = () => { if (!say) import('./say.ts').then((m) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => toast(t('Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.'))); };
 const read = (q: string): Said => say!.understand(q, getLang(), today(), own(S.state));
 
 /* ---------- Réponses ---------- */

@@ -1,7 +1,7 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
 import { inLochia } from './cycles.ts';
 import { pbacBlock } from './flow.ts';
-import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
+import { dropUndo, S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum } from './i18n.ts';
@@ -176,6 +176,7 @@ on('d-clear', (el) => {
 });
 // La note s'enregistre sans réafficher l'écran (pour ne pas gêner la frappe).
 onInput('d-note', (el) => {
+  dropUndo();
   const date = el.dataset.date!;
   const v = (el as HTMLTextAreaElement).value;
   const d: Day = { ...(S.state.days[date] || {}) };

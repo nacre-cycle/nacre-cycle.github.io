@@ -2469,5 +2469,6 @@ const d: Record<string, string> = {
   "Touche la silhouette là où tu as mal, ou choisis dans la liste.": "Tocca la sagoma dove ti fa male, o scegli dall'elenco.",
   "Plus lisible et plus facile à utiliser : textes plus contrastés sur les boutons choisis, texte jusqu'à 175 %, messages et erreurs mieux lus par un lecteur d'écran, « Annuler » affiché plus longtemps.": "Più leggibile e facile da usare: più contrasto sui pulsanti scelti, testo fino al 175 %, messaggi ed errori letti meglio dallo screen reader, «Annulla» visibile più a lungo.",
   "Jour de douleur forte : appeler le 15 ou le 112 en un geste.": "In un giorno di dolore forte: chiamare il 112 con un tocco.",
+  "Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.": "Questa funzione richiede un browser più recente. Tutto il resto di Nacre funziona.",
 };
 export default d;
