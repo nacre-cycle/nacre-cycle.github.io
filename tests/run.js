@@ -824,6 +824,11 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   ok(!/Ligne 89[\s\S]*Ligne 0\)/.test(txt) && !/ -\d+(\.\d+)? Tm/.test(txt), 'PDF : rien n\'est écrit sous la page');
   ok(!/Creat|Producer|Author/.test(txt), 'PDF : aucun nom ni logiciel dans les propriétés');
 }
+/* ---------- Dates italiennes (0.81.3) ---------- */
+{
+  const { elide } = await import('../js/i18n.ts');
+  eq([elide('Tra il 8 e il 11 gennaio'), elide('Dal 11 marzo al 8 aprile'), elide('Il 8 maggio'), elide('il 18 e il 1 e il 80'), elide('dal 8,5')], ['Tra l\'8 e l\'11 gennaio', 'Dall\'11 marzo all\'8 aprile', 'L\'8 maggio', 'il 18 e il 1 e il 80', 'dal 8,5'], 'italien : élision devant 8 et 11');
+}
 /* ---------- Dis-le à Nacre (0.72) ---------- */
 {
   const { testSay, testExamples } = await import('./say.js');

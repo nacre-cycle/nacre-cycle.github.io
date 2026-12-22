@@ -1023,3 +1023,7 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .cd.bleed.dim { background: var(--rose-t); color: var(--ink); text-shadow: none; font-weight: 500; }
 .cd.lay::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 2.5px solid var(--lilac); background: none; width: auto; height: auto; }
 .sw.pred { background: color-mix(in srgb, var(--rose) 35%, transparent); }
+
+/* Très grand texte sur petit écran (0.81.3) */
+@media (max-width: 360px) { html[data-z="2"] .tiles { grid-template-columns: 1fr; } }
+html[data-z="2"] .libchips .chip { max-width: 100%; white-space: normal; text-align: left; height: auto; padding-block: 8px; }

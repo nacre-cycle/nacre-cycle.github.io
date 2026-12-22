@@ -50,8 +50,11 @@ export function t(key: string, p?: Record<string, string | number>): string {
   if (p) for (const k in p) s = s.split('{' + k + '}').join(String(p[k]));
   // Typographie française : espace insécable avant « : ; ? ! » et à l'intérieur des guillemets.
   if (lang === 'fr') s = s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');
+  // Italien : « l'8 gennaio », « dall'11 », pas « il 8 » (0.81.3).
+  else if (lang === 'it') s = elide(s);
   return s;
 }
+export const elide = (s: string) => s.replace(/(^|[^\p{L}])(il|dal|al|del|nel|sul) (?=(?:8|11)(?![\d.,:/]))/giu, (_, p, w) => p + ({ il: 'l\'', dal: 'dall\'', al: 'all\'', del: 'dell\'', nel: 'nell\'', sul: 'sull\'' } as Record<string, string>)[w.toLowerCase()].replace(/^./, (c) => (w[0] === w[0].toUpperCase() ? c.toUpperCase() : c)));
 /** Pluriel simple : tn(3, '{n} jour', '{n} jours'). */
 /** En français, 0 et 1 prennent le singulier (« 0 message »). */
 // 0.70.49 : le portugais (règle CLDR « one » = 0 et 1) suit le français ; en, es, de, it : singulier pour 1 seulement.
