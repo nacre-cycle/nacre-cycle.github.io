@@ -15,5 +15,6 @@ import words from './lexique.ts';
 import point from './point.ts';
 import after from './apres.ts';
 import local from './pays.ts';
-const c: Content = { arts: { ...sante, ...quotidien, ...sexe, ...contra, ...bebe, ...menopause }, daily, paths, preg, after, local, quiz, words, point, prevention: prev };
+import answers from './reponses.ts';
+const c: Content = { arts: { ...sante, ...quotidien, ...sexe, ...contra, ...bebe, ...menopause }, daily, paths, preg, after, answers, local, quiz, words, point, prevention: prev };
 export default c;

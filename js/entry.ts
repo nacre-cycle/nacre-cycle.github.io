@@ -27,7 +27,7 @@ export function symList(date = today()) {
   let base = [...SYMPTOMS];
   // 0.70.23 : enceinte, les symptômes de grossesse d'abord (avant les crampes ou l'acné du cycle).
   if (S.state.profile.mode === 'pregnancy' || S.state.profile.mode === 'postpartum') { const first = S.state.profile.mode === 'pregnancy' ? ['nausea', 'fatigue', 'breasts', 'backache', 'digestive'] : ['fatigue', 'breasts', 'backache', 'digestive']; base = [...first, ...base.filter((k) => !first.includes(k))]; }
-  if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
+  if (S.state.profile.mode === 'perimenopause') base = ['hotflash', 'insomnia', 'fatigue', 'joints', 'headache', 'dryness', ...base.filter((k) => !['fatigue', 'headache'].includes(k))];
   if (S.state.profile.irregular) base.push('hair');
   const ps = S.state.profile.mode === 'pregnancy' ? S.state.profile.pregStart : S.state.profile.mode === 'postpartum' ? S.state.profile.birth : undefined; // enceinte : seul l'usage depuis le début de la grossesse compte
   return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym, ...often('sym', date, SYMPTOMS_MORE, s.hiddenSym)])], usage(S.state, 'sym', date, ps ? Math.max(1, diff(ps, today())) : 180));
@@ -48,6 +48,7 @@ function idea(sh: any, d: Day): string {
   const n = Math.floor(Date.parse((sh.date || today()) + 'T12:00') / 864e5) + (Number(sh.idea) || 0);
   return `<div class="idea"><span>${esc(xs[((n % xs.length) + xs.length) % xs.length])}</span><button class="link" data-a="d-idea">${t('Une autre')}</button></div>`;
 }
+on('d-cats', () => { S.sheets[S.sheets.length - 1].cats = true; render(); });
 on('d-idea', () => { const sh = S.sheets[S.sheets.length - 1]; sh.idea = (Number(sh.idea) || 0) + 1; render(); });
 sheetView('day', (sh) => {
   const date: string = sh.date || today();
@@ -85,17 +86,22 @@ sheetView('day', (sh) => {
     more += `<h3>${icon('temp', 18)}${t('Bouffées de chaleur')}</h3><div class="chips">${[0, 1, 3, 5].map((n) => chip('d-num', String(n), n === 0 ? t('Aucune') : n === 5 ? t('5 ou plus') : n === 3 ? t('2 à 4') : t('1'), d.hot === n, 'data-f="hot"')).join('')}${chip('d-bool', 'night', t('Sueurs nocturnes'), !!d.night, 'data-f="night"')}</div>`;
   }
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
-  if (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp) {
+  const early = p.mode === 'postpartum' && !!p.birth && diff(p.birth, date) < 42 && !d.temp && !d.lh && !d.mucus; // trop tôt : ces mesures n'ont pas encore de sens
+  if (!early && (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp)) {
     more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>${d.temp ? `<div class="chips" style="margin-top:8px"><button class="chip" data-a="d-tempout" data-date="${date}" aria-pressed="${!!d.tempOut}">${t('Ne pas compter (fièvre, nuit courte…)')}</button></div>` : ''}`;
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
   }
-  if (p.mode === 'conception' || p.mode === 'pregnancy' || st.show.temp || d.ptest || (date === T && S.a.late > 0)) {
+  if (p.mode === 'conception' || (p.mode === 'pregnancy' && (S.a.pregnancyWeek ?? 0) < 14) || (st.show.temp && p.mode !== 'pregnancy') || d.ptest || (date === T && S.a.late > 0)) {
     more += `<h3>${icon('info', 18)}${t('Test de grossesse')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.ptest === 'neg', 'data-f="ptest"')}${chip('d-str', 'pos', t('Positif'), d.ptest === 'pos', 'data-f="ptest"')}</div>`;
   }
   if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div><div class="chips" style="margin-top:8px">${SEXY.map((k) => chip('d-toggle', k, sexyLabel(k), !!d.sexy?.includes(k), 'data-f="sexy"')).join('')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;
   if (p.contra === 'pill') more += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
   if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>${p.mode === 'pregnancy' && d.meds?.includes('antiinflam') ? `<p class="small" style="color:var(--danger)" role="status">${NOAINS()}</p>` : ''}`;
+
+  // Rubriques coupées au départ : on les ajoute d'ici, sans chercher le réglage.
+  const cats: [keyof typeof st.show, string][] = ([['sex', t('Rapports')], ['dis', t('Pertes')], ['libido', t('Libido')], ['stress', t('Stress')], ['act', t('Activité physique')], ['sleepH', t('Heures de sommeil')], ['water', t('Eau')], ['weight', t('Poids')], ['temp', t('Température, tests, glaire')]] as [keyof typeof st.show, string][]).filter(([k]) => !st.show[k] && !(k === 'temp' && ['conception', 'pregnancy', 'postpartum'].includes(p.mode)));
+  if (cats.length) more += sh.cats ? `<h3>${icon('plus', 18)}${t('Noter aussi')}</h3><div class="chips" data-reveal="cats">${cats.map(([k, l]) => `<button class="chip" data-a="cat" data-k="${k}">${icon('plus', 14)} ${l}</button>`).join('')}</div>` : `<div style="margin-top:14px"><button class="link" data-a="d-cats">${icon('plus', 16)} ${t('Noter autre chose : rapports, pertes, libido…')}</button></div>`;
 
   const lochia = p.mode === 'postpartum' && inLochia(S.state, date) ? `<h3>${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Pendant les 6 premières semaines, Nacre ne compte pas ces saignements comme des règles.')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button></p>` : '';
   return `<div class="shead">

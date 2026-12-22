@@ -12,7 +12,7 @@ for(let i=0;i<n;i++){const T=addDays('2026-06-15',Math.floor(r()*300));setToday(
  if(s.profile.mode==='pregnancy')s.profile.pregStart=addDays(T,-20-Math.floor(r()*250));if(s.profile.mode==='postpartum')s.profile.birth=addDays(T,-Math.floor(r()*300));if(r()<.05)s.days[addDays(T,-Math.floor(r()*30))]={ptest:'pos',u:1};
  S.state=s;S.sheets=[];S.tab='today';try{render();}catch(e){note('plantage accueil',i,e.message);continue;}
  const a=S.a,h=strip(ui.html()),say=async q=>{S.sheets=[{type:'say',q}];render();return strip(ui.html());};
- const win=/Prochaines règles \| (Entre [^|]+?) \|/.exec(h)?.[1];
+ const win=/Prochaines règles \| ((?:Entre|D'ici) [^|]+?) \|/.exec(h)?.[1];
  if(i===0){await say('x');await new Promise(z=>setTimeout(z,500));}
  const q=await say('quand arrivent mes prochaines règles ?');const an=q.split('Dis-le à Nacre').pop();
  if(win&&!a.inPeriod&&a.late<=0)seen++;if(win&&!a.inPeriod&&a.late<=0&&!an.includes(win))note('Dis-le ne dit pas la même fourchette',i,win+' / '+an.slice(0,90));

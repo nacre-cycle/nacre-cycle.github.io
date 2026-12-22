@@ -2,6 +2,7 @@
 // Contenus généraux, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 import { LIB2, libPages2 } from './library2.ts';
 import { content, md } from './content.ts';
+import { featRow, findFeatures, useful } from './features.ts';
 import { S, on, onInput, sheetView, commit, openSheet, render } from './app.ts';
 import { esc, today, parse } from './core.ts';
 import { icon } from './icons.ts';
@@ -153,13 +154,28 @@ export const ALL_PAGES: Record<string, () => string> = {};
 const textOf = (k: string): string => contentPage(k) || (ALL_PAGES[k] || (libPages as any)[k] || (libPages2 as any)[k] || (() => ''))();
 
 /** Articles qui parlent de ces mots (débuts de mots, sans accents), les plus proches d'abord : titre, puis résumé, puis texte. */
+/** Les mots des gens, quand le titre en emploie d'autres (6 langues, sans accents). */
+const SYN: Record<string, string> = {
+  painrelief: 'mal au ventre douleur regles crampes soulager cramps period pain dolor de regla colicas colica regelschmerzen krampfe dolori mestruali crampi', pain: 'regles douloureuses mal ventre',
+  mht: 'thm traitement hormonal menopause hrt hormone therapy terapia hormonal hormonersatz terapia ormonale', fertilitycheck: 'infertilite sterilite infertility infertilidad infertilidade unfruchtbar infertilita', ivf: 'fiv pma ivf insemination',
+  heavy: 'saigne beaucoup hemorragie abondant heavy bleeding sangro mucho sangro muito stark blute sanguino molto', spotting: 'taches sang marron metrorragie', postpartum: 'baby blues depression pleure', pms: 'spm pms', pmdd: 'tdpm pmdd', cystitis: 'pipi brule infection urinaire uti',
+  tampon: 'mettre un tampon', cup: 'cup coupe menstruelle mooncup', pregfood: 'manger enceinte aliments', ec: 'pilule du lendemain morning after plan b', c_copper: 'diu cuivre iud coil diu spirale', c_hiud: 'mirena diu hormonal', sti: 'mst ist sti std', smear: 'frottis pap test', late: 'pas de regles retard', firstperiod: 'premieres regles ado',
+};
+/** Thèmes qui ne se proposent pas à tout le monde : seulement si le titre dit le mot, ou si la situation s'y prête. */
+function fits(k: string): boolean {
+  const p = S.state?.profile, y = p?.birthYear ? Number(today().slice(0, 4)) - p.birthYear : null, th = LIBALL().find(([, xs]) => xs.some((x) => x[0] === k))?.[0];
+  if (th === t('Bébé, grossesse, après')) return ['pregnancy', 'postpartum', 'conception'].includes(p?.mode || '');
+  if (th === t('Autres étapes de la vie')) return p?.mode === 'perimenopause' || y === null || y >= 38;
+  return !(y !== null && y < 15 && ['painsex', 'pericontra', 'postsex', 'c_sterile', 'poi', 'prolapse', 'libido'].includes(k));
+}
 export function searchArticles(words: string[]): string[][] {
-  const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ');
+  const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ') + ' ';
   const need = Math.max(1, Math.ceil(words.length / 2));
   return allArticles().map((x) => {
-    const [k, title, sub] = x, a = flat(title), b = flat(sub), c = flat(textOf(k).replace(/<[^>]+>/g, ' '));
-    let hit = 0, score = 0;
-    for (const w of words) { const p = ' ' + w, n = c.split(p).length - 1; if (a.includes(p) || b.includes(p) || n) hit++; score += (a.includes(p) ? 12 : 0) + (b.includes(p) ? 5 : 0) + Math.min(6, n); }
+    const [k, title, sub] = x, a = flat(title), b = flat(sub), c = flat(textOf(k).replace(/<[^>]+>/g, ' ')), s = flat(SYN[k] || '');
+    let hit = 0, score = 0, named = false;
+    for (const w of words) { const p = ' ' + w + (w.length <= 3 ? ' ' : ''), n = c.split(p).length - 1; if (a.includes(p) || b.includes(p) || s.includes(p) || n) hit++; if (a.includes(p) || s.includes(p)) named = true; score += (a.includes(p) ? 12 : 0) + (s.includes(p) ? 10 : 0) + (b.includes(p) ? 5 : 0) + Math.min(4, n); }
+    if (!named && !fits(k)) hit = 0;
     return { x, hit, score };
   }).filter((o) => o.hit >= need && o.score >= 3).sort((p, q) => q.score - p.score).map((o) => o.x);
 }
@@ -168,10 +184,17 @@ export const articleTitle = (k: string): string => allArticles().find((x) => x[0
 export const themes = () => { const all = LIBALL(), h = t('Besoin d\'aide'); return [...all.filter(([x]) => x !== h), ...all.filter(([x]) => x === h)]; };
 export const articleRow = (k: string): string => { const x = allArticles().find((y) => y[0] === k); return x ? row(x, S.state.settings.read || []) : ''; };
 /** Trois autres articles du même thème, non lus d'abord. */
+const REL: Record<string, string[]> = {
+  firstperiod: ['protections', 'tampon', 'painrelief'], phases: ['discharge', 'late', 'stress'], late: ['stress', 'earlypreg', 'amenorrhea'], discharge: ['infections', 'vulva', 'phases'], protections: ['tampon', 'cup', 'pantypads'],
+  tampon: ['cup', 'swim', 'protections'], pain: ['painrelief', 'endometriosis', 'adenomyosis'], painrelief: ['pain', 'endometriosis', 'sport'], pms: ['pmdd', 'mood', 'sleep'], mood: ['pmdd', 'stress', 'help'], ivg: ['miscarriage', 'help', 'contraception'], miscarriage: ['help', 'restart', 'ectopic'],
+  firsttime: ['consent', 'c_condoms', 'sti'], firstgyn: ['pelvicexam', 'smear', 'contraception'], conceive: ['preconception', 'ovtests', 'fertilitycheck'], earlypreg: ['nausea', 'pregfood', 'ectopic'], postpartum: ['afterbirth', 'postbody', 'breastfeeding'], peri: ['hotflashes', 'pericontra', 'mht'],
+};
 export function related(k: string): string {
+  const pick = (REL[k] || []).map((id) => allArticles().find((x) => x[0] === id)).filter(Boolean) as string[][];
+  if (pick.length >= 2) return `<p class="section-title" role="heading" aria-level="3">${t('À lire aussi')}</p><section class="list glass">${pick.map((x) => row(x, S.state?.settings.read || [])).join('')}</section>`;
   const th = LIBALL().find(([, xs]) => xs.some((x) => x[0] === k));
   if (!th) return '';
-  const read = S.state?.settings.read || [], xs = th[1], i = xs.findIndex((x) => x[0] === k), rest = [...xs.slice(i + 1), ...xs.slice(0, i)];
+  const read = S.state?.settings.read || [], xs = th[1].filter((x) => x[0] === k || fits(x[0])), i = xs.findIndex((x) => x[0] === k), rest = [...xs.slice(i + 1), ...xs.slice(0, i)];
   const three = [...rest.filter((x) => !read.includes(x[0])), ...rest.filter((x) => read.includes(x[0]))].slice(0, 3);
   return three.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire aussi')}</p><section class="list glass">${three.map((x) => row(x, read)).join('')}</section>` : '';
 }
@@ -190,7 +213,10 @@ sheetView('library', (sh) => {
       const txt = norm(title + ' ' + sub + ' ' + (textOf(k).replace(/<[^>]+>/g, ' ')));
       return new RegExp('(^|[^a-z0-9])' + nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(txt);
     });
-    body = hits.length ? `<section class="list glass" style="margin-top:12px">${hits.map((x) => row(x, read)).join('')}</section>` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
+    // Les outils et les parcours d'abord, puis les articles, les plus proches en premier.
+    const ws = useful(nq.replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 2)), feats = findFeatures(ws, 4);
+    const best = ws.length ? searchArticles(ws.map((w) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w))) : [], all = [...best, ...hits.filter((x) => !best.some((y) => y[0] === x[0]))].slice(0, 20);
+    body = all.length || feats.length ? `${feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(featRow).join('')}</section>` : ''}${all.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${all.map((x) => row(x, read)).join('')}</section>` : ''}` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
   } else {
     // Filtre par thème (puces), « Tout » par défaut ; « Besoin d'aide » toujours en premier.
     const all = LIBALL();
@@ -201,13 +227,12 @@ sheetView('library', (sh) => {
     const chips = `<div class="libchips"><button class="chip sm" data-a="lib-theme" data-v="" aria-pressed="${!th}">${t('Tout')}</button>${ordered.map(([x, xs]) => `<button class="chip sm" data-a="lib-theme" data-v="${esc(x)}" aria-pressed="${th === x}">${esc(x)} <span class="count">${xs.length}</span></button>`).join('')}</div>`;
     body = chips + ordered.filter(([x]) => !th || x === th).map(([theme, xs]) => `<p class="section-title" role="heading" aria-level="3">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
   }
-  const off = S.state.settings.noDaily;
   return `<h2>${t('Bibliothèque')}</h2>
   <p class="muted">${t('Des repères simples, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>
   <input class="field" type="search" id="lib-q" aria-label="${t('Rechercher dans la bibliothèque')}" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off"${sh.focus && !q ? ' data-autofocus' : ''}>
   ${q ? '' : `<section class="list glass" style="margin-top:14px"><button class="li" data-a="open" data-sheet="breathe">${icon('leaf')}<span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée, conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button><button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${t('D\'après ce que tu as noté')}</small></span>${icon('chev', 18, 'chev')}</button></section>`}
   ${body}
-  ${off ? `<button class="link" data-a="lib-daily" style="margin-top:14px">${t('Proposer à nouveau un article chaque jour')}</button>` : ''}`;
+  `;
 });
 onInput('lib-q', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.q = (el as HTMLInputElement).value; commit(); });
 on('art-open', (el) => {
@@ -216,8 +241,6 @@ on('art-open', (el) => {
   openSheet({ type: 'info', page: k });
 });
 on('lib-theme', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.theme = el.dataset.v || undefined; render(); });
-on('lib-daily', () => commit((s) => { s.settings.noDaily = false; }));
-on('daily-off', () => commit((s) => { s.settings.noDaily = true; }));
 
 /* ---------- À lire aujourd'hui : un article choisi selon la phase ou la situation ---------- */
 const PICKS: Record<string, string[]> = {
@@ -234,7 +257,6 @@ const PICKS: Record<string, string[]> = {
 };
 let pickCache = { key: '', k: '' };
 export function dailyArticle(s: State, a: Analysis): string {
-  if (s.settings.noDaily) return '';
   const mode = s.profile.mode;
   const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
@@ -253,5 +275,5 @@ export function dailyArticle(s: State, a: Analysis): string {
   if (!art) return '';
   return `<section class="card glass daily"><p class="eyebrow">${t('À lire aujourd\'hui')}</p>
     <button class="dl" data-a="art-open" data-page="${k}"><span class="lt"><b>${esc(art[1])}</b><small>${esc(art[2])}</small></span>${icon('chev', 18, 'chev')}</button>
-    <div class="row between" style="margin-top:6px"><button class="link" data-a="open" data-sheet="library">${t('Toute la bibliothèque')}</button><button class="link" style="color:var(--ink3);font-weight:500" data-a="daily-off">${t('Ne plus proposer')}</button></div></section>`;
+    <button class="link" style="margin-top:6px" data-a="open" data-sheet="library">${t('Toute la bibliothèque')}</button></section>`;
 }

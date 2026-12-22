@@ -10,8 +10,8 @@ import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxPain, stats, painTold } from './cycles.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
-import { fullChances, signalLine } from './chances.ts';
+import { getLang, t, tn, fmtShort, fmtNum, fmtMY, fmtDM } from './i18n.ts';
+import { nextText, fullChances, signalLine } from './chances.ts';
 import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
@@ -40,7 +40,7 @@ sheetView('why', () => {
   const flagged = a.cycles.filter((c) => c.flagged && !c.excluded).length;
   return `<h2>${t('Pourquoi ces dates ?')}</h2>
   <div class="prose">
-    ${a.next ? `<p><b>${fmtRange(a.next.from, a.next.to)}</b> · ${confLabel(a.confidence)}</p>` : ''}
+    ${a.next ? `<p><b>${nextText(a)}</b> · ${confLabel(a.confidence)}</p>` : ''}
     ${stageMeter()}
     ${fullChances(a)}
     <p>${how}</p>

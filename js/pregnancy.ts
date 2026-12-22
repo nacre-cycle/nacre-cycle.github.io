@@ -128,6 +128,15 @@ export function sleptOn(d: string): number {
   const a = new Date(d + 'T00:00').getTime(), b = new Date(addDays(d, 1) + 'T00:00').getTime();
   return [...babyDay(addDays(d, -1)), ...babyDay(d)].filter((x) => x.k === 'sleep' && x.e).reduce((n, x) => n + Math.max(0, Math.min(b, x.e!) - Math.max(a, x.t)), 0);
 }
+/** Accueil, les six premiers mois : les gestes qu'on note dix fois par jour. */
+export function babyQuick(): string {
+  const p = S.state.profile, n = p.mode === 'postpartum' && p.birth && !p.loss ? diff(p.birth, today()) : -1;
+  if (n < 0 || n > 183) return '';
+  const run = S.state.settings.babyRun, last = [...babyDay(addDays(today(), -1)), ...babyDay(today())].filter((x) => FEED.includes(x.k)).pop();
+  const b = (k: string, l: string) => `<button class="chip" data-a="${k === 'bo' ? 'open' : 'bb'}" ${k === 'bo' ? 'data-sheet="baby" data-bo="1"' : `data-k="${k}"`}${TIMED.includes(k) ? ` aria-pressed="${run?.k === k}"` : ''}>${l}</button>`;
+  return `<section class="card glass"><div class="row between"><b>${t('Carnet du bébé')}</b><button class="link" data-a="open" data-sheet="baby">${t('Voir')}</button></div>
+    <p class="small" style="margin:2px 0 10px">${last ? t('Dernier repas il y a {t}', { t: dur(Date.now() - (last.e || last.t)) }) : t('Touche pour noter')}</p><div class="chips">${b('l', bLabel('l'))}${b('r', bLabel('r'))}${b('bo', bLabel('bo'))}${b('wet', bLabel('wet'))}${b('dirty', bLabel('dirty'))}${b('sleep', bLabel('sleep'))}</div></section>`;
+}
 /** Tétée ou sommeil en cours : visible sur l'accueil, pour ne pas l'oublier. */
 export function babyRunCard(): string {
   const run = S.state.settings.babyRun;

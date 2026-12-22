@@ -1,5 +1,6 @@
 // Minuteur de protection (0.100) : depuis quand je porte ce tampon, cette coupe… Affiché sur l'accueil, et rappelé tant que Nacre est ouverte.
 import { S, on, onRender, sheetView, commit, render, replaceSheet, toast } from './app.ts';
+import { diff, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtTime } from './i18n.ts';
 import { PRODS, prodLabel } from './more.ts';
@@ -29,11 +30,14 @@ export function protimerCard(): string {
     <p class="small" style="margin:8px 0">${x.danger ? t('C\'est le moment de changer. Fièvre soudaine, éruption, malaise, vomissements ou diarrhée : retire-la et appelle le 15 ou le 112.') : x.over ? t('Il est temps de changer.') : t('À changer vers {h}.', { h: fmtTime(x.p.at + x.p.h * 36e5) })}</p>
     <div class="row"><button class="chip" data-a="pt-again">${icon('check', 16)} ${t('Je viens de changer')}</button><button class="link" style="color:var(--ink2)" data-a="pt-end">${t('Arrêter')}</button></div></section>`;
 }
+/** Les 8 semaines qui suivent une naissance (ou jusqu'à la visite) : rien à l'intérieur du vagin. */
+const noInside = () => { const b = S.state.profile.birth; return !!b && b <= today() && diff(b, today()) <= 56; };
 sheetView('protimer', (sh) => {
-  const p = cur(), k: string = sh.k || p?.k || 'tampon', [opts, best, max] = HOURS[k], h = Number(sh.h) || (p?.k === k ? p.h : best);
+  const soft = noInside(), list = soft ? PRODS.filter((x) => !INSIDE.includes(x)) : PRODS, want: string = sh.k || cur()?.k || (soft ? 'pad' : 'tampon');
+  const p = cur(), k = list.includes(want) ? want : 'pad', [opts, best, max] = HOURS[k], h = Number(sh.h) || (p?.k === k ? p.h : best);
   return `<h2>${t('Minuteur de protection')}</h2><p class="muted">${t('Pour savoir depuis quand tu la portes, et quand la changer.')}</p>
     ${protimerCard()}
-    <h3>${t('Je mets')}</h3><div class="chips">${PRODS.map((x) => `<button class="chip" data-a="pt-k" data-v="${x}" aria-pressed="${x === k}">${prodLabel(x)}</button>`).join('')}</div>
+    <h3>${t('Je mets')}</h3>${soft ? `<p class="small">${t('Pas de tampon ni de coupe avant la visite qui suit l\'accouchement : le risque d\'infection est plus grand.')}</p>` : ''}<div class="chips">${list.map((x) => `<button class="chip" data-a="pt-k" data-v="${x}" aria-pressed="${x === k}">${prodLabel(x)}</button>`).join('')}</div>
     <h3>${t('Me le rappeler après')}</h3><div class="seg">${opts.map((n) => `<button data-a="pt-h" data-v="${n}" aria-pressed="${n === h}">${tn(n, '{n} heure', '{n} heures')}</button>`).join('')}</div>
     <p class="small">${max ? t('Pas plus de {n} heures. La nuit, une serviette ou une culotte menstruelle est plus sûre. Si ton flux est fort, change plus tôt.', { n: max }) : t('Change plus tôt si elle est pleine ou inconfortable.')}</p>
     <button class="btn" data-a="pt-go" data-k="${k}" data-h="${h}">${p ? t('Relancer le minuteur') : t('Lancer le minuteur')}</button>

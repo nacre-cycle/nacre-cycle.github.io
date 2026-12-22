@@ -5,6 +5,12 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.100', [
+    t('« Dis-le à Nacre » répond à 130 questions courantes (tampon, retard, pilule, grossesse, pertes…), toujours sans connexion ni intelligence artificielle.'),
+    t('Moments difficiles, grossesse et suites de naissance : l\'aide et les signes d\'alerte passent en premier.'),
+    t('Explorer rangé par usage, et une recherche qui trouve aussi les outils et les parcours.'),
+    t('Accueil plus court enceinte, carnet du bébé en un geste après une naissance, date du terme acceptée, et de nouvelles rubriques à noter depuis la fiche du jour.'),
+  ]],
   ['0.99', [
     t('Nouvel onglet Explorer : cartes du jour, parcours guidés, outils et bibliothèque au même endroit.'),
     t('78 nouveaux articles sourcés : contraception, sexualité, prévention, vie quotidienne, grossesse, ménopause. Tu peux en garder pour plus tard.'),

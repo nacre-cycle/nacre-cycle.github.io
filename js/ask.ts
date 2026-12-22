@@ -3,11 +3,13 @@
 import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { chanceWithin, stats } from './cycles.ts';
-import { odds, signalLine } from './chances.ts';
+import { nextText, odds, signalLine } from './chances.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { articleTitle, searchArticles } from './library.ts';
+import { featRow, findFeatures, useful } from './features.ts';
+import { tickIron } from './treat.ts';
 import { answerTo, plainQ, type Rep } from './answers.ts';
 import { content, mdLine } from './content.ts';
 import { isEmptyDay, type Day, type Flow, type State } from './model.ts';
@@ -43,6 +45,7 @@ function scalar(f: string, v: any): string {
     case 'mucus': return nv(t('Glaire cervicale'), mucusLabel(v));
     case 'dis': return nv(t('Pertes'), disLabel(v));
     case 'night': return t('Sueurs nocturnes');
+    case 'hot': return nv(t('Bouffées de chaleur'), v === 5 ? t('5 ou plus') : v === 3 ? t('2 à 4') : t('1'));
     default: return String(v);
   }
 }
@@ -114,11 +117,11 @@ function answer(ask: Ask): string {
   if (ask.k === 'next' || ask.k === 'late') {
     if (!a.next) return none;
     if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
-    if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : ''), why);
+    if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(nextText(a)) }) : ''), why);
     const w = chanceWithin(a, 7);
-    if (a.late > 0) return ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) + (w !== null ? ' ' + t('Si tu n\'es pas enceinte : {o} qu\'elles arrivent d\'ici une semaine.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
+    if (a.late > 0) return ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(nextText(a)) }) + (w !== null ? ' ' + t('Si tu n\'es pas enceinte : {o} qu\'elles arrivent d\'ici une semaine.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
     const d = diff(T, a.next.from);
-    return ans(ask.k === 'late' ? t('Non, pas de retard') : fmtRange(a.next.from, a.next.to), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
+    return ans(ask.k === 'late' ? t('Non, pas de retard') : nextText(a), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(nextText(a)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
   }
   if (ask.k === 'last') {
     const p = a.periods[a.periods.length - 1];
@@ -172,48 +175,12 @@ function answer(ask: Ask): string {
 }
 const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 
-/* ---------- Fonctions et réglages ---------- */
-const FEATURES = (): [string, string, string, string][] => [
-  ['down', t('Sauvegarder (fichier chiffré)'), t('Changer de téléphone, copie de sécurité'), 'data-sheet="export"'],
-  ['up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip, Apple Santé'), 'data-sheet="import"'],
-  ['lock', t('Code de verrouillage'), t('Protéger l\'ouverture de l\'app'), 'data-sheet="pin"'],
-  ['bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-sheet="reminders"'],
-  ['bell', t('Mes rappels'), t('Rendez-vous, traitement, ce que tu veux'), 'data-sheet="myrem"'],
-  ['pill', t('Ma contraception'), t('Pilule, stérilet, implant, anneau, patch'), 'data-sheet="contra"'],
-  ['temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"'],
-  ['sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-sheet="urgent"'],
-  ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
-  ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
-  ['note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-sheet="categories"'],
-  ['print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"'],
-  ['file', t('Exporter en tableau (CSV)'), t('Excel, tableur'), 'data-sheet="csv"'],
-  ['calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-sheet="ics"'],
-  ['heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-sheet="partner"'],
-  ['pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'), 'data-sheet="painlog"'],
-  ['today', t('Le cycle, jour par jour'), t('Schéma animé, hormones, ovulation'), 'data-sheet="cyclelab"'],
-  ['search', t('Analyse par symptôme'), t('Quand ça revient'), 'data-sheet="symstats"'],
-  ['sun', t('Courbes'), t('Énergie, sommeil, stress'), 'data-sheet="trends"'],
-  ['info', t('Quand consulter ?'), t('Ce que tes notes signalent'), 'data-sheet="consult"'],
-  ['note', t('Mes notes'), t('Toutes tes notes, avec recherche'), 'data-sheet="notes"'],
-  ['calendar', t('Ajouter des règles passées'), t('Retrouver ton historique'), 'data-sheet="pastp"'],
-  ['leaf', t('Un moment pour soi'), t('Respiration guidée, conseils contre les crampes'), 'data-sheet="breathe"'],
-  ['sos', t('Signes d\'urgence'), t('Quand appeler tout de suite'), 'data-sheet="info" data-page="emergency"'],
-  ['sos', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"'],
-  ['heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-sheet="info" data-page="help"'],
-  ['trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-sheet="wipe"'],
-  ['shield', t('Ce que Nacre voit et ne voit pas'), t('Vie privée, chiffrement'), 'data-sheet="info" data-page="privacy"'],
-];
+/* ---------- Fonctions, réglages et articles ---------- */
 const stem = (w: string) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w);
 function found(words: string[]): string {
-  if (!words.length) return '';
-  const st = words.map(stem);
-  const hits = (txt: string) => { const f = ' ' + say!.fold(txt).replace(/[^a-z0-9]+/g, ' '); return st.filter((w) => f.includes(' ' + w)).length; };
-  const need = Math.max(1, Math.ceil(st.length / 2));
-  const feats = FEATURES().map((x) => ({ x, n: hits(x[1]) * 2 + hits(x[2]) })).filter((o) => o.n >= need).sort((a, b) => b.n - a.n).slice(0, 3);
-  const arts = searchArticles(st).slice(0, 4);
-  const li = (ic: string, title: string, sub: string, attrs: string) => `<button class="li" ${attrs}>${icon(ic)}<span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${icon('chev', 18, 'chev')}</button>`;
-  return (feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(({ x }) => li(x[0], x[1], x[2], `data-a="open" ${x[3]}`)).join('')}</section>` : '')
-    + (arts.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${arts.map(([k, a, b]) => li('book', a, b, `data-a="art-open" data-page="${k}"`)).join('')}</section>` : '');
+  const ws = useful(words), feats = findFeatures(ws), arts = ws.length ? searchArticles(ws.map(stem)).slice(0, 4) : [];
+  return (feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(featRow).join('')}</section>` : '')
+    + (arts.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${arts.map(([k, a, b]) => `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>` : '');
 }
 
 /* ---------- Réponses toutes prêtes : questions fréquentes, aliments, mots du lexique ---------- */
@@ -309,6 +276,8 @@ on('say-save', () => {
       d.u = Date.now();
       if (!isEmptyDay(d)) s.days[date] = d;
     }
+    // « J'ai pris mon fer » : la prise se coche aussi dans « Mes traitements ».
+    for (const b of bs) if (b.f === 'meds' && b.v === 'iron') tickIron(s, b.date);
     // De nouveaux saignements : les règles ne sont plus « finies ».
     if (bs.some((b) => b.f === 'flow' && b.v !== 'spotting' && b.date >= addDays(today(), -1))) delete s.periodDone;
   });

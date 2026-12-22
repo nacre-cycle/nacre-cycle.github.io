@@ -83,7 +83,7 @@ export function phaseOf(a: Analysis, date = a.today): 'period' | 'follicular' | 
 const PHASES = () => ({
   period: [t('Règles'), t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.')],
   follicular: [t('Phase folliculaire'), t('Entre les règles et l\'ovulation, les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.')],
-  fertile: [t('Fenêtre fertile estimée'), t('L\'ovulation approche. Les pertes peuvent devenir plus filantes, la libido plus forte.')],
+  fertile: [t('Fenêtre fertile estimée'), t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes, la libido plus forte.')],
   luteal: [t('Phase lutéale'), t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.')],
 } as Record<string, string[]>);
 export function phaseCard(s: State, a: Analysis): string {
@@ -92,7 +92,7 @@ export function phaseCard(s: State, a: Analysis): string {
   // 0.70.21 : périménopause ou cycles très variables : l'ovulation n'est pas estimable, une phase hors règles serait inventée.
   if (p !== 'period' && !phaseKnown(s, a)) return '';
   const [title, text] = p === 'fertile' && isTeen(s, today())
-    ? [t(a.fertileProvisional ? 'Fenêtre fertile provisoire' : 'Fenêtre fertile estimée'), t('L\'ovulation approche. Les pertes peuvent devenir plus filantes.')]
+    ? [t(a.fertileProvisional ? 'Fenêtre fertile provisoire' : 'Fenêtre fertile estimée'), t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes.')]
     : p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];
@@ -206,7 +206,8 @@ function weekTip(w: number): string {
   if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 13 SA (semaines comptées depuis tes dernières règles).');
   if (w < 14) return t('Fin du premier trimestre : c\'est souvent le moment de la première échographie. Les nausées diminuent pour beaucoup de personnes.');
   if (w < 20) return t('Deuxième trimestre : souvent plus d\'énergie. Les premiers mouvements se sentent en général entre 16 et 24 semaines.');
-  if (w < 28) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');
+  if (w < 24) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');
+  if (w < 28) return t('Le bébé bouge de plus en plus. Tu commences à connaître ses moments d\'activité.');
   if (w < 34) return t('Troisième trimestre : le compteur de mouvements peut t\'aider à connaître le rythme de ton bébé.');
   if (w < 37) return t('C\'est le moment de préparer la valise et de noter le trajet vers la maternité.');
   // HAS (déclenchement, 2008) : surveillance toutes les 48 h dès 41 SA + 0.
@@ -216,7 +217,7 @@ function weekTip(w: number): string {
 }
 export function pregnancyWeek(a: Analysis): string {
   const w = a.pregnancyWeek;
-  if (!w) return '';
+  if (!w || (content()?.preg && w < 37)) return ''; // la carte « Ton bébé cette semaine » suffit
   const sz = SIZE[Math.min(41, Math.max(8, w))];
   const tri = w < 15 ? 1 : w < 29 ? 2 : 3;
   return `<section class="card glass"><p class="eyebrow">${t('Semaine {n} · trimestre {m}', { n: w, m: tri })}</p>

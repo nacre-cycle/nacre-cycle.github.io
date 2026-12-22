@@ -2,7 +2,10 @@
 // Toujours en ordre de grandeur (« 6 chances sur 10 ») : jamais une date affirmée.
 import { addDays, diff, today } from './core.ts';
 import { chanceWithin, type Analysis } from './cycles.ts';
-import { getLang, t, fmtDM, fmtLong, fmtWd } from './i18n.ts';
+import { getLang, t, fmtDM, fmtLong, fmtRange, fmtWd } from './i18n.ts';
+
+/** Fourchette des prochaines règles, la même partout : « Entre le 3 et le 7 », ou « D'ici le 7 » quand son début est déjà passé. */
+export const nextText = (a: Analysis) => (a.late === 0 && !a.inPeriod && a.next!.from <= a.today && a.next!.to > a.today ? t('D\'ici le {d}', { d: fmtDM(a.next!.to) }) : fmtRange(a.next!.from, a.next!.to));
 
 /** « environ 6 chances sur 10 », sans fausse précision aux extrêmes. */
 export const odds = (p: number) => {

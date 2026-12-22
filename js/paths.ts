@@ -9,8 +9,13 @@ import { isTeen } from './cycles.ts';
 export interface Path { id: string; t: string; s: string; i: string; steps: { t: string; b: string; go?: [string, string] }[]; end: string }
 /** Parcours proposés selon la situation : les plus utiles d'abord, ceux qui n'ont pas de sens retirés. */
 const FOR: Record<string, string[]> = {
-  pregnancy: ['pelvic', 'sleep', 'calm'], postpartum: ['pelvic', 'sleep', 'calm'], conception: ['baby', 'cycle', 'sleep', 'calm', 'consult'],
+  pregnancy: ['pelvic', 'sleep', 'calm', 'consult'], postpartum: ['pelvic', 'sleep', 'calm'], conception: ['baby', 'cycle', 'sleep', 'calm', 'consult'],
   perimenopause: ['peri', 'sleep', 'pelvic', 'calm', 'consult'], hormone: ['calm', 'sleep', 'consult'],
+};
+/** Chaque parcours montre les sources qui le concernent (mots de leur titre ou de leur adresse). */
+const PSRC: Record<string, RegExp> = {
+  first: /starting-periods|toxic-shock|heavy-periods|protections-intimes/, cycle: /starting-periods|missed-or-late|heavy-periods/, pain: /regles-douloureuses|dysmenorrhoea/, pms: /insomnia|regles-douloureuses/, sleep: /insomnia|000757|mieux-dormir/, calm: /insomnia|000757/,
+  pelvic: /leaks|keeping-fit/, baby: /trying|consultation-et|infertility|tabac/, peri: /menopause/, stop: /iud-coil|missed-or-late/, consult: /regles-douloureuses|heavy-periods/,
 };
 export function paths(): Path[] {
   const all: Path[] = content()?.paths || [], p = S.state.profile;
@@ -39,7 +44,7 @@ sheetView('path', (sh) => {
   return `<h2>${esc(p.t)}</h2><p class="muted" style="margin-top:2px">${esc(p.s)}</p>
     <ol class="pst">${p.steps.map((s, i) => `<li class="${d.includes(i) ? 'done' : i === nx && !all ? 'now' : ''}"><button data-a="open" data-sheet="pstep" data-id="${p.id}" data-i="${i}"><span class="pst-n" aria-hidden="true">${d.includes(i) ? icon('check', 16) : i + 1}</span><span class="lt"><b>${esc(s.t)}</b>${d.includes(i) ? `<small>${t('Fait')}</small>` : ''}</span>${icon('chev', 18, 'chev')}</button></li>`).join('')}</ol>
     ${all ? `<section class="card glass"><b>${t('Parcours terminé')}</b><p class="muted" style="margin:4px 0 0">${esc(p.end)}</p></section><div class="center"><button class="link" data-a="pth-reset" data-id="${p.id}">${t('Recommencer ce parcours')}</button></div>`
-      : `<button class="btn" data-a="open" data-sheet="pstep" data-id="${p.id}" data-i="${nx}">${d.length ? t('Continuer') : t('Commencer')}</button><p class="small center">${t('Une étape par jour suffit. Va à ton rythme.')}</p>`}${srcHtml('paths')}`;
+      : `<button class="btn" data-a="open" data-sheet="pstep" data-id="${p.id}" data-i="${nx}">${d.length ? t('Continuer') : t('Commencer')}</button><p class="small center">${t('Une étape par jour suffit. Va à ton rythme.')}</p>`}${srcHtml('paths', PSRC[p.id])}`;
 });
 sheetView('pstep', (sh) => {
   const p = find(sh.id), i = Number(sh.i) || 0, s = p?.steps[i];

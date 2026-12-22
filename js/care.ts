@@ -83,6 +83,18 @@ export function careFix(q: string, said: Said, yesterday: string, today: string)
   // Enceinte (ou après une perte non déclarée), un saignement n'est pas un début de règles ; en mode grossesse, le noter déclenche l'alerte.
   const p = S.state.profile, notPeriod = c.includes('undo') || (p.mode !== 'pregnancy' && isPreg(f)) || (c.includes('stopped') && !arrived(f)) || (!(arrived(f) && (!c.includes('preg') || hopedNot(f))) && ((c.includes('preg') && p.mode !== 'pregnancy') || (c.includes('loss') && !S.a?.lossAt)));
   for (const d of days) { if (notPeriod) delete d.patch.flow; else if (c.includes('between') && d.patch.flow) d.patch.flow = 'spotting'; }
+  // « 3 bouffées de chaleur » : le nombre se note aussi.
+  const HOT = /(?<!\d)(\d{1,2}|une|deux|trois|quatre|cinq|six|one|two|three|four|five|six|una|dos|tres|cuatro|cinco|uma|duas|quatro|eine|zwei|drei|vier|funf|due|tre|quattro|cinque) (?:\w+ )?(?:bouffee|hot fl|sofoco|fogacho|onda|hitzewallung|vampat)/.exec(f);
+  if (HOT) {
+    const N: Record<string, number> = { une: 1, one: 1, una: 1, uma: 1, eine: 1, deux: 2, two: 2, dos: 2, duas: 2, zwei: 2, due: 2, trois: 3, three: 3, tres: 3, drei: 3, tre: 3, quatre: 4, four: 4, cuatro: 4, quatro: 4, vier: 4, quattro: 4 };
+    const n = Number(HOT[1]) || N[HOT[1]] || 5, day = days.find((d) => d.patch.sym?.includes('hotflash')) || days[0];
+    if (day && n) { day.patch.hot = n >= 5 ? 5 : n >= 2 ? 3 : 1; if (/(?<![a-z])(?:sueur|transpir|sweat|sudor|suor|schwitz|sudat)/.test(f)) day.patch.night = true; }
+  }
+  // En essayant d'avoir un bébé, « rapport hier » veut dire non protégé ; ailleurs, on ne devine pas.
+  if (p.mode === 'conception' && !c.includes('violence') && !c.includes('risk') && /(?<![a-z])(?:rapports?(?! (?:de|du|medical))|fait l amour|had sex|made love|relaciones|sexo|transei|transamos|sex(?![a-z])|miteinander geschlafen|rapporti|fatto l amore)/.test(f) && !days.some((d) => d.patch.sex) && !/(?<![a-z])(?:pas|sans|aucun|no|without|sin|sem|kein|nessun|mal|douleur|pain|dolor|dor|schmerz)(?![a-z])/.test(f)) {
+    const when = /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? yesterday : today, day = days.find((d) => d.date === when);
+    if (day) day.patch.sex = 'unprotected'; else if (!said.question) days.push({ date: when, patch: { sex: 'unprotected' } });
+  }
   if (/(?<![a-z])(?:last night|anoche|ontem a noite|gestern abend|ieri sera|hier soir)(?![a-z])/.test(f)) {
     const now = days.find((d) => d.date === today);
     // « Mal dormi la nuit dernière » parle du sommeil ; « ce matin » dans la même phrase : on ne déplace rien.
@@ -119,6 +131,11 @@ const PREG_SIGN = w('fievre|mal (?:a|de) (?:la )?tete|maux de tete|vue troubl|vo
 const BABY_IN = w('(?:mon |le |my |the |mi |el |meu |o |mein |das |il |il mio )?(?:bebe|baby|bimbo|bambino) (?:\\w+ ){0,2}(?:bouge|moving|mov|se mueve|no se|mexe|mexendo|bewegt|si muove|non si)');
 const BORN = w('accouch|gave birth|given birth|had (?:a|my) baby|postpartum|di a luz|he dado a luz|he parido|dei a luz|depois do parto|despues del parto|entbunden|entbindung|nach der geburt|ho partorito|dopo il parto|cesarienne|c section|cesarea|kaiserschnitt|cesareo');
 const BORN_SIGN = w('fievre|mal (?:a|de) (?:la )?tete|maux de tete|vue troubl|poitrine|respir|jambe|gonfl|caillot|hemorragi|fever|headache|blurr|chest|breath|swollen|clots?|fiebre|dolor de cabeza|vision borrosa|pecho|pierna|hinchad|coagulo|febre|dor de cabeca|peito|perna|inchad|fieber|kopfschmerz|kopfweh|brustschmerz|atem|luft|geschwollen|klumpen|febbre|mal di testa|petto|gamba|gonfi|coagul');
+const CHEST = w('poitrine|thorax|chest|pecho|peito|torace|petto|brustkorb|brustschmerz|schmerzen in der brust');
+const BREATH = w('respir|souffle court|essouffl|breath|falta de aire|ahog|falta de ar|sem ar|atem|luft|fiato');
+/** « Je n'en peux plus » : pas forcément une détresse vitale, mais jamais une liste d'articles. */
+const TOOMUCH = w('(?:n )?en peux plus|je craque|suis a bout|tiens plus|can t (?:take (?:it|this)|cope)|falling apart|no puedo mas|no aguanto mas|nao aguento mais|nao dou conta|kann nicht mehr|halte es nicht (?:mehr )?aus|bin am ende|non ce la faccio piu|non ne posso piu');
+const CRY = w('pleur|epuis|triste|deprim|vide(?![a-z])|angoiss|cry|exhaust|sad(?![a-z])|empty|anxious|llor|agotad|vacia|angustia|chor(?:o|an|ar)|exaust|vazi|wein|erschopf|traurig|leer(?![a-z])|piang|esaust|vuot');
 /** Les réponses, avant tout le reste. Ce qui peut être noté reste proposé dessous. */
 export function careHtml(q: string, said: Said): string {
   const c = careOf(q), mode = S.state.profile.mode, has = (k: Care) => c.includes(k);
@@ -134,7 +151,13 @@ export function careHtml(q: string, said: Said): string {
   const pregSign = !pregBleed && !hopedNot(f) && ((PREG_SIGN.test(f) && (mode === 'pregnancy' || isPreg(f) || (has('preg') && !has('loss')))) || (BABY_IN.test(f) && PREG_SIGN.test(f)));
   if (pregSign) out += card('', t('Un signe à ne pas laisser passer'), t('Saignement, douleur forte, perte de liquide, fièvre, maux de tête qui durent ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.'), sos);
   const since = S.state.profile.birth && !S.state.profile.loss ? diff(S.state.profile.birth, today()) : 999;
-  if (!pregBleed && !pregSign && BORN_SIGN.test(f) && (BORN.test(f) || (mode === 'postpartum' && since <= 84))) out += card('', t('Après l\'accouchement : quand appeler'), t('Un signe inhabituel après une naissance mérite un appel, même des semaines après. Malaise, mal de tête violent, douleur dans la poitrine ou saignement très abondant : appelle le 15 ou le 112.'), telBtns() + link(t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"'));
+  if (CHEST.test(f) && BREATH.test(f)) out += card('', t('Signes d\'urgence'), t('Une douleur dans la poitrine avec du mal à respirer est une urgence : appelle le 15 ou le 112 maintenant.'), sos);
+  const recent = BORN.test(f) || (mode === 'postpartum' && since <= 84);
+  if (!has('distress') && !has('violence')) {
+    if (mode === 'postpartum' && since <= 365 && (CRY.test(f) || TOOMUCH.test(f))) out += card('', t('Ce que tu ressens compte'), t('Après une naissance, les larmes et l\'épuisement sont fréquents les deux premières semaines. Si ça dure, si c\'est très fort ou si tu n\'arrives plus à te reposer, parles-en aujourd\'hui à ta sage-femme ou à ton médecin : ça se soigne. Si tu penses à te faire du mal, appelle maintenant.'), tels('d') + art(t('Baby blues ou dépression du post-partum ?'), 'postpartum'));
+    else if (TOOMUCH.test(f)) out += card('', t('C\'est beaucoup, en ce moment'), t('Tu n\'as pas à tenir sans aide. Parler à quelqu\'un peut soulager, même si rien ne presse. Si tu penses à te faire du mal, appelle maintenant.'), tels('d') + link(t('Un moment pour soi'), 'data-sheet="breathe"'));
+  }
+  if (!pregBleed && !pregSign && (BORN_SIGN.test(f) || (bleeds && MUCH.test(f))) && (recent)) out += card('', t('Après l\'accouchement : quand appeler'), t('Un signe inhabituel après une naissance mérite un appel, même des semaines après. Malaise, mal de tête violent, douleur dans la poitrine ou saignement très abondant : appelle le 15 ou le 112.'), telBtns() + link(t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"'));
   if (pregBleed) out += card('', t('Saignement pendant une grossesse'), t('Enceinte, un saignement demande un avis médical le jour même. Après 3 mois de grossesse, appelle ta maternité tout de suite. Si tu saignes beaucoup, ou en cas de douleur forte ou de malaise, appelle le 15 ou le 112.'), sos);
   else if (has('loss') && bleeds && MUCH.test(f)) out += card('', t('Saignement ou douleur après la grossesse'), t('Contacte aujourd\'hui l\'équipe qui te suit. Si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si tu fais un malaise ou si personne ne répond, appelle le 15 ou le 112.'), sos);
   const risk = has('risk') || said.days.some((d) => d.patch.sex === 'unprotected'), pill = has('pill') || said.days.some((d) => d.patch.pill === 'missed');

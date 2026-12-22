@@ -20,6 +20,14 @@ export function taken(s: State, x: Treat, T: string, span = 30) {
   for (let i = 0; i < span; i++) { const d = addDays(T, -i); if (d < x.from) break; if (!dueOn(x, d)) continue; due++; if ((s.days[d]?.tx?.[x.id] || []).length >= x.times.length) ok++; }
   return { due, ok };
 }
+const IRON = /(?<![a-z])(?:fer|iron|hierro|ferro|eisen|tardyferon|timoferol|ferrograd)(?![a-z])/i;
+/** Fer noté ailleurs (« Dis-le », médicaments du jour) : coche la première prise prévue ce jour-là. */
+export function tickIron(s: State, date: string) {
+  const x = list(s).find((y) => IRON.test(y.name) && dueOn(y, date));
+  if (!x) return;
+  const d: Day = { ...(s.days[date] || {}) }, had = d.tx?.[x.id] || [], next = x.times.find((k) => !had.includes(k));
+  if (next) { d.tx = { ...(d.tx || {}), [x.id]: [...had, next] }; d.u = Date.now(); s.days[date] = d; }
+}
 /** Carte de l'accueil : les prises du jour, à cocher. */
 export function treatCard(): string {
   const T = today(), xs = list().filter((x) => dueOn(x, T));
@@ -34,6 +42,8 @@ on('tr-take', (el) => commit((s) => {
   const nx = xs.includes(k) ? xs.filter((y) => y !== k) : [...xs, k];
   if (nx.length) tx[id] = nx; else delete tx[id];
   if (Object.keys(tx).length) d.tx = tx; else delete d.tx;
+  // Du fer coché ici compte aussi dans les médicaments du jour (analyses, rapport).
+  if (IRON.test(list(s).find((y) => y.id === id)?.name || '')) { const m = new Set(d.meds || []); if (nx.length) m.add('iron'); else m.delete('iron'); if (m.size) d.meds = [...m]; else delete d.meds; }
   d.u = Date.now();
   if (Object.keys(d).some((q) => q !== 'u')) s.days[T] = d; else delete s.days[T];
 }));

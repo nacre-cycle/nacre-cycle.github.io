@@ -20,7 +20,7 @@ export const periFirst = () => S.state.profile.mode === 'perimenopause' && (peri
 /** Accueil : remplace « Prochaines règles » quand les règles se sont espacées (un « retard » n'a plus de sens). */
 export function periCard(): string {
   const p = periSummary(S.state, S.a);
-  return `<section class="card glass"><p class="eyebrow">${t('Périménopause')}</p>${counter(p)}<div class="row between" style="margin-top:8px"><span class="small">${S.a.lastStart ? t('Dernières règles le {d}.', { d: fmtShort(S.a.lastStart) }) : ''}</span><button class="link" style="flex:none" data-a="open" data-sheet="perilog">${t('Mes signes')}</button></div></section>`;
+  return `<section class="card glass"><p class="eyebrow">${t('Périménopause')}</p>${counter(p)}<div class="row between" style="margin-top:8px"><span class="small">${S.a.lastStart ? t('Dernières règles le {d}.', { d: fmtShort(S.a.lastStart) }) : ''}</span><button class="link" style="flex:none" data-a="open" data-sheet="perilog">${t('Ma périménopause')}</button></div></section>`;
 }
 const SIGNS = (): [keyof PeriMonth, string][] => [['hot', t('Bouffées de chaleur')], ['night', t('Sueurs nocturnes')], ['sleep', t('Mauvais sommeil')], ['mood', t('Humeur difficile')]];
 sheetView('perilog', () => {

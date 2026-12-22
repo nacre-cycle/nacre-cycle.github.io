@@ -42,15 +42,15 @@ export function stories(s: State, a: Analysis): Story[] {
   const f = age && m === 'fertile' ? 'follicular' : m;
   add('body', pick(c.body[f] || c.body.other));
   add('tip', pick(c.tips[f] || c.tips.other, 1));
-  add('fact', pick(c.facts, 5));
+  if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(c.facts, 5));
   const q = pick(c.ask[f] || c.ask.other);
   if (q) out.push({ k: 'ask', t: q, b: t('Une minute suffit, et tes prévisions y gagnent.'), art: '' });
   return out;
 }
 const seen = () => S.state.settings.storySeen === today();
-export function storiesStrip(s: State, a: Analysis): string {
+export function storiesStrip(s: State, a: Analysis, home = false): string {
   const xs = stories(s, a);
-  if (!xs.length) return '';
+  if (!xs.length || (home && seen())) return ''; // sur l'accueil jusqu'à la première lecture du jour ; ensuite, dans Explorer
   const lab = kinds();
   return `<section class="strs" aria-label="${t('Pour toi aujourd\'hui')}"><p class="section-title" role="heading" aria-level="2">${t('Pour toi aujourd\'hui')}</p><div class="strs-r${seen() ? ' seen' : ''}">${xs.map((x, i) =>
     `<button class="str glass s-${x.k}" data-a="open" data-sheet="story" data-i="${i}">${icon(ICON[x.k], 20)}<small>${lab[x.k]}</small><b>${esc(x.t)}</b></button>`).join('')}</div></section>`;

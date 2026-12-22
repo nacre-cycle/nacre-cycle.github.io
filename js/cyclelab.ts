@@ -5,7 +5,7 @@
 import { S, on, onInput, sheetView } from './app.ts';
 import { addDays, clamp, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
-import { t } from './i18n.ts';
+import { t, fmtDM } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { HORMONAL } from './model.ts';
 import { hormones, usualKeys } from './ringtouch.ts';
@@ -92,7 +92,10 @@ function mine(d: number): string {
 }
 function info(m: Model, d: number): string {
   const [title, body, feel] = STAGES()[stage(m, d)];
-  return `<h3>${title}</h3><p>${body}</p><p class="cl-feel"><b>${t('Ce que tu peux ressentir :')}</b> ${feel}</p>${mine(d)}`;
+  // L'ovulation est une fourchette partout ailleurs ; le schéma, lui, doit choisir un jour : on le dit.
+  const a = S.a, o = a.kind === 'normal' && a.lastStart && phaseKnown(S.state, a) ? a.ovulation : null, day = o ? addDays(a.lastStart!, Math.floor(d) - 1) : '';
+  const about = o && day >= addDays(o.from, -1) && day <= addDays(o.to, 2) ? `<p class="small">${t('Chez toi, l\'ovulation est estimée entre le {a} et le {b} : le jour montré ici est un exemple.', { a: fmtDM(o.from), b: fmtDM(o.to) })}</p>` : '';
+  return `<h3>${title}</h3><p>${body}</p>${about}<p class="cl-feel"><b>${t('Ce que tu peux ressentir :')}</b> ${feel}</p>${mine(d)}`;
 }
 const cursor = (m: Model, d: number) => hormones(m.len, m.ov - 1).x(d - 1).toFixed(1);
 

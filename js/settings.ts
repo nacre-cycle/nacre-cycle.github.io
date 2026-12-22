@@ -7,7 +7,7 @@ import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { t, tn, LANGS, fmtNum, fmtStamp } from './i18n.ts';
+import { getLang, t, tn, LANGS, fmtNum, fmtStamp } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -184,12 +184,12 @@ export const modeHelp = (m: Mode) => ({
   pregnancy: t('Semaines de grossesse, suivi et signes à surveiller. Prévisions en pause.'),
   postpartum: t('Prévisions en pause jusqu\'au retour des règles.'),
   perimenopause: t('Cycles qui changent, bouffées de chaleur, sommeil.'),
-  hormone: t('Testostérone ou autre traitement : saignements qui s\'espacent ou s\'arrêtent, sans alerte de retard.'),
+  hormone: t('Saignements qui s\'espacent ou s\'arrêtent, sans alerte de retard. Pour un traitement de la ménopause, choisis « Périménopause ».'),
 })[m];
 sheetView('mode', () => {
   const p = S.state.profile;
   const extra = p.mode === 'pregnancy'
-    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change"><button class="btn soft" data-a="m-set" data-v="standard" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
+    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change"><label class="lab" for="m-due">${dueLabel()}</label><input class="field" type="date" id="m-due" min="${today()}" value="${S.a.pregRef ? addDays(S.a.pregRef, dueDays()) : ''}" data-in="m-due" data-on="change"><button class="btn soft" data-a="m-set" data-v="standard" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
          ${p.loss ? '' : `<div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`}
@@ -243,6 +243,12 @@ on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum';
 on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
 on('m-loss', () => commit((s) => { if (s.profile.loss) delete s.profile.loss; else { s.profile.loss = true; delete s.profile.breastfeeding; } }));
 on('m-bf', () => commit((s) => { s.profile.breastfeeding = !s.profile.breastfeeding; }));
+/** En France, la date du terme est fixée à 41 SA ; ailleurs, à 40 semaines. */
+export const dueDays = () => (getLang() === 'fr' ? 287 : 280);
+export const dueLabel = () => (getLang() === 'fr' ? t('Ou la date du terme (41 SA) donnée par ton suivi') : t('Ou la date prévue d\'accouchement (40 semaines)'));
+/** Date du terme → premier jour des dernières règles ; rien si elle est impossible. */
+export const fromDue = (due: string): string | undefined => { const r = /^\d{4}-\d\d-\d\d$/.test(due) ? addDays(due, -dueDays()) : ''; return r && r <= today() && diff(r, today()) <= 301 ? r : undefined; };
+onInput('m-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) commit((s) => { s.profile.pregStart = r; }); else { toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); } });
 onInput('m-preg', (el) => commit((s) => { s.profile.pregStart = (el as HTMLInputElement).value || undefined; }));
 onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputElement).value || undefined; delete s.profile.birthAuto; }));
 

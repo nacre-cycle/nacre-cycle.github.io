@@ -17,13 +17,15 @@ const shape = (x, k = '') => Array.isArray(x) ? x.map((y, i) => shape(y, k === '
 const strings = (x, path = '', out = []) => { if (typeof x === 'string') out.push([path, x]); else if (x && typeof x === 'object') for (const k in x) strings(x[k], path + '/' + k, out); return out; };
 const links = (s) => (s.match(/\[\[[^|\]]+\|/g) || []).sort().join();
 const marks = (s) => s.trim().split('\n').map((l) => /^\s*(##|-|!|>) /.exec(l)?.[1] || (l.trim() ? 'p' : '')).filter(Boolean).join('');
-let ref = null; const only = process.argv[2];
+let ref = null, refA = []; const only = process.argv[2];
 for (const lang of ['fr', 'en', 'es', 'pt', 'de', 'it']) {
   if (only && lang !== 'fr' && lang !== only) continue;
   const c = (await import(`../js/content/${lang}/index.ts`)).default;
   if (lang !== 'fr' && !Object.keys(c.arts).length) { console.log(`Contenu ${lang} : pas encore traduit`); continue; }
   await loadLang(lang); setLang(lang); await loadContent(lang);
-  const { prevention, local, ...same } = c;
+  const { prevention, local, answers, ...same } = c;
+  // Les mots-clés sont propres à chaque langue ; le nombre, l'ordre et les articles liés sont les mêmes.
+  if (lang === 'fr') refA = answers; else if (JSON.stringify((answers || []).map((x) => x.art)) !== JSON.stringify(refA.map((x) => x.art))) fail(`${lang}/answers : ${(answers || []).length} réponses, ou articles liés différents`);
   if (lang !== 'fr' && !(local?.help?.length >= 2 && local?.steps?.length >= 6)) fail(`${lang} : pays.ts incomplet`);
   if (lang === 'fr') ref = same;
   else for (const k of new Set([...Object.keys(ref), ...Object.keys(same)])) {
@@ -50,7 +52,7 @@ for (const lang of ['fr', 'en', 'es', 'pt', 'de', 'it']) {
     }
     if (/\[\[|\]\]|\*\*/.test(md(s).replace(/<[^>]+>/g, ''))) fail(`${at} : balisage non rendu : ${s.slice(0, 60)}`);
   }
-  for (const x of [...strings(c.daily).filter(([p]) => /\/2$/.test(p)).map(([, v]) => v), ...(c.quiz || []).map((q) => q.art), ...(c.words || []).map((w) => w.art), ...(c.point || []).map((q) => q.art)]) if (x && !articleTitle(x)) fail(`${lang} : article inconnu « ${x} »`);
+  for (const x of [...strings(c.daily).filter(([p]) => /\/2$/.test(p)).map(([, v]) => v), ...(c.quiz || []).map((q) => q.art), ...(c.words || []).map((w) => w.art), ...(c.point || []).map((q) => q.art), ...(c.answers || []).map((q) => q.art)]) if (x && !articleTitle(x)) fail(`${lang} : article inconnu « ${x} »`);
   for (const p of c.paths || []) for (const s of p.steps) if (s.go && !SHEETS.has(s.go[0].split(':')[0])) fail(`${lang}/paths ${p.id} : fiche inconnue ${s.go[0]}`);
 }
 for (const k of Object.keys(ref.arts)) { if (!src[k]?.length) fail(`sources absentes : ${k}`); if (!articleTitle(k)) fail(`article jamais affiché : ${k}`); }

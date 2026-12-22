@@ -29,7 +29,7 @@ sheetView('kegel', (sh) => {
   const pr = PROGS.find((x) => x.k === sh.prog) || PROGS[0], run = sh.run === '1';
   if (!run) stop();
   const wait = S.state.profile.mode === 'postpartum' ? `<p class="call tip">${t('Après un accouchement, attends l\'accord de la personne qui te suit. En France, la rééducation commence en général 6 à 8 semaines après.')}</p>` : '';
-  return `<h2>${t('Mon périnée')}</h2><p class="muted">${t('Serre comme pour retenir un gaz et une envie d\'uriner, vers l\'intérieur et vers le haut. Le ventre et les fesses restent détendus, et tu continues à respirer. Ne t\'entraîne pas pendant que tu urines.')}</p>
+  return `<h2>${t('Exercices du périnée')}</h2><p class="muted">${t('Serre comme pour retenir un gaz et une envie d\'uriner, vers l\'intérieur et vers le haut. Le ventre et les fesses restent détendus, et tu continues à respirer. Ne t\'entraîne pas pendant que tu urines.')}</p>
   <div class="prose">${wait}</div>
   <div class="kg ${run ? 'run' : ''}"><div class="kg-c" id="kg-c" aria-hidden="true"></div><b id="kg-s" aria-live="polite">${run ? t('Prépare-toi') : progName(pr.k)[0]}</b><span id="kg-n" class="small">${run ? '' : tn(pr.n, '{n} répétition', '{n} répétitions')}</span></div>
   ${run ? `<button class="btn soft" data-a="kg-stop">${t('Arrêter')}</button>` : `<div class="seg" role="group" aria-label="${t('Exercice')}">${PROGS.map((x) => `<button data-a="kg-p" data-v="${x.k}" aria-pressed="${x.k === pr.k}">${progName(x.k)[0]}</button>`).join('')}</div><p class="small center">${progName(pr.k)[1]}</p><button class="btn" data-a="kg-go">${t('Commencer')}</button>${week('pelvic')}`}

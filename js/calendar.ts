@@ -7,7 +7,7 @@ import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { bleedChance, cycleDay } from './when.ts';
-import { odds } from './chances.ts';
+import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
 import { fmtMon } from './i18n.ts';
@@ -68,8 +68,8 @@ screen('calendar', () => {
   }
   const a = S.a;
   const info: string[] = [];
-  if (a.next && a.kind === 'normal') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Prochaines règles')} : ${fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
-  if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')} : ${fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.next && a.kind === 'normal') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Prochaines règles')} : ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')} : ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')} : ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   const prev = addDays(first, -1).slice(0, 7);
   const next = addDays(first, 32).slice(0, 7);
@@ -201,6 +201,12 @@ screen('history', () => {
   const s = S.state, a = S.a;
   const st = stats(s, a);
   const cs = a.cycles.slice(-12);
+  // Enceinte ou après une naissance : il n'y a pas de cycles à montrer, mais il y a des notes.
+  if (!a.periods.length && ['pregnancy', 'postpartum'].includes(s.profile.mode)) {
+    const go = (sheet: string, ic: string, title: string, sub: string) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}</b><small>${sub}</small></button>`;
+    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>
+      <div class="tiles">${go('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}${go('symstats', 'search', t('Analyse par symptôme'), t('Quand ça revient'))}${go('notes', 'note', t('Mes notes'), t('Toutes tes notes, avec recherche'))}${go('painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'))}${go('report', 'print', t('Rapport'), t('Tes notes, prêtes à montrer'))}${s.profile.mode === 'postpartum' && !s.profile.loss ? go('baby', 'baby', t('Carnet du bébé'), t('Repas, couches, sommeil')) : go('treat', 'pill', t('Mes traitements'), t('Fer, hormones… à cocher'))}</div>`;
+  }
   if (!a.periods.length) {
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles deux fois.')}</p>${!s.demo ? `<button class="btn soft" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button>` : ''}</section>`;
   }

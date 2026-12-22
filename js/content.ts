@@ -34,7 +34,7 @@ export function loadContent(l: string): Promise<void> {
 export const content = (): Content | null => got[getLang()] || null;
 export const sourcesOf = (k: string): Src[] => { const x = own[getLang()]?.[k] || []; return [...x, ...(SRC[k] || []).filter(([, u]) => !x.some(([, v]) => v === u))]; };
 /** Bloc « Sources et date » d'un contenu, ou rien. */
-export const srcHtml = (k: string) => { const s = sourcesOf(k); return s.length ? `<details class="srcs"><summary>${t('Sources et date')}</summary><ul>${s.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a></li>`).join('')}</ul></details>` : ''; };
+export const srcHtml = (k: string, only?: RegExp) => { const s = sourcesOf(k).filter(([, u]) => !only || only.test(u)); return s.length ? `<details class="srcs"><summary>${t('Sources et date')}</summary><ul>${s.map(([l, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a></li>`).join('')}</ul></details>` : ''; };
 /** Fiches qui ne disent rien de juste sans leur contenu : tant qu'il charge, on le dit, au lieu d'une liste vide. */
 const NEED = new Set(['quiz', 'words', 'point', 'food', 'bag', 'birthplan', 'prevention', 'pregweek', 'after', 'path', 'pstep', 'story']);
 export const waiting = (type: string) => (NEED.has(type) && !content()

@@ -54,4 +54,4 @@ onInput('ttc-d', (el) => { const v = (el as HTMLInputElement).value; if (/^\d{4}
 on('ttc-clear', () => commit((s) => { delete s.settings.ttc; }));
 /** Carte de l'accueil en mode conception. */
 export const ttcCard = (s: State, a: Analysis): string => (s.profile.mode === 'conception' && !a.ptest
-  ? `<button class="card glass selfcare" data-a="open" data-sheet="ttc"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes essais')}</b><small>${s.settings.ttc ? t('Depuis {d}', { d: fmtMY(s.settings.ttc + '-01') }) : t('Ce cycle, en un coup d\'œil')}</small></span>${icon('chev', 18, 'chev')}</button>` : '');
+  ? `<button class="card glass selfcare" data-a="open" data-sheet="ttc"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes essais')}</b><small>${whenToAsk(s, a.today) === 'now' ? t('C\'est le bon moment pour demander un bilan') : s.settings.ttc ? t('Depuis {d}', { d: fmtMY(s.settings.ttc + '-01') }) : t('Ce cycle, en un coup d\'œil')}</small></span>${icon('chev', 18, 'chev')}</button>` : '');

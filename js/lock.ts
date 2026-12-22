@@ -5,7 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtLong } from './i18n.ts';
 import { modeLabel } from './labels.ts';
 import { HORMONAL, type Contra, type Mode } from './model.ts';
-import { CONTRAS, contraBody, modeHelp } from './settings.ts';
+import { CONTRAS, contraBody, modeHelp, dueDays, dueLabel, fromDue } from './settings.ts';
 import { bg } from './today.ts';
 import { codeInput, codeValue, isPhrase } from './codefield.ts';
 import * as store from './store.ts';
@@ -138,15 +138,16 @@ view('onboarding', () => {
         <li>${icon('bell')}<span>${t('Des repères santé calmes et sourcés, jamais de diagnostic.')}</span></li>
       </ul></div>
       <button class="btn" data-a="ob-next">${t('Commencer')}</button>
-      <button class="btn soft" data-a="ob-restore">${t('J\'ai une sauvegarde')}</button>
-      <p class="center small" style="margin:8px 0 0">${t('Tu viens de Flo, Clue, drip ou Apple Santé ? Tu peux aussi reprendre ton historique ici.')}</p></div>`;
+      <button class="btn soft" data-a="ob-restore">${t('Reprendre mon historique')}</button>
+      <p class="center small" style="margin:8px 0 0">${t('Depuis Flo, Clue, drip, Apple Santé, ou une sauvegarde de Nacre.')}</p></div>`;
   }
   if (step === 'last') {
     body = `<h1>${dr.mode === 'pregnancy' ? t('Premier jour des dernières règles avant la grossesse') : t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
       <input class="field" type="date" id="ob-last" aria-label="${t('Quand ont commencé tes dernières règles ?')}" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
       <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
       <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
-      <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140] : [7, 14, 21, 28]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>`;
+      <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140, 196, 238] : [7, 14, 21, 28]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>
+      ${dr.mode === 'pregnancy' ? `<label class="lab" for="ob-due" style="margin-top:16px">${dueLabel()}</label><input class="field" type="date" id="ob-due" min="${T}" value="${dr.lastStart ? addDays(dr.lastStart, dueDays()) : ''}" data-in="ob-due" data-on="change">` : ''}`;
   }
   if (step === 'durations') {
     body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
@@ -212,6 +213,7 @@ onRender(() => {
   dropUndo(); store.save(S.state); setTimeout(render, 0);
 });
 on('ob-restore', () => { S.state.onboarded = true; S.state.obPending = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
+onInput('ob-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) S.ob.draft.lastStart = r; else toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); });
 onInput('ob-last', (el) => {
   // 0.70.51 : une date tapée dans le futur (le max du champ n'est pas toujours appliqué au clavier) était acceptée.
   const v = (el as HTMLInputElement).value;
@@ -279,6 +281,8 @@ async function commitOnboarding(d: any) {
   if (d.birth && d.mode === 'postpartum') p.birth = d.birth;
   if (d.mode === 'pregnancy') p.pregStart = d.lastStart || undefined;
   if (d.birthYear) p.birthYear = d.birthYear;
+  // Avant 15 ans, la fenêtre fertile est éteinte au départ (Réglages permet de l'afficher).
+  if (d.birthYear && Number(today().slice(0, 4)) - d.birthYear < 15 && p.mode === 'standard') s.settings.fertile = false;
   if (HORMONAL.includes(p.contra)) s.settings.fertile = true;
   s.onboarded = true;
   s.settings.seenLog = currentMinor();

@@ -8,7 +8,7 @@ export const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u
 const LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT' };
 
 /** Ce qu'une phrase dit d'une journée : champs simples, et listes à ajouter. */
-export type Patch = Partial<Pick<Day, 'flow' | 'pain' | 'sleep' | 'sleepH' | 'energy' | 'stress' | 'libido' | 'temp' | 'weight' | 'water' | 'sex' | 'pill' | 'painWhen' | 'painImpact' | 'lh' | 'ptest' | 'mucus' | 'dis' | 'night' | 'painAreas' | 'sym' | 'symHi' | 'mood' | 'act' | 'meds' | 'prod' | 'tags'>>;
+export type Patch = Partial<Pick<Day, 'hot' | 'flow' | 'pain' | 'sleep' | 'sleepH' | 'energy' | 'stress' | 'libido' | 'temp' | 'weight' | 'water' | 'sex' | 'pill' | 'painWhen' | 'painImpact' | 'lh' | 'ptest' | 'mucus' | 'dis' | 'night' | 'painAreas' | 'sym' | 'symHi' | 'mood' | 'act' | 'meds' | 'prod' | 'tags'>>;
 export type Ask =
   | { k: 'next' | 'last' | 'late' | 'fertile' | 'length' | 'day' }
   | { k: 'on'; date: string }

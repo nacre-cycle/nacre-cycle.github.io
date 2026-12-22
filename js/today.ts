@@ -16,7 +16,7 @@ import { detailBtn, dropDetail } from './pain.ts';
 import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
 import { sayBar } from './ask.ts';
-import { signalLine, weekChances } from './chances.ts';
+import { nextText, signalLine, weekChances } from './chances.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
@@ -28,7 +28,7 @@ import { protimerCard } from './protimer.ts';
 import { treatCard } from './treat.ts';
 import { ttcCard } from './ttc.ts';
 import { examCard } from './prevention.ts';
-import { afterCard, babyRunCard, babyWeek } from './pregnancy.ts';
+import { afterCard, babyQuick, babyRunCard, babyWeek } from './pregnancy.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek, pregnancyPlan } from './more.ts';
 import { pillPack } from './tools.ts';
 import { quickExitBtn } from './safety.ts';
@@ -90,7 +90,7 @@ function mainVisual() {
   if (a.ptest) return ring(`<span class="k">${t('Test positif')}</span>${word(fmtDMs(a.ptest))}`, '');
   if (a.kind === 'pregnancy') {
     const w = a.pregnancyWeek;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse')}</span>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
+    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse (SA)')}</span>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
   }
   if (a.kind === 'postpartum') {
     // Les premiers jours en jours, puis en semaines, puis en mois : « semaine 42 » ne parle à personne.
@@ -168,7 +168,7 @@ function nextCard() {
   if (a.kind === 'pregnancy') {
     const ref = a.pregRef;
     const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé depuis le premier jour de tes dernières règles (40 semaines). En France, on compte une semaine de plus : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${T}" data-in="m-preg" data-on="change"><p class="small" style="margin:6px 0 12px">${t('Nacre pourra alors afficher la semaine de grossesse et le terme estimé.')}</p>`;
-    return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p>${due}<h3>${t('Prévisions en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. Si tu saignes ou si tu as une douleur forte, demande un avis médical sans attendre.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Mon terme')}</p>${due || `<p class="muted">${t('Tu peux continuer à noter tes symptômes. Si tu saignes ou si tu as une douleur forte, demande un avis médical sans attendre.')}</p>`}<button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
   // Date connue mais mode déjà changé : pendant 6 semaines, cette carte reste plus juste que « Pas encore de prévision ».
   if (a.kind === 'postpartum' || (inLochia(S.state, T) && (a.kind === 'none' || a.kind === 'normal'))) {
@@ -224,7 +224,7 @@ function nextCard() {
   const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
   return `<section class="card glass">
     <p class="eyebrow">${title}</p>
-    <h2>${fmtRange(a.next.from, a.next.to)}</h2>
+    <h2>${nextText(a)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
     ${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${weekChances(a)}${fert}${modeInfo}
@@ -232,7 +232,8 @@ function nextCard() {
 }
 
 function alertsHtml() {
-  const list = visibleAlerts(S.state, S.a);
+  // Périménopause : le compteur « mois sans règles » dit déjà la même chose que l'alerte.
+  const list = visibleAlerts(S.state, S.a).filter((x) => !(x.id === 'A7' && !x.urgent && periFirst()));
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
     <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>
@@ -304,10 +305,10 @@ screen('today', () => {
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && !(a.lossAt && diff(a.lossAt, T) <= 42) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
-  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a)) };
+  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? babyWeek(a) + pregnancyWeek(a) : ''}${afterCard()}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) + pregnancyTools() : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? babyWeek(a) + pregnancyWeek(a) + pregnancyTools() : ''}${babyQuick()}${afterCard()}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */

@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { whenToAsk } from './ttc.ts';
 import { periodScore } from './flow.ts';
 import { S, on, sheetView, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -200,7 +201,7 @@ on('breathe-go', () => {
 });
 export function selfCareCard(s: State, a: Analysis): string {
   const d = s.days[today()];
-  if (a.ptest || !(a.inPeriod || (d?.pain || 0) >= 2 || (d?.stress || 0) >= 3)) return '';
+  if (a.ptest || (s.profile.mode === 'pregnancy' && (d?.pain || 0) >= 2) || !(a.inPeriod || (d?.pain || 0) >= 2 || (d?.stress || 0) >= 3)) return '';
   return `<button class="card glass selfcare" data-a="open" data-sheet="breathe"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée et conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button>`;
 }
 
@@ -226,6 +227,8 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
   const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency', id: x.id, urgent: x.id !== 'A10' }));
   // « Idées noires » notées ces 30 derniers jours : jamais oublié ici, quel que soit le mode.
   for (let i = 0; i < 30; i++) if (s.days[addDays(a.today, -i)]?.mood?.includes('dark')) { out.push({ title: t('Idées noires notées'), why: t('Tu n\'as pas à affronter ça sans aide. Des personnes formées répondent, sans juger.'), page: 'help', id: 'dark', urgent: true }); break; }
+  // Essais qui durent : dit ici comme dans « Mes essais ».
+  if (s.profile.mode === 'conception' && !a.ptest && whenToAsk(s, a.today) === 'now') out.push({ title: t('C\'est le bon moment pour demander un bilan'), why: t('Rien ne dit qu\'il y a un problème. Un bilan pour les deux partenaires permet de comprendre et de ne pas perdre de temps.'), page: 'fertilitycheck', id: 'ttc' });
   if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
   // Ce que l'accueil signale est toujours repris ici, même la première fois.
   const home = () => {
