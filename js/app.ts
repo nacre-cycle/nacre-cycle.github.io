@@ -142,7 +142,7 @@ export function applyTheme() {
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121018' : '#F6F3F1');
   let discreet = !!st?.discreet;
   try { if (st) localStorage.setItem('nacre-d', discreet ? '1' : '0'); else discreet = localStorage.getItem('nacre-d') === '1'; } catch {}
-  document.title = discreet ? 'Carnet' : 'Nacre';
+  document.title = discreet ? t('Carnet|discret') : 'Nacre';
 }
 
 /** Tailles du texte proposées dans Réglages. */
@@ -152,7 +152,9 @@ const root = () => document.getElementById('app')!;
 /* ---------- Micro-animations ----------
    Tout l'écran est redessiné à chaque changement : on n'anime que ce qui vient vraiment de changer
    (onglet, fiche ouverte, mois, bloc qui se déplie, bouton touché), jamais à chaque saisie. */
-const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false, err: '', errAt: 0 };
+let prevView = '';
+const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false, err: '', errAt: 0, say: '' };
+let sayT: any = 0;
 let lastTap: { sel: string; at: number } | null = null;
 const tapSig = (el: HTMLElement) => {
   const keys = ['a', 'v', 'f', 'k', 'flow', 'tab', 'date', 'sheet', 'page', 'id', 'kind'];
@@ -208,7 +210,11 @@ export function render() {
   if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
+  // « Lire la suite » ouvert : un nouveau rendu de la même vue ne doit pas le refermer.
+  const label = (d: Element) => d.querySelector('summary')?.textContent || '', opened = [...el.querySelectorAll('details[open]')].map(label), onSummary = focus?.tagName === 'SUMMARY' ? focus.textContent || '' : '', viewKey = S.tab + '|' + S.sheets.length + '|' + (top ? top.type + (top.key || '') + (top.tab || '') + (top.page || '') : '');
+  const sameDetails = viewKey === prevView; prevView = viewKey;
   el.innerHTML = html;
+  if (sameDetails && opened.length) for (const d of el.querySelectorAll('details')) if (opened.includes(label(d))) d.open = true;
   if (typed && S.locked) { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (f) { f.value = typed; if (shown) { f.type = 'text'; f.parentElement?.querySelector('[data-a="code-show"]')?.setAttribute('aria-pressed', 'true'); } } }
   document.body.classList.toggle('noscroll', !!top);
   // Fiche ouverte : la page derrière ne se lit plus et ne se touche plus.
@@ -233,9 +239,23 @@ export function render() {
     if (live) live.textContent = S.toast.replace(/<[^>]*>/g, '') + (undoSnap ? ' ' + t('Bouton Annuler disponible.') : '');
   }
   // Message d'erreur d'un formulaire ou du code : lu aussitôt (il était seulement écrit en rouge).
-  const err = [...el.querySelectorAll<HTMLElement>('.sheet-body p[style*="--danger"], .ob p[style*="--danger"], .lockscreen .errline')].map((x) => x.textContent || '').join(' ').trim();
-  if (err && (err !== prev.err || Date.now() - prev.errAt > 1500)) { const live = document.getElementById('live'); if (live && !S.toast) { live.textContent = ''; setTimeout(() => { live.textContent = err; }, 60); } prev.errAt = Date.now(); }
-  prev.err = err;
+  const err = [...el.querySelectorAll<HTMLElement>('p[data-err], .lockscreen .errline')].map((x) => x.textContent || '').join(' ').trim();
+  // Le compte à rebours du verrouillage change chaque seconde : lu une fois, pas en boucle.
+  const errKey = err.replace(/\d+/g, '#');
+  if (err && (errKey !== prev.err || (!S.locked && Date.now() - prev.errAt > 1500))) { const live = document.getElementById('live'); if (live && !S.toast) { live.textContent = ''; setTimeout(() => { live.textContent = err; }, 60); } prev.errAt = Date.now(); }
+  prev.err = errKey;
+  // Interrupteurs : ils portent le nom de leur ligne (« Activé » seul ne dit rien) ; aria-checked dit l'état.
+  el.querySelectorAll('.switch:not([aria-label])').forEach((x) => { const b = x.closest('.li, .row')?.querySelector('b'); if (b?.textContent) x.setAttribute('aria-label', b.textContent); });
+  // Réponses et verdicts (data-say) : lus par la zone fixe, une fois, quand la frappe s'arrête. Une zone recréée à chaque rendu n'est pas lue de façon fiable.
+  const say = S.locked ? '' : [...el.querySelectorAll('[data-say]')].map((x) => (x as HTMLElement).innerText || x.textContent || '').join('. ').replace(/\s+/g, ' ').trim();
+  if (say !== prev.say || !sameView) {
+    clearTimeout(sayT);
+    if (!sameView && !S.toast) { const live = document.getElementById('live'); if (live) live.textContent = ''; }
+    // Un message bref est affiché : la réponse attend son tour, elle n'est pas perdue.
+    const speak = () => { if (S.locked) return; if (S.toast) { sayT = setTimeout(speak, 1200); return; } const live = document.getElementById('live'); if (live) live.textContent = say; };
+    if (say) sayT = setTimeout(speak, 800);
+  }
+  prev.say = say;
   if (sameView) el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => { if (!seenReveal.has(x.dataset.reveal!)) x.classList.add('reveal'); });
   if (lastTap && Date.now() - lastTap.at < 800) {
     try { el.querySelectorAll(lastTap.sel).forEach((x) => x.classList.add('pop')); } catch {}
@@ -274,6 +294,7 @@ export function render() {
       while (openers.length > depth) s = openers.pop() || '';
       target = findSig(el, s) || el.querySelector(top ? '.sheet-body h2' : '#main h1');
     } else if (animKey && animKey !== sheetBefore) target = el.querySelector('.sheet-body h2'); // feuille remplacée
+    else if (onSummary && sameDetails) target = [...el.querySelectorAll<HTMLElement>('summary')].find((x) => x.textContent === onSummary) || null;
     else target = findSig(el, focusSig) || (focusSig || onTitle ? el.querySelector(top ? '.sheet-body h2' : '#main h1') : null); // le bouton touché a disparu : on repart du titre
     if (target) {
       if (/^H[12]$/.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');

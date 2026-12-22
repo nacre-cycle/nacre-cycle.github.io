@@ -26,12 +26,12 @@ export default {
       ['La piel también cambia', `Muchas personas ven más granos justo antes o durante la regla.`, 'acne'],
     ],
     other: [
-      ['¿Qué es un ciclo?', `Empieza el primer día de la regla y termina la víspera de la siguiente. En personas adultas dura casi siempre entre 24 y 38 días. Los primeros años varía más.`, 'phases'],
+      ['¿Qué es un ciclo?', `Empieza el primer día de la regla y termina la víspera de la siguiente. En personas adultas dura casi siempre entre 21 y 35 días. Los primeros años varía más.`, 'phases'],
       ['Tu propio ritmo', `Un ciclo de 28 días es una media, no una norma. Muchas personas tienen ciclos más cortos o más largos.`, 'phases'],
     ],
     late: [
       ['Un retraso tiene muchas causas', `Embarazo, estrés, enfermedad, viaje, cambio de peso, o una ovulación más tardía. Una prueba de embarazo es fiable a partir del primer día de retraso. Si sale negativa y la regla no llega, repítela unos días después.`, 'late'],
-      ['Cuándo hacer balance', `Si la regla no llega en tres meses, o antes si algo te preocupa, háblalo con un médico o una médica. Si es posible un embarazo y tienes dolor de vientre o sangras, consulta ese mismo día.`, 'amenorrhea'],
+      ['Cuándo hacer balance', `Si la regla no llega en tres meses, o antes si algo te preocupa, háblalo con un médico o una médica. Si es posible un embarazo y tienes dolor de vientre o sangras, ve al médico ese mismo día.`, 'amenorrhea'],
     ],
     hormonal: [
       ['El sangrado del descanso', `Con una píldora, un parche o un anillo, el sangrado durante el descanso se debe a la bajada de hormonas. No es una regla en sentido estricto.`, 'contraception'],
@@ -64,7 +64,7 @@ export default {
     ],
     follicular: [
       ['Un buen momento para hacer balance', `Mira tu último ciclo: qué ha vuelto a aparecer. Bastan dos minutos, en el historial.`, ''],
-      ['Reponer existencias', `Protección menstrual, el analgésico de siempre, unas bragas de recambio: prepara ahora lo que te faltó la última vez.`, 'protections'],
+      ['Reponer existencias', `Compresas o tampones, el analgésico de siempre, unas bragas de recambio: prepara ahora lo que te faltó la última vez.`, 'protections'],
       ['Conocer tus pechos', `Unos días después de la regla, los pechos están menos sensibles. En la edad adulta, es el buen momento para observarlos. Un cambio que se mantiene se enseña a un médico o una médica.`, 'breast'],
     ],
     fertile: [
@@ -75,7 +75,7 @@ export default {
       ['Un dormitorio fresco', `La temperatura del cuerpo es algo más alta al final del ciclo. Ventilar el dormitorio puede ayudarte a dormir mejor.`, 'sleep'],
       ['Aligerar la agenda', `Si conoces tus días difíciles, deja algo de hueco esa semana.`, 'pms'],
       ['Comer con regularidad', `Los antojos de dulce son frecuentes antes de la regla. Comer a horas regulares ayuda a evitar los bajones.`, 'food'],
-      ['Prepara tu bolso', `Una protección y una muda en el bolso: si la regla llega antes, tienes lo necesario.`, 'protections'],
+      ['Prepara tu bolso', `Una compresa y una muda en el bolso: si la regla llega antes, tienes lo necesario.`, 'protections'],
     ],
     other: [
       ['Anotar poco, pero anotar', `El primer día de la regla es el dato más útil. Lo demás es un extra.`, ''],

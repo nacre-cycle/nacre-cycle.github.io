@@ -154,7 +154,7 @@ Tu peux voyager pendant tes règles sans problème particulier. Avec quelques pr
 Lève-toi et marche un peu toutes les heures environ. Rester longtemps sans bouger favorise les caillots dans les veines (phlébite). Le risque est plus élevé avec une contraception qui contient des œstrogènes. Un tampon ou une coupe se change toutes les 4 à 6 heures, même en avion ou en car.
 
 ## Si tu prends une pilule
-Ce qui compte, c'est l'intervalle entre deux prises, pas l'heure du pays. Le plus simple : une alarme réglée sur l'heure de départ. Certaines pilules sans œstrogènes ne tolèrent que 3 heures de retard, d'autres 12 ou 24 heures. Vérifie la notice, ou demande en pharmacie avant de partir. En cas de retard trop long, lis [[missedpill|oubli de pilule]].
+Ce qui compte, c'est l'intervalle entre deux prises, pas l'heure du pays. Le plus simple : une alarme réglée sur l'heure de départ. Certaines pilules sans œstrogènes ne tolèrent que 3 heures de retard, d'autres 12 heures, ou plus selon la notice. Vérifie la notice, ou demande en pharmacie avant de partir. En cas de retard trop long, lis [[missedpill|oubli de pilule]].
 
 ## Décaler ses règles
 C'est parfois possible avec un traitement hormonal, mais il ne convient pas à tout le monde. Prends rendez-vous plusieurs semaines avant le départ.

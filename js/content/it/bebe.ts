@@ -51,7 +51,7 @@ Probabilmente un po'. Una sintesi di studi mostra più gravidanze nelle persone 
 > Da sapere: questi test non sono una contraccezione. Gli spermatozoi possono sopravvivere diversi giorni, quindi anche prima del risultato positivo.
 
 ## Quando andare dal medico
-Se nessun picco compare per diversi cicli, se le mestruazioni sono molto irregolari, o dopo un anno di tentativi (6 mesi dopo i 35 anni), un [[fertilitycheck|controllo di fertilità]] è utile. Annota i tuoi risultati: serviranno durante la visita.
+Se nessun picco compare per diversi cicli, se le mestruazioni sono molto irregolari, o dopo un anno di tentativi (6 mesi dai 35 anni in poi), un [[fertilitycheck|controllo di fertilità]] è utile. Annota i tuoi risultati: serviranno durante la visita.
 `,
   },
   bbt: {
@@ -78,14 +78,14 @@ Così così. In uno studio che confrontava più metodi, la temperatura si è mos
 - **Per evitare una gravidanza**: mai da sola. I [[c_natural|metodi naturali]] richiedono più segni e una vera formazione.
 
 ## Quando parlarne
-Non serve andare dal medico per una curva irregolare. Vai invece se le mestruazioni mancano da 3 mesi, se i cicli sono molto irregolari, o se una gravidanza desiderata non arriva dopo un anno di tentativi, 6 mesi dopo i 35 anni.
+Non serve andare dal medico per una curva irregolare. Vai invece se le mestruazioni mancano da 3 mesi, se i cicli sono molto irregolari, o se una gravidanza desiderata non arriva dopo un anno di tentativi, 6 mesi dai 35 anni in poi.
 `,
   },
   fertilitycheck: {
     t: `Il controllo di fertilità`,
     s: `Quando andare dal medico, quali esami`,
     b: `
-Si propone un controllo dopo **un anno di tentativi** senza gravidanza, con rapporti regolari. Il tempo scende a **6 mesi** se la persona che porterebbe la gravidanza ha più di 35 anni. Più di 8 coppie su 10 ci riescono nel primo anno quando ha meno di 40 anni.
+Si propone un controllo dopo **un anno di tentativi** senza gravidanza, con rapporti regolari. Il tempo scende a **6 mesi** se la persona che porterebbe la gravidanza ha 35 anni o più, o se quella da cui viene lo sperma ha più di 45 anni. Dai 40 anni in poi, chiedi un parere fin dall'inizio. Più di 8 coppie su 10 ci riescono nel primo anno quando ha meno di 40 anni.
 
 ## Vai dal medico senza aspettare se
 - le mestruazioni sono assenti o molto irregolari;
@@ -134,7 +134,7 @@ Smettere di fumare, ridurre l'alcol, evitare la biancheria molto stretta, avvici
 Con un numero basso di spermatozoi, una gravidanza naturale resta a volte possibile. Altrimenti, si possono proporre una [[ivf|procreazione assistita]] o una donazione.
 
 ## Quando andare dal medico
-Dopo un anno di tentativi, o 6 mesi se la persona che porterebbe la gravidanza ha più di 35 anni. Prima in caso di precedenti ai testicoli, disturbi dell'erezione o dell'eiaculazione, o terapia contro un tumore.
+Dopo un anno di tentativi, o 6 mesi se la persona che porterebbe la gravidanza ha 35 anni o più, o se quella da cui viene lo sperma ha più di 45 anni. Prima in caso di precedenti ai testicoli, disturbi dell'erezione o dell'eiaculazione, o terapia contro un tumore.
 
 ! Un dolore brusco e forte a un testicolo è un'urgenza: chiama il 112, senza aspettare il giorno dopo.
 `,
@@ -234,7 +234,8 @@ Puoi mangiare quasi di tutto. Alcuni alimenti vanno evitati, perché possono tra
 - **L'alcol**: nessuna quantità è nota come priva di rischio.
 - **Il latte crudo e i suoi formaggi**, soprattutto a pasta molle, i formaggi con crosta come il camembert o il brie, anche pastorizzati, e il formaggio grattugiato in busta. I formaggi a pasta cotta, come il Grana Padano, vanno bene senza la crosta.
 - **La carne, il pesce e i molluschi crudi** o poco cotti, il pesce affumicato.
-- **I paté, la coppa di testa, il foie gras** e gli affettati tagliati al banco.
+- **I salumi**: prosciutto crudo e cotto, salame, paté, coppa di testa, foie gras, prodotti in gelatina, salvo se ben cotti in un piatto.
+- **La soia** (tofu, latte, dessert), per precauzione: è un consiglio delle autorità sanitarie francesi. Un po' di salsa di soia ogni tanto resta possibile.
 - **Il fegato**, troppo ricco di vitamina A.
 - **I germogli crudi** e la liquirizia.
 - **Alcuni pesci grandi**, come il pesce spada, il marlin o lo squalo, a causa del mercurio.
@@ -463,7 +464,7 @@ La stanchezza, il dolore, un corpo diverso e il calo degli ormoni possono ridurr
 - Parla di ciò che desideri e di ciò che non desideri. Il [[consent|consenso]] vale anche in una coppia di lunga data.
 
 ## La contraccezione, prima di quanto si pensi
-Una gravidanza è possibile **già a 3 settimane** dalla nascita, prima ancora del ritorno delle mestruazioni. L'allattamento protegge solo se sono presenti tre condizioni: bebè sotto i 6 mesi, allattamento esclusivo giorno e notte, e nessuna mestruazione dal parto. Parla delle opzioni con un'ostetrica o con un medico o una medica. Un rapporto a rischio? Guarda [[@urgent|Dimenticanza o rapporto a rischio?]].
+Una gravidanza è possibile **già a 3 settimane** dalla nascita, prima ancora del ritorno delle mestruazioni. L'allattamento protegge solo se sono presenti tre condizioni: bebè sotto i 6 mesi, allattamento esclusivo giorno e notte (mai più di 4 ore tra due poppate di giorno, 6 ore di notte), e nessuna mestruazione dal parto. Parla delle opzioni con un'ostetrica o con un medico o una medica. Un rapporto a rischio? Guarda [[@urgent|Dimenticanza o rapporto a rischio?]].
 
 ## Quando andare dal medico
 Se i rapporti fanno ancora male alla visita delle 6-8 settimane, o più tardi: si cura. Leggi anche [[painsex|dolore durante i rapporti]]. Vai dal medico anche per una perdita di sangue dopo un rapporto.

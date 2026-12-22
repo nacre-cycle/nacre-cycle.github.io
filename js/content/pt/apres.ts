@@ -56,7 +56,7 @@ export default {
       body: `Depois de uma cesariana, dirigir ou carregar peso pode levar cerca de 6 semanas: retome quando se sentir à vontade. Não há data para as relações, e um lubrificante ajuda se a vagina estiver seca.`,
       mind: `Uma consulta também serve para falar do ânimo, do sono e da lembrança do parto. Se não perguntarem, você pode perguntar.`,
       baby: `Ele olha seu rosto, e os primeiros sorrisos em resposta costumam chegar por volta de 2 meses. Depois de cerca de 8 semanas, a maioria dos bebês chora um pouco menos a cada semana.`,
-      todo: `Nas consultas, fale de tudo o que incomoda: dor, perda de urina, cicatriz, sexualidade, contracepção. Pergunte também sobre fisioterapia para o períneo.`,
+      todo: `Nas consultas, fale de tudo o que incomoda: dor, perda de urina, cicatriz, sexualidade, contracepção. Pergunte também sobre fisioterapia para o assoalho pélvico.`,
       watch: `Sangramento que volta a ficar intenso, ou coágulos grandes: ligue no mesmo dia. Se ele encharca vários absorventes grandes em duas horas, ou se você sente que vai desmaiar, ligue para o 192 (SAMU).`,
     },
     {
@@ -69,7 +69,7 @@ export default {
     },
     {
       from: 84, to: 119, t: `O quarto mês`,
-      body: `Seu cabelo pode cair aos punhados, principalmente por volta do 4º mês: é frequente e passa. Corrida e saltos esperam o fim da reabilitação do períneo, se você fizer uma.`,
+      body: `Seu cabelo pode cair aos punhados, principalmente por volta do 4º mês: é frequente e passa. Corrida e saltos esperam o fim da reabilitação do assoalho pélvico, se você fizer uma.`,
       mind: `Voltar ao trabalho, ou ficar em casa, pode mexer com muita coisa. Se precisar conversar, procure a unidade de saúde: você não precisa esperar uma consulta marcada.`,
       baby: `Ele balbucia, vira a cabeça para uma voz conhecida e olha as mãos. Alguns bebês dormem mais tempo à noite, outros não: os dois são comuns.`,
       todo: `No Brasil, a vacina contra a meningite C é aos 3 meses, e as segundas doses das vacinas dos 2 meses são aos 4 meses. Marque as duas idas com antecedência.`,

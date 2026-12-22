@@ -79,7 +79,7 @@ sheetView('day', (sh) => {
   if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" aria-label="${t('Poids')} (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
   if (st.show.energy) {
     more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n, 'data-f="energy"')).join('')}</div>`;
-    more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen'), t('Bon')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
+    more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
   }
   more += moreEntry(d);
   if (p.mode === 'perimenopause') {
@@ -382,7 +382,7 @@ sheetView('pastp', (sh) => {
     <input class="field" type="date" id="pp-start" max="${T}" value="${start}" data-in="pp-start" data-on="change">
     <label class="lab">${t('Durée des règles')}</label>
     <div class="stepper"><button class="glass" data-a="pp-len" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-live="polite">${t('{n} j', { n: len })}</output><button class="glass" data-a="pp-len" data-d="1" aria-label="${t('Plus')}">+</button></div>
-    ${sh.err ? `<p class="small" style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="pp-add" style="margin-top:14px">${t('Ajouter')}</button>
   </section>
   ${added.some((d) => S.state.days[d]?.flow) ? `<p class="small ppok">${icon('check', 16)}<span>${t('Ajoutées : {l}', { l: added.filter((d) => S.state.days[d]?.flow).map((d) => fmtShort(d)).join(', ') })}</span></p>` : ''}

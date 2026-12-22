@@ -50,7 +50,7 @@ Puede reducir los sofocos, los sudores, la sequedad vaginal y los trastornos del
 - **Cáncer de ovario**: una pequeña subida, sobre todo después de un tratamiento largo.
 
 ## Para quién
-Se propone sobre todo cuando los síntomas pesan en la vida, antes de los 60 años o en los diez años posteriores a la menopausia. En general está contraindicado después de un cáncer de mama o de útero, un infarto, un ictus o un coágulo, o en caso de sangrado sin explicación. Durante el tratamiento, comunica también cualquier sangrado inesperado.
+Se propone sobre todo cuando los síntomas pesan en la vida, antes de los 60 años o en los diez años posteriores a la menopausia. En general está contraindicado después de un cáncer de mama o de útero, un infarto, un ictus o un coágulo, o en caso de sangrado sin explicación. Durante el tratamiento, los sangrados leves son frecuentes los primeros 3 a 6 meses: coméntalo en la primera revisión. Después, si son abundantes o vuelven tras un tiempo sin sangrar, pide cita pronto.
 
 > Conviene saber: no es un anticonceptivo. Mira [[pericontra|la anticoncepción a partir de los 40]].
 
@@ -153,7 +153,7 @@ El [[mht|tratamiento hormonal]] también protege los huesos. Existen otros medic
 No necesariamente. La densitometría ósea, una radiografía con muy pocos rayos, mide la densidad de los huesos. Es útil si tienes factores de riesgo. Tu médico o médica te dirá si la necesitas.
 
 ## Y ahora
-Habla de ello en tu próxima cita si te afecta alguno de estos factores. Consulta sin tardar si te rompes un hueso tras una caída pequeña, si pierdes varios centímetros o si un dolor de espalda dura varias semanas.
+Habla de ello en tu próxima cita si te afecta alguno de estos factores. Pide cita sin tardar si te rompes un hueso tras una caída pequeña, si pierdes varios centímetros o si un dolor de espalda dura varias semanas.
 `,
   },
   heart: {

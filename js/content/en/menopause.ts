@@ -28,7 +28,7 @@ If they spoil your days or nights, you don't have to grit your teeth. [[mht|Horm
 ## When to talk about it
 Make an appointment if they bother you, if you are under 45, or if your heart often beats fast or irregularly. The menopause doesn't explain everything: an overactive [[thyroid|thyroid]], for example, also causes sweats and palpitations.
 
-! Sweats with pain or heaviness in the chest, or trouble breathing: call 112 (999 in the UK, 911 in the US).
+! Sweats with pain or heaviness in the chest, or trouble breathing: call 999 (911 in the US, 112 in the EU).
 `,
   },
   mht: {
@@ -50,14 +50,14 @@ It can reduce hot flushes, sweats, vaginal dryness and mood problems linked to t
 - **Ovarian cancer**: a small rise, especially after a long treatment.
 
 ## Who for
-It is mainly offered when symptoms weigh on your life, before 60 or within ten years after the menopause. It is generally ruled out after breast or womb cancer, a heart attack, a stroke or a clot, or with unexplained bleeding. While on treatment, also show any unexpected bleeding.
+It is mainly offered when symptoms weigh on your life, before 60 or within ten years after the menopause. It is generally ruled out after breast or womb cancer, a heart attack, a stroke or a clot, or with unexplained bleeding. While on treatment, light bleeding is common in the first 3 to 6 months: mention it at your first check-up. After that, if it is heavy or comes back after stopping, make an appointment soon.
 
 > Good to know: it is not contraception. See [[pericontra|contraception after 40]].
 
 ## What now
 Log your symptoms in [[@perilog|My perimenopause]], list your illnesses and those of your family, then make an appointment. The treatment is reviewed at least once a year. Don't start it or stop it without talking about it.
 
-! Chest pain, sudden breathlessness, a face or arm that weakens: call 112 (999 in the UK, 911 in the US). A swollen, painful leg needs advice the same day.
+! Chest pain, sudden breathlessness, a face or arm that weakens: call 999 (911 in the US, 112 in the EU). A swollen, painful leg needs advice the same day.
 `,
   },
   nohormones: {
@@ -185,7 +185,7 @@ The most common sign is a squeezing pain in the chest. It can spread to the arm,
 ## What now
 Ask for a heart check-up around 45 or 50: blood pressure, blood test, habits. In England, an NHS Health Check is offered every 5 years from 40 to 74. Ask locally.
 
-! Pain or heaviness in the chest, a face or arm that weakens, difficulty speaking: call 112 (999 in the UK, 911 in the US) straight away. Don't make your own way there.
+! Pain or heaviness in the chest, a face or arm that weakens, difficulty speaking: call 999 (911 in the US, 112 in the EU) straight away. Don't make your own way there.
 `,
   },
   menosleep: {
@@ -247,7 +247,7 @@ Make an appointment if:
 
 Other causes will be looked for too, such as the [[thyroid|thyroid]]. In England, you can refer yourself for NHS talking therapies without seeing a doctor first. Ask locally.
 
-! If you have thoughts of suicide: in the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide: in the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   pericontra: {

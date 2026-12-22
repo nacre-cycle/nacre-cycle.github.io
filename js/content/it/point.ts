@@ -4,8 +4,8 @@ export default [
     id: 'flow', t: `Le mie mestruazioni abbondanti`, s: `Quantità, durata, stanchezza`,
     intro: `Qualche domanda per descrivere le tue perdite di sangue con parole semplici, e non dimenticare nulla alla visita.`,
     qs: [
-      { q: `Nei giorni più forti, cambi protezione ogni ora o ogni due ore?`, y: `Nei giorni più forti, cambio protezione ogni 1-2 ore.` },
-      { q: `Hai bisogno di due protezioni insieme?`, y: `Ho bisogno di due protezioni nello stesso momento.` },
+      { q: `Nei giorni più forti, cambi assorbente ogni ora o ogni due ore?`, y: `Nei giorni più forti, cambio assorbente ogni 1-2 ore.` },
+      { q: `Hai bisogno di due assorbenti insieme?`, y: `Ho bisogno di due assorbenti nello stesso momento.` },
       { q: `Il sangue passa spesso attraverso i vestiti o le lenzuola?`, y: `Il sangue passa spesso attraverso i miei vestiti o le mie lenzuola.` },
       { q: `Vedi coaguli grandi come una moneta da due euro, o più?`, y: `Ho coaguli grandi come una moneta da due euro, o più.` },
       { q: `Le mestruazioni durano più di 7 giorni?`, y: `Le mie mestruazioni durano più di 7 giorni.` },
@@ -15,9 +15,9 @@ export default [
       { q: `Sanguini facilmente anche altrove, dal naso o dalle gengive per esempio?`, y: `Sanguino facilmente anche altrove, dal naso o dalle gengive per esempio.` },
       { q: `Prendi un farmaco che fluidifica il sangue, aspirina o spesso un antinfiammatorio?`, y: `Prendo un farmaco che può aumentare le perdite di sangue.` },
     ],
-    more: `Nel frattempo, annota il numero di protezioni al giorno, i coaguli, le perdite di notte e la durata. Alla visita, puoi chiedere un prelievo di sangue per verificare il ferro, e se un'ecografia sarebbe utile. Esistono terapie, con o senza ormoni. Non interrompere un farmaco prescritto senza parlarne.`,
+    more: `Nel frattempo, annota il numero di assorbenti al giorno, i coaguli, le perdite di notte e la durata. Alla visita, puoi chiedere un prelievo di sangue per verificare il ferro, e se un'ecografia sarebbe utile. Esistono terapie, con o senza ormoni. Non interrompere un farmaco prescritto senza parlarne.`,
     art: 'heavy',
-    note: `Se inzuppi una protezione ogni ora per diverse ore, o se perdi molto sangue con un malore o una grande debolezza, chiama il 112. Anche perdite di sangue con febbre, o con ritardo delle mestruazioni e mal di pancia, richiedono una visita urgente.`,
+    note: `Se inzuppi un assorbente ogni ora per diverse ore, o se perdi molto sangue con un malore o una grande debolezza, chiama il 112. Anche perdite di sangue con febbre, o con ritardo delle mestruazioni e mal di pancia, richiedono una visita urgente.`,
   },
   {
     id: 'pain', t: `I miei dolori`, s: `Mestruazioni dolorose, endometriosi`,
@@ -114,7 +114,7 @@ export default [
     note: `Una perdita di sangue dopo 12 mesi senza mestruazioni, anche lieve, anche una sola volta: prendi un appuntamento senza aspettare. Se perdi molto sangue con un malore, o se il cuore batte all'impazzata con un dolore al petto, chiama il 112.`,
   },
   {
-    id: 'pelvic', t: `Il mio perineo`, s: `Perdite di urina, pesantezza, sensazione di palla`,
+    id: 'pelvic', t: `Il mio perineo`, s: `Perdite di urina, pesantezza, sensazione di corpo estraneo`,
     intro: `Qualche domanda su un tema di cui si parla poco, mentre è comune ed esistono soluzioni.`,
     qs: [
       { q: `Hai perdite di urina quando tossisci, ridi, salti o sollevi qualcosa?`, y: `Ho perdite di urina quando tossisco, rido, salto o sollevo qualcosa.` },
@@ -122,7 +122,7 @@ export default [
       { q: `Urini molto più spesso di prima, di giorno o di notte?`, y: `Urino molto più spesso di prima, di giorno o di notte.` },
       { q: `Hai l'impressione che la vescica non si svuoti completamente?`, y: `Ho l'impressione che la mia vescica non si svuoti completamente.` },
       { q: `Senti un peso nel basso ventre o nella vagina, soprattutto in piedi o a fine giornata?`, y: `Sento un peso nel basso ventre o nella vagina, soprattutto in piedi o a fine giornata.` },
-      { q: `Senti o vedi una palla all'ingresso della vagina?`, y: `Sento o vedo una palla all'ingresso della vagina.` },
+      { q: `Senti o vedi un rigonfiamento all'ingresso della vagina?`, y: `Sento o vedo un rigonfiamento all'ingresso della vagina.` },
       { q: `Devi spesso spingere forte per andare di corpo?`, y: `Devo spesso spingere forte per andare di corpo.` },
       { q: `Hai a volte perdite di feci, o uno stimolo impossibile da trattenere?`, y: `Ho a volte perdite di feci, o uno stimolo impossibile da trattenere.` },
       { q: `Se hai rapporti, sono dolorosi o fastidiosi?`, y: `I rapporti sono dolorosi o fastidiosi.` },

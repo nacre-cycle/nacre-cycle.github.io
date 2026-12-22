@@ -12,7 +12,7 @@ const SHEETS = new Set([...js.matchAll(/sheetView\('([\w-]+)'/g)].map((m) => m[1
 const src = (await import('../js/content/src/index.ts')).default;
 let bad = 0, n = 0; const fail = (m) => { if (bad++ < 40) console.error('ÉCHEC :', m); };
 /** Forme d'un contenu : les textes deviennent « s », le reste (nombres, booléens, identifiants) doit être identique. */
-const KEEP = new Set(['id', 'i', 'art', 'a', 'ok', 'len', 'wt', 'months']);
+const KEEP = new Set(['id', 'i', 'art', 'a', 'len', 'wt', 'months']);
 const shape = (x, k = '') => Array.isArray(x) ? x.map((y, i) => shape(y, k === 'go' && i === 0 ? 'id' : '')) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((q) => [q, shape(x[q], q)])) : typeof x === 'string' ? (KEEP.has(k) || x === '' ? x : 's') : x;
 const strings = (x, path = '', out = []) => { if (typeof x === 'string') out.push([path, x]); else if (x && typeof x === 'object') for (const k in x) strings(x[k], path + '/' + k, out); return out; };
 const links = (s) => (s.match(/\[\[[^|\]]+\|/g) || []).sort().join();

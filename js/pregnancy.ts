@@ -69,7 +69,7 @@ sheetView('food', (sh) => {
   return `<h2>${t('Puis-je en manger ?')}</h2><p class="muted">${t('Enceinte, quelques aliments demandent une précaution. La plupart restent permis.')}</p>
     <input class="field" type="search" id="fd-q" maxlength="40" autocomplete="off" aria-label="${t('Chercher un aliment')}" placeholder="${t('Chercher : fromage, sushi, café…')}" value="${esc(sh.q || '')}" data-in="fd-q">
     <div class="libchips">${[['', t('Tout')], ...Object.entries(lab)].map(([k, l]) => `<button class="chip sm" data-a="fd-f" data-v="${k}" aria-pressed="${(f || '') === k}">${l}</button>`).join('')}</div>
-    ${xs.length ? `<section class="list glass" style="margin-top:12px">${xs.map((x) => `<div class="li"><span class="lt"><b>${esc(x.n)}</b><small>${mdLine(x.why)}</small></span><span class="fd-s ${x.ok}">${lab[x.ok]}</span></div>`).join('')}</section>` : `<p class="muted">${t('Pas dans la liste. Dans le doute, demande à ta sage-femme ou en pharmacie.')}</p>`}
+    ${q ? `<p class="sr" data-say>${tn(xs.length, '{n} résultat', '{n} résultats')}</p>` : ''}${xs.length ? `<section class="list glass" style="margin-top:12px">${xs.map((x) => `<div class="li"><span class="lt"><b>${esc(x.n)}</b><small>${mdLine(x.why)}</small></span><span class="fd-s ${x.ok}">${lab[x.ok]}</span></div>`).join('')}</section>` : `<p class="muted">${t('Pas dans la liste. Dans le doute, demande à ta sage-femme ou en pharmacie.')}</p>`}
     <p class="small">${t('Lave-toi les mains, lave les fruits et légumes, cuis bien viandes et poissons : ces trois gestes réduisent beaucoup les risques.')}</p>${srcHtml('preg_food')}`;
 });
 onInput('fd-q', (el) => { top().q = (el as HTMLInputElement).value; render(); });

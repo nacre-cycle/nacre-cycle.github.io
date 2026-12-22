@@ -12,12 +12,12 @@ export default {
     [`Una macchia su un vestito`, `Prima o poi capita quasi a tutti. Una felpa legata in vita, e hai il tempo di cambiarti.`],
   ],
   talk: [
-    [`La tua protezione è zuppa in 1-2 ore`, `Forse perdi troppo sangue, e questo si cura. Se il sangue attraversa una protezione ogni ora per due ore di fila, o se ti gira la testa, chiama il 112, con un adulto se puoi.`, `Il giorno stesso`],
+    [`Il tuo assorbente è zuppo in 1-2 ore`, `Forse perdi troppo sangue, e questo si cura. Se il sangue attraversa un assorbente ogni ora per due ore di fila, o se ti gira la testa, chiama il 112, con un adulto se puoi.`, `Il giorno stesso`],
     [`Il dolore ti impedisce di andare a scuola`, `Avere molto male non è una tappa obbligatoria. Dillo a un adulto: esistono soluzioni, e un medico o una medica può cercare la causa. Se un dolore molto forte arriva all'improvviso, o con un malore, chiama il 112.`, `Già da questa volta`],
     [`Le mestruazioni durano più di 7 giorni`, `Annota il primo e l'ultimo giorno. Un medico o una medica può controllare che vada tutto bene e che non ti manchi il ferro.`, `Questa settimana`],
     [`Più niente da 3 mesi`, `Mestruazioni che saltano un mese sono comuni all'inizio. Tre mesi senza mestruazioni: se ne parla, soprattutto se mangi poco, se fai molto sport o se vivi un periodo difficile.`, `Dopo 3 mesi`],
     [`Ancora niente mestruazioni a 15 anni`, `Di solito non è grave, ma un medico o una medica può controllare. Se nel tuo corpo non è ancora cambiato niente, se ne può parlare già a 13 anni. Lo stesso se il seno ha cominciato a crescere più di 3 anni fa.`, `A 15 anni, o già a 13 senza nessun segno`],
-    [`Febbre con un assorbente interno o una coppetta`, `Togli subito la protezione, avvisa un adulto e chiedi un parere medico il giorno stesso. Con febbre alta, macchie sulla pelle, vomito o un malore, chiama il 112, e di' che portavi un assorbente interno o una coppetta. È raro, ma grave.`, `Subito`],
+    [`Febbre con un assorbente interno o una coppetta`, `Togli subito l'assorbente o la coppetta, avvisa un adulto e chiama il 112: di' che portavi un assorbente interno o una coppetta. È raro, ma grave.`, `Subito`],
     [`Qualcuno ti tocca senza il tuo consenso`, `Il tuo corpo è tuo, e non è mai colpa tua. Parlane con un adulto di fiducia; se non ti ascolta, vai da qualcun altro. In Italia, il 19696 (Telefono Azzurro) risponde giorno e notte, gratis. Se sei in pericolo adesso, chiama il 112.`, `Appena puoi, anche molto tempo dopo`],
   ],
   words: [
@@ -27,7 +27,7 @@ export default {
     [`Vagina`, `Il passaggio che collega l'utero all'esterno del corpo. Si pulisce da sola: l'interno non si lava.`],
     [`Vulva`, `La parte esterna, quella che puoi vedere con uno specchio. Ne esistono di tutte le forme.`],
     [`Perdite`, `Un liquido chiaro, bianco o un po' giallo che viene dalla vagina. Fa parte del funzionamento del corpo.`],
-    [`Flusso`, `La quantità di sangue che esce. Sulle confezioni, «flusso leggero» o «flusso abbondante» aiuta a scegliere la protezione giusta.`],
+    [`Flusso`, `La quantità di sangue che esce. Sulle confezioni, «flusso leggero» o «flusso abbondante» aiuta a scegliere l'assorbente giusto.`],
     [`Ormoni`, `Messaggeri prodotti dal corpo. Durante la pubertà sono loro a far partire i cambiamenti, mestruazioni comprese.`],
   ],
   say: [
@@ -43,7 +43,7 @@ export default {
 - Incolla l'assorbente al centro dello slip, con la parte morbida verso di te.
 - Se ci sono le ali, ripiegale sotto lo slip.
 - Cambialo ogni 4-6 ore, prima se è bagnato o pieno.`],
-    [`Cambiarsi a scuola`, `- Quando vai in bagno, porta una protezione nuova, in tasca o nell'astuccio.
+    [`Cambiarsi a scuola`, `- Quando vai in bagno, porta un assorbente nuovo, in tasca o nell'astuccio.
 - Stacca quella vecchia e avvolgila nella carta o nella bustina di quella nuova.
 - Buttala nel cestino, mai nel water.
 - Metti quella nuova, poi lavati le mani.
@@ -55,7 +55,7 @@ export default {
     [`Affrontare un giorno di piscina`, `- Scegli un costume mestruale: non c'è niente da inserire. Vanno bene anche un assorbente interno o una coppetta, se ne hai voglia.
 - Lascia l'assorbente normale nello spogliatoio: si riempie d'acqua.
 - Con un assorbente interno, mettine uno pulito subito prima e cambialo dopo.
-- Dopo l'acqua, togli presto il costume bagnato e metti una protezione asciutta.
+- Dopo l'acqua, togli presto il costume bagnato e metti un assorbente asciutto.
 - Non ti senti a tuo agio? Quel giorno puoi non fare il bagno. Parlane con il o la prof, o con un adulto di fiducia.`],
     [`Preparare la bustina`, `- Prendi una bustina che si chiude, che ti piace.
 - Mettici due assorbenti e uno slip pulito.

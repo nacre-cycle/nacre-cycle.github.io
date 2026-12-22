@@ -67,7 +67,7 @@ export async function partnerImage(a: Analysis, fert: boolean, discreet: boolean
   let x = leg(PAD, t('Règles possibles'), 'p');
   if (fw.length) { g.font = F(500, 28); if (x + 46 + g.measureText(t('Fenêtre fertile estimée')).width > W - PAD) { y += 56; x = PAD; } leg(x, t('Fenêtre fertile estimée'), 'f'); }
   g.fillStyle = '#6B6276'; g.font = F(400, 24);
-  g.fillText(fw.length ? t('Estimation, pas une contraception.') + ' · ' + (discreet ? 'Carnet' : 'Nacre') : (discreet ? 'Carnet' : 'Nacre'), PAD, H - 56);
+  g.fillText(fw.length ? t('Estimation, pas une contraception.') + ' · ' + (discreet ? t('Carnet|discret') : 'Nacre') : (discreet ? t('Carnet|discret') : 'Nacre'), PAD, H - 56);
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('png'))), 'image/png'));
 }
 

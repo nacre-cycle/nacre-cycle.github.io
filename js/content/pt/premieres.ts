@@ -17,7 +17,7 @@ export default {
     [`Sua menstruação dura mais de 7 dias`, `Anote o primeiro e o último dia. Um profissional de saúde pode verificar se está tudo bem e se não falta ferro no seu corpo.`, `Nesta semana`],
     [`Nada há 3 meses`, `Pular um mês é comum no começo. Três meses sem menstruar, é hora de conversar, principalmente se você come pouco, faz muito esporte ou vive um período difícil.`, `Depois de 3 meses`],
     [`Ainda sem menstruar aos 15 anos`, `Na maioria das vezes não é grave, mas um profissional de saúde pode verificar. Se nada começou a mudar no seu corpo, já dá para conversar sobre isso aos 13 anos. O mesmo vale se os seus seios começaram a crescer há mais de 3 anos.`, `Aos 15 anos, ou já aos 13 anos sem nenhum sinal`],
-    [`Febre com um absorvente interno ou um coletor`, `Tire o absorvente interno ou o coletor na hora, avise um adulto e procure atendimento no mesmo dia. Com febre alta, manchas na pele, vômitos ou desmaio, ligue para o 192 (SAMU) e diga que você usava um absorvente interno ou um coletor. É raro, mas grave.`, `Na hora`],
+    [`Febre com um absorvente interno ou um coletor`, `Tire o absorvente interno ou o coletor na hora, avise um adulto e ligue para o 192 (SAMU): diga que você usava um absorvente interno ou um coletor. É raro, mas grave.`, `Na hora`],
     [`Alguém toca em você sem o seu acordo`, `Seu corpo é seu, e isso nunca é culpa sua. Conte a um adulto de confiança; se ele não escutar, procure outra pessoa. O Disque 100 atende dia e noite, de graça, e você não precisa dizer seu nome. Em perigo agora, ligue para a polícia no 190.`, `Assim que puder, mesmo muito tempo depois`],
   ],
   words: [

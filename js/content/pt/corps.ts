@@ -149,7 +149,7 @@ Sem menstruação, o corpo muitas vezes produz menos estrogênio, um hormônio q
 > Bom saber: a pílula provoca sangramentos regulares, mas eles não provam que seu ciclo funciona. Ela pode esconder o problema.
 
 ## E agora
-- Marque uma consulta se você está sem menstruar há 3 meses, se as menstruações estão claramente mais espaçadas, ou depois de uma fratura por estresse. Faça isso também se você pratica muito esporte e, aos 14 anos, a primeira menstruação não veio. A medicina do esporte conhece bem o assunto.
+- Marque uma consulta se você está sem menstruar há 3 meses, se as menstruações estão claramente mais espaçadas, ou depois de uma fratura por estresse. Faça isso também se você pratica muito esporte e, aos 14 anos, a primeira menstruação não veio, mais cedo que os 15 anos de costume. A medicina do esporte conhece bem o assunto.
 - Faça um teste se uma gravidez é possível.
 - Conte o que você come, quanto treina e seus dias de descanso.
 
@@ -499,7 +499,7 @@ Com a lamotrigina, um remédio para epilepsia e humor, alguns contraceptivos hor
 ## E agora
 - Não pare nem o tratamento nem o contraceptivo por conta própria.
 - Enquanto espera uma orientação, acrescente um [[c_condoms|preservativo]].
-- Teve uma relação de risco durante um desses tratamentos? Peça orientação rápido: o [[c_copper|DIU de cobre]] não é afetado por eles, mas a pílula do dia seguinte pode ser. Se não for possível colocar um DIU a tempo, não desista: diga na farmácia ou na unidade de saúde qual tratamento você toma ou tomou no último mês, porque a escolha e a dose podem mudar. Veja [[ec|a contracepção de emergência]].
+- Teve uma relação sem proteção durante um desses tratamentos? Peça orientação rápido: o [[c_copper|DIU de cobre]] não é afetado por eles, mas a pílula do dia seguinte pode ser. Se não for possível colocar um DIU a tempo, não desista: diga na farmácia ou na unidade de saúde qual tratamento você toma ou tomou no último mês, porque a escolha e a dose podem mudar. Veja [[ec|a contracepção de emergência]].
 `,
   },
 };

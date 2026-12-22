@@ -9,7 +9,7 @@ export default {
       mind: `Joy, emptiness, tears, nothing special: every reaction exists. Bonding with a baby can take time.`,
       baby: `They feed a little at a time, but often, sometimes every 1 to 3 hours. Always lay them on their back, flat, in their own bed, for the night and for naps.`,
       todo: `In the UK, a birth must be registered within 42 days (21 days in Scotland). Ask whether you can do it at the hospital.`,
-      watch: `Bleeding that soaks several large pads in two hours, feeling faint, a severe headache, blurred sight or difficulty breathing: tell the team straight away or, at home, call 112 (999 in the UK, 911 in the US).`,
+      watch: `Bleeding that soaks several large pads in two hours, feeling faint, a severe headache, blurred sight or difficulty breathing: tell the team straight away or, at home, call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 3, to: 6, t: `Coming home`,
@@ -17,7 +17,7 @@ export default {
       mind: `Tears, irritability, anxiety: the baby blues is very common and often peaks around day 3. It usually passes within two weeks at most.`,
       baby: `They first lose a little weight, then regain it. From day 5, they usually wet at least 6 nappies per 24 hours.`,
       todo: `In the UK, midwives look after you in the first days, then a health visitor usually comes to your home around day 10. Check that both are arranged.`,
-      watch: `Baby with yellow skin, or you with 38 °C or more: ask for advice the same day. A baby who is hard to wake, floppy, no longer feeding, or who has 38 °C or more, or under 36 °C: call 112 (999 in the UK, 911 in the US).`,
+      watch: `Baby with yellow skin, or you with 38 °C or more: ask for advice the same day. A baby who is hard to wake, floppy, no longer feeding, or who has 38 °C or more, or under 36 °C: call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 7, to: 13, t: `The second week`,
@@ -25,7 +25,7 @@ export default {
       mind: `The baby blues fades gradually. If it is very strong, or lasts more than two weeks, talk to a midwife or a doctor: you have done nothing wrong.`,
       baby: `At the breast, allow often 8 to 12 feeds per 24 hours, or more. With a bottle, ask the person looking after your baby about amounts.`,
       todo: `Ask locally which checks are planned for your baby. Note your questions in advance, yours included.`,
-      watch: `A fever of 38 °C or more, discharge that smells bad, or a swollen and painful leg: call the same day. Confused thoughts, strange ideas about the baby, or things that others don't see or hear: it is rare, but it is an emergency, you or someone close should call 112 (999 in the UK, 911 in the US).`,
+      watch: `A fever of 38 °C or more, discharge that smells bad, or a swollen and painful leg: call the same day. Confused thoughts, strange ideas about the baby, or things that others don't see or hear: it is rare, but it is an emergency, you or someone close should call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 14, to: 20, t: `The third week`,
@@ -41,7 +41,7 @@ export default {
       mind: `Sleeping when the baby sleeps isn't always possible. An hour of cover, a meal brought round or a wash done by someone else, that counts too.`,
       baby: `They still wake at night to feed: they can't tell day from night. For the first 6 months, they can sleep in your room, in their own bed.`,
       todo: `Ask locally about a postnatal check: a time to talk about you, your mood and your needs.`,
-      watch: `A baby under 3 months with 38 °C or more, or under 36 °C: call 112 (999 in the UK, 911 in the US), even if they seem well.`,
+      watch: `A baby under 3 months with 38 °C or more, or under 36 °C: call 999 (911 in the US, 112 in the EU), even if they seem well.`,
     },
     {
       from: 28, to: 41, t: `The second month begins`,
@@ -49,7 +49,7 @@ export default {
       mind: `You can love your baby and find this time very hard. If nothing gives you pleasure any more, or if you feel unable to cope, tell someone.`,
       baby: `Crying is often at its peak between 6 and 8 weeks, even in a healthy baby. If you can't take any more, put them on their back in their bed, leave the room for a few minutes and ask for cover; never shake them.`,
       todo: `In the UK, your GP surgery offers you a check 6 to 8 weeks after the birth. If you haven't heard from them, call to book it.`,
-      watch: `A leg that is swollen, red or painful: medical advice the same day; with chest pain or trouble breathing, call 112 (999 in the UK, 911 in the US).`,
+      watch: `A leg that is swollen, red or painful: medical advice the same day; with chest pain or trouble breathing, call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 42, to: 55, t: `The check at 6 to 8 weeks`,
@@ -57,7 +57,7 @@ export default {
       mind: `The check is also for talking about mood, sleep and memories of the birth. If you are not asked, you can raise it yourself.`,
       baby: `They look at your face, and their first smiles in response often come around 2 months. After about 8 weeks, most babies cry a little less each week.`,
       todo: `At the check, talk about everything that bothers you: pain, leaks, scar, sex life, contraception. You can also ask about pelvic floor physiotherapy.`,
-      watch: `Bleeding that becomes heavy again, or big clots: call the same day. If it soaks several large pads in two hours, or if you feel faint, call 112 (999 in the UK, 911 in the US).`,
+      watch: `Bleeding that becomes heavy again, or big clots: call the same day. If it soaks several large pads in two hours, or if you feel faint, call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 56, to: 83, t: `Around two months`,
@@ -65,7 +65,7 @@ export default {
       mind: `Depression can begin now, even if all was well at first. It affects about 1 in 6 people two months after a birth, and a partner can have it too.`,
       baby: `They follow movement with their eyes and make sounds other than crying. On their tummy, wide awake and under your watch, they start to lift their head; for sleeping, it is always on their back.`,
       todo: `In the UK, the first routine baby vaccines are offered at 8 weeks, including rotavirus.`,
-      watch: `Thoughts of harming yourself or your baby: call 112 (999 in the UK, 911 in the US) straight away; in the UK, Samaritans also answers on 116 123, day and night.`,
+      watch: `Thoughts of harming yourself or your baby: call 999 (911 in the US, 112 in the EU) straight away; in the UK, Samaritans also answers on 116 123, day and night.`,
     },
     {
       from: 84, to: 119, t: `The fourth month`,
@@ -73,7 +73,7 @@ export default {
       mind: `Going back to work, or staying at home, can stir up a lot. Ask locally about further support if you would like to talk.`,
       baby: `They coo, turn their head to a familiar voice and look at their hands. Some babies sleep longer at night, others don't: both are common.`,
       todo: `In the UK, more baby vaccines are offered at 12 and 16 weeks. Book the appointments in advance.`,
-      watch: `A baby who is breathing badly, turning blue or grey, is floppy, or hasn't wet a nappy for 12 hours: call 112 (999 in the UK, 911 in the US).`,
+      watch: `A baby who is breathing badly, turning blue or grey, is floppy, or hasn't wet a nappy for 12 hours: call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 120, to: 179, t: `Four to six months`,
@@ -81,7 +81,7 @@ export default {
       mind: `Tiredness can weigh on you for a long time. If you can't sleep even when you have the chance, or if anxiety takes up all the space, talk to a doctor.`,
       baby: `They hold their head up, grab what is held out to them and start to laugh. In the UK, the advice is to start first foods at around 6 months, alongside milk. Egg and peanut can then be tried in a suitable form, one at a time and in small amounts.`,
       todo: `Breastfeeding alone no longer protects against pregnancy once your periods return, feeds space out, your baby takes anything else, or at 6 months. Plan a changeover if you need one.`,
-      watch: `A baby of 3 to 6 months with 39 °C or more, or a fever with a baby who responds little: ask for medical advice straight away, and call 112 (999 in the UK, 911 in the US) if nobody answers.`,
+      watch: `A baby of 3 to 6 months with 39 °C or more, or a fever with a baby who responds little: ask for medical advice straight away, and call 999 (911 in the US, 112 in the EU) if nobody answers.`,
     },
     {
       from: 180, to: 269, t: `Six to nine months`,
@@ -89,7 +89,7 @@ export default {
       mind: `Depression can appear throughout the first year. Asking for help at six or eight months is just as legitimate as on the first day.`,
       baby: `They roll over, then gradually sit, each at their own pace. Milk remains the base, at least 500 ml a day; no honey before 1 year, because of a risk of serious poisoning.`,
       todo: `Ask locally about the baby vaccines and health checks due at this age.`,
-      watch: `Spots or patches that don't fade when pressed, a seizure, or a baby who is very hard to wake: call 112 (999 in the UK, 911 in the US).`,
+      watch: `Spots or patches that don't fade when pressed, a seizure, or a baby who is very hard to wake: call 999 (911 in the US, 112 in the EU).`,
     },
     {
       from: 270, to: 365, t: `Towards the first birthday`,
@@ -97,7 +97,7 @@ export default {
       mind: `This date can wake memories of the birth, gentle or difficult. If they keep coming back or stop you sleeping, talk to a doctor, a midwife or a psychologist.`,
       baby: `They sit, react to their name, then pull up to stand while holding on; many babies are not yet walking alone at 1 year. If they lose something they could do, ask for medical advice.`,
       todo: `In the UK, more vaccines are offered at 1 year, then at 18 months. If you are thinking of another pregnancy, ask what gap suits you: at least 12 months is often advised.`,
-      watch: `Chest pain, feeling faint, a severe headache or thoughts of harming yourself: call 112 (999 in the UK, 911 in the US), and say that you gave birth in the past year.`,
+      watch: `Chest pain, feeling faint, a severe headache or thoughts of harming yourself: call 999 (911 in the US, 112 in the EU), and say that you gave birth in the past year.`,
     },
   ],
   write: [

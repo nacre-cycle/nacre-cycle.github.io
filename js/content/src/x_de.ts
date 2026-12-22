@@ -57,6 +57,7 @@ const s: Record<string, [string, string][]> = {
   postbody: [MURL, KURSE],
   nightwork: [NACHT, MELDEN],
   work: [['Verordnung zur arbeitsmedizinischen Vorsorge, § 5a', 'https://www.gesetze-im-internet.de/arbmedvv/__5a.html']],
+  fertilitycheck: [['BIÖG (familienplanung.de): Wie lange dauert es, schwanger zu werden?', 'https://www.familienplanung.de/wartezeiten/']],
   bones: [['gesund.bund.de: Osteoporose', 'https://gesund.bund.de/en/osteoporose']],
   heart: [['Statistisches Bundesamt: Gesundheit von Frauen (2026)', 'https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/03/PD26_N015_12_23.html'], CHECKUP],
   menomind: [['116117: Psychotherapie', 'https://www.116117.de/de/psychotherapie.php']],

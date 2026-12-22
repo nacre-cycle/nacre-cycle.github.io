@@ -58,7 +58,7 @@ sheetView('decoy', (sh) => {
   ${codeInput('dc-old', ph ? t('Ta phrase actuelle') : t('Ton code actuel'), ph)}
   <label class="lab" for="dc-new">${ph ? t('Fausse phrase ({n} caractères au moins)', { n: MIN_PHRASE }) : t('Faux code ({n} chiffres)', { n: len })}</label>
   ${codeInput('dc-new', ph ? t('Fausse phrase ({n} caractères au moins)', { n: MIN_PHRASE }) : t('Faux code ({n} chiffres)', { n: len }), ph)}
-  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="decoy-save">${t('Enregistrer le faux code')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Annuler')}</button>`;
 });

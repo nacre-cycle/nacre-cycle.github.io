@@ -41,7 +41,7 @@ Ein Ovulationstest sucht im Urin nach dem Hormon LH, das kurz vor dem Eisprung a
 Die fruchtbarsten Tage sind die Tage vor dem Eisprung und der Tag selbst. Du musst also nicht unbedingt auf den positiven Test warten: Sex alle 2 oder 3 Tage deckt diesen Zeitraum gut ab.
 
 ## Helfen sie?
-Wahrscheinlich ein wenig. Eine Zusammenfassung von Studien zeigt mehr Schwangerschaften bei Personen unter 40, die seit weniger als einem Jahr versuchen und diese Tests benutzen. Aber viele dieser Studien wurden von den Herstellern bezahlt. Du kannst gut darauf verzichten, vor allem wenn die Tests zu einer Stressquelle werden.
+Wahrscheinlich ein wenig. Eine Zusammenfassung von Studien zeigt mehr Schwangerschaften bei Personen unter 40, die seit weniger als einem Jahr versuchen, schwanger zu werden, und diese Tests benutzen. Aber viele dieser Studien wurden von den Herstellern bezahlt. Du kannst gut darauf verzichten, vor allem wenn die Tests zu einer Stressquelle werden.
 
 ## Ihre Grenzen
 - Bei unregelmäßigen Zyklen ist der Höhepunkt schwer zu erkennen.
@@ -51,7 +51,7 @@ Wahrscheinlich ein wenig. Eine Zusammenfassung von Studien zeigt mehr Schwangers
 > Gut zu wissen: Diese Tests sind keine Verhütung. Spermien können mehrere Tage überleben, also schon vor dem positiven Ergebnis.
 
 ## Wann du zur Ärztin oder zum Arzt gehen solltest
-Wenn über mehrere Zyklen kein Höhepunkt auftaucht, wenn deine Periode sehr unregelmäßig ist oder nach einem Jahr Versuchen (6 Monate nach 35), ist eine [[fertilitycheck|Kinderwunsch-Abklärung]] sinnvoll. Notiere deine Ergebnisse: Sie helfen beim Termin.
+Wenn über mehrere Zyklen kein Höhepunkt auftaucht, wenn deine Periode sehr unregelmäßig ist oder wenn du nach einem Jahr nicht schwanger bist (ab 35 nach 6 Monaten), ist eine [[fertilitycheck|Kinderwunsch-Abklärung]] sinnvoll. Notiere deine Ergebnisse: Sie helfen beim Termin.
 `,
   },
   bbt: {
@@ -78,19 +78,19 @@ Mäßig. In einer Studie, die mehrere Methoden verglich, war die Temperatur weni
 - **Um eine Schwangerschaft zu vermeiden**: nie allein. Die [[c_natural|natürlichen Methoden]] brauchen mehrere Zeichen und eine echte Schulung.
 
 ## Wann du darüber sprechen solltest
-Für eine unregelmäßige Kurve musst du nicht zur Ärztin oder zum Arzt. Geh aber hin, wenn deine Periode seit 3 Monaten fehlt, deine Zyklen sehr unregelmäßig sind oder eine gewünschte Schwangerschaft nach einem Jahr Versuchen nicht eintritt, 6 Monate nach 35.
+Für eine unregelmäßige Kurve musst du nicht zur Ärztin oder zum Arzt. Geh aber hin, wenn deine Periode seit 3 Monaten fehlt, deine Zyklen sehr unregelmäßig sind oder du nach einem Jahr nicht schwanger bist, obwohl du es möchtest (ab 35 nach 6 Monaten).
 `,
   },
   fertilitycheck: {
     t: `Kinderwunsch-Abklärung`,
     s: `Wann zur Ärztin oder zum Arzt und welche Untersuchungen`,
     b: `
-Eine Abklärung wird nach **einem Jahr Versuchen** ohne Schwangerschaft vorgeschlagen, bei regelmäßigem Sex. Die Frist verkürzt sich auf **6 Monate**, wenn die Person, die schwanger würde, über 35 ist. Über 8 von 10 Paaren schaffen es im ersten Jahr, wenn sie unter 40 ist.
+Eine Abklärung wird vorgeschlagen, wenn nach **einem Jahr** mit regelmäßigem Sex keine Schwangerschaft eingetreten ist. Die Frist verkürzt sich auf **6 Monate**, wenn die Person, die schwanger werden möchte, 35 oder älter ist. Warte auch dann nicht länger, wenn die Person, von der die Spermien kommen, über 45 ist: Ihre Fruchtbarkeit nimmt etwa ab 40 langsam ab. Ab 40 hol dir gleich zu Beginn Rat, wenn du schwanger werden möchtest. Über 8 von 10 Paaren schaffen es im ersten Jahr, wenn sie unter 40 ist.
 
 ## Geh ohne Warten hin, wenn
 - deine Periode ausbleibt oder sehr unregelmäßig ist;
 - du eine [[endometriosis|Endometriose]], ein [[pcos|PCOS]] oder eine Eileiterinfektion hattest;
-- eine von euch eine Krebsbehandlung oder ein Problem an den Hoden hatte;
+- eine Person von euch eine Krebsbehandlung oder ein Problem an den Hoden hatte;
 - du eine Schwangerschaft ohne Partnerperson oder mit einer Spende planst.
 
 ## Die ersten Untersuchungen
@@ -134,7 +134,7 @@ Mit dem Rauchen aufhören, weniger Alkohol trinken, sehr enge Unterwäsche verme
 Bei geringer Spermienzahl bleibt eine natürliche Schwangerschaft manchmal möglich. Sonst kann man eine [[ivf|Kinderwunschbehandlung]] oder eine Spende vorschlagen.
 
 ## Wann zur Ärztin oder zum Arzt
-Nach einem Jahr Versuchen oder 6 Monaten, wenn die Person, die schwanger würde, über 35 ist. Früher bei einer Vorgeschichte an den Hoden, Erektions- oder Ejakulationsstörungen oder einer Krebsbehandlung.
+Wenn nach einem Jahr keine Schwangerschaft eingetreten ist. Schon nach 6 Monaten, wenn die Person, die schwanger werden möchte, 35 oder älter ist oder die Person, von der die Spermien kommen, über 45. Früher bei einer Vorgeschichte an den Hoden, Erektions- oder Ejakulationsstörungen oder einer Krebsbehandlung.
 
 ! Ein plötzlicher, starker Schmerz in einem Hoden ist ein Notfall: Ruf die 112 an, ohne bis zum nächsten Tag zu warten.
 `,
@@ -234,7 +234,8 @@ Du kannst fast alles essen. Einige Lebensmittel solltest du meiden, denn sie kö
 - **Alkohol**: Keine Menge ist als risikofrei bekannt.
 - **Rohmilch und ihre Käse**, vor allem Weichkäse, Käse mit Rinde wie Camembert oder Brie, auch pasteurisiert, und geriebener Käse im Beutel. Hartkäse wie Bergkäse ist ohne Rinde in Ordnung.
 - **Rohes oder wenig gegartes Fleisch, Fisch und Meeresfrüchte**, auch Mett, Salami und geräucherter Fisch.
-- **Teewurst, Leberwurst, Pasteten** und offener Aufschnitt von der Theke.
+- **Rohwurst und Rohschinken, Leberwurst, Pasteten, Sülze**, außer gut durchgegart in einem Gericht, und offener Aufschnitt von der Theke. Erhitzte Wurst wie Kochschinken ist die bessere Wahl: Kauf kleine Packungen und iss sie nach dem Öffnen in 2 bis 3 Tagen auf.
+- **Tofu und Fleischersatz**, wenn sie nicht durcherhitzt sind: Auch sie können Listerien enthalten.
 - **Leber**, zu reich an Vitamin A.
 - **Rohe Sprossen** und Lakritz.
 - **Manche Fische** wie Thunfisch, Schwertfisch, Heilbutt, Hai oder Aal, wegen Quecksilber und anderer Schadstoffe.
@@ -463,7 +464,7 @@ Müdigkeit, Schmerz, ein veränderter Körper und der Abfall der Hormone können
 - Sprich darüber, wozu du Lust hast und wozu nicht. [[consent|Einvernehmlichkeit]] gilt auch in einer langen Beziehung.
 
 ## Verhütung, früher als man denkt
-Eine Schwangerschaft ist **schon ab 3 Wochen** nach der Geburt möglich, noch vor der Rückkehr der Periode. Stillen schützt nur, wenn drei Bedingungen erfüllt sind: Baby unter 6 Monaten, ausschließliches Stillen Tag und Nacht und keine Periode seit der Geburt. Sprich mit einer Hebamme, einer Ärztin oder einem Arzt über die Möglichkeiten. Sex mit Risiko? Sieh dir [[@urgent|Pille vergessen oder Sex mit Risiko?]] an.
+Eine Schwangerschaft ist **schon ab 3 Wochen** nach der Geburt möglich, noch vor der Rückkehr der Periode. Stillen schützt nur, wenn drei Bedingungen erfüllt sind: Baby unter 6 Monaten, ausschließliches Stillen Tag und Nacht (tagsüber mindestens alle 4 Stunden, nachts alle 6 Stunden) und keine Periode seit der Geburt. Sprich mit einer Hebamme, einer Ärztin oder einem Arzt über die Möglichkeiten. Sex mit Risiko? Sieh dir [[@urgent|Pille vergessen oder Sex mit Risiko?]] an.
 
 ## Wann du zur Ärztin oder zum Arzt gehen solltest
 Wenn Sex bei der Untersuchung nach 6 bis 8 Wochen oder später noch wehtut: Das ist behandelbar. Lies auch [[painsex|Schmerzen beim Sex]]. Geh auch hin bei einer Blutung nach dem Sex.

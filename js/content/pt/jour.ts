@@ -26,7 +26,7 @@ export default {
       ['A pele também muda', `Muitas pessoas veem mais espinhas logo antes ou durante a menstruação.`, 'acne'],
     ],
     other: [
-      ['O que é um ciclo?', `Ele começa no primeiro dia da menstruação e termina na véspera da seguinte. Em adultos, dura na maioria das vezes entre 24 e 38 dias. Nos primeiros anos, varia mais.`, 'phases'],
+      ['O que é um ciclo?', `Ele começa no primeiro dia da menstruação e termina na véspera da seguinte. Em adultos, dura na maioria das vezes entre 21 e 35 dias. Nos primeiros anos, varia mais.`, 'phases'],
       ['O seu ritmo', `Um ciclo de 28 dias é uma média, não uma regra. Muitas pessoas têm ciclos mais curtos ou mais longos.`, 'phases'],
     ],
     late: [
@@ -94,7 +94,7 @@ export default {
     ],
     postpartum: [
       ['Pedir ajuda', `Uma refeição, uma compra, uma hora de sono: aceite o que oferecem a você e peça o que faltar.`, 'postpartum'],
-      ['Primeiro, o períneo', `Espere a orientação de quem acompanha você antes de retomar um esporte com impacto.`, 'postbody'],
+      ['Primeiro, o assoalho pélvico', `Espere a orientação de quem acompanha você antes de retomar um esporte com impacto.`, 'postbody'],
     ],
     perimenopause: [
       ['Camadas fáceis de tirar', `Várias roupas finas em vez de um casaco grosso: mais simples quando uma onda de calor chega.`, 'hotflashes'],

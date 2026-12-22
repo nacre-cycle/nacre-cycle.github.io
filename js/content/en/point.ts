@@ -4,7 +4,7 @@ export default [
     id: 'flow', t: `My heavy periods`, s: `Amount, length, tiredness`,
     intro: `A few questions to describe your bleeding in plain words, and not forget anything at your appointment.`,
     qs: [
-      { q: `On your heaviest days, do you change your product every hour or every two hours?`, y: `On my heaviest days, I change my product every 1 to 2 hours.` },
+      { q: `On your heaviest days, do you change your pad or tampon every hour or every two hours?`, y: `On my heaviest days, I change my pad or tampon every 1 to 2 hours.` },
       { q: `Do you need two products at once?`, y: `I need two products at the same time.` },
       { q: `Does blood often soak through your clothes or sheets?`, y: `Blood often soaks through my clothes or sheets.` },
       { q: `Do you see clots as big as a 10p coin, or bigger?`, y: `I have clots as big as a 10p coin, or bigger.` },
@@ -17,7 +17,7 @@ export default [
     ],
     more: `In the meantime, log the number of products per day, clots, night leaks and length. At the appointment, you can ask for a blood test to check iron, and whether an ultrasound would be useful. Treatments exist, with or without hormones. Don't stop a prescribed medicine without talking about it.`,
     art: 'heavy',
-    note: `If you soak through a product every hour for several hours, or if you bleed heavily with feeling faint or great weakness, call 112 (999 in the UK, 911 in the US). Bleeding with a fever, or with a late period and belly pain, also needs an urgent appointment.`,
+    note: `If you soak through a pad or tampon every hour for several hours, or if you bleed heavily with feeling faint or great weakness, call 999 (911 in the US, 112 in the EU). Bleeding with a fever, or with a late period and belly pain, also needs an urgent appointment.`,
   },
   {
     id: 'pain', t: `My pain`, s: `Painful periods, endometriosis`,
@@ -36,7 +36,7 @@ export default [
     ],
     more: `In the meantime, heat, gentle activity and a painkiller advised by a pharmacist can help. If a pregnancy is possible, no anti-inflammatory without medical advice. At the appointment, you can ask whether an ultrasound is useful, what treatments exist, and what to do if the examination is normal but the pain stays.`,
     art: 'endometriosis',
-    note: `Sudden, severe pain in the lower belly, or pain with feeling faint: call 112 (999 in the UK, 911 in the US). Belly pain with a fever, a late period or a positive pregnancy test: see a doctor urgently.`,
+    note: `Sudden, severe pain in the lower belly, or pain with feeling faint: call 999 (911 in the US, 112 in the EU). Belly pain with a fever, a late period or a positive pregnancy test: see a doctor urgently.`,
   },
   {
     id: 'pcos', t: `My irregular cycles`, s: `Infrequent periods, skin, body hair, PCOS`,
@@ -74,7 +74,7 @@ export default [
     ],
     more: `In the meantime, vary your sources of iron: meat or fish if you eat them, lentils, beans, green leafy vegetables. Avoid tea and coffee in large amounts. Don't take iron without advice: first ask for a blood test, with ferritin, and talk about what could explain a shortage.`,
     art: 'iron',
-    note: `Red or black blood in your poo, or if you cough up or vomit blood: see a doctor without waiting. With feeling faint, heavy bleeding, chest pain or trouble breathing at rest, call 112 (999 in the UK, 911 in the US).`,
+    note: `Red or black blood in your poo, or if you cough up or vomit blood: see a doctor without waiting. With feeling faint, heavy bleeding, chest pain or trouble breathing at rest, call 999 (911 in the US, 112 in the EU).`,
   },
   {
     id: 'mood', t: `My mood before my period`, s: `Premenstrual syndrome, PMDD`,
@@ -92,7 +92,7 @@ export default [
     ],
     more: `In the meantime, log your mood every day for at least two cycles: these notes will help a lot at the appointment. Moving, sleeping well and avoiding alcohol can ease things a little. You can ask what exists: therapy, a pill, an antidepressant. If the low mood lasts all month, say so too, as it can be treated.`,
     art: 'pmdd',
-    note: `If you are thinking of suicide, or if you are afraid of harming yourself, don't wait for your period or an appointment. In the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).`,
+    note: `If you are thinking of suicide, or if you are afraid of harming yourself, don't wait for your period or an appointment. In the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).`,
   },
   {
     id: 'peri', t: `My perimenopause`, s: `Cycles, hot flushes, sleep`,
@@ -111,7 +111,7 @@ export default [
     ],
     more: `In the meantime, a cool bedroom, several layers of light clothes and less alcohol can help. At the appointment, also talk about contraception, as a pregnancy remains possible, and ask about the benefits and risks of a treatment for you, with or without hormones. In England, an NHS Health Check is offered every 5 years from 40 to 74. Ask locally.`,
     art: 'peri',
-    note: `Bleeding after 12 months without periods, even light, even once: make an appointment without waiting. If you bleed heavily with feeling faint, or if your heart races with chest pain, call 112 (999 in the UK, 911 in the US).`,
+    note: `Bleeding after 12 months without periods, even light, even once: make an appointment without waiting. If you bleed heavily with feeling faint, or if your heart races with chest pain, call 999 (911 in the US, 112 in the EU).`,
   },
   {
     id: 'pelvic', t: `My pelvic floor`, s: `Leaks, heaviness, a feeling of a lump`,
@@ -130,6 +130,6 @@ export default [
     ],
     more: `In the meantime, keep drinking normally, cut down on coffee and alcohol, and treat constipation. For a few days, note what you drink and when it leaks. At the appointment, ask whether pelvic floor training is possible: it is often the first treatment, and you can refuse an examination or ask for another method.`,
     art: 'leaks',
-    note: `Backache with loss of feeling around the genitals or anus, trouble peeing or sudden leaks: call 112 (999 in the UK, 911 in the US).`,
+    note: `Backache with loss of feeling around the genitals or anus, trouble peeing or sudden leaks: call 999 (911 in the US, 112 in the EU).`,
   },
 ];

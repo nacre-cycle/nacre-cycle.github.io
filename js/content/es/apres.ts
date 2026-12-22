@@ -17,7 +17,7 @@ export default {
       mind: `Llanto, irritabilidad, ansiedad: la tristeza posparto es muy frecuente y suele llegar a su punto máximo hacia el 3.er día. Suele pasar en dos semanas como máximo.`,
       baby: `Primero pierde un poco de peso, y luego lo recupera. A partir del 5.º día, suele mojar al menos 6 pañales cada 24 horas.`,
       todo: `En España, la primera revisión del bebé en el centro de salud se hace en la primera semana. Pide la cita cuanto antes, y pregunta también por la visita con tu matrona.`,
-      watch: `Bebé con la piel amarilla, o tú con 38 °C o más: consulta el mismo día. Bebé difícil de despertar, muy flojo, que ya no come, o con 38 °C o más, o menos de 36 °C: llama al 112.`,
+      watch: `Bebé con la piel amarilla, o tú con 38 °C o más: ve al médico el mismo día. Bebé difícil de despertar, muy flojo, que ya no come, o con 38 °C o más, o menos de 36 °C: llama al 112.`,
     },
     {
       from: 7, to: 13, t: `La segunda semana`,

@@ -289,7 +289,7 @@ Ce qui aide parfois :
 - rencontrer des personnes qui ont vécu la même chose.
 
 ## Réessayer
-Quand tu en as envie, et que les saignements ont cessé. La plupart des personnes ont ensuite une grossesse qui se passe bien. Après deux fausses couches ou plus, tu peux demander un bilan : voir [[miscarriage|la fausse couche]].
+Quand tu en as envie, et que les saignements ont cessé. La plupart des personnes ont ensuite une grossesse qui se passe bien. Après deux ou trois fausses couches, tu peux demander un bilan : voir [[miscarriage|la fausse couche]].
 
 ## Quand demander de l'aide ?
 Appelle le jour même si la douleur ou les saignements augmentent, ou si quelque chose t'inquiète. Consulte si la tristesse t'empêche de vivre ou dure plus de deux semaines : ce n'est pas un délai pour aller mieux, c'est un moment pour ne plus porter cela sans aide.
@@ -401,7 +401,7 @@ Règles douloureuses ou abondantes, migraines, handicap, sport, métier, malaise
 Aucune méthode ne garantit zéro saignement. Les petites pertes sont surtout fréquentes les premiers mois.
 
 ## Et la fertilité ?
-Enchaîner les plaquettes ne l'abîme pas. Après l'arrêt, elle revient. Après une injection, ce retour peut prendre jusqu'à un an.
+Enchaîner les plaquettes ne l'abîme pas. Après l'arrêt, elle revient. Après une injection, ce retour peut prendre un an, parfois plus.
 
 ## Avant de commencer
 Parles-en à un ou une médecin, ou à une sage-femme. Dis si tu as déjà eu un caillot, des migraines avec troubles de la vue, de la tension, une maladie du foie, si tu fumes ou si tu prends d'autres médicaments. N'enchaîne pas tes plaquettes sans avoir demandé comment faire avec la tienne.
@@ -411,7 +411,7 @@ Parles-en à un ou une médecin, ou à une sage-femme. Dis si tu as déjà eu un
 ## Quand reconsulter ?
 Si les saignements durent ou reviennent souvent, si ton moral baisse, ou si une grossesse est possible.
 
-! Mollet gonflé et douloureux, douleur dans la poitrine, souffle court, mal de tête brutal ou trouble de la vue sous contraception : appelle le 15 ou le 112.
+! Mollet gonflé et douloureux : consulte le jour même. Douleur dans la poitrine, souffle court, mal de tête brutal ou trouble de la vue sous contraception : appelle le 15 ou le 112.
 `,
   },
   firstperioddad: {

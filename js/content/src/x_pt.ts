@@ -21,6 +21,8 @@ const LUTO: [string, string] = [`Planalto: Lei 15.139/2025 (humanização do lut
 const HUAP: [string, string] = [`Hospital Universitário Antônio Pedro (UFF): orientação ao luto perinatal e parental (2025)`, `https://www.gov.br/hubrasil/pt-br/hospitais-universitarios/regiao-sudeste/huap-uff/saude/protocolos-assistenciais/cartilha-de-orientacao-ao-luto-perinatal-e-parental/cartilha-de-acolhimento-ao-obito-parental.pdf`];
 const FERT: [string, string] = [`Femina (Febrasgo, 2020): avaliação da infertilidade`, `https://docs.bvsalud.org/biblioref/2020/06/1099674/femina-2020-485-311-315.pdf`];
 const SBP: [string, string] = [`Sociedade Brasileira de Pediatria: puberdade precoce`, `https://www.sbp.com.br/pediatria-para-familias/doencas/puberdade-precoce/`];
+const SBPM: [string, string] = [`Sociedade Brasileira de Pediatria: conhecendo o corpo das meninas na adolescência (2024)`, `https://www.sbp.com.br/pediatria-para-familias/medicina-do-adolescente/conhecendo-o-corpo-das-meninas-na-adolescencia/`];
+const INJ: [string, string] = [`Ministério da Saúde: medicamentos do Programa Saúde da Mulher, injetáveis mensais e trimestral (2026)`, `https://www.gov.br/saude/pt-br/composicao/sectics/daf/cbaf/programa-saude-da-mulher/publicacoes/medicamentos-psm.pdf`];
 const MPU: [string, string] = [`Agência Gov: medidas protetivas e Ligue 180 (2026)`, `https://agenciagov.ebc.com.br/noticias/202608/medidas-protetivas-o-que-sao-e-como-solicitar-em-casos-de-violencia-domestica-e-familiar`];
 
 const s: Record<string, [string, string][]> = {
@@ -35,7 +37,7 @@ const s: Record<string, [string, string][]> = {
   c_patchring: [METODOS],
   c_implant: [IMPLANTE, METODOS],
   c_copper: [METODOS],
-  c_injection: [METODOS],
+  c_injection: [METODOS, INJ, [`Prefeitura de Jundiaí: protocolo de manejo de anticoncepcionais hormonais (2024)`, `https://jundiai.sp.gov.br/saude/wp-content/uploads/sites/17/2024/12/protocolo-de-manejo-de-anticoncepcionais-hormonais.pdf`], [`Planejamento Familiar, manual global (OMS e parceiros): injetáveis mensais`, `https://fphandbook.org/sites/default/files/legacy/remindersheets/Portuguese-Chapter5.pdf`], [`Planejamento Familiar, manual global (OMS e parceiros): injetáveis só de progestógeno`, `https://fphandbook.org/sites/default/files/legacy/remindersheets/Portuguese-Chapter4.pdf`]],
   c_condoms: [METODOS, PEP],
   c_sterile: [[`Planalto: Lei 9.263/1996 (planejamento familiar)`, `https://www.planalto.gov.br/ccivil_03/leis/l9263.htm`]],
   ec: [EC, METODOS],
@@ -57,7 +59,7 @@ const s: Record<string, [string, string][]> = {
   preg_food: [CAD],
   preg_bag: [CAD],
   after_weeks: [CAD, CAL, [`Planalto: Lei 9.053/1995 (prazo do registro de nascimento)`, `https://www.planalto.gov.br/ccivil_03/Leis/L9053.htm`], [`Ministério da Saúde: quando fazer o teste do pezinho`, `https://www.gov.br/saude/pt-br/composicao/saes/triagem-neonatal/perguntas-frequentes-faq/quando-deve-ser-realizada-a-coleta-do-teste-do-pezinho`], [`Ministério da Saúde: dez passos para a alimentação de menores de 2 anos`, `https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-crianca/publicacoes/dez-passos-para-uma-alimentacao-saudavel-guia-alimentar-para-criancas-menores-de-dois-anos`]],
-  puberty: [SBP],
+  puberty: [SBP, SBPM],
   bodychange: [CVV],
   eating: [CAPS, CVV],
   pcoslife: [CVV, [`Monash (MCHRI): a SOP tem um novo nome (2026, em português)`, `https://www.mchri.org.au/wp-content/uploads/2026/05/Portugeuse10-New-Things-1.pdf`]],
@@ -75,7 +77,7 @@ const s: Record<string, [string, string][]> = {
   firstperioddad: [SBP],
   paths: [FERT, HUAP, SBP, CAD, D100, CVV],
   perte: [[`Planalto: CLT, artigo 395 (duas semanas de repouso pago)`, `https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452compilado.htm`], HUAP, [`Conselho Federal de Medicina: atendimento e sigilo depois de um aborto (2004)`, `https://portal.cfm.org.br/noticias/ministerio-da-saude-orienta-medicos-a-socorrerem-vitimas-de-aborto/`], CVV],
-  premieres: [SBP, D100],
+  premieres: [SBP, SBPM, D100],
   health: [[`Planejamento Familiar, manual global (OMS e parceiros): quem pode usar cada método`, `https://fphandbook.org/sites/default/files/legacy/remindersheets/Portuguese-AppendixD.pdf`], [`Prefeitura de São Paulo e Liga Brasileira de Epilepsia: métodos contraceptivos e epilepsia (2022)`, `https://drive.prefeitura.sp.gov.br/cidade/secretarias/upload/saude/Contracepcao_PMSP_5_4_2022.pdf`]],
 };
 export default s;

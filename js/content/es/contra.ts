@@ -28,7 +28,7 @@ El retraso tolerado es de 12 horas para la píldora combinada. Para la de solo p
 ## ¿Cuándo hablarlo?
 Si unos efectos te molestan todavía después de 3 meses, o en cuanto baje tu ánimo. Existen otras píldoras y otros métodos: mira [[c_effects|efectos no deseados]].
 
-! Con píldora combinada, llama al 112 si hay falta de aire, dolor en el pecho, dolor de cabeza brusco, debilidad en un lado del cuerpo, alteración repentina de la vista o del habla. Para una pierna hinchada y dolorosa, consulta ese mismo día.
+! Con píldora combinada, llama al 112 si hay falta de aire, dolor en el pecho, dolor de cabeza brusco, debilidad en un lado del cuerpo, alteración repentina de la vista o del habla. Para una pierna hinchada y dolorosa, ve al médico ese mismo día.
 `,
   },
   c_patchring: {
@@ -57,7 +57,7 @@ Pequeños sangrados al principio, dolores de cabeza, náuseas, pechos sensibles.
 
 En España, algunos anillos están financiados con receta. Para el parche, pregunta el precio en la farmacia.
 
-! Llama al 112 si hay falta de aire, dolor en el pecho, dolor de cabeza brusco, debilidad en un lado del cuerpo, alteración repentina de la vista o del habla. Para una pierna hinchada y dolorosa, consulta ese mismo día.
+! Llama al 112 si hay falta de aire, dolor en el pecho, dolor de cabeza brusco, debilidad en un lado del cuerpo, alteración repentina de la vista o del habla. Para una pierna hinchada y dolorosa, ve al médico ese mismo día.
 `,
   },
   c_implant: {
@@ -81,7 +81,7 @@ La regla cambia muy a menudo: más ligera, imprevisible, larga, o ausente. Tambi
 En caso de coágulo de sangre, cáncer de mama, meningioma, enfermedad grave del hígado o sangrados sin explicación. Algunos medicamentos (epilepsia, tuberculosis, VIH) y la hierba de San Juan pueden hacerlo menos eficaz.
 
 ## A vigilar
-Tócate el brazo cada dos semanas para comprobar que sigue en su sitio. Si ya no lo notas, consulta pronto y usa un preservativo. Si ha pasado la fecha de cambio, mira [[@urgent|¿Olvido o relación de riesgo?]]. Consulta también si los sangrados te molestan, o si el brazo está rojo e hinchado.
+Tócate el brazo cada dos semanas para comprobar que sigue en su sitio. Si ya no lo notas, pide cita pronto y usa un preservativo. Si ha pasado la fecha de cambio, mira [[@urgent|¿Olvido o relación de riesgo?]]. Pide cita también si los sangrados te molestan, o si el brazo está rojo e hinchado.
 
 ! Muy raramente, el implante se desplaza hacia los pulmones. Dolor en el pecho, falta de aire o sangre al toser: llama al 112.
 `,
@@ -105,9 +105,9 @@ Dura de 5 a 10 minutos, con un espéculo. El dolor va de leve a fuerte. Pregunta
 La regla puede volverse más abundante, más larga o más dolorosa, sobre todo los primeros meses. Si es tu caso, coméntalo: se puede retirar en cualquier momento. Antes de la retirada, lee [[c_stop|cómo dejarlo]]: un embarazo es posible enseguida.
 
 ## A vigilar
-Puede moverse o salir, sobre todo los tres primeros meses. Si ya no notas los hilos, o si ha salido, usa un preservativo, consulta y mira [[@urgent|¿Olvido o relación de riesgo?]].
+Puede moverse o salir, sobre todo los tres primeros meses. Si ya no notas los hilos, o si ha salido, usa un preservativo, pide cita y mira [[@urgent|¿Olvido o relación de riesgo?]].
 
-! Consulta ese mismo día en caso de fiebre, flujo con mal olor, sangrado muy abundante o señal de embarazo. Un dolor fuerte y repentino en el vientre: llama al 112. Los embarazos son raros con un DIU, pero pueden colocarse fuera del útero.
+! Ve al médico ese mismo día en caso de fiebre, flujo con mal olor, sangrado muy abundante o señal de embarazo. Un dolor fuerte y repentino en el vientre: llama al 112. Los embarazos son raros con un DIU, pero pueden colocarse fuera del útero.
 `,
   },
   c_hiud: {
@@ -124,7 +124,7 @@ Colocado en los 7 primeros días del ciclo, actúa enseguida. Si no, añade un p
 ## Lo que cambia en la regla
 A menudo se vuelve más ligera, más corta y menos dolorosa, y puede desaparecer. No es peligroso, y no deja estéril. También se propone contra las [[heavy|reglas abundantes]].
 
-Durante los 3 a 6 primeros meses, los sangrados pueden ser irregulares. Si dura más, consulta.
+Durante los 3 a 6 primeros meses, los sangrados pueden ser irregulares. Si dura más, pide cita.
 
 ## Otros efectos posibles
 Dolores de cabeza, acné, pechos sensibles, cambios de ánimo: algunas personas hablan de ello, pero los estudios no permiten decir si el DIU es la causa. Son posibles pequeños quistes de ovario, en general sin importancia.
@@ -133,9 +133,9 @@ Dolores de cabeza, acné, pechos sensibles, cambios de ánimo: algunas personas 
 En caso de embarazo, infección en curso, sangrados sin explicación, cáncer de mama, de cuello o de útero, o algunas enfermedades del hígado o del corazón. Comunica un coágulo de sangre anterior. Es posible en la adolescencia y sin haber tenido hijos. Después de un parto, se espera por lo general de 4 a 6 semanas.
 
 ## La colocación y lo que sigue
-Se parece a la del [[c_copper|DIU de cobre]]: pregunta antes cómo calmar el dolor. Si ya no notas los hilos, usa un preservativo, consulta, y mira [[@urgent|¿Olvido o relación de riesgo?]].
+Se parece a la del [[c_copper|DIU de cobre]]: pregunta antes cómo calmar el dolor. Si ya no notas los hilos, usa un preservativo, pide cita, y mira [[@urgent|¿Olvido o relación de riesgo?]].
 
-! Consulta ese mismo día en caso de fiebre, flujo con mal olor, sangrado muy abundante o señal de embarazo. Un dolor fuerte y repentino en el vientre: llama al 112.
+! Ve al médico ese mismo día en caso de fiebre, flujo con mal olor, sangrado muy abundante o señal de embarazo. Un dolor fuerte y repentino en el vientre: llama al 112.
 `,
   },
   c_injection: {
@@ -164,9 +164,9 @@ En caso de meningioma, aunque sea antiguo, de cáncer de mama, de coágulo de sa
 La protección baja. Usa un preservativo, vuelve a ponerte el pinchazo pronto y pregunta cuánto tiempo mantener el preservativo. Si ha habido una relación, mira [[@urgent|¿Olvido o relación de riesgo?]]. Un [[@reminders|recordatorio]] ayuda a no perder la fecha.
 
 ## ¿Cuándo hablarlo?
-Consulta pronto si tienes dolores de cabeza que duran, una alteración de la vista, del habla o del equilibrio, o una primera crisis de epilepsia.
+Pide cita pronto si tienes dolores de cabeza que duran, una alteración de la vista, del habla o del equilibrio, o una primera crisis de epilepsia.
 
-! Pierna hinchada y dolorosa: consulta ese mismo día. Dolor en el pecho, falta de aire o debilidad repentina en un lado del cuerpo: llama al 112.
+! Pierna hinchada y dolorosa: ve al médico ese mismo día. Dolor en el pecho, falta de aire o debilidad repentina en un lado del cuerpo: llama al 112.
 `,
   },
   c_condoms: {
@@ -257,14 +257,14 @@ Ojo: la vasectomía no actúa enseguida. Hacen falta de 8 a 16 semanas, y un an�
 Ninguna de las dos protege de las [[sti|ITS]].
 
 ## Los riesgos
-Las complicaciones son raras: sangrado, infección, dolor. Es posible un dolor de los testículos que dure, pero poco frecuente. Si ocurre un embarazo después de una ligadura, tiene más riesgo de colocarse [[ectopic|fuera del útero]]. Si la regla se retrasa, hazte pronto una prueba. Si es positiva, consulta ese mismo día.
+Las complicaciones son raras: sangrado, infección, dolor. Es posible un dolor de los testículos que dure, pero poco frecuente. Si ocurre un embarazo después de una ligadura, tiene más riesgo de colocarse [[ectopic|fuera del útero]]. Si la regla se retrasa, hazte pronto una prueba. Si es positiva, ve al médico ese mismo día.
 
 ## Pensarlo bien
 A veces se intenta revertirlo, sin garantía. Si dudas, el [[c_implant|implante]] y los DIU también son muy eficaces, y reversibles.
 
 En España, hay que tener 18 años. La sanidad pública cubre las dos operaciones, pero no la que intenta revertirlas.
 
-! Después de la operación, consulta ese mismo día en caso de fiebre, de herida que supura, de pierna hinchada o de dolor que aumenta. Para un dolor en el pecho o falta de aire, llama al 112.
+! Después de la operación, ve al médico ese mismo día en caso de fiebre, de herida que supura, de pierna hinchada o de dolor que aumenta. Para un dolor en el pecho o falta de aire, llama al 112.
 `,
   },
   c_natural: {
@@ -330,7 +330,7 @@ Si la regla se retrasa y es posible un embarazo, hazte una prueba. Después de u
   },
   c_effects: {
     t: `Efectos no deseados: qué hacer`,
-    s: `Esperar, cambiar, o consultar pronto`,
+    s: `Esperar, cambiar, o pedir cita pronto`,
     b: `
 Si tu anticonceptivo te molesta, es una razón suficiente para hablarlo. Muchos efectos se apagan en unos 3 meses, y existen otros métodos.
 
@@ -348,15 +348,15 @@ Para varios de ellos, los estudios no permiten decir si el anticonceptivo es la 
 - Después de un olvido o un vómito: [[@urgent|¿Olvido o relación de riesgo?]].
 
 ## El ánimo
-Se han señalado depresiones con los anticonceptivos hormonales. Si tu ánimo baja, consulta sin esperar 3 meses. Si tienes pensamientos oscuros, en España, llama al 024, gratuito, día y noche.
+Se han señalado depresiones con los anticonceptivos hormonales. Si tu ánimo baja, pide cita sin esperar 3 meses. Si tienes pensamientos oscuros, en España, llama al 024, gratuito, día y noche.
 
 ## El riesgo de meningioma
-Con algunos progestágenos, aumenta el riesgo de este tumor, casi siempre benigno. Sigue siendo muy bajo con el desogestrel y el etonogestrel (algunas píldoras, el implante, el anillo), y sube con los años. Es más alto con la inyección. No lo dejes sin consejo, pero consulta pronto si tienes dolores de cabeza que duran, una alteración de la vista o del equilibrio.
+Con algunos progestágenos, aumenta el riesgo de este tumor, casi siempre benigno. Sigue siendo muy bajo con el desogestrel y el etonogestrel (algunas píldoras, el implante, el anillo), y sube con los años. Es más alto con la inyección. No lo dejes sin consejo, pero pide cita pronto si tienes dolores de cabeza que duran, una alteración de la vista o del equilibrio.
 
 ## Los coágulos de sangre
 Son raros, pero graves. En un año, afectan a unas 2 de cada 10 000 personas sin hormonas, y de 5 a 15 de cada 10 000 con una píldora combinada, según el modelo. El parche y el anillo también aumentan este riesgo. Es más alto el primer año, y al reanudarlo tras 4 semanas o más de parada.
 
-! Pierna hinchada y dolorosa: consulta ese mismo día. Llama al 112 si hay falta de aire, dolor en el pecho, dolor de cabeza brusco, debilidad en un lado del cuerpo, alteración repentina de la vista o del habla.
+! Pierna hinchada y dolorosa: ve al médico ese mismo día. Llama al 112 si hay falta de aire, dolor en el pecho, dolor de cabeza brusco, debilidad en un lado del cuerpo, alteración repentina de la vista o del habla.
 `,
   },
 };

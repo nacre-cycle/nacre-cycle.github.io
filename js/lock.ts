@@ -35,7 +35,7 @@ view('lock', () => {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => `<button class="glass" data-a="lk-key" data-k="${k}">${k}</button>`).join('');
   return `${bg()}<div class="lockscreen">
     ${discreet ? '' : '<span class="pearl big" aria-hidden="true"></span>'}
-    <h1 style="font-size:22px;margin:0">${discreet ? 'Carnet' : 'Nacre'}</h1>
+    <h1 style="font-size:22px;margin:0">${discreet ? t('Carnet|discret') : 'Nacre'}</h1>
     <p style="margin:6px 0 0" class="muted${err || wait ? ' errline' : ''}">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? (phrase ? t('Phrase incorrecte') : t('Code incorrect')) : phrase ? t('Tape ta phrase de passe') : t('Tape ton code')}</p>
     ${phrase ? `<div class="lkphrase">${codeInput('lk-phrase', t('Phrase de passe'), true, `data-enter="lk-open" data-autofocus ${busy || wait ? 'disabled' : ''}`)}
       <button class="btn" data-a="lk-open" ${busy || wait ? 'disabled' : ''}>${t('Ouvrir')}</button>
@@ -176,7 +176,7 @@ view('onboarding', () => {
       <input class="field" id="ob-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center">
       <label class="lab" for="ob-pin2">${t('Confirme le code')}</label>
       <input class="field" id="ob-pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center">
-      ${dr.pinErr ? `<p class="small" style="color:var(--danger)">${dr.pinErr}</p>` : ''}`;
+      ${dr.pinErr ? `<p class="small" data-err style="color:var(--danger)">${dr.pinErr}</p>` : ''}`;
     return `${bg()}<div class="ob">${prog}<div class="body">${body}</div><button class="btn" data-a="ob-pin">${t('Activer le code')}</button><button class="btn soft" data-a="ob-skip">${t('Plus tard')}</button></div>`;
   }
   if (step === 'done') {

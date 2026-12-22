@@ -51,7 +51,7 @@ Probablement un peu. Une synthèse d'études montre plus de grossesses chez les 
 > Bon à savoir : ces tests ne sont pas une contraception. Des spermatozoïdes peuvent survivre plusieurs jours, donc avant même le résultat positif.
 
 ## Quand consulter
-Si aucun pic n'apparaît pendant plusieurs cycles, si tes règles sont très irrégulières, ou après un an d'essais (6 mois après 35 ans), un [[fertilitycheck|bilan de fertilité]] est utile. Note tes résultats : ils serviront pendant le rendez-vous.
+Si aucun pic n'apparaît pendant plusieurs cycles, si tes règles sont très irrégulières, ou après un an d'essais (6 mois à partir de 35 ans), un [[fertilitycheck|bilan de fertilité]] est utile. Note tes résultats : ils serviront pendant le rendez-vous.
 `,
   },
   bbt: {
@@ -78,14 +78,14 @@ Moyennement. Dans une étude qui comparait plusieurs méthodes, la température 
 - **Pour éviter une grossesse** : jamais seule. Les [[c_natural|méthodes naturelles]] demandent plusieurs signes et une vraie formation.
 
 ## Quand en parler
-Pas besoin de consulter pour une courbe irrégulière. En revanche, consulte si tes règles manquent depuis 3 mois, si tes cycles sont très irréguliers, ou si une grossesse souhaitée n'arrive pas après un an d'essais, 6 mois après 35 ans.
+Pas besoin de consulter pour une courbe irrégulière. En revanche, consulte si tes règles manquent depuis 3 mois, si tes cycles sont très irréguliers, ou si une grossesse souhaitée n'arrive pas après un an d'essais, 6 mois à partir de 35 ans.
 `,
   },
   fertilitycheck: {
     t: `Le bilan de fertilité`,
     s: `Quand consulter, quels examens`,
     b: `
-On propose un bilan après **un an d'essais** sans grossesse, avec des rapports réguliers. Le délai passe à **6 mois** si la personne qui porterait la grossesse a plus de 35 ans. Plus de 8 couples sur 10 y arrivent dans la première année quand elle a moins de 40 ans.
+On propose un bilan après **un an d'essais** sans grossesse, avec des rapports réguliers. Le délai passe à **6 mois** si la personne qui porterait la grossesse a 35 ans ou plus, ou si celle dont vient le sperme a plus de 45 ans. À partir de 40 ans, demande un avis dès le début. Plus de 8 couples sur 10 y arrivent dans la première année quand elle a moins de 40 ans.
 
 ## Consulte sans attendre si
 - tes règles sont absentes ou très irrégulières ;
@@ -134,7 +134,7 @@ Arrêter de fumer, réduire l'alcool, éviter les sous-vêtements très serrés,
 Avec un nombre faible de spermatozoïdes, une grossesse naturelle reste parfois possible. Sinon, une [[ivf|aide à la procréation]] ou un don peuvent être proposés.
 
 ## Quand consulter
-Après un an d'essais, ou 6 mois si la personne qui porterait la grossesse a plus de 35 ans. Plus tôt en cas d'antécédent aux testicules, de troubles de l'érection ou de l'éjaculation, ou de traitement contre un cancer.
+Après un an d'essais, ou 6 mois si la personne qui porterait la grossesse a 35 ans ou plus, ou si celle dont vient le sperme a plus de 45 ans. Plus tôt en cas d'antécédent aux testicules, de troubles de l'érection ou de l'éjaculation, ou de traitement contre un cancer.
 
 ! Une douleur brutale et forte à un testicule est une urgence : appelle le 15 ou le 112, sans attendre le lendemain.
 `,
@@ -234,7 +234,8 @@ Tu peux manger presque de tout. Quelques aliments sont à éviter, car ils peuve
 - **L'alcool** : aucune quantité n'est connue comme sans risque.
 - **Le lait cru et ses fromages**, surtout à pâte molle, les fromages à croûte comme le camembert ou le brie, même pasteurisés, et le fromage râpé en sachet. Les fromages à pâte cuite, comme le comté, conviennent sans la croûte.
 - **La viande, le poisson et les coquillages crus** ou peu cuits, le poisson fumé.
-- **Les rillettes, pâtés, foie gras** et la charcuterie à la coupe.
+- **La charcuterie** : rillettes, pâtés, foie gras, produits en gelée, jambon blanc et jambon cru, sauf bien cuits dans un plat.
+- **Le soja** (tofu, lait, desserts), par précaution. Un peu de sauce soja de temps en temps reste possible.
 - **Le foie**, trop riche en vitamine A.
 - **Les graines germées crues** et la réglisse.
 - **Certains gros poissons**, comme l'espadon, le marlin ou le requin, à cause du mercure.
@@ -463,7 +464,7 @@ La fatigue, la douleur, un corps différent et la baisse des hormones peuvent r�
 - Parle de ce dont tu as envie, et de ce dont tu n'as pas envie. Le [[consent|consentement]] vaut aussi dans un couple de longue date.
 
 ## La contraception, plus tôt qu'on ne croit
-Une grossesse est possible **dès 3 semaines** après la naissance, avant même le retour des règles. L'allaitement ne protège que si trois conditions sont réunies : bébé de moins de 6 mois, allaitement exclusif jour et nuit, et aucune règle depuis l'accouchement. Parle des options à une sage-femme ou à un ou une médecin. Un rapport à risque ? Consulte [[@urgent|Oubli ou rapport à risque ?]].
+Une grossesse est possible **dès 3 semaines** après la naissance, avant même le retour des règles. L'allaitement ne protège que si trois conditions sont réunies : bébé de moins de 6 mois, allaitement exclusif jour et nuit (jamais plus de 4 heures entre deux tétées le jour, 6 heures la nuit), et aucune règle depuis l'accouchement. Parle des options à une sage-femme ou à un ou une médecin. Un rapport à risque ? Consulte [[@urgent|Oubli ou rapport à risque ?]].
 
 ## Quand consulter
 Si les rapports font encore mal à la visite des 6 à 8 semaines, ou plus tard : cela se soigne. Lis aussi [[painsex|douleurs pendant les rapports]]. Consulte également pour un saignement après un rapport.

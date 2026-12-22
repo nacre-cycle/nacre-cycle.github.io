@@ -36,7 +36,8 @@ export function stories(s: State, a: Analysis): Story[] {
   const c = content()?.daily, m = moment(s, a);
   if (!c || !m) return [];
   const n = Math.floor(parse(today()).getTime() / 864e5), age = isTeen(s, today()), y = getAge(s, today());
-  const pick = (xs: any[], shift = 0) => (xs?.length ? xs[(n + shift) % xs.length] : null);
+  const no = s.profile.mode === 'conception' ? ['c_stop', 'postpill', 'contraception', 'ec', 'c_pill', 'missedpill', 'c_hiud', 'c_copper', 'c_implant', 'c_condoms', 'c_natural', 'pillmeds'] : [];
+  const pick = (all: any[], shift = 0) => { const xs = no.length ? all?.filter((x) => !no.includes(x[2])) : all; return pick0(xs, shift); }, pick0 = (xs: any[], shift: number) => (xs?.length ? xs[(n + shift) % xs.length] : null);
   const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };
   // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
   const f = age && m === 'fertile' ? 'follicular' : m;
@@ -63,7 +64,7 @@ sheetView('story', (sh) => {
   const title = x.art && articleTitle(x.art), last = i === xs.length - 1;
   return `<div class="stv s-${x.k}"><div class="stv-p" role="img" aria-label="${t('Carte {a} sur {b}', { a: i + 1, b: xs.length })}">${xs.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
     <div class="stv-ic" aria-hidden="true">${icon(ICON[x.k], 34)}</div>
-    <p class="eyebrow">${kinds()[x.k]}</p><h2 aria-live="polite">${esc(x.t)}</h2><p class="stv-b">${mdLine(x.b)}</p>
+    <p class="eyebrow">${kinds()[x.k]}</p><h2>${esc(x.t)}</h2><p class="stv-b">${mdLine(x.b)}</p>
     ${title ? `<button class="chip" data-a="art-open" data-page="${x.art}">${icon('book', 18)} ${esc(title)}</button>` : ''}
     ${x.k === 'ask' ? `<button class="btn" data-a="str-log">${t('Noter ma journée')}</button>` : ''}</div>
     <div class="btns stv-n"><button class="btn soft" data-a="str-go" data-v="-1" ${i ? '' : 'disabled'}>${t('Précédent')}</button><button class="btn${x.k === 'ask' ? ' soft' : ''}" data-a="str-go" data-v="1">${last ? t('Terminé') : t('Suivant')}</button></div>`;
@@ -71,7 +72,7 @@ sheetView('story', (sh) => {
 on('str-go', (el) => {
   const sh = S.sheets[S.sheets.length - 1], n = (Number(sh.i) || 0) + Number(el.dataset.v);
   if (n >= stories(S.state, S.a).length) { closeSheet(); return; }
-  sh.i = Math.max(0, n); render();
+  sh.i = Math.max(0, n); render(); const h = document.querySelector<HTMLElement>('.stv h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
 });
 on('str-log', () => { S.sheets.pop(); openSheet({ type: 'day', date: today() }); });
 // Balayer la carte : suivante ou précédente.

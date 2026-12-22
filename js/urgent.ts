@@ -26,7 +26,7 @@ sheetView('urgent', (sh) => {
     }
   }
   if (a.what === 'sex') q += ask(t('Il y a combien de temps ?'), 'since', [['1', t('Moins de 24 heures')], ['3', t('1 à 3 jours')], ['5', t('3 à 5 jours')], ['late', t('Plus de 5 jours')]], a);
-  if (a.what === 'other') q += `<section class="card glass alert info ug-res" role="status"><h3>${t('Appelle une pharmacie aujourd\'hui')}</h3><p class="muted">${t('La conduite dépend de la méthode et du retard. En attendant la réponse, utilise un préservatif. S\'il y a eu un rapport ces 5 derniers jours, demande si une contraception d\'urgence est utile.')}</p><div class="row" style="flex-wrap:wrap"><button class="link" data-a="art-open" data-page="c_patchring">${t('Patch et anneau')}</button><button class="link" data-a="art-open" data-page="c_injection">${t('Injection')}</button></div></section>`;
+  if (a.what === 'other') q += `<section class="card glass alert info ug-res" data-say><h3>${t('Appelle une pharmacie aujourd\'hui')}</h3><p class="muted">${t('La conduite dépend de la méthode et du retard. En attendant la réponse, utilise un préservatif. S\'il y a eu un rapport ces 5 derniers jours, demande si une contraception d\'urgence est utile.')}</p><div class="row" style="flex-wrap:wrap"><button class="link" data-a="art-open" data-page="c_patchring">${t('Patch et anneau')}</button><button class="link" data-a="art-open" data-page="c_injection">${t('Injection')}</button></div></section>`;
   const r = a.what === 'other' ? null : advice(a);
   const txt: Record<string, string> = {
     ok: t('Prends-la dès que tu y penses, puis la suivante à l\'heure habituelle.'),
@@ -48,7 +48,7 @@ sheetView('urgent', (sh) => {
     sti: t('Un rapport sans préservatif peut aussi transmettre une infection : un dépistage est possible. Si un risque de VIH est possible, va aux urgences au plus vite, au plus tard dans les 48 heures : un traitement peut empêcher l\'infection.'),
     leaflet: t('La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d\'oubli.'),
   };
-  const res = r ? `<section class="card glass alert ${r.ec ? 'urgent' : 'info'} ug-res" role="status"><h3>${r.ec ? t('À faire aujourd\'hui') : r.over ? t('Ce qu\'il faut faire') : t('Pas d\'inquiétude')}</h3><ol>${r.steps.map((k) => `<li>${txt[k]}</li>`).join('')}</ol>
+  const res = r ? `<section class="card glass alert ${r.ec ? 'urgent' : 'info'} ug-res" data-say><h3>${r.ec ? t('À faire aujourd\'hui') : r.over ? t('Ce qu\'il faut faire') : t('Pas d\'inquiétude')}</h3><ol>${r.steps.map((k) => `<li>${txt[k]}</li>`).join('')}</ol>
     ${r.steps.includes('test') ? `<button class="btn soft" data-a="ug-rem">${icon('bell', 18)} ${t('Me rappeler le test le {d}', { d: fmtDM(addDays(today(), testIn(a))) })}</button>` : ''}
     <button class="link" data-a="art-open" data-page="${a.what === 'pill' && !r.ec ? 'missedpill' : 'ec'}">${t('Lire l\'article')}</button></section>` : '';
   return `<h2>${t('Oubli ou rapport à risque ?')}</h2><p class="muted">${t('Quelques questions pour savoir quoi faire maintenant. Tes réponses ne sont pas enregistrées.')}</p>${q}${res}

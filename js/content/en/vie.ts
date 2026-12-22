@@ -28,7 +28,7 @@ You can say: "I'm trans, here are my name and my pronouns. I've come about my pe
 - a possible pregnancy: do a test, and call quickly if it is positive, because testosterone can harm a baby's development;
 - distress that grows as your period approaches.
 
-! If you have thoughts of suicide or want to hurt yourself, don't wait. In the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide or want to hurt yourself, don't wait. In the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   disability: {
@@ -60,7 +60,7 @@ Disabled people experience violence more often. If someone touches you without y
 ## Spinal cord injury at T6 or above
 Cramps, a badly placed or overfull tampon, a full bladder or tight clothes can make your blood pressure shoot up. This is called autonomic dysreflexia. Make a written plan ahead of time with the team looking after you.
 
-! Severe headache, sweating and a red face with this kind of injury: sit up straight, legs down, loosen your clothes, check the catheter or empty your bladder, then check the pad or tampon. If it doesn't pass straight away, or if it comes back, call 112 (999 in the UK, 911 in the US) and say "autonomic dysreflexia".
+! Severe headache, sweating and a red face with this kind of injury: sit up straight, legs down, loosen your clothes, check the catheter or empty your bladder, then check the pad or tampon. If it doesn't pass straight away, or if it comes back, call 999 (911 in the US, 112 in the EU) and say "autonomic dysreflexia".
 `,
   },
   neuro: {
@@ -92,7 +92,7 @@ Some people find that it works less well before their period. Log it for two or 
 ## When to talk about it?
 Make an appointment if your periods are very painful or heavy, or if your mood crashes every month: it may be [[pmdd|premenstrual dysphoric disorder]]. You can bring something written if talking is hard.
 
-! If you have thoughts of suicide, even only before your period, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide, even only before your period, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   endotalk: {
@@ -129,7 +129,7 @@ You can ask questions, ask for a pause, say no: see [[pelvicexam|the gynaecologi
 ## What now
 Look at [[@consult|When to see a professional?]] to find out how urgent it is. Make an appointment if pain or bleeding gets in the way of your life, and go back if nothing has changed after the treatment you were offered.
 
-! Sudden, very severe pain, or feeling faint: don't wait for the appointment, call 112 (999 in the UK, 911 in the US).
+! Sudden, very severe pain, or feeling faint: don't wait for the appointment, call 999 (911 in the US, 112 in the EU).
 `,
   },
   relation: {
@@ -138,7 +138,7 @@ Look at [[@consult|When to see a professional?]] to find out how urgent it is. M
     b: `
 A relationship should let you be yourself, without fear. If you watch everything you say to avoid setting off their anger, that is already a sign. It is not your fault. You can talk to someone for free: here are the [[help|helplines]].
 
-! If you are in immediate danger, call 112 (999 in the UK, 911 in the US). In the UK, if it isn't safe to speak, call 999 from a mobile and press 55 when asked.
+! If you are in immediate danger, call 999 (911 in the US, 112 in the EU). In the UK, if it isn't safe to speak, call 999 from a mobile and press 55 when asked.
 
 ## The signs
 Abuse isn't only physical. Does the other person:
@@ -198,7 +198,7 @@ A fake picture, made with software or AI, counts too: you have a right to the sa
 ## If you are sent a picture of someone
 Don't pass it on, don't comment on it. Tell the person gently and talk to an adult about it.
 
-! If you want to die or hurt yourself because of this, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US). This can get better, with help.
+! If you want to die or hurt yourself because of this, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU). This can get better, with help.
 `,
   },
   desirediff: {
@@ -263,7 +263,7 @@ If you feel sad for more than two weeks, if you can't sleep or if someone pushed
 - the pain doesn't go away with painkillers, or gets worse;
 - you still feel pregnant after a week.
 
-! A large pad filled every 30 minutes for more than 2 hours, feeling faint, very severe pain, or a worrying sign when the team doesn't answer: call 112 (999 in the UK, 911 in the US). If you have thoughts of suicide, in the UK, call Samaritans on 116 123.
+! A large pad filled every 30 minutes for more than 2 hours, feeling faint, very severe pain, or a worrying sign when the team doesn't answer: call 999 (911 in the US, 112 in the EU). If you have thoughts of suicide, in the UK, call Samaritans on 116 123.
 `,
   },
   afterloss: {
@@ -294,7 +294,7 @@ When you want to, and once the bleeding has stopped. Most people go on to have a
 ## When to ask for help?
 Call the same day if the pain or bleeding gets worse, or if something worries you. See a doctor if the sadness stops you living your life or lasts more than two weeks: that isn't a deadline for feeling better, it is the point to stop carrying this without help.
 
-! A pad filled in less than an hour, severe belly pain, pain at the tip of the shoulder, feeling faint, a fever or discharge that smells bad: call 112 (999 in the UK, 911 in the US). If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night.
+! A pad filled in less than an hour, severe belly pain, pain at the tip of the shoulder, feeling faint, a fever or discharge that smells bad: call 999 (911 in the US, 112 in the EU). If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night.
 `,
   },
   babyloss: {
@@ -324,7 +324,7 @@ A follow-up appointment is a chance to talk about the results and, if you want t
 ## When to ask for help
 Call the maternity unit the same day if you have a fever, shivering, discharge that smells bad, bleeding that gets heavier or a swollen or painful leg. Talk to a doctor if you can't sleep, if images keep coming back, or if you can't see a way through.
 
-! Sudden, very heavy bleeding, feeling faint, chest pain or trouble breathing: call 112 (999 in the UK, 911 in the US). If you are thinking of dying, don't wait: in the UK, call Samaritans on 116 123, day and night, and in immediate danger, 112 (999 in the UK, 911 in the US).
+! Sudden, very heavy bleeding, feeling faint, chest pain or trouble breathing: call 999 (911 in the US, 112 in the EU). If you are thinking of dying, don't wait: in the UK, call Samaritans on 116 123, day and night, and in immediate danger, 999 (911 in the US, 112 in the EU).
 `,
   },
   infertmind: {
@@ -350,10 +350,10 @@ In a couple, you don't both hurt at the same time or in the same way. Saying "th
 A counsellor or psychologist, a support group, people going through the same thing: ask your clinic what is available.
 
 ## When to see a doctor?
-- About fertility: after a year of trying, or six months if you are over 35. Straight away after 40, or if your periods are missing or very irregular. See [[fertilitycheck|the fertility check]].
+- About fertility: after a year of trying, or six months from age 35. Straight away from 40, or if your periods are missing or very irregular. See [[fertilitycheck|the fertility check]].
 - About your mood: if you cry almost every day, if nothing gives you pleasure any more, or if you are cutting yourself off.
 
-! If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   partnerpp: {
@@ -380,7 +380,7 @@ If sadness or anxiety lasts, if nothing brings any pleasure, or if dark thoughts
 ## And you?
 Partners can get depression too. Irritability, withdrawing, not being able to sleep even when the baby does: talk to a doctor about it. Asking for help protects the whole family. See the [[help|helplines]].
 
-! Call 112 (999 in the UK, 911 in the US) if your partner is bleeding very heavily, feels faint, has chest pain, is struggling to breathe, or has a severe headache with blurred vision. Do it too if they are confused, see or hear things, or talk about hurting themselves or the baby: don't leave them alone.
+! Call 999 (911 in the US, 112 in the EU) if your partner is bleeding very heavily, feels faint, has chest pain, is struggling to breathe, or has a severe headache with blurred vision. Do it too if they are confused, see or hear things, or talk about hurting themselves or the baby: don't leave them alone.
 `,
   },
   noperiodchoice: {
@@ -401,7 +401,7 @@ Painful or heavy periods, migraines, disability, sport, work, distress linked to
 No method guarantees zero bleeding. Spotting is most common in the first few months.
 
 ## What about fertility?
-Running pill packs together doesn't harm it. It comes back after you stop. After an injection, this can take up to a year.
+Running pill packs together doesn't harm it. It comes back after you stop. After an injection, this can take a year, sometimes longer.
 
 ## Before you start
 Talk to a doctor, a nurse or a sexual health clinic. Say if you have ever had a blood clot, migraines with changes in your vision, high blood pressure or liver disease, if you smoke or if you take other medicines. Don't run your packs together without asking how to do it with your pill.
@@ -411,7 +411,7 @@ Talk to a doctor, a nurse or a sexual health clinic. Say if you have ever had a 
 ## When to go back?
 If the bleeding lasts or keeps coming back, if your mood drops, or if a pregnancy is possible.
 
-! A swollen, painful calf, chest pain, shortness of breath, a sudden headache or a problem with your sight while using contraception: call 112 (999 in the UK, 911 in the US).
+! A swollen, painful calf: get medical advice the same day. Chest pain, shortness of breath, a sudden headache or a problem with your sight while using contraception: call 999 (911 in the US, 112 in the EU).
 `,
   },
   firstperioddad: {
@@ -446,7 +446,7 @@ The first cycles are often irregular. Your child can log them in their own diary
 - more than 3 months without a period once they have started;
 - pain that makes them miss school.
 
-! Call 112 (999 in the UK, 911 in the US) if a pad is soaked through every hour for several hours, or if they feel faint. Do the same with a tampon or a cup if a high fever, vomiting, a rash or confusion appear: the tampon or cup must come out too.
+! Call 999 (911 in the US, 112 in the EU) if a pad is soaked through every hour for several hours, or if they feel faint. Do the same with a tampon or a cup if a high fever, vomiting, a rash or confusion appear: the tampon or cup must come out too.
 `,
   },
 };

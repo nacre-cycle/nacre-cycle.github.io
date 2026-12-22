@@ -23,7 +23,7 @@ Depois de um parto, em geral se espera 6 semanas, e 6 meses em caso de amamenta�
 A de progestagênio costuma ser possível quando os estrogênios são contraindicados, mas nem sempre: quem prescreve confere com você. Alguns remédios e a erva-de-são-joão podem deixar a pílula menos eficaz.
 
 ## Em caso de esquecimento
-O atraso tolerado é de 12 horas para a pílula combinada. Para a de progestagênio, é de 3 horas, 12 horas ou mais conforme o modelo: veja a bula. Depois disso, siga [[@urgent|Esquecimento ou relação de risco?]]. Um vômito nas 4 horas depois da dose, ou uma diarreia forte, conta como esquecimento. Um [[@reminders|lembrete]] ajuda a lembrar.
+O atraso tolerado é de 12 horas para a pílula combinada. Para a de progestagênio, é de 3 horas, 12 horas ou mais conforme o modelo: veja a bula. Depois disso, siga [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]]. Um vômito nas 4 horas depois da dose, ou uma diarreia forte, conta como esquecimento. Um [[@reminders|lembrete]] ajuda a lembrar.
 
 ## Quando falar com um profissional?
 Se os efeitos ainda incomodarem depois de 3 meses, ou assim que o ânimo cair. Existem outras pílulas e outros métodos: veja [[c_effects|efeitos indesejados]].
@@ -50,7 +50,7 @@ Bem usados, menos de uma gravidez para cada 100 pessoas em um ano. No uso comum,
 As contraindicações são as da [[c_pill|pílula combinada]]: coágulo de sangue, AVC, câncer de mama, [[migraine|enxaqueca com aura]], cigarro ou enxaquecas a partir dos 35 anos, entre outras. Os prazos depois de um parto também são os mesmos. Avise sobre seus tratamentos, inclusive ervas. A partir de 90 kg, o adesivo pode ser menos eficaz: peça orientação.
 
 ## Se descolar ou sair
-Um adesivo descolado se recoloca imediatamente, no máximo em 24 horas. Um anel que saiu se recoloca em 3 horas. Depois disso, ou se você esqueceu de trocar, a proteção deixa de ser segura: coloque um novo, use preservativo por 7 dias e peça logo orientação na farmácia. Se houve relação, veja [[@urgent|Esquecimento ou relação de risco?]].
+Um adesivo descolado se recoloca imediatamente, no máximo em 24 horas. Um anel que saiu se recoloca em 3 horas. Depois disso, ou se você esqueceu de trocar, a proteção deixa de ser segura: coloque um novo, use preservativo por 7 dias e peça logo orientação na farmácia. Se houve relação, veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 ## Efeitos possíveis
 Pequenos sangramentos no início, dores de cabeça, enjoo, seios sensíveis. Se ainda incomodarem depois de 3 meses, converse com um profissional de saúde.
@@ -81,7 +81,7 @@ A menstruação muda com muita frequência: mais leve, imprevisível, longa ou a
 Em caso de coágulo de sangue, câncer de mama, meningioma, doença grave do fígado ou sangramentos sem explicação. Alguns remédios (epilepsia, tuberculose, HIV) e a erva-de-são-joão podem deixá-lo menos eficaz.
 
 ## O que acompanhar
-Toque seu braço a cada duas semanas para verificar se ele está no lugar. Se você não o sentir mais, procure atendimento logo e use preservativo. Se a data de troca passou, veja [[@urgent|Esquecimento ou relação de risco?]]. Procure atendimento também se os sangramentos incomodarem, ou se o braço estiver vermelho e inchado.
+Toque seu braço a cada duas semanas para verificar se ele está no lugar. Se você não o sentir mais, procure atendimento logo e use preservativo. Se a data de troca passou, veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]]. Procure atendimento também se os sangramentos incomodarem, ou se o braço estiver vermelho e inchado.
 
 ! Muito raramente, o implante se desloca para os pulmões. Dor no peito, falta de ar ou sangue ao tossir: ligue para o 192 (SAMU).
 `,
@@ -93,7 +93,7 @@ Toque seu braço a cada duas semanas para verificar se ele está no lugar. Se vo
 O DIU de cobre é um pequeno objeto em forma de T colocado no útero. O cobre impede os espermatozoides de agir. Ele não contém hormônios e não causa esterilidade.
 
 ## É eficaz?
-Menos de uma gravidez para cada 100 pessoas em um ano, mesmo no uso comum. Age desde a colocação e dura de 4 a 10 anos conforme o modelo. Colocado nos 5 dias depois de uma relação de risco, também serve de [[ec|contracepção de emergência]]. Não protege das [[sti|IST]].
+Menos de uma gravidez para cada 100 pessoas em um ano, mesmo no uso comum. Age desde a colocação e dura de 4 a 10 anos conforme o modelo. Colocado nos 5 dias depois de uma relação sem proteção, também serve de [[ec|contracepção de emergência]]. Não protege das [[sti|IST]].
 
 ## Para quem?
 É possível na adolescência e sem ter tido filhos. Não é adequado em caso de gravidez, infecção em curso, sangramentos sem explicação, certas formas do útero, câncer do colo ou do útero, alergia ao cobre ou doença de Wilson. Depois de um parto, em geral se espera 4 semanas.
@@ -105,7 +105,7 @@ Dura 5 a 10 minutos, com um espéculo. A dor vai de leve a forte. Pergunte antes
 A menstruação pode ficar mais intensa, mais longa ou mais dolorida, principalmente nos primeiros meses. Se for seu caso, converse: pode-se retirá-lo a qualquer momento. Antes da retirada, leia [[c_stop|como parar]]: uma gravidez é possível imediatamente.
 
 ## O que acompanhar
-Ele pode se mexer ou sair, principalmente nos três primeiros meses. Se você não sentir mais os fios, ou se ele saiu, use preservativo, procure atendimento e veja [[@urgent|Esquecimento ou relação de risco?]].
+Ele pode se mexer ou sair, principalmente nos três primeiros meses. Se você não sentir mais os fios, ou se ele saiu, use preservativo, procure atendimento e veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 ! Procure atendimento no mesmo dia em caso de febre, corrimento de mau cheiro, sangramento muito intenso ou sinal de gravidez. Dor forte e repentina na barriga: ligue para o 192 (SAMU). As gravidezes são raras com um DIU, mas podem se instalar fora do útero.
 `,
@@ -133,35 +133,35 @@ Dores de cabeça, acne, seios sensíveis, humor que muda: algumas pessoas falam 
 Em caso de gravidez, infecção em curso, sangramentos sem explicação, câncer de mama, do colo ou do útero, ou certas doenças do fígado ou do coração. Avise sobre um coágulo de sangue antigo. É possível na adolescência e sem ter tido filhos. Depois de um parto, em geral se espera 4 a 6 semanas.
 
 ## A colocação e depois
-Parece com a do [[c_copper|DIU de cobre]]: pergunte antes como aliviar a dor. Se você não sentir mais os fios, use preservativo, procure atendimento e veja [[@urgent|Esquecimento ou relação de risco?]].
+Parece com a do [[c_copper|DIU de cobre]]: pergunte antes como aliviar a dor. Se você não sentir mais os fios, use preservativo, procure atendimento e veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 ! Procure atendimento no mesmo dia em caso de febre, corrimento de mau cheiro, sangramento muito intenso ou sinal de gravidez. Dor forte e repentina na barriga: ligue para o 192 (SAMU).
 `,
   },
   c_injection: {
     t: `A injeção contraceptiva`,
-    s: `Uma aplicação a cada três meses`,
+    s: `Mensal ou trimestral: são diferentes`,
     b: `
-Esta injeção de progestagênio é aplicada mais ou menos a cada três meses. Ela bloqueia a ovulação. No Brasil, é gratuita no SUS. Existe também uma injeção mensal, que é diferente: ela contém estrogênio e tem as mesmas contraindicações da pílula combinada.
+Existem dois tipos, que não se confundem. A **mensal**, a cada 30 dias, contém estrogênio e progestagênio, como a pílula combinada. A **trimestral**, a cada 12 a 13 semanas, contém só progestagênio. As duas bloqueiam a ovulação e fazem parte dos métodos gratuitos do SUS. Não sabe qual é a sua? Olhe a caixa ou pergunte a quem aplicou.
 
 ## É eficaz?
-Se as injeções forem aplicadas no prazo, menos de uma gravidez para cada 100 pessoas em um ano. No uso comum, entre 4 e 6 conforme as fontes. Não protege das [[sti|IST]].
+Se as injeções forem aplicadas no prazo, menos de uma gravidez para cada 100 pessoas em um ano, com as duas. No uso comum, entre 3 e 6 conforme as fontes. Nenhuma protege das [[sti|IST]].
 
-Aplicada nos 5 primeiros dias do ciclo, age imediatamente. Caso contrário, acrescente um preservativo por 7 dias.
+Aplicada nos 5 primeiros dias do ciclo, a injeção age imediatamente. Caso contrário, acrescente um preservativo por 7 dias.
 
 ## O que saber antes
 - A menstruação costuma ficar irregular e depois pode parar.
 - Um ganho de peso é possível.
-- Os ossos podem ficar mais frágeis. Eles costumam se fortalecer depois da suspensão, mas a injeção não é recomendada na adolescência.
-- A fertilidade pode levar um ano para voltar, às vezes mais.
+- **Ossos**: com a trimestral, podem ficar mais frágeis. Eles costumam se fortalecer depois da suspensão, mas ela não é recomendada na adolescência.
+- **Fertilidade**: depois da trimestral, pode levar um ano para voltar, às vezes mais. Depois da mensal, volta em média um mês mais tarde do que com a maioria dos outros métodos.
 - Depois da aplicação, é preciso esperar o efeito passar.
-- O risco de meningioma, um tumor do cérebro quase sempre benigno, aumenta um pouco.
+- **Meningioma**: com a trimestral, o risco desse tumor do cérebro, quase sempre benigno, aumenta um pouco.
 
 ## Para quem não é adequada
-Em caso de meningioma, mesmo antigo, câncer de mama, coágulo de sangue, infarto ou AVC, doença do fígado ou sangramentos sem explicação. Avise também sobre diabetes, pressão alta e seus remédios.
+Em caso de meningioma, mesmo antigo, câncer de mama, coágulo de sangue, infarto ou AVC, doença do fígado ou sangramentos sem explicação, nenhuma das duas. A mensal também tem as contraindicações da pílula combinada: enxaqueca com aura em qualquer idade, pressão alta, cigarro ou enxaquecas a partir dos 35 anos. Depois de um parto, os prazos dela são os da pílula combinada. Avise também sobre diabetes e seus remédios.
 
 ## Em caso de atraso
-A proteção diminui. Use preservativo, tome logo a injeção e pergunte por quanto tempo manter o preservativo. Se houve relação, veja [[@urgent|Esquecimento ou relação de risco?]]. Um [[@reminders|lembrete]] ajuda a não perder a data.
+Na **mensal**, o prazo é de 30 dias, com até 3 dias de diferença. Na **trimestral**, no máximo 13 semanas. Depois disso, a proteção diminui: use preservativo, tome logo a injeção e pergunte por quanto tempo manter o preservativo. Se houve relação, veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]]. Um [[@reminders|lembrete]] ajuda a não perder a data.
 
 ## Quando falar com um profissional?
 Procure atendimento logo se tiver dores de cabeça que duram, alteração da visão, da fala ou do equilíbrio, ou uma primeira crise de epilepsia.
@@ -196,7 +196,7 @@ Em caso de alergia ao látex, existem modelos sem látex. Com um creme contra ca
 Na farmácia, em lojas, pela internet. No Brasil, o SUS distribui camisinhas de graça nas unidades de saúde.
 
 ## Se estourar ou escapar
-Aja rápido: [[@urgent|Esquecimento ou relação de risco?]] diz o que fazer para evitar uma gravidez. Pense também no teste de IST. Contra o HIV, um tratamento de emergência gratuito, a PEP, começa o mais cedo possível, se possível nas primeiras horas, no máximo em 72 horas. Vá a uma unidade de saúde aberta ou ao pronto-socorro: veja [[sti|as IST]].
+Aja rápido: [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]] diz o que fazer para evitar uma gravidez. Pense também no teste de IST. Contra o HIV, um tratamento de emergência gratuito, a PEP, começa o mais cedo possível, se possível nas primeiras horas, no máximo em 72 horas. Vá a uma unidade de saúde aberta ou ao pronto-socorro: veja [[sti|as IST]].
 
 ## Quando falar com um profissional?
 Se estoura com frequência, se irrita ou se machuca, peça orientação na farmácia ou a um profissional de saúde. Outro tamanho ou outro material às vezes muda tudo.
@@ -229,7 +229,7 @@ Depois de um parto, espere 6 semanas. O tamanho deve ser revisto depois de uma g
 Em caso de alergia ao látex conforme o modelo, [[cystitis|cistites]] repetidas, antecedente de choque tóxico ou risco elevado de HIV. Não use durante a menstruação.
 
 ## Se mexeu ou se tem furo
-Uma gravidez é possível. Veja [[@urgent|Esquecimento ou relação de risco?]] sem esperar.
+Uma gravidez é possível. Veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]] sem esperar.
 
 ## Quando falar com um profissional?
 Se você tem irritação ou cistites que voltam: outro método talvez sirva melhor.
@@ -252,7 +252,7 @@ Depois de uma vasectomia, a ereção, a ejaculação e o prazer continuam os mes
 ## É eficaz?
 Menos de uma gravidez para cada 100 pessoas em um ano, tanto no uso perfeito quanto no uso comum.
 
-Atenção: a vasectomia não age imediatamente. São necessárias 8 a 16 semanas e um exame do sêmen que confirme. Até lá, mantenha outro contraceptivo. Em caso de relação de risco: [[@urgent|Esquecimento ou relação de risco?]].
+Atenção: a vasectomia não age imediatamente. São necessárias 8 a 16 semanas e um exame do sêmen que confirme. Até lá, mantenha outro contraceptivo. Em caso de relação sem proteção: [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 Nenhuma das duas protege das [[sti|IST]].
 
@@ -293,7 +293,7 @@ Na adolescência, perto da menopausa, com ciclos irregulares, logo depois de um 
 Aprenda com uma pessoa treinada. Conte 2 a 3 ciclos de aprendizado, com preservativo durante esse tempo. É preciso anotar os sinais todo dia, e contar com o acordo do parceiro ou da parceira.
 
 ## Em caso de dúvida
-Uma relação em um dia talvez fértil? [[@urgent|Esquecimento ou relação de risco?]]. Se sua menstruação atrasar, faça um teste. E se uma gravidez seria um problema real para você agora, peça orientação sobre um [[contraception|método mais seguro]].
+Uma relação em um dia talvez fértil? [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]]. Se sua menstruação atrasar, faça um teste. E se uma gravidez seria um problema real para você agora, peça orientação sobre um [[contraception|método mais seguro]].
 `,
   },
   c_stop: {
@@ -305,7 +305,7 @@ Você pode parar um contraceptivo hormonal quando quiser. Uma gravidez fica poss
 ## Como fazer
 - **Pílula, adesivo, anel**: peça orientação antes, principalmente se você teve uma relação recente, porque o risco depende do momento em que você para.
 - **Implante ou DIU**: a retirada é feita por um profissional de saúde. Antes de tirar um DIU, use preservativo por 7 dias se quiser evitar uma gravidez.
-- **Injeção**: basta não fazer a seguinte, mas o efeito diminui devagar.
+- **Injeção**: basta não fazer a seguinte. O efeito da trimestral diminui devagar; o da mensal, mais rápido.
 
 Para passar de um método a outro, pergunte como fazer a transição. Um preservativo é recomendado durante a transição.
 
@@ -313,19 +313,19 @@ Para passar de um método a outro, pergunte como fazer a transição. Um preserv
 O primeiro sangramento depois da pílula se deve à suspensão dos hormônios, e ainda não é uma menstruação de verdade. Depois, os ciclos podem ficar irregulares por alguns meses. A menstruação pode voltar a ser mais intensa ou dolorida.
 
 ## E a fertilidade?
-O contraceptivo não deixa estéril. A fertilidade volta logo depois de um implante ou de um DIU, em cerca de um mês depois da pílula combinada, e às vezes em um ano ou mais depois da injeção.
+O contraceptivo não deixa estéril. A fertilidade volta logo depois de um implante ou de um DIU, em cerca de um mês depois da pílula combinada, em poucos meses depois da injeção mensal, e às vezes em um ano ou mais depois da injeção trimestral.
 
 Quer uma gravidez? Leia [[preconception|antes de uma gravidez]].
 
 ## No Nacre
-Atualize “Minha situação” em Configurações: veja [[restart|novo começo]].
+Atualize “Minha situação” em Ajustes: veja [[restart|novo começo]].
 
 ## Quando falar com um profissional?
-- se sua menstruação não voltou depois de 3 meses, fora a injeção;
+- se sua menstruação não voltou depois de 3 meses, fora a injeção trimestral;
 - se ela for muito dolorida ou muito intensa;
 - se você para por causa de um [[c_effects|efeito incômodo]]: outro método talvez sirva melhor.
 
-Se sua menstruação atrasar e uma gravidez for possível, faça um teste. Depois de uma relação sem proteção, veja [[@urgent|Esquecimento ou relação de risco?]].
+Se sua menstruação atrasar e uma gravidez for possível, faça um teste. Depois de uma relação sem proteção, veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 `,
   },
   c_effects: {
@@ -345,16 +345,16 @@ Para vários deles, os estudos não permitem dizer se o contraceptivo é a causa
 - Anote o efeito no Nacre, com as datas.
 - Não pare de repente sem outra proteção: uma gravidez é possível muito rápido. Veja [[c_stop|parar]].
 - Converse com um profissional de saúde ou na farmácia, com o [[@report|Relatório para minha consulta]].
-- Depois de um esquecimento ou de um vômito: [[@urgent|Esquecimento ou relação de risco?]].
+- Depois de um esquecimento ou de um vômito: [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 ## O ânimo
 Foram relatadas depressões com o uso de contraceptivo hormonal. Se seu ânimo cair, procure atendimento sem esperar 3 meses. No Brasil, se você tem pensamentos sombrios, ligue para o 188 (CVV), gratuito, dia e noite.
 
 ## O risco de meningioma
-Com alguns progestagênios, o risco desse tumor, quase sempre benigno, aumenta. Ele continua muito baixo com o desogestrel e o etonogestrel (algumas pílulas, o implante, o anel) e sobe com os anos. É mais alto com a injeção. Não pare sem orientação, mas procure atendimento logo para dores de cabeça que duram, alteração da visão ou do equilíbrio.
+Com alguns progestagênios, o risco desse tumor, quase sempre benigno, aumenta. Ele continua muito baixo com o desogestrel e o etonogestrel (algumas pílulas, o implante, o anel) e sobe com os anos. É mais alto com a injeção trimestral. Não pare sem orientação, mas procure atendimento logo para dores de cabeça que duram, alteração da visão ou do equilíbrio.
 
 ## Os coágulos de sangue
-São raros, mas graves. Em um ano, atingem cerca de 2 em cada 10 mil pessoas sem hormônios, e de 5 a 15 em cada 10 mil com uma pílula combinada, conforme o modelo. O adesivo e o anel também aumentam esse risco. Ele é mais forte no primeiro ano e na retomada depois de 4 semanas de pausa ou mais.
+São raros, mas graves. Em um ano, atingem cerca de 2 em cada 10 mil pessoas sem hormônios, e de 5 a 15 em cada 10 mil com uma pílula combinada, conforme o modelo. O adesivo e o anel também aumentam esse risco, e a injeção mensal, que contém estrogênio, pede os mesmos cuidados. Ele é mais forte no primeiro ano e na retomada depois de 4 semanas de pausa ou mais.
 
 ! Perna inchada e dolorida: procure atendimento no mesmo dia. Ligue para o 192 (SAMU) em caso de falta de ar, dor no peito, dor de cabeça repentina, fraqueza de um lado do corpo, alteração súbita da visão ou da fala.
 `,

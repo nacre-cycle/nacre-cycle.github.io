@@ -50,7 +50,7 @@ Il peut réduire les bouffées de chaleur, les sueurs, la sécheresse vaginale e
 - **Cancer de l'ovaire** : une petite hausse, surtout après un long traitement.
 
 ## Pour qui
-On le propose surtout quand les symptômes pèsent sur la vie, avant 60 ans ou dans les dix ans après la ménopause. Il est en général contre-indiqué après un cancer du sein ou de l'utérus, un infarctus, un AVC ou un caillot, ou en cas de saignement non expliqué. Sous traitement, montre aussi tout saignement inattendu.
+On le propose surtout quand les symptômes pèsent sur la vie, avant 60 ans ou dans les dix ans après la ménopause. Il est en général contre-indiqué après un cancer du sein ou de l'utérus, un infarctus, un AVC ou un caillot, ou en cas de saignement non expliqué. Sous traitement, de petits saignements sont fréquents les 3 à 6 premiers mois : dis-le au premier contrôle. Au-delà, s'ils sont abondants ou reviennent après un arrêt, prends rendez-vous sans tarder.
 
 > Bon à savoir : ce n'est pas une contraception. Voir [[pericontra|la contraception après 40 ans]].
 

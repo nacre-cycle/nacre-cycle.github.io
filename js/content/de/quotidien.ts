@@ -46,7 +46,7 @@ Zieh nicht nur am Stiel: Das erzeugt einen Saugeffekt. **Drück den unteren Rand
 Desinfiziere sie zwischen zwei Zyklen nach der Packungsbeilage, oft einige Minuten in kochendem Wasser.
 
 ## Wie lange
-Die vorsichtige Empfehlung lautet, sie **alle 4 bis 6 Stunden** zu leeren und nachts lieber ein externes Produkt zu nehmen. Andere Länder und Hersteller nennen bis zu 12 Stunden. Weil das toxische Schocksyndrom, selten, aber ernst, auch mit der Tasse vorkommt, halten wir uns an den vorsichtigeren Richtwert.
+Die vorsichtige Empfehlung lautet, sie **alle 4 bis 6 Stunden** zu leeren und nachts lieber eine Binde oder Periodenunterwäsche zu nehmen. Andere Länder und Hersteller nennen bis zu 12 Stunden. Weil das toxische Schocksyndrom, selten, aber ernst, auch mit der Tasse vorkommt, halten wir uns an den vorsichtigeren Richtwert.
 
 ## Wenn du eine Spirale hast
 Es sind seltene Fälle beschrieben, in denen sich eine Spirale beim Entfernen einer Tasse verschoben hat. Die Studien erlauben keine klare Aussage über das tatsächliche Risiko. Frag die Person, die sie eingesetzt hat, und löse immer den Saugeffekt, bevor du die Tasse herausnimmst.
@@ -136,7 +136,7 @@ Die Periode zwingt dich nicht, mit dem Sport aufzuhören. Sie zwingt dich auch n
 ## Wann du darüber sprechen solltest
 Wenn dich der Schmerz oder die Stärke deiner Periode oft auf Schwimmbad, Sport oder Ausgehen verzichten lässt, sprich mit einer Ärztin oder einem Arzt. Es gibt Lösungen. Du kannst in [[@painlog|Meine Schmerzen]] notieren, wie es dir geht, um es zu zeigen.
 
-! Plötzliches hohes Fieber, Ausschlag, Erbrechen oder Schwächegefühl mit einem Tampon oder einer Tasse: Entferne das Produkt und ruf die 112 an.
+! Plötzliches hohes Fieber, Ausschlag, Erbrechen oder Schwächegefühl mit einem Tampon oder einer Tasse: Nimm Tampon oder Tasse heraus und ruf die 112 an.
 `,
   },
   travel: {
@@ -154,7 +154,7 @@ Du kannst während deiner Periode ohne besondere Probleme reisen. Mit ein paar V
 Steh etwa jede Stunde auf und geh ein wenig. Langes Stillsitzen begünstigt Blutgerinnsel in den Venen (Thrombose). Das Risiko ist höher bei einer Verhütung, die Östrogene enthält. Tampon oder Tasse wechselst du alle 4 bis 6 Stunden, auch im Flugzeug oder im Bus.
 
 ## Wenn du die Pille nimmst
-Was zählt, ist der Abstand zwischen zwei Einnahmen, nicht die Ortszeit. Am einfachsten ist ein Wecker, der auf die Abflugzeit gestellt ist. Manche Pillen ohne Östrogene vertragen nur 3 Stunden Verspätung, andere 12 oder 24 Stunden. Lies den Beipackzettel oder frag vor der Reise in der Apotheke. Bei zu später Einnahme lies [[missedpill|Pille vergessen]].
+Was zählt, ist der Abstand zwischen zwei Einnahmen, nicht die Ortszeit. Am einfachsten ist ein Wecker, der auf die Abflugzeit gestellt ist. Manche Pillen ohne Östrogene vertragen nur 3 Stunden Verspätung, andere 12 Stunden oder, je nach Beipackzettel, mehr. Lies den Beipackzettel oder frag vor der Reise in der Apotheke. Bei zu später Einnahme lies [[missedpill|Pille vergessen]].
 
 ## Die Periode verschieben
 Das ist mit einer Hormonbehandlung manchmal möglich, aber nicht für alle geeignet. Vereinbare mehrere Wochen vor der Abreise einen Termin.
@@ -177,7 +177,7 @@ Schmerzen oder eine starke Blutung können das Arbeiten oder den Unterricht ersc
 - Wärme kann helfen, ebenso sanfte Bewegung. Der Artikel [[painrelief|Krämpfe lindern]] sortiert das.
 
 ## In der Schule
-Zum Hinausgehen genügt ein Satz: „Ich muss kurz raus, es geht um meine Gesundheit.“ Wenn du kein Produkt hast, frag im Schulsekretariat oder bei einer Vertrauensperson.
+Zum Hinausgehen genügt ein Satz: „Ich muss kurz raus, es geht um meine Gesundheit.“ Wenn du keine Binde und keinen Tampon hast, frag im Schulsekretariat oder bei einer Vertrauensperson.
 
 ## Bei der Arbeit
 Du kannst über deine Bedürfnisse sprechen statt über deine Diagnose: eine Pause, ein Sitzplatz, Zugang zur Toilette, an manchen Tagen Homeoffice. Du kannst auch um einen Termin bei der Betriebsärztin oder dem Betriebsarzt bitten und dort besprechen, wie sich Arbeitsplatz oder Zeiten anpassen lassen.

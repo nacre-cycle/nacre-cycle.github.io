@@ -51,7 +51,7 @@ Provavelmente um pouco. Uma síntese de estudos mostra mais gravidezes em pessoa
 > É bom saber: esses testes não são contracepção. Espermatozoides podem sobreviver vários dias, portanto antes mesmo do resultado positivo.
 
 ## Quando procurar atendimento
-Se nenhum pico aparecer durante vários ciclos, se sua menstruação for muito irregular, ou depois de um ano de tentativas (6 meses depois dos 35 anos), uma [[fertilitycheck|avaliação de fertilidade]] é útil. Anote seus resultados: eles servirão na consulta.
+Se nenhum pico aparecer durante vários ciclos, se sua menstruação for muito irregular, ou depois de um ano de tentativas (6 meses a partir dos 35 anos), uma [[fertilitycheck|avaliação de fertilidade]] é útil. Anote seus resultados: eles servirão na consulta.
 `,
   },
   bbt: {
@@ -78,14 +78,14 @@ Mais ou menos. Em um estudo que comparava vários métodos, a temperatura se mos
 - **Para evitar uma gravidez**: nunca sozinha. Os [[c_natural|métodos naturais]] pedem vários sinais e um treinamento de verdade.
 
 ## Quando falar com um profissional
-Não precisa consultar por uma curva irregular. Em compensação, procure atendimento se sua menstruação falta há 3 meses, se seus ciclos são muito irregulares, ou se uma gravidez desejada não vem depois de um ano de tentativas, 6 meses depois dos 35 anos.
+Não precisa consultar por uma curva irregular. Em compensação, procure atendimento se sua menstruação falta há 3 meses, se seus ciclos são muito irregulares, ou se uma gravidez desejada não vem depois de um ano de tentativas, 6 meses a partir dos 35 anos.
 `,
   },
   fertilitycheck: {
     t: `A avaliação de fertilidade`,
     s: `Quando procurar ajuda, quais exames`,
     b: `
-A avaliação é proposta depois de **um ano de tentativas** sem gravidez, com relações regulares. O prazo passa a **6 meses** se a pessoa que carregaria a gravidez tem mais de 35 anos. Mais de 8 em cada 10 casais conseguem no primeiro ano quando ela tem menos de 40 anos.
+A avaliação é proposta depois de **um ano de tentativas** sem gravidez, com relações regulares. O prazo passa a **6 meses** se a pessoa que carregaria a gravidez tem 35 anos ou mais, ou se a pessoa de quem vem o esperma tem mais de 45 anos. A partir dos 40 anos, peça uma avaliação logo no começo. Mais de 8 em cada 10 casais conseguem no primeiro ano quando ela tem menos de 40 anos.
 
 ## Procure atendimento sem esperar se
 - sua menstruação está ausente ou muito irregular;
@@ -134,7 +134,7 @@ Parar de fumar, reduzir o álcool, evitar roupas de baixo muito apertadas, aprox
 Com um número baixo de espermatozoides, uma gravidez natural às vezes continua possível. Caso contrário, uma [[ivf|reprodução assistida]] ou uma doação podem ser propostas.
 
 ## Quando procurar atendimento
-Depois de um ano de tentativas, ou 6 meses se a pessoa que carregaria a gravidez tem mais de 35 anos. Mais cedo em caso de antecedente nos testículos, problemas de ereção ou de ejaculação, ou tratamento contra câncer.
+Depois de um ano de tentativas, ou 6 meses se a pessoa que carregaria a gravidez tem 35 anos ou mais, ou se a pessoa de quem vem o esperma tem mais de 45 anos. Mais cedo em caso de antecedente nos testículos, problemas de ereção ou de ejaculação, ou tratamento contra câncer.
 
 ! Uma dor repentina e forte em um testículo é uma urgência: ligue para o 192 (SAMU), sem esperar o dia seguinte.
 `,
@@ -234,7 +234,8 @@ Você pode comer quase de tudo. Alguns alimentos devem ser evitados, porque pode
 - **O álcool**: nenhuma quantidade é conhecida como sem risco.
 - **O leite cru e seus queijos**, principalmente os moles, os queijos de casca branca como o camembert ou o brie, mesmo pasteurizados, e o queijo ralado em pacote. Os queijos duros e bem curados, como o parmesão, são possíveis sem a casca.
 - **A carne, o peixe e os frutos do mar crus** ou malcozidos, o peixe defumado.
-- **Patês, terrines, foie gras** e os frios fatiados na hora.
+- **Os frios e embutidos**: patês, terrines, foie gras, carnes em gelatina, presunto cozido, presunto cru e salame, a não ser bem cozidos em um prato.
+- **A soja** (tofu, leite, sobremesas), por precaução. Um pouco de shoyu de vez em quando continua possível.
 - **O fígado**, rico demais em vitamina A.
 - **Brotos crus** e o alcaçuz.
 - **Alguns peixes grandes**, como o tubarão (vendido como cação), o espadarte (meca) ou o marlim, por causa do mercúrio.
@@ -369,7 +370,7 @@ Uma cesariana é uma cirurgia de verdade. Muitas vezes são necessárias várias
 Lave com cuidado todo dia, seque bem e use roupas folgadas. Ela começa vermelha e depois clareia. Uma área pode ficar menos sensível.
 
 ## Retomar
-Evite carregar mais peso que seu bebê. Dirigir e ter relações voltam quando você se sentir capaz e sem dor, muitas vezes por volta de 6 semanas. Para o esporte, conte em geral 8 a 10 semanas, com orientação médica e depois da reabilitação do períneo. Caminhar é possível bem antes. Aceite toda a ajuda possível com as refeições e a casa.
+Evite carregar mais peso que seu bebê. Dirigir e ter relações voltam quando você se sentir capaz e sem dor, muitas vezes por volta de 6 semanas. Para o esporte, conte em geral 8 a 10 semanas, com orientação médica e depois da reabilitação do assoalho pélvico. Caminhar é possível bem antes. Aceite toda a ajuda possível com as refeições e a casa.
 
 ## O ânimo
 Uma cesariana de urgência pode deixar uma lembrança difícil. Você pode pedir para rever a equipe para entender o que aconteceu. Se a tristeza ou a angústia durar mais de 2 semanas, converse.
@@ -424,13 +425,13 @@ O corpo leva semanas, às vezes meses, para se recuperar. Ele não precisa volta
 - **Sangramentos** (os lóquios) por algumas semanas. Diminuem aos poucos e muitas vezes param por volta de 6 semanas, às vezes um pouco depois. Use absorventes externos: nem absorvente interno nem coletor antes da consulta depois do parto, por causa do risco de infecção.
 - **Cólicas** quando o útero volta ao tamanho, principalmente durante as mamadas.
 - **Uma barriga ainda redonda**, com os músculos do meio afastados. Isso muitas vezes se fecha em cerca de 8 semanas.
-- **Perda de urina** ao tossir ou rir, ou uma sensação de peso embaixo. É frequente, mas tem tratamento: leia [[leaks|perdas de urina e períneo]].
+- **Perda de urina** ao tossir ou rir, ou uma sensação de peso embaixo. É frequente, mas tem tratamento: leia [[leaks|perdas de urina e assoalho pélvico]].
 - **Choro e humor que muda rápido** nos primeiros dias: é o baby blues. Passa em 2 semanas no máximo.
 
 ## Cuidar de você
-Caminhe assim que tiver vontade. No começo, evite cargas pesadas e abdominais clássicos. Pergunte ao seu profissional de saúde quando começar a contrair suavemente o períneo (os músculos que fecham a bexiga e a vagina): isso depende do seu parto.
+Caminhe assim que tiver vontade. No começo, evite cargas pesadas e abdominais clássicos. Pergunte ao seu profissional de saúde quando começar a contrair suavemente o assoalho pélvico (os músculos que fecham a bexiga e a vagina): isso depende do seu parto.
 
-No Brasil, são recomendadas pelo menos duas consultas depois do parto: uma na primeira semana depois da alta e outra por volta de 30 dias. Pergunte se sessões de fisioterapia para o períneo e a barriga ajudariam você. Diga tudo o que incomoda, mesmo que não perguntem.
+No Brasil, são recomendadas pelo menos duas consultas depois do parto: uma na primeira semana depois da alta e outra por volta de 30 dias. Pergunte se sessões de fisioterapia para o assoalho pélvico e a barriga ajudariam você. Diga tudo o que incomoda, mesmo que não perguntem.
 
 ## Procure atendimento logo se
 - você tem febre, ou corrimento com mau cheiro;
@@ -463,7 +464,7 @@ Cansaço, dor, um corpo diferente e a queda dos hormônios podem reduzir o desej
 - Fale do que você tem vontade e do que não tem. O [[consent|consentimento]] vale também em um casal de longa data.
 
 ## A contracepção, mais cedo do que se pensa
-Uma gravidez é possível **a partir de 3 semanas** depois do nascimento, antes mesmo da volta da menstruação. A amamentação só protege se três condições estiverem reunidas: bebê com menos de 6 meses, amamentação exclusiva dia e noite, e nenhuma menstruação desde o parto. Converse sobre as opções com um profissional de saúde. Uma relação de risco? Veja [[@urgent|Esquecimento ou relação de risco?]].
+Uma gravidez é possível **a partir de 3 semanas** depois do nascimento, antes mesmo da volta da menstruação. A amamentação só protege se três condições estiverem reunidas: bebê com menos de 6 meses, amamentação exclusiva dia e noite (nunca mais de 4 horas entre duas mamadas de dia, 6 horas à noite), e nenhuma menstruação desde o parto. Converse sobre as opções com um profissional de saúde. Uma relação sem proteção? Veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 ## Quando procurar atendimento
 Se as relações ainda doerem 6 a 8 semanas depois do parto, ou mais tarde: tem tratamento. Leia também [[painsex|dor durante a relação sexual]]. Procure atendimento também para um sangramento depois de uma relação.

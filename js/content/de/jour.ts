@@ -26,12 +26,12 @@ export default {
       ['Auch die Haut verändert sich', `Viele bekommen kurz vor oder während der Periode mehr Pickel.`, 'acne'],
     ],
     other: [
-      ['Was ist ein Zyklus?', `Er beginnt am ersten Tag der Periode und endet am Tag vor der nächsten. Bei Erwachsenen dauert er meist zwischen 24 und 38 Tagen. In den ersten Jahren schwankt er stärker.`, 'phases'],
+      ['Was ist ein Zyklus?', `Er beginnt am ersten Tag der Periode und endet am Tag vor der nächsten. Bei Erwachsenen dauert er meist zwischen 21 und 35 Tagen. In den ersten Jahren schwankt er stärker.`, 'phases'],
       ['Dein eigener Rhythmus', `Ein 28-Tage-Zyklus ist ein Durchschnitt, keine Regel. Viele haben kürzere oder längere Zyklen.`, 'phases'],
     ],
     late: [
       ['Eine Verspätung hat viele Ursachen', `Schwangerschaft, Stress, Krankheit, Reise, Gewichtsveränderung oder ein späterer Eisprung. Ein Schwangerschaftstest ist ab dem ersten Tag der Verspätung zuverlässig. Ist er negativ und es kommt nichts, wiederhole ihn ein paar Tage später.`, 'late'],
-      ['Wann du Bilanz ziehen solltest', `Wenn deine Periode drei Monate lang ausbleibt, oder früher, wenn dich etwas beunruhigt, sprich mit einer Ärztin oder einem Arzt. Wenn eine Schwangerschaft möglich ist und du Bauchschmerzen hast oder blutest, geh noch am selben Tag zur Ärztin oder zum Arzt.`, 'amenorrhea'],
+      ['Wann du nachfragen solltest', `Wenn deine Periode drei Monate lang ausbleibt, oder früher, wenn dich etwas beunruhigt, sprich mit einer Ärztin oder einem Arzt. Wenn eine Schwangerschaft möglich ist und du Bauchschmerzen hast oder blutest, geh noch am selben Tag zur Ärztin oder zum Arzt.`, 'amenorrhea'],
     ],
     hormonal: [
       ['Die Blutung in der Pause', `Bei einer Pille, einem Pflaster oder einem Ring kommt die Blutung in der Pause vom Absinken der Hormone. Es ist keine Periode im strengen Sinn.`, 'contraception'],
@@ -63,7 +63,7 @@ export default {
       ['Beiß nicht die Zähne zusammen', `Ein Schmerz, der dir den Tag verdirbt, gehört nicht einfach dazu. Es gibt Lösungen, sprich darüber.`, 'pain'],
     ],
     follicular: [
-      ['Ein guter Moment für eine Bilanz', `Sieh dir deinen letzten Zyklus an: Was ist wiedergekommen? Zwei Minuten genügen, im Verlauf.`, ''],
+      ['Ein guter Moment für einen Rückblick', `Sieh dir deinen letzten Zyklus an: Was ist wiedergekommen? Zwei Minuten genügen, im Verlauf.`, ''],
       ['Füll deinen Vorrat auf', `Periodenprodukte, gewohntes Schmerzmittel, Wechselunterhose: Bereite jetzt vor, was dir letztes Mal gefehlt hat.`, 'protections'],
       ['Lern deine Brüste kennen', `Einige Tage nach der Periode sind die Brüste weniger empfindlich. Im Erwachsenenalter ist das der richtige Moment, sie zu beobachten. Eine Veränderung, die bleibt, zeigst du einer Ärztin oder einem Arzt.`, 'breast'],
     ],

@@ -17,7 +17,7 @@ export default {
     [`Tes règles durent plus de 7 jours`, `Note le premier et le dernier jour. Un ou une médecin peut vérifier que tout va bien et que tu ne manques pas de fer.`, `Cette semaine`],
     [`Plus rien depuis 3 mois`, `Des règles qui sautent un mois, c'est courant au début. Trois mois sans règles, on en parle, surtout si tu manges peu, si tu fais beaucoup de sport ou si tu vis une période difficile.`, `Au bout de 3 mois`],
     [`Pas encore de règles à 15 ans`, `Le plus souvent, ce n'est pas grave, mais un ou une médecin peut vérifier. Si rien n'a commencé à changer dans ton corps, on peut en parler dès 13 ans. Pareil si tes seins ont commencé à pousser il y a plus de 3 ans.`, `À 15 ans, ou dès 13 ans sans aucun signe`],
-    [`De la fièvre avec un tampon ou une coupe`, `Retire la protection tout de suite, préviens un adulte et demande un avis médical le jour même. Avec une forte fièvre, des boutons, des vomissements ou un malaise, appelle le 15 ou le 112, et dis que tu portais un tampon ou une coupe. C'est rare, mais grave.`, `Tout de suite`],
+    [`De la fièvre avec un tampon ou une coupe`, `Retire la protection tout de suite, préviens un adulte et appelle le 15 ou le 112 : dis que tu portais un tampon ou une coupe. C'est rare, mais grave.`, `Tout de suite`],
     [`Quelqu'un te touche sans ton accord`, `Ton corps est à toi, et ce n'est jamais ta faute. Parles-en à un adulte de confiance ; s'il ne t'écoute pas, va voir quelqu'un d'autre. En France, le 119 répond jour et nuit, gratuitement. En danger maintenant, appelle le 17 ou le 112.`, `Dès que tu peux, même longtemps après`],
   ],
   words: [

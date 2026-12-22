@@ -45,10 +45,10 @@ sheetView('export', (sh) => `<h2>${t('Sauvegarder')}</h2>
   <label class="lab" for="ex-pw">${t('Mot de passe de la sauvegarde')}</label>
   <input class="field" id="ex-pw" type="password" autocomplete="new-password" data-in="ex-pw" value="${esc(sh.pw || '')}">
   <div class="row" style="margin-top:8px;gap:4px">${[0, 1, 2, 3].map((i) => `<i style="flex:1;height:5px;border-radius:3px;background:${i < (sh.st || 0) ? ['var(--danger)', 'var(--amber)', 'var(--lilac)', 'var(--mint)'][(sh.st || 1) - 1] : 'var(--line)'}"></i>`).join('')}</div>
-  <p class="small">${[t('Au moins 8 caractères. Une phrase de plusieurs mots est idéale.'), t('Trop faible'), t('Moyen'), t('Bon'), t('Excellent')][sh.st || 0]}</p>
+  <p class="small">${[t('Au moins 8 caractères. Une phrase de plusieurs mots est idéale.'), t('Trop faible'), t('Moyen|mot de passe'), t('Bon'), t('Excellent')][sh.st || 0]}</p>
   <label class="lab" for="ex-pw2">${t('Confirme le mot de passe')}</label>
   <input class="field" id="ex-pw2" type="password" autocomplete="new-password">
-  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <p class="small" style="margin-top:10px">${t('Sans ce mot de passe, personne ne pourra ouvrir la sauvegarde, pas même nous. Note-le bien.')}</p>
   <button class="btn" data-a="ex-go">${icon('down', 20)} ${t('Créer la sauvegarde')}</button>`);
 onInput('ex-pw', (el) => {
@@ -79,7 +79,7 @@ sheetView('import', (sh) => {
     return `<h2>${t('Ouvrir la sauvegarde')}</h2><p class="muted">${esc(sh.name)}</p>
     <label class="lab" for="im-pw">${t('Mot de passe de la sauvegarde')}</label>
     <input class="field" id="im-pw" type="password" autocomplete="current-password" data-enter="im-open" data-autofocus>
-    ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
     <button class="btn" data-a="im-open">${t('Ouvrir')}</button>`;
   }
   if (sh.step === 'restore') {
@@ -102,7 +102,7 @@ sheetView('import', (sh) => {
   return `<h2>${t('Restaurer ou importer')}</h2>
   <p class="muted">${t('Choisis un fichier : une sauvegarde .nacre, ou un export de Flo, Clue, drip ou Apple Santé. Tout se passe sur ton téléphone, rien n\'est envoyé.')}</p>
   <label class="btn" style="margin-top:16px">${icon('up', 20)} ${t('Choisir un fichier')}<input type="file" class="sr" data-in="im-file" accept=".nacre,.json,.csv,.cluedata,.zip,.txt,.xml,application/json,text/csv,application/zip"></label>
-  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <h3>${t('Où trouver ces fichiers ?')}</h3>
   <div class="prose small"><ul>
   <li><b>Clue</b> : ${t('Réglages, puis « Télécharger mes données ». Tu reçois un lien par email.')}</li>
@@ -209,7 +209,7 @@ sheetView('wipe', (sh) => `<h2>${t('Tout supprimer')}</h2>
   <p class="muted">${t('Efface définitivement toutes tes données et tous tes réglages de ce téléphone. C\'est irréversible. Les sauvegardes déjà créées (fichiers .nacre) ne sont pas concernées.')}</p>
   <label class="lab" for="wipe-in">${t('Tape SUPPRIMER pour confirmer')}</label>
   <input class="field" id="wipe-in" autocomplete="off" autocapitalize="characters">
-  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn danger" data-a="wipe-go">${icon('trash', 20)} ${t('Supprimer définitivement')}</button>`);
 on('wipe-go', async () => {
   const v = (document.getElementById('wipe-in') as HTMLInputElement).value.trim().toUpperCase();

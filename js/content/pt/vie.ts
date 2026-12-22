@@ -289,7 +289,7 @@ O que às vezes ajuda:
 - encontrar pessoas que viveram a mesma coisa.
 
 ## Tentar de novo
-Quando você tiver vontade, e os sangramentos tiverem parado. A maioria das pessoas tem depois uma gravidez que corre bem. Depois de dois abortos espontâneos ou mais, você pode pedir uma investigação: veja [[miscarriage|o aborto espontâneo]].
+Quando você tiver vontade, e os sangramentos tiverem parado. A maioria das pessoas tem depois uma gravidez que corre bem. Depois de dois ou três abortos espontâneos, você pode pedir uma investigação: veja [[miscarriage|o aborto espontâneo]].
 
 ## Quando pedir ajuda?
 Procure atendimento no mesmo dia se a dor ou os sangramentos aumentarem, ou se algo preocupar você. Marque uma consulta se a tristeza impede você de viver ou dura mais de duas semanas: não é um prazo para ficar bem, é um momento para não carregar mais isso sem ajuda.
@@ -395,13 +395,13 @@ Menstruação dolorida ou intensa, enxaquecas, deficiência, esporte, profissão
 ## Os meios
 - **[[c_pill|Pílula combinada]] ou [[c_patchring|anel]]** sem pausa: muitas vezes eficaz, com pequenos sangramentos no começo.
 - **[[c_hiud|DIU hormonal]]**: a menstruação diminui muito, e para em uma parte das pessoas.
-- **[[c_injection|Injeção]]**: costuma pará-la, mas pode afetar os ossos se for usada por muito tempo.
+- **[[c_injection|Injeção]]**: a trimestral costuma pará-la, mas pode afetar os ossos se for usada por muito tempo. A mensal costuma deixá-la mais leve ou irregular.
 - **Pílula só de progestagênio, [[c_implant|implante]]**: resultado menos previsível, com sangramentos às vezes irregulares.
 
 Nenhum método garante zero sangramento. Os escapes são mais frequentes nos primeiros meses.
 
 ## E a fertilidade?
-Emendar as cartelas não a prejudica. Depois de parar, ela volta. Depois de uma injeção, essa volta pode levar até um ano.
+Emendar as cartelas não a prejudica. Depois de parar, ela volta. Depois da injeção trimestral, essa volta pode levar um ano, às vezes mais; depois da mensal, costuma levar poucos meses.
 
 ## Antes de começar
 Converse com um profissional de saúde. Diga se você já teve um coágulo, enxaquecas com alterações da visão, pressão alta, uma doença do fígado, se fuma ou se toma outros remédios. Não emende suas cartelas sem ter perguntado como fazer com a sua pílula.
@@ -411,7 +411,7 @@ Converse com um profissional de saúde. Diga se você já teve um coágulo, enxa
 ## Quando voltar à consulta?
 Se os sangramentos duram ou voltam muito, se seu ânimo cai, ou se uma gravidez é possível.
 
-! Panturrilha inchada e dolorida, dor no peito, falta de ar, dor de cabeça repentina ou alteração da visão usando um contraceptivo: ligue para o 192 (SAMU).
+! Panturrilha inchada e dolorida: procure atendimento no mesmo dia. Dor no peito, falta de ar, dor de cabeça repentina ou alteração da visão usando um contraceptivo: ligue para o 192 (SAMU).
 `,
   },
   firstperioddad: {
@@ -421,7 +421,7 @@ Se os sangramentos duram ou voltam muito, se seu ânimo cai, ou se uma gravidez 
 Você nunca menstruou, e sua filha ou seu filho vai menstruar: você pode acompanhar muito bem esse momento. O que mais ajuda é ter alguém calmo por perto, que fale disso sem constrangimento.
 
 ## Antes: preparar
-A primeira menstruação costuma chegar por volta dos 12 anos, às vezes já aos 8, cerca de 2 anos depois que os seios começam a crescer. Não espere esse dia para falar do assunto: veja [[talkteen|falar da menstruação com uma criança]].
+A primeira menstruação costuma chegar por volta dos 12 anos, às vezes já aos 8, cerca de 2 a 3 anos depois que os seios começam a crescer. Não espere esse dia para falar do assunto: veja [[talkteen|falar da menstruação com uma criança]].
 
 Coloque no banheiro, sem discurso, absorventes de dois tamanhos, e talvez uma calcinha menstrual. Prepare também um estojinho para a escola: dois absorventes, uma calcinha, um saquinho. Mostre como colar um absorvente, em uma calcinha limpa.
 

@@ -58,7 +58,7 @@ sheetView('beforeafter', (sh) => {
     <div class="chips" style="margin-top:8px">${SUGG().map((x) => `<button class="chip sm" data-a="ba-sug" data-v="${esc(x)}" aria-pressed="${label === x}">${esc(x)}</button>`).join('')}</div>
     <label class="lab" for="ba-d">${t('Depuis quand ?')}</label>
     <input class="field" type="date" id="ba-d" max="${today()}" value="${date}" data-in="ba-d" data-on="change">
-    ${sh.err ? `<p class="small" style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="ba-save" style="margin-top:14px">${t('Comparer')}</button>
   </section>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;

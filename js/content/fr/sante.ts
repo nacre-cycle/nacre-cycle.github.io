@@ -4,7 +4,7 @@ const a: Arts = {
     t: `Les fibromes`,
     s: `Fréquents, le plus souvent bénins`,
     b: `
-Un fibrome est une boule de muscle qui pousse dans la paroi de l'utérus ou à sa surface. Ce n'est pas un cancer. C'est très courant : environ 1 personne sur 3 ayant un utérus est concernée, surtout entre 30 et 50 ans. Souvent, il y en a plusieurs.
+Un fibrome est une boule de muscle qui pousse dans la paroi de l'utérus ou à sa surface. Ce n'est pas un cancer. C'est très courant, surtout entre 30 et 50 ans. Souvent, il y en a plusieurs.
 
 ## Les signes possibles
 Beaucoup de fibromes ne donnent aucun signe et se découvrent par hasard. D'autres provoquent :

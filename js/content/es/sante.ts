@@ -4,7 +4,7 @@ const a: Arts = {
     t: `Los miomas`,
     s: `Frecuentes, casi siempre benignos`,
     b: `
-Un mioma es una bola de músculo que crece en la pared del útero o en su superficie. No es un cáncer. Es muy común: afecta a alrededor de 1 de cada 3 personas con útero, sobre todo entre los 30 y los 50 años. A menudo hay varios.
+Un mioma es una bola de músculo que crece en la pared del útero o en su superficie. No es un cáncer. Es muy común, sobre todo entre los 30 y los 50 años. A menudo hay varios.
 
 ## Las señales posibles
 Muchos miomas no dan ninguna señal y se descubren por casualidad. Otros provocan:
@@ -30,7 +30,7 @@ Si te molestan, se suele empezar con medicamentos contra el dolor o el sangrado,
 ## Y ahora
 Pide cita si tus reglas se vuelven más abundantes, si sangras entre reglas o si el vientre te molesta. Anota tus sangrados en Nacre y lleva el [[@report|Informe para mi consulta]].
 
-! Un dolor repentino y muy fuerte en la parte baja del vientre, una protección empapada cada hora durante varias horas, o un sangrado que te hace marearte: llama al 112.
+! Un dolor repentino y muy fuerte en la parte baja del vientre, una compresa o un tampón empapado cada hora durante varias horas, o un sangrado que te hace marearte: llama al 112.
 `,
   },
   adenomyosis: {
@@ -102,7 +102,7 @@ Pide cita si un dolor en la parte baja del vientre se repite, si tu vientre sigu
   },
   amenorrhea: {
     t: `Meses sin regla`,
-    s: `Las causas posibles, y cuándo consultar`,
+    s: `Las causas posibles, y cuándo ir al médico`,
     b: `
 Si tu regla ha desaparecido desde hace más de tres meses, hay que buscar la causa. La palabra médica es amenorrea. A menudo es una señal del cuerpo, más que una enfermedad en sí.
 
@@ -118,7 +118,7 @@ El embarazo, la lactancia y la menopausia detienen la regla. Algunos anticoncept
 - ciertos medicamentos;
 - más raramente, una [[poi|insuficiencia ovárica prematura]].
 
-Después de dejar una píldora, el ciclo puede tardar varias semanas en reanudarse. Pasados tres meses, consulta.
+Después de dejar una píldora, el ciclo puede tardar varias semanas en reanudarse. Pasados tres meses, pide cita.
 
 ## Por qué no dejarlo pasar
 Cuando los ovarios están en reposo, el cuerpo puede carecer de estrógenos, hormonas que protegen los huesos. Entonces pueden debilitarse, sobre todo en la adolescencia, cuando se construye el esqueleto.
@@ -240,7 +240,7 @@ Anota los días con dolor en Nacre: verás enseguida si el dolor sigue tu ciclo.
 - el dolor no tiene relación con el ciclo, dura o empeora;
 - ha habido cánceres de mama en tu familia.
 
-Un pecho caliente, hinchado, de color cambiado, o una fiebre alta: consulta ese mismo día. Para aprender a conocer tus pechos, lee [[breast|su artículo]].
+Un pecho caliente, hinchado, de color cambiado, o una fiebre alta: ve al médico ese mismo día. Para aprender a conocer tus pechos, lee [[breast|su artículo]].
 `,
   },
   acne: {
@@ -374,7 +374,7 @@ La vulva es toda la parte exterior de los genitales. Cuando pica o escuece, se p
 
 ## Las causas frecuentes
 - **Una candidiasis**: picor y flujo blanco espeso, como leche cuajada.
-- **Una irritación**: jabón, perfume, protecciones, ropa ajustada.
+- **Una irritación**: jabón, perfume, compresas, ropa ajustada.
 - **Otra infección**: flujo amarillo, verde, espumoso o que huele fuerte. Mira [[infections|el artículo sobre las infecciones]].
 - **Una sequedad** relacionada con las hormonas, por ejemplo después de la menopausia.
 - **Una enfermedad de la piel**: eccema, psoriasis o liquen escleroso. Este da placas blancas que pican. No es contagioso y se trata con una crema con receta.
@@ -387,7 +387,7 @@ Un dolor que dura desde hace al menos tres meses sin causa precisa se llama vulv
 - algodón, ropa holgada;
 - ningún producto perfumado.
 
-Si reconoces una candidiasis que ya has tenido, la farmacia puede aconsejarte un tratamiento. Antes de los 16 años, en caso de embarazo, de lactancia o de diabetes, consulta primero. La mejoría suele tardar uno o dos días.
+Si reconoces una candidiasis que ya has tenido, la farmacia puede aconsejarte un tratamiento. Antes de los 16 años, en caso de embarazo, de lactancia o de diabetes, pide cita primero. La mejoría suele tardar uno o dos días.
 
 ## Cuándo hablarlo
 Pide cita si:
@@ -398,7 +398,7 @@ Pide cita si:
 - ves una placa blanca, un bulto, ampollas o una herida;
 - piensas en una infección de transmisión sexual: mira [[sti|las ITS]].
 
-Consulta ese mismo día si hay embarazo, si también te duele el vientre, o si orinar escuece. Enseñar la vulva puede intimidar. Puedes ir con alguien y decir que pare en cualquier momento.
+Ve al médico ese mismo día si hay embarazo, si también te duele el vientre, o si orinar escuece. Enseñar la vulva puede intimidar. Puedes ir con alguien y decir que pare en cualquier momento.
 `,
   },
   leaks: {
@@ -463,7 +463,7 @@ Evita empujar en el baño, trata el estreñimiento y la tos, pregunta cómo carg
 ## Y ahora
 Pide cita si notas un bulto o una pesadez, aunque sea leve. No es una urgencia, pero no hace falta esperar años.
 
-Consulta pronto si el bulto se queda fuera de forma permanente o si sangra. Si ya no consigues orinar en absoluto, ve a urgencias ese mismo día.
+Pide cita pronto si el bulto se queda fuera de forma permanente o si sangra. Si ya no consigues orinar en absoluto, ve a urgencias ese mismo día.
 `,
   },
 };

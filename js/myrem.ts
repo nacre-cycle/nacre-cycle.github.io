@@ -59,7 +59,7 @@ sheetView('myrem', (sh) => {
     ${rep === 'cycle'
     ? `<div class="stepper" style="margin-top:12px"><button class="glass" data-a="mr-cd" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-label="${t('Jour {n}', { n: sh.cd || 1 })}">${sh.cd || 1}</output><button class="glass" data-a="mr-cd" data-d="1" aria-label="${t('Plus')}">+</button></div>`
     : `<input class="field" type="date" id="mr-date" min="${T}" value="${sh.date || T}" data-in="mr-date" data-on="change" style="margin-top:12px" aria-label="${rep === 'none' ? t('Date') : t('À partir du')}">`}
-    ${sh.err ? `<p class="small" style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="mr-add" style="margin-top:14px">${t('Ajouter le rappel')}</button>
   </section>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;

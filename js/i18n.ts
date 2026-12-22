@@ -54,6 +54,7 @@ export function t(key: string, p?: Record<string, string | number>): string {
   if (lang === 'fr') s = s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!])/g, '\u00a0$1');
   // Italien : « l'8 gennaio », « dall'11 », pas « il 8 » (0.81.3).
   else if (lang === 'it') s = elide(s);
+  if (lang === 'en' || lang === 'pt' || lang === 'it') s = s.replace(/(\d) %/g, '$1%');
   return s;
 }
 export const elide = (s: string) => s.replace(/(^|[^\p{L}])(il|dal|al|del|nel|sul) (?=(?:8|11)(?![\d.,:/]))/giu, (_, p, w) => p + ({ il: 'l\'', dal: 'dall\'', al: 'all\'', del: 'dell\'', nel: 'nell\'', sul: 'sull\'' } as Record<string, string>)[w.toLowerCase()].replace(/^./, (c) => (w[0] === w[0].toUpperCase() ? c.toUpperCase() : c)));
@@ -63,7 +64,8 @@ export const elide = (s: string) => s.replace(/(^|[^\p{L}])(il|dal|al|del|nel|su
 export const tn = (n: number, one: string, many: string) => t((lang === 'fr' || lang === 'pt' ? Math.abs(n) < 2 : Math.abs(n) === 1) ? one : many, { n });
 
 /** Français : « 1er janvier », pas « 1 janvier » (0.70.47). */
-const er = (x: string) => (lang === 'fr' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11er ') : x);
+/** Italien « 1° novembre », portugais du Brésil « 1º de novembro ». */
+const er = (x: string) => (lang === 'fr' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11er ') : lang === 'it' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11° ') : lang === 'pt' ? x.replace(/(^|\s)1 (?=de )/u, '$11º ') : x);
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang], o);
 /** « jeudi 19 décembre » */
 export const fmtLong = (s: string) => cap(er(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s))));
@@ -89,7 +91,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** « Entre le 3 et le 7 janvier » : le premier jour sans le mois s'il est le même (sauf en anglais). */
 export function fmtRange(a: string, b: string) {
   const same = a.slice(0, 7) === b.slice(0, 7);
-  const left = same && lang !== 'en' ? (lang === 'fr' && a.endsWith('-01') ? '1er' : String(parse(a).getDate()) + (lang === 'de' ? '.' : '')) : fmtDM(a);
+  const left = same && lang !== 'en' ? (a.endsWith('-01') && ['fr', 'it', 'pt'].includes(lang) ? ({ fr: '1er', it: '1°', pt: '1º' } as Record<string, string>)[lang] : String(parse(a).getDate()) + (lang === 'de' ? '.' : '')) : fmtDM(a);
   return t('Entre le {a} et le {b}', { a: left, b: fmtDM(b) });
 }
 

@@ -26,7 +26,7 @@ export default {
       ["Skin changes too", `Many people see more spots just before or during their period.`, 'acne'],
     ],
     other: [
-      ["What is a cycle?", `It starts on the first day of your period and ends the day before the next one. In adults, it most often lasts between 24 and 38 days. In the first years, it varies more.`, 'phases'],
+      ["What is a cycle?", `It starts on the first day of your period and ends the day before the next one. In adults, it most often lasts between 21 and 35 days. In the first years, it varies more.`, 'phases'],
       ["Your own rhythm", `A 28-day cycle is an average, not a rule. Many people have shorter or longer cycles.`, 'phases'],
     ],
     late: [

@@ -12,7 +12,7 @@ In der Pubertät wird dein Körper nach und nach zu einem erwachsenen Körper. S
 - **Du wächst**, nimmst zu, und deine Hüften können breiter werden. Das ist so vorgesehen: Der Körper braucht es.
 - **Haut und Geruch** verändern sich: Pickel, stärkeres Schwitzen.
 - **Klarer oder weißer Ausfluss** kann dazukommen. Er reinigt die Scheide.
-- **Die erste Periode** kommt etwa 2 bis 3 Jahre nach dem Beginn des Brustwachstums, oft mit 12 oder 13 Jahren.
+- **Die erste Periode** kommt etwa 2 Jahre nach dem Beginn des Brustwachstums, oft mit 12 oder 13 Jahren.
 
 Die Reihenfolge kann anders sein. Etwas früher oder später dran zu sein als andere ist meistens harmlos und sagt nichts über deinen Wert.
 
@@ -149,7 +149,7 @@ Ohne Periode bildet der Körper oft weniger Östrogene, also Hormone, die die Kn
 > Gut zu wissen: Mit der Pille blutet man regelmäßig, aber das beweist nicht, dass dein Zyklus funktioniert. Sie kann das Problem verdecken.
 
 ## Und jetzt
-- Vereinbare einen Termin, wenn deine Periode seit 3 Monaten fehlt, wenn sie deutlich seltener kommt oder nach einem Ermüdungsbruch. Auch wenn du viel Sport machst und mit 14 noch keine Periode hattest. Die Sportmedizin kennt sich damit gut aus.
+- Vereinbare einen Termin, wenn deine Periode seit 3 Monaten fehlt, wenn sie deutlich seltener kommt oder nach einem Ermüdungsbruch. Auch wenn du viel Sport machst und mit 14 noch keine Periode hattest, also früher als mit den sonst üblichen 15 Jahren. Die Sportmedizin kennt sich damit gut aus.
 - Mach einen Test, wenn eine Schwangerschaft möglich ist.
 - Sag, was du isst, wie viel du trainierst und wann du Ruhetage hast.
 

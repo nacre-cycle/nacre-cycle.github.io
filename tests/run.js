@@ -177,8 +177,8 @@ ok(/^\d+\.\d+\.\d+$/.test(APP_VERSION), 'version x.y.z');
 /* ---------- Alertes ---------- */
 const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
 {
-  const { s, last } = make([22, 22, 23]);
-  ok(ids(s, addDays(last, 3)).includes('A1'), 'A1 cycles courts (< 24 j, 2 fois)');
+  const { s, last } = make([20, 20, 19]);
+  ok(ids(s, addDays(last, 3)).includes('A1'), 'A1 cycles courts (< 21 j, 2 fois)');
   const teen = make([22, 22, 23], { birthYear: 2012 });
   ok(!ids(teen.s, addDays(teen.last, 3)).includes('A1'), 'A1 : seuil ado à 21 jours');
   const l = make([40, 41, 30]);

@@ -4,7 +4,7 @@ const a: Arts = {
     t: `Os miomas`,
     s: `Frequentes, quase sempre benignos`,
     b: `
-Um mioma é uma bola de músculo que cresce na parede do útero ou na sua superfície. Não é câncer. É muito comum: cerca de 1 em cada 3 pessoas que têm útero tem miomas, principalmente entre 30 e 50 anos. Muitas vezes há mais de um.
+Um mioma é uma bola de músculo que cresce na parede do útero ou na sua superfície. Não é câncer. É muito comum, principalmente entre 30 e 50 anos. Muitas vezes há mais de um.
 
 ## Os sinais possíveis
 Muitos miomas não causam nenhum sinal e são descobertos por acaso. Outros provocam:
@@ -402,7 +402,7 @@ Procure atendimento no mesmo dia em caso de gravidez, se você também tem dor n
 `,
   },
   leaks: {
-    t: `Perdas de urina e o períneo`,
+    t: `Perdas de urina e o assoalho pélvico`,
     s: `Comuns, e muitas vezes melhoráveis`,
     b: `
 Perder um pouco de urina ao rir, ao correr ou antes de chegar ao banheiro é comum, e não só com a idade. Muitas pessoas não têm coragem de falar. No entanto, soluções simples muitas vezes melhoram a situação.
@@ -413,7 +413,7 @@ Perder um pouco de urina ao rir, ao correr ou antes de chegar ao banheiro é com
 
 Pode-se ter os dois. Gravidez, parto, menopausa, prisão de ventre, tosse ou esportes com saltos podem ter um papel. Uma infecção também: se arde, leia [[cystitis|o artigo sobre cistite]].
 
-## O que é o períneo?
+## O que é o assoalho pélvico?
 É o conjunto dos músculos que fecham a parte de baixo da bacia. Para senti-lo, imagine que você segura um gás e uma vontade de urinar. Não encolha a barriga e continue respirando.
 
 Um exercício simples: contraia por dois segundos, relaxe completamente, repita dez vezes. Com o tempo, tente segurar por mais tempo. No banheiro, deixe a urina sair sem cortar o jato. Muitas vezes são necessários alguns meses para ver efeito.
@@ -425,21 +425,21 @@ Um exercício simples: contraia por dois segundos, relaxe completamente, repita 
 - pergunte quais esportes adaptar, em vez de parar de se mexer.
 
 ## E agora
-Fale com um profissional de saúde, médico ou enfermeiro obstetra, assim que isso incomodar. A reabilitação do períneo costuma ser o primeiro tratamento. Você pode recusar um procedimento ou pedir outro método. Depois existem outras opções: pessário, remédios para a urgência, às vezes uma cirurgia.
+Fale com um profissional de saúde, médico ou enfermeiro obstetra, assim que isso incomodar. A reabilitação do assoalho pélvico costuma ser o primeiro tratamento. Você pode recusar um procedimento ou pedir outro método. Depois existem outras opções: pessário, remédios para a urgência, às vezes uma cirurgia.
 
-Antes da consulta, anote por alguns dias o que você bebe e quando ocorrem as perdas. A sensação de uma bola na vagina pode indicar um [[prolapse|prolapso dos órgãos pélvicos]].
+Antes da consulta, anote por alguns dias o que você bebe e quando ocorrem as perdas. A sensação de peso ou de algo saindo pela vagina pode indicar um [[prolapse|prolapso dos órgãos pélvicos]].
 
 ! Perda ou bloqueio para urinar surgidos de repente, com pernas fracas ou a região entre as pernas dormente: ligue para o 192 (SAMU).
 `,
   },
   prolapse: {
     t: `O prolapso dos órgãos pélvicos`,
-    s: `Uma sensação de bola, e soluções`,
+    s: `Uma sensação de peso, e soluções`,
     b: `
 O prolapso dos órgãos pélvicos é quando a bexiga, o útero ou o reto desce e pressiona dentro da vagina. É incômodo, mas raramente perigoso, e evolui devagar. Fala-se pouco disso, embora existam tratamentos que aliviam bem.
 
 ## Os sinais possíveis
-- sensação de peso ou de bola na vagina, muitas vezes mais forte à noite ou em pé;
+- sensação de peso ou de algo saindo pela vagina, muitas vezes mais forte à noite ou em pé;
 - um abaulamento que você vê ou toca;
 - [[leaks|perdas de urina]], ou dificuldade para esvaziar a bexiga;
 - prisão de ventre;
@@ -454,16 +454,16 @@ Os músculos e ligamentos que seguram os órgãos se afrouxam. A idade, a menopa
 Sem incômodo, basta acompanhar. Se houver, em geral começa-se sem cirurgia:
 
 - **a reabilitação**, com um fisioterapeuta ou um enfermeiro obstetra;
-- **o pessário**, um dispositivo colocado na vagina para sustentar os órgãos. Ele alivia a sensação de bola na maioria dos casos, e muitas vezes você pode aprender a colocar e retirar;
+- **o pessário**, um dispositivo colocado na vagina para sustentar os órgãos. Ele alivia a sensação de peso na maioria dos casos, e muitas vezes você pode aprender a colocar e retirar;
 - **a cirurgia**, se o resto não bastar. O prolapso pode voltar depois.
 
 ## No dia a dia
 Evite fazer força no banheiro, trate a prisão de ventre e a tosse, pergunte como carregar peso e continue se mexendo. O cigarro provoca tosse: parar também ajuda.
 
 ## E agora
-Marque uma consulta se você sentir uma bola ou um peso, mesmo leve. Não é urgência, mas não adianta esperar anos.
+Marque uma consulta se você sentir um peso ou algo saindo pela vagina, mesmo leve. Não é urgência, mas não adianta esperar anos.
 
-Procure atendimento logo se a bola ficar para fora o tempo todo ou se sangrar. Se você não conseguir mais urinar, vá ao pronto-socorro no mesmo dia.
+Procure atendimento logo se algo ficar para fora o tempo todo ou se sangrar. Se você não conseguir mais urinar, vá ao pronto-socorro no mesmo dia.
 `,
   },
 };

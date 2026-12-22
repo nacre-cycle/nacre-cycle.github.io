@@ -30,7 +30,7 @@ function scalar(f: string, v: any): string {
     case 'flow': return nv(t('Flux'), flowLabel(v as Flow));
     case 'pain': return nv(t('Douleur'), painLabel(v));
     case 'painImpact': return nv(t('Journée'), impactLabel(v));
-    case 'sleep': return nv(t('Sommeil'), three(t('Mauvais'), t('Moyen'), t('Bon'))(v));
+    case 'sleep': return nv(t('Sommeil'), three(t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil'))(v));
     case 'energy': return nv(t('Énergie'), three(t('Basse'), t('Moyenne'), t('Haute'))(v));
     case 'stress': return nv(t('Stress'), three(t('Faible'), t('Moyen'), t('Élevé'))(v));
     case 'libido': return nv(t('Libido'), three(t('Basse'), t('Habituelle'), t('Haute'))(v));
@@ -86,7 +86,7 @@ const read = (q: string): Said => {
 };
 
 /* ---------- Réponses ---------- */
-const ans = (title: string, text: string, link = '') => `<section class="card glass say-ans" role="status"><h3>${title}</h3><p class="muted" style="margin:0">${text}</p>${link}</section>`;
+const ans = (title: string, text: string, link = '') => `<section class="card glass say-ans" data-say><h3>${title}</h3><p class="muted" style="margin:0">${text}</p>${link}</section>`;
 const go = (label: string, attrs: string) => `<button class="link" data-a="open" ${attrs}>${label}</button>`;
 
 /** Jours où quelque chose est noté, sur les 12 derniers mois. */
@@ -121,7 +121,7 @@ function answer(ask: Ask): string {
     const w = chanceWithin(a, 7);
     if (a.late > 0) return s.profile.mode === 'perimenopause' ? ans(t('Elles tardent : à cette période, les cycles s\'espacent souvent.'), t('Elles étaient attendues {r}.', { r: low(nextText(a)) }), go(t('Ma périménopause'), 'data-sheet="perilog"')) : ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(nextText(a)) }) + (w !== null ? ' ' + t('Si tu n\'es pas enceinte : {o} qu\'elles arrivent d\'ici une semaine.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
     const d = diff(T, a.next.from);
-    return ans(ask.k === 'late' ? t('Non, pas de retard') : nextText(a), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(nextText(a)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
+    return ans(ask.k === 'late' ? t('D\'après tes notes, pas encore de retard') : nextText(a), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(nextText(a)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
   }
   if (ask.k === 'last') {
     const p = a.periods[a.periods.length - 1];

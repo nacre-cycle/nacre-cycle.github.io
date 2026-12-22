@@ -111,7 +111,7 @@ sheetView('cyclelab', (sh) => {
     <div class="cl-head"><span class="cl-day" id="cl-day">${t('Jour {n}', { n: Math.floor(d) })}</span>${now ? `<button class="link" data-a="cl-now" data-v="${now}">${t('Aujourd\'hui')}</button>` : ''}</div>
     <svg class="cl-svg" viewBox="22 40 276 170" role="img" aria-label="${t('Schéma de l\'utérus et des ovaires au fil du cycle')}">${STATIC}<g id="cl-scene">${scene(m, d)}</g></svg>
     <svg class="cl-horm" viewBox="0 0 ${h.W} ${h.H}" width="100%" aria-hidden="true"><rect x="${h.x(0)}" y="0" width="${(h.x(m.per - 1) - h.x(0)).toFixed(1)}" height="${h.H}" rx="6" fill="var(--rose)" opacity=".12"/><rect x="${h.x(m.ov - 6).toFixed(1)}" y="0" width="${(h.x(m.ov) - h.x(m.ov - 6)).toFixed(1)}" height="${h.H}" rx="6" fill="var(--lilac)" opacity=".14"/>${h.svg}<line id="cl-cur" x1="${cursor(m, d)}" x2="${cursor(m, d)}" y1="1" y2="${h.H - 1}" class="hNow"/></svg>
-    <div class="cl-ctl"><button class="iconbtn" id="cl-play" data-a="cl-play" aria-label="${t('Lancer l\'animation')}">${PLAY}</button><input type="range" id="cl-range" min="1" max="${m.len}" step="0.1" value="${d}" data-in="cl-range" aria-label="${t('Jour du cycle')}" aria-valuetext="${t('Jour {n}', { n: Math.floor(d) })}"></div>
+    <div class="cl-ctl"><button class="iconbtn" id="cl-play" data-a="cl-play" aria-label="${t('Lancer l\'animation')}">${PLAY}</button><input type="range" id="cl-range" min="1" max="${m.len}" step="1" value="${Math.round(d)}" data-in="cl-range" aria-label="${t('Jour du cycle')}" aria-valuetext="${t('Jour {n}', { n: Math.floor(d) })}"></div>
     <p class="hleg small"><span><i class="hE"></i>${t('Œstrogènes')}</span><span><i class="hP"></i>${t('Progestérone')}</span><span><i class="hL"></i>${t('LH')}</span></p>
     <section class="card glass cl-info" id="cl-info" aria-live="polite">${info(m, d)}</section>
     <p class="small">${pill ? t('Ce schéma montre un cycle sans traitement hormonal. Avec le tien, il peut être très différent : selon la méthode, l\'ovulation peut être bloquée.') : a.kind === 'normal' && a.lastStart && phaseKnown(S.state, a) ? t('Recalé sur ta durée de cycle ({n} jours). Schéma simplifié et courbe type : ce ne sont pas tes valeurs.', { n: m.len }) : t('Exemple d\'un cycle de 28 jours. Schéma simplifié et courbe type : chaque corps varie.')}</p>
@@ -126,6 +126,7 @@ function stop() {
   raf = 0;
   const b = document.getElementById('cl-play');
   if (b) { b.innerHTML = PLAY; b.setAttribute('aria-label', t('Lancer l\'animation')); }
+  document.getElementById('cl-info')?.setAttribute('aria-live', 'polite');
 }
 /** Met à jour seulement ce qui bouge. */
 function draw(m: Model, d: number, slider = true) {
@@ -147,7 +148,7 @@ on('cl-play', (el) => {
   const m = model();
   let d = Number((document.getElementById('cl-range') as HTMLInputElement).value), last = 0;
   if (d >= m.len - 0.2) d = 1;
-  el.innerHTML = PAUSE; el.setAttribute('aria-label', t('Mettre en pause'));
+  el.innerHTML = PAUSE; document.getElementById('cl-info')?.setAttribute('aria-live', 'off'); el.setAttribute('aria-label', t('Mettre en pause'));
   shown = -1;
   const step = (ts: number) => {
     if (!document.getElementById('cl-scene')) { raf = 0; return; }

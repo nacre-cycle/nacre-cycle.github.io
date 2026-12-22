@@ -5,6 +5,11 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.103', [
+    t('Tous les textes de santé relus ensemble : mêmes repères partout, et l\'urgence annoncée au même moment sur chaque écran.'),
+    t('Nacre se lit mieux avec un lecteur d\'écran, et ses boutons sont plus faciles à voir et à toucher.'),
+    t('« Dis-le à Nacre » comprend mieux les mots de tous les jours, et ne confond plus une douleur de règles avec un saignement.'),
+  ]],
   ['0.102', [
     t('Ma santé, en clair : dis ce que tu sais déjà (endométriose, migraine, tension…), et Nacre adapte tes lectures, tes questions de consultation et ses mises en garde.'),
     t('Mes premières règles : ce qui est normal, quand en parler, comment faire et quoi dire.'),

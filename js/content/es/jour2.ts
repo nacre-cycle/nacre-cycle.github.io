@@ -4,8 +4,8 @@ export default {
   body: {
     period: [
       [`La espalda también duele`, `Los cólicos no siempre se quedan en el vientre. Pueden llegar hasta la espalda y los muslos.`, 'painrelief'],
-      [`Coágulos en la compresa`, `Un coágulo es sangre que se ha espesado. Si es más grande que una moneda de 2 €, o si cambias de protección cada 1 o 2 horas, habla con un médico o una médica.`, 'heavy'],
-      [`Un olor ligero`, `Un olor ligero es normal, y cambia a lo largo del ciclo. No hay nada que tapar. Un olor fuerte y nuevo, en cambio, se consulta con un médico o una médica.`, 'hygiene'],
+      [`Coágulos en la compresa`, `Un coágulo es sangre que se ha espesado. Si es más grande que una moneda de 2 €, o si cambias de compresa o tampón cada 1 o 2 horas, habla con un médico o una médica.`, 'heavy'],
+      [`Un olor ligero`, `Un olor ligero es normal, y cambia a lo largo del ciclo. No hay nada que tapar. Un olor fuerte y nuevo, en cambio, se comenta con un médico o una médica.`, 'hygiene'],
       [`Dos días o siete`, `La regla dura por lo general de 2 a 7 días. Dos personas de la misma edad pueden, por tanto, vivir reglas muy distintas. Si pasa de 7 días, pide una valoración.`, 'phases'],
       [`El ánimo puede remontar`, `Cuando el bajón está ligado al ciclo, suele calmarse en los primeros días de la regla. Si se queda, también merece que te ocupes de él.`, 'pms'],
       [`Cuando los cólicos despiertan`, `El dolor puede cortar las primeras noches de la regla. Si te despierta a menudo, coméntalo: tiene tratamiento.`, 'pain'],
@@ -68,7 +68,7 @@ export default {
       [`Una vagina más seca`, `Después del nacimiento, las hormonas bajan. La vagina suele estar más seca, sobre todo durante la lactancia. Un lubricante ayuda mucho.`, 'postsex'],
     ],
     perimenopause: [
-      [`Reglas que cambian de fuerza`, `Más ligeras un mes, más fuertes el siguiente: es común en esta etapa. Si empapas una protección cada hora durante varias horas, ve a urgencias.`, 'peri'],
+      [`Reglas que cambian de fuerza`, `Más ligeras un mes, más fuertes el siguiente: es común en esta etapa. Si empapas una compresa o un tampón cada hora durante varias horas, ve a urgencias.`, 'peri'],
       [`La palabra en la punta de la lengua`, `Buscar palabras o las llaves pasa a menudo en torno a la menopausia. Las hormonas y las noches cortadas también afectan a la atención.`, 'menomind'],
       [`En vela a las tres`, `Entre 4 y 7 de cada 10 personas con menopausia duermen mal. No es solo la edad, y hay soluciones.`, 'menosleep'],
       [`Una sequedad que se instala`, `Cuando bajan los estrógenos, la vagina y la vulva se vuelven más finas y más secas. Rara vez se pasa solo, pero tiene tratamiento a cualquier edad.`, 'vagdry'],
@@ -84,7 +84,7 @@ export default {
     period: [
       [`Un masaje en círculos`, `Un masaje suave en el vientre o en la parte baja de la espalda puede aliviar. Prueba unos minutos, con las manos calientes.`, 'painrelief'],
       [`No esperes a lo peor`, `Si hay un analgésico que te va bien, actúa mejor desde el principio del dolor. Sigue el prospecto. Si hay embarazo, o es posible, nada de antiinflamatorios sin consejo médico.`, 'painrelief'],
-      [`Cuenta un día`, `Un solo día, cuenta tus protecciones y anota si estaban llenas. En la consulta, ese número dice más que «mucho».`, 'iron'],
+      [`Cuenta un día`, `Un solo día, cuenta tus compresas o tampones y anota si estaban llenos. En la consulta, ese número dice más que «mucho».`, 'iron'],
       [`El té, entre comidas`, `Durante la comida, el té y el café frenan la absorción del hierro de los vegetales. Déjalos para más tarde.`, 'food'],
       [`Una frase ya preparada`, `¿Necesitas salir de clase o de una reunión? «Tengo que salir, es por un tema de salud.» Con eso basta.`, 'work'],
       [`Tienes derecho a descansar`, `Moverse es posible, no obligatorio. Cancelar un entrenamiento en un día difícil no borra los demás.`, 'swim'],
@@ -92,7 +92,7 @@ export default {
     follicular: [
       [`Lentejas y limón`, `La vitamina C ayuda a absorber el hierro de los vegetales. Lentejas con limón, garbanzos con pimiento: sencillo y eficaz.`, 'food'],
       [`Tres veces por semana`, `Contra los cólicos, el efecto del deporte se nota sobre todo cuando te mueves todo el mes, unas tres veces por semana. Elige lo que te divierta.`, 'painrelief'],
-      [`Probar otra protección`, `Unas bragas menstruales para la noche, por ejemplo. Compara con calma, y compra solo unas para empezar.`, 'pantypads'],
+      [`Probar otro producto`, `Unas bragas menstruales para la noche, por ejemplo. Compara con calma, y compra solo unas para empezar.`, 'pantypads'],
       [`Anota también los días buenos`, `Para saber si tu ánimo sigue tu ciclo, hacen falta las dos mitades de la historia. Basta una palabra, aunque todo vaya bien.`, 'pmdd'],
       [`Noches a horas fijas`, `Unos horarios regulares ayudan a dormir mejor durante todo el ciclo. Empieza por la hora de levantarte.`, 'sleep'],
       [`Pide esa cita`, `La que llevas tiempo dejando para luego. Reglas difíciles, una duda, anticoncepción: no hace falta esperar a que vaya mal.`, 'firstgyn'],
@@ -122,12 +122,12 @@ export default {
     ],
     late: [
       [`¿Qué ha cambiado?`, `Un viaje, exámenes, una enfermedad, un tratamiento nuevo: repasa las últimas semanas. Anótalo, ayuda a entender.`, 'late'],
-      [`Mantén tu protección`, `Un embarazo puede seguir siendo posible incluso sin regla. Si no lo quieres, sigue con tu anticonceptivo.`, 'amenorrhea'],
+      [`Mantén tu anticonceptivo`, `Un embarazo puede seguir siendo posible incluso sin regla. Si no lo quieres, sigue con tu anticonceptivo.`, 'amenorrhea'],
       [`Comer lo suficiente, moverte un poco`, `Después de una etapa de estrés, empieza por lo más sencillo: una comida de verdad, un paseo corto, una persona con quien hablar.`, 'stress'],
     ],
     hormonal: [
-      [`DIU: notar los hilos`, `Una vez al mes, puedes comprobar que notas los hilos, sin tirar de ellos. Si ya no los encuentras, usa preservativo y consulta.`, 'strings'],
-      [`Implante: tócate el brazo`, `Cada dos semanas, comprueba con la yema de los dedos que está en su sitio. Si ya no lo notas, consulta pronto y usa preservativo.`, 'c_implant'],
+      [`DIU: notar los hilos`, `Una vez al mes, puedes comprobar que notas los hilos, sin tirar de ellos. Si ya no los encuentras, usa preservativo y pide cita.`, 'strings'],
+      [`Implante: tócate el brazo`, `Cada dos semanas, comprueba con la yema de los dedos que está en su sitio. Si ya no lo notas, pide cita pronto y usa preservativo.`, 'c_implant'],
       [`Cuenta también las plantas`, `La hierba de San Juan puede hacer menos eficaces la píldora o el implante. Antes de cualquier planta o medicamento, pregunta en la farmacia.`, 'c_pill'],
       [`Una alarma que viaja`, `Si cambias de huso horario, lo que cuenta para la píldora es el intervalo entre dos tomas. Deja una alarma puesta con la hora de salida.`, 'travel'],
       [`Anota la fecha de cambio`, `Un DIU o un implante se cambia después de unos años. ¿No recuerdas la fecha? Pregunta a la persona que te lo puso.`, 'c_hiud'],
@@ -166,7 +166,7 @@ export default {
     [`Un órgano casi escondido`, `Solo se ve una pequeña parte del clítoris. El resto está dentro del cuerpo, alrededor de la vagina.`, 'pleasure'],
     [`Lesiones pequeñas, gran dolor`, `En la endometriosis, la fuerza del dolor no dice cuánto se ha extendido la enfermedad. Algunas personas no tienen ningún dolor.`, 'endometriosis'],
     [`Quistes que no lo son`, `En el SOP, la ecografía muestra pequeños folículos que han dejado de crecer. Por eso el nombre de este síndrome es engañoso.`, 'pcos'],
-    [`El día 14 no es una norma`, `La ovulación se cuenta más bien al revés: a menudo, 12 a 14 días antes de la siguiente regla. En un ciclo largo, llega por tanto más tarde.`, 'phases'],
+    [`El día 14 no es una norma`, `La ovulación se cuenta más bien al revés: a menudo, de 12 a 16 días antes de la siguiente regla. En un ciclo largo, llega por tanto más tarde.`, 'phases'],
     [`¿Vulva o vagina?`, `La vulva es lo que se ve por fuera. La vagina es el conducto de dentro. Las dos palabras se confunden a menudo.`, 'vulvalook'],
     [`¿Un embarazo durante la regla?`, `Es posible. Los espermatozoides sobreviven unos cinco días, y la ovulación a veces llega pronto.`, 'periodsex'],
     [`Un virus de lo más corriente`, `Unas 8 de cada 10 personas se encuentran con un virus del papiloma humano en su vida. Casi siempre, el cuerpo se deshace de él sin ninguna señal.`, 'hpv'],
@@ -178,7 +178,7 @@ export default {
     [`Un reflejo, no una elección`, `En el vaginismo, los músculos que rodean la vagina se aprietan solos. No es falta de ganas, y tiene tratamiento.`, 'painsex'],
     [`Una mariposa en el cuello`, `El tiroides tiene esa forma. Demasiado lento o demasiado rápido, puede alterar la regla.`, 'thyroid'],
     [`El tabaco adelanta la menopausia`, `De media, llega unos dos años antes en las personas que fuman.`, 'alcohol'],
-    [`Los miomas, muy comunes`, `Afectan a alrededor de 1 de cada 3 personas con útero. No son cánceres, y muchos no dan ninguna señal.`, 'fibroids'],
+    [`Los miomas, muy comunes`, `Muchas personas tienen alguno a lo largo de la vida, sobre todo entre los 30 y los 50 años. No son cánceres, y muchos no dan ninguna señal.`, 'fibroids'],
     [`Andrógenos para todo el mundo`, `Todos los cuerpos fabrican estas hormonas, como la testosterona. Lo que cambia es la cantidad y la forma en que el cuerpo reacciona.`, 'hairs'],
     [`La piel pide paciencia`, `Un tratamiento contra el acné tarda al menos dos meses en mostrar sus primeros resultados.`, 'acne'],
     [`¿Ganas de masticar hielo?`, `Estas ganas acompañan a veces a una falta de hierro. Si además hay un cansancio que dura, habla con un médico o una médica.`, 'iron'],

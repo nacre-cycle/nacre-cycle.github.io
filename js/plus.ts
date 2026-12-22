@@ -133,7 +133,7 @@ sheetView('compare', (sh) => {
   ${plus && syms.length ? `<p class="plab" style="margin:14px 2px 6px">${t('Montrer un symptôme')}</p><div class="chips">${syms.map(([k]) => `<button class="chip sm" data-a="cmp-sym" data-v="${esc(k)}" aria-pressed="${focus === k}">${esc(symLabel(k))}</button>`).join('')}</div>` : ''}
   ${lens.length ? `<div class="stats three" style="margin-top:14px">
     <div class="stat glass"><b>${avg(lens)}</b><span>${t('jours en moyenne')}</span></div>
-    <div class="stat glass"><b>${spread}</b><span>${t('jours d\'écart max')}</span></div>
+    <div class="stat glass"><b>${spread}</b><span>${spread === 1 ? t('jour d\'écart max') : t('jours d\'écart max')}</span></div>
     <div class="stat glass"><b>${avg(pl)}</b><span>${t('jours de règles')}</span></div></div>
     <p class="small" style="margin-top:10px">${spread <= 7 ? t('Tes cycles sont réguliers : moins de 8 jours d\'écart entre le plus court et le plus long.') : spread <= 9 ? t('Tes cycles varient un peu, ce qui reste courant.') : t('Tes cycles varient de plus de 9 jours. C\'est fréquent à certaines périodes (stress, après une contraception, adolescence, périménopause). Si c\'est nouveau et que ça dure, parles-en à un ou une professionnelle de santé.')}</p>` : ''}`}
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;

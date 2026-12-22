@@ -5,7 +5,7 @@ import { NOAINS } from './library.ts';
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtShort, fmtNum, fmtTime } from './i18n.ts';
+import { getLang, t, tn, fmtDM, fmtShort, fmtNum, fmtTime } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
 import { LOW_MOODS, shownMood, type Day, type State } from './model.ts';
@@ -13,6 +13,8 @@ import { packInfo, pillLeft } from './when.ts';
 
 /* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
 // Le jour en cours de saisie ne compte pas : sinon les boutons changeraient de place pendant qu'on touche.
+/** Semaines entre deux injections. Au Brésil, la mensuelle est courante : tant que ce n'est pas dit, aucune date n'est supposée. */
+const injGap = (p: { injWeeks?: number }) => p.injWeeks || (getLang() === 'pt' ? 0 : 12);
 export function usage(s: State, field: 'sym' | 'mood' | 'tags', skip = today(), days = 180): Record<string, number> {
   const out: Record<string, number> = {};
   const from = addDays(today(), -days);
@@ -35,7 +37,7 @@ export function contraDates(s: State, a: Analysis): string[] {
       if (n === 1 || n === a.pack.active + 1 || (p.contra === 'patch' && (n === 8 || n === 15))) out.push(d);
     } else if (rp && p.regimen === 'cont' && p.packStart) { const n = diff(p.packStart, d); if (n > 0 && n % (p.contra === 'ring' ? 21 : 7) === 0) out.push(d); }
   }
-  if (p.contra === 'injection' && p.contraDate) { const next = addDays(p.contraDate, (p.injWeeks || 12) * 7); out.push(...[-14, -7, -1, 0].map((k) => addDays(next, k))); }
+  if (p.contra === 'injection' && p.contraDate && injGap(p)) { const next = addDays(p.contraDate, injGap(p) * 7); out.push(...[-14, -7, -1, 0].map((k) => addDays(next, k))); }
   if (['hiud', 'copper', 'implant'].includes(p.contra) && p.contraDate && p.contraYears) { const end = addDays(p.contraDate, Math.round(p.contraYears * 365.25)); out.push(...[-90, -30, 0].map((k) => addDays(end, k))); }
   return out.filter((d) => d >= T && d <= addDays(T, 20));
 }
@@ -76,8 +78,9 @@ export function contraReminders(s: State, a: Analysis): string {
     else if (left <= 0) out += card(t('Ta pilule'), t('D\'après Nacre, tu n\'as plus de plaquette d\'avance. Si tu en as racheté, mets ton stock à jour.') + more);
   }
   // Injection : prochaine date.
-  if (p.contra === 'injection' && p.contraDate) {
-    const next = addDays(p.contraDate, (p.injWeeks || 12) * 7);
+  if (p.contra === 'injection' && p.contraDate && !injGap(p)) out += card(t('Injection'), t('Ton injection est-elle mensuelle ou trimestrielle ? Indique l\'intervalle pour que Nacre te rappelle la bonne date.') + `</p><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="contra">${t('Mettre à jour')}</button>`);
+  if (p.contra === 'injection' && p.contraDate && injGap(p)) {
+    const next = addDays(p.contraDate, injGap(p) * 7);
     const left = diff(T, next);
     if (left < 0) out += card(t('Injection'), t('Ta prochaine injection était prévue le {d}. Si ce n\'est pas fait, contacte ton ou ta professionnelle de santé : la protection peut ne plus être assurée.', { d: fmtDM(next) }));
     else if (left <= 14) out += card(t('Injection'), tn(left, 'Prochaine injection dans {n} jour ({d}).', 'Prochaine injection dans {n} jours ({d}).').replace('{d}', fmtDM(next)));

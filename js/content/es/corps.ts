@@ -12,12 +12,12 @@ La pubertad es la etapa en la que tu cuerpo se convierte poco a poco en un cuerp
 - **Creces**, ganas peso y las caderas pueden ensancharse. Es lo previsto: el cuerpo lo necesita.
 - **La piel y el olor** cambian: granos, sudor más fuerte.
 - **Un flujo** claro o blanco puede aparecer. Limpia la vagina.
-- **La primera regla** llega unos 2 o 3 años después de que empiecen a crecer los pechos, a menudo hacia los 12 o 13 años.
+- **La primera regla** llega unos 2 años después de que empiecen a crecer los pechos, a menudo hacia los 12 o 13 años.
 
 Este orden puede variar. Ir un poco por delante o por detrás de los demás casi nunca es grave, y no dice nada de lo que vales.
 
 ## Los primeros ciclos
-Al principio, la regla puede saltarse un mes o volver enseguida. Suele tardar uno o dos años, a veces más, en coger un ritmo. Prepara un neceser pequeño con una protección y unas bragas de recambio: mira [[firstperiod|la primera regla]].
+Al principio, la regla puede saltarse un mes o volver enseguida. Suele tardar uno o dos años, a veces más, en coger un ritmo. Prepara un neceser pequeño con una compresa y unas bragas de recambio: mira [[firstperiod|la primera regla]].
 
 ## ¿Cuándo hablarlo?
 Cuéntaselo a tu madre, a tu padre o a otra persona adulta de confianza, o a tu pediatra, médico o médica si:
@@ -26,7 +26,7 @@ Cuéntaselo a tu madre, a tu padre o a otra persona adulta de confianza, o a tu 
 - a los 13 años no ha aparecido ninguna señal;
 - a los 15 años, o 3 años después de que empezaran a crecer los pechos, no te ha venido la regla;
 - la regla empezó y luego se para más de 3 meses;
-- tienes que cambiar de protección cada 1 o 2 horas, o la regla dura más de 7 días;
+- tienes que cambiar de compresa o tampón cada 1 o 2 horas, o la regla dura más de 7 días;
 - algo te duele o te preocupa.
 
 Casi siempre todo va bien, pero para saberlo hay que mirarlo. Y si estos cambios te hacen sentir mal, lee [[bodychange|mi cuerpo cambia y me comparo]].
@@ -149,7 +149,7 @@ Sin regla, el cuerpo suele fabricar menos estrógenos, unas hormonas que protege
 > Conviene saber: la píldora da sangrados regulares, pero no prueban que tu ciclo funcione. Puede ocultar el problema.
 
 ## Y ahora
-- Pide cita si te falta la regla desde hace 3 meses, si se espacia mucho, o después de una fractura por estrés. Hazlo también si haces mucho deporte y a los 14 años no te ha venido la primera regla. La medicina deportiva conoce bien el tema.
+- Pide cita si te falta la regla desde hace 3 meses, si se espacia mucho, o después de una fractura por estrés. Hazlo también si haces mucho deporte y a los 14 años no te ha venido la primera regla, antes de los 15 años habituales. La medicina deportiva conoce bien el tema.
 - Hazte una prueba si es posible un embarazo.
 - Cuenta lo que comes, cuánto entrenas y qué días descansas.
 
@@ -209,7 +209,7 @@ El SOP aumenta el riesgo de diabetes, de tensión alta y de colesterol. Pregunta
 ## Y ahora
 Elige una o dos prioridades y anótalas para tu próxima consulta. Enseña tus ciclos con el [[@report|Informe para mi consulta]].
 
-Pide cita antes si sangras entre reglas o si tu ánimo baja. Si tienes mucha sed y orinas mucho más que de costumbre, consulta ese mismo día.
+Pide cita antes si sangras entre reglas o si tu ánimo baja. Si tienes mucha sed y orinas mucho más que de costumbre, ve al médico ese mismo día.
 
 ! Si tienes ideas de suicidio, en España, llama al 024, día y noche. En peligro inmediato, llama al 112.
 `,
@@ -229,9 +229,9 @@ Cinco cánceres llevan este nombre: cuello del útero, cuerpo del útero, ovario
 - **Pelvis o parte baja de la espalda**: dolor nuevo, dolor durante las relaciones sexuales.
 - **Vulva**: picor que no se va, herida, bulto, piel que cambia de color.
 
-Si ya vives con [[fibroids|miomas]] o [[endometriosis|endometriosis]], quizá conozcas algunas de estas señales. Consulta si cambian o empeoran.
+Si ya vives con [[fibroids|miomas]] o [[endometriosis|endometriosis]], quizá conozcas algunas de estas señales. Pide cita si cambian o empeoran.
 
-## ¿Cuándo consultar?
+## ¿Cuándo ir al médico?
 - Sangrado después de la menopausia, aunque sea una sola vez: pide cita sin esperar a que se repita.
 - Sangrado inusual antes de la menopausia, sobre todo después de una relación: pide cita ahora también. Es frecuente manchar un poco al empezar un anticonceptivo hormonal: mira [[spotting|sangrados entre reglas]].
 - Otra señal inusual que dura 2 semanas: pide cita.
@@ -242,7 +242,7 @@ Di también si alguien de tu familia ha tenido un cáncer de ovario, de mama, de
 ## Prevenir
 El [[smear|cribado de cuello uterino]] encuentra anomalías antes de que se conviertan en un cáncer, y la [[hpv|vacuna contra el papiloma humano]] evita muchos. Para los demás cánceres ginecológicos no hay una prueba de rutina para todo el mundo: por eso cuentan las señales.
 
-! Una protección empapada cada hora durante varias horas, o un sangrado que te marea: llama al 112.
+! Una compresa o un tampón empapado cada hora durante varias horas, o un sangrado que te marea: llama al 112.
 `,
   },
   breastlump: {
@@ -342,7 +342,7 @@ Cuando los episodios se repiten, se puede proponer un tratamiento más largo, de
 - secar bien la piel.
 
 ## Y ahora
-Anota las fechas en Nacre: puede aparecer una relación con tu regla o con tus relaciones sexuales. Consulta si es la primera vez, si tienes menos de 16 años, si has tenido 3 o más en un año, si el tratamiento no funciona, o en caso de embarazo. No encadenes tratamientos de farmacia sin una valoración. Con fiebre o dolor en la parte baja del vientre, consulta ese mismo día.
+Anota las fechas en Nacre: puede aparecer una relación con tu regla o con tus relaciones sexuales. Pide cita si es la primera vez, si tienes menos de 16 años, si has tenido 3 o más en un año, si el tratamiento no funciona, o en caso de embarazo. No encadenes tratamientos de farmacia sin una valoración. Con fiebre o dolor en la parte baja del vientre, ve al médico ese mismo día.
 `,
   },
   lichen: {
@@ -394,7 +394,7 @@ Un cansancio que dura desde hace varias semanas sin un motivo claro merece una c
 - el estrés, la depresión, un duelo, un bebé en casa;
 - un problema de [[thyroid|tiroides]];
 - una infección reciente;
-- una diabetes, sobre todo con mucha sed y muchas ganas de orinar: en ese caso, consulta ese mismo día;
+- una diabetes, sobre todo con mucha sed y muchas ganas de orinar: en ese caso, ve al médico ese mismo día;
 - un medicamento.
 
 ## Lo que puedes probar
@@ -423,7 +423,7 @@ Después de la ovulación y hasta la regla, la temperatura del cuerpo sube un po
 - Mójate la piel, date una ducha fresca.
 
 ## Con la regla
-- Cambia de protección con regularidad. La humedad y el roce irritan la piel.
+- Cambia de compresa o tampón con regularidad. La humedad y el roce irritan la piel.
 - Elige algodón y ropa holgada: a los hongos les gusta el calor húmedo.
 - Para bañarte, mira [[swim|regla, piscina y baño]].
 - Si la bolsa de agua caliente te apetece menos, hay otras soluciones: [[painrelief|aliviar los cólicos]].

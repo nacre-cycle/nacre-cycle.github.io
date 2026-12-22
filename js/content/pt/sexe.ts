@@ -103,7 +103,7 @@ Não deveria doer. Algum desconforto é possível. A dor vem muitas vezes do est
 Uma gravidez é possível desde a primeira relação entre um pênis e uma vagina. Uma [[sti|IST]] também pode ser transmitida, mesmo sem penetração.
 - O [[c_condoms|preservativo]] protege das duas coisas.
 - Combiná-lo com outro [[contraception|método contraceptivo]] protege melhor de uma gravidez.
-- Se nada foi usado, ou se houve algum problema: [[@urgent|Esquecimento ou relação de risco?]].
+- Se nada foi usado, ou se houve algum problema: [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 
 ## Com quem conversar?
 No Brasil, ninguém tem o direito de ter um ato sexual com uma pessoa de menos de 14 anos, mesmo que ela diga sim: veja [[consent|a lei]].
@@ -140,7 +140,7 @@ O sangue aumenta o risco de transmitir algumas [[sti|IST]], como o HIV ou as hep
 - Se as relações doem: veja [[painsex|dor durante a relação sexual]].
 - Se sua menstruação atrasar: faça um teste de gravidez.
 
-Depois de uma relação sem proteção ou de um preservativo que estourou, aja rápido: [[@urgent|Esquecimento ou relação de risco?]].
+Depois de uma relação sem proteção ou de um preservativo que estourou, aja rápido: [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 `,
   },
   lube: {

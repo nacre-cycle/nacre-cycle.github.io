@@ -1,7 +1,7 @@
 export default [
   { q: `Um ciclo dura obrigatoriamente 28 dias.`, a: false, why: `28 dias é uma média. Na vida adulta, um ciclo costuma durar entre 3 e 5 semanas mais ou menos, e pode variar um pouco de um mês para outro.`, art: 'phases' },
   { q: `Durante a menstruação, o corpo elimina a mucosa que o útero tinha preparado.`, a: true, why: `A cada ciclo, a parede interna do útero engrossa para poder receber um óvulo fecundado. Se não há gravidez, a camada da superfície se solta e escorre pela vagina.`, art: 'phases' },
-  { q: `Todo mundo ovula no 14º dia do ciclo.`, a: false, why: `A ovulação acontece em geral 10 a 16 dias antes da menstruação seguinte. O dia 14 corresponde sobretudo aos ciclos de cerca de 28 dias, e mesmo aí pode mudar.`, art: 'phases' },
+  { q: `Todo mundo ovula no 14º dia do ciclo.`, a: false, why: `A ovulação acontece em geral 12 a 16 dias antes da menstruação seguinte. O dia 14 corresponde sobretudo aos ciclos de cerca de 28 dias, e mesmo aí pode mudar.`, art: 'phases' },
   { q: `Quando se vive junto, as menstruações acabam se sincronizando.`, a: false, why: `A ideia vem de um estudo de 1971 que a maioria das pesquisas seguintes não confirmou. Como os ciclos não têm todos a mesma duração, as menstruações às vezes se cruzam, por acaso.`, art: 'phases' },
   { q: `Ciclos irregulares são frequentes nos primeiros anos de menstruação.`, a: true, why: `O corpo pega o ritmo, muitas vezes em um a dois anos. Depois de mais de três meses sem menstruação, é melhor conversar mesmo assim.`, art: 'firstperiod' },
   { q: `O sangue da menstruação é sangue sujo.`, a: false, why: `É uma mistura de sangue e mucosa do útero. O corpo não elimina sujeira: é uma etapa natural do ciclo.`, art: 'firstperiod' },
@@ -54,5 +54,5 @@ export default [
   { q: `Quando os ciclos se espaçam por volta dos 45 ou 50 anos, não há mais risco de gravidez.`, a: false, why: `Uma gravidez continua possível enquanto a menopausa não está confirmada. O contraceptivo pode ser adaptado à sua idade e à sua saúde.`, art: 'pericontra' },
   { q: `A menopausa é confirmada depois de 12 meses sem menstruação.`, a: true, why: `Ela chega na maioria das vezes entre 45 e 55 anos. Nessa idade, um exame de sangue raramente é necessário: a ausência de menstruação e os sinais em geral bastam.`, art: 'menopause' },
   { q: `Depois da menopausa, um pequeno sangramento isolado pode ser ignorado.`, a: false, why: `Mesmo leve, mesmo uma única vez, deve ser comunicado. A causa costuma ser benigna, mas é preciso verificar, porque também pode ser sinal de câncer, mais fácil de tratar se descoberto cedo.`, art: 'menopause' },
-  { q: `Contra as perdas de urina, não há nada a fazer.`, a: false, why: `A reabilitação do períneo é o primeiro tratamento proposto, e depois existem outras soluções. Se privar de beber, em compensação, pode piorar as perdas.`, art: 'leaks' },
+  { q: `Contra as perdas de urina, não há nada a fazer.`, a: false, why: `A reabilitação do assoalho pélvico é o primeiro tratamento proposto, e depois existem outras soluções. Se privar de beber, em compensação, pode piorar as perdas.`, art: 'leaks' },
 ];

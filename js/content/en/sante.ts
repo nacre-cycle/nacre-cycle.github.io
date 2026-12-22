@@ -4,7 +4,7 @@ const a: Arts = {
     t: `Fibroids`,
     s: `Common, and most often harmless`,
     b: `
-A fibroid is a lump of muscle that grows in the wall of the womb or on its surface. It is not cancer. It is very common: about 1 in 3 people with a womb have one, especially between 30 and 50. Often there are several.
+A fibroid is a lump of muscle that grows in the wall of the womb or on its surface. It is not cancer. It is very common, especially between 30 and 50. Often there are several.
 
 ## Possible signs
 Many fibroids cause no signs and are found by chance. Others cause:
@@ -30,7 +30,7 @@ If they do bother you, the usual first step is medicine for pain or bleeding, or
 ## What now
 Make an appointment if your periods get heavier, if you bleed between periods or if your belly bothers you. Log your bleeding in Nacre and take the [[@report|Report for my appointment]] with you.
 
-! Sudden, severe pain in the lower belly, a pad soaked through every hour for several hours, or bleeding that makes you feel dizzy: call 112 (999 in the UK, 911 in the US).
+! Sudden, severe pain in the lower belly, a pad soaked through every hour for several hours, or bleeding that makes you feel dizzy: call 999 (911 in the US, 112 in the EU).
 `,
   },
   adenomyosis: {
@@ -97,7 +97,7 @@ In general, a cyst does not stop you getting pregnant.
 ## When to talk about it
 Make an appointment if lower belly pain keeps coming back, if your belly stays swollen, or if you quickly feel full after eating little. After the menopause, a cyst is followed more closely.
 
-! Sudden, severe pain in the lower belly, especially with nausea or vomiting: a cyst may have twisted or burst. Call 112 (999 in the UK, 911 in the US).
+! Sudden, severe pain in the lower belly, especially with nausea or vomiting: a cyst may have twisted or burst. Call 999 (911 in the US, 112 in the EU).
 `,
   },
   amenorrhea: {
@@ -171,7 +171,7 @@ An underactive thyroid is made up for with a tablet that replaces the hormone, o
 ## What now
 Talk to a doctor if several signs last, especially if someone in your family has a thyroid condition. Don't stop a treatment without medical advice.
 
-! Fever, strong palpitations, agitation or confusion when your thyroid is overactive: call 112 (999 in the UK, 911 in the US).
+! Fever, strong palpitations, agitation or confusion when your thyroid is overactive: call 999 (911 in the US, 112 in the EU).
 `,
   },
   pmdd: {
@@ -204,7 +204,7 @@ For vitamins and supplements, the evidence is weak.
 ## What now
 Make an appointment and bring your notes. You can say: "Every month, before my period, I am not well at all." If you are not listened to, ask for a second opinion.
 
-! If you have thoughts of suicide, even passing ones, don't wait for your period. In the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide, even passing ones, don't wait for your period. In the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   breastpain: {
@@ -363,7 +363,7 @@ Cranberry can help some people avoid repeat infections, but it does not treat an
 
 From two infections in six months, or three in a year, make an appointment to review things. If it itches rather than burns, read [[vulva|itchy or burning vulva]].
 
-! Urinary infection with confusion, drowsiness or difficulty speaking: call 112 (999 in the UK, 911 in the US).
+! Urinary infection with confusion, drowsiness or difficulty speaking: call 999 (911 in the US, 112 in the EU).
 `,
   },
   vulva: {
@@ -429,7 +429,7 @@ Talk to a doctor or a nurse as soon as it bothers you. Pelvic floor training is 
 
 Before the appointment, note for a few days what you drink and when it leaks. A feeling of a lump in the vagina may point to a [[prolapse|prolapse]].
 
-! Leaks or being unable to pee that appeared suddenly, with weak legs or a numb groin: call 112 (999 in the UK, 911 in the US).
+! Leaks or being unable to pee that appeared suddenly, with weak legs or a numb groin: call 999 (911 in the US, 112 in the EU).
 `,
   },
   prolapse: {

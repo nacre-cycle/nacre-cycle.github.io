@@ -154,7 +154,7 @@ Você pode viajar durante a menstruação sem problema especial. Com alguns cuid
 Levante e ande um pouco mais ou menos a cada hora. Ficar muito tempo sem se mexer favorece coágulos nas veias (trombose). O risco é maior com um contraceptivo que contém estrogênio. Um absorvente interno ou um coletor se troca a cada 4 a 6 horas, mesmo no avião ou no ônibus.
 
 ## Se você toma pílula
-O que conta é o intervalo entre duas doses, não a hora do país. O mais simples: um alarme ajustado para a hora de saída. Algumas pílulas sem estrogênio toleram apenas 3 horas de atraso, outras 12 ou 24 horas. Confira a bula ou pergunte na farmácia antes de viajar. Em caso de atraso longo demais, leia [[missedpill|esquecimento da pílula]].
+O que conta é o intervalo entre duas doses, não a hora do país. O mais simples: um alarme ajustado para a hora de saída. Algumas pílulas sem estrogênio toleram apenas 3 horas de atraso, outras 12 horas, ou mais conforme a bula. Confira a bula ou pergunte na farmácia antes de viajar. Em caso de atraso longo demais, leia [[missedpill|esquecimento da pílula]].
 
 ## Adiar a menstruação
 Às vezes é possível com um tratamento hormonal, mas ele não serve para todo mundo. Marque uma consulta várias semanas antes da viagem.
@@ -255,7 +255,7 @@ O cigarro é, dos três, aquele cujos efeitos sobre os hormônios e a fertilidad
 ## O cigarro
 Ele age sobre os hormônios e sobre a reserva de óvulos. Em média, a menopausa chega cerca de dois anos mais cedo em quem fuma. O cigarro também está associado a uma síndrome pré-menstrual mais frequente.
 
-Se você toma uma pílula, usa um adesivo ou um anel com estrogênio, diga que fuma a quem prescreve: isso conta na escolha.
+Se você toma uma pílula, usa um adesivo, um anel ou a injeção mensal com estrogênio, diga que fuma a quem prescreve: isso conta na escolha.
 
 ## O álcool
 Quem bebe tem um pouco mais vezes a [[pms|síndrome pré-menstrual]], principalmente quando o consumo é alto. Esses estudos não dizem se o álcool é a causa ou se a pessoa bebe mais porque se sente mal. Reduzir durante alguns ciclos e observar é um modo simples de ver o que muda para você. Antes dos 18 anos, o melhor é não beber nada.

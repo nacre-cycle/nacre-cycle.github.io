@@ -4,8 +4,8 @@ export default [
     id: 'flow', t: `Mis reglas abundantes`, s: `Cantidad, duración, cansancio`,
     intro: `Unas preguntas para describir tu sangrado con palabras sencillas y no olvidar nada en la consulta.`,
     qs: [
-      { q: `Los días de más flujo, ¿cambias de protección cada hora o cada dos horas?`, y: `Los días de más flujo, cambio de protección cada 1 o 2 horas.` },
-      { q: `¿Necesitas dos protecciones a la vez?`, y: `Necesito dos protecciones al mismo tiempo.` },
+      { q: `Los días de más flujo, ¿cambias de compresa o tampón cada hora o cada dos horas?`, y: `Los días de más flujo, cambio de compresa o tampón cada 1 o 2 horas.` },
+      { q: `¿Necesitas llevar tampón y compresa a la vez?`, y: `Necesito llevar tampón y compresa al mismo tiempo.` },
       { q: `¿La sangre atraviesa a menudo tu ropa o tus sábanas?`, y: `La sangre atraviesa a menudo mi ropa o mis sábanas.` },
       { q: `¿Ves coágulos tan grandes como una moneda de dos euros, o más?`, y: `Tengo coágulos tan grandes como una moneda de dos euros, o más.` },
       { q: `¿Tu regla dura más de 7 días?`, y: `Mi regla dura más de 7 días.` },
@@ -15,9 +15,9 @@ export default [
       { q: `¿Sangras con facilidad en otros sitios, por ejemplo por la nariz o las encías?`, y: `También sangro con facilidad en otros sitios, por ejemplo por la nariz o las encías.` },
       { q: `¿Tomas algún medicamento que fluidifica la sangre, aspirina o con frecuencia un antiinflamatorio?`, y: `Tomo un medicamento que puede aumentar el sangrado.` },
     ],
-    more: `Mientras tanto, anota el número de protecciones al día, los coágulos, las fugas por la noche y la duración. En la consulta, puedes pedir un análisis de sangre para comprobar el hierro, y si una ecografía sería útil. Existen tratamientos, con o sin hormonas. No dejes un medicamento recetado sin hablarlo antes.`,
+    more: `Mientras tanto, anota cuántas compresas o tampones usas al día, los coágulos, las fugas por la noche y la duración. En la consulta, puedes pedir un análisis de sangre para comprobar el hierro, y si una ecografía sería útil. Existen tratamientos, con o sin hormonas. No dejes un medicamento recetado sin hablarlo antes.`,
     art: 'heavy',
-    note: `Si empapas una protección cada hora durante varias horas, o si sangras mucho con mareo fuerte o desmayo o mucha debilidad, llama al 112. Sangrado con fiebre, o con retraso de la regla y dolor de vientre, también requiere una consulta urgente.`,
+    note: `Si empapas una compresa o un tampón cada hora durante varias horas, o si sangras mucho con mareo fuerte o desmayo o mucha debilidad, llama al 112. Sangrado con fiebre, o con retraso de la regla y dolor de vientre, también requiere una consulta urgente.`,
   },
   {
     id: 'pain', t: `Mis dolores`, s: `Reglas dolorosas, endometriosis`,
@@ -36,7 +36,7 @@ export default [
     ],
     more: `Mientras tanto, el calor, una actividad suave y un analgésico aconsejado en la farmacia pueden ayudar. Si es posible un embarazo, no tomes antiinflamatorios sin consejo médico. En la consulta, puedes preguntar si una ecografía es útil, qué tratamientos existen y qué hacer si el examen es normal pero el dolor continúa.`,
     art: 'endometriosis',
-    note: `Un dolor repentino y muy fuerte en la parte baja del vientre, o un dolor con mareo fuerte o desmayo: llama al 112. Dolor de vientre con fiebre, con retraso de la regla o con una prueba de embarazo positiva: consulta con urgencia.`,
+    note: `Un dolor repentino y muy fuerte en la parte baja del vientre, o un dolor con mareo fuerte o desmayo: llama al 112. Dolor de vientre con fiebre, con retraso de la regla o con una prueba de embarazo positiva: ve a urgencias.`,
   },
   {
     id: 'pcos', t: `Mis ciclos irregulares`, s: `Reglas espaciadas, piel, vello, SOP`,
@@ -74,7 +74,7 @@ export default [
     ],
     more: `Mientras tanto, varía las fuentes de hierro: carne o pescado si los comes, lentejas, alubias, verduras de hoja verde. Evita el té y el café en grandes cantidades. No tomes hierro sin consejo: pide primero un análisis de sangre, con la ferritina, y habla de lo que podría explicar una falta.`,
     art: 'iron',
-    note: `Sangre roja o negra en las heces, o si escupes o vomitas sangre: consulta sin esperar. Con mareo fuerte o desmayo, un sangrado abundante, dolor en el pecho o dificultad para respirar en reposo, llama al 112.`,
+    note: `Sangre roja o negra en las heces, o si escupes o vomitas sangre: ve al médico sin esperar. Con mareo fuerte o desmayo, un sangrado abundante, dolor en el pecho o dificultad para respirar en reposo, llama al 112.`,
   },
   {
     id: 'mood', t: `Mi ánimo antes de la regla`, s: `Síndrome premenstrual, TDPM`,

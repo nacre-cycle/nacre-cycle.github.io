@@ -26,7 +26,7 @@ export default {
       [`Cambia anche la pelle`, `Molte persone vedono più brufoli poco prima o durante le mestruazioni.`, 'acne'],
     ],
     other: [
-      [`Un ciclo, cos'è?`, `Comincia il primo giorno delle mestruazioni e finisce il giorno prima delle successive. Negli adulti dura più spesso tra 24 e 38 giorni. Nei primi anni varia di più.`, 'phases'],
+      [`Un ciclo, cos'è?`, `Comincia il primo giorno delle mestruazioni e finisce il giorno prima delle successive. Negli adulti dura più spesso tra 21 e 35 giorni. Nei primi anni varia di più.`, 'phases'],
       [`Il tuo ritmo`, `Un ciclo di 28 giorni è una media, non una regola. Molte persone hanno cicli più corti o più lunghi.`, 'phases'],
     ],
     late: [
@@ -75,7 +75,7 @@ export default {
       [`Una camera fresca`, `La temperatura del corpo è un po' più alta a fine ciclo. Arieggiare la camera può aiutare a dormire meglio.`, 'sleep'],
       [`Alleggerire l'agenda`, `Se conosci i tuoi giorni difficili, lasciati un po' di spazio quella settimana.`, 'pms'],
       [`Mangiare con regolarità`, `Le voglie di dolce sono frequenti prima delle mestruazioni. Pasti regolari aiutano a evitare i grandi cali.`, 'food'],
-      [`Prepara la borsa`, `Una protezione e un cambio nella borsa: se le mestruazioni arrivano prima, hai ciò che serve.`, 'protections'],
+      [`Prepara la borsa`, `Un assorbente e un cambio nella borsa: se le mestruazioni arrivano prima, hai ciò che serve.`, 'protections'],
     ],
     other: [
       [`Annotare poco, ma annotare`, `Il primo giorno delle mestruazioni è l'informazione più utile. Il resto è un bonus.`, ''],

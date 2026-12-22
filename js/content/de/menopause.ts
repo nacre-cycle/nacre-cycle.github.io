@@ -50,7 +50,7 @@ Sie kann Hitzewallungen, Schwitzen, vaginale Trockenheit und menopausenbedingte 
 - **Eierstockkrebs**: ein kleiner Anstieg, vor allem nach langer Behandlung.
 
 ## Für wen
-Man bietet sie vor allem an, wenn die Beschwerden das Leben belasten, vor dem 60. Lebensjahr oder in den zehn Jahren nach der Menopause. Sie ist in der Regel nicht geeignet nach Brust- oder Gebärmutterkrebs, einem Herzinfarkt, einem Schlaganfall oder einem Blutgerinnsel oder bei einer ungeklärten Blutung. Zeig auch unter der Behandlung jede unerwartete Blutung.
+Man bietet sie vor allem an, wenn die Beschwerden das Leben belasten, vor dem 60. Lebensjahr oder in den zehn Jahren nach der Menopause. Sie ist in der Regel nicht geeignet nach Brust- oder Gebärmutterkrebs, einem Herzinfarkt, einem Schlaganfall oder einem Blutgerinnsel oder bei einer ungeklärten Blutung. Unter der Behandlung sind leichte Blutungen in den ersten 3 bis 6 Monaten häufig: Sprich sie bei der ersten Kontrolle an. Dauern sie länger, sind sie stark oder kommen sie nach einer Pause wieder, mach bald einen Termin.
 
 > Gut zu wissen: Sie ist keine Verhütung. Siehe [[pericontra|Verhütung nach 40]].
 
@@ -87,7 +87,7 @@ Akupunktur, Yoga oder Entspannungsübungen können guttun, aber ihre Wirkung auf
 > Gut zu wissen: Sei skeptisch bei teuren Angeboten, die versprechen, „deine Hormone ins Gleichgewicht zu bringen“. Sie ersetzen keine Betreuung.
 
 ## Und jetzt
-Wähl eine einzige Sache zum Ausprobieren, notiere deine Symptome einige Wochen lang in [[@perilog|Meine Perimenopause]] und zieh dann Bilanz. Zeig jede Pflanze und jedes Nahrungsergänzungsmittel in der Apotheke, bevor du es nimmst. Vereinbare einen Termin, wenn deine Nächte, deine Stimmung oder deine Arbeit darunter leiden.
+Wähl eine einzige Sache zum Ausprobieren, notiere deine Symptome einige Wochen lang in [[@perilog|Meine Perimenopause]] und schau dann, ob es geholfen hat. Zeig jede Pflanze und jedes Nahrungsergänzungsmittel in der Apotheke, bevor du es nimmst. Vereinbare einen Termin, wenn deine Nächte, deine Stimmung oder deine Arbeit darunter leiden.
 `,
   },
   vagdry: {

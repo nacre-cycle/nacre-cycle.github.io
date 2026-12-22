@@ -28,7 +28,7 @@ The tolerated delay is 12 hours for the combined pill. For the progestogen-only 
 ## When to talk about it
 If effects still bother you after 3 months, or as soon as your mood drops. Other pills and other methods exist: see [[c_effects|side effects]].
 
-! On the combined pill, call 112 (999 in the UK, 911 in the US) for shortness of breath, chest pain, a sudden headache, weakness on one side of the body, or a sudden problem with sight or speech. For a swollen, painful leg, see a doctor the same day.
+! On the combined pill, call 999 (911 in the US, 112 in the EU) for shortness of breath, chest pain, a sudden headache, weakness on one side of the body, or a sudden problem with sight or speech. For a swollen, painful leg, see a doctor the same day.
 `,
   },
   c_patchring: {
@@ -57,7 +57,7 @@ Light bleeding at first, headaches, nausea, tender breasts. If they still bother
 
 In the UK, contraception is free on the NHS.
 
-! Call 112 (999 in the UK, 911 in the US) for shortness of breath, chest pain, a sudden headache, weakness on one side of the body, or a sudden problem with sight or speech. For a swollen, painful leg, see a doctor the same day.
+! Call 999 (911 in the US, 112 in the EU) for shortness of breath, chest pain, a sudden headache, weakness on one side of the body, or a sudden problem with sight or speech. For a swollen, painful leg, see a doctor the same day.
 `,
   },
   c_implant: {
@@ -83,7 +83,7 @@ In case of a blood clot, breast cancer, meningioma, serious liver disease or une
 ## What to watch
 Touch your arm every two weeks to check it is in place. If you can no longer feel it, see a doctor quickly and use a condom. If the replacement date has passed, go to [[@urgent|Missed pill or risky sex?]]. Also see a doctor if the bleeding bothers you, or if the arm is red and swollen.
 
-! Very rarely, the implant moves to the lungs. Chest pain, shortness of breath or coughing up blood: call 112 (999 in the UK, 911 in the US).
+! Very rarely, the implant moves to the lungs. Chest pain, shortness of breath or coughing up blood: call 999 (911 in the US, 112 in the EU).
 `,
   },
   c_copper: {
@@ -107,7 +107,7 @@ Periods can become heavier, longer or more painful, especially in the first mont
 ## What to watch
 It can move or come out, especially in the first three months. If you can no longer feel the threads, or if it has come out, use a condom, see a doctor and go to [[@urgent|Missed pill or risky sex?]].
 
-! See a doctor the same day for a fever, foul-smelling discharge, very heavy bleeding or a sign of pregnancy. Sudden, severe belly pain: call 112 (999 in the UK, 911 in the US). Pregnancies are rare with an IUD, but they can sit outside the womb.
+! See a doctor the same day for a fever, foul-smelling discharge, very heavy bleeding or a sign of pregnancy. Sudden, severe belly pain: call 999 (911 in the US, 112 in the EU). Pregnancies are rare with an IUD, but they can sit outside the womb.
 `,
   },
   c_hiud: {
@@ -135,7 +135,7 @@ In case of pregnancy, a current infection, unexplained bleeding, cancer of the b
 ## Fitting and afterwards
 It is like that of the [[c_copper|copper IUD]]: ask beforehand how to ease the pain. If you can no longer feel the threads, use a condom, see a doctor, and go to [[@urgent|Missed pill or risky sex?]].
 
-! See a doctor the same day for a fever, foul-smelling discharge, very heavy bleeding or a sign of pregnancy. Sudden, severe belly pain: call 112 (999 in the UK, 911 in the US).
+! See a doctor the same day for a fever, foul-smelling discharge, very heavy bleeding or a sign of pregnancy. Sudden, severe belly pain: call 999 (911 in the US, 112 in the EU).
 `,
   },
   c_injection: {
@@ -166,7 +166,7 @@ Protection drops. Use a condom, have the jab again quickly and ask how long to k
 ## When to talk about it
 See a doctor quickly if you have headaches that last, a problem with sight, speech or balance, or a first epileptic seizure.
 
-! Swollen, painful leg: see a doctor the same day. Chest pain, shortness of breath or sudden weakness on one side of the body: call 112 (999 in the UK, 911 in the US).
+! Swollen, painful leg: see a doctor the same day. Chest pain, shortness of breath or sudden weakness on one side of the body: call 999 (911 in the US, 112 in the EU).
 `,
   },
   c_condoms: {
@@ -234,7 +234,7 @@ A pregnancy is possible. Go to [[@urgent|Missed pill or risky sex?]] without del
 ## When to talk about it
 If you have irritation or cystitis that keeps coming back: another method might suit you better.
 
-! Sudden fever, feeling faint and a rash on the skin while you are wearing one: take it out and call 112 (999 in the UK, 911 in the US). Toxic shock is very rare, but serious.
+! Sudden fever, feeling faint and a rash on the skin while you are wearing one: take it out and call 999 (911 in the US, 112 in the EU). Toxic shock is very rare, but serious.
 `,
   },
   c_sterile: {
@@ -264,7 +264,7 @@ Reversal is sometimes tried, with no guarantee. If you are unsure, the [[c_impla
 
 In the UK, sterilisation can be free on the NHS, sometimes after a wait. You will be offered counselling to talk it through first.
 
-! After the operation, see a doctor the same day for a fever, a wound that is leaking, a swollen leg or increasing pain. For chest pain or shortness of breath, call 112 (999 in the UK, 911 in the US).
+! After the operation, see a doctor the same day for a fever, a wound that is leaking, a swollen leg or increasing pain. For chest pain or shortness of breath, call 999 (911 in the US, 112 in the EU).
 `,
   },
   c_natural: {
@@ -356,7 +356,7 @@ With some progestogens, the risk of this tumour, most often harmless, rises. It 
 ## Blood clots
 They are rare, but serious. Over a year, they affect about 2 in 10,000 people without hormones, and 5 to 15 in 10,000 with a combined pill, depending on the type. The patch and the ring also raise this risk. It is higher in the first year, and when restarting after a break of 4 weeks or more.
 
-! Swollen, painful leg: see a doctor the same day. Call 112 (999 in the UK, 911 in the US) for shortness of breath, chest pain, a sudden headache, weakness on one side of the body, or a sudden problem with sight or speech.
+! Swollen, painful leg: see a doctor the same day. Call 999 (911 in the US, 112 in the EU) for shortness of breath, chest pain, a sudden headache, weakness on one side of the body, or a sudden problem with sight or speech.
 `,
   },
 };

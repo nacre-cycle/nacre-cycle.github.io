@@ -3,7 +3,7 @@
 import { S, on, render } from './app.ts';
 import { addDays, parse, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtRange, fmtMon } from './i18n.ts';
+import { t, tn, fmtRange, fmtMon } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
 import { bleedChance, forecast } from './when.ts';
 export { forecast } from './when.ts';
@@ -37,7 +37,7 @@ export function yearView(): string {
     const name = fmtMon(first);
     months += `<button class="ym" data-a="cal-go" data-m="${m}" data-view="month"><b>${name}</b><span class="ymg">${cells}</span></button>`;
   }
-  const list = fc.filter((w) => w.to >= T).slice(0, 12).map((w) => `<div class="li"><span class="ydot" style="opacity:${Math.max(0.35, 1 - w.k * 0.06)}"></span><span class="lt"><b>${fmtRange(w.from, w.to)}</b><small>${w.k === 0 ? t('Prochaines règles') : t('Dans {n} cycles', { n: w.k })}</small></span></div>`).join('');
+  const list = fc.filter((w) => w.to >= T).slice(0, 12).map((w) => `<div class="li"><span class="ydot" style="opacity:${Math.max(0.35, 1 - w.k * 0.06)}"></span><span class="lt"><b>${fmtRange(w.from, w.to)}</b><small>${w.k === 0 ? t('Prochaines règles') : tn(w.k, 'Dans {n} cycle', 'Dans {n} cycles')}</small></span></div>`).join('');
   return `<section class="card glass">
     <div class="calhead"><button class="iconbtn" data-a="cal-year" data-v="${y - 1}" aria-label="${t('Année précédente')}">${icon('left')}</button><h2>${y}</h2><button class="iconbtn" data-a="cal-year" data-v="${y + 1}" aria-label="${t('Année suivante')}">${icon('right')}</button></div>
     <div class="year">${months}</div>

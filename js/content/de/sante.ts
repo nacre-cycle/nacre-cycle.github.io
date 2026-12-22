@@ -4,7 +4,7 @@ const a: Arts = {
     t: `Myome`,
     s: `Häufig und meist gutartig`,
     b: `
-Ein Myom ist ein Knoten aus Muskelgewebe, der in der Wand der Gebärmutter oder auf ihrer Oberfläche wächst. Es ist kein Krebs. Myome sind sehr häufig: Etwa jede dritte Person mit Gebärmutter ist betroffen, vor allem zwischen 30 und 50 Jahren. Oft sind es mehrere.
+Ein Myom ist ein Knoten aus Muskelgewebe, der in der Wand der Gebärmutter oder auf ihrer Oberfläche wächst. Es ist kein Krebs. Myome sind sehr häufig, vor allem zwischen 30 und 50 Jahren. Oft sind es mehrere.
 
 ## Mögliche Anzeichen
 Viele Myome machen keine Beschwerden und werden zufällig entdeckt. Andere verursachen:
@@ -427,19 +427,19 @@ Eine einfache Übung: Spann zwei Sekunden an, lass ganz los, wiederhole es zehnm
 ## Und jetzt
 Sprich mit einer Ärztin oder einem Arzt, sobald es dich stört. Beckenbodentraining ist oft die erste Behandlung. Du kannst eine Maßnahme ablehnen oder eine andere Methode verlangen. Danach gibt es weitere Möglichkeiten: Pessar, Medikamente gegen den Drang, manchmal eine Operation.
 
-Notiere vor dem Termin ein paar Tage lang, was du trinkst und wann es verloren geht. Ein Gefühl, als wäre eine Kugel in der Scheide, kann auf eine [[prolapse|Senkung der Organe]] hinweisen.
+Notiere vor dem Termin ein paar Tage lang, was du trinkst und wann es verloren geht. Ein Fremdkörpergefühl in der Scheide kann auf eine [[prolapse|Senkung der Organe]] hinweisen.
 
 ! Plötzlich auftretender Harnverlust oder Blockade beim Wasserlassen, mit schwachen Beinen oder Taubheit im Schritt: Ruf die 112 an.
 `,
   },
   prolapse: {
     t: `Senkung der Organe`,
-    s: `Ein Gefühl wie eine Kugel, und Lösungen`,
+    s: `Fremdkörpergefühl in der Scheide, und was hilft`,
     b: `
 Bei einer Senkung, auch Prolaps genannt, rutscht die Blase, die Gebärmutter oder der Enddarm nach unten und drückt in die Scheide. Das ist unangenehm, aber selten gefährlich, und es entwickelt sich langsam. Man spricht wenig darüber, obwohl Behandlungen gut helfen.
 
 ## Mögliche Anzeichen
-- ein Gefühl von Schwere oder wie eine Kugel in der Scheide, oft stärker abends oder im Stehen;
+- ein Gefühl von Schwere oder ein Fremdkörpergefühl in der Scheide, oft stärker abends oder im Stehen;
 - eine Vorwölbung, die du siehst oder fühlst;
 - [[leaks|Harnverlust]] oder Mühe, die Blase zu leeren;
 - Verstopfung;
@@ -454,16 +454,16 @@ Die Muskeln und Bänder, die die Organe halten, erschlaffen. Alter, Menopause, S
 Ohne Beschwerden genügt eine Beobachtung. Sonst beginnt man meist ohne Operation:
 
 - **das Training**, mit einer Physiotherapeutin, einem Physiotherapeuten;
-- **das Pessar**, ein Hilfsmittel, das in die Scheide gesetzt wird, um die Organe zu stützen. Es lindert das Kugelgefühl in den meisten Fällen, und oft kannst du lernen, es selbst einzusetzen und herauszunehmen;
+- **das Pessar**, ein Hilfsmittel, das in die Scheide gesetzt wird, um die Organe zu stützen. Es lindert das Fremdkörpergefühl in den meisten Fällen, und oft kannst du lernen, es selbst einzusetzen und herauszunehmen;
 - **die Operation**, wenn das andere nicht reicht. Der Prolaps kann danach wiederkommen.
 
 ## Im Alltag
 Press auf der Toilette nicht, behandle Verstopfung und Husten, frag, wie du Lasten trägst, und bleib in Bewegung. Rauchen führt zu Husten: Aufhören hilft auch.
 
 ## Und jetzt
-Vereinbare einen Termin, wenn du eine Kugel oder einen Druck spürst, auch einen leichten. Es ist kein Notfall, aber du musst nicht jahrelang warten.
+Vereinbare einen Termin, wenn du eine Vorwölbung oder einen Druck spürst, auch einen leichten. Es ist kein Notfall, aber du musst nicht jahrelang warten.
 
-Geh schnell zur Ärztin oder zum Arzt, wenn die Kugel dauerhaft draußen bleibt oder blutet. Wenn du gar nicht mehr Wasser lassen kannst, geh noch am selben Tag in die Notaufnahme.
+Geh schnell zur Ärztin oder zum Arzt, wenn die Vorwölbung dauerhaft draußen bleibt oder blutet. Wenn du gar nicht mehr Wasser lassen kannst, geh noch am selben Tag in die Notaufnahme.
 `,
   },
 };

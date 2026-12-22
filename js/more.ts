@@ -281,7 +281,7 @@ export async function yearImage(y: number): Promise<Blob | null> {
   g.font = font(500, 40); g.fillStyle = '#5B5266';
   const lines = [tn(st.logged, '{n} jour noté', '{n} jours notés'), tn(st.periods, '{n} cycle suivi', '{n} cycles suivis')];
   lines.forEach((l, i) => g.fillText(l, 540, 820 + i * 70));
-  g.font = font(600, 34); g.fillStyle = '#8F76DA'; g.fillText(S.state.settings.discreet ? 'Carnet' : 'Nacre', 540, 1240);
+  g.font = font(600, 34); g.fillStyle = '#8F76DA'; g.fillText(S.state.settings.discreet ? t('Carnet|discret') : 'Nacre', 540, 1240);
   return new Promise((r) => c.toBlob((b) => r(b), 'image/png'));
 }
 on('year-share', async (el) => {
@@ -303,11 +303,11 @@ on('year-share', async (el) => {
 /* ---------- Pages d'aide associées ---------- */
 export const morePages: Record<string, () => string> = {
   phases: () => `<h2>${t('Le cycle expliqué')}</h2><button class="btn soft" data-a="open" data-sheet="cyclelab">${icon('today', 18)} ${t('Le cycle, jour par jour')}</button>
-    <p>${t('Un cycle commence le premier jour des règles et se termine la veille des suivantes. Chez l\'adulte, il dure le plus souvent entre 24 et 38 jours.')}</p>
+    <p>${t('Un cycle commence le premier jour des règles et se termine la veille des suivantes. Chez l\'adulte, il dure le plus souvent entre 21 et 35 jours.')}</p>
     <h3>${t('Règles')}</h3><p>${t('La muqueuse de l\'utérus s\'élimine. Elles durent en général de 2 à 7 jours.')}</p>
     <h3>${t('Phase folliculaire')}</h3><p>${t('Un follicule mûrit dans l\'ovaire et les œstrogènes augmentent. Sa durée varie beaucoup d\'une personne à l\'autre : c\'est elle qui rend les cycles plus ou moins longs.')}</p>
     <h3>${t('Ovulation')}</h3><p>${t('L\'ovule est libéré. La fenêtre fertile couvre environ les 5 jours avant et le jour de l\'ovulation. Nacre ne l\'estime qu\'en fourchette : ce n\'est pas une contraception.')}</p>
-    <h3>${t('Phase lutéale')}</h3><p>${t('La progestérone augmente puis chute si aucune grossesse ne commence, ce qui déclenche les règles. Cette phase dure souvent 12 à 14 jours. La température au réveil y est un peu plus haute.')}</p>`,
+    <h3>${t('Phase lutéale')}</h3><p>${t('La progestérone augmente puis chute si aucune grossesse ne commence, ce qui déclenche les règles. Cette phase dure souvent 12 à 16 jours. La température au réveil y est un peu plus haute.')}</p>`,
   strings: () => `<h2>${t('Vérifier les fils du stérilet')}</h2>
     <p>${t('Après tes règles, lave-toi les mains, installe-toi en position accroupie ou un pied sur le rebord de la baignoire, et glisse un doigt dans le vagin jusqu\'au col de l\'utérus (il ressemble au bout du nez). Tu devrais sentir les fils, souples, sans sentir la partie dure du stérilet.')}</p>
     <p>${t('Ne tire jamais sur les fils.')}</p>

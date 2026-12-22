@@ -26,7 +26,7 @@ export default {
       ['La peau change aussi', `Beaucoup de personnes voient plus de boutons juste avant ou pendant les règles.`, 'acne'],
     ],
     other: [
-      ['Un cycle, c\'est quoi ?', `Il commence le premier jour des règles et finit la veille des suivantes. Chez l'adulte, il dure le plus souvent entre 24 et 38 jours. Les premières années, il varie davantage.`, 'phases'],
+      ['Un cycle, c\'est quoi ?', `Il commence le premier jour des règles et finit la veille des suivantes. Chez l'adulte, il dure le plus souvent entre 21 et 35 jours. Les premières années, il varie davantage.`, 'phases'],
       ['Ton rythme à toi', `Un cycle de 28 jours est une moyenne, pas une règle. Beaucoup de personnes ont des cycles plus courts ou plus longs.`, 'phases'],
     ],
     late: [

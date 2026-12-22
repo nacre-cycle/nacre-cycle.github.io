@@ -12,7 +12,7 @@ Puberty is the time when your body gradually becomes an adult body. It most ofte
 - **You grow taller**, you put on weight, your hips may widen. It is meant to happen: your body needs it.
 - **Skin and smell** change: spots, stronger sweat.
 - **Discharge**, clear or white, may appear. It cleans the vagina.
-- **The first period** comes about 2 to 3 years after the breasts start to grow, often around 12 or 13.
+- **The first period** comes about 2 years after the breasts start to grow, often around 12 or 13.
 
 This order can vary. Being a bit ahead of the others or a bit behind is most often nothing serious, and says nothing about your worth.
 
@@ -59,7 +59,7 @@ Choose an adult you trust: a parent, the school nurse, a doctor. You can say: "I
 
 If you are eating less, hiding to eat or punishing yourself with exercise, read [[eating|when eating becomes a battle]].
 
-! If you are thinking of hurting yourself, don't wait. In the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you are thinking of hurting yourself, don't wait. In the UK, call Samaritans on 116 123, free, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   vulvalook: {
@@ -125,7 +125,7 @@ If you are hardly eating any more, or if you make yourself sick, say so and ask 
 
 Are you worried about someone? Tell them calmly that you are worried, without mentioning their weight, and offer to go with them.
 
-! Feeling faint, passing out, chest pain, a heartbeat that isn't normal: call 112 (999 in the UK, 911 in the US). If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night.
+! Feeling faint, passing out, chest pain, a heartbeat that isn't normal: call 999 (911 in the US, 112 in the EU). If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night.
 `,
   },
   reds: {
@@ -149,7 +149,7 @@ Without periods, the body often makes less oestrogen, a hormone that protects th
 > Good to know: the pill gives regular bleeds, but they don't prove that your cycle is working. It can hide the problem.
 
 ## What now
-- Make an appointment if you have had no period for 3 months, if your periods are clearly spacing out, or after a stress fracture. Do it too if you do a lot of sport and your first period hasn't come by 14. Sports medicine doctors know the subject well.
+- Make an appointment if you have had no period for 3 months, if your periods are clearly spacing out, or after a stress fracture. Do it too if you do a lot of sport and your first period hasn't come by 14, earlier than the usual 15. Sports medicine doctors know the subject well.
 - Do a test if a pregnancy is possible.
 - Say what you eat, how much you train and when you rest.
 
@@ -183,7 +183,7 @@ Pain that keeps coming back wears you down. Sadness and anxiety are common, and 
 ## What now
 Log your pain in [[@painlog|My pain]], along with what helped. Make another appointment if the pain gets worse, if it appears somewhere else, if peeing or pooing hurts, or if a pregnancy is taking a long time to come. To prepare for the appointment: [[endotalk|getting health professionals to listen]].
 
-! Sudden, very severe pain, feeling faint, trouble breathing or coughing up blood: call 112 (999 in the UK, 911 in the US).
+! Sudden, very severe pain, feeling faint, trouble breathing or coughing up blood: call 999 (911 in the US, 112 in the EU).
 `,
   },
   pcoslife: {
@@ -211,7 +211,7 @@ Choose one or two priorities and write them down for your next appointment. Show
 
 Make an appointment sooner if you bleed between periods or if your mood drops. If you are very thirsty and peeing much more than usual, see a doctor the same day.
 
-! If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide, in the UK, call Samaritans on 116 123, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   gynocancer: {
@@ -242,7 +242,7 @@ Also mention any close relatives who have had cancer of the ovary, breast, womb 
 ## Prevention
 [[smear|Cervical screening]] finds abnormalities before they become cancer, and the [[hpv|HPV vaccine]] prevents many of them. For the other gynaecological cancers, there is no routine test for everyone: that is why the signs matter.
 
-! A pad soaked through every hour for several hours, or bleeding that makes you feel dizzy: call 112 (999 in the UK, 911 in the US).
+! A pad soaked through every hour for several hours, or bleeding that makes you feel dizzy: call 999 (911 in the US, 112 in the EU).
 `,
   },
   breastlump: {
@@ -312,7 +312,7 @@ Relief, sadness, a feeling of loss: it can all come mixed together. If the sadne
 ## When to call back
 Fever, heavy bleeding or bleeding with clots, strong-smelling discharge, pain that gets worse: call the ward or clinic the same day.
 
-! Very heavy bleeding, feeling faint, a swollen and painful calf, chest pain or shortness of breath after the operation: call 112 (999 in the UK, 911 in the US).
+! Very heavy bleeding, feeling faint, a swollen and painful calf, chest pain or shortness of breath after the operation: call 999 (911 in the US, 112 in the EU).
 `,
   },
   recurvag: {
@@ -405,7 +405,7 @@ Don't take iron "just in case": a blood test tells you whether you are short of 
 ## What now
 Log your tiredness in Nacre and look at the [[@trends|Charts]]: does it follow your cycle? Make an appointment if it has lasted several weeks, if it gets in the way of your days, or if you are losing weight, your mood is low or your periods are heavy. Say what you can no longer do: it tells them more than "I'm a bit tired".
 
-! Tiredness with chest pain, feeling faint or real trouble breathing, or extreme thirst with vomiting, drowsiness or confusion: call 112 (999 in the UK, 911 in the US).
+! Tiredness with chest pain, feeling faint or real trouble breathing, or extreme thirst with vomiting, drowsiness or confusion: call 999 (911 in the US, 112 in the EU).
 `,
   },
   heat: {
@@ -434,7 +434,7 @@ During pregnancy, the body cools down less well and dehydrates faster: rest, avo
 ## Heat exhaustion
 Dizziness, feeling sick, cramps, extreme thirst, clammy skin: go somewhere cool, drink, wet your skin and fan yourself. You should feel better within 30 minutes.
 
-! If it doesn't pass within 30 minutes, or if someone is confused, burning hot, breathing very fast or passes out: call 112 (999 in the UK, 911 in the US), and cool them down while you wait.
+! If it doesn't pass within 30 minutes, or if someone is confused, burning hot, breathing very fast or passes out: call 999 (911 in the US, 112 in the EU), and cool them down while you wait.
 `,
   },
   postpill: {
@@ -488,7 +488,7 @@ Most common medicines are fine with hormonal contraception. A few make it work l
 These products make the body clear hormones faster. The pill, patch, ring and implant can be affected. The effect can last about 4 weeks after the treatment ends.
 
 ## What about ordinary antibiotics?
-It is mostly the two named above that cause a problem. For the others, a check at the pharmacy is enough. But vomiting within 3 to 4 hours of taking the pill, or having severe diarrhoea, counts as a [[missedpill|missed pill]], whatever the cause. Add a condom and check your leaflet.
+It is mostly the two named above that cause a problem. For the others, a check at the pharmacy is enough. But vomiting within 4 hours of taking the pill, or having severe diarrhoea, counts as a [[missedpill|missed pill]], whatever the cause. Add a condom and check your leaflet.
 
 ## Injections for weight or diabetes
 Tirzepatide (Mounjaro) can make the pill less reliable. The advice is to add a condom for 4 weeks after starting, then for 4 weeks after each dose increase, or to switch to a method that isn't a tablet. These medicines must not be taken during pregnancy, and you need to stop them for a while before trying for one: ask how long.

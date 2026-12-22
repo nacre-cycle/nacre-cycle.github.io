@@ -61,7 +61,7 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
   }
   // Ligne glaire et ligne tests d'ovulation.
   const ry = top + plotH + 22;
-  g += `<text x="${L - 4}" y="${ry + 7}" font-size="8" fill="var(--ink3)" text-anchor="end">${t('Glaire')}</text><text x="${L - 4}" y="${ry + 23}" font-size="8" fill="var(--ink3)" text-anchor="end">${t('Test')}</text>`;
+  g += `<text x="${L - 4}" y="${ry + 7}" font-size="8" fill="var(--ink3)" text-anchor="end">${t('Glaire|courbe')}</text><text x="${L - 4}" y="${ry + 23}" font-size="8" fill="var(--ink3)" text-anchor="end">${t('Test')}</text>`;
   let nMucus = 0, nLh = 0;
   for (let d = sp.start, i = 0; d <= sp.end; d = addDays(d, 1), i++) {
     const day = s.days[d];

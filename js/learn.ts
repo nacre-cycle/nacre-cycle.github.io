@@ -25,7 +25,7 @@ sheetView('quiz', (sh) => {
   const x = all[ids[i]], ans = sh.ans as string | undefined, ok = ans !== undefined && (ans === '1') === x.a;
   return `<div class="stv s-fact qz"><div class="stv-p" role="img" aria-label="${t('Carte {a} sur {b}', { a: i + 1, b: ids.length })}">${ids.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
     <p class="eyebrow" style="margin-top:22px">${t('Vrai ou faux ?')}</p><h2>${esc(x.q)}</h2>
-    ${ans !== undefined ? `<div class="qz-a" data-reveal="qz" role="status"><b class="${ok ? 'ok' : 'no'}">${ok ? t('Exact.') : t('Pas tout à fait.')} ${x.a ? t('C\'est vrai.') : t('C\'est faux.')}</b><p>${mdLine(x.why)}</p></div>${artBtn(x.art)}` : ''}</div>
+    ${ans !== undefined ? `<div class="qz-a" data-reveal="qz" id="qz-r" tabindex="-1"><b class="${ok ? 'ok' : 'no'}">${ok ? t('Exact.') : t('Pas tout à fait.')} ${x.a ? t('C\'est vrai.') : t('C\'est faux.')}</b><p>${mdLine(x.why)}</p></div>${artBtn(x.art)}` : ''}</div>
     ${ans === undefined ? `<div class="btns"><button class="btn soft" data-a="qz-ans" data-v="1">${t('Vrai')}</button><button class="btn soft" data-a="qz-ans" data-v="0">${t('Faux')}</button></div>` : `<button class="btn" data-a="qz-next">${i === ids.length - 1 ? t('Voir mon résultat') : t('Suivante')}</button>`}`;
 });
 on('qz-go', () => {
@@ -34,7 +34,7 @@ on('qz-go', () => {
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   replaceSheet({ type: 'quiz', ids: pool.slice(0, N), i: 0, good: 0 });
 });
-on('qz-ans', (el) => { const sh = top(), x = quiz()[sh.ids?.[sh.i]]; if (!x || sh.ans !== undefined) return; sh.ans = el.dataset.v; if ((sh.ans === '1') === x.a) sh.good = (sh.good || 0) + 1; render(); });
+on('qz-ans', (el) => { const sh = top(), x = quiz()[sh.ids?.[sh.i]]; if (!x || sh.ans !== undefined) return; sh.ans = el.dataset.v; if ((sh.ans === '1') === x.a) sh.good = (sh.good || 0) + 1; render(); document.getElementById('qz-r')?.focus({ preventScroll: true }); });
 on('qz-next', () => { const sh = top(); replaceSheet({ type: 'quiz', ids: sh.ids, good: sh.good, i: (Number(sh.i) || 0) + 1 }); });
 
 /* ---------- Lexique ---------- */
@@ -45,7 +45,7 @@ sheetView('words', (sh) => {
   let last = '';
   return `<h2>${t('Lexique')}</h2><p class="muted">${t('Les mots du cycle et de la consultation, expliqués simplement.')}</p>
     <input class="field" type="search" id="wd-q" autocomplete="off" aria-label="${t('Chercher un mot')}" placeholder="${t('Chercher un mot')}" value="${esc(sh.q || '')}" data-in="wd-q">
-    ${xs.length ? `<dl class="wds">${xs.map((x) => { const l = flat(x.w)[0].toUpperCase(), h = l !== last ? `<div class="wd-l" aria-hidden="true">${l}</div>` : ''; last = l; return `${h}<div><dt>${esc(x.w)}</dt><dd>${mdLine(x.d)}${x.art && articleTitle(x.art) ? ` <button class="link" data-a="art-open" data-page="${x.art}">${t('En savoir plus')}</button>` : ''}</dd></div>`; }).join('')}</dl>` : `<p class="muted">${t('Aucun mot ne correspond.')}</p>`}${srcs('lexique')}`;
+    ${n ? `<p class="sr" data-say>${tn(xs.length, '{n} résultat', '{n} résultats')}</p>` : ''}${xs.length ? `<dl class="wds">${xs.map((x) => { const l = flat(x.w)[0].toUpperCase(), h = l !== last ? `<div class="wd-l" aria-hidden="true">${l}</div>` : ''; last = l; return `${h}<div><dt>${esc(x.w)}</dt><dd>${mdLine(x.d)}${x.art && articleTitle(x.art) ? ` <button class="link" data-a="art-open" data-page="${x.art}" aria-label="${t('En savoir plus')} : ${esc(x.w)}">${t('En savoir plus')}</button>` : ''}</dd></div>`; }).join('')}</dl>` : `<p class="muted">${t('Aucun mot ne correspond.')}</p>`}${srcs('lexique')}`;
 });
 onInput('wd-q', (el) => { top().q = (el as HTMLInputElement).value; render(); });
 

@@ -3,7 +3,7 @@
 import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
 import { esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtLong } from './i18n.ts';
+import { t, tn, fmtLong } from './i18n.ts';
 import { tels } from './care.ts';
 import { articleTitle } from './library.ts';
 import { moodLabel, symLabel } from './labels.ts';
@@ -25,7 +25,7 @@ const flat = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 
 /** « Idées noires » notées : de l'aide tout de suite, là où on vient de toucher. */
 export const darkCard = (d: Day | undefined) => (d?.mood?.includes('dark')
-  ? `<section class="card glass alert say-care" role="status"><h3>${t('Tu n\'as pas à affronter ça sans aide')}</h3><p class="muted" style="margin:0 0 10px">${t('Si tu penses à mourir ou à te faire du mal, parle à quelqu\'un maintenant : ces personnes sont là pour écouter, sans juger. En danger immédiat, appelle le 15 ou le 112.')}</p>${tels('d')}</section>` : '');
+  ? `<section class="card glass alert say-care" data-say><h3>${t('Tu n\'as pas à affronter ça sans aide')}</h3><p class="muted" style="margin:0 0 10px">${t('Si tu penses à mourir ou à te faire du mal, parle à quelqu\'un maintenant : ces personnes sont là pour écouter, sans juger. En danger immédiat, appelle le 15 ou le 112.')}</p>${tels('d')}</section>` : '');
 
 /** Ce qu'on vient de noter → l'article qui en parle (au plus deux, les moins banals d'abord). */
 const READ: [string, string][] = [['peeburn', 'cystitis'], ['sexpain', 'painsex'], ['sexbleed', 'spotting'], ['vburn', 'vulva'], ['vitch', 'vulva'], ['vodor', 'infections'], ['leaks', 'leaks'], ['pelvic', 'prolapse'], ['migraine', 'migraine'], ['spotting_pain', 'cysts'], ['palpit', 'iron'], ['dizziness', 'iron'], ['hotflash', 'hotflashes'], ['dryness', 'lube'], ['hair', 'hairs'], ['acne', 'acne'], ['breasts', 'breastpain'], ['insomnia', 'sleep'], ['cramps', 'painrelief'], ['cravings', 'food'], ['overwhelmed', 'stress'], ['swings', 'pmdd']];
@@ -47,7 +47,7 @@ sheetView('pick', (sh) => {
   return `<h2>${kind === 'sym' ? t('Tous les symptômes') : t('Toutes les humeurs')}</h2>
     <p class="muted" style="margin-top:2px">${date === today() ? t('Aujourd\'hui') : fmtLong(date)}</p>
     <input class="field" type="search" id="pk-q" maxlength="30" autocomplete="off" aria-label="${t('Chercher')}" placeholder="${kind === 'sym' ? t('Chercher : ventre, peau, sommeil…') : t('Chercher une humeur')}" value="${esc(sh.q || '')}" data-in="pk-q">
-    ${darkCard(d)}
+    ${darkCard(d)}${nq ? `<p class="sr" data-say>${tn(hits.reduce((n, [, xs]) => n + xs.length, 0), '{n} résultat', '{n} résultats')}</p>` : ''}
     ${hits.map(([g, xs]) => `<h3>${g}</h3><div class="chips">${xs.map(chip).join('')}</div>`).join('')}
     ${nq && !exact ? `<button class="chip" style="margin-top:14px" data-a="pk-new">${icon('plus', 16)} ${t('Ajouter « {x} »', { x: esc(q) })}</button>` : ''}
     ${nq ? '' : readMore(d)}

@@ -26,7 +26,7 @@ Si el dolor es fuerte, se repite, o te hace evitar las relaciones. Un médico o 
 
 No esperes si hay flujo inusual o sangrados después de una relación. Si has vivido violencia, también puedes encontrar escucha: [[help|recursos de ayuda]].
 
-! Dolor de vientre repentino y muy fuerte, mareo fuerte o desmayo o sangrado abundante: llama al 112. Dolor en la parte baja del vientre con fiebre o una prueba de embarazo positiva: consulta ese mismo día.
+! Dolor de vientre repentino y muy fuerte, mareo fuerte o desmayo o sangrado abundante: llama al 112. Dolor en la parte baja del vientre con fiebre o una prueba de embarazo positiva: ve al médico ese mismo día.
 `,
   },
   pleasure: {
@@ -108,9 +108,9 @@ Un embarazo es posible desde la primera relación entre un pene y una vagina. Un
 ## ¿Con quién hablarlo?
 En España, la edad de consentimiento sexual es de 16 años. Si tienes menos, una persona adulta no tiene derecho a tener un acto sexual contigo: mira [[consent|la ley]].
 
-En España, desde los 16 años decides sobre tu salud: puedes pedir un anticonceptivo sin permiso de tu familia. Antes de los 16 también puedes consultar: quien te atienda valorará contigo si entiendes bien la decisión.
+En España, desde los 16 años decides sobre tu salud: puedes pedir un anticonceptivo sin permiso de tu familia. Antes de los 16 también puedes ir a consulta: quien te atienda valorará contigo si entiendes bien la decisión.
 
-Consulta si un dolor se repite. Si alguien te ha presionado o te ha impuesto algo, no es culpa tuya: lee [[consent|el consentimiento]] y [[help|dónde encontrar ayuda]].
+Pide cita si un dolor se repite. Si alguien te ha presionado o te ha impuesto algo, no es culpa tuya: lee [[consent|el consentimiento]] y [[help|dónde encontrar ayuda]].
 `,
   },
   periodsex: {
@@ -236,7 +236,7 @@ Muchas ITS se curan. Otras se controlan con un tratamiento. Síguelo hasta el fi
 ## Protegerse
 El [[c_condoms|preservativo]] reduce mucho el riesgo. Existen vacunas contra [[hpv|el VPH]] y la hepatitis B.
 
-! Después de un riesgo de VIH, ve a urgencias o a un centro de ITS abierto, lo antes posible, mejor en las primeras 12 horas y siempre antes de 72 horas: un tratamiento puede impedir la infección. Dolor en la parte baja del vientre con fiebre: consulta ese mismo día.
+! Después de un riesgo de VIH, ve a urgencias o a un centro de ITS abierto, lo antes posible, mejor en las primeras 12 horas y siempre antes de 72 horas: un tratamiento puede impedir la infección. Dolor en la parte baja del vientre con fiebre: ve al médico ese mismo día.
 `,
   },
   hpv: {
@@ -261,7 +261,7 @@ Los efectos más comunes pasan rápido: brazo dolorido, dolor de cabeza, a veces
 ## Y ahora, ¿qué hago?
 - Mira tu cartilla de vacunación, y habla de la vacuna con un médico o una médica, con una matrona o en la farmacia.
 - Incluso después de la vacuna, hazte [[smear|el cribado]] a partir de la edad prevista: la vacuna no cubre todos los tipos.
-- Consulta si ves una verruga o un bulto, o si sangras después de una relación.
+- Pide cita si ves una verruga o un bulto, o si sangras después de una relación.
 `,
   },
   smear: {
@@ -288,7 +288,7 @@ Si no te llega la invitación al cribado, pídelo en tu centro de salud.
 Una prueba del VPH positiva no significa cáncer. Se comprueban las células, y luego se vigila o se mira el cuello más de cerca. Pregunta siempre cuál es el siguiente paso.
 
 ## ¿Cuándo hablarlo?
-Son posibles unas ligeras trazas de sangre durante unas horas. Consulta si duran o son abundantes. Y no esperes al siguiente cribado si sangras después de una relación, entre reglas o después de la menopausia.
+Son posibles unas ligeras trazas de sangre durante unas horas. Pide cita si duran o son abundantes. Y no esperes al siguiente cribado si sangras después de una relación, entre reglas o después de la menopausia.
 `,
   },
   firstgyn: {
@@ -322,7 +322,7 @@ Si una exploración es útil, te explican por qué y te piden tu acuerdo. Puedes
 - Haz una lista de tus medicamentos y alergias.
 - Ve con alguien si te tranquiliza. También puedes pedir un momento sin esa persona.
 
-¿Todavía dudas? [[@consult|¿Cuándo consultar?]] puede ayudarte a decidir.
+¿Todavía dudas? [[@consult|¿Cuándo ir al médico?]] puede ayudarte a decidir.
 `,
   },
   pelvicexam: {
@@ -356,7 +356,7 @@ Di si tienes miedo, si te dolió otra vez o si has vivido violencia. Puedes pedi
 ## Si ha ido mal
 Puedes cambiar de profesional, y hablarlo con una persona de confianza. Si te han impuesto un gesto, busca apoyo: [[help|recursos de ayuda]].
 
-Son posibles unas ligeras trazas de sangre después de una toma. Consulta si duran, si sangras mucho o si tienes mucho dolor.
+Son posibles unas ligeras trazas de sangre después de una toma. Pide cita si duran, si sangras mucho o si tienes mucho dolor.
 `,
   },
 };

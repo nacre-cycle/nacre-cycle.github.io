@@ -24,7 +24,7 @@ Change it **every 4 to 6 hours at most**. Some advice goes up to 8 hours: we use
 
 > Good to know: after toxic shock syndrome, internal products are not recommended. Ask for medical advice before using them again.
 
-! Sudden high fever, a rash like sunburn, vomiting, diarrhoea or feeling faint with a tampon: take it out and call 112 (999 in the UK, 911 in the US).
+! Sudden high fever, a rash like sunburn, vomiting, diarrhoea or feeling faint with a tampon: take it out and call 999 (911 in the US, 112 in the EU).
 `,
   },
   cup: {
@@ -48,12 +48,12 @@ Between periods, sterilise it following the leaflet, often a few minutes in boil
 ## How long
 In France, the advice is to empty it **every 4 to 6 hours**, and to prefer external protection at night. Other countries and makers say up to 12 hours. As toxic shock, rare but serious, can also happen with a cup, we keep the more cautious figure.
 
-## If you have a coil
-Rare cases of a coil being moved when a cup was removed have been described. Studies can't settle the real risk. Ask the person who fitted it, and always break the suction before taking the cup out.
+## If you have an IUD (coil)
+Rare cases of an IUD being moved when a cup was removed have been described. Studies can't settle the real risk. Ask the person who fitted it, and always break the suction before taking the cup out.
 
 If putting it in hurts, stop and talk to a doctor or a nurse.
 
-! Sudden high fever, a rash, vomiting or feeling faint: take the cup out and call 112 (999 in the UK, 911 in the US).
+! Sudden high fever, a rash, vomiting or feeling faint: take the cup out and call 999 (911 in the US, 112 in the EU).
 `,
   },
   pantypads: {
@@ -78,7 +78,7 @@ They cost more to buy, but they get reused. You can start with one or two, for n
 In the UK, there is no VAT on period pants. In Scotland, period products are free for anyone who needs them. In England, state schools and colleges can order them for free: ask at yours.
 
 ## When to talk about it
-Redness, itching or spots that last deserve advice at a pharmacy or an appointment. If you leak all the time, or have to change protection every hour or every 2 hours, look at [[heavy|heavy periods]] and see a doctor. If you soak through a pad every hour for several hours, go to A&E.
+Redness, itching or spots that last deserve advice at a pharmacy or an appointment. If you leak all the time, or have to change your pad or tampon every hour or every 2 hours, look at [[heavy|heavy periods]] and see a doctor. If you soak through a pad every hour for several hours, go to A&E.
 
 To compare all the options, read [[protections|choosing your period products]].
 `,
@@ -136,7 +136,7 @@ Periods don't oblige you to stop sport. They don't oblige you to grit your teeth
 ## When to talk about it
 If the pain or heaviness of your periods often makes you give up the pool, sport or outings, talk to a doctor or a nurse. Solutions exist. You can log how you feel in [[@painlog|My pain]] to show them.
 
-! Sudden high fever, a rash, vomiting or feeling faint with a tampon or a cup: take the product out and call 112 (999 in the UK, 911 in the US).
+! Sudden high fever, a rash, vomiting or feeling faint with a tampon or a cup: take the product out and call 999 (911 in the US, 112 in the EU).
 `,
   },
   travel: {
@@ -154,7 +154,7 @@ You can travel during your period without any particular problem. With a few pre
 Get up and walk about roughly every hour. Staying still for a long time encourages clots in the veins (thrombosis). The risk is higher with a contraceptive that contains oestrogen. A tampon or a cup is changed every 4 to 6 hours, even on a plane or coach.
 
 ## If you take a pill
-What matters is the gap between two doses, not the local time. The simplest way: an alarm set to your departure time. Some pills without oestrogen only tolerate 3 hours late, others 12 or 24 hours. Check the leaflet, or ask at a pharmacy before leaving. If you are too late, read [[missedpill|missed pill]].
+What matters is the gap between two doses, not the local time. The simplest way: an alarm set to your departure time. Some pills without oestrogen only tolerate 3 hours late, others 12 hours, or longer depending on the leaflet. Check the leaflet, or ask at a pharmacy before leaving. If you are too late, read [[missedpill|missed pill]].
 
 ## Delaying your period
 This is sometimes possible with a hormone treatment, but it doesn't suit everyone. Make an appointment several weeks before you leave.
@@ -162,7 +162,7 @@ This is sometimes possible with a hormone treatment, but it doesn't suit everyon
 ## When to deal with it
 If your period is late and a pregnancy is possible, do a test. If it is missing 3 times in a row, see a doctor. The article on a [[late|late period]] sets out the steps.
 
-! A calf that is swollen, hot and painful after a journey: see a doctor without delay. With breathlessness or chest pain, call 112 (999 in the UK, 911 in the US).
+! A calf that is swollen, hot and painful after a journey: see a doctor without delay. With breathlessness or chest pain, call 999 (911 in the US, 112 in the EU).
 `,
   },
   work: {
@@ -243,7 +243,7 @@ Better not to count on alcohol, tobacco or other drugs: they can make low mood w
 
 A doctor can help on both fronts, body and mood. If you have been subjected to violence, the [[help|help resources]] page gives free numbers.
 
-! If you have thoughts of suicide, don't stay without help: in the UK, Samaritans answers on 116 123, free, day and night. If you are in immediate danger, call 112 (999 in the UK, 911 in the US).
+! If you have thoughts of suicide, don't stay without help: in the UK, Samaritans answers on 116 123, free, day and night. If you are in immediate danger, call 999 (911 in the US, 112 in the EU).
 `,
   },
   alcohol: {
@@ -296,7 +296,7 @@ A swollen belly is a common sign of [[pms|premenstrual syndrome]]. It usually im
 
 Talk to a doctor, the school nurse or someone you trust. An eating disorder is an illness, not a choice, and it can be treated. You don't have to wait until you are very unwell.
 
-! Fainting, chest pain or great weakness when you eat very little: call 112 (999 in the UK, 911 in the US).
+! Fainting, chest pain or great weakness when you eat very little: call 999 (911 in the US, 112 in the EU).
 `,
   },
   painrelief: {
@@ -321,7 +321,7 @@ Hormonal contraception can reduce or stop periods, and so the pain. Talk to a do
 
 See a doctor if painkillers don't calm it, if you miss class or work, if the pain is increasing, appears in adulthood or lasts before and after the period. The article [[pain|painful periods]] helps you see clearly, and [[@painlog|My pain]] helps you describe it.
 
-! Sudden, severe pain, feeling faint, or severe pain when a pregnancy is possible: call 112 (999 in the UK, 911 in the US).
+! Sudden, severe pain, feeling faint, or severe pain when a pregnancy is possible: call 999 (911 in the US, 112 in the EU).
 `,
   },
   talkteen: {
@@ -381,7 +381,7 @@ Their cycle belongs to them. Don't look at their app without agreement, and neve
 ## When to encourage them to see a doctor
 If pain stops them living normally, if bleeding is very heavy, or if their mood collapses every month before the period. One simple sentence is enough: "That looks really hard, do you want us to look for an appointment?" The decision stays theirs.
 
-! Feeling faint, sudden severe pain or very heavy bleeding: call 112 (999 in the UK, 911 in the US). If the person talks about suicide, stay with them and, in the UK, call Samaritans on 116 123.
+! Feeling faint, sudden severe pain or very heavy bleeding: call 999 (911 in the US, 112 in the EU). If the person talks about suicide, stay with them and, in the UK, call Samaritans on 116 123.
 `,
   },
 };

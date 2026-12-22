@@ -26,7 +26,7 @@ If the pain is strong, comes back, or makes you avoid sex. A doctor or a nurse c
 
 Don't wait if you have unusual discharge or bleeding after sex. If you have been subjected to violence, you can also find someone to listen: [[help|help resources]].
 
-! Sudden, severe belly pain, feeling faint or heavy bleeding: call 112 (999 in the UK, 911 in the US). Pain in the lower belly with a fever or a positive pregnancy test: see a doctor the same day.
+! Sudden, severe belly pain, feeling faint or heavy bleeding: call 999 (911 in the US, 112 in the EU). Pain in the lower belly with a fever or a positive pregnancy test: see a doctor the same day.
 `,
   },
   pleasure: {
@@ -203,7 +203,7 @@ It is not your fault, even if you didn't say no, even if it was a long time ago.
 
 You can get care, whether or not you report it. If it was recent, go to A&E as soon as possible or, in the UK, to a sexual assault referral centre (SARC). HIV treatment has to start within 72 hours, the sooner the better, and you can ask for it even without a parent. [[ec|Emergency contraception]] is possible up to 5 days. If you can, don't wash beforehand and keep your clothes: it helps keep evidence. If it is already done, come anyway.
 
-! In danger now: call 112 (999 in the UK, 911 in the US). Call the same number for an injury or if you feel faint.
+! In danger now: call 999 (911 in the US, 112 in the EU). Call the same number for an injury or if you feel faint.
 `,
   },
   sti: {

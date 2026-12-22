@@ -265,7 +265,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   const p = prefix === 'ct' ? S.state?.profile : null;
   let dates = '';
   if (p && c === 'injection') dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
-    <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${[8, 10, 12, 13].map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || 12) === w}">${t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
+    <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${(getLang() === 'pt' ? [4, 8, 10, 12, 13] : [8, 10, 12, 13]).map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || (getLang() === 'pt' ? 0 : 12)) === w}">${w === 4 ? t('1 mois (injection mensuelle)') : t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
   if (p && (c === 'hiud' || c === 'copper' || c === 'implant')) dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la pose')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
     <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te préviendra avant la fin.')}</p>`;
   if (p && c === 'pill' && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Premier jour de ta plaquette actuelle')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change"><p class="small">${t('Facultatif : sert seulement à suivre ton stock de plaquettes.')}</p>`;
@@ -429,7 +429,7 @@ sheetView('pin', (sh) => {
   return `<h2>${titles[step]}</h2>
   <p class="muted">${step === 'new' ? (ph ? t('10 caractères au moins. Quatre mots sans rapport entre eux font une très bonne phrase, facile à retenir.') : t('4 à 6 chiffres. Évite ta date de naissance ou 1234.')) : step === 'confirm' ? t('Tape-le une deuxième fois.') : t('Pour confirmer que c\'est bien toi.')}</p>
   <div style="margin-top:14px">${codeInput('pin-in', titles[step], ph, 'data-enter="pin-next" data-autofocus')}</div>
-  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="pin-next">${t('Continuer')}</button>
   ${step === 'new' ? `<button class="link" style="margin-top:12px" data-a="pin-kind">${ph ? t('Plutôt un code à chiffres') : t('Plutôt une phrase de passe (bien plus sûre)')}</button><p class="small" style="margin:8px 0 0">${t('Si tu l\'oublies, personne ne pourra le retrouver, même nous : tes données seront perdues, sauf si tu as une sauvegarde ou le déverrouillage avec le téléphone.')}</p>` : ''}`;
 });
@@ -478,7 +478,7 @@ sheetView('bio', (sh) => {
   <p class="small">${t('Techniquement : une clé d\'accès (passkey) gardée par ton téléphone protège une deuxième copie de ta clé de chiffrement. Ton empreinte ne quitte jamais le téléphone.')}</p>
   <label class="lab" for="bio-pin">${t('Ton code Nacre, pour confirmer')}</label>
   ${codeInput('bio-pin', t('Ton code Nacre, pour confirmer'), isPhrase())}
-  ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+  ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="${has ? 'bio-off' : 'bio-on'}">${has ? t('Désactiver') : t('Activer')}</button>`;
 });
 on('bio-on', async () => {

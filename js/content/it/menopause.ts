@@ -50,7 +50,7 @@ Può ridurre le vampate di calore, la sudorazione, la secchezza vaginale e i dis
 - **Tumore dell'ovaio**: un piccolo aumento, soprattutto dopo una terapia lunga.
 
 ## Per chi
-Viene proposta soprattutto quando i sintomi pesano sulla vita, prima dei 60 anni o entro dieci anni dalla menopausa. È in genere controindicata dopo un tumore al seno o all'utero, un infarto, un ictus o un coagulo, o in caso di sanguinamento non spiegato. Durante la terapia, mostra anche ogni sanguinamento inatteso.
+Viene proposta soprattutto quando i sintomi pesano sulla vita, prima dei 60 anni o entro dieci anni dalla menopausa. È in genere controindicata dopo un tumore al seno o all'utero, un infarto, un ictus o un coagulo, o in caso di sanguinamento non spiegato. Durante la terapia, piccoli sanguinamenti sono frequenti nei primi 3-6 mesi: dillo al primo controllo. Dopo, o se sono abbondanti o tornano dopo una pausa, prendi presto un appuntamento.
 
 > Da sapere: non è una contraccezione. Vedi [[pericontra|la contraccezione dopo i 40 anni]].
 

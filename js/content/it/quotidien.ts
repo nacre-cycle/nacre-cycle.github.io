@@ -22,7 +22,7 @@ Un assorbente interno non può perdersi nel corpo. Se è stato dimenticato o è 
 ## Per quanto tempo
 Cambialo **ogni 4-6 ore al massimo**. Alcuni consigli arrivano a 8 ore: noi teniamo il riferimento più prudente. Di notte, preferisci un assorbente esterno o uno slip mestruale. Non usarne fuori dalle mestruazioni.
 
-> Da sapere: dopo una sindrome da shock tossico, le protezioni interne sono sconsigliate. Chiedi un parere medico prima di riprenderle.
+> Da sapere: dopo una sindrome da shock tossico, assorbenti interni e coppette sono sconsigliati. Chiedi un parere medico prima di riprenderli.
 
 ! Febbre alta improvvisa, eruzione cutanea simile a una scottatura, vomito, diarrea o malore con un assorbente interno: toglilo e chiama il 112.
 `,
@@ -43,10 +43,10 @@ Se è messa bene, non si sente. Una perdita vuol dire spesso che è messa male, 
 ## Toglierla
 Non tirare solo lo stelo: si crea un effetto ventosa. **Pizzica la base** per far entrare l'aria, poi falla scendere piano. Svuotala, lavala con acqua calda e sapone delicato senza profumo, sciacqua e rimettila.
 
-Tra un ciclo e l'altro, disinfettala seguendo le istruzioni, spesso qualche minuto in acqua bollente.
+Tra una mestruazione e l'altra, disinfettala seguendo le istruzioni, spesso qualche minuto in acqua bollente.
 
 ## Per quanto tempo
-Noi consigliamo di svuotarla **ogni 4-6 ore**, e di preferire una protezione esterna di notte. Alcuni paesi e alcuni produttori indicano fino a 12 ore. Poiché lo shock tossico, raro ma grave, esiste anche con la coppetta, teniamo il riferimento più prudente.
+Noi consigliamo di svuotarla **ogni 4-6 ore**, e di preferire un assorbente esterno di notte. Alcuni paesi e alcuni produttori indicano fino a 12 ore. Poiché lo shock tossico, raro ma grave, esiste anche con la coppetta, teniamo il riferimento più prudente.
 
 ## Se hai una spirale
 Sono stati descritti rari casi di spirale spostata al momento di togliere una coppetta. Gli studi non permettono di stabilire il rischio reale. Chiedi il parere della persona che l'ha inserita, e rompi sempre l'effetto ventosa prima di togliere la coppetta.
@@ -78,9 +78,9 @@ L'acquisto costa di più all'inizio, ma si riutilizzano. Puoi cominciare con uno
 Per confrontare, guarda sulla confezione quanti lavaggi sono previsti: più dura, meno costa ogni utilizzo.
 
 ## Quando parlarne
-Un arrossamento, prurito o brufoli che durano meritano un parere in farmacia o una visita. Se perdi di continuo, o devi cambiare protezione ogni ora o ogni 2 ore, guarda dalla parte delle [[heavy|mestruazioni abbondanti]] e vai dal medico. Se inzuppi una protezione ogni ora per diverse ore, vai al pronto soccorso.
+Un arrossamento, prurito o brufoli che durano meritano un parere in farmacia o una visita. Se perdi di continuo, o devi cambiare assorbente ogni ora o ogni 2 ore, guarda dalla parte delle [[heavy|mestruazioni abbondanti]] e vai dal medico. Se inzuppi un assorbente ogni ora per diverse ore, vai al pronto soccorso.
 
-Per confrontare tutte le soluzioni, leggi [[protections|scegliere bene le protezioni]].
+Per confrontare tutte le soluzioni, leggi [[protections|scegliere bene i prodotti mestruali]].
 `,
   },
   hygiene: {
@@ -116,9 +116,9 @@ Lavarsi di più non risolve questi segni e può irritare ancora di più. Un medi
     t: `Mestruazioni, piscina e bagno`,
     s: `Sì, puoi nuotare`,
     b: `
-Sì, puoi fare il bagno durante le mestruazioni, in piscina come al mare. Con la protezione giusta, nuoti come in qualsiasi altro giorno. Nuotare piano può anche alleviare i crampi.
+Sì, puoi fare il bagno durante le mestruazioni, in piscina come al mare. Con il prodotto giusto, nuoti come in qualsiasi altro giorno. Nuotare piano può anche alleviare i crampi.
 
-## Quale protezione
+## Quale prodotto
 - **Un assorbente interno**: mettine uno pulito poco prima, e infila il filo nel costume. Cambialo dopo il bagno, e comunque entro 4-6 ore.
 - **Una coppetta mestruale**: svuotala prima di entrare in acqua. Allenati prima a casa.
 - **Un costume mestruale**: assorbe il sangue senza niente da inserire. Pratico se inizi adesso.
@@ -136,7 +136,7 @@ Le mestruazioni non obbligano a smettere lo sport. Non obbligano nemmeno a strin
 ## Quando parlarne
 Se il dolore o l'abbondanza delle mestruazioni ti fa rinunciare spesso alla piscina, allo sport o alle uscite, parlane con un medico o una medica, o con un'ostetrica. Esistono soluzioni. Puoi annotare come ti senti in [[@painlog|Il mio dolore]] per mostrarlo.
 
-! Febbre alta improvvisa, eruzione cutanea, vomito o malore con un assorbente interno o una coppetta: togli la protezione e chiama il 112.
+! Febbre alta improvvisa, eruzione cutanea, vomito o malore con un assorbente interno o una coppetta: togli l'assorbente o la coppetta e chiama il 112.
 `,
   },
   travel: {
@@ -146,7 +146,7 @@ Se il dolore o l'abbondanza delle mestruazioni ti fa rinunciare spesso alla pisc
 Puoi viaggiare durante le mestruazioni senza problemi particolari. Con qualche precauzione, il tragitto, i bagni rari e il fuso orario si gestiscono bene. Un ciclo può anche spostarsi un po' quando la quotidianità viene sconvolta.
 
 ## Nella tua borsa
-- protezioni per più giorni del previsto, con sacchetti per buttarle;
+- assorbenti per più giorni del previsto, con sacchetti per buttarle;
 - il necessario per lavarti le mani e un indumento intimo di ricambio;
 - il tuo antidolorifico abituale, la tua terapia e la tua contraccezione, da tenere con te invece che in stiva.
 
@@ -154,7 +154,7 @@ Puoi viaggiare durante le mestruazioni senza problemi particolari. Con qualche p
 Alzati e cammina un po' circa ogni ora. Restare a lungo fermi favorisce i coaguli nelle vene (flebite). Il rischio è più alto con una contraccezione che contiene estrogeni. Un assorbente interno o una coppetta si cambia ogni 4-6 ore, anche in aereo o in pullman.
 
 ## Se prendi una pillola
-Conta l'intervallo tra due assunzioni, non l'ora del paese. Il più semplice: una sveglia impostata sull'ora di partenza. Alcune pillole senza estrogeni tollerano solo 3 ore di ritardo, altre 12 o 24 ore. Controlla il foglietto illustrativo, o chiedi in farmacia prima di partire. In caso di ritardo troppo lungo, leggi [[missedpill|pillola dimenticata]].
+Conta l'intervallo tra due assunzioni, non l'ora del paese. Il più semplice: una sveglia impostata sull'ora di partenza. Alcune pillole senza estrogeni tollerano solo 3 ore di ritardo, altre 12 ore, o più secondo il foglietto. Controlla il foglietto illustrativo, o chiedi in farmacia prima di partire. In caso di ritardo troppo lungo, leggi [[missedpill|pillola dimenticata]].
 
 ## Spostare le mestruazioni
 A volte è possibile con una terapia ormonale, ma non va bene per tutti. Prendi un appuntamento diverse settimane prima della partenza.
@@ -172,12 +172,12 @@ Se le mestruazioni sono in ritardo e una gravidanza è possibile, fai un test. S
 Avere dolore o perdere molto sangue può ostacolare il lavoro o una lezione. Non è un capriccio né una mancanza di volontà. Puoi chiedere aiuto senza raccontare tutta la tua salute.
 
 ## Organizzarsi
-- Tieni un piccolo beauty con protezioni e un indumento intimo di ricambio.
+- Tieni un piccolo beauty con assorbenti e un indumento intimo di ricambio.
 - Individua i giorni difficili grazie ai [[@reminders|Promemoria]], e alleggeriscili se puoi.
-- Il calore può dare sollievo, come muoversi piano. L'articolo [[painrelief|alleviare i crampi]] fa chiarezza.
+- Il calore può dare sollievo, come muoversi piano. L'articolo [[painrelief|alleviare i dolori mestruali]] fa chiarezza.
 
 ## A scuola
-Per uscire basta una frase: «Ho bisogno di andare, è per la mia salute». Se non hai una protezione, chiedi a un'insegnante, al personale della scuola o a una persona di fiducia.
+Per uscire basta una frase: «Ho bisogno di andare, è per la mia salute». Se non hai un assorbente, chiedi a un'insegnante, al personale della scuola o a una persona di fiducia.
 
 ## Al lavoro
 Puoi parlare dei tuoi bisogni piuttosto che della tua diagnosi: una pausa, un posto a sedere, l'accesso ai bagni, lavoro da casa certi giorni. In Italia, puoi chiedere una visita con il medico competente dell'azienda, se il lavoro può peggiorare la tua salute.
@@ -300,7 +300,7 @@ Parlane con un medico o una medica, con una persona della scuola o con un'altra 
 `,
   },
   painrelief: {
-    t: `Alleviare i crampi`,
+    t: `Alleviare i dolori mestruali`,
     s: `Cosa funziona, cosa è meno sicuro`,
     b: `
 Gli antinfiammatori sono ciò che dà più sollievo, secondo gli studi. Anche il calore e l'attività fisica aiutano molte persone. Puoi associarli.
@@ -343,7 +343,7 @@ Se non sai rispondere, dillo, poi cercate la risposta insieme.
 - Di' anche che il dolore si può alleviare, e che bisogna parlarne.
 
 ## Preparare il primo giorno
-Guardate insieme le protezioni, apritene una, mettete un piccolo beauty nello zaino. Decidete una persona da avvisare a scuola.
+Guardate insieme gli assorbenti, apritene uno, mettete un piccolo beauty nello zaino. Decidete una persona da avvisare a scuola.
 
 ## Parlare a tutti i bambini
 Anche i maschi hanno bisogno di capire, per non prendere in giro e per saper aiutare. Se tuo figlio o tua figlia vive male i cambiamenti del corpo, ascolta senza minimizzare.

@@ -41,7 +41,7 @@ export function treatCard(T = today()): string {
   const all = xs.reduce((n, x) => n + planned(x, T).length, 0), done = xs.reduce((n, x) => n + took(T, x.id).length, 0);
   const hidden = S.state.settings.discreet;
   return `<section class="card glass alert info trc"><div class="row between"><b>${T !== today() ? t('Hier') : done === all ? t('Traitements : tout est pris') : t('Mes traitements')}</b>${top_()?.type === 'treat' ? '' : `<button class="link" data-a="open" data-sheet="treat">${t('Voir')}</button>`}</div>
-    ${done === all && top_()?.type !== 'treat' ? '' : xs.map((x) => `<p class="small" style="margin:8px 0 4px">${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name) + (x.dose ? ` · ${esc(x.dose)}` : '')}</p><div class="chips">${planned(x, T).map((k) => `<button class="chip sm" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-pressed="${took(T, x.id).includes(k)}">${took(T, x.id).includes(k) ? icon('check', 14) + ' ' : ''}${timeName(k)}</button>`).join('')}</div>`).join('')}</section>`;
+    ${done === all && top_()?.type !== 'treat' ? '' : xs.map((x) => `<p class="small" style="margin:8px 0 4px">${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name) + (x.dose ? ` · ${esc(x.dose)}` : '')}</p><div class="chips">${planned(x, T).map((k) => `<button class="chip sm" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-label="${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name)} : ${timeName(k)}${T !== today() ? `, ${t('Hier')}` : ''}" aria-pressed="${took(T, x.id).includes(k)}">${took(T, x.id).includes(k) ? icon('check', 14) + ' ' : ''}${timeName(k)}</button>`).join('')}</div>`).join('')}</section>`;
 }
 on('tr-take', (el) => commit((s) => {
   const T = el.dataset.d || today(), id = el.dataset.id!, k = el.dataset.k!, d: Day = { ...(s.days[T] || {}) }, tx = { ...(d.tx || {}) }, xs = tx[id] || [];
@@ -71,11 +71,11 @@ sheetView('treatedit', (sh) => {
   return `<h2>${x ? t('Modifier le traitement') : t('Nouveau traitement')}</h2>
     <label class="lab" for="tr-n">${t('Nom')}</label><input class="field" id="tr-n" maxlength="40" autocomplete="off" value="${esc(d.name)}" data-in="tr-f" data-f="name" placeholder="${t('Ex. : fer')}">
     <label class="lab" for="tr-d">${t('Dose, si tu veux la noter')}</label><input class="field" id="tr-d" maxlength="30" autocomplete="off" value="${esc(d.dose || '')}" data-in="tr-f" data-f="dose" placeholder="${t('Ex. : 1 comprimé')}">
-    <p class="lab">${t('Quand')}</p><div class="chips">${TIMES.map((k) => `<button class="chip" data-a="tr-t" data-v="${k}" aria-pressed="${d.times.includes(k)}">${timeName(k)}</button>`).join('')}</div>
-    <p class="lab">${t('Quels jours')}</p><div class="chips">${[0, 1, 2, 3, 4, 5, 6].map((n) => `<button class="chip sm" data-a="tr-w" data-v="${n}" aria-pressed="${!d.days?.length || d.days.includes(n)}">${new Intl.DateTimeFormat(document.documentElement.lang || 'fr', { weekday: 'short' }).format(new Date(2024, 0, 1 + n, 12)).replace('.', '')}</button>`).join('')}</div>
+    <p class="lab">${t('Quand')}</p><div class="chips" role="group" aria-label="${t('Quand')}">${TIMES.map((k) => `<button class="chip" data-a="tr-t" data-v="${k}" aria-pressed="${d.times.includes(k)}">${timeName(k)}</button>`).join('')}</div>
+    <p class="lab">${t('Quels jours')}</p><div class="chips" role="group" aria-label="${t('Quels jours')}">${[0, 1, 2, 3, 4, 5, 6].map((n) => `<button class="chip sm" data-a="tr-w" data-v="${n}" aria-pressed="${!d.days?.length || d.days.includes(n)}">${new Intl.DateTimeFormat(document.documentElement.lang || 'fr', { weekday: 'short' }).format(new Date(2024, 0, 1 + n, 12)).replace('.', '')}</button>`).join('')}</div>
     <label class="lab" for="tr-a">${t('Depuis le')}</label><input class="field" type="date" id="tr-a" max="${today()}" value="${d.from}" data-in="tr-f" data-f="from" data-on="change">
     <label class="lab" for="tr-z">${t('Jusqu\'au (facultatif)')}</label><input class="field" type="date" id="tr-z" min="${d.from}" value="${d.to || ''}" data-in="tr-f" data-f="to" data-on="change">
-    ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
     <div class="dfoot"><button class="btn" data-a="tr-save">${t('Enregistrer')}</button></div>
     ${x ? `<div class="center"><button class="link" style="color:var(--danger)" data-a="tr-del" data-id="${x.id}">${t('Supprimer ce traitement')}</button></div>` : ''}`;
 });

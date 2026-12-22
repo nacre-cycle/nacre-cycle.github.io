@@ -50,7 +50,7 @@ Probablemente un poco. Una revisión de estudios muestra más embarazos en perso
 
 > Conviene saber: estas pruebas no son un método anticonceptivo. Los espermatozoides pueden sobrevivir varios días, es decir, incluso antes del resultado positivo.
 
-## Cuándo consultar
+## Cuándo ir al médico
 Si no aparece ningún pico durante varios ciclos, si tu regla es muy irregular, o después de un año intentándolo (6 meses a partir de los 35 años), un [[fertilitycheck|estudio de fertilidad]] es útil. Anota tus resultados: servirán durante la cita.
 `,
   },
@@ -78,16 +78,16 @@ Medianamente. En un estudio que comparaba varios métodos, la temperatura result
 - **Para evitar un embarazo**: nunca sola. Los [[c_natural|métodos naturales]] exigen varias señales y una formación de verdad.
 
 ## Cuándo hablarlo
-No hace falta consultar por una curva irregular. En cambio, consulta si tu regla falta desde hace 3 meses, si tus ciclos son muy irregulares, o si un embarazo deseado no llega después de un año intentándolo, 6 meses a partir de los 35 años.
+No hace falta ir al médico por una curva irregular. En cambio, pide cita si tu regla falta desde hace 3 meses, si tus ciclos son muy irregulares, o si un embarazo deseado no llega después de un año intentándolo, 6 meses a partir de los 35 años.
 `,
   },
   fertilitycheck: {
     t: `El estudio de fertilidad`,
-    s: `Cuándo consultar, qué pruebas`,
+    s: `Cuándo ir al médico, qué pruebas`,
     b: `
-Se propone un estudio después de **un año intentándolo** sin embarazo, con relaciones regulares. El plazo pasa a **6 meses** si la persona que llevaría el embarazo tiene más de 35 años. Más de 8 de cada 10 parejas lo consiguen en el primer año cuando ella tiene menos de 40 años.
+Se propone un estudio después de **un año intentándolo** sin embarazo, con relaciones regulares. El plazo pasa a **6 meses** si la persona que llevaría el embarazo tiene 35 años o más, o si quien aporta el semen tiene más de 45. A partir de los 40 años, pide opinión desde el principio. Más de 8 de cada 10 parejas lo consiguen en el primer año cuando ella tiene menos de 40 años.
 
-## Consulta sin esperar si
+## Pide cita sin esperar si
 - tu regla está ausente o es muy irregular;
 - tienes una [[endometriosis|endometriosis]], un [[pcos|SOP]] o has tenido una infección de las trompas;
 - alguno de vosotros ha tenido un tratamiento contra un cáncer, o un problema en los testículos;
@@ -133,8 +133,8 @@ Dejar de fumar, reducir el alcohol, evitar la ropa interior muy ajustada, acerca
 
 Con un número bajo de espermatozoides, un embarazo natural sigue siendo a veces posible. Si no, se puede proponer una [[ivf|ayuda a la reproducción]] o una donación.
 
-## Cuándo consultar
-Después de un año intentándolo, o 6 meses si la persona que llevaría el embarazo tiene más de 35 años. Antes si hay antecedentes en los testículos, problemas de erección o de eyaculación, o un tratamiento contra un cáncer.
+## Cuándo ir al médico
+Después de un año intentándolo, o 6 meses si la persona que llevaría el embarazo tiene 35 años o más, o si quien aporta el semen tiene más de 45. Antes si hay antecedentes en los testículos, problemas de erección o de eyaculación, o un tratamiento contra un cáncer.
 
 ! Un dolor brusco y fuerte en un testículo es una urgencia: llama al 112, sin esperar al día siguiente.
 `,
@@ -179,7 +179,7 @@ Suelen aparecer entre la semana 4 y la 12:
 - pérdidas de sangre, a menudo poco abundantes y oscuras;
 - una molestia al orinar o al ir de vientre.
 
-A veces no hay ninguna señal. **Si es posible un embarazo y tienes dolor o sangras, consulta ese mismo día.** Si tienes las dos cosas, o fiebre, ve a urgencias. Vale también con un DIU o después de una ligadura de trompas.
+A veces no hay ninguna señal. **Si es posible un embarazo y tienes dolor o sangras, ve al médico ese mismo día.** Si tienes las dos cosas, o fiebre, ve a urgencias. Vale también con un DIU o después de una ligadura de trompas.
 
 ## Por qué ocurre
 A menudo, no se sabe. El riesgo aumenta después de una infección de las trompas, una operación, un primer embarazo ectópico, con el tabaco, la edad o una FIV. No es culpa tuya.
@@ -235,6 +235,7 @@ Puedes comer casi de todo. Algunos alimentos conviene evitarlos, porque pueden t
 - **La leche cruda y sus quesos**, sobre todo de pasta blanda, los quesos de corteza como el camembert o el brie, incluso pasteurizados, y el queso rallado en bolsa. Los quesos duros y curados, como el manchego curado, valen sin la corteza.
 - **La carne, el pescado y el marisco crudos** o poco cocinados, el pescado ahumado.
 - **Los patés refrigerados, el foie gras**, el jamón cocido y los fiambres. También el jamón curado y los embutidos crudos, sobre todo si no has pasado la toxoplasmosis: bien cocinados en un plato, sí valen.
+- **La soja** (tofu, leche, postres): en Francia se aconseja evitarla por precaución; la guía española solo desaconseja los germinados crudos. Un poco de salsa de soja de vez en cuando sigue siendo posible.
 - **El hígado**, demasiado rico en vitamina A.
 - **Los germinados crudos** y el regaliz.
 - **Algunos pescados grandes**, como el pez espada, el atún rojo, el tiburón (cazón, marrajo) o el lucio, por el mercurio.
@@ -432,7 +433,7 @@ Camina en cuanto te apetezca. Al principio evita los pesos y los abdominales cl�
 
 En España, la sanidad pública prevé una visita posparto en el primer mes, y suele haber otra revisión hacia las 6 semanas. Pregunta a tu matrona cómo recuperar el suelo pélvico y el vientre. Cuenta todo lo que te moleste, aunque no te lo pregunten.
 
-## Consulta pronto si
+## Pide cita pronto si
 - tienes fiebre, o un flujo que huele mal;
 - los sangrados aumentan o contienen coágulos grandes, más grandes que una moneda de 2 €;
 - un dolor en el vientre o en el periné empeora;
@@ -463,10 +464,10 @@ El cansancio, el dolor, un cuerpo distinto y la bajada de hormonas pueden reduci
 - Habla de lo que te apetece, y de lo que no te apetece. El [[consent|consentimiento]] vale también en una pareja de larga duración.
 
 ## El anticonceptivo, antes de lo que se piensa
-Un embarazo es posible **desde las 3 semanas** después del nacimiento, incluso antes de que vuelva la regla. La lactancia solo protege si se dan tres condiciones: bebé de menos de 6 meses, lactancia exclusiva de día y de noche, y ninguna regla desde el parto. Habla de las opciones con una matrona o con un médico o una médica. ¿Una relación de riesgo? Consulta [[@urgent|¿Olvido o relación de riesgo?]].
+Un embarazo es posible **desde las 3 semanas** después del nacimiento, incluso antes de que vuelva la regla. La lactancia solo protege si se dan tres condiciones: bebé de menos de 6 meses, lactancia exclusiva de día y de noche (nunca más de 4 horas entre dos tomas de día, 6 horas de noche), y ninguna regla desde el parto. Habla de las opciones con una matrona o con un médico o una médica. ¿Una relación de riesgo? Mira [[@urgent|¿Olvido o relación de riesgo?]].
 
-## Cuándo consultar
-Si las relaciones siguen doliendo en la revisión de las 6 a 8 semanas, o más tarde: se trata. Lee también [[painsex|dolor durante las relaciones sexuales]]. Consulta igualmente por un sangrado después de una relación.
+## Cuándo ir al médico
+Si las relaciones siguen doliendo en la revisión de las 6 a 8 semanas, o más tarde: se trata. Lee también [[painsex|dolor durante las relaciones sexuales]]. Pide cita igualmente por un sangrado después de una relación.
 
 Si te imponen una relación, no tienes por qué avergonzarte. La página de [[help|recursos de ayuda]] da teléfonos gratuitos.
 `,

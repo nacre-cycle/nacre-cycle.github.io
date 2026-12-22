@@ -7,7 +7,7 @@ const a: Arts = {
 Avere le mestruazioni non dice nulla del tuo genere. Le hanno uomini, persone non binarie e donne. Per alcune persone trans, è un momento senza importanza. Per altre, è una vera sofferenza. Se è il tuo caso, puoi parlarne: [[help|i numeri di aiuto]] ci sono anche per te.
 
 ## Rendere questi giorni più sopportabili
-- Scegli la protezione che ti disturba di meno. Uno [[pantypads|slip mestruale]] somiglia a un normale indumento intimo ed evita gli acquisti ogni mese.
+- Scegli il prodotto che ti disturba di meno. Uno [[pantypads|slip mestruale]] somiglia a un normale indumento intimo ed evita gli acquisti ogni mese.
 - Tieni una piccola scorta con te, per non dipendere dai bagni disponibili.
 - Usa le tue parole per il tuo corpo, e chiedi a chi ti cura di usarle.
 - Annota i tuoi cicli: sapere quando arrivano le mestruazioni evita la sorpresa.
@@ -37,7 +37,7 @@ Puoi dire: «Sono una persona trans, questi sono il mio nome e i miei pronomi. V
     b: `
 Vivere le mestruazioni con una disabilità richiede a volte organizzazione, prodotti adatti o l'aiuto di qualcuno. In ogni caso, il tuo corpo resta tuo: la tua comodità, la tua intimità e il tuo parere contano.
 
-## Trovare la protezione giusta
+## Trovare il prodotto giusto
 - **Mani o braccia poco mobili**: uno [[pantypads|slip mestruale]] evita la striscia adesiva.
 - **Posizione seduta tutto il giorno**: prova un assorbente con le ali, messo un po' più indietro. Cambialo spesso e controlla la pelle, che deve restare pulita e asciutta.
 - **Poca sensibilità nella parte bassa del corpo**: è difficile sentire se un assorbente interno è messo bene o se perde. Chiedi consiglio, e metti un [[@reminders|promemoria]].
@@ -77,10 +77,10 @@ Se il tuo autismo o il tuo ADHD ti sembra più difficile da vivere prima o duran
 - **I segnali del corpo**: non sempre facili da riconoscere o da dire.
 
 ## Per le sensazioni
-Prova più protezioni, a casa, in un giorno tranquillo. Uno [[pantypads|slip mestruale]] non ha colla e non fa rumore. Alcune persone preferiscono un prodotto usa e getta, per non dover lavare nulla. La scelta giusta è quella che riesci a sopportare.
+Prova più prodotti, a casa, in un giorno tranquillo. Uno [[pantypads|slip mestruale]] non ha colla e non fa rumore. Alcune persone preferiscono un prodotto usa e getta, per non dover lavare nulla. La scelta giusta è quella che riesci a sopportare.
 
 ## Per l'organizzazione
-- un [[@reminders|promemoria]] per cambiare protezione;
+- un [[@reminders|promemoria]] per cambiare assorbente;
 - la stessa bustina in ogni borsa;
 - una lista con immagini o passaggi vicino al bagno;
 - giornate più leggere quando i tuoi appunti annunciano i giorni difficili;
@@ -127,7 +127,7 @@ Poi chiedi: a cosa sta pensando? Cosa cerca questo esame? Cosa facciamo se è no
 Puoi fare domande, chiedere una pausa, dire no: vedi [[pelvicexam|la visita ginecologica, i tuoi diritti]]. Un rifiuto non deve mettere fine alle cure.
 
 ## E adesso
-Guarda [[@consult|Quando consultare?]] per sapere se è urgente. Prendi un appuntamento se il dolore o le perdite di sangue disturbano la tua vita, e torna se nulla è cambiato dopo la terapia proposta.
+Guarda [[@consult|Quando andare dal medico?]] per sapere se è urgente. Prendi un appuntamento se il dolore o le perdite di sangue disturbano la tua vita, e torna se nulla è cambiato dopo la terapia proposta.
 
 ! Un dolore improvviso e molto forte, o un malore: non aspettare l'appuntamento, chiama il 112.
 `,
@@ -289,7 +289,7 @@ Cosa aiuta a volte:
 - incontrare persone che hanno vissuto la stessa cosa.
 
 ## Riprovare
-Quando ne hai voglia, e le perdite di sangue sono finite. La maggior parte delle persone ha poi una gravidanza che va bene. Dopo due aborti spontanei o più, puoi chiedere degli esami: vedi [[miscarriage|l'aborto spontaneo]].
+Quando ne hai voglia, e le perdite di sangue sono finite. La maggior parte delle persone ha poi una gravidanza che va bene. Dopo due o tre aborti spontanei, puoi chiedere degli esami: vedi [[miscarriage|l'aborto spontaneo]].
 
 ## Quando chiedere aiuto?
 Chiama lo stesso giorno se il dolore o le perdite di sangue aumentano, o se qualcosa ti preoccupa. Vai dal medico se la tristezza ti impedisce di vivere o dura più di due settimane: non è una scadenza per stare meglio, è il momento di non portare più tutto questo senza aiuto.
@@ -350,7 +350,7 @@ In una coppia, le due persone non soffrono nello stesso momento né nello stesso
 Uno psicologo o una psicologa, un gruppo di ascolto, persone che vivono la stessa cosa: chiedi al centro che ti segue cosa esiste.
 
 ## Quando andare dal medico?
-- Per la fertilità: dopo un anno di tentativi, o sei mesi dai 35 anni in poi. Subito dopo i 40 anni, o se le mestruazioni sono assenti o molto irregolari. Vedi [[fertilitycheck|il controllo di fertilità]].
+- Per la fertilità: dopo un anno di tentativi, o sei mesi dai 35 anni in poi. Subito dai 40 anni in poi, o se le mestruazioni sono assenti o molto irregolari. Vedi [[fertilitycheck|il controllo di fertilità]].
 - Per l'umore: se piangi quasi ogni giorno, se nulla ti piace più, o se ti isoli.
 
 ! Se hai pensieri di suicidio, in Italia Telefono Amico risponde giorno e notte allo 02 2327 2327. In pericolo immediato, chiama il 112.
@@ -401,7 +401,7 @@ Mestruazioni dolorose o abbondanti, emicranie, disabilità, sport, lavoro, disag
 Nessun metodo garantisce zero sangue. Le piccole perdite sono frequenti soprattutto nei primi mesi.
 
 ## E la fertilità?
-Prendere un blister dopo l'altro non la danneggia. Quando smetti, ritorna. Dopo un'iniezione, questo ritorno può richiedere fino a un anno.
+Prendere un blister dopo l'altro non la danneggia. Quando smetti, ritorna. Dopo un'iniezione, questo ritorno può richiedere un anno, a volte di più.
 
 ## Prima di cominciare
 Parlane con un medico o una medica, o con un'ostetrica. Di' se hai già avuto un coagulo, emicranie con disturbi della vista, pressione alta, una malattia del fegato, se fumi o se prendi altri farmaci. Non unire i blister senza aver chiesto come fare con la tua pillola.
@@ -411,7 +411,7 @@ Parlane con un medico o una medica, o con un'ostetrica. Di' se hai già avuto un
 ## Quando tornare dal medico?
 Se le perdite di sangue durano o tornano spesso, se il tuo umore cala, o se una gravidanza è possibile.
 
-! Polpaccio gonfio e dolorante, dolore al petto, fiato corto, mal di testa improvviso o disturbi della vista mentre usi una contraccezione: chiama il 112.
+! Polpaccio gonfio e dolorante: vai dal medico lo stesso giorno. Dolore al petto, fiato corto, mal di testa improvviso o disturbi della vista mentre usi una contraccezione: chiama il 112.
 `,
   },
   firstperioddad: {
@@ -428,7 +428,7 @@ Metti in bagno, senza discorsi, degli assorbenti di due misure, e magari uno sli
 ## Il giorno in cui arrivano
 Puoi dire: «Grazie per avermelo detto. Va tutto bene. Vuoi che ti spieghi, o preferisci guardare?»
 
-- Dai una protezione e lascia un po' di intimità.
+- Dai un assorbente e lascia un po' di intimità.
 - Ricorda che va cambiata ogni 4-6 ore, più spesso se serve.
 - Proponi una borsa dell'acqua tiepida se la pancia fa male.
 - Chiedi prima di avvisare qualcun altro.
@@ -442,11 +442,11 @@ I primi cicli sono spesso irregolari. Tuo figlio o tua figlia può annotarli nel
 ## Quando andare dal medico?
 - niente mestruazioni a 15 anni, o nessun segno di pubertà a 13 anni;
 - segni di pubertà prima degli 8 anni;
-- una protezione piena ogni 1-2 ore, o mestruazioni di più di 7 giorni;
+- un assorbente pieno ogni 1-2 ore, o mestruazioni di più di 7 giorni;
 - più di 3 mesi senza mestruazioni dopo che sono arrivate;
 - un dolore che fa perdere la scuola.
 
-! Chiama il 112 se una protezione è inzuppata ogni ora per diverse ore, o in caso di malore. Lo stesso con un assorbente interno o una coppetta se compaiono febbre alta, vomito, un'eruzione cutanea o confusione: bisogna anche togliere la protezione.
+! Chiama il 112 se un assorbente è inzuppato ogni ora per diverse ore, o in caso di malore. Lo stesso con un assorbente interno o una coppetta se compaiono febbre alta, vomito, un'eruzione cutanea o confusione: bisogna anche togliere l'assorbente o la coppetta.
 `,
   },
 };

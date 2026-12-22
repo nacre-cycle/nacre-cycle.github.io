@@ -47,7 +47,7 @@ sheetView('why', () => {
     ${stageMeter()}
     ${fullChances(a)}
     <p>${how}</p>
-    ${a.signal ? `<p>${signalLine(a)} ${a.luteal.n ? t('Chez toi, les règles arrivent environ {n} jours après l\'ovulation (mesuré sur tes cycles).', { n: Math.round(a.luteal.mean) }) : t('Les règles arrivent en général 12 à 14 jours après l\'ovulation : c\'est plus précis que la durée du cycle.')}</p>` : ''}
+    ${a.signal ? `<p>${signalLine(a)} ${a.luteal.n ? t('Chez toi, les règles arrivent environ {n} jours après l\'ovulation (mesuré sur tes cycles).', { n: Math.round(a.luteal.mean) }) : t('Les règles arrivent en général 12 à 16 jours après l\'ovulation : c\'est plus précis que la durée du cycle.')}</p>` : ''}
     ${a.basis === 'history' && a.kind === 'normal' ? `<p>${t('Durée retenue : {n} jours.', { n: a.len })}</p>` : ''}
     ${a.wide ? `<p>${t('Tes cycles varient beaucoup : plutôt que d\'afficher de fausses dates précises, Nacre montre une fourchette large. C\'est normal à certaines périodes de la vie, et ça n\'a rien d\'inquiétant en soi.')}</p>` : ''}
     ${a.recentStop ? `<p>${t('Tu as arrêté une contraception hormonale récemment : le cycle peut mettre quelques mois à se stabiliser. Les prévisions restent moins sûres pendant 3 cycles.')}</p>` : ''}
@@ -55,7 +55,7 @@ sheetView('why', () => {
     ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la fourchette en silence : elle affiche le retard, et les chances jour par jour tiennent compte du temps déjà passé.')}</p>` : ''}
     ${list}
     ${pastChecks()}
-    ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><p>${t('L\'ovulation a lieu en moyenne 12 à 14 jours avant les règles suivantes. La fenêtre fertile comprend les 5 jours qui précèdent l\'ovulation et le jour de l\'ovulation. C\'est une estimation : elle ne protège pas d\'une grossesse.')}</p>` : ''}
+    ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><p>${t('L\'ovulation a lieu en général 12 à 16 jours avant les règles suivantes. La fenêtre fertile comprend les 5 jours qui précèdent l\'ovulation et le jour de l\'ovulation. C\'est une estimation : elle ne protège pas d\'une grossesse.')}</p>` : ''}
     <p class="small">${t('Estimation, ne pas utiliser comme contraception.')}</p>
   </div>
   <button class="btn soft" data-a="open" data-sheet="info" data-page="sources">${t('Repères et sources')}</button>`;
@@ -69,7 +69,7 @@ const pages: Record<string, () => string> = {
     <li>${t('tu as un malaise, des vertiges ou un essoufflement avec des saignements abondants ;')}</li>
     <li>${t('tu as une douleur très violente et brutale dans le ventre ;')}</li>
     <li>${t('tu as une forte fièvre, une éruption, des vomissements ou un malaise pendant tes règles : retire d\'abord ta protection interne ;')}</li>
-    <li>${t('tu saignes pendant une grossesse ;')}</li>
+    <li>${t('tu saignes beaucoup pendant une grossesse, ou avec une forte douleur ou un malaise (même un peu de sang demande un avis médical le jour même) ;')}</li>
     <li>${t('tu es enceinte, avec des maux de tête qui durent, des troubles de la vue, une douleur forte sous les côtes, un gonflement rapide, une perte de liquide ou un bébé qui bouge moins.')}</li></ul>
     <p>${t('Tu as accouché ces dernières semaines ?')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Les signes à connaître après un accouchement')}</button></p>
     <p>${t('Nacre ne remplace pas un avis médical. En cas de doute, il vaut toujours mieux demander.')}</p></div>`,
@@ -84,7 +84,7 @@ const pages: Record<string, () => string> = {
     <li>${S.state?.profile.loss ? t('tu as des idées de te faire du mal ou de faire du mal à quelqu\'un, tes pensées deviennent confuses, ou tu vois ou entends des choses que les autres ne perçoivent pas.') : t('tu as des idées de te faire du mal ou de faire du mal à quelqu\'un, ton bébé compris, tes pensées deviennent confuses, ou tu vois ou entends des choses que les autres ne perçoivent pas.')}</li></ul>
     <div class="telrow">${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:15">${icon('phone', 18)} ${t('Appeler le {n}', { n: '15' })}</a>` : ''}<a class="btn soft tel-btn" href="tel:112">${icon('phone', 18)} ${t('Appeler le {n}', { n: '112' })}</a>${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:3114">${icon('phone', 18)} ${t('Appeler le {n}', { n: '3114' })}</a>` : ''}</div>
     <h3>${t('Appelle ta sage-femme, la maternité ou ton médecin le jour même si :')}</h3>
-    <ul><li>${t('tu as plus de 38 °C de fièvre, même si tu penses à la montée de lait ;')}</li>
+    <ul><li>${t('tu as 38 °C de fièvre ou plus, même si tu penses à la montée de lait ;')}</li>
     <li>${t('tes saignements augmentent, ne diminuent pas, sentent mauvais, ou contiennent de gros caillots (plus gros qu\'une pièce de 2 €) ;')}</li>
     <li>${t('tu as mal au ventre de plus en plus fort ;')}</li>
     <li>${t('une jambe est gonflée, rouge ou douloureuse ;')}</li>
@@ -104,7 +104,7 @@ const pages: Record<string, () => string> = {
   sources: () => `<h2>${t('Repères et sources')}</h2><div class="prose">
     <p>${t('Les seuils utilisés par Nacre viennent de références médicales reconnues :')}</p>
     <ul>
-    <li><b>FIGO 2018</b> (Munro et al., Int J Gynecol Obstet) : ${t('un cycle adulte dure en général de 24 à 38 jours, avec au plus 8 jours de règles, et varie de 7 à 9 jours au plus d\'un cycle à l\'autre selon l\'âge.')}</li>
+    <li><b>FIGO 2018</b> (Munro et al., Int J Gynecol Obstet) : ${t('un cycle adulte dure en général de 24 à 38 jours, avec au plus 8 jours de règles, et varie de 7 à 9 jours au plus d\'un cycle à l\'autre selon l\'âge.')} ${t('Nacre prévient un peu plus tôt, comme le NHS : cycles de moins de 21 ou plus de 35 jours, règles de plus de 7 jours.')}</li>
     <li><b>ACOG</b>, Committee Opinion 651 : ${t('à l\'adolescence, les cycles durent souvent de 21 à 45 jours, et l\'irrégularité est fréquente les premières années.')}</li>
     <li><b>Bull et al. 2019</b>, npj Digital Medicine (612 613 cycles) : ${t('la phase après l\'ovulation dure en moyenne 12 à 13 jours, et la durée des cycles varie beaucoup d\'une personne à l\'autre.')}</li>
     <li><b>Wilcox et al. 1995</b>, NEJM : ${t('la fenêtre fertile compte 6 jours : les 5 jours avant l\'ovulation et le jour de l\'ovulation.')}</li>

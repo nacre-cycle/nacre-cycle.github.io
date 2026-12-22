@@ -12,7 +12,7 @@ La puberté, c'est la période où ton corps devient peu à peu un corps d'adult
 - **Tu grandis**, tu prends du poids, tes hanches peuvent s'élargir. C'est prévu : le corps en a besoin.
 - **La peau et l'odeur** changent : boutons, transpiration plus forte.
 - **Des pertes** claires ou blanches peuvent venir. Elles nettoient le vagin.
-- **Les premières règles** arrivent environ 2 à 3 ans après le début des seins, souvent vers 12 ou 13 ans.
+- **Les premières règles** arrivent environ 2 ans après le début des seins, souvent vers 12 ou 13 ans.
 
 Cet ordre peut varier. Avoir un peu d'avance ou de retard sur les autres est le plus souvent sans gravité, et ne dit rien de ta valeur.
 
@@ -149,7 +149,7 @@ Sans règles, le corps fabrique souvent moins d'œstrogènes, des hormones qui p
 > Bon à savoir : la pilule donne des saignements réguliers, mais ils ne prouvent pas que ton cycle fonctionne. Elle peut cacher le problème.
 
 ## Et maintenant
-- Prends rendez-vous si tes règles manquent depuis 3 mois, si elles s'espacent nettement, ou après une fracture de fatigue. Fais-le aussi si tu fais beaucoup de sport et qu'à 14 ans tes premières règles ne sont pas venues. La médecine du sport connaît bien le sujet.
+- Prends rendez-vous si tes règles manquent depuis 3 mois, si elles s'espacent nettement, ou après une fracture de fatigue. Fais-le aussi si tu fais beaucoup de sport et qu'à 14 ans tes premières règles ne sont pas venues, plus tôt que les 15 ans habituels. La médecine du sport connaît bien le sujet.
 - Fais un test si une grossesse est possible.
 - Dis ce que tu manges, combien tu t'entraînes et tes jours de repos.
 

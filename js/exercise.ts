@@ -95,7 +95,7 @@ sheetView('stretch', (sh) => {
       <p class="small">${t('Ça tire un peu : d\'accord. Ça fait mal : on arrête. Enceinte, demande un avis avant de commencer, et passe le papillon si ton bassin te fait mal. Vertige, saignement, perte de liquide ou contractions : arrête et appelle ta maternité.')}</p>`;
   }
   const i = Math.min(ps.length - 1, Number(sh.i)), k = ps[i];
-  return `<p class="eyebrow">${t('Posture {a} sur {b}', { a: i + 1, b: ps.length })}</p><h2 aria-live="polite">${poseText(k)[0]}</h2><div class="posebox">${draw(k)}</div><p class="center" style="min-height:66px">${poseText(k)[1]}</p>
+  return `<p class="eyebrow">${t('Posture {a} sur {b}', { a: i + 1, b: ps.length })}</p><h2 aria-describedby="sx-d">${poseText(k)[0]}</h2><div class="posebox">${draw(k)}</div><p class="center" id="sx-d" style="min-height:66px">${poseText(k)[1]}</p>
     <div class="pth-b" aria-hidden="true"><i id="sx-b" style="width:0"></i></div><p class="center small" id="sx-t">${sh.pause ? t('En pause') : ''}</p>
     <div class="btns"><button class="btn soft" data-a="sx-pause">${sh.pause ? t('Reprendre') : t('Pause')}</button><button class="btn" data-a="sx-next">${i === ps.length - 1 ? t('Terminer') : t('Suivante')}</button></div>`;
 });

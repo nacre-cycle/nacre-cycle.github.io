@@ -68,17 +68,17 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const ppFew = pp && cs.filter((c) => !p.birth || c.start > addDays(p.birth, 42)).length < 3;
 
   if (a.kind === 'normal' && !ppFew && !horm && !a.ptest) {
-    const short = teen ? 21 : 24;
-    const long = teen ? 45 : 38;
+    const short = 21;
+    const long = teen ? 45 : 35;
     if (last2.length === 2 && last2.every((c) => c.length < short)) {
       out.push({ id: 'A1', key: keyLast, title: 'Cycles courts', text: teen
         ? 'Tes deux derniers cycles ont duré moins de 21 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.'
-        : 'Tes deux derniers cycles ont duré moins de 24 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
+        : 'Tes deux derniers cycles ont duré moins de 21 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
     }
     if (!peri && last2.length === 2 && last2.every((c) => c.length > long)) {
       out.push({ id: 'A2', key: keyLast, title: 'Cycles longs', text: teen
         ? 'Tes deux derniers cycles ont duré plus de 45 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.'
-        : 'Tes deux derniers cycles ont duré plus de 38 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
+        : 'Tes deux derniers cycles ont duré plus de 35 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
     }
     const six = cs.slice(-6).map((c) => c.length);
     const limit = age !== null && age >= 26 && age <= 41 ? 7 : 9;
@@ -116,13 +116,13 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     // Et un saignement qui n'en finit pas : plus de 14 jours s'il reste moyen ou abondant, plus de 21 jours même léger.
     const run = periods(s.days).filter((x) => x.start >= a.lossAt! && diff(x.end, a.today) <= 1 && x.start <= a.today).pop();
     const long = !!run && (run.len > 21 || (run.len > 14 && s.days[run.end]?.flow !== 'light'));
-    if (long || (w2 && (w2.f === 3 || w2.p))) out.push({ id: 'A15', key: w2 && (w2.f === 3 || w2.p) ? w2.key : run!.start + ':long', urgent: true, title: 'Saignement ou douleur après la grossesse', text: 'Contacte aujourd\'hui l\'équipe qui te suit. Si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si tu fais un malaise ou si personne ne répond, appelle le 15 ou le 112.', link: 'emergency' });
+    if (long || (w2 && (w2.f === 3 || w2.p))) out.push({ id: 'A15', key: w2 && (w2.f === 3 || w2.p) ? w2.key : run!.start + ':long', urgent: true, title: 'Saignement ou douleur après la grossesse', text: 'Appelle le 15 ou le 112 si tu remplis une serviette en moins d\'une heure, si la douleur est forte, si tu as mal au bout de l\'épaule, un malaise, de la fièvre ou des pertes qui sentent mauvais. Après une IVG, suis d\'abord les consignes écrites qu\'on t\'a remises. Sinon, contacte aujourd\'hui l\'équipe qui te suit.', link: 'emergency' });
   }
 
   // Règles longues : les dernières règles terminées.
   const done = a.periods.filter((x) => diff(x.end, a.today) >= 2);
   const lastDone = done[done.length - 1];
-  const maxLen = teen ? 7 : 8;
+  const maxLen = 7;
   // Saignement qui dure et continue : on n'attend pas qu'il s'arrête pour le dire. (Sous contraception hormonale, les longs saignements
   // légers sont courants : seulement au-delà de 14 jours.)
   const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.len > (suppressed ? 14 : maxLen);
@@ -130,7 +130,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
     out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', text: teen
       ? 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.'
-      : 'Tes règles ont duré plus de 8 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.' });
+      : 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.' });
   }
 
   // Flux très abondant : 2 jours ou plus dans les mêmes règles (les plus récentes).

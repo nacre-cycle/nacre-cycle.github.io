@@ -322,7 +322,7 @@ Se un esame è utile, ti spiegano perché e ti chiedono il consenso. Puoi dire n
 - Elenca i tuoi farmaci e le allergie.
 - Vieni con qualcuno se ti rassicura. Puoi anche chiedere un momento senza questa persona.
 
-Hai ancora dubbi? [[@consult|Quando consultare?]] può aiutarti a decidere.
+Hai ancora dubbi? [[@consult|Quando andare dal medico?]] può aiutarti a decidere.
 `,
   },
   pelvicexam: {

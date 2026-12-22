@@ -1,11 +1,11 @@
-// „Bilanz ziehen“: einen Termin vorbereiten. Weder Test noch Punktzahl noch Diagnose: „Ja“ heißt „das sollte ich medizinischem Fachpersonal sagen“.
+// „Kurz-Check“: einen Termin vorbereiten. Weder Test noch Punktzahl noch Diagnose: „Ja“ heißt „das sollte ich medizinischem Fachpersonal sagen“.
 export default [
   {
     id: 'flow', t: `Meine starken Perioden`, s: `Menge, Dauer, Müdigkeit`,
     intro: `Einige Fragen, um deine Blutungen mit einfachen Worten zu beschreiben und beim Termin nichts zu vergessen.`,
     qs: [
-      { q: `Wechselst du an den stärksten Tagen jede Stunde oder alle zwei Stunden das Produkt?`, y: `An den stärksten Tagen wechsle ich alle 1 bis 2 Stunden das Produkt.` },
-      { q: `Brauchst du zwei Produkte gleichzeitig?`, y: `Ich brauche zwei Produkte gleichzeitig.` },
+      { q: `Wechselst du an den stärksten Tagen jede Stunde oder alle zwei Stunden Binde oder Tampon?`, y: `An den stärksten Tagen wechsle ich alle 1 bis 2 Stunden Binde oder Tampon.` },
+      { q: `Brauchst du doppelten Schutz, zum Beispiel Tampon und Binde zugleich?`, y: `Ich brauche doppelten Schutz, zum Beispiel Tampon und Binde zugleich.` },
       { q: `Läuft das Blut oft durch deine Kleidung oder dein Bettzeug?`, y: `Das Blut läuft oft durch meine Kleidung oder mein Bettzeug.` },
       { q: `Siehst du Blutklumpen, die so groß sind wie eine 2-Euro-Münze oder größer?`, y: `Ich habe Blutklumpen, die so groß sind wie eine 2-Euro-Münze oder größer.` },
       { q: `Dauert deine Periode länger als 7 Tage?`, y: `Meine Periode dauert länger als 7 Tage.` },
@@ -15,9 +15,9 @@ export default [
       { q: `Blutest du auch anderswo leicht, zum Beispiel aus Nase oder Zahnfleisch?`, y: `Ich blute auch anderswo leicht, zum Beispiel aus Nase oder Zahnfleisch.` },
       { q: `Nimmst du ein Medikament, das das Blut verdünnt, Aspirin oder oft ein entzündungshemmendes Mittel?`, y: `Ich nehme ein Medikament, das Blutungen verstärken kann.` },
     ],
-    more: `Notiere bis dahin die Zahl der Produkte pro Tag, die Blutklumpen, das Auslaufen in der Nacht und die Dauer. Beim Termin kannst du eine Blutuntersuchung zur Prüfung des Eisens verlangen und fragen, ob ein Ultraschall sinnvoll wäre. Es gibt Behandlungen, mit oder ohne Hormone. Setz kein verschriebenes Medikament ab, ohne darüber zu sprechen.`,
+    more: `Notiere bis dahin die Zahl der Binden und Tampons pro Tag, die Blutklumpen, das Auslaufen in der Nacht und die Dauer. Beim Termin kannst du eine Blutuntersuchung zur Prüfung des Eisens verlangen und fragen, ob ein Ultraschall sinnvoll wäre. Es gibt Behandlungen, mit oder ohne Hormone. Setz kein verschriebenes Medikament ab, ohne darüber zu sprechen.`,
     art: 'heavy',
-    note: `Wenn du mehrere Stunden lang jede Stunde ein Produkt durchweichst oder stark mit großer Schwäche oder Schwindel blutest, ruf die 112 an. Blutungen mit Fieber oder mit verspäteter Periode und Bauchschmerzen verlangen ebenfalls dringend einen Termin.`,
+    note: `Wenn du mehrere Stunden lang jede Stunde eine Binde oder einen Tampon durchblutest oder stark mit großer Schwäche oder Schwindel blutest, ruf die 112 an. Blutungen mit Fieber oder mit verspäteter Periode und Bauchschmerzen verlangen ebenfalls dringend einen Termin.`,
   },
   {
     id: 'pain', t: `Meine Schmerzen`, s: `Schmerzhafte Periode, Endometriose`,
@@ -114,7 +114,7 @@ export default [
     note: `Eine Blutung nach 12 Monaten ohne Periode, auch leicht, auch nur einmal: Vereinbare ohne Warten einen Termin. Wenn du stark blutest und dir schwach oder schwindlig wird oder dein Herz mit Schmerzen in der Brust rast, ruf die 112 an.`,
   },
   {
-    id: 'pelvic', t: `Mein Beckenboden`, s: `Harnverlust, Schweregefühl, Gefühl einer Kugel`,
+    id: 'pelvic', t: `Mein Beckenboden`, s: `Harnverlust, Schweregefühl, Fremdkörpergefühl`,
     intro: `Einige Fragen zu einem Thema, über das man wenig spricht, obwohl es häufig ist und es Lösungen gibt.`,
     qs: [
       { q: `Verlierst du Urin, wenn du hustest, lachst, springst oder etwas trägst?`, y: `Ich verliere Urin, wenn ich huste, lache, springe oder etwas trage.` },
@@ -122,7 +122,7 @@ export default [
       { q: `Musst du viel öfter Wasser lassen als früher, tagsüber oder nachts?`, y: `Ich muss viel öfter Wasser lassen als früher, tagsüber oder nachts.` },
       { q: `Hast du den Eindruck, dass sich deine Blase nicht ganz leert?`, y: `Ich habe den Eindruck, dass sich meine Blase nicht ganz leert.` },
       { q: `Spürst du ein Gewicht im Unterbauch oder in der Scheide, vor allem im Stehen oder am Ende des Tages?`, y: `Ich spüre ein Gewicht im Unterbauch oder in der Scheide, vor allem im Stehen oder am Ende des Tages.` },
-      { q: `Spürst oder siehst du eine Kugel am Scheideneingang?`, y: `Ich spüre oder sehe eine Kugel am Scheideneingang.` },
+      { q: `Spürst du etwas wie einen Fremdkörper in der Scheide, oder siehst du eine Vorwölbung am Eingang?`, y: `Ich habe ein Fremdkörpergefühl in der Scheide oder sehe eine Vorwölbung am Eingang.` },
       { q: `Musst du oft stark pressen, um Stuhlgang zu haben?`, y: `Ich muss oft stark pressen, um Stuhlgang zu haben.` },
       { q: `Verlierst du manchmal Stuhl, oder hast du einen Drang, der sich nicht zurückhalten lässt?`, y: `Ich verliere manchmal Stuhl, oder habe einen Drang, der sich nicht zurückhalten lässt.` },
       { q: `Wenn du Sex hast, ist er schmerzhaft oder unangenehm?`, y: `Sex ist schmerzhaft oder unangenehm.` },

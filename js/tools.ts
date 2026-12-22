@@ -61,7 +61,7 @@ function syncNotif() {
   planT = setTimeout(() => {
     if (!S.state || S.locked || !S.a || isDecoy()) return; // l'autre carnet ne touche pas aux rappels du vrai
     const st = S.state.settings;
-    const plan = st.notif ? { on: true, title: st.discreet ? 'Carnet' : 'Nacre', items: notifPlan(S.state, S.a) } : { on: false, items: [] };
+    const plan = st.notif ? { on: true, title: st.discreet ? t('Carnet|discret') : 'Nacre', items: notifPlan(S.state, S.a) } : { on: false, items: [] };
     const js = JSON.stringify(plan);
     if (js === lastPlan) return;
     lastPlan = js;
@@ -110,7 +110,7 @@ on('notif-tog', async () => {
   commit((s) => { s.settings.notif = true; s.settings.notifBg = bg; });
 });
 on('notif-test', async () => {
-  const title = S.state.settings.discreet ? 'Carnet' : 'Nacre';
+  const title = S.state.settings.discreet ? t('Carnet|discret') : 'Nacre';
   const opts = { body: t('Un petit rappel t\'attend dans ton carnet.'), icon: 'icons/icon-192.png', tag: 'nacre' };
   try {
     const reg = await swReady();
@@ -169,7 +169,7 @@ export function icsText(a: Analysis, clear: boolean, fert: boolean, hide = !clea
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
   ].map(icsFold).join('\r\n'));
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${hide ? 'Carnet' : 'Nacre'}//FR`, 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${hide ? t('Carnet|discret') : 'Nacre'}//FR`, 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n');
 }
 export async function shareFile(name: string, type: string, data: BlobPart) {
   const file = new File([data], name, { type });
@@ -192,7 +192,7 @@ sheetView('ics', (sh) => {
   return `<h2>${t('Ajouter à mon agenda')}</h2>
   <p class="muted">${t('Nacre crée un fichier avec tes prochaines règles prévues. Ouvre-le avec l\'agenda de ton téléphone. Rien n\'est envoyé : c\'est toi qui l\'importes, et tu peux aussi le transmettre.')}</p>
   <h3>${t('Texte des événements')}</h3>
-  <div class="seg"><button data-a="ics-set" data-k="clear" data-v="1" aria-pressed="${clear}">${t('Clair')}</button><button data-a="ics-set" data-k="clear" data-v="0" aria-pressed="${!clear}">${t('Discret (« Rappel »)')}</button></div>
+  <div class="seg"><button data-a="ics-set" data-k="clear" data-v="1" aria-pressed="${clear}">${t('Clair|texte')}</button><button data-a="ics-set" data-k="clear" data-v="0" aria-pressed="${!clear}">${t('Discret (« Rappel »)')}</button></div>
   ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><div class="seg"><button data-a="ics-set" data-k="fert" data-v="0" aria-pressed="${!fert}">${t('Sans')}</button><button data-a="ics-set" data-k="fert" data-v="1" aria-pressed="${fert}">${t('Avec')}</button></div>` : ''}
   <p class="small">${tn(n, '{n} événement.', '{n} événements.') + ' ' + t('L\'agenda ne se met pas à jour tout seul : refais un fichier si tes prévisions changent.')}</p>
   <button class="btn" data-a="ics-go">${icon('calendar', 20)} ${t('Créer le fichier agenda')}</button>`;
@@ -284,7 +284,7 @@ export const toolPages: Record<string, () => string> = {
     <p>${t('Le délai de tolérance est de 12 heures pour certaines (désogestrel), de 3 heures seulement pour d\'autres. Au-delà : prends-la tout de suite, continue, et utilise des préservatifs pendant 7 jours (ou la durée indiquée par la notice).')}</p>
     <h3>${t('Un rapport sans protection ?')}</h3>
     <p>${t('Si tu as eu un rapport dans les 5 jours avant l\'oubli, ou depuis, la contraception d\'urgence est possible : en pharmacie, sans ordonnance (gratuite en France), le plus tôt possible.')}</p>
-    <p class="small">${t('Des vomissements ou une forte diarrhée dans les 3 à 4 heures après la prise comptent comme un oubli.')}</p></div>`,
+    <p class="small">${t('Des vomissements ou une forte diarrhée dans les 4 heures après la prise comptent comme un oubli.')}</p></div>`,
 };
 
 void diff;

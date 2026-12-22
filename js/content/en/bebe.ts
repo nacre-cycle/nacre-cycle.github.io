@@ -51,7 +51,7 @@ Probably a little. A review of studies shows more pregnancies in people under 40
 > Good to know: these tests are not contraception. Sperm can survive several days, so even before the positive result.
 
 ## When to see a doctor
-If no peak shows up for several cycles, if your periods are very irregular, or after a year of trying (6 months after 35), a [[fertilitycheck|fertility check]] is useful. Log your results: they will help during the appointment.
+If no peak shows up for several cycles, if your periods are very irregular, or after a year of trying (6 months from age 35), a [[fertilitycheck|fertility check]] is useful. Log your results: they will help during the appointment.
 `,
   },
   bbt: {
@@ -78,14 +78,14 @@ Moderately. In a study comparing several methods, temperature turned out less pr
 - **To avoid a pregnancy**: never alone. [[c_natural|Natural methods]] need several signs and proper training.
 
 ## When to talk about it
-No need to see a doctor for an irregular chart. However, see a doctor if your periods have been missing for 3 months, if your cycles are very irregular, or if a wanted pregnancy doesn't happen after a year of trying, 6 months after 35.
+No need to see a doctor for an irregular chart. However, see a doctor if your periods have been missing for 3 months, if your cycles are very irregular, or if a wanted pregnancy doesn't happen after a year of trying, 6 months from age 35.
 `,
   },
   fertilitycheck: {
     t: `The fertility check`,
     s: `When to see a doctor, which tests`,
     b: `
-A check is offered after **a year of trying** without a pregnancy, with regular sex. The time drops to **6 months** if the person who would carry the pregnancy is over 35. More than 8 in 10 couples manage it in the first year when that person is under 40.
+A check is offered after **a year of trying** without a pregnancy, with regular sex. The time drops to **6 months** if the person who would carry the pregnancy is 35 or over. It is also worth asking after 6 months if the person providing the sperm is over 45. From 40, ask for advice right from the start. More than 8 in 10 couples manage it in the first year when the person carrying the pregnancy is under 40.
 
 ## See a doctor without waiting if
 - your periods are missing or very irregular;
@@ -134,9 +134,9 @@ Stopping smoking, cutting down on alcohol, avoiding very tight underwear, bringi
 With a low sperm count, a natural pregnancy is sometimes still possible. Otherwise, [[ivf|assisted conception]] or a donor can be offered.
 
 ## When to see a doctor
-After a year of trying, or 6 months if the person who would carry the pregnancy is over 35. Sooner if there is a history of testicle problems, erection or ejaculation difficulties, or cancer treatment.
+After a year of trying, or 6 months if the person who would carry the pregnancy is 35 or over, or if the person providing the sperm is over 45. Sooner if there is a history of testicle problems, erection or ejaculation difficulties, or cancer treatment.
 
-! A sudden, severe pain in a testicle is an emergency: call 112 (999 in the UK, 911 in the US), without waiting for the next day.
+! A sudden, severe pain in a testicle is an emergency: call 999 (911 in the US, 112 in the EU), without waiting for the next day.
 `,
   },
   ivf: {
@@ -161,7 +161,7 @@ The NHS pays for some treatments, but the rules depend on where you live. In Eng
 ## Where to start
 Make an appointment with your GP, who can refer you to a clinic. Waits can be long, especially with a sperm donor.
 
-! During treatment, a very swollen and painful belly, sudden weight gain or vomiting: contact the team urgently. Difficulty breathing, chest pain or feeling faint: call 112 (999 in the UK, 911 in the US).
+! During treatment, a very swollen and painful belly, sudden weight gain or vomiting: contact the team urgently. Difficulty breathing, chest pain or feeling faint: call 999 (911 in the US, 112 in the EU).
 `,
   },
   ectopic: {
@@ -170,7 +170,7 @@ Make an appointment with your GP, who can refer you to a clinic. Waits can be lo
     b: `
 An ectopic pregnancy develops outside the womb, almost always in a tube. It affects about 1 pregnancy in 90 in the United Kingdom. It cannot continue, and it becomes dangerous if the tube tears.
 
-! Sudden, severe belly pain, pain at the tip of the shoulder, feeling faint, dizziness or great paleness: call 112 (999 in the UK, 911 in the US) straight away, even without a pregnancy test.
+! Sudden, severe belly pain, pain at the tip of the shoulder, feeling faint, dizziness or great paleness: call 999 (911 in the US, 112 in the EU) straight away, even without a pregnancy test.
 
 ## The signs
 They most often appear between the 4th and 12th week:
@@ -221,7 +221,7 @@ In a few cases in 100, vomiting is so strong that you can't keep anything down: 
 - you are losing weight;
 - you have a fever, belly pain or blood in what you vomit.
 
-! Feeling faint, confusion or being too weak to get up: call 112 (999 in the UK, 911 in the US). After 20 weeks, vomiting with a severe headache or sight problems also needs immediate advice.
+! Feeling faint, confusion or being too weak to get up: call 999 (911 in the US, 112 in the EU). After 20 weeks, vomiting with a severe headache or sight problems also needs immediate advice.
 `,
   },
   pregfood: {
@@ -234,7 +234,8 @@ You can eat almost anything. A few foods are best avoided, as they can pass on i
 - **Alcohol**: no amount is known to be risk-free.
 - **Raw milk and its cheeses**, especially soft cheeses, rind cheeses such as camembert or brie, even pasteurised, and grated cheese in bags. Hard cooked cheeses, such as comté, are fine without the rind.
 - **Raw or undercooked meat, fish and shellfish**, smoked fish.
-- **Rillettes, pâtés, foie gras** and sliced deli meats.
+- **Pâtés, rillettes, foie gras**, and **cold cured meats** such as salami, chorizo or prosciutto, unless cooked until steaming hot. In the UK, cooked ham is fine if you keep it chilled and eat it before its use-by date.
+- **Soya** (tofu, milk, desserts): in France, avoiding it is advised as a precaution. The NHS does not list it among the foods to avoid.
 - **Liver**, too rich in vitamin A.
 - **Raw sprouted seeds** and liquorice.
 - **Some large fish**, such as swordfish, marlin or shark, because of mercury.
@@ -286,7 +287,7 @@ Drink, eat a little beforehand, and stop before exhaustion. The goal is not perf
 - a calf swells or becomes hard and painful;
 - the baby is moving less than usual.
 
-! Chest pain, feeling faint or great difficulty breathing: call 112 (999 in the UK, 911 in the US).
+! Chest pain, feeling faint or great difficulty breathing: call 999 (911 in the US, 112 in the EU).
 `,
   },
   preghealth: {
@@ -316,7 +317,7 @@ Back pain, heartburn, constipation, heavy legs: these discomforts are very commo
 - you have regular contractions or an unusual backache before 37 weeks;
 - the baby is moving less than usual.
 
-! Severe headache, sight problems, pain under the ribs, sudden swelling of the face or hands: contact the maternity unit immediately. It may be pre-eclampsia. Seizures, feeling faint, heavy bleeding or a painful calf with breathlessness: call 112 (999 in the UK, 911 in the US).
+! Severe headache, sight problems, pain under the ribs, sudden swelling of the face or hands: contact the maternity unit immediately. It may be pre-eclampsia. Seizures, feeling faint, heavy bleeding or a painful calf with breathlessness: call 999 (911 in the US, 112 in the EU).
 `,
   },
   birthsigns: {
@@ -351,7 +352,7 @@ Labour usually starts with regular contractions, getting stronger and closer tog
 ## While you wait
 Walk, drink, have a bath or shower, rest. Let the person who is going with you know, if you have one. Keep your papers and bag by the door.
 
-! An irresistible urge to push, heavy bleeding or feeling faint: call 112 (999 in the UK, 911 in the US), without setting out on the road. After your waters break, if you feel or see a cord, call too: get on your knees, head and arms on the floor, without touching it.
+! An irresistible urge to push, heavy bleeding or feeling faint: call 999 (911 in the US, 112 in the EU), without setting out on the road. After your waters break, if you feel or see a cord, call too: get on your knees, head and arms on the floor, without touching it.
 `,
   },
   csection: {
@@ -383,7 +384,7 @@ An emergency caesarean can leave a hard memory. You can ask to see the team agai
 
 The article [[afterbirth|after the birth: when to call]] completes this list.
 
-! Sudden, very heavy bleeding, feeling faint, breathlessness, chest pain, or a severe headache with blurred sight: call 112 (999 in the UK, 911 in the US). A swollen, painful calf needs advice the same day.
+! Sudden, very heavy bleeding, feeling faint, breathlessness, chest pain, or a severe headache with blurred sight: call 999 (911 in the US, 112 in the EU). A swollen, painful calf needs advice the same day.
 `,
   },
   breastfeeding: {
@@ -411,7 +412,7 @@ A red, hot, painful breast with a fever suggests mastitis. Call the same day, an
 
 > Good to know: before any medicine, even without a prescription, ask whether it is suitable for breastfeeding. And breastfeeding is not always enough to prevent a pregnancy.
 
-! A baby who is hard to wake, floppy, breathing badly, turning blue or grey, not feeding or not peeing for 12 hours: call 112 (999 in the UK, 911 in the US). Under 3 months, do the same if they have 38 °C or more, or under 36 °C.
+! A baby who is hard to wake, floppy, breathing badly, turning blue or grey, not feeding or not peeing for 12 hours: call 999 (911 in the US, 112 in the EU). Under 3 months, do the same if they have 38 °C or more, or under 36 °C.
 `,
   },
   postbody: {
@@ -434,14 +435,14 @@ In the UK, your GP surgery offers you a check 6 to 8 weeks after the birth. If y
 
 ## See a doctor quickly if
 - you have a fever, or discharge that smells bad;
-- bleeding increases or contains big clots, larger than a 2 euro coin;
+- bleeding increases or contains big clots, larger than a 10p coin (about 2.5 cm);
 - belly or pelvic floor pain gets worse;
 - a calf is swollen, red or painful;
 - sadness or anxiety lasts more than 2 weeks.
 
 For your cycle, read [[postpartum|periods coming back]].
 
-! Sudden, very heavy bleeding, feeling faint, breathlessness, a severe headache with sight problems, or an urge to harm yourself or the baby: call 112 (999 in the UK, 911 in the US).
+! Sudden, very heavy bleeding, feeling faint, breathlessness, a severe headache with sight problems, or an urge to harm yourself or the baby: call 999 (911 in the US, 112 in the EU).
 `,
   },
   postsex: {
@@ -463,7 +464,7 @@ Tiredness, pain, a different body and lower hormones can reduce desire. The vagi
 - Talk about what you want, and what you don't want. [[consent|Consent]] applies in a long-standing couple too.
 
 ## Contraception, sooner than you think
-A pregnancy is possible **from 3 weeks** after the birth, even before periods return. Breastfeeding only protects if three conditions are met: baby under 6 months, exclusive breastfeeding day and night, and no period since the birth. Talk about the options with a midwife or a doctor. Risky sex? Go to [[@urgent|Missed pill or risky sex?]].
+A pregnancy is possible **from 3 weeks** after the birth, even before periods return. Breastfeeding only protects if three conditions are met: baby under 6 months, exclusive breastfeeding day and night (never more than 4 hours between feeds in the day, 6 hours at night), and no period since the birth. Talk about the options with a midwife or a doctor. Risky sex? Go to [[@urgent|Missed pill or risky sex?]].
 
 ## When to see a doctor
 If sex still hurts at the check at 6 to 8 weeks, or later: this can be treated. Also read [[painsex|pain during sex]]. See a doctor for bleeding after sex.

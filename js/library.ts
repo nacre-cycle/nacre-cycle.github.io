@@ -33,7 +33,7 @@ export const libPages: Record<string, () => string> = {
     P(t('Évite les douches vaginales et les savons parfumés : ils déséquilibrent la flore et favorisent les infections.'))),
   contraception: () => page(t('Choisir sa contraception'),
     P(t('Il n\'y a pas de contraception idéale pour tout le monde. La meilleure est celle qui te convient, et que tu peux utiliser sans difficulté.')) +
-    UL([t('<b>Préservatif</b> : la seule méthode qui protège aussi des infections sexuellement transmissibles.'), t('<b>Pilule</b> : à prendre chaque jour ; efficace si on l\'oublie rarement.'), t('<b>Stérilet (DIU) hormonal ou au cuivre</b> : posé pour plusieurs années, très efficace, on n\'y pense plus.'), t('<b>Implant</b> : un petit bâtonnet sous la peau du bras, pour 3 ans environ.'), t('<b>Anneau, patch, injection</b> : des hormones, avec un rythme mensuel, hebdomadaire ou trimestriel.')]) +
+    UL([t('<b>Préservatif</b> : la seule méthode qui protège aussi des infections sexuellement transmissibles.'), t('<b>Pilule</b> : à prendre chaque jour ; efficace si on l\'oublie rarement.'), t('<b>Stérilet (DIU) hormonal ou au cuivre</b> : posé pour plusieurs années, très efficace, on n\'y pense plus.'), t('<b>Implant</b> : un petit bâtonnet sous la peau du bras, pour 3 ans au maximum.'), t('<b>Anneau, patch, injection</b> : des hormones, avec un rythme mensuel, hebdomadaire ou trimestriel.')]) +
     P(t('Les méthodes avec œstrogènes (pilule combinée, anneau, patch) ne conviennent pas à tout le monde : signale si tu fumes, si tu as des migraines (surtout avec aura, ou après 35 ans), de la tension, si tu as accouché récemment ou si tu allaites, ou en cas d\'antécédent de phlébite, d\'embolie ou d\'AVC, chez toi ou dans ta famille.')) +
     P(t('Les méthodes basées sur le calendrier ou les applications sont beaucoup moins fiables. La fenêtre fertile de Nacre est une estimation : elle ne doit pas servir de contraception.')) +
     P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, les contraceptions remboursées sont gratuites avant 26 ans (pas le patch ni l\'anneau).'))),
@@ -54,7 +54,7 @@ export const libPages: Record<string, () => string> = {
     P(t('Les premiers cycles sont souvent irréguliers. Note-les quand ils reviennent : Nacre réapprendra ton rythme.')) +
     H(t('Baby blues ou dépression du post-partum ?')) + P(t('Dans les jours qui suivent la naissance, beaucoup de personnes traversent un « baby blues » : pleurs, émotions à fleur de peau, anxiété, fatigue. Il passe en général dans les deux semaines.')) + P(t('Si la tristesse, l\'anxiété ou le sentiment de ne pas y arriver durent plus longtemps, s\'aggravent, ou apparaissent plus tard (jusqu\'à un an après la naissance), il peut s\'agir d\'une dépression du post-partum. Elle est fréquente, elle n\'est la faute de personne, et elle se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI.')) + P(t('<b>En cas d\'idées noires ou de pensées de te faire du mal</b>, appelle le 3114 (France, gratuit, 24 h sur 24) ou le numéro d\'urgence de ton pays.'))),
   firstperiod: () => page(t('Les premières règles'),
-    P(t('Les premières règles arrivent en général entre 10 et 16 ans, environ deux ans après le début du développement des seins.')) +
+    P(t('Les premières règles arrivent le plus souvent entre 10 et 15 ans, parfois dès 8 ou 9 ans, environ deux ans après le début du développement des seins.')) +
     P(t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')) +
     P(t('Garde une protection dans ton sac. Serviettes, culottes menstruelles, tampons ou coupe : choisis ce avec quoi tu es à l\'aise.')) +
     P(t('Parles-en à un adulte de confiance ou à un ou une médecin si tu n\'as pas eu tes règles à 15 ans, si elles durent plus de 7 jours, ou si elles sont très douloureuses.'))),
@@ -62,7 +62,7 @@ export const libPages: Record<string, () => string> = {
     UL([t('<b>Serviettes et protège-slips</b> : simples, à changer toutes les 4 à 6 heures.'), t('<b>Culottes menstruelles</b> : lavables, jusqu\'à 12 heures selon le flux.'), t('<b>Tampons</b> : à changer toutes les 4 à 6 heures, pas plus ; prends l\'absorption la plus faible qui suffit.'), t('<b>Coupe et disque menstruels</b> : réutilisables, à vider au bout de 6 heures au plus, à stériliser entre deux règles.')]) +
     P(t('La nuit, préfère une serviette ou une culotte menstruelle.')) +
     H(t('Le syndrome du choc toxique')) +
-    P(t('Rare mais grave, il est lié aux protections internes portées trop longtemps. Retire ta protection et consulte en urgence en cas de forte fièvre brutale, d\'éruption comme un coup de soleil, de vomissements, de diarrhée ou de malaise pendant tes règles.'))),
+    P(t('Rare mais grave, il est lié aux protections internes portées trop longtemps. Forte fièvre brutale, éruption comme un coup de soleil, vomissements, diarrhée ou malaise pendant tes règles : retire ta protection et appelle le 15 ou le 112.'))),
   sport: () => page(t('Sport et cycle'),
     P(t('Bouger pendant les règles est possible et peut même soulager les crampes. Écoute ton corps : marche, yoga ou étirements si tu manques d\'énergie, plus intense si tu en as envie.')) +
     P(t('Certaines personnes se sentent plus fortes en première partie de cycle, d\'autres ne voient aucune différence. Les études ne permettent pas de dire qu\'il faut adapter son entraînement à sa phase.')) +
@@ -198,7 +198,7 @@ export function closeArticles(words: string[]): string[][] {
   if (head.length) return head;
   // Aucun titre ne le dit : un mot rare, lu dans le texte de peu d'articles.
   const text = all.map((o) => ({ x: o.x, t: flat(textOf(o.x[0]).replace(/<[^>]+>/g, ' ')) })), rare = ws.filter((w) => { const n = w.length >= 5 ? text.filter((o) => has(o.t, w)).length : 0; return n > 0 && n <= 7; });
-  return text.filter((o) => !TENDER.includes(o.x[0]) && rare.some((w) => has(o.t, w))).map((o) => ({ x: o.x, n: rare.reduce((n, w) => n + o.t.split(' ' + w).length - 1, 0) })).sort((p, q) => q.n - p.n).slice(0, 3).map((o) => o.x);
+  return text.filter((o) => !TENDER.includes(o.x[0]) && (fits(o.x[0]) || words.length <= 2) && rare.some((w) => has(o.t, w))).map((o) => ({ x: o.x, n: rare.reduce((n, w) => n + o.t.split(' ' + w).length - 1, 0) })).sort((p, q) => q.n - p.n).slice(0, 3).map((o) => o.x);
 }
 const DULL = ['regle', 'regles', 'corps', 'jours', 'pendant', 'apres', 'avant', 'faire', 'manger', 'signes', 'period', 'periods', 'body', 'regla', 'cuerpo', 'menst', 'menstrua', 'korper', 'periode', 'corpo', 'ciclo', 'mestrua', 'cycle', 'zyklus', 'perdu', 'perdre', 'cherche'];
 export const articleTitle = (k: string): string => allArticles().find((x) => x[0] === k)?.[1] || '';

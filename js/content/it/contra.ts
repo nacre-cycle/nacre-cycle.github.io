@@ -297,10 +297,10 @@ Un rapporto in un giorno forse fertile? [[@urgent|Dimenticanza o rapporto a risc
 `,
   },
   c_stop: {
-    t: `Smettere una contraccezione ormonale`,
+    t: `Interrompere la contraccezione ormonale`,
     s: `Cosa cambia, e in quanto tempo`,
     b: `
-Puoi smettere una contraccezione ormonale quando vuoi. Una gravidanza diventa possibile molto presto: se non la vuoi, prevedi un altro metodo prima di smettere.
+Puoi interrompere la contraccezione ormonale quando vuoi. Una gravidanza diventa possibile molto presto: se non la vuoi, prevedi un altro metodo prima di smettere.
 
 ## Come fare
 - **Pillola, cerotto, anello**: chiedi consiglio prima, soprattutto se hai avuto un rapporto recente, perché il rischio dipende dal momento in cui smetti.
@@ -318,7 +318,7 @@ La contraccezione non rende sterili. La fertilità torna subito dopo un impianto
 Vuoi una gravidanza? Leggi [[preconception|prima di una gravidanza]].
 
 ## In Nacre
-Aggiorna «La mia situazione» in Impostazioni: vedi [[restart|un nuovo inizio]].
+Aggiorna «La mia situazione» in Opzioni: vedi [[restart|un nuovo inizio]].
 
 ## Quando parlarne?
 - se le mestruazioni non sono tornate dopo 3 mesi, fuori dall'iniezione;

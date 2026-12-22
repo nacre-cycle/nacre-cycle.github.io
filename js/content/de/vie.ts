@@ -289,7 +289,7 @@ Was manchmal hilft:
 - Menschen treffen, die dasselbe erlebt haben.
 
 ## Es wieder versuchen
-Wenn du möchtest und die Blutung aufgehört hat. Die meisten haben danach eine Schwangerschaft, die gut verläuft. Nach zwei oder mehr Fehlgeburten kannst du um eine Abklärung bitten: siehe [[miscarriage|Die Fehlgeburt]].
+Wenn du möchtest und die Blutung aufgehört hat. Die meisten haben danach eine Schwangerschaft, die gut verläuft. Nach zwei oder drei Fehlgeburten kannst du um eine Abklärung bitten: siehe [[miscarriage|Die Fehlgeburt]].
 
 ## Wann Hilfe holen?
 Ruf noch am selben Tag an, wenn Schmerzen oder Blutungen zunehmen oder dir etwas Sorgen macht. Hol dir ärztlichen Rat, wenn dich die Traurigkeit am Leben hindert oder länger als zwei Wochen dauert: Das ist keine Frist, bis es dir gut gehen muss, sondern ein Punkt, ab dem du das nicht mehr ohne Hilfe tragen solltest.
@@ -350,7 +350,7 @@ In einer Partnerschaft leidet nicht jede Person zur gleichen Zeit und auf die gl
 Psychologische Beratung, eine Selbsthilfegruppe, Menschen in der gleichen Lage: Frag in deinem Kinderwunschzentrum, was es gibt.
 
 ## Wann zur Ärztin oder zum Arzt?
-- Wegen der Fruchtbarkeit: nach einem Jahr Versuchen, oder nach sechs Monaten ab 35. Sofort ab 40, oder wenn deine Periode ausbleibt oder sehr unregelmäßig ist. Siehe [[fertilitycheck|Kinderwunsch-Abklärung]].
+- Wegen der Fruchtbarkeit: wenn du nach einem Jahr nicht schwanger bist, ab 35 nach sechs Monaten. Sofort ab 40, oder wenn deine Periode ausbleibt oder sehr unregelmäßig ist. Siehe [[fertilitycheck|Kinderwunsch-Abklärung]].
 - Wegen der Stimmung: wenn du fast jeden Tag weinst, wenn dir nichts mehr Freude macht oder du dich zurückziehst.
 
 ! Wenn du an Suizid denkst, ruf die TelefonSeelsorge an: 0800 111 0 111, Tag und Nacht. Bei unmittelbarer Gefahr ruf die 112 an.
@@ -401,7 +401,7 @@ Schmerzhafte oder starke Perioden, Migräne, Behinderung, Sport, Beruf, Unwohlse
 Keine Methode garantiert, dass du gar nicht mehr blutest. Leichte Blutungen sind vor allem in den ersten Monaten häufig.
 
 ## Und die Fruchtbarkeit?
-Die Pille ohne Pause zu nehmen schadet ihr nicht. Nach dem Absetzen kommt sie zurück. Nach einer Verhütungsspritze kann das bis zu einem Jahr dauern.
+Die Pille ohne Pause zu nehmen schadet ihr nicht. Nach dem Absetzen kommt sie zurück. Nach einer Verhütungsspritze kann das ein Jahr dauern, manchmal länger.
 
 ## Bevor du anfängst
 Sprich mit einer Ärztin oder einem Arzt. Sag, ob du schon einmal ein Blutgerinnsel hattest, ob du Migräne mit Sehstörungen, hohen Blutdruck oder eine Leberkrankheit hast, ob du rauchst oder andere Medikamente nimmst. Lass die Pillenpause nicht weg, ohne vorher zu fragen, wie das bei deiner Pille geht.
@@ -411,7 +411,7 @@ Sprich mit einer Ärztin oder einem Arzt. Sag, ob du schon einmal ein Blutgerinn
 ## Wann wieder zur Ärztin oder zum Arzt?
 Wenn die Blutungen anhalten oder oft wiederkommen, wenn deine Stimmung schlechter wird oder eine Schwangerschaft möglich ist.
 
-! Geschwollene, schmerzende Wade, Schmerzen in der Brust, Atemnot, plötzliche Kopfschmerzen oder Sehstörungen unter der Verhütung: Ruf die 112 an.
+! Geschwollene, schmerzende Wade: Geh noch am selben Tag zur Ärztin oder zum Arzt. Schmerzen in der Brust, Atemnot, plötzliche Kopfschmerzen oder Sehstörungen unter der Verhütung: Ruf die 112 an.
 `,
   },
   firstperioddad: {
@@ -446,7 +446,7 @@ Die ersten Zyklen sind oft unregelmäßig. Dein Kind kann sie im eigenen Tagebuc
 - mehr als 3 Monate ohne Periode, nachdem sie einmal da war;
 - Schmerzen, wegen denen dein Kind in der Schule fehlt.
 
-! Ruf die 112 an, wenn ein Periodenprodukt mehrere Stunden lang jede Stunde durchweicht ist, oder bei einem Schwächeanfall. Das Gleiche gilt, wenn bei einem Tampon oder einer Tasse hohes Fieber, Erbrechen, Ausschlag oder Verwirrtheit auftreten: Dann muss auch das Produkt entfernt werden.
+! Ruf die 112 an, wenn ein Periodenprodukt mehrere Stunden lang jede Stunde durchweicht ist, oder bei einem Schwächeanfall. Das Gleiche gilt, wenn bei einem Tampon oder einer Tasse hohes Fieber, Erbrechen, Ausschlag oder Verwirrtheit auftreten: Dann muss auch der Tampon oder die Tasse heraus.
 `,
   },
 };

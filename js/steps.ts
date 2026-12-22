@@ -24,7 +24,7 @@ export function lossCard(): string {
 }
 on('ls-off', () => undoable(t('Carte masquée. Elle reste dans Explorer.'), (s) => { s.settings.lossOff = S.a?.lossAt || undefined; }));
 export const hasLoss = () => since() >= 0 && since() <= 366;
-const msgs = (xs: Msg[]) => (xs.length ? `<p class="section-title" role="heading" aria-level="3">${t('Des mots tout prêts')}</p>${xs.map((x) => `<section class="card glass msg"><small>${esc(x.to)}</small><p>${esc(x.m)}</p><button class="chip sm" data-a="msg-send" data-m="${esc(x.m)}">${icon('share', 15)} ${t('Envoyer ou copier')}</button></section>`).join('')}` : '');
+const msgs = (xs: Msg[]) => (xs.length ? `<p class="section-title" role="heading" aria-level="3">${t('Des mots tout prêts')}</p>${xs.map((x) => `<section class="card glass msg"><small>${esc(x.to)}</small><p>${esc(x.m)}</p><button class="chip sm" data-a="msg-send" data-m="${esc(x.m)}" aria-label="${t('Envoyer ou copier')} : ${esc(x.to)}">${icon('share', 15)} ${t('Envoyer ou copier')}</button></section>`).join('')}` : '');
 on('msg-send', async (el) => {
   const text = el.dataset.m!;
   if (text.includes('[')) { try { await navigator.clipboard.writeText(text); toast(t('Message copié : complète ce qui est entre crochets.')); } catch { toast(t('Copie impossible sur ce navigateur.')); } return; }
@@ -64,7 +64,7 @@ sheetView('first', (sh) => {
   const body = tab === 'ok' ? f.ok.map(([a, b]) => li(a, b)).join('') : tab === 'talk' ? f.talk.map(([a, b, c]) => li(a, b, c)).join('') + `<button class="btn soft" data-a="open" data-sheet="info" data-page="help">${t('Des numéros gratuits')}</button>`
     : tab === 'how' ? f.how.map(([a, b]) => li(a, b)).join('') + `<button class="btn soft" data-a="open" data-sheet="kit">${t('Préparer mon kit des règles')}</button>` : tab === 'words' ? f.words.map(([a, b]) => li(a, b)).join('') : msgs(f.say);
   return `<h2>${t('Mes premières règles')}</h2><p class="muted">${t('Tu n\'as rien à savoir d\'avance. Ouvre ce qui t\'intéresse.')}</p>
-    <div class="chips fst-t" role="tablist">${tabs.map(([k, l]) => `<button class="chip" role="tab" data-a="fr-tab" data-v="${k}" aria-selected="${k === tab}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>
+    <div class="chips fst-t" role="group" aria-label="${t('Mes premières règles')}">${tabs.map(([k, l]) => `<button class="chip" data-a="fr-tab" data-v="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>
     ${body}${srcHtml('premieres')}`;
 });
 on('fr-tab', (el) => replaceSheet({ type: 'first', tab: el.dataset.v }));

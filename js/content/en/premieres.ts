@@ -12,13 +12,13 @@ export default {
     [`A stain on your clothes`, `It happens to almost everyone one day. Tie a jumper around your waist, and you have time to get changed.`],
   ],
   talk: [
-    [`Your pad or tampon is soaked in 1 to 2 hours`, `You may be losing too much blood, and that can be treated. If you soak through one every hour for two hours in a row, or if you feel dizzy, call 112 (999 in the UK, 911 in the US), with an adult if you can.`, `The same day`],
-    [`The pain stops you going to school`, `Being in a lot of pain isn't something you just have to go through. Tell an adult: there are things that help, and a doctor can look for the cause. If very bad pain comes on suddenly, or you feel faint with it, call 112 (999 in the UK, 911 in the US).`, `Don't wait for the next one`],
+    [`Your pad or tampon is soaked in 1 to 2 hours`, `You may be losing too much blood, and that can be treated. If you soak through one every hour for two hours in a row, or if you feel dizzy, call 999 (911 in the US, 112 in the EU), with an adult if you can.`, `The same day`],
+    [`The pain stops you going to school`, `Being in a lot of pain isn't something you just have to go through. Tell an adult: there are things that help, and a doctor can look for the cause. If very bad pain comes on suddenly, or you feel faint with it, call 999 (911 in the US, 112 in the EU).`, `Don't wait for the next one`],
     [`Your period lasts more than 7 days`, `Write down the first day and the last day. A doctor can check that all is well and that you're not low on iron.`, `This week`],
     [`Nothing for 3 months`, `Skipping a month is common at first. Three months with no period is worth talking about, especially if you're not eating much, if you do a lot of sport or if you're going through a hard time.`, `After 3 months`],
     [`No period yet at 15`, `Most often, it's nothing serious, but a doctor can check. If nothing has started to change in your body, you can talk about it from age 13. The same goes if your breasts started to grow more than 3 years ago.`, `At 15, or from 13 with no signs at all`],
-    [`A fever with a tampon or a cup in`, `Take it out straight away, tell an adult and get medical advice the same day. If you have a high fever, a rash, vomiting or feel faint, call 112 (999 in the UK, 911 in the US), and say you were using a tampon or a cup. It's rare, but serious.`, `Right away`],
-    [`Someone touches you when you don't want them to`, `Your body belongs to you, and it is never your fault. Talk to an adult you trust; if they don't listen, go to someone else. In the UK, Childline answers day and night, for free, on 0800 1111. If you're in danger now, call 112 (999 in the UK, 911 in the US).`, `As soon as you can, even a long time after`],
+    [`A fever with a tampon or a cup in`, `Take it out straight away, tell an adult and call 999 (911 in the US, 112 in the EU): say you were using a tampon or a cup. It's rare, but serious.`, `Right away`],
+    [`Someone touches you when you don't want them to`, `Your body belongs to you, and it is never your fault. Talk to an adult you trust; if they don't listen, go to someone else. In the UK, Childline answers day and night, for free, on 0800 1111. If you're in danger now, call 999 (911 in the US, 112 in the EU).`, `As soon as you can, even a long time after`],
   ],
   words: [
     [`Period`, `Blood that comes out through the vagina for a few days, usually 2 to 7. It isn't an injury.`],

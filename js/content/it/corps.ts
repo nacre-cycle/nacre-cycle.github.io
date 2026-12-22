@@ -12,7 +12,7 @@ La pubertà è il periodo in cui il tuo corpo diventa a poco a poco un corpo adu
 - **Cresci in altezza**, aumenti di peso, i fianchi possono allargarsi. È previsto: il corpo ne ha bisogno.
 - **La pelle e l'odore** cambiano: brufoli, sudore più forte.
 - **Delle perdite** chiare o bianche possono arrivare. Puliscono la vagina.
-- **Le prime mestruazioni** arrivano circa 2-3 anni dopo che il seno ha cominciato a crescere, spesso verso i 12 o 13 anni.
+- **Le prime mestruazioni** arrivano circa 2 anni dopo che il seno ha cominciato a crescere, spesso verso i 12 o 13 anni.
 
 Quest'ordine può variare. Essere un po' in anticipo o in ritardo rispetto agli altri di solito non è grave, e non dice nulla del tuo valore.
 
@@ -26,7 +26,7 @@ Parlane con un genitore, con il pediatra o la pediatra, o con un medico o una me
 - a 13 anni non è comparso nessun segno;
 - a 15 anni, o 3 anni dopo che il seno ha cominciato a crescere, non hai avuto le mestruazioni;
 - le mestruazioni sono iniziate, poi si fermano per più di 3 mesi;
-- devi cambiare protezione ogni 1-2 ore, o le mestruazioni durano più di 7 giorni;
+- devi cambiare assorbente ogni 1-2 ore, o le mestruazioni durano più di 7 giorni;
 - qualcosa ti fa male o ti preoccupa.
 
 Di solito va tutto bene, ma un controllo permette di saperlo. E se questi cambiamenti ti mettono a disagio, leggi [[bodychange|il mio corpo cambia e faccio confronti]].
@@ -149,7 +149,7 @@ Senza mestruazioni, il corpo produce spesso meno estrogeni, ormoni che proteggon
 > Da sapere: la pillola dà sanguinamenti regolari, ma non provano che il tuo ciclo funzioni. Può nascondere il problema.
 
 ## E adesso
-- Prendi un appuntamento se le mestruazioni mancano da 3 mesi, se si distanziano nettamente, o dopo una frattura da stress. Fallo anche se pratichi molto sport e a 14 anni le prime mestruazioni non sono arrivate. La medicina dello sport conosce bene il tema.
+- Prendi un appuntamento se le mestruazioni mancano da 3 mesi, se si distanziano nettamente, o dopo una frattura da stress. Fallo anche se pratichi molto sport e a 14 anni le prime mestruazioni non sono arrivate, prima dei 15 anni abituali. La medicina dello sport conosce bene il tema.
 - Fai un test se una gravidanza è possibile.
 - Di' cosa mangi, quanto ti alleni e i tuoi giorni di riposo.
 
@@ -242,7 +242,7 @@ Di' anche se nella tua famiglia ci sono stati tumori dell'ovaio, del seno, dell'
 ## Prevenire
 Lo [[smear|screening del collo dell'utero]] trova delle anomalie prima che diventino un tumore, e il [[hpv|vaccino contro i papillomavirus]] ne evita molte. Per gli altri tumori ginecologici, non c'è un test di routine per tutti: per questo i segni contano.
 
-! Una protezione inzuppata ogni ora per diverse ore, o una perdita di sangue che ti fa girare la testa: chiama il 112.
+! Un assorbente inzuppato ogni ora per diverse ore, o una perdita di sangue che ti fa girare la testa: chiama il 112.
 `,
   },
   breastlump: {
@@ -423,10 +423,10 @@ Questo rende il caldo più pericoloso? Gli studi non permettono di dirlo. Alcuni
 - Bagna la pelle, fai una doccia fresca.
 
 ## Con le mestruazioni
-- Cambia protezione con regolarità. Umidità e sfregamento irritano la pelle.
+- Cambia assorbente con regolarità. Umidità e sfregamento irritano la pelle.
 - Scegli cotone e vestiti larghi: la candida ama il caldo umido.
 - Per fare il bagno, vedi [[swim|mestruazioni, piscina e bagno]].
-- Se la borsa dell'acqua calda ti attira meno, esistono altre soluzioni: [[painrelief|alleviare i crampi]].
+- Se la borsa dell'acqua calda ti attira meno, esistono altre soluzioni: [[painrelief|alleviare i dolori mestruali]].
 
 ## Le persone da proteggere di più
 In gravidanza, il corpo si raffredda meno bene e si disidrata più in fretta: riposati, evita gli sforzi, e chiedi consiglio presto. Fai attenzione anche se hai una malattia del cuore, dei reni o un diabete, o se prendi dei farmaci: chiedi consiglio, senza interromperli di testa tua. In menopausa, il caldo può aggiungersi alle [[hotflashes|vampate di calore]].
@@ -443,7 +443,7 @@ Capogiri, nausea, crampi, molta sete, pelle sudata: vai al fresco, bevi, bagnati
     b: `
 Quando smetti la pillola, il tuo corpo riprende il suo ritmo. Per molte persone, tutto torna a posto in qualche settimana o qualche mese. Non c'è nulla da «depurare». La fertilità torna in genere in circa un mese, e una gravidanza è possibile subito.
 
-Per smettere al momento giusto, leggi prima [[c_stop|smettere una contraccezione ormonale]].
+Per smettere al momento giusto, leggi prima [[c_stop|interrompere la contraccezione ormonale]].
 
 ## Cosa puoi notare
 - **Il ciclo**: può essere irregolare all'inizio. L'ovulazione torna, con le sue perdite più scivolose e a volte un piccolo fastidio.

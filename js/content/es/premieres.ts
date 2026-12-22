@@ -12,12 +12,12 @@ export default {
     [`Una mancha en la ropa`, `Le pasa a casi todo el mundo alguna vez. Una sudadera atada a la cintura, y ya tienes tiempo para cambiarte.`],
   ],
   talk: [
-    [`Tu protección se empapa en 1 o 2 horas`, `Puede que estés perdiendo demasiada sangre, y eso tiene tratamiento. Si empapas una protección cada hora durante dos horas seguidas, o si te mareas, llama al 112, con una persona adulta si puedes.`, `Ese mismo día`],
+    [`Tu compresa o tu tampón se empapa en 1 o 2 horas`, `Puede que estés perdiendo demasiada sangre, y eso tiene tratamiento. Si empapas una compresa o un tampón cada hora durante dos horas seguidas, o si te mareas, llama al 112, con una persona adulta si puedes.`, `Ese mismo día`],
     [`El dolor no te deja ir a clase`, `Tener mucho dolor no es algo por lo que haya que pasar. Díselo a una persona adulta: hay soluciones, y un médico o una médica puede buscar la causa. Si llega de golpe un dolor muy fuerte, o con un mareo fuerte o un desmayo, llama al 112.`, `Desde esta misma vez`],
     [`La regla te dura más de 7 días`, `Anota el primer y el último día. Un médico o una médica puede comprobar que todo va bien y que no te falta hierro.`, `Esta semana`],
     [`Nada desde hace 3 meses`, `Que la regla se salte un mes es habitual al principio. Si pasan tres meses sin regla, hay que contarlo, sobre todo si comes poco, si haces mucho deporte o si estás pasando una época difícil.`, `A los 3 meses`],
-    [`Todavía sin regla a los 15 años`, `Casi siempre no es grave, pero un médico o una médica puede comprobarlo. Si no ha empezado a cambiar nada en tu cuerpo, se puede consultar desde los 13 años. Lo mismo si los pechos te empezaron a crecer hace más de 3 años.`, `A los 15 años, o desde los 13 si no hay ninguna señal`],
-    [`Fiebre con un tampón o una copa`, `Quítate la protección enseguida, avisa a una persona adulta y pide consejo médico ese mismo día. Con fiebre alta, granos, vómitos, un mareo fuerte o un desmayo, llama al 112, y di que llevabas un tampón o una copa. Es raro, pero grave.`, `Enseguida`],
+    [`Todavía sin regla a los 15 años`, `Casi siempre no es grave, pero un médico o una médica puede comprobarlo. Si no ha empezado a cambiar nada en tu cuerpo, puedes ir al médico desde los 13 años. Lo mismo si los pechos te empezaron a crecer hace más de 3 años.`, `A los 15 años, o desde los 13 si no hay ninguna señal`],
+    [`Fiebre con un tampón o una copa`, `Quítate enseguida el tampón o la copa, avisa a una persona adulta y llama al 112: di que llevabas un tampón o una copa. Es raro, pero grave.`, `Enseguida`],
     [`Alguien te toca sin tu permiso`, `Tu cuerpo es tuyo, y nunca es culpa tuya. Habla con una persona adulta de confianza; si no te escucha, busca a otra. En España, el 116 111, de la Fundación ANAR, responde día y noche, gratis. En peligro ahora, llama al 112.`, `En cuanto puedas, aunque haya pasado mucho tiempo`],
   ],
   words: [
@@ -27,7 +27,7 @@ export default {
     [`Vagina`, `El conducto que une el útero con el exterior del cuerpo. Se limpia sola: por dentro no se lava.`],
     [`Vulva`, `La parte de fuera, la que puedes ver con un espejo. Las hay de todas las formas.`],
     [`Flujo`, `Un líquido claro, blanco o un poco amarillo que sale de la vagina. Forma parte del funcionamiento del cuerpo.`],
-    [`Sangrado`, `La sangre que sale, y en qué cantidad. En los paquetes, «flujo ligero» o «flujo abundante» ayuda a elegir la protección adecuada.`],
+    [`Sangrado`, `La sangre que sale, y en qué cantidad. En los paquetes, «flujo ligero» o «flujo abundante» ayuda a elegir la compresa o el tampón adecuado.`],
     [`Hormonas`, `Unos mensajeros que fabrica el cuerpo. En la pubertad, son las que ponen en marcha los cambios, incluida la regla.`],
   ],
   say: [
@@ -43,7 +43,7 @@ export default {
 - Pega la compresa en el centro de las bragas, con la parte suave hacia ti.
 - Si tiene alas, dóblalas por debajo de las bragas.
 - Cámbiala cada 4 a 6 horas, antes si está mojada o llena.`],
-    [`Cambiarte en el instituto`, `- Lleva una protección nueva cuando vayas al baño, en el bolsillo o en el estuche.
+    [`Cambiarte en el instituto`, `- Lleva una compresa o un tampón nuevo cuando vayas al baño, en el bolsillo o en el estuche.
 - Despega la usada y enróllala en papel o en el envoltorio de la nueva.
 - Tírala a la papelera, nunca al váter.
 - Ponte la nueva y lávate las manos.
@@ -55,7 +55,7 @@ export default {
     [`Un día de piscina`, `- Elige un bañador menstrual: no hay que introducir nada. Un tampón o una copa también sirven, si te apetece.
 - Deja la compresa normal en el vestuario: se llena de agua.
 - Con tampón, ponte uno limpio justo antes y cámbialo después.
-- Al salir del agua, quítate pronto el bañador mojado y ponte una protección seca.
+- Al salir del agua, quítate pronto el bañador mojado y ponte una compresa seca.
 - ¿Te da apuro? Puedes no bañarte ese día. Díselo a tu profe o a otra persona adulta del centro.`],
     [`Preparar tu neceser`, `- Busca un neceser pequeño que cierre y que te guste.
 - Mete dos compresas y unas bragas limpias.

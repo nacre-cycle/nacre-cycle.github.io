@@ -62,7 +62,7 @@ export default {
       size: `um pêssego`, len: 7.4, wt: null,
       baby: `Os movimentos ficam um pouco menos bruscos. Alguns bebês já chupam o dedo.`,
       body: `Uma barriguinha pode aparecer. A vontade de urinar muitas vezes às vezes se acalma, porque o útero sobe.`,
-      tip: `É um bom momento para perguntar ao seu profissional de saúde como proteger seu períneo, os músculos que sustentam a bexiga.`,
+      tip: `É um bom momento para perguntar ao seu profissional de saúde como proteger seu assoalho pélvico, os músculos que sustentam a bexiga.`,
     },
     14: {
       size: `um kiwi`, len: 8.5, wt: 90,

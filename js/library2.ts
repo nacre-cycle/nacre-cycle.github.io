@@ -93,7 +93,7 @@ export const libPages2: Record<string, () => string> = {
       t('le recueil de ton consentement écrit, puis l\'IVG ;'),
       t('une consultation de contrôle, 2 à 3 semaines après.'),
     ]) +
-    P(t('<b>Après l\'IVG, contacte vite l\'équipe qui te suit</b> si tu as plus de 38 °C de fièvre, une douleur très forte malgré les antidouleurs, un malaise, ou si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures. Si tu n\'arrives pas à la joindre, ou en cas de malaise, appelle le 15.')) +
+    P(t('<b>Après l\'IVG, appelle vite l\'équipe qui te suit</b> si tu as plus de 38 °C de fièvre ou des pertes qui sentent mauvais. Appelle le 15 ou le 112 si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures, si la douleur est très forte malgré les antidouleurs, ou en cas de malaise.')) +
     P(t('Une contraception peut commencer dès le jour de l\'IVG si tu le souhaites.')) +
     H(t('S\'informer au bon endroit')) +
     (getLang() !== 'fr' ? P(t('Certains sites ou numéros se présentent comme neutres mais cherchent à dissuader. Fie-toi aux services de santé publics et aux professionnels de santé.')) : P(t('Certains sites ou numéros se présentent comme neutres mais cherchent à dissuader. Les sources officielles sont le site <b>ivg.gouv.fr</b> et le numéro national « Sexualités, contraception, IVG » : ') + TEL('0800081111', '0800 08 11 11') + t(', gratuit et anonyme.'))) +

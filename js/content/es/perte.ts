@@ -8,7 +8,7 @@ export default {
       body: `Sangrados como los de una regla abundante al principio, luego más ligeros, y cólicos durante unos días: es lo esperado. Usa compresas, nada de tampón ni de copa. Después de unas 16 semanas de embarazo, los pechos pueden hincharse y puede salir leche, a menudo entre el 2.º y el 5.º día.`,
       mood: `Tristeza, alivio, vacío, rabia, o nada en concreto: todas las reacciones existen, y pueden cambiar a lo largo del día. Un aborto espontáneo no es culpa tuya. Si has elegido interrumpir este embarazo, no tienes que justificarte. Si piensas en morir, no esperes: en España, llama al 024, día y noche.`,
       do: `Pregunta pronto qué analgésico te conviene y si tu grupo Rh requiere una inyección. Si sale leche, alivian el frío y un sujetador que sujete bien; también existe un medicamento. Puedes pedir la baja. En España, si no puedes trabajar tras un aborto, espontáneo o voluntario, hay una baja especial: se cobra desde el primer día y no exige un mínimo cotizado.`,
-      watch: `Una compresa empapada en menos de una hora, un dolor fuerte en el vientre, un dolor en la punta del hombro o en el pecho, dificultad para respirar, un mareo fuerte o un desmayo, fiebre o un flujo que huele mal: llama al 112. Por una pierna hinchada y dolorosa, o cualquier otra preocupación, llama ese mismo día al equipo que te atiende.`,
+      watch: `Una compresa empapada en menos de una hora, un dolor fuerte en el vientre, un dolor en la punta del hombro o en el pecho, dificultad para respirar, un mareo fuerte o un desmayo, fiebre o un flujo que huele mal: llama al 112. Por una pierna hinchada y dolorosa, o cualquier otra preocupación, llama ese mismo día al equipo que te atiende. Después de un aborto voluntario, sigue primero las instrucciones por escrito que te dieron.`,
     },
     {
       from: 7, to: 13, t: `La segunda semana`,
@@ -28,7 +28,7 @@ export default {
       from: 28, to: 41, t: `La vuelta de la regla se acerca`,
       body: `La regla suele volver entre 4 y 6 semanas después, a veces 8. Con un anticonceptivo hormonal, puede venir de otra forma, o no venir. Cuando vuelva, puedes usar otra vez tampón o copa, salvo que el equipo que te atiende te diga lo contrario.`,
       mood: `Volver a ver sangre puede despertar recuerdos, o tranquilizar, o las dos cosas. En una pareja, una persona puede querer hablarlo y la otra no. Podéis elegir un rato corto, sin intentar poneros de acuerdo. Si piensas en morir, no esperes: en España, llama al 024, día y noche.`,
-      do: `Anota el primer día de la regla en Nacre: tus ciclos vuelven a contar desde ahí. Si el trabajo se te hace cuesta arriba, pide una adaptación, o vuelve a consultar si no tienes fuerzas para ir. Nada te obliga a contar el motivo a tus compañeros y compañeras.`,
+      do: `Anota el primer día de la regla en Nacre: tus ciclos vuelven a contar desde ahí. Si el trabajo se te hace cuesta arriba, pide una adaptación, o vuelve al médico si no tienes fuerzas para ir. Nada te obliga a contar el motivo a tus compañeros y compañeras.`,
       watch: `Una prueba de embarazo que sigue dando positivo hay que revisarla: llama ese mismo día al equipo que te atiende. Por una pierna hinchada y dolorosa, también. Compresa empapada en menos de una hora, dolor fuerte en el vientre, dolor en la punta del hombro o en el pecho, dificultad para respirar, mareo fuerte o desmayo, fiebre o flujo que huele mal: llama al 112, aunque pienses que es la regla.`,
     },
     {

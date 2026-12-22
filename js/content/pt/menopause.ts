@@ -50,7 +50,7 @@ Ele pode reduzir as ondas de calor, o suor, o ressecamento vaginal e as alteraç
 - **Câncer de ovário**: um pequeno aumento, principalmente depois de um tratamento longo.
 
 ## Para quem
-Propõe-se principalmente quando os sintomas pesam na vida, antes dos 60 anos ou nos dez anos depois da menopausa. Em geral é contraindicado depois de um câncer de mama ou do útero, infarto, AVC ou coágulo, ou em caso de sangramento sem explicação. Em tratamento, mostre também qualquer sangramento inesperado.
+Propõe-se principalmente quando os sintomas pesam na vida, antes dos 60 anos ou nos dez anos depois da menopausa. Em geral é contraindicado depois de um câncer de mama ou do útero, infarto, AVC ou coágulo, ou em caso de sangramento sem explicação. Em tratamento, pequenos sangramentos são comuns nos primeiros 3 a 6 meses: conte na primeira consulta de controle. Depois disso, se forem intensos ou voltarem depois de uma parada, marque logo uma consulta.
 
 > É bom saber: não é um contraceptivo. Veja [[pericontra|a contracepção depois dos 40 anos]].
 
@@ -257,7 +257,7 @@ Também é preciso procurar outras causas, como a [[thyroid|tireoide]]. No Brasi
 Depois dos 40 anos, uma gravidez fica menos provável, mas continua possível até a menopausa, mesmo com menstruação irregular. Se você não quer uma, mantenha um contraceptivo.
 
 ## O que muda com a idade
-O risco de coágulo, infarto e AVC aumenta. A pílula, o adesivo e o anel que contêm estrogênio servem portanto cada vez menos. Devem ser evitados se você fuma a partir dos 35 anos, ou se tem [[migraine|enxaquecas com aura]], em qualquer idade. Pressão alta, diabetes ou sobrepeso também contam. As recomendações não fixam todas a mesma idade limite: faça um balanço, mesmo que esteja tudo bem.
+O risco de coágulo, infarto e AVC aumenta. A pílula, o adesivo, o anel e a injeção mensal que contêm estrogênio servem portanto cada vez menos. Devem ser evitados se você fuma a partir dos 35 anos, ou se tem [[migraine|enxaquecas com aura]], em qualquer idade. Pressão alta, diabetes ou sobrepeso também contam. As recomendações não fixam todas a mesma idade limite: faça um balanço, mesmo que esteja tudo bem.
 
 ## As opções
 - um DIU de cobre ou hormonal;
@@ -278,7 +278,7 @@ Com um contraceptivo hormonal, os sangramentos podem desaparecer ou ser provocad
 > É bom saber: o [[mht|tratamento hormonal da menopausa]] não é um contraceptivo.
 
 ## E agora
-Marque uma consulta para rever seu método se você passou dos 40 anos e toma um estrogênio. Se além disso você fuma ou tem enxaquecas, faça isso sem esperar. Em caso de atraso incomum, faça um teste de gravidez. Depois de uma relação de risco, veja logo [[@urgent|Esquecimento ou relação de risco?]].
+Marque uma consulta para rever seu método se você passou dos 40 anos e toma um estrogênio. Se além disso você fuma ou tem enxaquecas, faça isso sem esperar. Em caso de atraso incomum, faça um teste de gravidez. Depois de uma relação sem proteção, veja logo [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
 `,
   },
   earlymeno: {

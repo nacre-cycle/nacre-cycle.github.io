@@ -4,7 +4,7 @@ const a: Arts = {
     t: `I fibromi`,
     s: `Frequenti, quasi sempre benigni`,
     b: `
-Un fibroma è un nodulo di muscolo che cresce nella parete dell'utero o sulla sua superficie. Non è un tumore. È molto comune: riguarda circa 1 persona su 3 con un utero, soprattutto tra i 30 e i 50 anni. Spesso ce ne sono più di uno.
+Un fibroma è un nodulo di muscolo che cresce nella parete dell'utero o sulla sua superficie. Non è un tumore. È molto comune, soprattutto tra i 30 e i 50 anni. Spesso ce ne sono più di uno.
 
 ## I segni possibili
 Molti fibromi non danno alcun segno e si scoprono per caso. Altri provocano:
@@ -427,19 +427,19 @@ Un esercizio semplice: contrai per due secondi, rilascia completamente, ricominc
 ## E adesso
 Parlane con un medico o una medica, o con un'ostetrica, appena ti dà fastidio. La rieducazione del perineo è spesso la prima terapia. Puoi rifiutare un gesto o chiedere un altro metodo. Poi esistono altre opzioni: pessario, farmaci per le urgenze, a volte un'operazione.
 
-Prima dell'appuntamento, annota per qualche giorno cosa bevi e quando perdi. La sensazione di una palla nella vagina può indicare un [[prolapse|prolasso degli organi]].
+Prima dell'appuntamento, annota per qualche giorno cosa bevi e quando perdi. La sensazione di un corpo estraneo nella vagina può indicare un [[prolapse|prolasso degli organi]].
 
 ! Perdite o un blocco nell'urinare comparsi all'improvviso, con gambe deboli o inguine intorpidito: chiama il 112.
 `,
   },
   prolapse: {
     t: `Il prolasso degli organi`,
-    s: `Una sensazione di palla, e delle soluzioni`,
+    s: `Una sensazione di peso, e delle soluzioni`,
     b: `
 Un prolasso degli organi è quando la vescica, l'utero o il retto scende e preme nella vagina. È fastidioso, ma raramente pericoloso, e cambia lentamente. Se ne parla poco, mentre esistono terapie che danno buon sollievo.
 
 ## I segni possibili
-- una sensazione di peso o di palla nella vagina, spesso più forte la sera o in piedi;
+- una sensazione di peso o di corpo estraneo nella vagina, spesso più forte la sera o in piedi;
 - una protuberanza che vedi o che tocchi;
 - [[leaks|perdite di urina]], o difficoltà a svuotare la vescica;
 - stitichezza;
@@ -454,16 +454,16 @@ I muscoli e i legamenti che sostengono gli organi si rilassano. L'età, la menop
 Se non dà fastidio, basta un controllo nel tempo. Altrimenti, si comincia quasi sempre senza operazione:
 
 - **la rieducazione**, con un fisioterapista o una fisioterapista, o con un'ostetrica;
-- **il pessario**, un dispositivo messo nella vagina per sostenere gli organi. Dà sollievo alla sensazione di palla nella maggior parte dei casi, e spesso puoi imparare a metterlo e a toglierlo;
+- **il pessario**, un dispositivo messo nella vagina per sostenere gli organi. Dà sollievo alla sensazione di peso nella maggior parte dei casi, e spesso puoi imparare a metterlo e a toglierlo;
 - **la chirurgia**, se il resto non basta. Il prolasso può ripresentarsi in seguito.
 
 ## Ogni giorno
 Evita di spingere in bagno, cura la stitichezza e la tosse, chiedi come sollevare i pesi e continua a muoverti. Il fumo fa tossire: smettere aiuta anche per questo.
 
 ## E adesso
-Prendi un appuntamento se senti una palla o una pesantezza, anche lieve. Non è un'urgenza, ma inutile aspettare anni.
+Prendi un appuntamento se senti un rigonfiamento o una pesantezza, anche lieve. Non è un'urgenza, ma inutile aspettare anni.
 
-Vai dal medico presto se la palla resta fuori in permanenza o se sanguina. Se non riesci più per niente a urinare, vai al pronto soccorso lo stesso giorno.
+Vai dal medico presto se il rigonfiamento resta fuori in permanenza o se sanguina. Se non riesci più per niente a urinare, vai al pronto soccorso lo stesso giorno.
 `,
   },
 };

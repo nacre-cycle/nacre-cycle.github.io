@@ -4,7 +4,7 @@ export default {
   body: {
     period: [
       [`Anche il mal di schiena`, `I crampi non restano sempre nella pancia. Possono arrivare fino alla schiena e alle cosce.`, 'painrelief'],
-      [`Coaguli nell'assorbente`, `Un coagulo è sangue che si è addensato. Se è più grande di una moneta da 2 €, o se cambi protezione ogni 1-2 ore, parlane con un medico o una medica.`, 'heavy'],
+      [`Coaguli nell'assorbente`, `Un coagulo è sangue che si è addensato. Se è più grande di una moneta da 2 €, o se cambi assorbente ogni 1-2 ore, parlane con un medico o una medica.`, 'heavy'],
       [`Un odore leggero`, `Un odore leggero è normale, e cambia nel corso del ciclo. Nulla da coprire. Un odore forte e nuovo, invece, va mostrato a un medico o una medica.`, 'hygiene'],
       [`Due giorni o sette`, `Le mestruazioni durano in genere da 2 a 7 giorni. Due persone della stessa età possono quindi vivere mestruazioni molto diverse. Oltre i 7 giorni, chiedi un parere.`, 'phases'],
       [`L'umore può risalire`, `Quando il calo di umore è legato al ciclo, spesso si calma nei primi giorni delle mestruazioni. Se resta, merita anche lui attenzione.`, 'pms'],
@@ -68,7 +68,7 @@ export default {
       [`Una vagina più secca`, `Dopo la nascita, gli ormoni calano. La vagina è spesso più secca, soprattutto durante l'allattamento. Un lubrificante aiuta molto.`, 'postsex'],
     ],
     perimenopause: [
-      [`Mestruazioni che cambiano intensità`, `Più leggere un mese, più forti quello dopo: è comune in questo periodo. Se inzuppi una protezione ogni ora per diverse ore, vai al pronto soccorso.`, 'peri'],
+      [`Mestruazioni che cambiano intensità`, `Più leggere un mese, più forti quello dopo: è comune in questo periodo. Se inzuppi un assorbente ogni ora per diverse ore, vai al pronto soccorso.`, 'peri'],
       [`La parola sulla punta della lingua`, `Cercare le parole o le chiavi succede spesso attorno alla menopausa. Anche gli ormoni e le notti interrotte agiscono sull'attenzione.`, 'menomind'],
       [`Sveglia alle tre`, `Tra 4 e 7 persone in menopausa su 10 dormono male. Non è solo l'età, ed esistono soluzioni.`, 'menosleep'],
       [`Una secchezza che resta`, `Quando gli estrogeni calano, la vagina e la vulva diventano più sottili e più secche. Raramente passa da sola, ma si cura a ogni età.`, 'vagdry'],
@@ -84,7 +84,7 @@ export default {
     period: [
       [`Massaggiare in cerchio`, `Massaggiare piano la pancia o la parte bassa della schiena può dare sollievo. Prova qualche minuto, con le mani calde.`, 'painrelief'],
       [`Non aspettare il picco`, `Se un antidolorifico è adatto a te, funziona meglio preso fin dall'inizio del dolore. Segui il foglietto illustrativo. In gravidanza, o se è possibile, niente antinfiammatori senza parere medico.`, 'painrelief'],
-      [`Contare per un giorno`, `Per un solo giorno, conta le tue protezioni e annota se erano piene. Durante una visita, questo numero dice più di «tanto».`, 'iron'],
+      [`Contare per un giorno`, `Per un solo giorno, conta gli assorbenti usati e annota se erano pieni. Durante una visita, questo numero dice più di «tanto».`, 'iron'],
       [`Il tè tra un pasto e l'altro`, `Presi durante il pasto, tè e caffè frenano l'assorbimento del ferro dei vegetali. Tienili per dopo.`, 'food'],
       [`Una frase già pronta`, `Devi uscire da una lezione o da una riunione? «Devo andare, è per la mia salute.» Basta così.`, 'work'],
       [`Il diritto di riposarti`, `Muoversi è possibile, non obbligatorio. Annullare un allenamento in un giorno difficile non cancella gli altri.`, 'swim'],
@@ -92,7 +92,7 @@ export default {
     follicular: [
       [`Lenticchie e limone`, `La vitamina C aiuta ad assorbire il ferro dei vegetali. Lenticchie con il limone, ceci con i peperoni: semplice ed efficace.`, 'food'],
       [`Tre volte a settimana`, `Contro i crampi, l'effetto dello sport si vede soprattutto quando ci si muove tutto il mese, circa tre volte a settimana. Scegli ciò che ti diverte.`, 'painrelief'],
-      [`Provare un'altra protezione`, `Uno slip mestruale per la notte, per esempio. Confronta con calma, e comincia con uno solo.`, 'pantypads'],
+      [`Provare un altro prodotto`, `Uno slip mestruale per la notte, per esempio. Confronta con calma, e comincia con uno solo.`, 'pantypads'],
       [`Annotare anche i giorni belli`, `Per sapere se il tuo umore segue il ciclo, servono le due metà della storia. Basta una parola, anche quando va tutto bene.`, 'pmdd'],
       [`Notti a orari fissi`, `Orari regolari aiutano a dormire meglio durante tutto il ciclo. Comincia dall'ora in cui ti alzi.`, 'sleep'],
       [`Prendere quell'appuntamento`, `Quello che rimandi da un po'. Mestruazioni difficili, una domanda, la contraccezione: non serve aspettare che vada male.`, 'firstgyn'],
@@ -166,7 +166,7 @@ export default {
     [`Un organo quasi nascosto`, `Del clitoride si vede solo una piccola parte. Il resto si trova all'interno del corpo, attorno alla vagina.`, 'pleasure'],
     [`Piccole lesioni, grande dolore`, `Nell'endometriosi, la forza del dolore non dice quanto è estesa la malattia. Alcune persone non hanno neppure dolore.`, 'endometriosis'],
     [`Cisti che non lo sono`, `Nella PCOS, l'ecografia mostra piccoli follicoli fermi nella loro crescita. Il nome di questa sindrome è quindi ingannevole.`, 'pcos'],
-    [`Il giorno 14 non è una regola`, `L'ovulazione si conta piuttosto all'indietro: spesso 12-14 giorni prima delle mestruazioni successive. In un ciclo lungo, arriva quindi più tardi.`, 'phases'],
+    [`Il giorno 14 non è una regola`, `L'ovulazione si conta piuttosto all'indietro: spesso 12-16 giorni prima delle mestruazioni successive. In un ciclo lungo, arriva quindi più tardi.`, 'phases'],
     [`Vulva o vagina?`, `La vulva è ciò che si vede all'esterno. La vagina è il canale all'interno. Le due parole vengono spesso confuse.`, 'vulvalook'],
     [`Una gravidanza durante le mestruazioni?`, `È possibile. Gli spermatozoi sopravvivono circa cinque giorni, e l'ovulazione a volte arriva presto.`, 'periodsex'],
     [`Un virus molto comune`, `Circa 8 persone su 10 incontrano un papillomavirus nella vita. Quasi sempre il corpo se ne libera senza alcun segno.`, 'hpv'],
@@ -178,7 +178,7 @@ export default {
     [`Un riflesso, non una scelta`, `Nel vaginismo, i muscoli attorno alla vagina si stringono da soli. Non è mancanza di desiderio, e si cura.`, 'painsex'],
     [`Una farfalla nel collo`, `La tiroide ha questa forma. Troppo lenta o troppo veloce, può sregolare le mestruazioni.`, 'thyroid'],
     [`Il fumo anticipa la menopausa`, `In media, arriva circa due anni prima nelle persone che fumano.`, 'alcohol'],
-    [`I fibromi, molto comuni`, `Tra le persone con un utero, ne ha circa 1 su 3. Non sono tumori maligni, e molti non danno alcun segno.`, 'fibroids'],
+    [`I fibromi, molto comuni`, `Molte persone ne hanno prima o poi, soprattutto tra i 30 e i 50 anni. Non sono tumori maligni, e molti non danno alcun segno.`, 'fibroids'],
     [`Androgeni per tutti`, `Tutti i corpi producono questi ormoni, come il testosterone. Ciò che cambia è la quantità e il modo in cui il corpo reagisce.`, 'hairs'],
     [`La pelle chiede pazienza`, `Una cura contro l'acne impiega almeno due mesi a mostrare i primi risultati.`, 'acne'],
     [`Voglia di mordere cubetti di ghiaccio?`, `Questa voglia accompagna a volte una mancanza di ferro. Se hai anche una stanchezza che dura, parlane con un medico o una medica.`, 'iron'],

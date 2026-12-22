@@ -314,7 +314,7 @@ export default {
       `Toallas de baño`,
       `Tus medicamentos habituales`,
       `Tus gafas o tus lentillas`,
-      `Un teléfono y un cargador con cable largo`,
+      `Un móvil y un cargador con cable largo`,
       `Algo para entretenerte: música, un libro, series`,
     ],
     baby: [

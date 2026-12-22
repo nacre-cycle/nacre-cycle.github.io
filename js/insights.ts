@@ -11,7 +11,8 @@ import { t, tn, fmtDM, fmtNum, fmtWd } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
-import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
+import { isTeen, lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
+import { NOAINS } from './library.ts';
 import { BLEED, HORMONAL, LOW_MOODS, shownMood, type Day, type State } from './model.ts';
 import { ovuKnown } from './when.ts';
 import { afterTest, beforePregnancy } from './reportfacts.ts';
@@ -175,7 +176,7 @@ sheetView('breathe', (sh) => {
     <li>${t('La chaleur : bouillotte sur le ventre ou le bas du dos, bain chaud.')}</li>
     <li>${t('Bouger doucement : marche, étirements, position de l\'enfant (yoga).')}</li>
     <li>${t('Masser le bas du ventre en cercles, dans le sens des aiguilles d\'une montre.')}</li>
-    <li>${t('Un antidouleur en vente libre, pris tôt, est souvent plus efficace : demande conseil en pharmacie.')}</li>
+    <li>${t('Un antidouleur en vente libre, pris tôt, est souvent plus efficace : demande conseil en pharmacie.')} ${NOAINS()}</li>
   </ul>
   <button class="link" data-a="open" data-sheet="info" data-page="pain">${t('Et si la douleur est trop forte ?')}</button>`;
 });
@@ -271,8 +272,8 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   if (between >= 2 && a.kind === 'normal') out.push({ title: t('Saignements entre les règles'), why: tn(between, '{n} jour sur les 3 derniers mois.', '{n} jours sur les 3 derniers mois.'), page: 'heavy' });
   if (a.kind === 'normal') {
     const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-6);
-    const odd = cs.filter((c) => c.length < 21 || c.length > 45).length;
-    if (odd >= 2) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de 45 jours.', { n: odd, m: cs.length }), page: s.profile.mode === 'perimenopause' ? 'peri' : 'pcos' });
+    const lim = isTeen(s, a.today) || s.profile.mode === 'perimenopause' ? 45 : 35, odd = cs.filter((c) => c.length < 21 || c.length > lim).length;
+    if (odd >= (lim === 35 ? 3 : 2) || cs.some((c, i) => i && [c, cs[i - 1]].every((x) => x.length < 21 || x.length > lim))) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de {x} jours.', { x: lim, n: odd, m: cs.length }), page: s.profile.mode === 'perimenopause' ? 'peri' : 'pcos' });
     if (a.daysSinceLast !== null && a.daysSinceLast >= 90 && s.profile.mode !== 'perimenopause') out.push({ title: t('Pas de règles depuis 3 mois'), why: tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), page: 'late' });
   }
   // Humeur très basse avant les règles, cycle après cycle.

@@ -50,7 +50,7 @@ sheetView('moments', (sh) => {
       <label class="lab">${t('Du')}<input class="field" type="date" id="mo-from" min="${T}" max="${addDays(T, 400)}" value="${sh.from || ''}" data-in="mo-from" data-on="change"></label>
       <label class="lab">${t('Au')}<input class="field" type="date" id="mo-to" min="${sh.from || T}" max="${addDays(T, 400)}" value="${sh.to || ''}" data-in="mo-to" data-on="change"></label>
     </div>
-    ${sh.err ? `<p class="small" style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="mo-add" style="margin-top:14px">${t('Ajouter')}</button>
   </section>
   <p class="small" style="margin:10px 2px">${t('Estimation à partir de tes cycles, plus large quand on regarde loin. Ne sert pas de contraception.')}</p>

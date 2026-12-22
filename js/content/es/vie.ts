@@ -7,7 +7,7 @@ const a: Arts = {
 Tener la regla no dice nada de tu género. La tienen hombres, personas no binarias y mujeres. Para algunas personas trans, es un momento sin importancia. Para otras, es un sufrimiento real. Si es tu caso, puedes hablarlo: [[help|los teléfonos de ayuda]] también son para ti. En España, el 028 atiende a las personas LGTBI, gratis, día y noche.
 
 ## Hacer esos días más llevaderos
-- Elige la protección que menos te incomode. Unas [[pantypads|bragas menstruales]], que también existen en forma de bóxer, parecen ropa interior normal y evitan las compras de cada mes.
+- Elige el producto que menos te incomode. Unas [[pantypads|bragas menstruales]], que también existen en forma de bóxer, parecen ropa interior normal y evitan las compras de cada mes.
 - Lleva siempre una pequeña reserva encima, para no depender de los baños que haya.
 - Usa tus palabras para tu cuerpo, y pide a quienes te atienden que las usen también.
 - Anota tus ciclos: saber cuándo llega la regla evita la sorpresa.
@@ -37,7 +37,7 @@ Puedes decir: «Soy una persona trans, este es mi nombre y estos son mis pronomb
     b: `
 Vivir la regla con una discapacidad a veces pide organización, material adaptado o la ayuda de otra persona. En cualquier caso, tu cuerpo sigue siendo tuyo: tu comodidad, tu intimidad y tu opinión cuentan.
 
-## Encontrar la protección adecuada
+## Encontrar el producto adecuado
 - **Poca movilidad en manos o brazos**: unas [[pantypads|bragas menstruales]] evitan la tira adhesiva.
 - **Todo el día en posición sentada**: prueba una compresa con alas, colocada más hacia atrás. Cámbiala a menudo y revisa tu piel, que debe estar limpia y seca.
 - **Poca sensibilidad en la parte baja del cuerpo**: cuesta notar si un tampón está bien puesto o si hay una fuga. Pide consejo, y pon un [[@reminders|recordatorio]].
@@ -47,7 +47,7 @@ Vivir la regla con una discapacidad a veces pide organización, material adaptad
 Puedes elegir quién te ayuda, decir cómo, y pedir una pausa. Un gesto íntimo nunca se hace sin avisar, ni sin tu consentimiento.
 
 ## Con una discapacidad intelectual
-Palabras sencillas, imágenes y una demostración con unas bragas ayudan mucho. Una persona que se maneja en el baño a menudo puede aprender a cambiarse la protección.
+Palabras sencillas, imágenes y una demostración con unas bragas ayudan mucho. Una persona que se maneja en el baño a menudo puede aprender a cambiarse la compresa.
 
 ## Reducir o parar la regla
 Hay tratamientos que lo permiten. La decisión se toma con la persona, no en su lugar: se le explica, se escucha su sí o su no. Avisa si hay movilidad reducida y di todos los medicamentos que tomas, sobre todo contra la epilepsia, porque puede cambiar la elección: mira [[pillmeds|medicamentos y anticoncepción]].
@@ -60,7 +60,7 @@ Las personas con discapacidad sufren violencia más a menudo. Si alguien te toca
 ## Lesión de la médula espinal, nivel T6 o por encima
 Unos cólicos, un tampón mal puesto o demasiado lleno, la vejiga llena o una ropa apretada pueden hacer subir la tensión de golpe. Se llama disreflexia autónoma. Prepara con antelación un plan escrito con el equipo que te atiende.
 
-! Dolor de cabeza muy fuerte, sudores y cara roja con una lesión así: incorpórate hasta quedar en posición sentada, con las piernas hacia abajo, afloja la ropa, revisa la sonda o vacía la vejiga, y después la protección. Si no se pasa enseguida, o si vuelve, llama al 112 y di «disreflexia autónoma».
+! Dolor de cabeza muy fuerte, sudores y cara roja con una lesión así: incorpórate hasta quedar en posición sentada, con las piernas hacia abajo, afloja la ropa, revisa la sonda o vacía la vejiga, y comprueba después la compresa o el tampón. Si no se pasa enseguida, o si vuelve, llama al 112 y di «disreflexia autónoma».
 `,
   },
   neuro: {
@@ -77,10 +77,10 @@ Si tu autismo o tu TDAH te parece más difícil de llevar antes o durante la reg
 - **Las señales del cuerpo**: no siempre fáciles de reconocer o de decir.
 
 ## Las sensaciones
-Prueba varias protecciones, en casa, un día tranquilo. Unas [[pantypads|bragas menstruales]] no llevan adhesivo ni hacen ruido. Algunas personas prefieren un producto desechable, para no tener que lavar nada. La mejor opción es la que tú toleras.
+Prueba varios productos, en casa, un día tranquilo. Unas [[pantypads|bragas menstruales]] no llevan adhesivo ni hacen ruido. Algunas personas prefieren un producto desechable, para no tener que lavar nada. La mejor opción es la que tú toleras.
 
 ## La organización
-- un [[@reminders|recordatorio]] para cambiar de protección;
+- un [[@reminders|recordatorio]] para cambiarte;
 - el mismo neceser en cada bolso o mochila;
 - una lista con imágenes o por pasos cerca del váter;
 - días más ligeros cuando tus notas anuncian los días difíciles;
@@ -127,7 +127,7 @@ Después pregunta: ¿en qué está pensando? ¿Qué busca esta prueba? ¿Qué ha
 Puedes hacer preguntas, pedir una pausa, decir que no: mira [[pelvicexam|la exploración ginecológica, tus derechos]]. Decir que no no debe acabar con la atención que recibes.
 
 ## Y ahora
-Mira [[@consult|¿Cuándo consultar?]] para saber si corre prisa. Pide cita si el dolor o los sangrados te complican la vida, y vuelve si nada ha cambiado con el tratamiento propuesto.
+Mira [[@consult|¿Cuándo ir al médico?]] para saber si corre prisa. Pide cita si el dolor o los sangrados te complican la vida, y vuelve si nada ha cambiado con el tratamiento propuesto.
 
 ! Un dolor repentino y muy fuerte, un mareo fuerte o un desmayo: no esperes a la cita, llama al 112.
 `,
@@ -155,7 +155,7 @@ Una sola de estas cosas basta para hablarlo. Los momentos de cariño y las discu
 
 ## Lo que puedes hacer
 - Habla con alguien de confianza: una persona cercana, tu médico o tu médica, alguien del instituto, una asociación. En España, el 016 atiende a las mujeres que sufren violencia y a su entorno, también por WhatsApp en el 600 000 016.
-- Si te miran el móvil, llama desde otro aparato. El 016 no sale en la factura, pero la llamada puede quedar en el registro del teléfono: bórrala.
+- Si te miran el móvil, llama desde otro aparato. El 016 no sale en la factura, pero la llamada puede quedar en el registro de llamadas: bórrala.
 - Guarda pruebas de lo que pasa, en un sitio que la otra persona no conozca.
 - Si quieres irte, busca ayuda antes y elige bien a quién se lo dices. El momento de irse puede ser peligroso.
 
@@ -230,7 +230,7 @@ Elige un momento tranquilo, fuera de la cama. Habla de ti más que de la otra pe
 Poner mala cara, hacer sentir culpa, insistir hasta el sí: ya no es una diferencia de deseo, es presión. Mira [[consent|el consentimiento]] y [[relation|una relación que hace daño]]. Si te da miedo decir que no, háblalo: [[help|los teléfonos de ayuda]].
 
 ## ¿Cuándo pedir ayuda?
-Consulta si la bajada de ganas te preocupa, si empezó con un anticonceptivo o un medicamento, si las relaciones duelen, o si las ganas no vuelven después de un nacimiento. No dejes un tratamiento sin consejo. Si la conversación da vueltas sin avanzar, un sexólogo, una sexóloga o una terapia de pareja puede ayudar.
+Pide cita si la bajada de ganas te preocupa, si empezó con un anticonceptivo o un medicamento, si las relaciones duelen, o si las ganas no vuelven después de un nacimiento. No dejes un tratamiento sin consejo. Si la conversación da vueltas sin avanzar, un sexólogo, una sexóloga o una terapia de pareja puede ayudar.
 `,
   },
   afterabort: {
@@ -289,10 +289,10 @@ A veces ayuda:
 - conocer a personas que han vivido lo mismo.
 
 ## Volver a intentarlo
-Cuando te apetezca, y cuando hayan parado los sangrados. La mayoría de las personas tienen después un embarazo que va bien. Después de dos abortos espontáneos o más, puedes pedir un estudio: mira [[miscarriage|el aborto espontáneo]].
+Cuando te apetezca, y cuando hayan parado los sangrados. La mayoría de las personas tienen después un embarazo que va bien. Después de dos o tres abortos espontáneos, puedes pedir un estudio: mira [[miscarriage|el aborto espontáneo]].
 
 ## ¿Cuándo pedir ayuda?
-Llama ese mismo día si el dolor o los sangrados aumentan, o si algo te preocupa. Consulta si la tristeza te impide vivir o dura más de dos semanas: no es un plazo para estar mejor, es el momento de dejar de cargar con esto sin ayuda.
+Llama ese mismo día si el dolor o los sangrados aumentan, o si algo te preocupa. Pide cita si la tristeza te impide vivir o dura más de dos semanas: no es un plazo para estar mejor, es el momento de dejar de cargar con esto sin ayuda.
 
 ! Una compresa empapada en menos de una hora, un dolor fuerte en el vientre, un dolor en la punta del hombro, un mareo fuerte o un desmayo, fiebre o un flujo que huele mal: llama al 112. Si tienes ideas de suicidio, en España, llama al 024, día y noche.
 `,
@@ -349,7 +349,7 @@ En una pareja, cada persona no sufre en el mismo momento ni de la misma manera. 
 ## Encontrar apoyo
 Un psicólogo o una psicóloga, un grupo de apoyo, personas que viven lo mismo: pregunta en el centro que te atiende qué hay.
 
-## ¿Cuándo consultar?
+## ¿Cuándo ir al médico?
 - Por la fertilidad: después de un año intentándolo, o seis meses a partir de los 35 años. Desde ya después de los 40 años, o si no tienes la regla o es muy irregular. Mira [[fertilitycheck|el estudio de fertilidad]].
 - Por el ánimo: si lloras casi todos los días, si ya nada te gusta, o si te aíslas.
 
@@ -401,17 +401,17 @@ Reglas dolorosas o abundantes, migrañas, discapacidad, deporte, trabajo, malest
 Ningún método garantiza cero sangrado. Manchar un poco es frecuente, sobre todo los primeros meses.
 
 ## ¿Y la fertilidad?
-Tomar los envases seguidos no la daña. Al dejarlo, vuelve. Después de una inyección, puede tardar hasta un año.
+Tomar los envases seguidos no la daña. Al dejarlo, vuelve. Después de una inyección, puede tardar un año, a veces más.
 
 ## Antes de empezar
 Háblalo con un médico o una médica, o con una matrona. Di si has tenido un coágulo, migrañas con alteraciones de la vista, tensión alta, una enfermedad del hígado, si fumas o si tomas otros medicamentos. No juntes los envases sin haber preguntado cómo hacerlo con tu píldora.
 
 > Conviene saber: una regla que desaparece sola, sin tratamiento, es otra cosa. Después de 3 meses hay que buscar la causa: mira [[amenorrhea|meses sin regla]].
 
-## ¿Cuándo volver a consultar?
+## ¿Cuándo volver al médico?
 Si los sangrados duran o vuelven a menudo, si tu ánimo baja, o si es posible un embarazo.
 
-! Pantorrilla hinchada y dolorida, dolor en el pecho, falta de aire, dolor de cabeza repentino o problemas de vista con un anticonceptivo: llama al 112.
+! Pantorrilla hinchada y dolorida: ve al médico ese mismo día. Dolor en el pecho, falta de aire, dolor de cabeza repentino o problemas de vista con un anticonceptivo: llama al 112.
 `,
   },
   firstperioddad: {
@@ -428,7 +428,7 @@ Pon en el baño, sin discursos, compresas de dos tamaños, y quizá unas bragas 
 ## El gran día
 Puedes decir: «Gracias por contármelo. Todo va bien. ¿Quieres que te lo explique, o prefieres mirarlo a tu aire?»
 
-- Da una protección y deja intimidad.
+- Da una compresa y deja intimidad.
 - Recuerda que hay que cambiarla cada 4 a 6 horas, más a menudo si hace falta.
 - Ofrece una bolsa de agua templada si duele el vientre.
 - Pregunta antes de contárselo a otra persona.
@@ -439,14 +439,14 @@ Pregunta qué producto le va bien y cómpralo a tiempo. Acepta que prefiera habl
 
 Los primeros ciclos suelen ser irregulares. Puede anotarlos en su propio diario. Pide permiso antes de leerlo.
 
-## ¿Cuándo consultar?
+## ¿Cuándo ir al médico?
 - sin regla a los 15 años, o ninguna señal de pubertad a los 13;
 - señales de pubertad antes de los 8 años;
-- una protección llena cada 1 o 2 horas, o reglas de más de 7 días;
+- una compresa o un tampón lleno cada 1 o 2 horas, o reglas de más de 7 días;
 - más de 3 meses sin regla una vez que ha llegado;
 - un dolor que hace faltar a clase.
 
-! Llama al 112 si una protección se empapa cada hora durante varias horas, o en caso de mareo fuerte o desmayo. Haz lo mismo con un tampón o una copa si aparecen fiebre alta, vómitos, una erupción o confusión: también hay que retirar la protección.
+! Llama al 112 si una compresa o un tampón se empapa cada hora durante varias horas, o en caso de mareo fuerte o desmayo. Haz lo mismo con un tampón o una copa si aparecen fiebre alta, vómitos, una erupción o confusión: también hay que retirar el tampón o la copa.
 `,
   },
 };

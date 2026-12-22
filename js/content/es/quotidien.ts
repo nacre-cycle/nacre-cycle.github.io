@@ -17,12 +17,12 @@ Si lo notas o te molesta, seguramente no está lo bastante dentro: retíralo y e
 ## Quitarlo
 Tira con suavidad del cordón, en el mismo ángulo. Tíralo a la basura, no al váter.
 
-Un tampón no se puede perder dentro del cuerpo. Si se te ha olvidado o está atascado y no consigues quitarlo, consulta ese mismo día: un médico o una médica, o una matrona, puede sacarlo.
+Un tampón no se puede perder dentro del cuerpo. Si se te ha olvidado o está atascado y no consigues quitarlo, ve al médico ese mismo día: un médico o una médica, o una matrona, puede sacarlo.
 
 ## Cuánto tiempo
 Cámbialo **como máximo cada 4 a 6 horas**. Algunos consejos llegan hasta las 8 horas: aquí nos quedamos con la referencia más prudente. Por la noche, es mejor una compresa o unas bragas menstruales. No uses tampones fuera de la regla.
 
-> Conviene saber: después de un síndrome del shock tóxico, se desaconsejan las protecciones internas. Pide consejo médico antes de volver a usarlas.
+> Conviene saber: después de un síndrome del shock tóxico, se desaconsejan los tampones y las copas. Pide consejo médico antes de volver a usarlos.
 
 ! Fiebre alta repentina, erupción como una quemadura de sol, vómitos, diarrea o malestar con un tampón: quítatelo y llama al 112.
 `,
@@ -46,7 +46,7 @@ No tires solo del tallo: se crea un efecto ventosa. **Pellizca la base** para de
 Entre dos ciclos, desinféctala siguiendo el prospecto, a menudo unos minutos en agua hirviendo.
 
 ## Cuánto tiempo
-Aconsejamos vaciarla **cada 4 a 6 horas**, y preferir una protección externa por la noche. Muchos fabricantes anuncian hasta 12 horas. Como el shock tóxico, raro pero grave, también existe con la copa, nos quedamos con la referencia más prudente.
+Aconsejamos vaciarla **cada 4 a 6 horas**, y preferir una compresa o unas bragas menstruales por la noche. Muchos fabricantes anuncian hasta 12 horas. Como el shock tóxico, raro pero grave, también existe con la copa, nos quedamos con la referencia más prudente.
 
 ## Si tienes un DIU
 Se han descrito casos raros de DIU desplazado al retirar una copa. Los estudios no permiten decidir cuál es el riesgo real. Pide la opinión de quien te lo colocó, y rompe siempre el efecto ventosa antes de retirar la copa.
@@ -78,9 +78,9 @@ La compra cuesta más al principio, pero se reutilizan. Puedes empezar por una o
 En Cataluña, un programa público da productos menstruales reutilizables gratis en las farmacias desde 2024. En las demás comunidades, pregunta en tu farmacia si hay alguna ayuda.
 
 ## Cuándo hablarlo
-Un enrojecimiento, un picor o unos granos que duran merecen una consulta en la farmacia o con un profesional. Si se desborda continuamente, o si tienes que cambiar de protección cada hora o cada 2 horas, mira las [[heavy|reglas abundantes]] y consulta. Si empapas una protección cada hora durante varias horas, ve a urgencias.
+Un enrojecimiento, un picor o unos granos que duran merecen una consulta en la farmacia o con un profesional. Si se desborda continuamente, o si tienes que cambiar de compresa o tampón cada hora o cada 2 horas, mira las [[heavy|reglas abundantes]] y pide cita. Si empapas una compresa o un tampón cada hora durante varias horas, ve a urgencias.
 
-Para comparar todas las soluciones, lee [[protections|elegir bien las protecciones]].
+Para comparar todas las soluciones, lee [[protections|elegir bien los productos menstruales]].
 `,
   },
   hygiene: {
@@ -102,12 +102,12 @@ La ducha vaginal (lavarse por dentro) destruye las bacterias útiles y favorece 
 ## Los olores y el flujo
 Un olor ligero es normal, y cambia a lo largo del ciclo. Un [[discharge|flujo]] claro también lo es: protege la vagina. No tienes nada que disimular.
 
-En cambio, consulta si notas:
+En cambio, pide cita si notas:
 - un olor fuerte y nuevo;
 - un flujo que cambia de aspecto de forma inusual;
 - picor, escozor o dolor.
 
-¿Dolor en la parte baja del vientre con fiebre? Consulta ese mismo día.
+¿Dolor en la parte baja del vientre con fiebre? Ve al médico ese mismo día.
 
 Lavarte más no resuelve estas señales y puede irritar aún más. Un médico o una médica, o una matrona, buscará la causa. El artículo sobre las [[infections|infecciones]] te ayuda a situarte, y el de la [[vulva|vulva que pica o escuece]] también.
 `,
@@ -116,9 +116,9 @@ Lavarte más no resuelve estas señales y puede irritar aún más. Un médico o 
     t: `Regla, piscina y baño`,
     s: `Sí, puedes nadar`,
     b: `
-Sí, puedes bañarte durante la regla, en la piscina o en el mar. Con la protección adecuada, nadas como cualquier otro día. Nadar con suavidad incluso puede aliviar los cólicos.
+Sí, puedes bañarte durante la regla, en la piscina o en el mar. Con el producto adecuado, nadas como cualquier otro día. Nadar con suavidad incluso puede aliviar los cólicos.
 
-## Qué protección
+## Qué usar
 - **Un tampón**: ponte uno limpio justo antes, y mete el cordón dentro del bañador. Cámbialo después del baño, y siempre antes de 4 a 6 horas.
 - **Una copa menstrual**: vacíala antes de entrar en el agua. Practica antes en casa.
 - **Un bañador menstrual**: absorbe la sangre sin nada que introducir. Práctico si estás empezando.
@@ -136,7 +136,7 @@ La regla no obliga a dejar el deporte. Tampoco obliga a aguantar. En la clase de
 ## Cuándo hablarlo
 Si el dolor o la abundancia de tu regla te hace renunciar a menudo a la piscina, al deporte o a salir, habla con un médico o una médica, o con una matrona. Existen soluciones. Puedes anotar lo que sientes en [[@painlog|Mi dolor]] para enseñarlo.
 
-! Fiebre alta repentina, erupción, vómitos o malestar con un tampón o una copa: quita la protección y llama al 112.
+! Fiebre alta repentina, erupción, vómitos o malestar con un tampón o una copa: quita el tampón o la copa y llama al 112.
 `,
   },
   travel: {
@@ -146,7 +146,7 @@ Si el dolor o la abundancia de tu regla te hace renunciar a menudo a la piscina,
 Puedes viajar durante la regla sin ningún problema especial. Con algunas precauciones, el trayecto, los baños escasos y el cambio de horario se llevan bien. Un ciclo también puede desplazarse un poco cuando la rutina se altera.
 
 ## En tu bolso
-- protecciones para más días de los previstos, con bolsitas para tirarlas;
+- compresas o tampones para más días de los previstos, con bolsitas para tirarlos;
 - algo para lavarte las manos, y una prenda interior de recambio;
 - tu analgésico habitual, tu tratamiento y tu anticonceptivo, que es mejor llevar contigo que en la bodega.
 
@@ -154,15 +154,15 @@ Puedes viajar durante la regla sin ningún problema especial. Con algunas precau
 Levántate y camina un poco más o menos cada hora. Estar mucho tiempo sin moverse favorece los coágulos en las venas (flebitis). El riesgo es mayor con un anticonceptivo que contiene estrógenos. Un tampón o una copa se cambia cada 4 a 6 horas, incluso en avión o en autocar.
 
 ## Si tomas una píldora
-Lo que cuenta es el intervalo entre dos tomas, no la hora del país. Lo más sencillo: una alarma puesta a la hora de salida. Algunas píldoras sin estrógenos solo toleran 3 horas de retraso, otras 12 o 24 horas. Mira el prospecto, o pregunta en la farmacia antes de irte. Si el retraso es demasiado largo, lee [[missedpill|olvido de la píldora]].
+Lo que cuenta es el intervalo entre dos tomas, no la hora del país. Lo más sencillo: una alarma puesta a la hora de salida. Algunas píldoras sin estrógenos solo toleran 3 horas de retraso, otras 12 horas, o más según el prospecto. Mira el prospecto, o pregunta en la farmacia antes de irte. Si el retraso es demasiado largo, lee [[missedpill|olvido de la píldora]].
 
 ## Retrasar la regla
 A veces es posible con un tratamiento hormonal, pero no sirve para todo el mundo. Pide cita varias semanas antes de la salida.
 
 ## Cuándo ocuparse
-Si tu regla se retrasa y es posible un embarazo, hazte una prueba. Si falta 3 veces seguidas, consulta. El artículo sobre el [[late|retraso de la regla]] detalla los pasos.
+Si tu regla se retrasa y es posible un embarazo, hazte una prueba. Si falta 3 veces seguidas, pide cita. El artículo sobre el [[late|retraso de la regla]] detalla los pasos.
 
-! Pantorrilla hinchada, caliente y dolorosa después de un trayecto: consulta sin esperar. Con falta de aire o dolor en el pecho, llama al 112.
+! Pantorrilla hinchada, caliente y dolorosa después de un trayecto: ve al médico ese mismo día. Con falta de aire o dolor en el pecho, llama al 112.
 `,
   },
   work: {
@@ -172,20 +172,20 @@ Si tu regla se retrasa y es posible un embarazo, hazte una prueba. Si falta 3 ve
 Tener dolor o sangrar mucho puede dificultar trabajar o seguir una clase. No es un capricho ni una falta de voluntad. Puedes pedir ayuda sin contar toda tu salud.
 
 ## Organizarte
-- Guarda un pequeño neceser con protecciones y una prenda interior de recambio.
+- Guarda un pequeño neceser con compresas o tampones y una prenda interior de recambio.
 - Localiza los días difíciles con los [[@reminders|Recordatorios]], y aligéralos si puedes.
 - El calor puede aliviar, igual que moverte con suavidad. El artículo [[painrelief|aliviar los cólicos]] pone orden.
 
 ## En clase
-Para salir, basta una frase: «necesito ir, es por mi salud». Si no tienes protección, pídela: en España, la ley prevé que los centros educativos den productos menstruales gratis a quien los necesite.
+Para salir, basta una frase: «necesito ir, es por mi salud». Si no tienes compresa ni tampón, pídelo: en España, la ley prevé que los centros educativos den productos menstruales gratis a quien los necesite.
 
 ## En el trabajo
 Puedes hablar de tus necesidades en vez de tu diagnóstico: una pausa, un asiento, acceso al baño, teletrabajo algunos días. En España, puedes pedir una consulta con el servicio de prevención o de medicina del trabajo, que puede proponer una adaptación del puesto o de los horarios.
 
 En España, una ley de 2023 da derecho a una baja especial si una regla muy dolorosa, causada por una enfermedad ya diagnosticada como la endometriosis, te impide trabajar. La da tu médico o médica de la sanidad pública. Se cobra desde el primer día y no hace falta un mínimo cotizado. Sin diagnóstico, puedes pedir una baja común.
 
-## Cuándo consultar
-Faltar a clase o al trabajo por la regla es motivo suficiente para consultar. Consulta también si los analgésicos no bastan, si el dolor aumenta o si los [[heavy|sangrados son abundantes]]. Puede ser señal de una enfermedad que se trata, como la [[endometriosis|endometriosis]].
+## Cuándo ir al médico
+Faltar a clase o al trabajo por la regla es motivo suficiente para ir al médico. Pide cita también si los analgésicos no bastan, si el dolor aumenta o si los [[heavy|sangrados son abundantes]]. Puede ser señal de una enfermedad que se trata, como la [[endometriosis|endometriosis]].
 
 Para preparar la cita, anota los días perdidos y la intensidad en [[@painlog|Mi dolor]], y luego abre el [[@report|informe para mi consulta]].
 `,
@@ -200,7 +200,7 @@ Trabajar de noche o con turnos rotativos se asocia a ciclos menos regulares. Alg
 El cuerpo sigue un reloj interno, influido por la luz. Actúa sobre el sueño, pero también sobre las hormonas. Dormir de día suele dar un sueño más corto y menos reparador. Esta falta de sueño es uno de los efectos mejor demostrados del trabajo nocturno.
 
 ## Lo que puede ayudar
-- Duerme en una habitación oscura, fresca y tranquila, con el teléfono en silencio.
+- Duerme en una habitación oscura, fresca y tranquila, con el móvil en silencio.
 - Mantén las horas de acostarte lo más estables posible.
 - Desconfía de la somnolencia en el camino de vuelta: si se te cierran los ojos, no conduzcas.
 - Evita el café en la última parte de tu noche de trabajo.
@@ -211,8 +211,8 @@ Para la [[bbt|temperatura al despertar]], la hora de medición cambia sin parar:
 ## Si estás embarazada
 El trabajo nocturno podría aumentar el riesgo de aborto espontáneo y de parto antes de término. En España, si tu puesto tiene un riesgo para el embarazo, la empresa debe adaptarlo, y eso puede incluir dejar las noches. Avisa pronto en tu trabajo, y habla con el servicio de prevención o con tu matrona.
 
-## Cuándo consultar
-Consulta si tu regla falta 3 veces seguidas, si se vuelve irregular o muy abundante, o si el cansancio no pasa a pesar del descanso. No lo atribuyas todo a los horarios: es posible otra causa. Tus [[@trends|Curvas]] ayudan a mostrar lo que ha cambiado.
+## Cuándo ir al médico
+Pide cita si tu regla falta 3 veces seguidas, si se vuelve irregular o muy abundante, o si el cansancio no pasa a pesar del descanso. No lo atribuyas todo a los horarios: es posible otra causa. Tus [[@trends|Curvas]] ayudan a mostrar lo que ha cambiado.
 `,
   },
   stress: {
@@ -236,7 +236,7 @@ El estrés es una explicación frecuente, no la única. Si es posible un embaraz
 
 Mejor no contar con el alcohol, el tabaco u otras drogas: pueden agravar el malestar.
 
-## Cuándo consultar
+## Cuándo ir al médico
 - Tu regla falta desde hace 3 meses: hay que buscar una causa, aunque pienses en el estrés.
 - Se vuelve muy irregular, dolorosa o abundante.
 - El estrés te impide dormir, comer, ir a clase o al trabajo.
@@ -319,7 +319,7 @@ No sirven para todo el mundo, por ejemplo en caso de alergia, asma, úlcera, enf
 ## Si no basta
 Un anticonceptivo hormonal puede reducir o suprimir la regla y, con ella, el dolor. Habla de ello con un médico o una médica, o con una matrona.
 
-Consulta si los analgésicos no calman, si faltas a clase o al trabajo, si el dolor aumenta, aparece en la edad adulta o dura antes y después de la regla. El artículo [[pain|reglas dolorosas]] ayuda a verlo claro, y [[@painlog|Mi dolor]] a describirlo.
+Pide cita si los analgésicos no calman, si faltas a clase o al trabajo, si el dolor aumenta, aparece en la edad adulta o dura antes y después de la regla. El artículo [[pain|reglas dolorosas]] ayuda a verlo claro, y [[@painlog|Mi dolor]] a describirlo.
 
 ! Dolor brusco y muy fuerte, mareo fuerte o desmayo, o dolor fuerte cuando es posible un embarazo: llama al 112.
 `,
@@ -343,14 +343,14 @@ Si no sabes responder, dilo, y buscad la respuesta juntos.
 - Di también que el dolor se alivia, y que hay que hablarlo.
 
 ## Preparar el primer día
-Mirad las protecciones juntos, abrid una, preparad un pequeño neceser para la mochila. Acordad a quién avisar en el colegio.
+Mirad juntos las compresas y los tampones, abrid uno, preparad un pequeño neceser para la mochila. Acordad a quién avisar en el colegio.
 
 ## Hablar con todos los niños
 Los niños también necesitan entender, para no burlarse y para saber ayudar. Si tu hijo o tu hija lo vive mal con los cambios de su cuerpo, escucha sin quitarle importancia.
 
 > Conviene saber: deja intimidad. Pide el acuerdo de tu hijo o de tu hija antes de hablar de ello con la familia o de mirar su seguimiento.
 
-## Cuándo consultar
+## Cuándo ir al médico
 Pide una valoración si la regla llega antes de los 8 años, si no ha llegado a los 15, o a los 13 sin ninguna señal de pubertad, si es muy abundante, o si el dolor hace faltar al colegio. El artículo [[firstperiod|primera regla]] se puede leer a dos.
 `,
   },
@@ -365,7 +365,7 @@ La regla dura por lo general de 2 a 7 días y vuelve cada 21 a 35 días. Más de
 
 ## Lo que ayuda de verdad
 - Una bolsa de agua caliente, una comida, una tarea asumida sin esperar a que te lo pidan.
-- Protecciones en casa. Pregunta la marca, apúntala.
+- Compresas o tampones en casa. Pregunta la marca, apúntala.
 - Escuchar un dolor sin compararlo ni quitarle importancia.
 - Proponer acompañar a una cita, y aceptar un no.
 
@@ -373,12 +373,12 @@ La regla dura por lo general de 2 a 7 días y vuelve cada 21 a 35 días. Más de
 «¿Tienes la regla, es eso?» para cerrar una discusión. Las bromas. El asco. Una emoción sentida antes de la regla puede tener una razón totalmente válida.
 
 ## La intimidad
-Algunas personas tienen ganas de relaciones durante la regla, otras no. Pregunta, y acepta la respuesta sin insistir. El artículo sobre las [[periodsex|relaciones durante la regla]] hace balance de la protección.
+Algunas personas tienen ganas de relaciones durante la regla, otras no. Pregunta, y acepta la respuesta sin insistir. El artículo sobre las [[periodsex|relaciones durante la regla]] explica cómo protegerse.
 
 ## Respetar su seguimiento
 Su ciclo le pertenece. No mires su aplicación sin su acuerdo, y no la uses nunca como argumento.
 
-## Cuándo animar a consultar
+## Cuándo animar a ir al médico
 Si el dolor impide vivir con normalidad, si los sangrados son muy abundantes, o si el ánimo se hunde cada mes antes de la regla. Basta una frase sencilla: «Parece que lo estás pasando muy mal, ¿quieres que busquemos una cita?» La decisión sigue siendo suya.
 
 ! Desmayo, dolor brusco y muy fuerte o sangrado muy abundante: llama al 112. Si la persona habla de suicidio, quédate con ella y, en España, llama al 024.
