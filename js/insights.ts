@@ -10,7 +10,7 @@ import { moodLabel, symLabel } from './labels.ts';
 import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
 import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
-import { BLEED, HORMONAL, type Day, type State } from './model.ts';
+import { BLEED, HORMONAL, LOW_MOODS, shownMood, type Day, type State } from './model.ts';
 import { ovuKnown } from './when.ts';
 import { afterTest, beforePregnancy } from './reportfacts.ts';
 import { level, weekAhead } from './week.ts';
@@ -47,7 +47,7 @@ export function forecastCard(s: State, a: Analysis): string {
     for (let k = -1; k <= 1; k++) {
       const d: Day | undefined = s.days[addDays(ref, k)];
       for (const x of d?.sym || []) seen.add('s:' + x);
-      for (const x of d?.mood || []) seen.add('m:' + x);
+      for (const x of shownMood(d?.mood)) seen.add('m:' + x);
       if ((d?.pain || 0) >= 2) seen.add('p:');
     }
     seen.forEach((x) => { count[x] = (count[x] || 0) + 1; });
@@ -224,6 +224,8 @@ interface Flag { title: string; why: string; page: string; id?: string; urgent?:
 export function consultFlags(s: State, a: Analysis): Flag[] {
   // D'abord ce qui presse : une alerte urgente du jour, même fermée sur l'accueil, reste écrite ici.
   const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency', id: x.id, urgent: x.id !== 'A10' }));
+  // « Idées noires » notées ces 30 derniers jours : jamais oublié ici, quel que soit le mode.
+  for (let i = 0; i < 30; i++) if (s.days[addDays(a.today, -i)]?.mood?.includes('dark')) { out.push({ title: t('Idées noires notées'), why: t('Tu n\'as pas à affronter ça sans aide. Des personnes formées répondent, sans juger.'), page: 'help', id: 'dark', urgent: true }); break; }
   if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
   // Ce que l'accueil signale est toujours repris ici, même la première fois.
   const home = () => {
@@ -272,7 +274,7 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
   // Humeur très basse avant les règles, cycle après cycle.
   const cs = a.cycles.filter((c) => !c.excluded).slice(-3);
   if (cs.length >= 2) {
-    const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => m === 'sad' || m === 'low' || m === 'anxious')) n++; return n >= 3; }).length;
+    const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => LOW_MOODS.includes(m))) n++; return n >= 3; }).length;
     if (low >= 2) out.push({ title: t('Humeur difficile avant les règles'), why: t('Plusieurs jours avant {n} de tes {m} dernières règles.', { n: low, m: cs.length }), page: 'mood' });
   }
   return home();

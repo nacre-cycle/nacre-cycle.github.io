@@ -14,7 +14,7 @@ import { fmtMon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel, moodLabel, painLabel } from './labels.ts';
 import { fmtLong } from './i18n.ts';
-import { isEmptyDay, type Day } from './model.ts';
+import { isEmptyDay, shownMood, type Day } from './model.ts';
 import { screen } from './today.ts';
 
 const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
@@ -110,7 +110,7 @@ on('cal-sel', (el) => {
 function calLayers(): [string, string][] {
   const n: Record<string, number> = {}, from = addDays(today(), -365);
   let pain = 0;
-  for (const d in S.state.days) if (d >= from) { const x = S.state.days[d]; if (x.pain) pain++; for (const k of x.sym || []) n['s:' + k] = (n['s:' + k] || 0) + 1; for (const k of x.mood || []) n['m:' + k] = (n['m:' + k] || 0) + 1; }
+  for (const d in S.state.days) if (d >= from) { const x = S.state.days[d]; if (x.pain) pain++; for (const k of x.sym || []) n['s:' + k] = (n['s:' + k] || 0) + 1; for (const k of shownMood(x.mood)) n['m:' + k] = (n['m:' + k] || 0) + 1; }
   const top = Object.entries(n).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k]) => [k, k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))] as [string, string]);
   return [...(pain >= 2 ? [['pain', t('Douleur')] as [string, string]] : []), ...top];
 }

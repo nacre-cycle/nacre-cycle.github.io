@@ -2,6 +2,9 @@
 // Contenus généraux, sourcés, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 // Fichier autonome : à brancher dans library.ts (libPages, LIB) et dans la page d'article (sources + date).
 import { tels } from './care.ts';
+import { content, mdLine } from './content.ts';
+import { esc } from './core.ts';
+import { telBtns } from './tel.ts';
 import { getLang, t } from './i18n.ts';
 
 const P = (s: string) => `<p>${s}</p>`;
@@ -51,7 +54,8 @@ export const libPages2: Record<string, () => string> = {
       t('en parler à un ou une médecin : une prise de sang (hémoglobine, ferritine) dit où en sont tes réserves ;'),
       t('ne pas prendre de fer « au hasard » sans avis : trop de fer n\'est pas anodin, et une carence a parfois une autre cause ;'),
       t('si un traitement est prescrit, il se prend souvent plusieurs mois ;'),
-      t('les règles abondantes elles-mêmes se soignent : il existe des traitements, hormonaux ou non.'),
+      t('les règles abondantes elles-mêmes se soignent : il existe des traitements, hormonaux ou non ;'),
+      t('enceinte, évite le foie et le soja, même s\'ils contiennent du fer.'),
     ]) +
     P(t('Aliments riches en fer : viande rouge, boudin, abats, poisson, lentilles, pois chiches, haricots, tofu, légumes verts. Le fer des végétaux s\'absorbe mieux avec un aliment riche en vitamine C (agrumes, kiwi, poivron), et moins bien avec du thé ou du café pendant le repas.')) +
     P(t('Dans Nacre, le score de flux (protections comptées) et les jours abondants donnent des éléments concrets à montrer en consultation.'))),
@@ -92,7 +96,7 @@ export const libPages2: Record<string, () => string> = {
     P(t('<b>Après l\'IVG, contacte vite l\'équipe qui te suit</b> si tu as plus de 38 °C de fièvre, une douleur très forte malgré les antidouleurs, un malaise, ou si tu remplis une grande serviette toutes les 30 minutes pendant plus de 2 heures. Si tu n\'arrives pas à la joindre, ou en cas de malaise, appelle le 15.')) +
     P(t('Une contraception peut commencer dès le jour de l\'IVG si tu le souhaites.')) +
     H(t('S\'informer au bon endroit')) +
-    P(t('Certains sites ou numéros se présentent comme neutres mais cherchent à dissuader. Les sources officielles sont le site <b>ivg.gouv.fr</b> et le numéro national « Sexualités, contraception, IVG » : ') + TEL('0800081111', '0800 08 11 11') + t(', gratuit et anonyme.')) +
+    (getLang() !== 'fr' ? P(t('Certains sites ou numéros se présentent comme neutres mais cherchent à dissuader. Fie-toi aux services de santé publics et aux professionnels de santé.')) : P(t('Certains sites ou numéros se présentent comme neutres mais cherchent à dissuader. Les sources officielles sont le site <b>ivg.gouv.fr</b> et le numéro national « Sexualités, contraception, IVG » : ') + TEL('0800081111', '0800 08 11 11') + t(', gratuit et anonyme.'))) +
     P(t('Après une IVG, les émotions sont très variables : soulagement, tristesse, les deux à la fois. Toutes sont légitimes. Tu peux en parler à la personne qui te suit ou à un centre de santé sexuelle.'))),
 
   miscarriage: () => page(t('La fausse couche'),
@@ -144,7 +148,7 @@ export const libPages2: Record<string, () => string> = {
     H(t('Après')) +
     P(t('Les effets sont en général légers et passent vite : nausées, maux de tête, petits saignements. Les règles suivantes peuvent arriver un peu en avance ou en retard.')) +
     P(t('<b>Fais un test de grossesse</b> si tes règles ont plus de 7 jours de retard, si elles sont inhabituelles, ou 3 semaines après le rapport.')) +
-    P(t('Si tu en as souvent besoin, ce n\'est pas un reproche : c\'est peut-être le signe qu\'une autre contraception t\'irait mieux. Le numéro ') + TEL('0800081111', '0800 08 11 11') + t(' (gratuit, anonyme) peut t\'orienter.'))),
+    (getLang() !== 'fr' ? P(t('Si tu en as souvent besoin, ce n\'est pas un reproche : c\'est peut-être le signe qu\'une autre contraception t\'irait mieux. Parles-en en pharmacie ou à un ou une professionnelle de santé.')) : P(t('Si tu en as souvent besoin, ce n\'est pas un reproche : c\'est peut-être le signe qu\'une autre contraception t\'irait mieux. Le numéro ') + TEL('0800081111', '0800 08 11 11') + t(' (gratuit, anonyme) peut t\'orienter.')))),
 
   endometriosis: () => page(t('L\'endométriose'),
     P(t('L\'endométriose est une maladie chronique : un tissu qui ressemble à celui de l\'intérieur de l\'utérus se développe ailleurs, le plus souvent dans le bas du ventre. Elle concernerait environ 1 personne menstruée sur 10.')) +
@@ -200,6 +204,9 @@ export const libPages2: Record<string, () => string> = {
       TEL('3114', '3114') + t(' — <b>Prévention du suicide</b> : si tu as des idées noires, ou si tu t\'inquiètes pour quelqu\'un. Des professionnels et professionnelles répondent, jour et nuit.'),
     ]) +
     P(t('<b>En danger immédiat, appelle le 15, le 17 ou le 112, ou envoie un SMS au 114.</b>'));
+    // Lignes du pays (js/content/<langue>/pays.ts) : [titre, [[numéro à composer, numéro écrit, ce que c'est], …]][].
+    const local = (content()?.local?.help || []) as [string, [string, string, string][]][];
+    if (getLang() !== 'fr' && local.length) return page(t('Ressources d\'aide'), `<div class="telrow two">${telBtns()}</div>` + local.map(([h, xs]) => H(esc(h)) + UL(xs.map(([n, shown, what]) => `<a class="tel" href="${n.includes(':') ? esc(n) : 'tel:' + esc(n)}">${esc(shown)}</a> · ${mdLine(what)}`))).join('') + abroad);
     return page(t('Ressources d\'aide'),
     P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +
       (getLang() === 'fr' ? fr + abroad : H(t('Le moral')) + tels('d') + H(t('Violences et protection')) + tels('v') + abroad + `<div class="telrow"><a class="btn soft tel-btn" href="tel:112">${t('Appeler le {n}', { n: '112' })}</a></div>` + H(t('Numéros en France')) + fr));

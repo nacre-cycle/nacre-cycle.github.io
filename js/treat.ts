@@ -1,0 +1,95 @@
+// « Mes traitements » (0.102, gratuit) : ce que je prends, quand, et ce que j'ai vraiment pris. Aucun conseil de dose, aucune interaction calculée.
+import { S, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable, openSheet } from './app.ts';
+import { addDays, diff, esc, today } from './core.ts';
+import { icon } from './icons.ts';
+import { t, tn, fmtDM, fmtShort } from './i18n.ts';
+import type { Day, State } from './model.ts';
+
+export interface Treat { id: string; name: string; dose?: string; times: string[]; from: string; to?: string; days?: number[] }
+const list = (s: State = S.state): Treat[] => s.settings.treat || [];
+/** Moments proposés : des repères de la journée, pas des heures à la minute. */
+const TIMES = ['am', 'noon', 'pm', 'night'];
+const timeName = (k: string) => ({ am: t('Matin'), noon: t('Midi'), pm: t('Soir'), night: t('Coucher') } as Record<string, string>)[k];
+const wd = (d: string) => (new Date(d + 'T12:00').getDay() + 6) % 7; // 0 = lundi
+export const dueOn = (x: Treat, d: string) => d >= x.from && (!x.to || d <= x.to) && (!x.days?.length || x.days.includes(wd(d)));
+const took = (d: string, id: string): string[] => S.state.days[d]?.tx?.[id] || [];
+
+/** Prises notées sur les derniers jours : un jour sans note n'est pas un oubli, on dit seulement ce qui est noté. */
+export function taken(s: State, x: Treat, T: string, span = 30) {
+  let due = 0, ok = 0;
+  for (let i = 0; i < span; i++) { const d = addDays(T, -i); if (d < x.from) break; if (!dueOn(x, d)) continue; due++; if ((s.days[d]?.tx?.[x.id] || []).length >= x.times.length) ok++; }
+  return { due, ok };
+}
+/** Carte de l'accueil : les prises du jour, à cocher. */
+export function treatCard(): string {
+  const T = today(), xs = list().filter((x) => dueOn(x, T));
+  if (!xs.length) return '';
+  const all = xs.reduce((n, x) => n + x.times.length, 0), done = xs.reduce((n, x) => n + took(T, x.id).filter((k) => x.times.includes(k)).length, 0);
+  const hidden = S.state.settings.discreet;
+  return `<section class="card glass alert info trc"><div class="row between"><b>${done === all ? t('Traitements : tout est pris') : t('Mes traitements')}</b><button class="link" data-a="open" data-sheet="treat">${t('Voir')}</button></div>
+    ${done === all ? '' : xs.map((x) => `<p class="small" style="margin:8px 0 4px">${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name) + (x.dose ? ` · ${esc(x.dose)}` : '')}</p><div class="chips">${x.times.map((k) => `<button class="chip sm" data-a="tr-take" data-id="${x.id}" data-k="${k}" aria-pressed="${took(T, x.id).includes(k)}">${took(T, x.id).includes(k) ? icon('check', 14) + ' ' : ''}${timeName(k)}</button>`).join('')}</div>`).join('')}</section>`;
+}
+on('tr-take', (el) => commit((s) => {
+  const T = today(), id = el.dataset.id!, k = el.dataset.k!, d: Day = { ...(s.days[T] || {}) }, tx = { ...(d.tx || {}) }, xs = tx[id] || [];
+  const nx = xs.includes(k) ? xs.filter((y) => y !== k) : [...xs, k];
+  if (nx.length) tx[id] = nx; else delete tx[id];
+  if (Object.keys(tx).length) d.tx = tx; else delete d.tx;
+  d.u = Date.now();
+  if (Object.keys(d).some((q) => q !== 'u')) s.days[T] = d; else delete s.days[T];
+}));
+
+sheetView('treat', () => {
+  const T = today(), xs = list(), now = xs.filter((x) => !x.to || x.to >= T), old = xs.filter((x) => x.to && x.to < T);
+  const row = (x: Treat) => { const n = taken(S.state, x, T); return `<button class="li" data-a="open" data-sheet="treatedit" data-id="${x.id}">${icon('pill')}<span class="lt"><b>${esc(x.name)}${x.dose ? ` · ${esc(x.dose)}` : ''}</b><small>${x.times.map(timeName).join(', ')}${x.to ? ` · ${t('jusqu\'au {d}', { d: fmtShort(x.to) })}` : ''}${n.due && x.from < T ? ` · ${t('noté pris {a} jours sur {b}', { a: n.ok, b: n.due })}` : ''}</small></span>${icon('chev', 18, 'chev')}</button>`; };
+  return `<h2>${t('Mes traitements')}</h2><p class="muted">${t('Fer, hormones, antidouleur de fond… Coche tes prises sur l\'accueil, et retrouve-les dans ton rapport de consultation.')}</p>
+    ${treatCard()}
+    ${now.length ? `<section class="list glass" style="margin-top:12px">${now.map(row).join('')}</section>` : ''}
+    <button class="btn" data-a="open" data-sheet="treatedit">${icon('plus', 20)} ${t('Ajouter un traitement')}</button>
+    ${old.length ? `<p class="section-title" role="heading" aria-level="3">${t('Terminés')}</p><section class="list glass">${old.map(row).join('')}</section>` : ''}
+    <p class="small">${t('La pilule contraceptive a son propre suivi, dans « Contraception ». Nacre ne vérifie ni les doses ni les interactions : pour ça, demande en pharmacie.')}</p>`;
+});
+sheetView('treatedit', (sh) => {
+  const x = list().find((y) => y.id === sh.id), d = (sh.d ||= x ? structuredClone(x) : { name: '', dose: '', times: ['am'], from: today() }) as Treat;
+  return `<h2>${x ? t('Modifier le traitement') : t('Nouveau traitement')}</h2>
+    <label class="lab" for="tr-n">${t('Nom')}</label><input class="field" id="tr-n" maxlength="40" autocomplete="off" value="${esc(d.name)}" data-in="tr-f" data-f="name" placeholder="${t('Ex. : fer')}">
+    <label class="lab" for="tr-d">${t('Dose, si tu veux la noter')}</label><input class="field" id="tr-d" maxlength="30" autocomplete="off" value="${esc(d.dose || '')}" data-in="tr-f" data-f="dose" placeholder="${t('Ex. : 1 comprimé')}">
+    <p class="lab">${t('Quand')}</p><div class="chips">${TIMES.map((k) => `<button class="chip" data-a="tr-t" data-v="${k}" aria-pressed="${d.times.includes(k)}">${timeName(k)}</button>`).join('')}</div>
+    <p class="lab">${t('Quels jours')}</p><div class="chips">${[0, 1, 2, 3, 4, 5, 6].map((n) => `<button class="chip sm" data-a="tr-w" data-v="${n}" aria-pressed="${!d.days?.length || d.days.includes(n)}">${new Intl.DateTimeFormat(document.documentElement.lang || 'fr', { weekday: 'short' }).format(new Date(2024, 0, 1 + n, 12)).replace('.', '')}</button>`).join('')}</div>
+    <label class="lab" for="tr-a">${t('Depuis le')}</label><input class="field" type="date" id="tr-a" max="${today()}" value="${d.from}" data-in="tr-f" data-f="from" data-on="change">
+    <label class="lab" for="tr-z">${t('Jusqu\'au (facultatif)')}</label><input class="field" type="date" id="tr-z" min="${d.from}" value="${d.to || ''}" data-in="tr-f" data-f="to" data-on="change">
+    ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
+    <div class="dfoot"><button class="btn" data-a="tr-save">${t('Enregistrer')}</button></div>
+    ${x ? `<div class="center"><button class="link" style="color:var(--danger)" data-a="tr-del" data-id="${x.id}">${t('Supprimer ce traitement')}</button></div>` : ''}`;
+});
+const cur = () => S.sheets[S.sheets.length - 1];
+onInput('tr-f', (el) => {
+  const i = el as HTMLInputElement, f = el.dataset.f as 'name' | 'dose' | 'from' | 'to', d = cur().d as Treat;
+  if (f === 'to' && !i.value) delete d.to; else if (i.value || f === 'name' || f === 'dose') d[f] = i.value;
+  if (f === 'from' && d.to && d.to < d.from) delete d.to;
+  if (i.type === 'date') render();
+});
+on('tr-t', (el) => { const d = cur().d as Treat, k = el.dataset.v!; d.times = TIMES.filter((x) => (x === k ? !d.times.includes(k) : d.times.includes(x))); render(); });
+on('tr-w', (el) => {
+  const d = cur().d as Treat, n = Number(el.dataset.v), on = d.days?.length ? d.days : [0, 1, 2, 3, 4, 5, 6], nx = on.includes(n) ? on.filter((x) => x !== n) : [...on, n].sort();
+  if (!nx.length) return;
+  if (nx.length === 7) delete d.days; else d.days = nx;
+  render();
+});
+on('tr-save', () => {
+  const sh = cur(), d = sh.d as Treat;
+  d.name = d.name.trim(); d.dose = d.dose?.trim() || undefined;
+  sh.err = !d.name ? t('Donne un nom à ce traitement.') : !d.times.length ? t('Choisis au moins un moment de la journée.') : d.to && d.to < d.from ? t('La fin doit venir après le début.') : '';
+  if (sh.err) { render(); return; }
+  S.sheets.pop();
+  commit((s) => { const xs = (s.settings.treat ||= []), i = xs.findIndex((x) => x.id === sh.id); if (i >= 0) xs[i] = { ...d, id: sh.id }; else xs.push({ ...d, id: 't' + Date.now().toString(36) }); });
+  if (cur()?.type !== 'treat') openSheet({ type: 'treat' });
+  toast(t('C\'est noté.'));
+});
+on('tr-del', (el) => { S.sheets.pop(); if (cur()?.type !== 'treat') replaceSheet({ type: 'treat' }); undoable(t('Traitement supprimé.'), (s) => { s.settings.treat = list(s).filter((x) => x.id !== el.dataset.id); for (const d in s.days) if (s.days[d].tx?.[el.dataset.id!]) { const { [el.dataset.id!]: _, ...rest } = s.days[d].tx!; if (Object.keys(rest).length) s.days[d].tx = rest; else delete s.days[d].tx; } }); });
+
+/** Pour le rapport : traitements en cours, ou finis depuis moins de 6 mois. */
+export function reportTreat(): string {
+  const T = today(), xs = list().filter((x) => !x.to || diff(x.to, T) < 183);
+  if (!xs.length) return '';
+  return `<h2>${t('Traitements notés')}</h2><ul>${xs.map((x) => { const n = taken(S.state, x, x.to && x.to < T ? x.to : T); return `<li>${esc(x.name)}${x.dose ? ` (${esc(x.dose)})` : ''} : ${x.times.map(timeName).join(', ').toLowerCase()}, ${x.to ? t('du {a} au {b}', { a: fmtDM(x.from), b: fmtDM(x.to) }) : t('depuis le {d}', { d: fmtShort(x.from) })}${n.due ? ` · ${tn(n.due, 'noté pris {a} jour sur {n}', 'noté pris {a} jours sur {n}').replace('{a}', String(n.ok))}` : ''}</li>`; }).join('')}</ul>`;
+}

@@ -7,7 +7,9 @@ import { odds, signalLine } from './chances.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
-import { searchArticles } from './library.ts';
+import { articleTitle, searchArticles } from './library.ts';
+import { answerTo, plainQ, type Rep } from './answers.ts';
+import { content, mdLine } from './content.ts';
 import { isEmptyDay, type Day, type Flow, type State } from './model.ts';
 import { actLabel, prodLabel } from './more.ts';
 import { dropDetail, impactLabel, whenLabel } from './pain.ts';
@@ -214,6 +216,23 @@ function found(words: string[]): string {
     + (arts.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${arts.map(([k, a, b]) => li('book', a, b, `data-a="art-open" data-page="${k}"`)).join('')}</section>` : '');
 }
 
+/* ---------- Réponses toutes prêtes : questions fréquentes, aliments, mots du lexique ---------- */
+function ready(q: string): string {
+  const c = content(), f = plainQ(q);
+  if (!c || f.trim().length < 3) return '';
+  const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans"><h3>${esc(title)}</h3><p>${mdLine(txt)}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
+  // « Puis-je manger des sushis ? » : la liste des aliments, si l'on parle de grossesse.
+  const preg = S.state.profile.mode === 'pregnancy' || /(?: enceinte| grossesse| pregnan| embaraz| gravid| schwanger| incinta)/.test(f);
+  if (preg) { const x = (c.preg?.food || []).map((y: any) => ({ y, n: plainQ(y.n).trim().split(' ').filter((w) => w.length > 3 && f.includes(' ' + w.replace(/[sx]$/, ''))).length })).filter((o: any) => o.n).sort((a: any, b: any) => b.n - a.n)[0]?.y;
+    if (x) return card(`${x.n} : ${({ yes: t('Oui'), care: t('Avec précaution'), no: t('À éviter') } as any)[x.ok].toLowerCase()}`, x.why, 'pregfood', `<button class="link" data-a="open" data-sheet="food">${t('Voir tous les aliments')}</button><br>`); }
+  const r = answerTo(q, (c.answers || []) as Rep[]);
+  if (r) return card(r.q, r.a, r.art);
+  // « C'est quoi la progestérone ? » : le mot tout seul, ou une demande de définition.
+  const rest = f.replace(/ (?:c est quoi|qu est ce qu?e?|que veut dire|definition|what is|what s|que es|o que e|was ist|cos e|che cos e) /, ' '), asked = rest !== f;
+  const w = ((c.words || []) as { w: string; d: string; art: string }[]).find((x) => { const k = plainQ(x.w.replace(/\(.*?\)/g, '')).trim(); return k.length > 2 && (rest.trim() === k || (asked && rest.replace(/ (?:le|la|les|un|une|l|du|de|des|the|a|an|el|los|o|os|as|der|die|das|il|lo|gli) /g, ' ').trim() === k)); });
+  return w ? card(w.w, w.d, w.art) : '';
+}
+
 /* ---------- La fiche ---------- */
 /** Exemples : ce sont de vraies phrases, comprises dans chaque langue (tests/say.js). */
 export const EXAMPLES = () => [t('Grosses crampes et mal de tête hier'), t('Règles abondantes depuis hier'), t('Quand arrivent mes prochaines règles ?'), t('Est-ce que j\'aurai mes règles à Noël ?'), t('Combien de fois ai-je eu mal à la tête ?')];
@@ -247,10 +266,12 @@ sheetView('say', (sh) => {
     const entry = bs.length ? `<section class="card glass say-card"><p class="eyebrow">${t('Compris. À noter ?')}</p>${groups}<button class="btn" data-a="say-save" ${keep.length ? '' : 'disabled'}>${t('Noter')}</button>
       <button class="say-note" data-a="say-note" role="switch" aria-checked="${!!sh.note}"><span class="switch" aria-hidden="true" aria-checked="${!!sh.note}"></span><span>${t('Garder aussi ma phrase en note')}</span></button></section>`
       : known ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
+    // L'aide d'abord, puis ce que disent les notes, puis une réponse toute prête.
+    const helped = !!care && !careOf(q).includes('between'), prep = careOf(q).some((k) => ['distress', 'violence'].includes(k)) ? '' : ready(q);
     const reply = said.ask && !care ? answer(said.ask) : '';
-    const more = !(care && !careOf(q).includes('between')) && (said.question || said.words.length <= 3) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
-    const lost = !care && !entry && !reply && !more ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
-    body = care + reply + entry + more + lost;
+    const more = !helped && (said.question || said.words.length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
+    const lost = !care && !entry && !reply && !more && !prep ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
+    body = care + reply + prep + entry + more + lost;
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

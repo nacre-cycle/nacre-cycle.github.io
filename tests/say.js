@@ -14,6 +14,14 @@ export function testSay(eq, ok) {
   note('fr', 'règles du 3 au 7 décembre', five({ flow: 'medium' }));
   note('fr', 'règles depuis dimanche, très abondantes', [['12-20', { flow: 'xheavy' }], ['12-21', { flow: 'xheavy' }], ['12-22', { flow: 'xheavy' }]]);
   note('fr', 'pas de crampes mais très fatiguée', [['12-22', { sym: ['fatigue'], symHi: ['fatigue'] }]]);
+  note('fr', 'restée au lit avec la grippe', [['12-22', { sym: ['cold'] }]]); // le lit vient de la grippe, pas d'une douleur de règles
+  note('fr', 'courbatures et jambes lourdes hier', [['12-21', { sym: ['muscles', 'legs'] }]]);
+  note('fr', 'je me sens seule et débordée', [['12-22', { mood: ['lonely', 'overwhelmed'] }]]);
+  note('en', 'brain fog and heartburn yesterday', [['12-21', { sym: ['brainfog', 'heartburn'] }]]);
+  note('es', 'escalofríos y pesadillas', [['12-22', { sym: ['chills', 'dreams'] }]]);
+  note('pt', 'azia e pernas pesadas', [['12-22', { sym: ['heartburn', 'legs'] }]]);
+  note('de', 'Muskelkater und Schüttelfrost', [['12-22', { sym: ['muscles', 'chills'] }]]);
+  note('it', 'mal di collo e brividi', [['12-22', { sym: ['neck', 'chills'] }]]);
   note('fr', 'pas mal de crampes', [['12-22', { sym: ['cramps'], symHi: ['cramps'] }]]);
   note('fr', '36,72 ce matin, bien dormi', [['12-22', { temp: 36.72, sleep: 3 }]]);
   note('fr', 'dormi 7h, stressée, 62,5 kg', [['12-22', { sleepH: 7, stress: 3, weight: 62.5 }]]);
@@ -55,7 +63,7 @@ export function testSay(eq, ok) {
 
   // Faux positifs trouvés par la relecture du 2026-12-22 : rien (ou presque) ne doit être proposé.
   const none = (lang, ...qs) => { for (const q of qs) note(lang, q, []); };
-  none('fr', 'règles finies', 'mes règles sont terminées depuis 3 jours', 'fin des règles', 'retard de règles 3 jours', 'j\'attends mes règles', 'règles dans 3 jours', 'règles prévues vendredi', 'ma sœur a ses règles', 'mon mari a la nausée', 'saignement de nez', '3 verres de vin', 'le flux de travail', 'bouton de ma veste', 'marché de Noël hier', 'ça marche bien', 'il faut régler la facture', 'mal de tête la semaine dernière', 'j\'ai failli oublier ma pilule', 'restée au lit avec la grippe');
+  none('fr', 'règles finies', 'mes règles sont terminées depuis 3 jours', 'fin des règles', 'retard de règles 3 jours', 'j\'attends mes règles', 'règles dans 3 jours', 'règles prévues vendredi', 'ma sœur a ses règles', 'mon mari a la nausée', 'saignement de nez', '3 verres de vin', 'le flux de travail', 'bouton de ma veste', 'marché de Noël hier', 'ça marche bien', 'il faut régler la facture', 'mal de tête la semaine dernière', 'j\'ai failli oublier ma pilule');
   none('en', 'my period is over', 'period is late', 'waiting for my period', 'period in 3 days', 'my daughter has her period', 'my period hasn\'t started', 'ran out of milk', 'running late', 'cup of tea', 'note pad', 'almost forgot my pill', '2 glasses of wine', 'sensitive skin', 'my period should come on saturday', 'breeding dogs');
   none('es', 'se me fue la regla', 'regla atrasada', 'análisis de sangre ayer', 'por regla general', 'una copa de vino', 'mi hermana tiene la regla', 'espero la regla el viernes', 'estoy casada', 'casi olvido la pastilla');
   none('pt', 'menstruação atrasada', 'regras do jogo', 'fluxo de caixa', '2 copos de cerveja', 'sou casada', 'quase esqueci a pílula', 'minha irmã está menstruada');

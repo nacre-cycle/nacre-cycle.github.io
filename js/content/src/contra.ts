@@ -1,0 +1,80 @@
+const s: Record<string, [string, string][]> = {
+  c_pill: [
+    ['Ameli — Contraception hormonale', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-contraception-hormonale'],
+    ['NHS — How well contraception works', 'https://www.nhs.uk/contraception/choosing-contraception/how-well-it-works-at-preventing-pregnancy/'],
+    ['CDC — Contraception and birth control methods', 'https://www.cdc.gov/contraception/about/index.html'],
+    ['ANSM — Notice d\'une pilule combinée', 'https://agence-prd.ansm.sante.fr/php/ecodex/notice/N0439774.htm'],
+    ['HAS — Contraception après un accouchement', 'https://www.has-sante.fr/upload/docs/application/pdf/2015-02/1e_maj-contraception-post-partum-060215.pdf'],
+    ['NHS — How to take the progestogen-only pill', 'https://www.nhs.uk/contraception/methods-of-contraception/progestogen-only-pill/how-to-take-it/'],
+  ],
+  c_patchring: [
+    ['Ameli — Contraception hormonale', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-contraception-hormonale'],
+    ['NHS — Contraceptive patch: side effects and risks', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-patch/side-effects-and-risks/'],
+    ['NHS — How to use the vaginal ring', 'https://www.nhs.uk/contraception/methods-of-contraception/vaginal-ring/how-to-use-it/'],
+    ['CDC — Contraception and birth control methods', 'https://www.cdc.gov/contraception/about/index.html'],
+    ['EMA — Evra, résumé pour le public', 'https://www.ema.europa.eu/fr/documents/overview/evra-epar-summary-public_fr.pdf'],
+  ],
+  c_implant: [
+    ['Ameli — Contraception hormonale', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-contraception-hormonale'],
+    ['QuestionsSexualité (Santé publique France) — L\'implant', 'https://www.questionsexualite.fr/choisir-sa-contraception/tous-les-modes-de-contraception/l-implant-comment-ca-marche'],
+    ['NHS — Contraceptive implant: side effects and risks', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-implant/side-effects-and-risks/'],
+    ['NHS — Who can use the contraceptive implant', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-implant/who-can-use-it/'],
+  ],
+  c_copper: [
+    ['Ameli — Stérilet ou DIU', 'https://www.ameli.fr/assure/sante/themes/contraception/contraception-sterilet'],
+    ['QuestionsSexualité (Santé publique France) — Le DIU', 'https://www.questionsexualite.fr/choisir-sa-contraception/tous-les-modes-de-contraception/le-diu-dispositif-intra-uterin-sterilet-comment-ca-marche'],
+    ['NHS — IUD: getting it fitted or removed', 'https://www.nhs.uk/contraception/methods-of-contraception/iud-coil/getting-it-fitted-or-removed/'],
+    ['NHS — IUD: side effects', 'https://www.nhs.uk/contraception/methods-of-contraception/iud-coil/side-effects/'],
+  ],
+  c_hiud: [
+    ['Ameli — Stérilet ou DIU', 'https://www.ameli.fr/assure/sante/themes/contraception/contraception-sterilet'],
+    ['QuestionsSexualité (Santé publique France) — Le DIU', 'https://www.questionsexualite.fr/choisir-sa-contraception/tous-les-modes-de-contraception/le-diu-dispositif-intra-uterin-sterilet-comment-ca-marche'],
+    ['NHS — IUS: side effects and risks', 'https://www.nhs.uk/contraception/methods-of-contraception/ius-hormonal-coil/side-effects-and-risks/'],
+    ['NHS — Who can get an IUS', 'https://www.nhs.uk/contraception/methods-of-contraception/ius-hormonal-coil/who-can-get-it/'],
+    ['ANSM — Mirena, résumé des caractéristiques', 'https://agence-prd.ansm.sante.fr/php/ecodex/rcp/R0419265.htm'],
+  ],
+  c_injection: [
+    ['Ameli — Contraception hormonale', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-contraception-hormonale'],
+    ['QuestionsSexualité (Santé publique France) — Les progestatifs injectables', 'https://www.questionsexualite.fr/choisir-sa-contraception/tous-les-modes-de-contraception/les-progestatifs-injectables-comment-ca-marche'],
+    ['NHS — Contraceptive injection: side effects and risks', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-injection/side-effects-and-risks/'],
+    ['CDC — Contraception and birth control methods', 'https://www.cdc.gov/contraception/about/index.html'],
+  ],
+  c_condoms: [
+    ['Ameli — Les contraceptifs barrières', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-contraception-barrieres'],
+    ['NHS — Condoms', 'https://www.nhs.uk/contraception/methods-of-contraception/condoms/'],
+    ['NHS — Internal condoms', 'https://www.nhs.uk/contraception/methods-of-contraception/internal-condoms/'],
+    ['CDC — Contraception and birth control methods', 'https://www.cdc.gov/contraception/about/index.html'],
+  ],
+  c_barrier: [
+    ['Ameli — L\'efficacité des moyens contraceptifs', 'https://www.ameli.fr/assure/sante/themes/contraception/efficacite-moyens-contraceptifs'],
+    ['NHS — How to use diaphragms or caps', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-diaphragm-or-cap/how-to-use-it/'],
+    ['NHS — Who can use diaphragms or caps', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-diaphragm-or-cap/who-can-use-it/'],
+    ['NHS — Toxic shock syndrome', 'https://www.nhs.uk/conditions/toxic-shock-syndrome/'],
+  ],
+  c_sterile: [
+    ['Ameli — Stérilisation à visée contraceptive', 'https://www.ameli.fr/assure/sante/themes/contraception/sterilisation-contraceptive-homme-femme'],
+    ['Ameli — L\'efficacité des moyens contraceptifs', 'https://www.ameli.fr/assure/sante/themes/contraception/efficacite-moyens-contraceptifs'],
+    ['NHS — Complications of a vasectomy', 'https://www.nhs.uk/contraception/methods-of-contraception/vasectomy-male-sterilisation/complications/'],
+    ['NHS — Complications of female sterilisation', 'https://www.nhs.uk/contraception/methods-of-contraception/female-sterilisation/complications/'],
+  ],
+  c_natural: [
+    ['Ameli — Les méthodes naturelles de contraception', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-naturelles-contraception'],
+    ['Ameli — L\'efficacité des moyens contraceptifs', 'https://www.ameli.fr/assure/sante/themes/contraception/efficacite-moyens-contraceptifs'],
+    ['NHS — Natural family planning', 'https://www.nhs.uk/contraception/methods-of-contraception/natural-family-planning/'],
+    ['ACOG — Fertility awareness-based methods', 'https://www.acog.org/womens-health/faqs/fertility-awareness-based-methods-of-family-planning'],
+  ],
+  c_stop: [
+    ['QuestionsSexualité (Santé publique France) — Changer de contraception', 'https://www.questionsexualite.fr/choisir-sa-contraception/ma-contraception-et-moi/comment-changer-de-contraception'],
+    ['NHS — What is the combined pill', 'https://www.nhs.uk/contraception/methods-of-contraception/combined-pill/what-is-it/'],
+    ['NHS — Who can get the contraceptive injection', 'https://www.nhs.uk/contraception/methods-of-contraception/contraceptive-injection/who-can-get-it/'],
+    ['NHS — Missed or late periods', 'https://www.nhs.uk/symptoms/missed-or-late-periods/'],
+  ],
+  c_effects: [
+    ['Ameli — Contraception hormonale', 'https://www.ameli.fr/assure/sante/themes/contraception/methodes-contraception-hormonale'],
+    ['ANSM — Notice d\'une pilule combinée', 'https://agence-prd.ansm.sante.fr/php/ecodex/notice/N0439774.htm'],
+    ['NHS — Side effects and risks of hormonal contraception', 'https://www.nhs.uk/contraception/choosing-contraception/side-effects-and-risks-of-hormonal-contraception/'],
+    ['NHS — Side effects and risks of the combined pill', 'https://www.nhs.uk/contraception/methods-of-contraception/combined-pill/side-effects/'],
+    ['ANSM — Désogestrel et risque de méningiome', 'https://ansm.sante.fr/actualites/contraception-a-base-de-desogestrel-et-risque-de-meningiome-questions-reponses'],
+  ],
+};
+export default s;

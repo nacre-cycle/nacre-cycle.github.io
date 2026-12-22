@@ -5,8 +5,10 @@ import { dropUndo, offerUndo, S, on, onInput, sheetView, commit, render, replace
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
-import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
-import { DISCHARGE, FLOWS, MEDS, MOODS, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
+import { SEXY, sexyLabel, areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
+import { shownMood, DISCHARGE, FLOWS, MEDS, MOODS, MOODS_MORE, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
+import { darkCard, readMore } from './catalog.ts';
+import { content } from './content.ts';
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
 import { moreEntry } from './more.ts';
@@ -18,6 +20,8 @@ const chip = (act: string, val: string, label: string, on: boolean, extra = '', 
   `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
 
 /** Symptômes proposés, les plus notés d'abord (comme ça, ce que tu utilises est toujours en haut). */
+/** Ce qu'on a noté au moins 2 fois en 60 jours dans « Tout voir » reste proposé, sans avoir à le régler. */
+const often = (f: 'sym' | 'mood', date: string, known: string[], hidden: string[]) => { const u = usage(S.state, f, date, 60); return known.filter((k) => (u[k] || 0) >= 2 && !hidden.includes(k)); };
 export function symList(date = today()) {
   const s = S.state.settings;
   let base = [...SYMPTOMS];
@@ -26,9 +30,9 @@ export function symList(date = today()) {
   if (S.state.profile.mode === 'perimenopause') base.push('hotflash', 'insomnia', 'dryness', 'joints');
   if (S.state.profile.irregular) base.push('hair');
   const ps = S.state.profile.mode === 'pregnancy' ? S.state.profile.pregStart : S.state.profile.mode === 'postpartum' ? S.state.profile.birth : undefined; // enceinte : seul l'usage depuis le début de la grossesse compte
-  return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym])], usage(S.state, 'sym', date, ps ? Math.max(1, diff(ps, today())) : 180));
+  return byUsage([...new Set([...base.filter((k) => !s.hiddenSym.includes(k)), ...s.customSym, ...often('sym', date, SYMPTOMS_MORE, s.hiddenSym)])], usage(S.state, 'sym', date, ps ? Math.max(1, diff(ps, today())) : 180));
 }
-export const moodList = (date = today()) => byUsage([...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood], usage(S.state, 'mood', date));
+export const moodList = (date = today()) => byUsage([...new Set([...MOODS.filter((k) => !S.state.settings.hiddenMood.includes(k)), ...S.state.settings.customMood, ...often('mood', date, MOODS_MORE.filter((k) => k !== 'dark'), S.state.settings.hiddenMood)])], usage(S.state, 'mood', date));
 const tagList = (date = today()) => byUsage([...S.state.settings.tags], usage(S.state, 'tags', date));
 /** Ce qu'on peut recopier de la veille (symptômes, humeur, douleur). */
 export function likeYesterday(date: string): boolean {
@@ -37,6 +41,14 @@ export function likeYesterday(date: string): boolean {
 }
 const count = (n: number) => (n ? ` <span class="count">${n}</span>` : '');
 
+/** Une question pour écrire quelques lignes, si l'envie est là : seulement quand la note est vide. */
+function idea(sh: any, d: Day): string {
+  const xs: string[] = content()?.after?.write || [];
+  if (d.note || !xs.length) return '';
+  const n = Math.floor(Date.parse((sh.date || today()) + 'T12:00') / 864e5) + (Number(sh.idea) || 0);
+  return `<div class="idea"><span>${esc(xs[((n % xs.length) + xs.length) % xs.length])}</span><button class="link" data-a="d-idea">${t('Une autre')}</button></div>`;
+}
+on('d-idea', () => { const sh = S.sheets[S.sheets.length - 1]; sh.idea = (Number(sh.idea) || 0) + 1; render(); });
 sheetView('day', (sh) => {
   const date: string = sh.date || today();
   const d: Day = S.state.days[date] || {};
@@ -81,7 +93,7 @@ sheetView('day', (sh) => {
   if (p.mode === 'conception' || p.mode === 'pregnancy' || st.show.temp || d.ptest || (date === T && S.a.late > 0)) {
     more += `<h3>${icon('info', 18)}${t('Test de grossesse')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.ptest === 'neg', 'data-f="ptest"')}${chip('d-str', 'pos', t('Positif'), d.ptest === 'pos', 'data-f="ptest"')}</div>`;
   }
-  if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;
+  if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div><div class="chips" style="margin-top:8px">${SEXY.map((k) => chip('d-toggle', k, sexyLabel(k), !!d.sexy?.includes(k), 'data-f="sexy"')).join('')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;
   if (p.contra === 'pill') more += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
   if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>${p.mode === 'pregnancy' && d.meds?.includes('antiinflam') ? `<p class="small" style="color:var(--danger)" role="status">${NOAINS()}</p>` : ''}`;
 
@@ -98,13 +110,14 @@ sheetView('day', (sh) => {
     ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
     ${lochia}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
-    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
-    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Ajouter ou masquer des humeurs')}">${icon('plus', 16)}</button></div>
+    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip more" data-a="open" data-sheet="pick" data-kind="sym" data-date="${date}">${icon('search', 16)} ${t('Tout voir')}</button></div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
+    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip more" data-a="open" data-sheet="pick" data-kind="mood" data-date="${date}">${icon('search', 16)} ${t('Tout voir')}</button></div>${darkCard(d)}
     ${more}
+    ${readMore(d)}
     <h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>
     ${tags ? '' : `<p class="small" style="margin-top:4px">${t('Ce que tu veux suivre en plus : sport, alcool, stress, voyage…')}</p>`}
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
-    <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" aria-labelledby="sec-note" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
+    ${idea(sh, d)}<textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" aria-labelledby="sec-note" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
     <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
     ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button>${d.flow && d.flow !== 'spotting' ? `<br><button class="link" data-a="cal-fix">${t('Modifier mes règles')}</button>` : ''}</div>`}
     <div class="dfoot"><button class="btn" data-a="sheet-close">${t('Terminé')}${nNoted ? ` <span class="dcount">${nNoted}</span>` : ''}</button></div>`;
@@ -140,7 +153,7 @@ on('d-pain', (el) => edit((d) => {
   if (!d.pain) dropDetail(d);
 }));
 on('d-toggle', (el) => edit((d) => {
-  const f = el.dataset.f as 'sym' | 'mood' | 'painAreas' | 'meds' | 'tags' | 'act' | 'prod';
+  const f = el.dataset.f as 'sexy' | 'sym' | 'mood' | 'painAreas' | 'meds' | 'tags' | 'act' | 'prod';
   const v = el.dataset.v!;
   const list = new Set(d[f] || []);
   list.has(v) ? list.delete(v) : list.add(v);
@@ -193,7 +206,7 @@ on('d-copy', () => {
   const y = S.state.days[addDays(date, -1)] || {};
   edit((d) => {
     if (y.sym?.length) { d.sym = [...y.sym]; if (y.symHi?.length) d.symHi = [...y.symHi]; }
-    if (y.mood?.length) d.mood = [...y.mood];
+    if (shownMood(y.mood).length) d.mood = shownMood(y.mood);
     if (y.pain !== undefined) { d.pain = y.pain; if (y.painAreas?.length) d.painAreas = [...y.painAreas]; }
   });
   toast(t('Recopié depuis hier. Touche pour ajuster.'));
@@ -232,12 +245,12 @@ sheetView('custom', (sh) => {
   const base = kind === 'sym' ? SYMPTOMS : MOODS;
   const hidden = kind === 'sym' ? st.hiddenSym : st.hiddenMood;
   const custom = kind === 'sym' ? st.customSym : st.customMood;
-  const lab = kind === 'sym' ? symLabel : moodLabel;
+  const lab = kind === 'sym' ? symLabel : moodLabel, extra = kind === 'sym' ? SYMPTOMS_MORE : MOODS_MORE;
   return `<h2>${kind === 'sym' ? t('Mes symptômes') : t('Mes humeurs')}</h2>
   <p class="muted">${t('Touche pour afficher ou masquer. Ajoute les tiens en bas.')}</p>
   <div class="chips" style="margin-top:12px">${base.map((k) => chip('c-hide', k, lab(k), !hidden.includes(k), `data-kind="${kind}"`)).join('')}</div>
-  ${kind === 'sym' ? `<h3>${t('Autres symptômes à suivre')}</h3><div class="chips">${SYMPTOMS_MORE.map((k) => chip('c-extra', k, lab(k), custom.includes(k))).join('')}</div>` : ''}
-  ${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(symLabel(k))}">${esc(symLabel(k))} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
+  <h3>${kind === 'sym' ? t('Autres symptômes à suivre') : t('Autres humeurs à suivre')}</h3><div class="chips">${extra.map((k) => chip('c-extra', k, lab(k), custom.includes(k), `data-kind="${kind}"`)).join('')}</div>
+  ${custom.filter((k) => !extra.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !extra.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(lab(k))}">${esc(lab(k))} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
   <label class="lab" for="c-new">${t('Ajouter')}</label>
   <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : voyage')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
@@ -248,7 +261,7 @@ on('c-hide', (el) => commit((s) => {
   const i = arr.indexOf(v);
   i >= 0 ? arr.splice(i, 1) : arr.push(v);
 }));
-on('c-extra', (el) => commit((s) => { const v = el.dataset.v!; const a = s.settings.customSym; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); }));
+on('c-extra', (el) => commit((s) => { const v = el.dataset.v!; const a = el.dataset.kind === 'mood' ? s.settings.customMood : s.settings.customSym; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); }));
 on('c-quick', (el) => commit((s) => { if (!s.settings.tags.includes(el.dataset.v!)) s.settings.tags.push(el.dataset.v!); }));
 on('c-del', (el) => undoable(t('Retiré de la liste.'), (s) => {
   const k = el.dataset.kind === 'tags' ? 'tags' : el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
@@ -264,7 +277,7 @@ on('c-add', () => {
   // « Crampes » ou « vertiges » écrits à la main : c'est celui qui existe déjà, sinon les jours seraient comptés à part.
   const same = (x: string) => plain(x) === plain(v), st = S.state.settings;
   const base = kind === 'sym' ? SYMPTOMS.find((x) => same(symLabel(x))) : kind === 'tags' ? undefined : MOODS.find((x) => same(moodLabel(x)));
-  const more = kind === 'sym' ? [...SYMPTOMS_MORE, 'joints', 'dryness', 'hair'].find((x) => same(symLabel(x))) : undefined, had = base || st[k].find((x) => same(x) || x === more);
+  const more = kind === 'sym' ? SYMPTOMS_MORE.find((x) => same(symLabel(x))) : kind === 'mood' ? MOODS_MORE.find((x) => same(moodLabel(x))) : undefined, had = base || st[k].find((x) => same(x) || x === more);
   commit((s) => {
     if (base) { const h = kind === 'sym' ? 'hiddenSym' : 'hiddenMood'; s.settings[h] = s.settings[h].filter((x) => x !== base); }
     else if (!had) s.settings[k].push(more || v);

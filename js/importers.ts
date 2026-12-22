@@ -270,6 +270,11 @@ function parseText(t: string, name: string): ImportResult {
   throw new Error('format');
 }
 
+/** Carnet du bébé et traitements : des listes où l'on ajoute ; deux copies d'un même jour gardent tout. */
+export function joinDay(out: Day, a?: Day, b?: Day) {
+  if (a?.baby && b?.baby) { const by = new Map([...b.baby, ...a.baby].map((x) => [x.k + x.t, x])); out.baby = [...by.values()].sort((x, y) => x.t - y.t); }
+  if (a?.tx && b?.tx) { out.tx = { ...b.tx, ...a.tx }; for (const k in b.tx) out.tx[k] = [...new Set([...b.tx[k], ...(a.tx[k] || [])])]; }
+}
 /** Fusion par date : les saisies déjà présentes gagnent, les nouvelles complètent. */
 export function mergeDays(mine: Record<string, Day>, incoming: Record<string, Day>) {
   const out: Record<string, Day> = { ...mine };
@@ -279,6 +284,7 @@ export function mergeDays(mine: Record<string, Day>, incoming: Record<string, Da
     if (!a) out[d] = { ...b };
     else if ((b.u || 0) > (a.u || 0) && b.u) out[d] = { ...a, ...b };
     else out[d] = { ...b, ...a };
+    joinDay(out[d], a, b);
   }
   return out;
 }

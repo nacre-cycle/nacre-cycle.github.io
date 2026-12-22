@@ -8,7 +8,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDMs, fmtWd } from './i18n.ts';
 import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
 import { isTeen, type Analysis } from './cycles.ts';
-import { BLEED, type Day, type State } from './model.ts';
+import { BLEED, shownMood, type Day, type State } from './model.ts';
 import * as store from './store.ts';
 
 const C = 125, R = 100, VB = 250;
@@ -143,7 +143,7 @@ export function usualKeys(s: State, a: Analysis, d: string): string[] {
   for (const c of cs) {
     const ref = first ? addDays(c.start, cd - 1) : addDays(c.next, -left);
     const seen = new Set<string>();
-    for (let k = -1; k <= 1; k++) { const x = s.days[addDays(ref, k)]; for (const v of x?.sym || []) seen.add('s:' + v); for (const v of x?.mood || []) seen.add('m:' + v); }
+    for (let k = -1; k <= 1; k++) { const x = s.days[addDays(ref, k)]; for (const v of x?.sym || []) seen.add('s:' + v); for (const v of shownMood(x?.mood)) seen.add('m:' + v); }
     seen.forEach((v) => { count[v] = (count[v] || 0) + 1; });
   }
   const need = Math.max(2, Math.ceil(cs.length / 2));

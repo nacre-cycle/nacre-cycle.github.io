@@ -150,7 +150,7 @@ screen('settings', () => {
   <p class="section-title" role="heading" aria-level="2">${t('Aide')}</p>
   <section class="list glass">
     ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
-    ${li('book', t('Bibliothèque'), t('Articles : cycle, douleurs, contraception, grossesse…'), 'data-a="open" data-sheet="library"')}
+    ${li('book', t('Bibliothèque'), t('Dans l\'onglet Explorer'), 'data-a="tab" data-tab="explore"')}
     ${li('sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-a="open" data-sheet="urgent"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}

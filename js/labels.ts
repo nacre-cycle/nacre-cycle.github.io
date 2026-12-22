@@ -8,9 +8,15 @@ export const symLabel = (k: string) => ({
   cramps: t('Crampes'), headache: t('Maux de tête'), bloating: t('Ballonnements'), breasts: t('Seins sensibles'), acne: t('Acné'),
   fatigue: t('Fatigue'), digestive: t('Troubles digestifs'), cravings: t('Envies'), backache: t('Mal de dos'), nausea: t('Nausées'),
   fever: t('Fièvre'), hotflash: t('Bouffées de chaleur'), constipation: t('Constipation'), diarrhea: t('Diarrhée'), dizziness: t('Vertiges'), oilyskin: t('Peau grasse'), hairloss: t('Chute de cheveux'), appetite: t('Plus d\'appétit'), migraine: t('Migraine'), spotting_pain: t('Douleur à l\'ovulation'), insomnia: t('Insomnie'), hair: t('Pilosité'), dryness: t('Sécheresse intime'), joints: t('Douleurs articulaires'),
+  pelvic: t('Pesanteur dans le bas-ventre'), neck: t('Nuque raide'), muscles: t('Courbatures'), legs: t('Jambes lourdes'), vomit: t('Vomissements'), gas: t('Gaz'), heartburn: t('Brûlures d\'estomac'), noappetite: t('Moins d\'appétit'),
+  sleepy: t('Somnolence'), dreams: t('Rêves intenses'), brainfog: t('Esprit embrumé'), palpit: t('Palpitations'), clumsy: t('Maladresse'), dryskin: t('Peau sèche'), itchskin: t('Peau qui gratte'),
+  vitch: t('Démangeaisons intimes'), vburn: t('Brûlures intimes'), vodor: t('Odeur inhabituelle'), peeoften: t('Envie fréquente d\'uriner'), peeburn: t('Brûlure en urinant'), leaks: t('Fuites urinaires'),
+  chills: t('Frissons'), swelling: t('Mains ou pieds gonflés'), cold: t('Rhume ou grippe'),
 } as Record<string, string>)[k] ?? k;
 export const moodLabel = (k: string) => ({
   calm: t('Calme'), happy: t('Joie'), irritable: t('Irritable'), anxious: t('Anxiété'), sad: t('Triste'), sensitive: t('Sensible'), low: t('Sans énergie'),
+  energetic: t('Énergie|humeur'), confident: t('Confiance en moi'), motivated: t('Motivation'), loving: t('Tendresse'), social: t('Envie de voir du monde'), angry: t('Colère'), swings: t('Humeur changeante'),
+  overwhelmed: t('Tout me dépasse'), restless: t('Agitation'), lonely: t('Solitude'), guilty: t('Culpabilité'), unmotivated: t('Aucune envie'), dark: t('Idées noires'),
 } as Record<string, string>)[k] ?? k;
 export const areaLabel = (k: string) => ({ belly: t('Ventre'), back: t('Dos'), head: t('Tête'), breasts: t('Poitrine'), legs: t('Jambes'), lowbelly: t('Bas du ventre'), sideR: t('Côté droit'), sideL: t('Côté gauche'), pelvis: t('Vulve, vagin'), lowback: t('Bas du dos'), buttocks: t('Fesses, sacrum'), shoulders: t('Épaules') } as Record<string, string>)[k] ?? k;
 export const disLabel = (k: string) => ({ dry: t('Sèches'), sticky: t('Collantes'), creamy: t('Crémeuses'), eggwhite: t('Filantes (blanc d\'œuf)'), unusual: t('Inhabituelles') } as Record<string, string>)[k] ?? k;
@@ -26,3 +32,6 @@ export const modeLabel = (m: Mode) => ({
   postpartum: t('J\'ai accouché récemment'), perimenopause: t('Périménopause'), hormone: t('Traitement hormonal'),
 })[m];
 export const confLabel = (c: string) => ({ high: t('Prévision fiable'), mid: t('Prévision indicative'), low: t('Estimation large') } as Record<string, string>)[c];
+/** Précisions sur les rapports (0.99). */
+export const SEXY = ['solo', 'orgasm', 'noorgasm', 'lube', 'sexpain', 'sexbleed'];
+export const sexyLabel = (k: string) => ({ solo: t('En solo'), orgasm: t('Orgasme'), noorgasm: t('Sans orgasme'), lube: t('Lubrifiant'), sexpain: t('Douleur'), sexbleed: t('Saignement après') } as Record<string, string>)[k] ?? k;

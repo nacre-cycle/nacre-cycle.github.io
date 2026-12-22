@@ -6,7 +6,7 @@ import { fisher } from './stat.ts';
 import type { Analysis } from './cycles.ts';
 import type { Day, State } from './model.ts';
 
-export const HARD_MOODS = ['irritable', 'anxious', 'sad', 'sensitive', 'low'];
+export const HARD_MOODS = ['irritable', 'anxious', 'sad', 'sensitive', 'low', 'angry', 'swings', 'overwhelmed', 'restless', 'lonely', 'guilty', 'unmotivated', 'dark'];
 export interface Side { days: number; hard: number; count: Record<string, number> } // jours notés, jours difficiles, par signe
 export interface PmsCycle { start: string; pre: Side; post: Side }
 export type Verdict = 'few' | 'pre' | 'more' | 'always' | 'after' | 'none';

@@ -5,7 +5,7 @@ import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
 import { guessed, beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore } from './reportfacts.ts';
 import { isPlus, plusBadge } from './plus.ts';
-import { S, sheetView, on, toast } from './app.ts';
+import { S, sheetView, on, toast, commit } from './app.ts';
 import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxPain, stats, painTold } from './cycles.ts';
@@ -16,9 +16,12 @@ import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
-import { libPages, ALL_PAGES } from './library.ts';
+import { libPages, ALL_PAGES, contentPage, isArticle, related } from './library.ts';
+import { sourcesOf } from './content.ts';
 import { confLabel, contraLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
 import { reportPms } from './pms.ts';
+import { reportPoints } from './learn.ts';
+import { reportTreat } from './treat.ts';
 import { reportPain } from './pain.ts';
 import { reportTemp } from './temps.ts';
 
@@ -93,7 +96,8 @@ const pages: Record<string, () => string> = {
     <p>${t('Un retard de quelques jours est fréquent. Les causes les plus courantes :')}</p>
     <ul><li>${t('le stress, la fatigue, un choc émotionnel ;')}</li><li>${t('un voyage, un décalage horaire ;')}</li><li>${t('une maladie, un traitement ;')}</li>
     <li>${t('beaucoup de sport, une perte ou une prise de poids, un changement d\'alimentation ;')}</li><li>${t('l\'arrêt récent d\'une contraception ;')}</li><li>${t('une grossesse.')}</li></ul>
-    <p>${t('Si une grossesse est possible, un test urinaire est fiable à partir du jour où les règles étaient attendues. Si le retard dure ou si tu as des doutes, tu peux en parler à un ou une professionnelle de santé.')}</p></div>`,
+    <p>${t('Si une grossesse est possible, un test urinaire est fiable à partir du jour où les règles étaient attendues. Si le retard dure ou si tu as des doutes, tu peux en parler à un ou une professionnelle de santé.')}</p>
+    <p>${t('Sans règles depuis trois mois, prends rendez-vous. Si une grossesse est possible et que tu as mal au ventre ou que tu saignes, consulte le jour même.')}</p></div>`,
   sources: () => `<h2>${t('Repères et sources')}</h2><div class="prose">
     <p>${t('Les seuils utilisés par Nacre viennent de références médicales reconnues :')}</p>
     <ul>
@@ -132,7 +136,7 @@ Object.assign(pages, healthPages, morePages, toolPages, libPages, libPages2);
 Object.assign(ALL_PAGES, pages);
 /** Sources de l'article et date de rédaction, sous chaque page qui en a. */
 const sourcesHtml = (k: string) => {
-  const src = SOURCES2[k];
+  const more = sourcesOf(k).map(([label, url]) => ({ label, url })), src = [...more, ...(SOURCES2[k] || []).filter((x) => !more.some((y) => y.url === x.url))];
   if (!src?.length) return '';
   return `<details class="srcs"><summary>${t('Sources et date')}</summary><ul>${src.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a></li>`).join('')}</ul>
     <p class="small muted">${t('Rédigé en {d} à partir de ces sources. Ces repères ne remplacent pas un avis médical.', { d: fmtMY(REVIEWED + '-01') })}</p></details>`;
@@ -147,7 +151,9 @@ const TOOLS = (k: string): string => {
   if (k === 'peri' || k === 'menopause') return go('temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"');
   return '';
 };
-sheetView('info', (sh) => (pages[sh.page] || pages.about)() + TOOLS(sh.page) + sourcesHtml(sh.page) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+const saveBtn = (k: string) => { const on = !!S.state?.settings.saved?.includes(k); return `<div class="center"><button class="chip" data-a="art-save" data-page="${k}" aria-pressed="${on}">${icon('heart', 18)} ${on ? t('Gardé') : t('Garder pour plus tard')}</button></div>`; };
+on('art-save', (el) => commit((s) => { const k = el.dataset.page!, xs = s.settings.saved || []; s.settings.saved = xs.includes(k) ? xs.filter((x) => x !== k) : [k, ...xs]; }));
+sheetView('info', (sh) => (contentPage(sh.page) || (pages[sh.page] || pages.about)()) + TOOLS(sh.page) + sourcesHtml(sh.page) + (S.state?.onboarded && isArticle(sh.page) ? saveBtn(sh.page) + related(sh.page) : '') + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
 
 sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();
@@ -187,7 +193,7 @@ export function reportHtml() {
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportQuestions()}
+  ${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', () => `<h2>${t('Rapport pour ma consultation')}</h2>

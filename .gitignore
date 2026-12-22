@@ -5,3 +5,7 @@ docs/
 *.nacre
 *.map
 tests/keys.json
+
+# Notes de travail locales
+CLAUDE.md
+.claude/

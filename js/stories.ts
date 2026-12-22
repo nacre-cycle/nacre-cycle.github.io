@@ -1,0 +1,82 @@
+// « Pour toi aujourd'hui » (0.99) : quatre cartes courtes par jour, selon le moment du cycle ou la situation. Tout est sur l'appareil.
+import { S, on, onRender, sheetView, closeSheet, openSheet, render } from './app.ts';
+import { addDays, diff, esc, parse, today } from './core.ts';
+import { visibleAlerts } from './alerts.ts';
+import { icon } from './icons.ts';
+import { t } from './i18n.ts';
+import { content, mdLine } from './content.ts';
+import { articleTitle } from './library.ts';
+import { isTeen, lastPositive, type Analysis } from './cycles.ts';
+import type { State } from './model.ts';
+import { phaseOf } from './more.ts';
+import { phaseKnown } from './when.ts';
+
+/** Le moment dont parlent les cartes. Sans certitude : « other », jamais une phase inventée. */
+export function moment(s: State, a: Analysis): string {
+  const m = s.profile.mode;
+  // Rien de léger à ces moments-là : test positif récent, perte, idées noires notées cette semaine, alerte urgente à l'écran.
+  if (a.ptest || lastPositive(s, a.today, 56) || (a.lossAt && diff(a.lossAt, a.today) <= 60)) return '';
+  for (let i = 0; i < 7; i++) if (s.days[addDays(a.today, -i)]?.mood?.includes('dark')) return '';
+  if (visibleAlerts(s, a).some((x) => x.urgent)) return '';
+  if (m === 'pregnancy') return 'pregnancy';
+  if (m === 'postpartum' || a.kind === 'postpartum') return s.profile.loss ? '' : 'postpartum';
+  if (m === 'hormone') return 'hormone';
+  if (a.kind === 'pack' || a.kind === 'suppressed') return 'hormonal';
+  if (a.inPeriod) return 'period';
+  if (m === 'perimenopause') return 'perimenopause';
+  if (a.lost || a.late > 0) return 'late';
+  const p = phaseOf(a);
+  return p && phaseKnown(s, a) ? p : 'other';
+}
+export interface Story { k: 'body' | 'tip' | 'fact' | 'ask'; t: string; b: string; art: string }
+const kinds = () => ({ body: t('Ton corps'), tip: t('À essayer'), fact: t('Le savais-tu ?'), ask: t('Et toi ?') });
+const ICON = { body: 'pulse', tip: 'leaf', fact: 'spark', ask: 'smile' };
+/** Les cartes du jour : les mêmes toute la journée, différentes le lendemain. */
+export function stories(s: State, a: Analysis): Story[] {
+  const c = content()?.daily, m = moment(s, a);
+  if (!c || !m) return [];
+  const n = Math.floor(parse(today()).getTime() / 864e5), age = isTeen(s, today());
+  const pick = (xs: any[], shift = 0) => (xs?.length ? xs[(n + shift) % xs.length] : null);
+  const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };
+  // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
+  const f = age && m === 'fertile' ? 'follicular' : m;
+  add('body', pick(c.body[f] || c.body.other));
+  add('tip', pick(c.tips[f] || c.tips.other, 1));
+  add('fact', pick(c.facts, 5));
+  const q = pick(c.ask[f] || c.ask.other);
+  if (q) out.push({ k: 'ask', t: q, b: t('Une minute suffit, et tes prévisions y gagnent.'), art: '' });
+  return out;
+}
+const seen = () => S.state.settings.storySeen === today();
+export function storiesStrip(s: State, a: Analysis): string {
+  const xs = stories(s, a);
+  if (!xs.length) return '';
+  const lab = kinds();
+  return `<section class="strs" aria-label="${t('Pour toi aujourd\'hui')}"><p class="section-title" role="heading" aria-level="2">${t('Pour toi aujourd\'hui')}</p><div class="strs-r${seen() ? ' seen' : ''}">${xs.map((x, i) =>
+    `<button class="str glass s-${x.k}" data-a="open" data-sheet="story" data-i="${i}">${icon(ICON[x.k], 20)}<small>${lab[x.k]}</small><b>${esc(x.t)}</b></button>`).join('')}</div></section>`;
+}
+sheetView('story', (sh) => {
+  const xs = stories(S.state, S.a), i = Math.min(xs.length - 1, Math.max(0, Number(sh.i) || 0)), x = xs[i];
+  if (!x) return `<h2>${t('Pour toi aujourd\'hui')}</h2><p class="muted">${t('Rien à lire pour l\'instant.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+  const title = x.art && articleTitle(x.art), last = i === xs.length - 1;
+  return `<div class="stv s-${x.k}"><div class="stv-p" role="img" aria-label="${t('Carte {a} sur {b}', { a: i + 1, b: xs.length })}">${xs.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="stv-ic" aria-hidden="true">${icon(ICON[x.k], 34)}</div>
+    <p class="eyebrow">${kinds()[x.k]}</p><h2 aria-live="polite">${esc(x.t)}</h2><p class="stv-b">${mdLine(x.b)}</p>
+    ${title ? `<button class="chip" data-a="art-open" data-page="${x.art}">${icon('book', 18)} ${esc(title)}</button>` : ''}
+    ${x.k === 'ask' ? `<button class="btn" data-a="str-log">${t('Noter ma journée')}</button>` : ''}</div>
+    <div class="btns stv-n"><button class="btn soft" data-a="str-go" data-v="-1" ${i ? '' : 'disabled'}>${t('Précédent')}</button><button class="btn${x.k === 'ask' ? ' soft' : ''}" data-a="str-go" data-v="1">${last ? t('Terminé') : t('Suivant')}</button></div>`;
+});
+on('str-go', (el) => {
+  const sh = S.sheets[S.sheets.length - 1], n = (Number(sh.i) || 0) + Number(el.dataset.v);
+  if (n >= stories(S.state, S.a).length) { closeSheet(); return; }
+  sh.i = Math.max(0, n); render();
+});
+on('str-log', () => { S.sheets.pop(); openSheet({ type: 'day', date: today() }); });
+// Balayer la carte : suivante ou précédente.
+let x0 = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('touchstart', (e) => { x0 = (e.target as HTMLElement).closest?.('.stv') ? e.touches[0].clientX : 0; }, { passive: true });
+  document.addEventListener('touchend', (e) => { if (!x0) return; const d = e.changedTouches[0].clientX - x0; x0 = 0; if (Math.abs(d) > 50) document.querySelector<HTMLElement>(`[data-a="str-go"][data-v="${d < 0 ? 1 : -1}"]:not([disabled])`)?.click(); }, { passive: true });
+}
+// Vue une fois dans la journée : la rangée se fait plus discrète (enregistré avec le reste, sans redessiner).
+onRender(() => { const sh = S.sheets[S.sheets.length - 1]; if (S.state && sh?.type === 'story' && !seen()) S.state.settings.storySeen = today(); });

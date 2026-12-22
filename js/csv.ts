@@ -2,7 +2,7 @@
 // comme les exports des autres apps) ; listes séparées par « | ». Les notes ne sont incluses que si on le demande.
 import type { Day } from './model.ts';
 
-export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'pain_type', 'pain_when', 'pain_impact', 'pain_relief', 'note'];
+export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'pain_type', 'pain_when', 'pain_impact', 'pain_relief', 'sex_details', 'note'];
 
 // 0.70.53 : une cellule qui commence par = + - @ (une note « =LIEN(…) » par exemple) serait exécutée comme une formule
 // par Excel ou LibreOffice. On la fait précéder d'une apostrophe (règle OWASP) ; les nombres ne sont pas touchés.
@@ -17,7 +17,7 @@ export function csvText(days: Record<string, Day>, opts: { from?: string; notes:
     if (opts.from && d < opts.from) continue;
     const x = days[d];
     const pb = x.pbac ? Object.entries(x.pbac).filter(([, n]) => n).map(([k, n]) => `${k}:${n}`).join('|') : '';
-    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.painRelief];
+    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.painRelief, list(x.sexy)];
     if (opts.notes) row.push(x.note);
     if (row.slice(1).every((v) => v === undefined || v === '' || v === null)) continue; // jour sans rien d'exportable
     lines.push(row.map(q).join(','));
@@ -96,6 +96,7 @@ export function readNacreCsv(text: string, dateOf: (v: string) => string | null 
     set('tags', list(g('tags')));
     set('dis', g('discharge') || undefined);
     set('sex', g('sex') || undefined);
+    set('sexy', list(g('sex_details')));
     if (g('pill') === 'taken' || g('pill') === 'missed') x.pill = g('pill') as Day['pill'];
     set('meds', list(g('meds')));
     set('prod', list(g('protections')));

@@ -2,6 +2,7 @@
 // eau, activité, libido, stress, protections ; rappels mensuels (fils du stérilet, autopalpation) ;
 // phase du jour ; analyse par symptôme ; recherche dans les notes ; grossesse semaine par semaine ; bilan en image.
 import { binomTail } from './stat.ts';
+import { content } from './content.ts';
 import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -10,7 +11,7 @@ import { moodLabel, symLabel } from './labels.ts';
 import { isTeen, type Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
 import { cycleDay, phaseKnown } from './when.ts';
-import type { Day, State } from './model.ts';
+import { shownMood, type Day, type State } from './model.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '') =>
   `<button class="chip" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
@@ -102,7 +103,7 @@ export function phaseCard(s: State, a: Analysis): string {
 type F = 'sym' | 'mood' | 'tags';
 function allKeys(s: State): { f: F; k: string; n: number }[] {
   const c: Record<string, number> = {};
-  for (const d in s.days) for (const f of ['sym', 'mood', 'tags'] as F[]) for (const k of s.days[d][f] || []) c[f + ':' + k] = (c[f + ':' + k] || 0) + 1;
+  for (const d in s.days) for (const f of ['sym', 'mood', 'tags'] as F[]) for (const k of f === 'mood' ? shownMood(s.days[d].mood) : s.days[d][f] || []) c[f + ':' + k] = (c[f + ':' + k] || 0) + 1;
   return Object.entries(c).sort((x, y) => y[1] - x[1]).map(([fk, n]) => { const [f, ...k] = fk.split(':'); return { f: f as F, k: k.join(':'), n }; });
 }
 const lab = (f: F, k: string) => esc(f === 'sym' ? symLabel(k) : f === 'mood' ? moodLabel(k) : k);
@@ -204,7 +205,7 @@ function weekTip(w: number): string {
   if (w < 8) return t('Les premières semaines : fatigue, nausées et seins sensibles sont fréquents. Pense à prendre rendez-vous pour le suivi de grossesse.');
   if (w < 11) return t('Les nausées et la fatigue sont souvent à leur maximum vers 8 à 10 semaines. La première échographie a lieu entre 11 et 13 SA (semaines comptées depuis tes dernières règles).');
   if (w < 14) return t('Fin du premier trimestre : c\'est souvent le moment de la première échographie. Les nausées diminuent pour beaucoup de personnes.');
-  if (w < 20) return t('Deuxième trimestre : souvent plus d\'énergie. Les premiers mouvements se sentent en général entre 16 et 22 semaines.');
+  if (w < 20) return t('Deuxième trimestre : souvent plus d\'énergie. Les premiers mouvements se sentent en général entre 16 et 24 semaines.');
   if (w < 28) return t('Le bébé bouge de plus en plus. L\'échographie du deuxième trimestre a souvent lieu vers 22 semaines.');
   if (w < 34) return t('Troisième trimestre : le compteur de mouvements peut t\'aider à connaître le rythme de ton bébé.');
   if (w < 37) return t('C\'est le moment de préparer la valise et de noter le trajet vers la maternité.');
@@ -219,7 +220,7 @@ export function pregnancyWeek(a: Analysis): string {
   const sz = SIZE[Math.min(41, Math.max(8, w))];
   const tri = w < 15 ? 1 : w < 29 ? 2 : 3;
   return `<section class="card glass"><p class="eyebrow">${t('Semaine {n} · trimestre {m}', { n: w, m: tri })}</p>
-    ${w >= 42 ? `<h3 style="margin:2px 0 6px">${t('Le terme est dépassé')}</h3>` : w >= 8 ? `<h3 style="margin:2px 0 6px">${t('Environ {a} cm et {b}', { a: fmtNum(sz[0]), b: sz[1] >= 1000 ? fmtNum(Math.round(sz[1] / 100) / 10) + ' kg' : sz[1] + ' g' })}</h3>` : `<h3 style="margin:2px 0 6px">${w < 6 ? t('Tout début de grossesse') : t('Ton bébé mesure quelques millimètres')}</h3>`}
+    ${w >= 42 ? `<h3 style="margin:2px 0 6px">${t('Le terme est dépassé')}</h3>` : content()?.preg ? '' : w >= 8 ? `<h3 style="margin:2px 0 6px">${t('Environ {a} cm et {b}', { a: fmtNum(sz[0]), b: sz[1] >= 1000 ? fmtNum(Math.round(sz[1] / 100) / 10) + ' kg' : sz[1] + ' g' })}</h3>` : `<h3 style="margin:2px 0 6px">${w < 6 ? t('Tout début de grossesse') : t('Ton bébé mesure quelques millimètres')}</h3>`}
     <p class="small" style="margin:0">${weekTip(w)}</p>
     <p class="small" style="margin:8px 0 0;color:var(--ink3)">${t('Repères moyens : chaque grossesse est différente. Ton suivi médical fait référence.')}</p>${w >= 37 ? `<button class="${w >= 42 ? 'btn soft' : 'link'}" style="margin-top:10px" data-a="m-born">${t('J\'ai accouché')}</button>` : ''}</section>`;
 }
@@ -232,11 +233,11 @@ const PREG_STEPS = (): [number, number, string, string][] => [
   [11, 13, t('Première échographie'), t('À faire avant 14 SA : datation et dépistage, idéalement vers 12 SA.')],
   [12, 15, t('Déclarer la grossesse'), t('En France : à la CPAM et à la CAF, avant la fin du 3ᵉ mois (15 SA).')],
   [16, 20, t('Entretien prénatal précoce'), t('Un entretien obligatoire, après la déclaration, pour parler de tes besoins et de ton projet de naissance.')],
-  [20, 25, t('Deuxième échographie'), t('Échographie morphologique, vers 22 SA.')],
+  [20, 24, t('Deuxième échographie'), t('Échographie morphologique, vers 22 SA.')],
   [20, 36, t('Vaccin contre la coqueluche'), t('Recommandé pendant la grossesse, de préférence entre 20 et 36 SA.')],
   [24, 28, t('Dépistage du diabète de grossesse'), t('Proposé entre 24 et 28 SA s\'il y a des facteurs de risque.')],
   [30, 35, t('Troisième échographie'), t('Croissance et position du bébé, vers 32 SA.')],
-  [32, 36, t('Vaccin contre la bronchiolite (VRS)'), t('Proposé de septembre à janvier, pour protéger le bébé dès sa naissance.')],
+  [32, 36, t('Vaccin contre la bronchiolite (VRS)'), t('Proposé pendant la campagne d\'automne et d\'hiver, pour protéger le bébé dès sa naissance.')],
   [32, 37, t('Consultation d\'anesthésie'), t('Au 8ᵉ mois, même si tu ne prévois pas de péridurale.')],
   [40, 41, t('Terme'), t('Le terme est fixé à 41 SA en France, à 40 SA dans beaucoup d\'autres pays.')],
 ];
@@ -247,7 +248,8 @@ export function pregnancyPlan(a: Analysis): string {
   if (!ref) return '';
   const sa = Math.floor(diff(ref, today()) / 7);
   // Sur l'accueil : les étapes en cours et la suivante ; le reste d'un toucher (0.83).
-  const steps = PREG_STEPS(), nextAt = steps.findIndex(([from]) => sa < from);
+  // Chaque langue a les étapes de son pays (js/content/<langue>/pays.ts) ; le français garde celles de la France.
+  const steps = (content()?.local?.steps as ReturnType<typeof PREG_STEPS>) || PREG_STEPS(), nextAt = steps.findIndex(([from]) => sa < from);
   const rows = steps.filter(([from, to], i) => planAll || (sa >= from && sa <= to) || i === nextAt).map(([from, to, title, txt]) => {
     const state = sa > to ? 'done' : sa >= from ? 'now' : 'next';
     const when = from === to ? fmtShort(addDays(ref, from * 7)) : t('{a} – {b}', { a: fmtDMs(addDays(ref, from * 7)), b: fmtDMs(addDays(ref, to * 7 + 6)) });
@@ -301,16 +303,17 @@ on('year-share', async (el) => {
 export const morePages: Record<string, () => string> = {
   phases: () => `<h2>${t('Le cycle expliqué')}</h2><button class="btn soft" data-a="open" data-sheet="cyclelab">${icon('today', 18)} ${t('Le cycle, jour par jour')}</button>
     <p>${t('Un cycle commence le premier jour des règles et se termine la veille des suivantes. Chez l\'adulte, il dure le plus souvent entre 24 et 38 jours.')}</p>
-    <h3>${t('Règles')}</h3><p>${t('La muqueuse de l\'utérus s\'élimine. Elles durent en général de 3 à 7 jours.')}</p>
+    <h3>${t('Règles')}</h3><p>${t('La muqueuse de l\'utérus s\'élimine. Elles durent en général de 2 à 7 jours.')}</p>
     <h3>${t('Phase folliculaire')}</h3><p>${t('Un follicule mûrit dans l\'ovaire et les œstrogènes augmentent. Sa durée varie beaucoup d\'une personne à l\'autre : c\'est elle qui rend les cycles plus ou moins longs.')}</p>
     <h3>${t('Ovulation')}</h3><p>${t('L\'ovule est libéré. La fenêtre fertile couvre environ les 5 jours avant et le jour de l\'ovulation. Nacre ne l\'estime qu\'en fourchette : ce n\'est pas une contraception.')}</p>
     <h3>${t('Phase lutéale')}</h3><p>${t('La progestérone augmente puis chute si aucune grossesse ne commence, ce qui déclenche les règles. Cette phase dure souvent 12 à 14 jours. La température au réveil y est un peu plus haute.')}</p>`,
   strings: () => `<h2>${t('Vérifier les fils du stérilet')}</h2>
     <p>${t('Après tes règles, lave-toi les mains, installe-toi en position accroupie ou un pied sur le rebord de la baignoire, et glisse un doigt dans le vagin jusqu\'au col de l\'utérus (il ressemble au bout du nez). Tu devrais sentir les fils, souples, sans sentir la partie dure du stérilet.')}</p>
     <p>${t('Ne tire jamais sur les fils.')}</p>
-    <p><b>${t('Prends rendez-vous')}</b> ${t('si tu ne sens plus les fils, s\'ils semblent plus longs ou plus courts, si tu sens le plastique du stérilet, ou en cas de douleur inhabituelle, de fièvre ou de saignements anormaux. En attendant, utilise un préservatif.')}</p>`,
+    <p><b>${t('Prends rendez-vous')}</b> ${t('si tu ne sens plus les fils, s\'ils semblent plus longs ou plus courts, ou si tu sens le plastique du stérilet. En attendant, utilise un préservatif.')}</p>
+    <p><b>${t('Le jour même')}</b> ${t('en cas de fièvre, de douleur inhabituelle ou de saignement très abondant.')}</p>`,
   breast: () => `<h2>${t('Autopalpation des seins')}</h2>
-    <p>${t('Une fois par mois, quelques jours après la fin de tes règles. Sans règles, choisis une date fixe.')}</p>
+    <p>${t('À l\'âge adulte, si tu le souhaites : une fois par mois, quelques jours après la fin de tes règles. Sans règles, choisis une date fixe. L\'essentiel est de connaître tes seins et de signaler un changement.')}</p>
     <p>${t('Devant un miroir, bras le long du corps puis levés : regarde la forme, la peau, les mamelons. Puis, à plat dos, palpe chaque sein avec trois doigts à plat, en petits cercles, en couvrant tout le sein jusqu\'à l\'aisselle.')}</p>
     <p><b>${t('Consulte')}</b> ${t('si tu remarques une boule, une peau qui se rétracte ou prend l\'aspect d\'une peau d\'orange, un écoulement du mamelon, ou un changement qui persiste après tes règles. La plupart des boules ne sont pas graves, mais il faut les faire examiner.')}</p>
     <p class="small">${t('L\'autopalpation ne remplace pas un examen des seins par un ou une professionnelle, chaque année dès 25 ans, ni la mammographie de dépistage de 50 à 74 ans.')}</p>`,

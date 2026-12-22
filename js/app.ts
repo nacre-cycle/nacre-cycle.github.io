@@ -4,8 +4,9 @@ import { analyze, type Analysis } from './cycles.ts';
 import { guessLang, setLang, t } from './i18n.ts';
 import type { State } from './model.ts';
 import * as store from './store.ts';
+import { ensureContent, onContent, waiting } from './content.ts';
 
-export type Tab = 'today' | 'calendar' | 'history' | 'settings';
+export type Tab = 'today' | 'calendar' | 'explore' | 'history' | 'settings';
 export interface Sheet { type: string; [k: string]: any }
 
 export const S = {
@@ -192,6 +193,7 @@ export function render() {
     setLang(S.state.settings.lang);
     try { localStorage.setItem('nacre-l', S.state.settings.lang); } catch {}
     if (!S.locked) S.a = analyze(S.state, today());
+    if (S.state.onboarded) ensureContent();
   }
   let html: string;
   if (S.locked) html = views.lock();
@@ -199,7 +201,7 @@ export function render() {
   else html = views.shell();
   const top = sheet();
   if (top && !S.locked) {
-    const body = sheetViews[top.type]?.(top) ?? '';
+    const body = waiting(top.type) || (sheetViews[top.type]?.(top) ?? '');
     const key = top.type + (top.key || '');
     html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><button class="sheet-grip" data-a="sheet-close" aria-label="${t('Fermer')}"><i aria-hidden="true"></i></button><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
@@ -286,6 +288,7 @@ export function render() {
   for (const f of afterRender) f();
 }
 
+onContent(() => { if (S.state && !S.locked && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) render(); });
 export function scrollToId(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
 }

@@ -9,7 +9,7 @@ export const HOME = ['next', 'quick', 'phase', 'forecast', 'care', 'article'];
 const label = (k: string) => ({
   next: [t('Prochaines règles'), t('Dates, chances jour par jour')], quick: [t('Aujourd\'hui, je note…'), t('Douleur, symptômes, humeur en un geste')],
   phase: [t('Ta phase'), t('Ce qui se passe dans ton corps')], forecast: [t('Ta semaine à venir'), t('Symptômes probables, jour par jour')],
-  care: [t('Prendre soin de toi'), t('Une idée douce selon le moment')], article: [t('À lire aujourd\'hui'), t('Un article de la bibliothèque')],
+  care: [t('Prendre soin de toi'), t('Une idée douce selon le moment')], article: [t('Pour toi aujourd\'hui'), t('Quatre cartes courtes à lire')],
 } as Record<string, string[]>)[k];
 
 /** Ordre choisi, complété par les cartes ajoutées depuis (jamais de carte perdue après une mise à jour). */

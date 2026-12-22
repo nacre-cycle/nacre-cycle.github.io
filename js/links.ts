@@ -6,7 +6,7 @@ import { S, sheetView } from './app.ts';
 import { addDays, esc } from './core.ts';
 import { t } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
-import type { Day, State } from './model.ts';
+import { shownMood, type Day, type State } from './model.ts';
 import { isPlus, plusLock } from './plus.ts';
 
 interface Factor { id: string; label: string; test: (d: Day) => boolean | null; lag: 0 | 1 }
@@ -27,7 +27,7 @@ function factors(s: State): Factor[] {
 }
 function outcomes(s: State): Outcome[] {
   const syms = new Set<string>(), moods = new Set<string>();
-  for (const k in s.days) { for (const x of s.days[k].sym || []) syms.add(x); for (const x of s.days[k].mood || []) moods.add(x); }
+  for (const k in s.days) { for (const x of s.days[k].sym || []) syms.add(x); for (const x of shownMood(s.days[k].mood)) moods.add(x); }
   return [
     { id: 'pain', label: t('douleur moyenne ou forte'), test: (d) => (d.pain || 0) >= 2 },
     ...[...syms].map((x) => ({ id: 's:' + x, label: symLabel(x).toLowerCase(), test: (d: Day) => !!d.sym?.includes(x) })),

@@ -20,20 +20,27 @@ import { signalLine, weekChances } from './chances.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
-import { HORMONAL, isEmptyDay, type Day, type Flow } from './model.ts';
+import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumMood, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
 import { likeYesterday, moodList, symList } from './entry.ts';
+import { darkCard } from './catalog.ts';
+import { protimerCard } from './protimer.ts';
+import { treatCard } from './treat.ts';
+import { ttcCard } from './ttc.ts';
+import { examCard } from './prevention.ts';
+import { afterCard, babyRunCard, babyWeek } from './pregnancy.ts';
 import { monthlyReminders, phaseCard, pregnancyWeek, pregnancyPlan } from './more.ts';
 import { pillPack } from './tools.ts';
 import { quickExitBtn } from './safety.ts';
 import { reviewCard } from './review.ts';
 import { daySlot, ringTouch, weekStrip } from './ringtouch.ts';
-import { dailyArticle } from './library.ts';
+import { storiesStrip } from './stories.ts';
 import { chancesLine, forecastCard, selfCareCard, weekCard } from './insights.ts';
 
 const tabs = () => [
   ['today', 'today', t('Aujourd\'hui')],
   ['calendar', 'calendar', t('Calendrier')],
+  ['explore', 'book', t('Explorer')],
   ['history', 'history', t('Historique')],
   ['settings', 'settings', t('Réglages|onglet')],
 ];
@@ -252,7 +259,7 @@ function remindersHtml() {
     const d = diff(T, a.next.from);
     if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
   }
-  out += visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
+  out += babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
@@ -263,7 +270,7 @@ function remindersHtml() {
 /** Entretien : utile, jamais urgent. Placé après les deux premières cartes pour laisser l'essentiel en haut (0.82). */
 function upkeepHtml() {
   const s = S.state, a = S.a;
-  let out = whatsNewCard();
+  let out = whatsNewCard() + examCard();
   // Sauvegarde mensuelle.
   const days = Object.keys(s.days).length;
   const last = s.settings.lastExport || 0;
@@ -297,10 +304,10 @@ screen('today', () => {
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && !(a.lossAt && diff(a.lossAt, T) <= 42) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
-  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => dailyArticle(s, a) };
+  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a)) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? pregnancyWeek(a) : ''}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) + pregnancyTools() : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? babyWeek(a) + pregnancyWeek(a) : ''}${afterCard()}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) + pregnancyTools() : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */
@@ -329,12 +336,12 @@ function quickCard() {
   const moods = pick(moodList(T), d.mood, 4).map((k) => chipQ('mood', k, esc(moodLabel(k)), !!d.mood?.includes(k))).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
-  return `<section class="card glass quick" id="quick">
+  return `${darkCard(d)}<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
     ${sayBar()}
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${detailBtn(T, d)}
-    <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}</div>
-    <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}</div>
+    <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}<button class="chip more" data-a="open" data-sheet="pick" data-kind="sym" data-date="${T}">${icon('search', 16)} ${t('Tout voir')}</button></div>
+    <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}<button class="chip more" data-a="open" data-sheet="pick" data-kind="mood" data-date="${T}">${icon('search', 16)} ${t('Tout voir')}</button></div>
     ${S.state.profile.mode === 'conception' ? `<p class="qlab">${icon('drop', 15)}${t('Glaire')}</p><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => `<button class="chip" data-a="q-mucus" data-v="${k}" aria-pressed="${d.mucus === k}">${mucusLabel(k)}</button>`).join('')}</div>` : ''}
     ${others.length ? `<p class="small" data-reveal="others" style="margin:10px 0 0">${t('Aussi noté : {l}', { l: others.join(', ') })}</p>` : ''}
     <div class="btns" style="margin-top:12px"><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Tout noter')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}" data-sec="note">${icon('note', 18)} ${t('Note')}</button></div>
@@ -361,7 +368,7 @@ on('q-copy', () => {
   const y = S.state.days[addDays(today(), -1)] || {};
   editToday((d) => {
     if (y.sym?.length) d.sym = [...y.sym];
-    if (y.mood?.length) d.mood = [...y.mood];
+    if (shownMood(y.mood).length) d.mood = shownMood(y.mood);
     if (y.pain !== undefined) { d.pain = y.pain; if (y.painAreas?.length) d.painAreas = [...y.painAreas]; }
   });
   toast(t('Recopié depuis hier. Touche pour ajuster.'));

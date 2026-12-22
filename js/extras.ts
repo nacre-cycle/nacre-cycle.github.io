@@ -8,7 +8,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtShort, fmtNum, fmtTime } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
-import type { Day, State } from './model.ts';
+import { LOW_MOODS, shownMood, type Day, type State } from './model.ts';
 import { packInfo, pillLeft } from './when.ts';
 
 /* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
@@ -109,7 +109,7 @@ export function habits(s: State, a: Analysis): Habit[] {
       const day = s.days[d];
       if (!day || !(day.sym?.length || day.mood?.length || day.pain !== undefined)) continue;
       span[ph]++; span.all++;
-      for (const f of ['sym', 'mood'] as const) for (const k of day[f] || []) {
+      for (const f of ['sym', 'mood'] as const) for (const k of f === 'mood' ? shownMood(day[f]) : day[f] || []) {
         const key = f + ':' + k;
         count[key] ||= { period: 0, pre: 0, other: 0 };
         count[key][ph]++;
@@ -172,7 +172,7 @@ export function yearStats(s: State, a: Analysis, y: number) {
     logged++;
     const x = s.days[d];
     for (const k of x.sym || []) sym[k] = (sym[k] || 0) + 1;
-    for (const k of x.mood || []) mood[k] = (mood[k] || 0) + 1;
+    for (const k of shownMood(x.mood)) mood[k] = (mood[k] || 0) + 1;
   }
   const lens = cs.map((c) => c.length);
   const top = (o: Record<string, number>, n: number) => Object.entries(o).sort((p, q) => q[1] - p[1]).slice(0, n);
@@ -284,7 +284,9 @@ on('contr-clear', () => { const snap = JSON.stringify(S.state); saveToday((d) =>
 export function pregnancyTools(): string {
   return `<section class="card glass"><p class="eyebrow">${t('Outils de grossesse')}</p><div class="btns ptools" style="margin-top:8px">
     <button class="btn soft" data-a="open" data-sheet="kicks">${icon('heart', 18)} ${t('Mouvements')}</button>
-    <button class="btn soft" data-a="open" data-sheet="contr">${icon('pulse', 18)} ${t('Contractions')}</button></div></section>`;
+    <button class="btn soft" data-a="open" data-sheet="contr">${icon('pulse', 18)} ${t('Contractions')}</button>
+    <button class="btn soft" data-a="open" data-sheet="food">${icon('leaf', 18)} ${t('Aliments')}</button>
+    <button class="btn soft" data-a="open" data-sheet="bag">${icon('check', 18)} ${t('Ma valise')}</button></div></section>`;
 }
 
 /* ---------- Après l'accouchement : retour possible de l'ovulation ---------- */
@@ -292,7 +294,7 @@ export function pregnancyTools(): string {
 export function postpartumMood(s: State): string {
   if (s.profile.mode !== 'postpartum') return '';
   let n = 0;
-  for (let i = 0; i < 14; i++) if ((s.days[addDays(today(), -i)]?.mood || []).some((m) => m === 'sad' || m === 'anxious' || m === 'low')) n++;
+  for (let i = 0; i < 14; i++) if ((s.days[addDays(today(), -i)]?.mood || []).some((m) => LOW_MOODS.includes(m))) n++;
   if (n < 5) return '';
   if (s.profile.loss) return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Ce que tu traverses est lourd, et personne ne devrait le porter sans aide. Ta sage-femme, ton médecin ou une association peuvent t\'accompagner.')}</p><button class="link" data-a="art-open" data-page="help">${t('Ressources d\'aide')}</button></section>`;
   return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Tu as noté une humeur triste, anxieuse ou sans énergie plusieurs jours ces deux dernières semaines. Après une naissance, c\'est fréquent, et ça se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI (protection maternelle et infantile).')}</p><button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></section>`;
@@ -329,7 +331,7 @@ export const healthPages: Record<string, () => string> = {
     <p>${t('Pensées noires ou idées de te faire du mal : appelle le 3114 (France, gratuit, 24 h sur 24) ou le numéro d\'urgence de ton pays.')}</p></div>`,
   pcos: () => `<h2>${t('Syndrome des ovaires polykystiques (SOPK)')}</h2><div class="prose">
     <p>${t('Le SOPK est fréquent (environ une personne réglée sur dix). Il peut causer des cycles longs ou irréguliers, de l\'acné, une pilosité plus marquée, et parfois des difficultés à tomber enceinte.')}</p>
-    <p>${t('Malgré son nom, il ne s\'agit pas de vrais kystes : ce sont de petits follicules qui n\'arrivent pas à maturité. Le SOPK touche aussi les hormones et le métabolisme (insuline, poids), c\'est pourquoi un nouveau nom se met en place : PMOS, pour « syndrome ovarien métabolique et polyendocrinien ». Le service de santé britannique (NHS) l\'emploie déjà.')}</p>
+    <p>${t('Malgré son nom, il ne s\'agit pas de vrais kystes : ce sont de petits follicules qui n\'arrivent pas à maturité. Le SOPK touche aussi les hormones et le métabolisme (insuline, poids), c\'est pourquoi un nouveau nom se met en place (PMOS en anglais). En français, les sources n\'ont pas encore choisi la même version.')}</p>
     <p>${t('Seul un ou une professionnelle de santé peut poser le diagnostic. Si tes cycles sont souvent très longs (plus de 35 jours) ou imprévisibles, parles-en.')}</p>
     <p>${t('Dans Nacre, active « Cycles irréguliers connus » (Réglages, Ma situation) : les fourchettes s\'élargissent et l\'alerte d\'irrégularité se tait.')}</p></div>`,
   peri: () => `<h2>${t('Périménopause')}</h2><div class="prose">

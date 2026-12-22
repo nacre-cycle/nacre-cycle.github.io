@@ -23,6 +23,7 @@ export interface Day {
   sleep?: number; // 1 mauvais · 2 moyen · 3 bon
   dis?: string; // pertes
   sex?: string; // 'protected' | 'unprotected' | 'none'
+  sexy?: string[]; // précisions : seul, orgasme, douleur, saignement… (0.99)
   pill?: 'taken' | 'missed';
   meds?: string[];
   temp?: number; // température basale (°C)
@@ -46,6 +47,8 @@ export interface Day {
   pbac?: Partial<Record<'pl' | 'pm' | 'ph' | 'tl' | 'tm' | 'th' | 'cs' | 'cl' | 'fl', number>>; // protections comptées (score de flux)
   kicks?: { t: number; n: number; s: number }[]; // mouvements du bébé : début, nombre, durée (s)
   contr?: { s: number; e: number }[]; // contractions : début, fin (ms)
+  tx?: Record<string, string[]>; // traitements pris : identifiant → moments cochés (0.102)
+  baby?: { k: 'l' | 'r' | 'bo' | 'wet' | 'dirty' | 'sleep'; t: number; e?: number; ml?: number }[]; // carnet du bébé (0.101) : quoi, début, fin, quantité
   u?: number; // dernière modification (fusion des imports)
 }
 
@@ -120,6 +123,21 @@ export interface Settings {
   recapSeen?: string; // résumé de fin de règles déjà masqué (début des règles)
   reviewSeen?: string; // bilan du cycle déjà vu (début du cycle)
   read?: string[]; // articles de la bibliothèque déjà lus
+  treat?: import('./treat.ts').Treat[]; // mes traitements (0.102)
+  ttc?: string; // mois du début des essais, AAAA-MM
+  prodT?: { k: string; at: number; h: number }; // minuteur de protection : laquelle, depuis quand, heures avant rappel
+  exams?: Record<string, string>; // examens de prévention : AAAA-MM de la dernière fois
+  examFirst?: boolean; // le dernier frottis était le tout premier (à refaire au bout d'un an en France)
+  examOff?: string; // mois où la carte a été remise à plus tard
+  points?: Record<string, { at: string; yes: number[]; un?: number }>; // « Faire le point » : date et questions répondues oui
+  bag?: { done: string[]; own: string[] }; // valise de maternité
+  birthplan?: { a: Record<string, number[]>; note?: string }; // souhaits pour la naissance
+  babyRun?: { k: 'l' | 'r' | 'sleep'; t: number }; // tétée ou sommeil en cours
+  ex?: { pelvic?: string[]; stretch?: string[] }; // jours où un exercice a été fait
+  sndVol?: number; // volume des sons apaisants
+  saved?: string[]; // articles gardés pour plus tard (0.99)
+  storySeen?: string; // dernier jour où les cartes du jour ont été ouvertes
+  paths?: Record<string, { done: number[]; at: string }>; // parcours : étapes faites, dernier jour
   home?: string[]; // accueil : ordre des cartes (0.74)
   homeOff?: string[]; // cartes masquées
   noDaily?: boolean; // ne plus proposer « À lire aujourd'hui »
@@ -144,8 +162,16 @@ export interface State {
 
 export const SYMPTOMS = ['cramps', 'headache', 'bloating', 'breasts', 'acne', 'fatigue', 'digestive', 'cravings', 'backache', 'nausea'];
 /** Symptômes en plus, masqués au départ (à afficher dans « Mes symptômes »). */
-export const SYMPTOMS_MORE = ['fever', 'constipation', 'diarrhea', 'dizziness', 'insomnia', 'oilyskin', 'hairloss', 'appetite', 'migraine', 'hotflash', 'spotting_pain'];
+export const SYMPTOMS_MORE = ['fever', 'constipation', 'diarrhea', 'dizziness', 'insomnia', 'oilyskin', 'hairloss', 'appetite', 'migraine', 'hotflash', 'spotting_pain',
+  'pelvic', 'neck', 'joints', 'muscles', 'legs', 'vomit', 'gas', 'heartburn', 'noappetite', 'sleepy', 'dreams', 'brainfog', 'palpit', 'clumsy', 'dryskin', 'itchskin', 'hair',
+  'dryness', 'vitch', 'vburn', 'vodor', 'peeoften', 'peeburn', 'leaks', 'chills', 'swelling', 'cold'];
 export const MOODS = ['calm', 'happy', 'irritable', 'anxious', 'sad', 'sensitive', 'low'];
+/** Humeurs en plus (0.99), dans « Toutes les humeurs ». */
+export const MOODS_MORE = ['energetic', 'confident', 'motivated', 'loving', 'social', 'angry', 'swings', 'overwhelmed', 'restless', 'lonely', 'guilty', 'unmotivated', 'dark'];
+/** Humeurs à montrer dans une prévision, un bilan ou une image : « idées noires » ne se prédit pas et ne se résume pas. */
+export const shownMood = (xs?: string[]) => (xs || []).filter((k) => k !== 'dark');
+/** Humeurs basses, pour les repères de santé. */
+export const LOW_MOODS = ['sad', 'low', 'anxious', 'overwhelmed', 'lonely', 'guilty', 'unmotivated', 'dark'];
 export const PAIN_AREAS = ['belly', 'back', 'head', 'breasts', 'legs'];
 export const DISCHARGE = ['dry', 'sticky', 'creamy', 'eggwhite', 'unusual'];
 export const MEDS = ['painkiller', 'antiinflam', 'iron', 'other'];
@@ -187,14 +213,28 @@ export function normalize(s: any): State {
   settings.remind = typed(d.settings.remind, s.settings?.remind);
   const st = settings as any; // réglages facultatifs (absents des valeurs par défaut)
   if (st.ptestOff !== undefined && !isIso(st.ptestOff)) delete st.ptestOff;
-  for (const k of ['read', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
-  for (const k of ['seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
+  for (const k of ['read', 'saved', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
+  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
+  if (st.ex !== undefined) { const e = st.ex; st.ex = {}; if (obj(e)) for (const k of ['pelvic', 'stretch']) if (Array.isArray(e[k])) st.ex[k] = e[k].filter(isIso); }
+  if (st.sndVol !== undefined && !(typeof st.sndVol === 'number' && st.sndVol >= 0 && st.sndVol <= 100)) delete st.sndVol;
+  if (st.paths !== undefined) { const ok: any = {}; if (obj(st.paths)) for (const k in st.paths) { const p = st.paths[k]; if (/^[\w-]{1,30}$/.test(k) && obj(p) && Array.isArray(p.done)) ok[k] = { done: p.done.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 100), at: isIso(p.at) ? p.at : '' }; } st.paths = ok; }
   if (st.ba !== undefined && !(obj(st.ba) && isIso(st.ba.date))) delete st.ba;
   if (st.kit !== undefined && !(obj(st.kit) && Array.isArray(st.kit.items) && Array.isArray(st.kit.done))) delete st.kit;
   // 0.70.59 : listes Nacre+ et listes perso, élément par élément (un moment sans date faisait planter l'accueil).
   const str = (x: unknown) => typeof x === 'string';
+  // 0.99 → 0.101 : exercices, minuteur, examens, réponses, valise, souhaits.
+  const strs = (x: unknown) => (Array.isArray(x) ? x.filter(str) : []) as string[], nums = (x: unknown) => (Array.isArray(x) ? x.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 200) : []);
+  if (st.prodT !== undefined && !(obj(st.prodT) && ['pad', 'tampon', 'cup', 'underwear', 'disc', 'liner'].includes(st.prodT.k) && okMs(st.prodT.at) && st.prodT.h > 0 && st.prodT.h <= 24)) delete st.prodT;
+  if (st.babyRun !== undefined && !(obj(st.babyRun) && ['l', 'r', 'sleep'].includes(st.babyRun.k) && okMs(st.babyRun.t))) delete st.babyRun;
+  if (st.ttc !== undefined && !(str(st.ttc) && /^\d{4}-(0[1-9]|1[0-2])$/.test(st.ttc))) delete st.ttc;
+  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
+  if (st.examOff !== undefined && !str(st.examOff)) delete st.examOff;
+  if (st.exams !== undefined) st.exams = obj(st.exams) ? Object.fromEntries(Object.entries(st.exams).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && str(v) && /^\d{4}-(0[1-9]|1[0-2])$/.test(v as string))) : {};
+  if (st.points !== undefined) st.points = obj(st.points) ? Object.fromEntries(Object.entries(st.points).filter(([k, v]: any) => /^[\w-]{1,40}$/.test(k) && obj(v) && isIso(v.at)).map(([k, v]: any) => [k, { at: v.at, yes: nums(v.yes), ...(v.un > 0 && v.un < 100 ? { un: v.un } : {}) }])) : {};
+  if (st.bag !== undefined) st.bag = { done: strs(st.bag?.done), own: strs(st.bag?.own) };
+  if (st.birthplan !== undefined) st.birthplan = { a: obj(st.birthplan?.a) ? Object.fromEntries(Object.entries(st.birthplan.a).filter(([k]) => /^\d{1,3}$/.test(k)).map(([k, v]) => [k, nums(v)])) : {}, ...(str(st.birthplan?.note) ? { note: st.birthplan.note } : {}) };
   const list = (k: string, ok: (x: any) => boolean) => { if (st[k] !== undefined) st[k] = Array.isArray(st[k]) ? st[k].filter((x: any) => obj(x) && ok(x)) : []; };
   list('moments', (m) => str(m.id) && str(m.label) && isIso(m.from) && isIso(m.to));
   list('myRem', (r) => str(r.id) && str(r.label) && isIso(r.date) && ['none', 'week', 'month', 'cycle'].includes(r.rep) && (r.done === undefined || Array.isArray(r.done)));
@@ -251,9 +291,11 @@ function typed<T extends object>(def: T, v: unknown): T {
 
 // 0.70.41 : une sauvegarde abîmée ou modifiée à la main (symptômes en texte, température « abc », date impossible…)
 // faisait planter l'affichage. On garde tout ce qui est lisible et on écarte seulement les valeurs du mauvais type.
-const LISTS = ['painAreas', 'painKind', 'painWhen', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
+const LISTS = ['sexy', 'painAreas', 'painKind', 'painWhen', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
 const NUMS = ['pain', 'painImpact', 'painRelief', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
 const TEXTS = ['dis', 'sex', 'pill', 'lh', 'mucus', 'ptest', 'lochia', 'note'];
+/** Horodatage plausible (de 1970 à 2096) : au-delà, l'affichage d'une heure plante. */
+const okMs = (n: unknown): n is number => typeof n === 'number' && n > 0 && n < 4e12;
 const okDate = (k: string) => isIso(k);
 export function cleanDay(v: any): Day | null {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
@@ -267,6 +309,8 @@ export function cleanDay(v: any): Day | null {
   for (const k of TEXTS) if (d[k] !== undefined && typeof d[k] !== 'string') delete d[k];
   for (const k of ['auto', 'tempOut', 'night', 'end']) if (d[k] !== undefined && typeof d[k] !== 'boolean') delete d[k];
   if (d.pbac !== undefined && (typeof d.pbac !== 'object' || !d.pbac || Array.isArray(d.pbac))) delete d.pbac;
+  if (d.tx !== undefined) { const x: any = {}; if (obj(d.tx)) for (const k in d.tx) if (/^[\w-]{1,40}$/.test(k) && Array.isArray(d.tx[k])) { const l = d.tx[k].filter((y: any) => ['am', 'noon', 'pm', 'night'].includes(y)); if (l.length) x[k] = l; } if (Object.keys(x).length) d.tx = x; else delete d.tx; }
+  if (d.baby !== undefined) { d.baby = Array.isArray(d.baby) ? d.baby.filter((x: any) => x && ['l', 'r', 'bo', 'wet', 'dirty', 'sleep'].includes(x.k) && okMs(x.t) && (x.e === undefined || okMs(x.e)) && (x.ml === undefined || Number.isFinite(x.ml))) : []; if (!d.baby.length) delete d.baby; }
   for (const k of ['kicks', 'contr']) if (d[k] !== undefined) {
     if (!Array.isArray(d[k])) delete d[k];
     else d[k] = d[k].filter((x: any) => x && typeof x === 'object' && typeof x.s === 'number');

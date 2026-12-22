@@ -5,6 +5,15 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.99', [
+    t('Nouvel onglet Explorer : cartes du jour, parcours guidés, outils et bibliothèque au même endroit.'),
+    t('78 nouveaux articles sourcés : contraception, sexualité, prévention, vie quotidienne, grossesse, ménopause. Tu peux en garder pour plus tard.'),
+    t('Bien plus à noter : 48 symptômes, 20 humeurs et des précisions sur les rapports, avec une recherche.'),
+    t('Exercices guidés : périnée, étirements dessinés, sons apaisants.'),
+    t('Mes examens, Mes traitements, Minuteur de protection et Faire le point, pour ta santé de tous les jours.'),
+    t('Grossesse et bébé : semaine par semaine, aliments, valise, souhaits pour la naissance, après la naissance, carnet du bébé.'),
+    t('Mes essais, pour suivre un cycle quand tu souhaites une grossesse. Et pour le plaisir : un quiz et un lexique.'),
+  ]],
   ['0.98', [t('Corrections : la fin des règles se corrige et s\'annule, et « mes règles sont arrivées » est toujours proposé à noter.'), t('« Dis-le à Nacre » montre toujours un accès aux numéros d\'aide et comprend la fièvre. L\'accueil se répète moins, et la fin des règles se corrige plus facilement.')]],
   ['0.97', [t('« Dis-le à Nacre » reconnaît les moments difficiles et propose tout de suite de l\'aide. Un début de règles noté par erreur s\'annule d\'un geste, et la recherche des réglages comprend les mots de tous les jours.')]],
   ['0.96', [t('Rapport de consultation plus complet : test ou grossesse, dates de contraception, règles en cours, autres saignements, douleur et médicaments. « Quand consulter » reprend tout ce que l\'accueil signale.')]],

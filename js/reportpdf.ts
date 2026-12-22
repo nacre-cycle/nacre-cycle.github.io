@@ -6,6 +6,7 @@ import { getLang, t, fmtShort } from './i18n.ts';
 import { makePdf, type Block, type Run } from './pdf.ts';
 import { reportHtml } from './info.ts';
 import { shareFile } from './tools.ts';
+import { loadContent } from './content.ts';
 
 const PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'text-anchor'];
 /** Dessine un ou deux SVG côte à côte sur fond blanc, en JPEG. */
@@ -40,6 +41,7 @@ const runs = (el: Element): Run[] => {
 };
 
 export async function reportPdf(): Promise<Uint8Array> {
+  await loadContent(getLang());
   // Rendu hors écran, en couleurs claires, le temps de lire la mise en forme des dessins.
   const box = document.createElement('div');
   box.id = 'pdfsrc'; box.setAttribute('aria-hidden', 'true');

@@ -1,6 +1,7 @@
 // Périménopause (0.80) : mois sans règles et évolution des signes. Calcul pur, testé.
 import { diff } from './core.ts';
 import type { Analysis } from './cycles.ts';
+import { HARD_MOODS } from './pmssum.ts';
 import type { State } from './model.ts';
 
 export interface PeriMonth { m: string; hot: number; night: number; sleep: number; mood: number; logged: number } // jours par mois
@@ -26,7 +27,7 @@ export function periSummary(s: State, a: Analysis, n = 6): Peri {
     if (x.hot || x.sym?.includes('hotflash')) r.hot++;
     if (x.night) r.night++;
     if (x.sleep === 1 || x.sym?.includes('insomnia')) r.sleep++;
-    if (x.mood?.some((k) => ['irritable', 'anxious', 'sad', 'low'].includes(k))) r.mood++;
+    if (x.mood?.some((k) => HARD_MOODS.includes(k))) r.mood++;
   }
   const months = end ? monthsBetween(end, a.today) : 0;
   const gaps = a.cycles.filter((c) => !c.excluded).slice(-6).map((c) => c.length);

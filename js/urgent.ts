@@ -16,7 +16,7 @@ sheetView('urgent', (sh) => {
   // Semaine de la plaquette : connue si Nacre suit la plaquette.
   const pk = S.a?.pack;
   if (a.what === 'pill' && !a.week && pk && !pk.inBreak) a.week = pk.day <= 7 ? 'first' : pk.day > pk.active - 7 ? 'last' : 'mid';
-  let q = ask(t('Que s\'est-il passé ?'), 'what', [['pill', t('J\'ai oublié ma pilule')], ['sex', t('Rapport sans protection, ou préservatif qui a craqué')]], a);
+  let q = ask(t('Que s\'est-il passé ?'), 'what', [['pill', t('J\'ai oublié ma pilule')], ['sex', t('Rapport sans protection, ou préservatif qui a craqué')], ['other', t('Patch, anneau ou injection en retard')]], a);
   if (a.what === 'pill') {
     q += ask(t('Quelle pilule ?'), 'type', [['combi', t('Combinée (la plus courante)')], ['deso', t('Progestative au désogestrel')], ['dros', t('Progestative à la drospirénone')], ['levo', t('Progestative au lévonorgestrel')], ['idk', t('Je ne sais pas')]], a);
     if (a.type) q += ask(t('Combien de retard ?'), 'late', [['3', t('Moins de 3 heures')], ['12', t('Entre 3 et 12 heures')], ['24', t('Entre 12 et 24 heures')], ['more', t('Plus de 24 heures, ou plusieurs comprimés')]], a);
@@ -26,7 +26,8 @@ sheetView('urgent', (sh) => {
     }
   }
   if (a.what === 'sex') q += ask(t('Il y a combien de temps ?'), 'since', [['1', t('Moins de 24 heures')], ['3', t('1 à 3 jours')], ['5', t('3 à 5 jours')], ['late', t('Plus de 5 jours')]], a);
-  const r = advice(a);
+  if (a.what === 'other') q += `<section class="card glass alert info ug-res" role="status"><h3>${t('Appelle une pharmacie aujourd\'hui')}</h3><p class="muted">${t('La conduite dépend de la méthode et du retard. En attendant la réponse, utilise un préservatif. S\'il y a eu un rapport ces 5 derniers jours, demande si une contraception d\'urgence est utile.')}</p><div class="row" style="flex-wrap:wrap"><button class="link" data-a="art-open" data-page="c_patchring">${t('Patch et anneau')}</button><button class="link" data-a="art-open" data-page="c_injection">${t('Injection')}</button></div></section>`;
+  const r = a.what === 'other' ? null : advice(a);
   const txt: Record<string, string> = {
     ok: t('Prends-la dès que tu y penses, puis la suivante à l\'heure habituelle.'),
     covered: t('La protection est maintenue.'),
@@ -44,7 +45,7 @@ sheetView('urgent', (sh) => {
     toolate: t('Les pilules d\'urgence n\'agissent plus, mais un stérilet au cuivre est parfois encore possible : appelle un ou une professionnelle de santé aujourd\'hui.'),
     test: t('Fais un test de grossesse 3 semaines après le rapport, ou si tes règles ont plus de 7 jours de retard.'),
     tell: t('En pharmacie, signale ta pilule habituelle, un allaitement et tes médicaments (épilepsie, VIH, millepertuis) : ça peut changer le choix et la reprise de ta pilule.'),
-    sti: t('Un rapport sans préservatif peut aussi transmettre une infection : un dépistage est possible.'),
+    sti: t('Un rapport sans préservatif peut aussi transmettre une infection : un dépistage est possible. Si un risque de VIH est possible, va aux urgences au plus vite, au plus tard dans les 48 heures : un traitement peut empêcher l\'infection.'),
     leaflet: t('La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d\'oubli.'),
   };
   const res = r ? `<section class="card glass alert ${r.ec ? 'urgent' : 'info'} ug-res" role="status"><h3>${r.ec ? t('À faire aujourd\'hui') : r.over ? t('Ce qu\'il faut faire') : t('Pas d\'inquiétude')}</h3><ol>${r.steps.map((k) => `<li>${txt[k]}</li>`).join('')}</ol>
@@ -59,7 +60,7 @@ on('ug', (el) => {
   if (k === 'what') top().ans = { what: el.dataset.v };
   else (a as any)[k] = el.dataset.v;
   render();
-  if (advice(top().ans)) document.querySelector('.ug-res')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (top().ans.what === 'other' || advice(top().ans)) document.querySelector('.ug-res')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 on('ug-rem', () => {
   const d = addDays(today(), testIn(top().ans));

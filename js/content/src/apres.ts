@@ -1,0 +1,30 @@
+// Sources de la période après la naissance : pages ouvertes et lues en décembre 2026.
+// Le CDC a une page d'étapes par âge (2, 4, 6, 9 et 12 mois) : toutes ont été lues, une seule est citée.
+export default {
+  after_weeks: [
+    [`Ameli : après l'accouchement, le retour à la maison`, `https://www.ameli.fr/assure/sante/devenir-parent/accouchement-nouveau-ne-et-retour-la-maison/suivi-domicile`],
+    [`Ameli : baby blues et dépression du post-partum`, `https://www.ameli.fr/assure/sante/devenir-parent/accouchement-nouveau-ne-et-retour-la-maison/baby-blues-depression-post-partum-grossesse`],
+    [`Ameli : contraception après un accouchement`, `https://www.ameli.fr/assure/sante/devenir-parent/accouchement-nouveau-ne-et-retour-la-maison/contraception-apres-un-accouchement`],
+    [`Ameli : bien coucher un bébé`, `https://www.ameli.fr/assure/sante/bons-gestes/bebe/coucher-bebe`],
+    [`Ameli : la santé de bébé jusqu'au 6e mois`, `https://www.ameli.fr/assure/sante/enfants/bebe-sante`],
+    [`Ameli : la diversification alimentaire`, `https://www.ameli.fr/assure/sante/themes/alimentation/alimentation-0-3-ans/debut-diversification-alimentaire`],
+    [`Service-Public : déclaration de naissance`, `https://www.service-public.gouv.fr/particuliers/vosdroits/F961`],
+    [`Service-Public : examens de santé de l'enfant`, `https://www.service-public.gouv.fr/particuliers/vosdroits/F967`],
+    [`Santé.fr : vaccination des nourrissons et des enfants`, `https://www.sante.fr/vaccination-nourrissons-et-enfants-de-la-naissance-10-ans`],
+    [`HAS : activité physique, grossesse et post-partum`, `https://www.has-sante.fr/upload/docs/application/pdf/2022-08/synthese_aps_grossesse_post_partum_vf.pdf`],
+    [`NHS : Your body after the birth`, `https://www.nhs.uk/pregnancy/labour-and-birth/your-body/`],
+    [`NHS : Early days`, `https://www.nhs.uk/pregnancy/labour-and-birth/early-days/`],
+    [`NHS : Your post-pregnancy body`, `https://www.nhs.uk/baby/support-and-services/your-post-pregnancy-body/`],
+    [`NHS : Caesarean section, recovery`, `https://www.nhs.uk/tests-and-treatments/caesarean-section/recovery/`],
+    [`NHS : Sex and contraception after birth`, `https://www.nhs.uk/baby/support-and-services/sex-and-contraception-after-birth/`],
+    [`NHS : Postnatal depression`, `https://www.nhs.uk/mental-health/conditions/post-natal-depression/overview/`],
+    [`NHS : Breastfeeding, the first few days`, `https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/the-first-few-days/`],
+    [`NHS : Is my baby getting enough milk?`, `https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding-problems/enough-milk/`],
+    [`NHS : Newborn jaundice`, `https://www.nhs.uk/conditions/jaundice-newborn/`],
+    [`NHS : Urgent medical help for babies`, `https://www.nhs.uk/baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/`],
+    [`NHS Highland : Crying and your baby`, `https://www.nhshighland.scot.nhs.uk/your-services/all-services-a-z/maternity-and-neonatal/after-you-ve-had-your-baby/crying-and-your-baby/`],
+    [`CDC : étapes du développement (2 mois)`, `https://www.cdc.gov/act-early/milestones/2-months.html`],
+    [`CDC : Urgent maternal warning signs`, `https://www.cdc.gov/hearher/maternal-warning-signs/index.html`],
+    [`Cleveland Clinic : Postpartum hair loss`, `https://health.clevelandclinic.org/postpartum-hair-loss`],
+  ],
+};

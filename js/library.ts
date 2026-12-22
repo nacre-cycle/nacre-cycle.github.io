@@ -1,6 +1,7 @@
 // Bloc 2 de la 0.13 (2026-12-19) : bibliothèque d'articles hors ligne, avec recherche, et « À lire aujourd'hui ».
 // Contenus généraux, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 import { LIB2, libPages2 } from './library2.ts';
+import { content, md } from './content.ts';
 import { S, on, onInput, sheetView, commit, openSheet, render } from './app.ts';
 import { esc, today, parse } from './core.ts';
 import { icon } from './icons.ts';
@@ -32,11 +33,11 @@ export const libPages: Record<string, () => string> = {
   contraception: () => page(t('Choisir sa contraception'),
     P(t('Il n\'y a pas de contraception idéale pour tout le monde. La meilleure est celle qui te convient, et que tu peux utiliser sans difficulté.')) +
     UL([t('<b>Préservatif</b> : la seule méthode qui protège aussi des infections sexuellement transmissibles.'), t('<b>Pilule</b> : à prendre chaque jour ; efficace si on l\'oublie rarement.'), t('<b>Stérilet (DIU) hormonal ou au cuivre</b> : posé pour plusieurs années, très efficace, on n\'y pense plus.'), t('<b>Implant</b> : un petit bâtonnet sous la peau du bras, pour 3 ans environ.'), t('<b>Anneau, patch, injection</b> : des hormones, avec un rythme mensuel, hebdomadaire ou trimestriel.')]) +
-    P(t('Les méthodes avec œstrogènes (pilule combinée, anneau, patch) ne conviennent pas à tout le monde : signale si tu fumes, si tu as des migraines avec aura, ou un antécédent de phlébite, d\'embolie ou d\'AVC, chez toi ou dans ta famille.')) +
+    P(t('Les méthodes avec œstrogènes (pilule combinée, anneau, patch) ne conviennent pas à tout le monde : signale si tu fumes, si tu as des migraines (surtout avec aura, ou après 35 ans), de la tension, si tu as accouché récemment ou si tu allaites, ou en cas d\'antécédent de phlébite, d\'embolie ou d\'AVC, chez toi ou dans ta famille.')) +
     P(t('Les méthodes basées sur le calendrier ou les applications sont beaucoup moins fiables. La fenêtre fertile de Nacre est une estimation : elle ne doit pas servir de contraception.')) +
-    P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, la contraception est gratuite avant 26 ans.'))),
+    P(t('Un ou une médecin, une sage-femme ou un centre de santé sexuelle peut t\'aider à choisir. En France, les contraceptions remboursées sont gratuites avant 26 ans (pas le patch ni l\'anneau).'))),
   conceive: () => page(t('Essayer d\'avoir un bébé'),
-    P(t('Pour une personne en bonne santé de moins de 35 ans, environ 8 couples sur 10 obtiennent une grossesse en un an.')) +
+    P(t('Pour une personne en bonne santé de moins de 40 ans, environ 8 couples sur 10 obtiennent une grossesse en un an.')) +
     UL([t('Les rapports tous les 2 à 3 jours tout au long du cycle suffisent : pas besoin de viser un jour précis.'), t('Les jours les plus favorables sont les 2 à 3 jours avant l\'ovulation.'), t('Commence l\'acide folique (vitamine B9) au moins un mois avant d\'essayer : il protège le développement du bébé.'), t('Arrêter le tabac et l\'alcool aide, pour les deux partenaires.')]) +
     P(t('Les tests d\'ovulation, la glaire et la température (situation « Je souhaite une grossesse ») aident à repérer la période fertile.')) +
     P(t('Consulte après un an d\'essais, ou après 6 mois à partir de 35 ans, ou plus tôt si tes cycles sont très irréguliers ou douloureux.'))),
@@ -46,7 +47,7 @@ export const libPages: Record<string, () => string> = {
     P(t('Un saignement ou une douleur forte en début de grossesse n\'est pas toujours grave, mais demande un avis médical le jour même. Va aux urgences si tu saignes et que tu as mal au ventre, même d\'un seul côté, ou de la fièvre. Saignement abondant, douleur très forte, douleur à l\'épaule ou malaise : appelle le 15 ou le 112.')) +
     P(t('Si la grossesse est confirmée, tu peux passer Nacre en mode grossesse dans Réglages, « Ma situation ».'))),
   postpartum: () => page(t('Le retour des règles après l\'accouchement'),
-    P(t('Les saignements des premières semaines (lochies) ne sont pas des règles. Ils diminuent peu à peu pendant 4 à 6 semaines.')) +
+    P(t('Les saignements des premières semaines (lochies) ne sont pas des règles. Ils diminuent peu à peu et s\'arrêtent souvent vers 6 semaines, parfois un peu plus tard.')) +
     P(t('Sans allaitement, les règles reviennent souvent 6 à 8 semaines après la naissance. Avec un allaitement, elles peuvent revenir bien plus tard, parfois après le sevrage.')) +
     P(t('<b>L\'ovulation a lieu avant le retour des règles</b> : une grossesse est possible avant les premières règles. C\'est possible dès 3 semaines après la naissance, même en allaitant : parle de contraception avant de quitter la maternité.')) +
     P(t('Les premiers cycles sont souvent irréguliers. Note-les quand ils reviennent : Nacre réapprendra ton rythme.')) +
@@ -125,9 +126,23 @@ const LIB = () => [
     ['breast', t('Autopalpation des seins'), t('Comment faire, une fois par mois')],
   ]],
 ] as [string, [string, string, string][]][];
-/** Sommaire complet : premier lot + deuxième lot (library2.ts), fusionnés par thème. */
+/** Articles du dossier content/ (0.99), rangés par thème ; un article absent de la langue affichée n'apparaît pas. */
+const MORE = (): [string, string[]][] => [
+  [t('Comprendre son cycle'), ['amenorrhea', 'poi']],
+  [t('Douleurs et santé'), ['painrelief', 'pmdd', 'fibroids', 'adenomyosis', 'cysts', 'thyroid', 'breastpain', 'acne', 'hairs', 'cystitis', 'vulva', 'leaks', 'prolapse']],
+  [t('Au quotidien'), ['tampon', 'cup', 'pantypads', 'hygiene', 'swim', 'travel', 'work', 'nightwork', 'stress', 'alcohol', 'weight', 'talkteen', 'partner']],
+  [t('Sexualité et prévention'), ['firstgyn', 'pelvicexam', 'smear', 'hpv', 'sti', 'consent', 'firsttime', 'pleasure', 'libido', 'lube', 'painsex', 'periodsex']],
+  [t('Contraception'), ['c_pill', 'c_patchring', 'c_implant', 'c_hiud', 'c_copper', 'c_injection', 'c_condoms', 'c_barrier', 'c_natural', 'c_sterile', 'c_stop', 'c_effects']],
+  [t('Bébé, grossesse, après'), ['preconception', 'ovtests', 'bbt', 'fertilitycheck', 'malefertility', 'ivf', 'ectopic', 'nausea', 'pregfood', 'pregmove', 'preghealth', 'birthsigns', 'csection', 'breastfeeding', 'postbody', 'postsex']],
+  [t('Autres étapes de la vie'), ['hotflashes', 'mht', 'nohormones', 'vagdry', 'bones', 'heart', 'menosleep', 'menomind', 'pericontra', 'earlymeno']],
+];
+/** Page d'un article de content/, ou rien. */
+export const contentPage = (k: string): string => { const x = content()?.arts[k]; return x ? page(esc(x.t), md(x.b)) : ''; };
+/** Sommaire complet : les trois lots, fusionnés par thème. */
 const LIBALL = () => {
   const out = LIB().map(([th, xs]) => [th, [...xs]] as [string, [string, string, string][]]);
+  const arts = content()?.arts || {};
+  for (const [th, ids] of MORE()) { const xs = ids.filter((k) => arts[k]).map((k) => [k, arts[k].t, arts[k].s] as [string, string, string]), f = out.find(([x]) => x === th); if (f) f[1].push(...xs); else if (xs.length) out.splice(3, 0, [th, xs]); }
   for (const [th, xs] of LIB2()) { const f = out.find(([x]) => x === th); if (f) f[1].push(...xs); else out.push([th, [...xs]]); }
   return out;
 };
@@ -135,7 +150,7 @@ const allArticles = () => LIBALL().flatMap(([, xs]) => xs);
 
 /** Toutes les pages lisibles (rempli par info.ts) : la recherche lit aussi les fiches santé et les signes d'urgence. */
 export const ALL_PAGES: Record<string, () => string> = {};
-const textOf = (k: string): string => (ALL_PAGES[k] || (libPages as any)[k] || (libPages2 as any)[k] || (() => ''))();
+const textOf = (k: string): string => contentPage(k) || (ALL_PAGES[k] || (libPages as any)[k] || (libPages2 as any)[k] || (() => ''))();
 
 /** Articles qui parlent de ces mots (débuts de mots, sans accents), les plus proches d'abord : titre, puis résumé, puis texte. */
 export function searchArticles(words: string[]): string[][] {
@@ -149,6 +164,18 @@ export function searchArticles(words: string[]): string[][] {
   }).filter((o) => o.hit >= need && o.score >= 3).sort((p, q) => q.score - p.score).map((o) => o.x);
 }
 
+export const articleTitle = (k: string): string => allArticles().find((x) => x[0] === k)?.[1] || '';
+export const themes = () => { const all = LIBALL(), h = t('Besoin d\'aide'); return [...all.filter(([x]) => x !== h), ...all.filter(([x]) => x === h)]; };
+export const articleRow = (k: string): string => { const x = allArticles().find((y) => y[0] === k); return x ? row(x, S.state.settings.read || []) : ''; };
+/** Trois autres articles du même thème, non lus d'abord. */
+export function related(k: string): string {
+  const th = LIBALL().find(([, xs]) => xs.some((x) => x[0] === k));
+  if (!th) return '';
+  const read = S.state?.settings.read || [], xs = th[1], i = xs.findIndex((x) => x[0] === k), rest = [...xs.slice(i + 1), ...xs.slice(0, i)];
+  const three = [...rest.filter((x) => !read.includes(x[0])), ...rest.filter((x) => read.includes(x[0]))].slice(0, 3);
+  return three.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire aussi')}</p><section class="list glass">${three.map((x) => row(x, read)).join('')}</section>` : '';
+}
+export const isArticle = (k: string) => allArticles().some((x) => x[0] === k);
 const row = ([k, title, sub]: string[], read: string[]) =>
   `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
 
@@ -177,7 +204,7 @@ sheetView('library', (sh) => {
   const off = S.state.settings.noDaily;
   return `<h2>${t('Bibliothèque')}</h2>
   <p class="muted">${t('Des repères simples, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>
-  <input class="field" type="search" id="lib-q" aria-label="${t('Rechercher dans la bibliothèque')}" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off">
+  <input class="field" type="search" id="lib-q" aria-label="${t('Rechercher dans la bibliothèque')}" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off"${sh.focus && !q ? ' data-autofocus' : ''}>
   ${q ? '' : `<section class="list glass" style="margin-top:14px"><button class="li" data-a="open" data-sheet="breathe">${icon('leaf')}<span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée, conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button><button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${t('D\'après ce que tu as noté')}</small></span>${icon('chev', 18, 'chev')}</button></section>`}
   ${body}
   ${off ? `<button class="link" data-a="lib-daily" style="margin-top:14px">${t('Proposer à nouveau un article chaque jour')}</button>` : ''}`;
@@ -198,7 +225,7 @@ const PICKS: Record<string, string[]> = {
   follicular: ['phases', 'sport', 'discharge', 'contraception'],
   fertile: ['discharge', 'phases', 'contraception', 'sport'], // 0.70.16 : pas d'article « avoir un bébé » sans l'avoir choisi (mode conception)
   luteal: ['pms', 'mood', 'sleep', 'food'],
-  pregnancy: ['earlypreg', 'food', 'infections', 'emergency'], // 0.70.23 : « Sommeil et cycle » (avant les règles) n'a pas sa place ici
+  pregnancy: ['pregfood', 'preghealth', 'pregmove', 'birthsigns', 'cystitis', 'emergency'], // 0.70.23 : « Sommeil et cycle » (avant les règles) n'a pas sa place ici
   postpartum: ['afterbirth', 'postpartum', 'contraception', 'food', 'help'], // 0.70.24 : plus d'articles « avant les règles » ; l'humeur est dans l'article post-partum
   perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
   conception: ['conceive', 'discharge', 'phases', 'food'],

@@ -9,8 +9,8 @@ type Patch = { sym?: string; mood?: string; painAreas?: string; prod?: string } 
 type Map2 = Record<string, Record<string, Patch | null>>;
 /** null : reconnu, volontairement laissé de côté (« peau nette » n'est pas un symptôme). */
 const FLO: Map2 = {
-  symptom: { drawingpain: { sym: 'cramps' }, cramps: { sym: 'cramps' }, abdominalpain: { painAreas: 'belly' }, lowerabdominalpain: { painAreas: 'lowbelly' }, tenderbreasts: { sym: 'breasts' }, breasttenderness: { sym: 'breasts' }, headache: { sym: 'headache' }, backache: { sym: 'backache' }, acne: { sym: 'acne' }, fatigue: { sym: 'fatigue' }, bloating: { sym: 'bloating' }, nausea: { sym: 'nausea' }, cravings: { sym: 'cravings' }, insomnia: { sym: 'insomnia' }, diarrhea: { sym: 'diarrhea' }, increasedappetite: { sym: 'appetite' }, vaginaldryness: { sym: 'dryness' }, vaginalitching: { dis: 'unusual' }, spotting: { flow: 'spotting' }, everythingfine: null, feelgood: null },
-  mood: { calm: { mood: 'calm' }, happy: { mood: 'happy' }, energetic: { energy: 3 }, sad: { mood: 'sad' }, depressed: { mood: 'sad' }, angry: { mood: 'irritable' }, irritable: { mood: 'irritable' }, irritated: { mood: 'irritable' }, anxious: { mood: 'anxious' }, panic: { mood: 'anxious' }, obsessivethoughts: { mood: 'anxious' }, swings: { mood: 'sensitive' }, moodswings: { mood: 'sensitive' }, sensitive: { mood: 'sensitive' }, veryselfcritical: { mood: 'sensitive' }, feelingguilty: { mood: 'sensitive' }, apathetic: { mood: 'low' }, lowenergy: { mood: 'low' }, tired: { sym: 'fatigue' }, stressed: { stress: 3 } },
+  symptom: { drawingpain: { sym: 'cramps' }, cramps: { sym: 'cramps' }, abdominalpain: { painAreas: 'belly' }, lowerabdominalpain: { painAreas: 'lowbelly' }, tenderbreasts: { sym: 'breasts' }, breasttenderness: { sym: 'breasts' }, headache: { sym: 'headache' }, backache: { sym: 'backache' }, acne: { sym: 'acne' }, fatigue: { sym: 'fatigue' }, bloating: { sym: 'bloating' }, nausea: { sym: 'nausea' }, cravings: { sym: 'cravings' }, insomnia: { sym: 'insomnia' }, diarrhea: { sym: 'diarrhea' }, increasedappetite: { sym: 'appetite' }, vaginaldryness: { sym: 'dryness' }, vaginalitching: { sym: 'vitch' }, spotting: { flow: 'spotting' }, everythingfine: null, feelgood: null },
+  mood: { calm: { mood: 'calm' }, happy: { mood: 'happy' }, energetic: { energy: 3 }, sad: { mood: 'sad' }, depressed: { mood: 'sad' }, angry: { mood: 'angry' }, irritable: { mood: 'irritable' }, irritated: { mood: 'irritable' }, anxious: { mood: 'anxious' }, panic: { mood: 'anxious' }, obsessivethoughts: { mood: 'anxious' }, swings: { mood: 'swings' }, moodswings: { mood: 'swings' }, sensitive: { mood: 'sensitive' }, veryselfcritical: { mood: 'sensitive' }, feelingguilty: { mood: 'guilty' }, apathetic: { mood: 'unmotivated' }, lowenergy: { mood: 'low' }, tired: { sym: 'fatigue' }, stressed: { stress: 3 } },
   fluid: { dry: { mucus: 'dry' }, sticky: { mucus: 'sticky' }, creamy: { mucus: 'creamy' }, watery: { mucus: 'watery' }, eggwhite: { mucus: 'eggwhite' }, clumpywhite: { dis: 'unusual' }, gray: { dis: 'unusual' }, green: { dis: 'unusual' }, yellow: { dis: 'unusual' }, unusualodor: { dis: 'unusual' }, bloody: { flow: 'spotting' } },
   sex: { sexprotected: { sex: 'protected' }, protected: { sex: 'protected' }, sexunprotected: { sex: 'unprotected' }, unprotected: { sex: 'unprotected' }, nonedrive: { libido: 1 }, lowdrive: { libido: 1 }, neutraldrive: { libido: 2 }, highdrive: { libido: 3 }, highsexdrive: { libido: 3 } },
   ovulationtest: { positive: { lh: 'pos' }, negative: { lh: 'neg' } },
@@ -20,11 +20,11 @@ const FLO: Map2 = {
 const CLUE: Map2 = {
   period: { light: { flow: 'light' }, medium: { flow: 'medium' }, heavy: { flow: 'heavy' }, very_heavy: { flow: 'xheavy' } },
   pain: { period_cramps: { sym: 'cramps' }, lower_back: { sym: 'backache' }, breast_tenderness: { sym: 'breasts' }, headache: { sym: 'headache' }, migraine: { sym: 'migraine' }, migraine_with_aura: { sym: 'migraine' }, ovulation: { sym: 'spotting_pain' }, pain_free: { pain: 0 } },
-  feelings: { happy: { mood: 'happy' }, sad: { mood: 'sad' }, angry: { mood: 'irritable' }, anxious: { mood: 'anxious' }, sensitive: { mood: 'sensitive' }, fine: { mood: 'calm' } },
+  feelings: { happy: { mood: 'happy' }, sad: { mood: 'sad' }, angry: { mood: 'angry' }, anxious: { mood: 'anxious' }, sensitive: { mood: 'sensitive' }, fine: { mood: 'calm' } },
   mind: { stressed: { stress: 3 } },
   energy: { exhausted: { sym: 'fatigue', energy: 1 }, tired: { sym: 'fatigue', energy: 1 }, ok: { energy: 2 }, energetic: { energy: 3 }, fully_energized: { energy: 3 } },
-  digestion: { bloated: { sym: 'bloating' }, gassy: { sym: 'digestive' }, nauseous: { sym: 'nausea' } },
-  skin: { acne: { sym: 'acne' }, oily_skin: { sym: 'oilyskin' }, good: null, ok: null, good_skin: null, dry_skin: null },
+  digestion: { bloated: { sym: 'bloating' }, gassy: { sym: 'gas' }, nauseous: { sym: 'nausea' } },
+  skin: { acne: { sym: 'acne' }, oily_skin: { sym: 'oilyskin' }, good: null, ok: null, good_skin: null, dry_skin: { sym: 'dryskin' } },
   discharge: { none: { mucus: 'dry' }, sticky: { mucus: 'sticky' }, creamy: { mucus: 'creamy' }, egg_white: { mucus: 'eggwhite' }, atypical: { dis: 'unusual' } },
   sex_life: { protected: { sex: 'protected' }, unprotected: { sex: 'unprotected' }, withdrawal: { sex: 'unprotected' }, no_sex_today: { sex: 'none' }, high_sex_drive: { libido: 3 }, low_sex_drive: { libido: 1 } },
   tests: { ovulation_positive: { lh: 'pos' }, ovulation_negative: { lh: 'neg' }, pregnancy_positive: { ptest: 'pos' }, pregnancy_negative: { ptest: 'neg' } },
@@ -36,9 +36,9 @@ const CLUE_OLD: Map2 = {
   mood: { happy: { mood: 'happy' }, sad: { mood: 'sad' }, sensitive: { mood: 'sensitive' } },
   mental: { calm: { mood: 'calm' }, stressed: { stress: 3 } },
   energy: { energized: { energy: 3 }, high: { energy: 3 }, low: { energy: 1 }, exhausted: { energy: 1, sym: 'fatigue' } },
-  digestion: { bloated: { sym: 'bloating' }, gassy: { sym: 'digestive' }, nauseated: { sym: 'nausea' }, great_digestion: null },
+  digestion: { bloated: { sym: 'bloating' }, gassy: { sym: 'gas' }, nauseated: { sym: 'nausea' }, great_digestion: null },
   poop: { constipated: { sym: 'constipation' }, diarrhea: { sym: 'diarrhea' } },
-  skin: { acne_skin: { sym: 'acne' }, oily_skin: { sym: 'oilyskin' }, dry_skin: null, good_skin: null },
+  skin: { acne_skin: { sym: 'acne' }, oily_skin: { sym: 'oilyskin' }, dry_skin: { sym: 'dryskin' }, good_skin: null },
   craving: { carbs_craving: { sym: 'cravings' }, chocolate_craving: { sym: 'cravings' }, salty_craving: { sym: 'cravings' }, sweet_craving: { sym: 'cravings' } },
   fluid: { 'egg-white': { mucus: 'eggwhite' }, sticky: { mucus: 'sticky' }, creamy: { mucus: 'creamy' }, atypical: { dis: 'unusual' } },
   sex: { protected: { sex: 'protected' }, unprotected: { sex: 'unprotected' }, withdrawal: { sex: 'unprotected' }, high_sex_drive: { libido: 3 } },
@@ -52,7 +52,7 @@ export const DRIP: Map2 = {
   'mucus.feeling': { '0': { mucus: 'dry' }, '1': null, '2': { mucus: 'watery' }, '3': { mucus: 'watery' } },
   'mucus.texture': { '0': null, '1': { mucus: 'creamy' }, '2': { mucus: 'eggwhite' } },
   'desire.value': { '0': { libido: 1 }, '1': { libido: 2 }, '2': { libido: 3 } },
-  true: { 'pain.cramps': { sym: 'cramps' }, 'pain.ovulationPain': { sym: 'spotting_pain' }, 'pain.headache': { sym: 'headache' }, 'pain.backache': { sym: 'backache' }, 'pain.nausea': { sym: 'nausea' }, 'pain.tenderBreasts': { sym: 'breasts' }, 'pain.migraine': { sym: 'migraine' }, 'mood.happy': { mood: 'happy' }, 'mood.sad': { mood: 'sad' }, 'mood.stressed': { stress: 3 }, 'mood.balanced': { mood: 'calm' }, 'mood.fine': { mood: 'calm' }, 'mood.anxious': { mood: 'anxious' }, 'mood.energetic': { energy: 3 }, 'mood.fatigue': { sym: 'fatigue' }, 'mood.angry': { mood: 'irritable' } },
+  true: { 'pain.cramps': { sym: 'cramps' }, 'pain.ovulationPain': { sym: 'spotting_pain' }, 'pain.headache': { sym: 'headache' }, 'pain.backache': { sym: 'backache' }, 'pain.nausea': { sym: 'nausea' }, 'pain.tenderBreasts': { sym: 'breasts' }, 'pain.migraine': { sym: 'migraine' }, 'mood.happy': { mood: 'happy' }, 'mood.sad': { mood: 'sad' }, 'mood.stressed': { stress: 3 }, 'mood.balanced': { mood: 'calm' }, 'mood.fine': { mood: 'calm' }, 'mood.anxious': { mood: 'anxious' }, 'mood.energetic': { energy: 3 }, 'mood.fatigue': { sym: 'fatigue' }, 'mood.angry': { mood: 'angry' } },
 };
 
 type Read = { source: 'flo' | 'clue' | 'json'; days: [string, Day][] };

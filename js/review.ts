@@ -6,7 +6,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtDMs, fmtShort } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { painTold, type Cycle } from './cycles.ts';
-import { BLEED, type State } from './model.ts';
+import { BLEED, shownMood, type State } from './model.ts';
 import { consultFlags } from './insights.ts';
 import { isPlus, plusLock, plusBadge } from './plus.ts';
 
@@ -23,7 +23,7 @@ function summarize(s: State, c: Cycle): Sum {
     if (x.flow === 'heavy' || x.flow === 'xheavy') out.heavy++;
     if (x.flow === 'spotting' && !(d >= c.period.start && d <= c.period.end)) out.spotting++;
     for (const k of x.sym || []) out.sym[k] = (out.sym[k] || 0) + 1;
-    for (const k of x.mood || []) out.mood[k] = (out.mood[k] || 0) + 1;
+    for (const k of shownMood(x.mood)) out.mood[k] = (out.mood[k] || 0) + 1;
     if (x.sleepH) { sl += x.sleepH; sn++; }
     if (x.note) out.notes++;
   }
