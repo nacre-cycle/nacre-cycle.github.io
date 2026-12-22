@@ -65,7 +65,8 @@ export function toast(msg: string, undo = false) {
   S.toast = msg;
   if (!undo) undoSnap = '';
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; render(); }, undo ? 6000 : 2600);
+  // On retire seulement le message : redessiner la page ferait perdre sa place à un lecteur d'écran. « Annuler » reste 12 s, le temps de l'atteindre.
+  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; prev.toast = ''; document.querySelector('.toast')?.remove(); }, undo ? 12000 : 2600);
   render();
 }
 
@@ -133,7 +134,7 @@ export function applyTheme() {
   // Taille du texte (0.66) : agrandit toute l'interface ; gardée en clair (non sensible) pour l'écran verrouillé.
   let z = 0;
   try { if (st) localStorage.setItem('nacre-z', String(st.textSize || 0)); z = Number(localStorage.getItem('nacre-z')) || 0; } catch { z = st?.textSize || 0; }
-  document.documentElement.style.zoom = z ? String([1, 1.12, 1.25][z] || 1) : '';
+  document.documentElement.style.zoom = z ? String(ZOOM[z] || 1) : '';
   document.documentElement.dataset.z = String(z);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121018' : '#F6F3F1');
   let discreet = !!st?.discreet;
@@ -141,12 +142,14 @@ export function applyTheme() {
   document.title = discreet ? 'Carnet' : 'Nacre';
 }
 
+/** Tailles du texte proposées dans Réglages. */
+export const ZOOM = [1, 1.12, 1.25, 1.5, 1.75];
 const root = () => document.getElementById('app')!;
 
 /* ---------- Micro-animations ----------
    Tout l'écran est redessiné à chaque changement : on n'anime que ce qui vient vraiment de changer
    (onglet, fiche ouverte, mois, bloc qui se déplie, bouton touché), jamais à chaque saisie. */
-const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false };
+const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false, err: '', errAt: 0 };
 let lastTap: { sel: string; at: number } | null = null;
 const tapSig = (el: HTMLElement) => {
   const keys = ['a', 'v', 'f', 'k', 'flow', 'tab', 'date', 'sheet', 'page', 'id', 'kind'];
@@ -171,6 +174,8 @@ export function render() {
   const focusId = focus?.id && !(focus.tagName === 'H2' && focus.closest('.sheet')) ? focus.id : '';
   const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
   const focusSig = !focusId && focus && el.contains(focus) ? sig(focus) : '';
+  // Le focus était sur un titre (posé là exprès) : il doit y rester après un nouveau rendu.
+  const onTitle = !!focus && /^H[12]$/.test(focus.tagName) && el.contains(focus);
   const depthBefore = prev.depth, sheetBefore = prev.sheet;
 
   applyTheme();
@@ -192,13 +197,15 @@ export function render() {
   if (top && !S.locked) {
     const body = sheetViews[top.type]?.(top) ?? '';
     const key = top.type + (top.key || '');
-    html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><div class="sheet-grip" aria-hidden="true"></div><div class="sheet-body" data-key="${key}">${body}</div></section>`;
+    html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><button class="sheet-grip" data-a="sheet-close" aria-label="${t('Fermer')}"><i aria-hidden="true"></i></button><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
   if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   el.innerHTML = html;
   document.body.classList.toggle('noscroll', !!top);
+  // Fiche ouverte : la page derrière ne se lit plus et ne se touche plus.
+  if (top && !S.locked) for (const x of el.children) if (!/\b(sheet|backdrop|toast|qexit)\b/.test((x as HTMLElement).className || '')) x.setAttribute('inert', '');
   const shell = !!S.state && !S.locked && !!S.state.onboarded;
   if (shell) {
     const main = el.querySelector('#main');
@@ -218,6 +225,10 @@ export function render() {
     const live = document.getElementById('live');
     if (live) live.textContent = S.toast.replace(/<[^>]*>/g, '') + (undoSnap ? ' ' + t('Bouton Annuler disponible.') : '');
   }
+  // Message d'erreur d'un formulaire ou du code : lu aussitôt (il était seulement écrit en rouge).
+  const err = [...el.querySelectorAll<HTMLElement>('.sheet-body p[style*="--danger"], .ob p[style*="--danger"], .lockscreen .errline')].map((x) => x.textContent || '').join(' ').trim();
+  if (err && (err !== prev.err || Date.now() - prev.errAt > 1500)) { const live = document.getElementById('live'); if (live && !S.toast) { live.textContent = ''; setTimeout(() => { live.textContent = err; }, 60); } prev.errAt = Date.now(); }
+  prev.err = err;
   if (sameView) el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => { if (!seenReveal.has(x.dataset.reveal!)) x.classList.add('reveal'); });
   if (lastTap && Date.now() - lastTap.at < 800) {
     try { el.querySelectorAll(lastTap.sel).forEach((x) => x.classList.add('pop')); } catch {}
@@ -254,11 +265,11 @@ export function render() {
     } else if (depth < depthBefore) {
       let s = '';
       while (openers.length > depth) s = openers.pop() || '';
-      target = findSig(el, s) || (top ? el.querySelector('.sheet-body h2') : null);
+      target = findSig(el, s) || el.querySelector(top ? '.sheet-body h2' : '#main h1');
     } else if (animKey && animKey !== sheetBefore) target = el.querySelector('.sheet-body h2'); // feuille remplacée
-    else target = findSig(el, focusSig);
+    else target = findSig(el, focusSig) || (focusSig || onTitle ? el.querySelector(top ? '.sheet-body h2' : '#main h1') : null); // le bouton touché a disparu : on repart du titre
     if (target) {
-      if (target.tagName === 'H2' && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      if (/^H[12]$/.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
     }
   }

@@ -61,7 +61,7 @@ sheetView('day', (sh) => {
   const tags = tagList(date).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';
   if (st.show.sleepH) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
-  if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
+  if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" aria-label="${t('Poids')} (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
   if (st.show.energy) {
     more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n, 'data-f="energy"')).join('')}</div>`;
     more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen'), t('Bon')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
@@ -72,7 +72,7 @@ sheetView('day', (sh) => {
   }
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
   if (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp) {
-    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>`;
+    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>${d.temp ? `<div class="chips" style="margin-top:8px"><button class="chip" data-a="d-tempout" data-date="${date}" aria-pressed="${!!d.tempOut}">${t('Ne pas compter (fièvre, nuit courte…)')}</button></div>` : ''}`;
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
   }
@@ -397,3 +397,4 @@ document.addEventListener('contextmenu', (ev) => {
   if (holdT) { endHold(); swallow = false; holdSym(el.dataset.v!); } // clic droit, ou appui long avant la minuterie
   else if (!swallow) holdSym(el.dataset.v!);
 });
+on('d-tempout', (el) => commit((s) => { const x = s.days[el.dataset.date!]; if (!x) return; if (x.tempOut) delete x.tempOut; else x.tempOut = true; x.u = Date.now(); }));

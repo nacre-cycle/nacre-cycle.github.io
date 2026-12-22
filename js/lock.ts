@@ -35,7 +35,7 @@ view('lock', () => {
   return `${bg()}<div class="lockscreen">
     ${discreet ? '' : '<span class="pearl big" aria-hidden="true"></span>'}
     <h1 style="font-size:22px;margin:0">${discreet ? 'Carnet' : 'Nacre'}</h1>
-    <p class="muted" style="margin:6px 0 0" aria-live="polite">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? t('Code incorrect') : t('Tape ton code')}</p>
+    <p style="margin:6px 0 0" class="muted${err || wait ? ' errline' : ''}">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? t('Code incorrect') : t('Tape ton code')}</p>
     <div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots}</div>
     <div class="keypad">${keys}
       ${store.hasBio() ? `<button class="ghost" data-a="lk-bio" aria-label="${t('Déverrouiller avec le téléphone')}">${icon('finger', 26)}</button>` : '<span></span>'}
@@ -125,7 +125,7 @@ view('onboarding', () => {
   }
   if (step === 'last') {
     body = `<h1>${dr.mode === 'pregnancy' ? t('Premier jour des dernières règles avant la grossesse') : t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
-      <input class="field" type="date" id="ob-last" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
+      <input class="field" type="date" id="ob-last" aria-label="${t('Quand ont commencé tes dernières règles ?')}" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
       <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
       <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
       <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140] : [7, 14, 21, 28]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>`;
@@ -179,7 +179,9 @@ view('onboarding', () => {
 });
 
 const dr = () => S.ob.draft;
-const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.step + 1); render(); window.scrollTo(0, 0); };
+const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.step + 1); render(); window.scrollTo(0, 0); toTitle(); };
+/** Question suivante : le titre reçoit le focus, donc il est lu. */
+const toTitle = () => { const h = document.querySelector<HTMLElement>('.ob h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 on('ob-next', next);
 on('ob-skip', next);
 on('ob-restore', () => { S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
@@ -192,7 +194,7 @@ onInput('ob-last', (el) => {
 on('ob-lastnow', () => { dr().lastStart = today(); render(); });
 on('ob-lastnone', () => { dr().lastStart = null; render(); });
 on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); render(); });
-on('ob-back', () => { S.ob.step = Math.max(0, S.ob.step - 1); render(); window.scrollTo(0, 0); });
+on('ob-back', () => { S.ob.step = Math.max(0, S.ob.step - 1); render(); window.scrollTo(0, 0); toTitle(); });
 on('ob-du', (el) => {
   const f = el.dataset.f!;
   const [min, max, def] = f === 'cycleLen' ? [15, 90, 28] : [1, 15, 5];

@@ -76,7 +76,18 @@ export function problem(h) {
   const txt = h.replace(/<style[\s\S]*?<\/style>/g, '');
   const m = /\bundefined\b|\bNaN\b|\[object |Invalid Date|\{(?:n|a|b|d|m|o|r|v|l|c|p|h|y|f|k)\}/.exec(txt);
   if (m) return `« ${m[0]} » dans « ${txt.slice(Math.max(0, m.index - 50), m.index + 30).replace(/\s+/g, ' ')} »`;
-  return unbalanced(h);
+  return unbalanced(h) || nameless(h);
+}
+/** Champ ou bouton sans nom lisible par un lecteur d'écran, ou null. */
+function nameless(h) {
+  for (const m of h.matchAll(/<(input|select|textarea)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)) {
+    const at = m[2], id = /\bid="([^"]*)"/.exec(at)?.[1];
+    if (/type="hidden"/.test(at) || /aria-label="[^"]+"|aria-labelledby=/.test(at) || (id && h.includes(`for="${id}"`))) continue;
+    const before = h.slice(0, m.index); if (before.lastIndexOf('<label') > before.lastIndexOf('</label>')) continue;
+    return `champ sans nom : ${m[0].slice(0, 90)}`;
+  }
+  for (const m of h.matchAll(/<button\b((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/button>/g)) if (!/aria-label="[^"]+"/.test(m[1]) && !m[2].replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim()) return `bouton sans nom : ${m[0].slice(0, 90)}`;
+  return null;
 }
 export async function testUi(ok, { langs = ['fr', 'en', 'es', 'pt', 'de', 'it'] } = {}) {
   const seen = new Map(); let count = 0;

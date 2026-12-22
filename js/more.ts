@@ -154,7 +154,7 @@ sheetView('notes', (sh) => {
   <button class="btn" data-a="open" data-sheet="day" data-date="${today()}">${t('Écrire une note pour aujourd\'hui')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   return `<h2>${t('Mes notes')}</h2>
-  <input class="field" id="notes-q" type="search" placeholder="${t('Rechercher dans mes notes')}" value="${esc(sh.q || '')}" data-in="notes-q" style="margin-top:10px">
+  <input class="field" id="notes-q" type="search" aria-label="${t('Rechercher dans mes notes')}" placeholder="${t('Rechercher dans mes notes')}" value="${esc(sh.q || '')}" data-in="notes-q" style="margin-top:10px">
   <p class="small" style="margin:8px 0">${tn(list.length, '{n} note', '{n} notes')}</p>
   <div class="list glass">${list.slice(0, 200).map((d) => `<button class="li" data-a="open" data-sheet="day" data-date="${d}"><span class="lt"><b>${fmtShort(d)}${cdLabel(d)}</b><small>${snippet(S.state.days[d].note!, q)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('') || `<p class="muted" style="padding:14px">${t('Aucune note pour l\'instant.')}</p>`}</div>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;

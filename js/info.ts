@@ -1,5 +1,6 @@
 // Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
 // ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { telBtns } from './tel.ts';
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
 import { isPlus, plusBadge } from './plus.ts';
@@ -54,7 +55,7 @@ sheetView('why', () => {
 });
 
 const pages: Record<string, () => string> = {
-  emergency: () => `<h2>${icon('sos', 22)} ${t('Signes d\'urgence')}</h2><div class="prose">
+  emergency: () => `<h2>${icon('sos', 22)} ${t('Signes d\'urgence')}</h2><div class="telrow two">${telBtns()}</div><div class="prose">
     <p>${t('Consulte en urgence (ou appelle le 15, ou le 112 depuis n\'importe quel pays d\'Europe) si :')}</p>
     <ul><li>${t('tu traverses une protection toutes les heures pendant plusieurs heures ;')}</li>
     <li>${t('tu as des caillots plus gros qu\'une pièce de 2 € et un flux qui ne ralentit pas ;')}</li>
@@ -64,7 +65,6 @@ const pages: Record<string, () => string> = {
     <li>${t('tu saignes pendant une grossesse ;')}</li>
     <li>${t('tu es enceinte, avec des maux de tête qui durent, des troubles de la vue, une douleur forte sous les côtes, un gonflement rapide, une perte de liquide ou un bébé qui bouge moins.')}</li></ul>
     <p>${t('Tu as accouché ces dernières semaines ?')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Les signes à connaître après un accouchement')}</button></p>
-    <div class="telrow">${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:15">${icon('phone', 18)} ${t('Appeler le {n}', { n: '15' })}</a>` : ''}<a class="btn soft tel-btn" href="tel:112">${icon('phone', 18)} ${t('Appeler le {n}', { n: '112' })}</a></div>
     <p>${t('Nacre ne remplace pas un avis médical. En cas de doute, il vaut toujours mieux demander.')}</p></div>`,
   afterbirth: () => `<h2>${t('Après l\'accouchement : quand appeler')}</h2><div class="prose">
     <p>${t('Saigner pendant les premières semaines est normal : ce sont les lochies. Elles changent de couleur, puis diminuent peu à peu. De petits caillots et des crampes les premiers jours sont fréquents.')}</p>

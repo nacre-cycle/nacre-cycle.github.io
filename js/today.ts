@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { telBtns } from './tel.ts';
 import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
@@ -171,14 +172,14 @@ function nextCard() {
   }
   if (a.paused && a.kind === 'none') return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${a.lossAt === a.paused ? t('Après la fin d\'une grossesse, les règles reviennent souvent en 4 à 8 semaines.') : S.state.profile.contraPrev === 'injection' ? t('Après une injection, le retour des règles peut prendre jusqu\'à un an.') : t('Après l\'arrêt d\'une contraception hormonale, le retour des règles peut prendre quelques semaines, parfois quelques mois.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')} ${t('Une grossesse est possible avant leur retour.')}</p></section>`;
   if (a.kind === 'none' || !a.next) {
-    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p></section>`;
+    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" aria-label="${t('Quand as-tu commencé ta plaquette actuelle ?')}" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas encore de prévision')}</h3><p class="muted">${t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.')}</p></section>`;
   }
   if (a.inPeriod) {
     const cur = (S.state.days[T]?.flow as Flow) || null;
     const chips = (['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('');
     const ask = !cur ? `<p class="muted" style="margin:4px 0 0">${t('Toujours tes règles aujourd\'hui ?')}</p>` : '';
-    return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div>${a.upcoming[0] && a.kind === 'normal' && a.next && a.next.from > T ? `<p class="small" style="margin:12px 0 0">${t('Les suivantes : {r}.', { r: fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}</section>`;
   }
   let when: string;
   const d1 = diff(T, a.next.from), d2 = diff(T, a.next.to);
@@ -307,7 +308,8 @@ function hardDayCard() {
       <button class="hd" data-a="open" data-sheet="info" data-page="pain">${icon('heart', 20)}<span>${t('Ce qui peut soulager')}</span></button>
       <button class="hd" data-a="open" data-sheet="consult">${icon('info', 20)}<span>${t('Quand consulter ?')}</span></button>
     </div>
-    <p class="small hd-urg">${t('Douleur très violente et brutale, malaise ou fièvre : appelle le 15 ou le 112.')} <button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></p>
+    <p class="small hd-urg">${t('Douleur très violente et brutale, malaise ou fièvre : appelle le 15 ou le 112.')}</p>
+    <div class="row hd-tel">${telBtns()}<button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></div>
   </section>`;
 }
 

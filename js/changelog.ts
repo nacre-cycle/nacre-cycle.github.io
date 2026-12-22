@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.91', [t('Plus lisible et plus facile à utiliser : textes plus contrastés sur les boutons choisis, texte jusqu\'à 175 %, messages et erreurs mieux lus par un lecteur d\'écran, « Annuler » affiché plus longtemps.'), t('Jour de douleur forte : appeler le 15 ou le 112 en un geste.')]],
   ['0.90', [t('Les analyses n\'affirment plus rien que le hasard pourrait expliquer : « Ce qui va avec quoi », « Courbes » et « Analyse par symptôme » montrent moins de choses, mais des choses vraies. Un jour non noté n\'est plus pris pour un jour sans douleur.'), t('Imports plus sûrs : dates américaines, tableur français, fichiers en plusieurs parties, règles en cours et saignements longs.')]],
   ['0.89', [t('Un saignement qui dure est signalé sans attendre qu\'il s\'arrête, et n\'est plus pris pour un nouveau cycle.'), t('Prévisions en pause après une fausse couche, une IVG ou l\'arrêt d\'une contraception, au lieu d\'un faux « retard ». Changer de contraception ne réutilise plus les anciennes dates.')]],
   ['0.88', [t('Première ouverture plus courte : ta situation d\'abord, puis seulement les questions qui te concernent.'), t('« Quand consulter ? » reprend maintenant les alertes urgentes, et l\'historique ne prend plus une longue pause pour un cycle.')]],

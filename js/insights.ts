@@ -103,7 +103,7 @@ function bars30(s: State, f: 'sleepH' | 'water', max: number, unit: string) {
     if (typeof v === 'number') { n++; sum += v; }
     out += `<i style="height:${typeof v === 'number' ? Math.max(6, Math.min(100, (v / max) * 100)) : 0}%" title="${fmtDM(d)}${typeof v === 'number' ? ' · ' + fmtNum(v) + ' ' + unit : ''}"></i>`;
   }
-  return n >= 3 ? { html: `<div class="mini30">${out}</div>`, avg: sum / n } : null;
+  return n >= 3 ? { html: `<div class="mini30" role="img" aria-label="${esc(t('En moyenne {v} {u}, sur {n} jours notés.', { v: fmtNum(sum / n), u: unit, n }).replace(' ,', ','))}">${out}</div>`, avg: sum / n } : null;
 }
 
 sheetView('trends', () => {
@@ -124,7 +124,8 @@ sheetView('trends', () => {
     if (r.n < 6 || (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).length < 2) continue;
     const max = f === 'pain' ? 3 : 3;
     const cells = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => { const v = r[p]; return `<span class="pc">${v === null ? '–' : `<i style="width:${Math.max(8, (v / max) * 100)}%"></i>`}</span>`; }).join('');
-    rows.push(`<div class="prow"><b>${name}</b>${cells}</div>`);
+    const said = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).map((p) => `${PH_NAMES()[p]} ${fmtNum(r[p]!)}`).join(', ');
+    rows.push(`<div class="prow" role="img" aria-label="${esc(`${name} : ${said} (${t('sur {n}', { n: max })})`)}"><b>${name}</b>${cells}</div>`);
     const vals = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).map((p) => [p, r[p]!] as [Ph, number]);
     if (vals.length >= 3) {
       const hi = vals.reduce((x, y) => (y[1] > x[1] ? y : x)), lo = vals.reduce((x, y) => (y[1] < x[1] ? y : x));

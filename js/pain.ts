@@ -30,7 +30,7 @@ const BODY = `<g class="bd-skin"><ellipse cx="60" cy="21" rx="13" ry="15.5"/><pa
 /** Une face du corps. `w` : force de 0 à 1 par zone (carte de chaleur) ; sinon zones choisies pleines. */
 function figure(side: 'f' | 'b', w: Record<string, number>, tap: boolean, label: string): string {
   const zs = side === 'f' ? FRONT : BACK;
-  return `<svg class="bmap${tap ? ' tap' : ''}" viewBox="12 2 96 188" role="img" aria-label="${esc(label)}" ${tap ? `data-a="pz-map" data-side="${side}"` : ''}>
+  return `<svg class="bmap${tap ? ' tap' : ''}" viewBox="12 2 96 188" ${tap ? 'aria-hidden="true"' : `role="img" aria-label="${esc(label)}"`} ${tap ? `data-a="pz-map" data-side="${side}"` : ''}>
     ${BODY}${zs.map((z) => { const v = w[z.k] || 0; return `<ellipse cx="${z.x}" cy="${z.y}" rx="${z.rx}" ry="${z.ry}" class="bz${v ? ' on' : ''}" ${v ? `style="--v:${(0.25 + 0.75 * v).toFixed(2)}"` : ''}/>`; }).join('')}</svg>`;
 }
 export function bodyMap(w: Record<string, number>, tap = false): string {
@@ -70,7 +70,7 @@ sheetView('pain', (sh) => {
   const took = !!d.meds?.some((m) => m === 'painkiller' || m === 'antiinflam');
   return `<h2>${t('Ma douleur')}</h2><p class="muted" style="margin-top:2px">${date === today() ? t('Aujourd\'hui') : fmtLong(date)}</p>
     <div class="seg pain" role="group" aria-label="${t('Douleur')}" style="margin-top:12px">${[1, 2, 3].map((n) => `<button data-a="pz-lvl" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('')}</div>
-    <h3>${t('Où ?')}</h3><p class="small" style="margin:0 0 6px">${t('Touche la silhouette là où tu as mal.')}</p>
+    <h3>${t('Où ?')}</h3><p class="small" style="margin:0 0 6px">${t('Touche la silhouette là où tu as mal, ou choisis dans la liste.')}</p>
     ${bodyMap(w, true)}
     <div class="chips">${ZONES.filter((k) => sh.list || d.painAreas?.includes(k)).map((k) => chip('painAreas', k, areaLabel(k), !!d.painAreas?.includes(k))).join('')}<button class="chip sm" data-a="pz-list" aria-expanded="${!!sh.list}">${sh.list ? t('Masquer la liste') : t('Choisir dans une liste')}</button></div>
     <h3>${t('Comment est cette douleur ?')}</h3><div class="chips">${KINDS.map((k) => chip('painKind', k, kindLabel(k), !!d.painKind?.includes(k))).join('')}</div>

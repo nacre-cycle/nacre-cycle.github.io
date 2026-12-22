@@ -190,7 +190,7 @@ label.lab { display: block; font-size: 13px; color: var(--ink2); margin: 14px 2p
 .backdrop { position: fixed; inset: 0; z-index: 10; background: rgba(20, 12, 28, .32); }
 .sheet { position: fixed; z-index: 11; left: 50%; bottom: 0; transform: translateX(-50%); width: min(520px, 100%); max-height: 92dvh; border-radius: 30px 30px 0 0; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--g1), var(--g2)), var(--bg); }
 [data-theme="dark"] .sheet { background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.04)), #18151F; }
-.sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 0; flex: none; }
+.sheet-grip { display: block; width: 88px; height: 25px; margin: 0 auto -10px; padding: 10px 24px; flex: none; position: relative; z-index: 2; } .sheet-grip i { display: block; height: 5px; border-radius: 3px; background: var(--line); }
 .sheet-body { overflow-y: auto; padding: 8px 20px calc(env(safe-area-inset-bottom) + 24px); overscroll-behavior: contain; }
 .sheet h2 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 8px 0 4px; }
 .sheet h3 { font-size: 15px; font-weight: 650; margin: 22px 0 8px; display: flex; align-items: center; gap: 8px; }
@@ -445,7 +445,7 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .plusentry .lt, .pluslock .lt { flex: 1; display: grid; gap: 2px; }
 .plusentry small, .pluslock small { color: var(--ink3); font-size: 12.5px; }
 .pluslock .plk { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--lilac-t); color: var(--lilac-tx); flex: none; }
-.pals { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.pals { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 6px; }
 .pal { display: grid; justify-items: center; gap: 5px; padding: 6px 0; border-radius: 14px; }
 .pal small { font-size: 11.5px; color: var(--ink2); }
 .pal[aria-pressed="true"] { background: var(--g1); box-shadow: var(--gin), 0 0 0 1.5px var(--lilac); }
@@ -1048,3 +1048,17 @@ body.veiled #app { visibility: hidden; }
 .disc .n.md { font-size: 48px; }
 .disc .n.s2 { font-size: 20px; }
 .disc .n.xs { font-size: 16px; line-height: 1.2; max-width: 124px; }
+
+/* ---------- Accessibilité (0.91) ---------- */
+/* Texte blanc sur un rose assez foncé pour être lu (4,5 au moins), dans toutes les palettes. */
+.seg.pain button[aria-pressed="true"], .flb[aria-pressed="true"] { background: linear-gradient(170deg, color-mix(in srgb, var(--gr2) 76%, #3A0A20), color-mix(in srgb, var(--gr2) 62%, #3A0A20)); color: #fff; }
+/* Thème sombre : les couleurs y sont claires, le texte posé dessus est donc foncé. */
+[data-theme="dark"] h3 .count, [data-theme="dark"] .pack i.ok, [data-theme="dark"] .pack i.miss, [data-theme="dark"] .pk.lilac, [data-theme="dark"] .pk.rose:not(.ghost), [data-theme="dark"] .pk.amber { color: #1B1524; }
+/* Zones tactiles : 44 px réels, sans rien changer à l'œil. */
+.link, .chip.sm, .iconbtn.sm, .rback, .seg button { position: relative; }
+.link::after { content: ''; position: absolute; inset: -6px -4px; } .chip.sm::after { content: ''; position: absolute; inset: -6px -2px; } .iconbtn.sm::after { content: ''; position: absolute; inset: -5px; } .rback::after { content: ''; position: absolute; inset: -9px -8px; } .seg button::after { content: ''; position: absolute; inset: -3px 0; }
+.hd-tel { flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; } .hd-tel .tel-btn, .telrow.two .tel-btn { flex: 1 1 118px; width: auto; min-height: 44px; margin: 0; padding: 0 8px; font-size: 14.5px; white-space: nowrap; text-decoration: none; }
+/* Texte très agrandi : le cercle et le clavier se réduisent plutôt que de sortir de l'écran. */
+[data-z="3"] .ringwrap { zoom: .86; } [data-z="4"] .ringwrap { zoom: .74; } .keypad { grid-template-columns: repeat(3, minmax(0, 76px)); } .keypad button { width: 100%; height: auto; aspect-ratio: 1; }
+[data-z="3"] .flows, [data-z="4"] .flows { grid-template-columns: repeat(3, minmax(0, 1fr)); } [data-z="3"] .flb small, [data-z="4"] .flb small { overflow-wrap: anywhere; }
+[data-z="3"] .seg, [data-z="4"] .seg { flex-wrap: wrap; } [data-z="3"] .seg button, [data-z="4"] .seg button { flex: 1 1 40%; }

@@ -2464,5 +2464,10 @@ const d: Record<string, string> = {
   "{n} jour de douleur moyenne ou forte en dehors des règles": "{n} day of moderate or severe pain outside your period",
   "{n} jours de douleur moyenne ou forte en dehors des règles": "{n} days of moderate or severe pain outside your period",
   "Dans ce fichier, « {d} » veut dire :": "In this file, “{d}” means:",
+  "Ne pas compter (fièvre, nuit courte…)": "Don't count it (fever, short night…)",
+  "En moyenne {v} {u}, sur {n} jours notés.": "On average {v} {u}, over {n} logged days.",
+  "Touche la silhouette là où tu as mal, ou choisis dans la liste.": "Tap the figure where it hurts, or choose from the list.",
+  "Plus lisible et plus facile à utiliser : textes plus contrastés sur les boutons choisis, texte jusqu'à 175 %, messages et erreurs mieux lus par un lecteur d'écran, « Annuler » affiché plus longtemps.": "Easier to read and use: stronger contrast on selected buttons, text up to 175 %, messages and errors better read by screen readers, “Undo” shown for longer.",
+  "Jour de douleur forte : appeler le 15 ou le 112 en un geste.": "On a day of severe pain: call the emergency number in one tap.",
 };
 export default d;

@@ -251,14 +251,16 @@ export function pillPack(s: State, a: Analysis): string {
   if (!a.pack) return '';
   const T = today();
   const start = addDays(T, -(a.pack.day - 1));
+  let took = 0, lost = 0;
   let cells = '';
   for (let i = 1; i <= 28; i++) {
     const d = addDays(start, i - 1);
     const v = s.days[d]?.pill;
+    if (v === 'taken') took++; else if (v === 'missed') lost++;
     const cls = i > a.pack.active ? 'brk' : v === 'taken' ? 'ok' : v === 'missed' ? 'miss' : d < T ? 'gap' : '';
     cells += `<i class="${cls}${d === T ? ' now' : ''}" title="${fmtDM(d)}">${i > a.pack.active ? '' : i}</i>`;
   }
-  return `<div class="pack" aria-label="${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })}">${cells}</div>
+  return `<div class="pack" role="img" aria-label="${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })}. ${t('Prise')} : ${took}, ${t('Oubliée')} : ${lost}">${cells}</div>
   <p class="small" style="margin:8px 0 0">${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })} · <button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button></p>`;
 }
 

@@ -56,7 +56,7 @@ screen('calendar', () => {
     const on = !!layer && !out && layerHas(d, layer);
     const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? 'lay ' : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
-    const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtShort(d) : fmtShort(d),
+    const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtLong(d) : fmtLong(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
       on ? layers.find(([k]) => k === layer)![1] : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', '));

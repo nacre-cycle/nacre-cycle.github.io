@@ -1,12 +1,12 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { stats } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
-import { S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
+import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { t, tn, LANGS, fmtStamp } from './i18n.ts';
+import { t, tn, LANGS, fmtNum, fmtStamp } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -104,7 +104,7 @@ screen('settings', () => {
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
     ${li('today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-a="open" data-sheet="home"')}
     <div class="li">${icon('eye')}<span class="lt"><b>${t('Taille du texte')}</b></span></div>
-    <div style="padding:0 16px 14px"><div class="seg">${[0, 1, 2].map((k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(st.textSize || 0) === k}">${[t('Normale'), t('Grande'), t('Très grande')][k]}</button>`).join('')}</div></div>
+    <div style="padding:0 16px 14px"><div class="seg">${ZOOM.map((z, k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(st.textSize || 0) === k}">${fmtNum(Math.round(z * 100))} %</button>`).join('')}</div></div>
     <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
     <div style="padding:0 16px 14px">${paletteRow()}</div>
     <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>

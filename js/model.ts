@@ -182,6 +182,7 @@ export function normalize(s: any): State {
   settings.show = typed(d.settings.show, s.settings?.show);
   settings.remind = typed(d.settings.remind, s.settings?.remind);
   const st = settings as any; // réglages facultatifs (absents des valeurs par défaut)
+  if (st.ptestOff !== undefined && !isIso(st.ptestOff)) delete st.ptestOff;
   for (const k of ['read', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
   for (const k of ['seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
@@ -210,6 +211,8 @@ export function normalize(s: any): State {
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
   if (pr.birthYear !== undefined && !(Number.isInteger(pr.birthYear) && pr.birthYear >= 1900 && pr.birthYear <= 2100)) delete pr.birthYear;
+  for (const k of ['loss', 'birthAuto', 'breastfeeding', 'variable', 'irregular']) if (pr[k] !== undefined && typeof pr[k] !== 'boolean') delete pr[k];
+  if (pr.contraPrev !== undefined && typeof pr.contraPrev !== 'string') delete pr.contraPrev;
   for (const k of ['contraYears', 'injWeeks']) if (pr[k] !== undefined && !(typeof pr[k] === 'number' && pr[k] > 0 && pr[k] < 100)) delete pr[k];
   if (pr.pillStock !== undefined && !(obj(pr.pillStock) && Number.isFinite(pr.pillStock.n) && isIso(pr.pillStock.from))) delete pr.pillStock;
   // Identifiants repris dans des attributs HTML : lettres, chiffres et tirets seulement.

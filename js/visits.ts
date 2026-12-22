@@ -46,11 +46,11 @@ sheetView('visit', (sh) => {
   <p class="section-title" role="heading" aria-level="3">${t('Mes questions')}</p>
   <section class="card glass vqs">
     ${qs || `<p class="small" style="margin:0">${t('Écris ce que tu veux demander, même ce qui te semble petit. Coche pendant le rendez-vous.')}</p>`}
-    <div class="vadd"><input class="field" id="vq-new" maxlength="200" placeholder="${t('Ajouter une question')}" data-in="vq-new" data-enter="vq-add" autocomplete="off"><button class="btn sm" data-a="vq-add" aria-label="${t('Ajouter')}">${icon('plus', 18)}</button></div>
+    <div class="vadd"><input class="field" id="vq-new" maxlength="200" aria-label="${t('Ajouter une question')}" placeholder="${t('Ajouter une question')}" data-in="vq-new" data-enter="vq-add" autocomplete="off"><button class="btn sm" data-a="vq-add" aria-label="${t('Ajouter')}">${icon('plus', 18)}</button></div>
     ${sug.length ? `<button class="link" data-a="vq-sug" style="margin-top:10px">${tn(sug.length, 'Ajouter {n} question proposée d\'après tes notes', 'Ajouter {n} questions proposées d\'après tes notes')}</button>` : ''}
   </section>
   <p class="section-title" role="heading" aria-level="3">${done ? t('Ce qu\'on m\'a dit') : t('Après le rendez-vous')}</p>
-  <textarea class="field" id="vi-notes" rows="5" maxlength="4000" placeholder="${t('Examens prescrits, traitement, prochain rendez-vous…')}" data-in="vi-notes" data-on="change">${esc(v.notes || '')}</textarea>
+  <textarea class="field" id="vi-notes" aria-label="${t('Ce qu\'on m\'a dit')}" rows="5" maxlength="4000" placeholder="${t('Examens prescrits, traitement, prochain rendez-vous…')}" data-in="vi-notes" data-on="change">${esc(v.notes || '')}</textarea>
   <button class="btn soft" data-a="open" data-sheet="report" style="margin-top:12px">${icon('print', 18)} ${t('Préparer le rapport à montrer')}</button>
   <button class="link" data-a="vi-del" style="color:var(--danger);margin-top:6px">${t('Supprimer ce rendez-vous')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
