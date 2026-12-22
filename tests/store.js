@@ -96,6 +96,18 @@ for (const withDecoy of [false, true]) for (const first of withDecoy ? ['1379', 
   left = cut; const b = await copy(); await T(b.unlockPin(first), 900); await T(b.flush(), 300); left = Infinity; line = Promise.resolve();
   const c = await fresh('1379'); ok(note(c.st) === 'vrai' && c.hasDecoy() === withDecoy && raw().get('meta').alt && raw().has('blob2'), `mise à jour (${withDecoy ? 'faux code' : 'code'}, ouvert avec ${first}, coupure ${cut}) : carnet lisible, faux code bien reconnu`);
 }
+/* ---------- Phrase de passe (0.92) ---------- */
+{
+  const P = 'girafe Été moulin 42', F = 'une autre phrase longue', [a, s] = await setup('1379', '2468'); const r = await a.setPin(s, P); ok(r.decoyLost && raw().get('meta').pin.len === 0, 'code → phrase : faux code retiré et annoncé');
+  ok(!(await fresh('1379')).st && note((await fresh(P)).st) === 'vrai' && !(await fresh(P + 'x')).st && !(await fresh(P.toLowerCase())).st, 'la phrase ouvre, le code d\'avant non, une phrase voisine non');
+  ok(note((await fresh(P.normalize('NFD'))).st) === 'vrai' && note((await fresh('  ' + P + ' ')).st) === 'vrai', 'accents écrits autrement, espaces autour : même phrase');
+  for (const v of ['girafe  Été moulin 42', 'girafe\u00a0Été moulin 42']) ok(note((await fresh(v)).st) === 'vrai', 'espaces doublés ou insécables : même phrase');
+  ok(!(await a.setDecoy('2468', mk('f'), s)) && await a.setDecoy(F, mk('faux'), s), 'faux code : une phrase aussi, pas 4 chiffres'); const d = await fresh(F); ok(d.isDecoy() && note(d.st) === 'faux' && d.forcedLen() === -1, 'fausse phrase : autre carnet, une phrase y est imposée');
+  ok((await T(d.setPin(d.st, '1234'))).e && !(await T(d.setPin(d.st, 'nouvelle fausse phrase'))).e, 'autre carnet : pas de code à chiffres'); const v = await fresh(P); ok(note(v.st) === 'vrai' && v.hasDecoy(), 'le vrai carnet est intact');
+  const r2 = await v.setPin(v.st, 'encore une nouvelle phrase'); ok(!r2.decoyLost && note((await fresh('nouvelle fausse phrase')).st) === 'faux', 'phrase → phrase : la fausse phrase est gardée'); await v.setPin(v.st, '135790'); ok(raw().get('meta').pin.len === 6 && note((await fresh('135790')).st) === 'vrai' && !(await fresh('nouvelle fausse phrase')).st, 'phrase → code : retour possible');
+  ok(!JSON.stringify([...raw().entries()]).includes('girafe'), 'la phrase n\'est écrite nulle part');
+  const [b, sb] = await setup('1379'); await b.setPin(sb, "l'été -- chaud d'août"); for (const v of ['l’été — chaud d’août', "l'été  -  chaud d'août"]) ok(note((await fresh(v)).st) === 'vrai', 'apostrophes et tirets changés par le clavier : même phrase');
+}
 /* ---------- Pannes d'écriture (téléphone plein) ---------- */
 for (const f of ['abort', 'error']) {
   const [a, s] = await setup('1379'); const m = raw().get('meta'); delete m.alt; delete s.decoyOn; a.save(s); await a.flush(); await a.lock(); fail = f;

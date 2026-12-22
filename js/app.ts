@@ -175,6 +175,8 @@ export function render() {
   // refocaliser, sinon le focus ne revenait jamais au bouton d'origine à la fermeture (il tombait sur la page).
   const focusId = focus?.id && !(focus.tagName === 'H2' && focus.closest('.sheet')) ? focus.id : '';
   const sel = focus && 'selectionStart' in focus ? [focus.selectionStart, focus.selectionEnd] : null;
+  // Phrase de passe en cours de frappe : un nouveau rendu (retour dans l'app…) ne doit pas l'effacer.
+  const typing = S.locked ? (document.getElementById('lk-phrase') as HTMLInputElement | null) : null, typed = typing?.value || '', shown = typing?.type === 'text';
   const focusSig = !focusId && focus && el.contains(focus) ? sig(focus) : '';
   // Le focus était sur un titre (posé là exprès) : il doit y rester après un nouveau rendu.
   const onTitle = !!focus && /^H[12]$/.test(focus.tagName) && el.contains(focus);
@@ -205,6 +207,7 @@ export function render() {
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   el.innerHTML = html;
+  if (typed && S.locked) { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (f) { f.value = typed; if (shown) { f.type = 'text'; f.parentElement?.querySelector('[data-a="code-show"]')?.setAttribute('aria-pressed', 'true'); } } }
   document.body.classList.toggle('noscroll', !!top);
   // Fiche ouverte : la page derrière ne se lit plus et ne se touche plus.
   if (top && !S.locked) for (const x of el.children) if (!/\b(sheet|backdrop|toast|qexit)\b/.test((x as HTMLElement).className || '')) x.setAttribute('inert', '');

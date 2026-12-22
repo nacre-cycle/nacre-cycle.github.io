@@ -1,6 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { stats } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
+import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
@@ -382,20 +383,30 @@ sheetView('pin', (sh) => {
     <button class="btn" data-a="pin-step" data-step="old-change">${t('Changer le code')}</button>
     <button class="btn soft" data-a="pin-step" data-step="old-remove">${t('Désactiver le code')}</button>`;
   }
+  // Phrase : celle qu'on choisit (sh.phrase, imposée avec le faux code) ou celle qui protège déjà le carnet.
+  const ph = step.startsWith('old') ? isPhrase() : sh.phrase ?? isPhrase();
   const titles: Record<string, string> = {
-    new: t('Choisis un code'), confirm: t('Confirme ton code'), 'old-change': t('Ton code actuel'), 'old-remove': t('Ton code actuel'),
+    new: ph ? t('Choisis une phrase de passe') : t('Choisis un code'), confirm: ph ? t('Confirme ta phrase') : t('Confirme ton code'), 'old-change': ph ? t('Ta phrase actuelle') : t('Ton code actuel'), 'old-remove': ph ? t('Ta phrase actuelle') : t('Ton code actuel'),
   };
   return `<h2>${titles[step]}</h2>
-  <p class="muted">${step === 'new' ? t('4 à 6 chiffres. Évite ta date de naissance ou 1234.') : step === 'confirm' ? t('Tape-le une deuxième fois.') : t('Pour confirmer que c\'est bien toi.')}</p>
-  <input class="field" id="pin-in" aria-label="${titles[step]}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" data-enter="pin-next" data-autofocus style="font-size:24px;letter-spacing:.4em;text-align:center;margin-top:14px">
+  <p class="muted">${step === 'new' ? (ph ? t('10 caractères au moins. Quatre mots sans rapport entre eux font une très bonne phrase, facile à retenir.') : t('4 à 6 chiffres. Évite ta date de naissance ou 1234.')) : step === 'confirm' ? t('Tape-le une deuxième fois.') : t('Pour confirmer que c\'est bien toi.')}</p>
+  <div style="margin-top:14px">${codeInput('pin-in', titles[step], ph, 'data-enter="pin-next" data-autofocus')}</div>
   ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
-  <button class="btn" data-a="pin-next">${t('Continuer')}</button>`;
+  <button class="btn" data-a="pin-next">${t('Continuer')}</button>
+  ${step === 'new' ? `<button class="link" style="margin-top:12px" data-a="pin-kind">${ph ? t('Plutôt un code à chiffres') : t('Plutôt une phrase de passe (bien plus sûre)')}</button>${ph ? '' : `<p class="small" style="margin:4px 0 0">${t('Un code court arrête une personne curieuse. Une phrase résiste bien mieux à un ordinateur qui aurait copié ton téléphone.')}</p>`}` : ''}`;
 });
 on('pin-step', (el) => replaceSheet({ type: 'pin', step: el.dataset.step }));
+on('pin-kind', () => { const sh = S.sheets[S.sheets.length - 1]; replaceSheet({ type: 'pin', step: 'new', phrase: !(sh.phrase ?? isPhrase()) }); });
 on('pin-next', async () => {
   const sh = S.sheets[S.sheets.length - 1];
-  const v = (document.getElementById('pin-in') as HTMLInputElement)?.value || '';
+  const v = codeValue('pin-in');
   const step = sh.step || (store.isProtected() ? 'menu' : 'new');
+  // Avec le faux code, le type de code ne peut pas changer : la réponse est la même qu'un enregistrement raté, sans en dire plus.
+  if (step === 'new' && store.forcedLen() && (sh.phrase ?? isPhrase()) !== isPhrase()) return replaceSheet({ ...sh, step, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') });
+  if (step === 'new' && (sh.phrase ?? isPhrase())) {
+    if (weakPhrase(v)) return replaceSheet({ ...sh, step, err: t('La phrase doit faire au moins {n} caractères, assez variés.', { n: MIN_PHRASE }) });
+    return replaceSheet({ type: 'pin', step: 'confirm', first: v, phrase: true });
+  }
   if (step === 'new') {
     if (!/^\d{4,6}$/.test(v)) return replaceSheet({ ...sh, step, err: t('Le code doit faire de 4 à 6 chiffres.') });
     const fl = store.forcedLen();
@@ -404,11 +415,11 @@ on('pin-next', async () => {
     return replaceSheet({ type: 'pin', step: 'confirm', first: v });
   }
   if (step === 'confirm') {
-    if (v !== sh.first) return replaceSheet({ type: 'pin', step: 'new', err: t('Les deux codes ne correspondent pas. Recommence.') });
+    if (v !== sh.first) return replaceSheet({ type: 'pin', step: 'new', phrase: sh.phrase, err: sh.phrase ? t('Les deux phrases ne correspondent pas. Recommence.') : t('Les deux codes ne correspondent pas. Recommence.') });
     let bioLost = false, decoyLost = false;
-    try { ({ bioLost, decoyLost } = await store.setPin(S.state, v)); } catch { return replaceSheet({ type: 'pin', step: 'new', err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
+    try { ({ bioLost, decoyLost } = await store.setPin(S.state, v)); } catch { return replaceSheet({ type: 'pin', step: 'new', phrase: sh.phrase, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
     closeSheet();
-    toast(decoyLost ? t('Code enregistré. Ton faux code a été retiré, car il doit avoir la même longueur : choisis-en un nouveau.') : bioLost ? t('Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.') : t('Code activé. Tes données sont protégées par ton code.'));
+    toast(decoyLost ? t('Code enregistré. Ton faux code a été retiré, car il doit ressembler au vrai : choisis-en un nouveau.') : bioLost ? t('Code enregistré. Réactive le déverrouillage par le téléphone dans Réglages.') : t('Code activé. Tes données sont protégées par ton code.'));
     return;
   }
   if (step === 'old-change' || step === 'old-remove') {
@@ -428,12 +439,12 @@ sheetView('bio', (sh) => {
   <p class="muted">${t('Utilise l\'empreinte, le visage ou le code de ton téléphone pour ouvrir Nacre. C\'est aussi ton secours si tu oublies ton code : tes données ne sont pas perdues.')}</p>
   <p class="small">${t('Techniquement : une clé d\'accès (passkey) gardée par ton téléphone protège une deuxième copie de ta clé de chiffrement. Ton empreinte ne quitte jamais le téléphone.')}</p>
   <label class="lab" for="bio-pin">${t('Ton code Nacre, pour confirmer')}</label>
-  <input class="field" id="bio-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.4em;text-align:center">
+  ${codeInput('bio-pin', t('Ton code Nacre, pour confirmer'), isPhrase())}
   ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="${has ? 'bio-off' : 'bio-on'}">${has ? t('Désactiver') : t('Activer')}</button>`;
 });
 on('bio-on', async () => {
-  const pin = (document.getElementById('bio-pin') as HTMLInputElement)?.value || '';
+  const pin = codeValue('bio-pin');
   const r = await store.enableBio(S.state, pin);
   const sh = S.sheets[S.sheets.length - 1];
   if (r === 'ok') { closeSheet(); toast(t('C\'est activé.')); return; }
@@ -441,7 +452,7 @@ on('bio-on', async () => {
   replaceSheet({ ...sh, err });
 });
 on('bio-off', async () => {
-  const pin = (document.getElementById('bio-pin') as HTMLInputElement)?.value || '';
+  const pin = codeValue('bio-pin');
   if (await store.disableBio(S.state, pin)) { closeSheet(); toast(t('Désactivé.')); }
   else replaceSheet({ ...S.sheets[S.sheets.length - 1], err: t('Code incorrect.') });
 });

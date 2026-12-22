@@ -107,7 +107,7 @@ const pages: Record<string, () => string> = {
     <p><b>${t('Nacre ne voit rien.')}</b> ${t('Tout ce que tu notes reste sur ce téléphone, chiffré. Il n\'y a pas de compte, pas de serveur qui reçoit tes données, pas de publicité, pas d\'outil de mesure d\'audience, pas de traceur.')}</p>
     <ul>
     <li>${t('Tes données sont chiffrées (AES-256) dans la mémoire du navigateur de ce téléphone.')}</li>
-    <li>${t('Avec un code, la clé de chiffrement est elle-même protégée par ce code. Six chiffres protègent bien mieux que quatre.')}</li>
+    <li>${t('Avec un code, la clé de chiffrement est elle-même protégée par ce code. Six chiffres protègent mieux que quatre, et une phrase de passe bien mieux encore.')}</li>
     <li>${t('Tes données ne sont jamais envoyées. L\'app contacte seulement son hébergeur (GitHub) pour chercher les mises à jour : il voit alors une adresse internet, comme n\'importe quel site, jamais ce que tu notes.')}</li>
     <li>${t('Les sauvegardes .nacre sont chiffrées avec le mot de passe que tu choisis. Choisis-le long : c\'est lui qui les protège, et nous ne pouvons pas le retrouver.')}</li>
     <li>${t('Tes données ne seront jamais vendues, ni partagées, ni utilisées pour de la publicité.')}</li>

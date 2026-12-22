@@ -6,6 +6,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 import { normalize, type State } from './model.ts';
 import { demoDays } from './data.ts';
+import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import * as store from './store.ts';
 import { analyze } from './cycles.ts';
 import { currentMinor } from './changelog.ts';
@@ -42,7 +43,7 @@ export function freshenDecoy(s: State) {
   store.save(s);
 }
 sheetView('decoy', (sh) => {
-  const len = store.getMeta()?.pin?.len || 4;
+  const len = store.getMeta()?.pin?.len || 4, ph = isPhrase();
   const has = store.hasDecoy();
   if (!sh.step && has) {
     return `<h2>${t('Faux code')}</h2>
@@ -52,11 +53,11 @@ sheetView('decoy', (sh) => {
   }
   return `<h2>${t('Faux code')}</h2>
   <p class="muted">${t('Si quelqu\'un t\'oblige à ouvrir Nacre, tape ce code à la place du vrai : l\'app s\'ouvre normalement, avec un autre carnet qui ne contient pas tes données. Tes vraies données restent chiffrées et intactes.')}</p>
-  <div class="card glass small" style="margin:12px 0">${icon('info', 16)} ${t('Le faux code doit avoir {n} chiffres, comme ton vrai code. Le déverrouillage par le téléphone ouvre toujours le vrai carnet.', { n: len })}</div>
-  <label class="lab" for="dc-old">${t('Ton code actuel')}</label>
-  <input class="field" id="dc-old" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:22px;letter-spacing:.4em;text-align:center">
-  <label class="lab" for="dc-new">${t('Faux code ({n} chiffres)', { n: len })}</label>
-  <input class="field" id="dc-new" type="password" inputmode="numeric" maxlength="${len}" autocomplete="off" style="font-size:22px;letter-spacing:.4em;text-align:center">
+  <div class="card glass small" style="margin:12px 0">${icon('info', 16)} ${ph ? t('Ton carnet s\'ouvre avec une phrase : le faux code est donc une autre phrase. Le déverrouillage par le téléphone ouvre toujours le vrai carnet.') : t('Le faux code doit avoir {n} chiffres, comme ton vrai code. Le déverrouillage par le téléphone ouvre toujours le vrai carnet.', { n: len })}</div>
+  <label class="lab" for="dc-old">${ph ? t('Ta phrase actuelle') : t('Ton code actuel')}</label>
+  ${codeInput('dc-old', ph ? t('Ta phrase actuelle') : t('Ton code actuel'), ph)}
+  <label class="lab" for="dc-new">${ph ? t('Fausse phrase ({n} caractères au moins)', { n: MIN_PHRASE }) : t('Faux code ({n} chiffres)', { n: len })}</label>
+  ${codeInput('dc-new', ph ? t('Fausse phrase ({n} caractères au moins)', { n: MIN_PHRASE }) : t('Faux code ({n} chiffres)', { n: len }), ph)}
   ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="decoy-save">${t('Enregistrer le faux code')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Annuler')}</button>`;
@@ -65,9 +66,9 @@ on('decoy-step', (el) => replaceSheet({ type: 'decoy', step: el.dataset.step }))
 on('decoy-save', async () => {
   const sh = S.sheets[S.sheets.length - 1];
   const len = store.getMeta()?.pin?.len || 4;
-  const old = (document.getElementById('dc-old') as HTMLInputElement).value;
-  const v = (document.getElementById('dc-new') as HTMLInputElement).value;
-  if (!new RegExp(`^\\d{${len}}$`).test(v)) return replaceSheet({ ...sh, err: t('Le faux code doit faire {n} chiffres.', { n: len }) });
+  const old = codeValue('dc-old'), v = codeValue('dc-new');
+  if (isPhrase() && weakPhrase(v)) return replaceSheet({ ...sh, err: t('La phrase doit faire au moins {n} caractères, assez variés.', { n: MIN_PHRASE }) });
+  if (!isPhrase() && !new RegExp(`^\\d{${len}}$`).test(v)) return replaceSheet({ ...sh, err: t('Le faux code doit faire {n} chiffres.', { n: len }) });
   if (v === old) return replaceSheet({ ...sh, err: t('Le faux code doit être différent de ton vrai code.') });
   if (!(await store.checkPin(old))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
   try { await store.setDecoy(v, decoyState(), S.state); } catch { return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }

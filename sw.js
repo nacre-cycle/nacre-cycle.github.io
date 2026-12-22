@@ -3,8 +3,9 @@
 const VERSION = 'nacre-dev';
 const FILES = [];
 const OLD = /^nacre-0\.[0-8]\.\d+$/;
-// Les versions d'avant la 0.85 écrivaient sans vérifier : aucune ne doit rester ouverte à côté de la nouvelle.
-const UNSAFE = /^nacre-0\.([0-7]?\d|8[0-4])\.\d+$/;
+// Les versions d'avant la 0.85 écrivaient sans vérifier, et celles d'avant la 0.92 ne connaissent pas les phrases de passe :
+// aucune ne doit rester ouverte à côté de la nouvelle.
+const UNSAFE = /^nacre-0\.([0-8]?\d|9[01])\.\d+$/;
 let migrating = false;
 self.addEventListener('install', (e) => {
   // Fichiers frais du serveur. La nouvelle version attend : l'app propose « Mettre à jour » (jamais de rechargement surprise).

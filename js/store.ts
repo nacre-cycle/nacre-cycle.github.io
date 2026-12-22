@@ -60,7 +60,7 @@ async function transact(keys: string[], f: (now: Record<string, any>) => Change 
 export interface Meta {
   v: 1;
   prot: 'none' | 'pin';
-  pin?: { salt: string; iter: number; wrap: C.Box; len: number };
+  pin?: { salt: string; iter: number; wrap: C.Box; len: number }; // len : nombre de chiffres du code, ou 0 pour une phrase de passe
   bio?: { id: string; salt: string; wrap: C.Box };
   /** Second code (« faux code ») : ouvre un autre carnet, chiffré à part ('blob2').
    * Toujours présent quand il y a un code : rempli au hasard si aucun faux code n'est choisi, pour que la base ne dise pas s'il existe. */
@@ -275,9 +275,14 @@ async function succeeded() {
   if (!meta!.fails && !meta!.lockUntil) return;
   try { await patch((m) => { m.fails = 0; m.lockUntil = 0; }); } catch { meta = { ...meta!, fails: 0, lockUntil: 0 }; }
 }
+/** Chiffres du code, ou 0 si c'est une phrase. */
+const lenOf = (pin: string) => (/^\d{4,6}$/.test(norm(pin)) ? norm(pin).length : 0);
+/** Un même « é » peut s'écrire de deux façons, et certains claviers changent d'eux-mêmes ' en ’, -- en —, ou doublent une espace : on ramène
+ * tout à une seule forme, sinon la bonne phrase serait refusée. NE PLUS CHANGER cette règle : elle fait partie de la clé des carnets existants. */
+export const norm = (pin: string) => pin.normalize('NFKC').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[-\u2010-\u2015]+/g, '-').replace(/\s+/g, ' ').trim();
 /** Ouvre une clé emballée par un code ; null si ce n'est pas le bon. */
 async function unwrap(pin: string, x: { salt: string; iter: number; wrap: C.Box }): Promise<Uint8Array | null> {
-  try { return await C.openBytes(await C.deriveKey(pin, C.unb64(x.salt), x.iter), x.wrap); } catch { return null; }
+  try { return await C.openBytes(await C.deriveKey(norm(pin), C.unb64(x.salt), x.iter), x.wrap); } catch { return null; }
 }
 /** Avant d'ouvrir : une autre copie a pu changer ou retirer le code. false : à recharger. */
 async function refresh() {
@@ -329,14 +334,14 @@ async function rekey(state: State, make: () => Promise<{ m: (old: Meta) => Meta;
   chain = job.catch(() => {});
   return job;
 }
-const wrapPin = async (pin: string, raw: Uint8Array) => { const salt = C.randomBytes(16); return { salt: C.b64(salt), iter: C.PIN_ITER, wrap: await C.seal(await C.deriveKey(pin, salt), raw) }; };
+const wrapPin = async (pin: string, raw: Uint8Array) => { const salt = C.randomBytes(16); return { salt: C.b64(salt), iter: C.PIN_ITER, wrap: await C.seal(await C.deriveKey(norm(pin), salt), raw) }; };
 
 async function rekeyReal(state: State, pin: string, bio: { id: string; salt: string; kek: CryptoKey } | null) {
   await rekey(state, async () => {
     // Le faux code a la longueur du vrai : si elle change, il ne pourrait plus être tapé. On le retire (et on le dit).
-    const keep = !!meta?.alt && decoyOn && meta.pin?.len === pin.length;
+    const keep = !!meta?.alt && decoyOn && meta.pin?.len === lenOf(pin);
     const raw = C.rawKey(), other = keep ? null : await dummy();
-    const p = { ...(await wrapPin(pin, raw)), len: pin.length };
+    const p = { ...(await wrapPin(pin, raw)), len: lenOf(pin) };
     const b = bio ? { id: bio.id, salt: bio.salt, wrap: await C.seal(bio.kek, raw) } : undefined;
     const k = await C.importRaw(raw);
     raw.fill(0);
@@ -352,7 +357,7 @@ async function rekeyReal(state: State, pin: string, bio: { id: string; salt: str
 export async function setPin(state: State, pin: string): Promise<{ bioLost: boolean; decoyLost: boolean }> {
   if (decoy) {
     // Avec le faux code : change le code de l'autre carnet seulement (même longueur, imposée par le clavier du verrou).
-    if (pin.length !== meta?.pin?.len) throw new Error('longueur');
+    if (lenOf(pin) !== meta?.pin?.len) throw new Error('longueur');
     await rekey(state, async () => {
       const raw = C.rawKey(), alt = await wrapPin(pin, raw), k = await C.importRaw(raw);
       raw.fill(0);
@@ -365,8 +370,8 @@ export async function setPin(state: State, pin: string): Promise<{ bioLost: bool
   await rekeyReal(state, pin, bio);
   return { bioLost: had && !bio, decoyLost: hadDecoy && !decoyOn };
 }
-/** Longueur imposée au nouveau code (avec le faux code seulement), ou 0. */
-export const forcedLen = () => (decoy ? meta?.pin?.len || 0 : 0);
+/** Avec le faux code seulement : longueur imposée au nouveau code, ou -1 si ce doit être une phrase. 0 : libre. */
+export const forcedLen = () => (decoy ? meta?.pin?.len || -1 : 0);
 export async function removePin(state: State) {
   if (decoy) return; // avec le faux code, rien ne change la protection du vrai carnet
   await rekey(state, async () => {
@@ -395,7 +400,7 @@ async function putDecoy(state: State, on: boolean, other: { alt: any; blob2: C.B
 }
 /** Même longueur que le vrai code. Le second carnet repart de `fake`. */
 export async function setDecoy(pin: string, fake: State, state: State) {
-  if (!meta?.pin || pin.length !== meta.pin.len) return false;
+  if (!meta?.pin || lenOf(pin) !== meta.pin.len) return false;
   if (decoy) { decoyOn = true; state.decoyOn = true; return true; } // dans l'autre carnet : même apparence, sans effet
   const raw = C.rawKey(), alt = await wrapPin(pin, raw), k2 = await C.importRaw(raw);
   raw.fill(0);

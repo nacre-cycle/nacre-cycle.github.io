@@ -1,5 +1,5 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
-import { S, on, onBack, onInput, view, commit, render, toast } from './app.ts';
+import { S, on, onBack, onInput, onRender, view, commit, render, toast } from './app.ts';
 import { addDays, today, isIso } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong } from './i18n.ts';
@@ -7,6 +7,7 @@ import { modeLabel } from './labels.ts';
 import { HORMONAL, type Contra, type Mode } from './model.ts';
 import { CONTRAS, contraBody, modeHelp } from './settings.ts';
 import { bg } from './today.ts';
+import { codeInput, codeValue, isPhrase } from './codefield.ts';
 import * as store from './store.ts';
 import { currentMinor } from './changelog.ts';
 import { freshenDecoy } from './safety.ts';
@@ -19,7 +20,7 @@ let forgot = false;
 
 view('lock', () => {
   const m = store.getMeta();
-  const len = m?.pin?.len || 4;
+  const len = m?.pin?.len || 4, phrase = isPhrase();
   const wait = store.lockedFor();
   const discreet = localStorage.getItem('nacre-d') === '1';
   if (forgot) {
@@ -35,13 +36,15 @@ view('lock', () => {
   return `${bg()}<div class="lockscreen">
     ${discreet ? '' : '<span class="pearl big" aria-hidden="true"></span>'}
     <h1 style="font-size:22px;margin:0">${discreet ? 'Carnet' : 'Nacre'}</h1>
-    <p style="margin:6px 0 0" class="muted${err || wait ? ' errline' : ''}">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? t('Code incorrect') : t('Tape ton code')}</p>
-    <div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots}</div>
+    <p style="margin:6px 0 0" class="muted${err || wait ? ' errline' : ''}">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? (phrase ? t('Phrase incorrecte') : t('Code incorrect')) : phrase ? t('Tape ta phrase de passe') : t('Tape ton code')}</p>
+    ${phrase ? `<div class="lkphrase">${codeInput('lk-phrase', t('Phrase de passe'), true, `data-enter="lk-open" data-autofocus ${busy || wait ? 'disabled' : ''}`)}
+      <button class="btn" data-a="lk-open" ${busy || wait ? 'disabled' : ''}>${t('Ouvrir')}</button>
+      ${store.hasBio() ? `<button class="btn soft" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}</div>` : `<div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots}</div>
     <div class="keypad">${keys}
       ${store.hasBio() ? `<button class="ghost" data-a="lk-bio" aria-label="${t('Déverrouiller avec le téléphone')}">${icon('finger', 26)}</button>` : '<span></span>'}
       <button class="glass" data-a="lk-key" data-k="0">0</button>
       <button class="ghost" data-a="lk-del" aria-label="${t('Effacer')}">${icon('left', 24)}</button>
-    </div>
+    </div>`}
     <button class="link" style="margin-top:22px;color:var(--ink2)" data-a="lk-forgot">${t('Code oublié ?')}</button>
     <p class="lkfoot">${icon('lock', 14)}<span>${t('Chiffré sur ce téléphone')}</span></p>
   </div>`;
@@ -63,6 +66,15 @@ on('lk-key', async (el) => {
   err = false;
   pin += el.dataset.k;
   if (pin.length < len) return render();
+  return tryOpen();
+});
+on('lk-open', () => {
+  if (busy || store.lockedFor() > 0) return;
+  pin = codeValue('lk-phrase');
+  if (pin) return tryOpen();
+});
+async function tryOpen() {
+  err = false;
   busy = true;
   render();
   let st: any = null;
@@ -70,13 +82,18 @@ on('lk-key', async (el) => {
   if (st) return unlocked(st);
   pin = '';
   err = true;
+  const f = document.getElementById('lk-phrase') as HTMLInputElement | null;
+  if (f) f.value = '';
   try { navigator.vibrate?.([40, 60, 40]); } catch { /* pas de vibreur */ }
   render();
-  if (store.lockedFor() > 0) {
-    clearInterval(waitTimer);
-    waitTimer = setInterval(() => { render(); if (!store.lockedFor()) clearInterval(waitTimer); }, 1000);
-  }
+}
+/** Pendant l'attente, le compte à rebours s'affiche et le champ se débloque à la fin, même si l'app vient d'être rouverte. */
+onRender(() => {
+  if (waitTimer || !S.locked || forgot || store.lockedFor() <= 0) return;
+  waitTimer = setInterval(() => { if (!S.locked || !store.lockedFor()) { clearInterval(waitTimer); waitTimer = 0; } if (S.locked) render(); }, 1000);
 });
+/** App quittée avec une phrase à moitié tapée : on ne la laisse pas dans le champ. */
+document.addEventListener('visibilitychange', () => { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (document.hidden && f) { f.value = ''; f.type = 'password'; } });
 on('lk-del', () => { pin = pin.slice(0, -1); err = false; render(); });
 on('lk-bio', async () => { const st = await store.unlockBio(); if (st) unlocked(st); });
 on('lk-forgot', () => { forgot = true; render(); });
@@ -255,7 +272,8 @@ async function commitOnboarding(d: any) {
   if (HORMONAL.includes(p.contra)) s.settings.fertile = true;
   s.onboarded = true;
   s.settings.seenLog = currentMinor();
-  if (d.pin && !(store.forcedLen() && d.pin.length !== store.forcedLen())) { try { await store.setPin(s, d.pin); } catch { toast(t('Impossible d\'enregistrer sur ce téléphone. Réessaie.')); } }
+  if (d.pin && store.forcedLen() && d.pin.length !== store.forcedLen()) toast(t('Impossible d\'enregistrer sur ce téléphone. Réessaie.'));
+  else if (d.pin) { try { await store.setPin(s, d.pin); } catch { toast(t('Impossible d\'enregistrer sur ce téléphone. Réessaie.')); } }
   commit();
 }
 void CONTRAS;
