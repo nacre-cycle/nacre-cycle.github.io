@@ -30,8 +30,33 @@ on('install', async () => { if (!installEvt) return; installEvt.prompt(); await 
 
 // Recherche dans les réglages : filtre les lignes sans redessiner l'écran (le clavier reste ouvert).
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** Autres mots pour chaque ligne, dans les 6 langues (sans accents) : on cherche « mot de passe », pas « code de verrouillage ». */
+const WORDS: Record<string, string> = {
+  mode: 'enceinte grossesse accouchement fausse couche ivg menopause pregnant pregnancy miscarriage embarazada embarazo gravida gravidez schwanger incinta gravidanza',
+  contra: 'pilule sterilet implant anneau patch diu pill iud ring pastilla pildora anticonceptivo pilula anticoncepcional pille spirale pillola',
+  birth: 'age anniversaire birthday edad idade alter eta',
+  categories: 'symptome humeur poids temperature glaire rapports symptoms weight sintomas peso gewicht stimmung sintomi umore',
+  alerts: 'message alerte sante warnings avisos hinweise avvisi',
+  reminders: 'notification alarme rappel reminder alarm recordatorio notificacion lembrete notificacao notificacoes erinnerung mitteilung promemoria notifica',
+  pin: 'mdp mot de passe password pin code verrou contrasena clave codigo bloqueo senha bloqueio passwort sperre blocco',
+  bio: 'face id empreinte visage fingerprint face huella cara digital rosto fingerabdruck gesicht impronta volto',
+  decoy: 'faux code secret fake falso falscher', 'set-discreet': 'cacher masquer nom icone hide name ocultar nombre esconder nome verstecken verbergen nascondere',
+  autoerase: 'effacer supprimer delete borrar apagar loschen cancellare', wipe: 'effacer supprimer reset delete erase borrar eliminar apagar excluir loschen entfernen cancellare eliminare',
+  export: 'sauvegarde copie nouveau telephone changer backup new phone copia seguridad nuevo telefono backup novo celular sicherung neues handy nuovo telefono',
+  import: 'sauvegarde nouveau telephone recuperer flo clue restore new phone recuperar restaurar wiederherstellen ripristina',
+  csv: 'excel tableur spreadsheet hoja planilha tabelle foglio', report: 'frauenarzt frauenarztin medecin docteur gyneco sage femme pdf imprimer doctor print medico ginecologa imprimir arzt drucken medico stampa',
+  ics: 'calendrier agenda google calendar kalender', partner: 'copain copine mari conjoint partner pareja parceiro compagno', home: 'cartes accueil ecran cards tarjetas inicio cartoes karten startseite schede',
+  urgent: 'pilule oubliee lendemain preservatif urgence missed pill condom emergency olvido preservativo esquecimento camisinha vergessen kondom dimenticanza', plus: 'prix payer abonnement price precio preco preis prezzo',
+};
 onInput('set-q', (el) => {
   const q = norm((el as HTMLInputElement).value.trim());
+  const extra = (row: HTMLElement) => { const k = row.dataset.sheet || row.dataset.a || row.querySelector<HTMLElement>('[data-a]')?.dataset.a || ''; return (WORDS[k] || '') + (k === 'pin' ? ' ' + WORDS.bio : '') + (norm(row.innerText || '').startsWith(norm(t('Langue'))) ? ' anglais espagnol allemand italien portugais traduction language idioma sprache lingua' : norm(row.innerText || '').startsWith(norm(t('Thème'))) ? ' mode nuit sombre noir dark night oscuro escuro dunkel scuro notte' : ''); };
+  const text = (row: HTMLElement) => ' ' + (norm(row.innerText || '') + ' ' + extra(row)).replace(/[^a-z0-9+]+/g, ' ');
+  // La phrase entière d'abord ; sinon chaque mot utile (« changer mon code », « notifications »), sans sa terminaison.
+  const all = [...(el.closest('main') || document).querySelectorAll<HTMLElement>('section.list > .li')].map(text);
+  const ws = q.split(/[^a-z0-9]+/).filter((x) => x.length > 3).map((x) => x.slice(0, Math.max(4, x.length - 2)));
+  const whole = !q || all.some((x) => x.includes(' ' + q)) || !ws.length, most = whole ? 0 : Math.max(...all.map((x) => ws.filter((y) => x.includes(' ' + y)).length));
+  const match = (row: HTMLElement | null) => { if (!row) return false; const x = text(row); return whole ? x.includes(' ' + q) : most > 0 && ws.filter((y) => x.includes(' ' + y)).length === most; };
   const main = el.closest('main') || document;
   let any = false;
   main.querySelectorAll<HTMLElement>('section.list').forEach((sec) => {
@@ -39,7 +64,7 @@ onInput('set-q', (el) => {
     sec.querySelectorAll<HTMLElement>(':scope > .li, :scope > div:not(.li)').forEach((row) => {
       // Les blocs sans titre (sélecteurs sous une ligne) suivent la ligne qui les précède.
       const head = row.classList.contains('li') ? row : (row.previousElementSibling as HTMLElement | null);
-      const hit = !q || norm(head?.innerText || '').includes(q);
+      const hit = !q || match(head);
       row.hidden = !hit;
       if (hit) n++;
     });
@@ -48,7 +73,7 @@ onInput('set-q', (el) => {
     if (title?.classList.contains('section-title')) title.hidden = !n;
     if (n) any = true;
   });
-  main.querySelectorAll<HTMLElement>('.shield, .plusentry').forEach((x) => { x.hidden = !!q; });
+  main.querySelectorAll<HTMLElement>('.shield, .plusentry').forEach((x) => { x.hidden = !!q && !(x.dataset.sheet === 'plus' && ('nacre+ ' + WORDS.plus).includes(q)); if (q && !x.hidden) any = true; });
   const none = main.querySelector<HTMLElement>('.setq-none');
   if (none) none.hidden = any;
 });
@@ -126,6 +151,7 @@ screen('settings', () => {
   <section class="list glass">
     ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
     ${li('book', t('Bibliothèque'), t('Articles : cycle, douleurs, contraception, grossesse…'), 'data-a="open" data-sheet="library"')}
+    ${li('sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-a="open" data-sheet="urgent"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
     ${li('heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-a="open" data-sheet="info" data-page="help"')}
@@ -163,7 +189,7 @@ export const modeHelp = (m: Mode) => ({
 sheetView('mode', () => {
   const p = S.state.profile;
   const extra = p.mode === 'pregnancy'
-    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change">`
+    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change"><button class="btn soft" data-a="m-set" data-v="standard" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
          ${p.loss ? '' : `<div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`}
@@ -358,7 +384,8 @@ on('al-tog', (el) => commit((s) => {
 sheetView('reminders', () => {
   const r = S.state.settings.remind;
   const mine = (S.state.settings.myRem || []).length;
-  return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Tu peux aussi activer les notifications, plus bas.')}</p>
+  return `<h2>${t('Rappels')}</h2><p class="muted">${t('Ils s\'affichent dans l\'app, à l\'ouverture. Pour en recevoir aussi sur ton téléphone, active les notifications.')}</p>
+  ${notifSection()}
   <section class="list glass" style="margin-top:12px"><button class="li" data-a="open" data-sheet="myrem">${icon('bell')}<span class="lt"><b>${t('Mes rappels')}</b><small>${mine ? tn(mine, '{n} rappel personnalisé', '{n} rappels personnalisés') : t('Rendez-vous, médicament, test… à toi de choisir')}</small></span>${icon('chev', 18, 'chev')}</button></section>
   <section class="list glass" style="margin-top:12px">
     <div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
@@ -371,7 +398,6 @@ sheetView('reminders', () => {
     <div class="li"><span class="lt"><b>${t('Noter ma journée')}</b><small>${t('Un rappel chaque jour, par notification seulement')}</small></span>${sw('rm', r.daily, 'data-k="daily"')}</div>
     <div class="li"><span class="lt"><b>${t('Sauvegarde mensuelle')}</b><small>${t('Recommandé : c\'est ton seul filet de sécurité')}</small></span>${sw('rm', r.export, 'data-k="export"')}</div>
   </section>
-  ${notifSection()}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | 'export' | 'contra' | 'habits' | 'strings' | 'breast' | 'daily'; s.settings.remind[k] = !s.settings.remind[k]; }));
@@ -396,7 +422,7 @@ sheetView('pin', (sh) => {
   <div style="margin-top:14px">${codeInput('pin-in', titles[step], ph, 'data-enter="pin-next" data-autofocus')}</div>
   ${sh.err ? `<p class="small" style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="pin-next">${t('Continuer')}</button>
-  ${step === 'new' ? `<button class="link" style="margin-top:12px" data-a="pin-kind">${ph ? t('Plutôt un code à chiffres') : t('Plutôt une phrase de passe (bien plus sûre)')}</button>${ph ? '' : `<p class="small" style="margin:4px 0 0">${t('Un code court arrête une personne curieuse. Une phrase résiste bien mieux à un ordinateur qui aurait copié ton téléphone.')}</p>`}` : ''}`;
+  ${step === 'new' ? `<button class="link" style="margin-top:12px" data-a="pin-kind">${ph ? t('Plutôt un code à chiffres') : t('Plutôt une phrase de passe (bien plus sûre)')}</button><p class="small" style="margin:8px 0 0">${t('Si tu l\'oublies, personne ne pourra le retrouver, même nous : tes données seront perdues, sauf si tu as une sauvegarde ou le déverrouillage avec le téléphone.')}</p>` : ''}`;
 });
 on('pin-step', (el) => replaceSheet({ type: 'pin', step: el.dataset.step }));
 on('pin-kind', () => { const sh = S.sheets[S.sheets.length - 1]; replaceSheet({ type: 'pin', step: 'new', phrase: !(sh.phrase ?? isPhrase()) }); });

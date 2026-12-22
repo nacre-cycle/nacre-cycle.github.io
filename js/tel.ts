@@ -1,4 +1,4 @@
-// Appeler tout de suite, en un geste : le 15 (en français) et le 112.
+// Appeler tout de suite, en un geste : le 15 et le 112 (en portugais du Brésil : 192 ; en anglais : 112 ou 911).
 import { icon } from './icons.ts';
 import { getLang, t } from './i18n.ts';
-export const telBtns = () => ['15', '112'].filter((n) => n !== '15' || getLang() === 'fr').map((n) => `<a class="btn soft tel-btn" href="tel:${n}">${icon('phone', 18)} ${t('Appeler le {n}', { n })}</a>`).join('');
+export const telBtns = () => (({ fr: ['15', '112'], pt: ['192'], en: ['112', '911'] } as Record<string, string[]>)[getLang()] || ['112']).map((n) => `<a class="btn soft tel-btn" href="tel:${n}">${icon('phone', 18)} ${t('Appeler le {n}', { n })}</a>`).join('');

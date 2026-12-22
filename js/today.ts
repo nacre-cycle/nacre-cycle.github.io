@@ -8,7 +8,7 @@ import { whatsNewCard } from './changelog.ts';
 import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
-import { S, on, view, commit, openSheet, toast } from './app.ts';
+import { S, on, offerUndo, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp } from './i18n.ts';
@@ -156,11 +156,11 @@ function nextCard() {
     return `<section class="card glass"><p class="eyebrow">${t('Traitement hormonal')}</p><h3>${t('Pas de prévision pour l\'instant')}</h3><p class="muted">${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${t('la testostérone n\'est pas une contraception. Une grossesse reste possible en cas de rapport pénis-vagin, même sans règles.')}</p><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
   }
   if (a.kind === 'suppressed') {
-    return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Avec ta contraception, les saignements peuvent être imprévisibles. Tu peux quand même les noter, pour toi ou pour une consultation.')}</p>${['pill', 'ring', 'patch'].includes(S.state.profile.contra) && !S.state.profile.regimen ? `<p class="small" style="margin-top:8px">${t('Ta contraception a une semaine de pause ? Indique-le, et Nacre te dira quand tombe ton saignement.')} <button class="link" data-a="open" data-sheet="contra">${t('Ma contraception')}</button></p>` : ''}</section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Prévisions')}</p><h3>${t('Pas de prévision avec ta contraception')}</h3><p class="muted">${t('Avec ta contraception, les saignements peuvent être imprévisibles. Tu peux quand même les noter, pour toi ou pour une consultation.')}</p>${['pill', 'ring', 'patch'].includes(S.state.profile.contra) && !S.state.profile.regimen ? `<p class="small" style="margin-top:8px">${t('Ta contraception a une semaine de pause ? Indique-le, et Nacre te dira quand tombe ton saignement.')} <button class="link" data-a="open" data-sheet="contra">${t('Ma contraception')}</button></p>` : ''}${S.state.profile.contra === 'pill' ? `<button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button>` : ''}</section>`;
   }
   if (a.kind === 'pregnancy') {
     const ref = a.pregRef;
-    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé depuis le premier jour de tes dernières règles (40 semaines). En France, on compte une semaine de plus : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : '';
+    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé depuis le premier jour de tes dernières règles (40 semaines). En France, on compte une semaine de plus : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${T}" data-in="m-preg" data-on="change"><p class="small" style="margin:6px 0 12px">${t('Nacre pourra alors afficher la semaine de grossesse et le terme estimé.')}</p>`;
     return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p>${due}<h3>${t('Prévisions en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. Si tu saignes ou si tu as une douleur forte, demande un avis médical sans attendre.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
   // Date connue mais mode déjà changé : pendant 6 semaines, cette carte reste plus juste que « Pas encore de prévision ».
@@ -173,7 +173,7 @@ function nextCard() {
   }
   if (a.paused && a.kind === 'none') return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${a.lossAt === a.paused ? t('Après la fin d\'une grossesse, les règles reviennent souvent en 4 à 8 semaines.') : S.state.profile.contraPrev === 'injection' ? t('Après une injection, le retour des règles peut prendre jusqu\'à un an.') : t('Après l\'arrêt d\'une contraception hormonale, le retour des règles peut prendre quelques semaines, parfois quelques mois.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')} ${t('Une grossesse est possible avant leur retour.')}</p></section>`;
   if (a.kind === 'none' || !a.next) {
-    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" aria-label="${t('Quand as-tu commencé ta plaquette actuelle ?')}" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p></section>`;
+    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" aria-label="${t('Quand as-tu commencé ta plaquette actuelle ?')}" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p>${S.state.profile.contra === 'pill' ? `<button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button>` : ''}</section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas encore de prévision')}</h3><p class="muted">${t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.')}</p></section>`;
   }
   if (a.inPeriod) {
@@ -371,20 +371,23 @@ on('q-copy', () => {
 const touch = (d: string) => { S.state.days[d] = { ...(S.state.days[d] || {}), u: Date.now() }; return S.state.days[d]; };
 
 function periodStart() {
-  const T = today();
+  const T = today(), snap = JSON.stringify(S.state);
   commit((s) => {
     const d = touch(T);
     if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
     delete s.periodDone;
     if (s.profile.mode === 'pregnancy') return;
   });
-  toast(t('C\'est noté. Prends soin de toi.'));
+  offerUndo(snap, t('C\'est noté. Prends soin de toi.')); // un appui par erreur se reprend tout de suite
 }
 on('ptest-off', () => commit((s) => { s.settings.ptestOff = S.a.ptest || undefined; }));
 on('period-start', periodStart);
 on('flow-today', (el) => {
   const T = today();
-  commit(() => { const d = touch(T); d.flow = el.dataset.flow as Flow; delete d.auto; });
+  // Toucher le flux déjà choisi l'enlève, comme dans la fiche du jour.
+  const snap = JSON.stringify(S.state), off = S.state.days[T]?.flow === el.dataset.flow;
+  commit((s) => { const d = touch(T), f = el.dataset.flow as Flow; if (off) delete d.flow; else d.flow = f; delete d.auto; if (isEmptyDay(d)) delete s.days[T]; });
+  if (off) offerUndo(snap, t('Flux retiré pour aujourd\'hui.'));
 });
 on('period-end', () => openSheet({ type: 'endday' }));
 on('period-start-close', () => { S.sheets = []; periodStart(); });

@@ -152,6 +152,7 @@ on('im-open', async () => {
   }
 });
 on('im-restore', (el) => {
+  S.ob.restored = true; // première ouverture : une vraie sauvegarde contient déjà les réponses
   const st: State = S.sheets[S.sheets.length - 1].state;
   const snap = JSON.stringify(S.state);
   if (el.dataset.v === 'replace') {

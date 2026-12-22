@@ -1,5 +1,5 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
-import { S, on, onBack, onInput, onRender, view, commit, render, toast } from './app.ts';
+import { dropUndo, S, on, onBack, onInput, onRender, view, commit, render, toast } from './app.ts';
 import { addDays, today, isIso } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong } from './i18n.ts';
@@ -116,7 +116,8 @@ document.addEventListener('keydown', (e) => {
 /** La situation d'abord : on ne demande ensuite que ce qui a un sens (pas de durée de cycle ni de contraception à une personne enceinte,
  * pas de dernières règles juste après un accouchement). */
 const stepsFor = (m?: Mode) => ['welcome', 'situation', 'last', 'durations', 'contra', 'age', 'lock', 'done'].filter((x) =>
-  !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')));
+  !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')
+    || (m !== 'pregnancy' && (x === 'last' || x === 'durations') && Object.values(S.state.days).some((d) => d.flow)))); // historique importé : déjà connu
 
 view('onboarding', () => {
   const dr = S.ob.draft, STEPS = stepsFor(dr.mode);
@@ -169,7 +170,7 @@ view('onboarding', () => {
       <select class="field" style="margin-top:16px" data-in="ob-age" data-on="change" aria-label="${t('Année de naissance')}"><option value="">${t('Je préfère ne pas le dire')}</option>${Array.from({ length: 60 }, (_, i) => y - 9 - i).map((v) => `<option ${dr.birthYear === v ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
   }
   if (step === 'lock') {
-    body = `<h1>${t('Protéger Nacre par un code ?')}</h1><p class="muted">${t('Recommandé : ton code protège la clé de chiffrement de tes données. Tu peux aussi le faire plus tard dans les réglages.')}</p>
+    body = `<h1>${t('Protéger Nacre par un code ?')}</h1><p class="muted">${t('Recommandé : ton code protège la clé de chiffrement de tes données. Tu peux aussi le faire plus tard dans les réglages.')}</p><p class="small">${t('Si tu l\'oublies, personne ne pourra le retrouver, même nous : tes données seront perdues, sauf si tu as une sauvegarde ou le déverrouillage avec le téléphone.')}</p>
       <label class="lab" for="ob-pin">${t('Code de 4 à 6 chiffres')}</label>
       <input class="field" id="ob-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center">
       <label class="lab" for="ob-pin2">${t('Confirme le code')}</label>
@@ -201,7 +202,17 @@ const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.s
 const toTitle = () => { const h = document.querySelector<HTMLElement>('.ob h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 on('ob-next', next);
 on('ob-skip', next);
-on('ob-restore', () => { S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
+// Première ouverture : seule une sauvegarde de Nacre contient déjà les réponses. Fiche fermée, ou historique venu d'une autre app :
+// on revient aux questions, sinon contraception et grossesse ne seraient jamais demandées.
+let restoring = false;
+onRender(() => {
+  if (!restoring || S.sheets.length) return;
+  restoring = false;
+  if (!S.state.onboarded || S.ob.restored) return;
+  S.state.onboarded = false; S.tab = 'today'; S.ob.step = Object.keys(S.state.days).length ? 1 : 0;
+  dropUndo(); setTimeout(render, 0);
+});
+on('ob-restore', () => { restoring = true; S.state.onboarded = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
 onInput('ob-last', (el) => {
   // 0.70.51 : une date tapée dans le futur (le max du champ n'est pas toujours appliqué au clavier) était acceptée.
   const v = (el as HTMLInputElement).value;

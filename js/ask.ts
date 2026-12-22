@@ -13,6 +13,7 @@ import { actLabel, prodLabel } from './more.ts';
 import { dropDetail, impactLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
+import { careFix, careHtml, careOf, tidy } from './care.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
 const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
@@ -72,7 +73,12 @@ const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customM
 // L'analyseur et son vocabulaire (6 langues) ne sont chargés qu'à l'ouverture de la fiche : l'app démarre plus vite.
 let say: typeof import('./say.ts') | null = null;
 const loadSay = () => { if (!say) import('./say.ts').then((m) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => toast(t('Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.'))); };
-const read = (q: string): Said => say!.understand(q, getLang(), today(), own(S.state));
+const read = (q: string): Said => {
+  const r = careFix(q, say!.understand(tidy(q), getLang(), today(), own(S.state)), addDays(today(), -1), today());
+  // « J'ai plus mes règles depuis 3 mois » : une question sur le retard, même sans point d'interrogation.
+  if (!r.ask && !r.days.length && getLang() === 'fr' && /(?<![a-z])(?:pas|plus|jamais) (?:eu )?(?:mes|de) r[eèé]gles?(?![a-z])/i.test(tidy(q))) r.ask = { k: 'late' };
+  return r;
+};
 
 /* ---------- Réponses ---------- */
 const ans = (title: string, text: string, link = '') => `<section class="card glass say-ans" role="status"><h3>${title}</h3><p class="muted" style="margin:0">${text}</p>${link}</section>`;
@@ -225,7 +231,7 @@ sheetView('say', (sh) => {
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans intelligence artificielle ni connexion. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
-    const said = read(q), off: string[] = sh.off || [];
+    const said = read(q), off: string[] = sh.off || [], care = careHtml(q, said);
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -241,10 +247,10 @@ sheetView('say', (sh) => {
     const entry = bs.length ? `<section class="card glass say-card"><p class="eyebrow">${t('Compris. À noter ?')}</p>${groups}<button class="btn" data-a="say-save" ${keep.length ? '' : 'disabled'}>${t('Noter')}</button>
       <button class="say-note" data-a="say-note" role="switch" aria-checked="${!!sh.note}"><span class="switch" aria-hidden="true" aria-checked="${!!sh.note}"></span><span>${t('Garder aussi ma phrase en note')}</span></button></section>`
       : known ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
-    const reply = said.ask ? answer(said.ask) : '';
-    const more = (said.question || said.words.length <= 3) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
-    const lost = !entry && !reply && !more ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
-    body = reply + entry + more + lost;
+    const reply = said.ask && !care ? answer(said.ask) : '';
+    const more = !(care && !careOf(q).includes('between')) && (said.question || said.words.length <= 3) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
+    const lost = !care && !entry && !reply && !more ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
+    body = care + reply + entry + more + lost;
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>`;
 });

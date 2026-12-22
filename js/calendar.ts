@@ -230,6 +230,7 @@ screen('history', () => {
     </div>
     <p class="section-title" role="heading" aria-level="2">${t('Santé et rendez-vous')}</p><div class="tiles">
     ${tile('consult', 'info', t('Quand consulter ?'), (() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler'); })())}
+    ${tile('report', 'print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'))}
     ${tile('visits', 'file', t('Carnet de consultation'), t('Mes questions, ce qu\'on m\'a dit'), true)}
     ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
     ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
@@ -281,7 +282,6 @@ screen('history', () => {
   <p class="section-title" role="heading" aria-level="2">${t('Garder une trace')}</p>
   <section class="list glass">
     <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="report">${icon('print')}<span class="lt"><b>${t('Rapport pour ma consultation')}</b><small>${t('Résumé imprimable ou en PDF')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="alertlog">${icon('bell')}<span class="lt"><b>${t('Journal des alertes')}</b><small>${tn(s.alerts.log.length, '{n} message', '{n} messages')}</small></span>${icon('chev', 18, 'chev')}</button>
   </section>`;

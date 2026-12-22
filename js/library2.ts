@@ -120,6 +120,7 @@ export const libPages2: Record<string, () => string> = {
     P(t('La tristesse, la colère ou le sentiment de vide sont des réactions normales, même très tôt dans la grossesse. Ton ou ta partenaire peut aussi en souffrir. En France, depuis 2024, l\'arrêt de travail après une fausse couche est indemnisé sans jour de carence, avec un formulaire prévu pour cela : demande-le. Un soutien psychologique peut t\'être proposé : n\'hésite pas à le demander.'))),
 
   ec: () => page(t('La contraception d\'urgence'),
+    `<button class="btn soft" data-a="open" data-sheet="urgent" data-what="sex">${t('Répondre à quelques questions')}</button>` +
     P(t('Après un rapport sans contraception, ou si ta contraception a pu échouer (oubli de pilule, préservatif qui a craqué), une contraception d\'urgence peut éviter une grossesse. <b>Plus elle est prise tôt, plus elle est efficace.</b>')) +
     H(t('Les trois possibilités')) +
     UL([

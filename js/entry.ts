@@ -1,7 +1,7 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
 import { inLochia } from './cycles.ts';
 import { pbacBlock } from './flow.ts';
-import { dropUndo, S, on, onInput, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
+import { dropUndo, offerUndo, S, on, onInput, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum } from './i18n.ts';
@@ -104,7 +104,7 @@ sheetView('day', (sh) => {
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
     <textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" aria-labelledby="sec-note" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
     <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
-    ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button></div>`}
+    ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button>${d.flow && d.flow !== 'spotting' ? `<br><button class="link" data-a="cal-fix">${t('Modifier mes règles')}</button>` : ''}</div>`}
     <div class="dfoot"><button class="btn" data-a="sheet-close">${t('Terminé')}${nNoted ? ` <span class="dcount">${nNoted}</span>` : ''}</button></div>`;
 });
 
@@ -283,7 +283,7 @@ sheetView('startday', () => {
   <button class="btn" data-a="start-pick">${t('Valider')}</button>`;
 });
 function markStart(date: string) {
-  const T = today();
+  const T = today(), snap = JSON.stringify(S.state);
   commit((s) => {
     const d = { ...(s.days[date] || {}) };
     if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
@@ -295,7 +295,7 @@ function markStart(date: string) {
     if (diff(date, T) < len) for (let x = addDays(date, 1); x <= T; x = addDays(x, 1)) if (!s.days[x]?.flow) s.days[x] = { ...(s.days[x] || {}), flow: 'medium', auto: true, u: Date.now() };
   });
   closeSheet();
-  toast(t('C\'est noté.'));
+  offerUndo(snap, t('C\'est noté.'));
 }
 on('start-at', (el) => markStart(el.dataset.v!));
 on('start-pick', () => {
