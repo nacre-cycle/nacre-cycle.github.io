@@ -2488,5 +2488,6 @@ const d: Record<string, string> = {
   "Code enregistré. Ton faux code a été retiré, car il doit ressembler au vrai : choisis-en un nouveau.": "Code gespeichert. Dein falscher Code wurde entfernt, weil er dem echten ähneln muss: Wähle einen neuen.",
   "Afficher ce que je tape": "Eingabe anzeigen",
   "Nouveau : une phrase de passe à la place du code, bien plus difficile à deviner (Réglages, Code de verrouillage).": "Neu: eine Passphrase statt des Codes, viel schwerer zu erraten (Einstellungen, Sperrcode).",
+  "Import de Flo, Clue et drip bien plus complet : intensité du flux jour par jour, symptômes, humeurs, tests, glaire, température et notes. Mensinator et Peri sont aussi acceptés.": "Viel vollständigerer Import aus Flo, Clue und drip: Blutungsstärke Tag für Tag, Symptome, Stimmungen, Tests, Zervixschleim, Temperatur und Notizen. Auch Mensinator und Peri werden akzeptiert.",
 };
 export default d;

@@ -3,6 +3,7 @@
 // (on cherche des dates et des indications de saignement), et un résumé est montré avant de valider.
 import { addDays, diff, isIso, today } from './core.ts';
 import { FLOW_RANK, type Day, type Flow } from './model.ts';
+import { DRIP, floText, knownFormat, toDay } from './formats.ts';
 import { csvRecords, isNacreCsv, readNacreCsv } from './csv.ts';
 
 export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number; /** Dates lues dans l'autre ordre (jour/mois), quand le fichier ne permet pas de trancher. */ alt?: ImportResult; sample?: string; mf?: boolean; /** Jours écartés (dates futures ou impossibles). */ lost?: number }
@@ -83,12 +84,14 @@ export function toFlow(v: unknown, dripScale = false): Flow | null {
 const put = (days: Record<string, Day>, d: string, patch: Day) => {
   const cur = days[d] || {};
   if (patch.flow && cur.flow && FLOW_RANK[cur.flow] >= FLOW_RANK[patch.flow]) delete patch.flow;
-  days[d] = { ...cur, ...patch, sym: [...new Set([...(cur.sym || []), ...(patch.sym || [])])].filter(Boolean) };
-  if (!days[d].sym?.length) delete days[d].sym;
+  const out: Day = { ...cur, ...patch };
+  for (const k of ['sym', 'mood', 'painAreas', 'prod', 'tags'] as const) { const l = [...new Set([...(cur[k] || []), ...(patch[k] || [])])].filter(Boolean); if (l.length) out[k] = l; else delete out[k]; }
+  if (cur.note && patch.note && cur.note !== patch.note) out.note = `${cur.note}\n${patch.note}`; // plusieurs notes le même jour
+  days[d] = out;
 };
 
 const SYM_MAP: [RegExp, string][] = [
-  [/cramp/, 'cramps'], [/head/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne|skin/, 'acne'],
+  [/cramp/, 'cramps'], [/head/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne/, 'acne'],
   [/fatigue|tired|exhaust/, 'fatigue'], [/diarr/, 'diarrhea'], [/constip/, 'constipation'], [/digest|gas\b|stomach/, 'digestive'], [/crav/, 'cravings'], [/back/, 'backache'], [/nause/, 'nausea'],
   [/dizz|vertig/, 'dizziness'], [/migrain/, 'migraine'], [/insomn|sleepless/, 'insomnia'], [/oily/, 'oilyskin'], [/hair.?loss/, 'hairloss'], [/hot.?flash|hot.?flush/, 'hotflash'], [/appetite/, 'appetite'],
 ];
@@ -103,6 +106,8 @@ const symOf = (v: unknown): string[] => {
 };
 
 /* ---------- CSV (drip et générique) ---------- */
+/** Mêmes tables, en-têtes en minuscules (comme les colonnes lues). */
+const DRIP_COL = Object.fromEntries(Object.entries(DRIP).map(([k, v]) => [k.toLowerCase(), Object.fromEntries(Object.entries(v).map(([a, b]) => [a.toLowerCase(), b]))]));
 function parseCsv(text: string): ImportResult {
   const body = text.replace(/^\uFEFF/, ''), first = body.trimStart().split(/\r?\n/, 1)[0] || '';
   const count = (c: string) => first.split(c).length;
@@ -125,21 +130,26 @@ function parseCsv(text: string): ImportResult {
     const d = toDate(c[iDate]);
     if (!d) continue;
     const patch: Day = {};
-    if (iFlow >= 0 && c[iFlow] !== '' && c[iNoFlow] !== 'true') {
+    const yes = (i: number) => i >= 0 && /^(true|vrai|wahr|1)$/i.test(c[i] || ''); // un tableur réécrit parfois « TRUE »
+    if (iFlow >= 0 && c[iFlow] !== '') {
       const f = toFlow(c[iFlow], drip);
-      if (f) patch.flow = f;
+      if (f) patch.flow = yes(iNoFlow) ? 'spotting' : f; // drip : saignement exclu du cycle = traces de sang
     }
     if (iTemp >= 0 && c[iTemp]) {
       const t = toC(parseFloat(c[iTemp].replace(',', '.')));
-      if (okTemp(t)) { patch.temp = t; if (c[iNoTemp] === 'true') patch.tempOut = true; }
+      if (okTemp(t)) { patch.temp = t; if (yes(iNoTemp)) patch.tempOut = true; }
     }
     if (iNote >= 0 && c[iNote]) patch.note = c[iNote];
-    if (iPain >= 0) {
-      const sy = head.map((h, i) => (/^pain\./.test(h) && c[i] === 'true' ? h.slice(5) : '')).filter(Boolean);
-      const s = symOf(sy);
-      if (s.length) patch.sym = s;
-    }
     if (Object.keys(patch).length) put(days, d, patch);
+    if (drip) {
+      const on = (h: string) => yes(head.indexOf(h.toLowerCase()));
+      head.forEach((h, k) => { const p = /\.(value|feeling|texture)$/.test(h) ? (h.startsWith('bleeding') ? null : DRIP_COL[h]?.[c[k]]) : yes(k) ? DRIP_COL.true[h] : null; if (p) put(days, d, toDay(p)); });
+      head.forEach((h, k) => { if (/\.note$/.test(h) && c[k]) put(days, d, { note: c[k] }); }); // notes de température, d'humeur… après la note du jour
+      if (on('sex.condom')) put(days, d, { sex: 'protected' }); else if (on('sex.partner') && on('sex.none')) put(days, d, { sex: 'unprotected' });
+    } else if (iPain >= 0) {
+      const s = symOf(head.map((h, i) => (/^pain\./.test(h) && yes(i) ? h.slice(5) : '')).filter(Boolean));
+      if (s.length) put(days, d, { sym: s });
+    }
   }
   return summary(drip ? 'drip' : 'csv', days);
 }
@@ -200,6 +210,8 @@ function parseJson(data: any): ImportResult {
     for (let i = 0; i < keys.length; i++) if (typeof node[keys[i]] === 'object') visit(node[keys[i]], depth + 1, under + '/' + keys[i]);
     void lk;
   };
+  const known = knownFormat(data, toDate, symOf);
+  if (known) { for (const [d, x] of known.days) put(days, d, x); return summary(known.source, days); }
   visit(data, 0);
   for (const [s, e] of ranges) for (let d = s; d <= e; d = addDays(d, 1)) put(days, d, { flow: 'medium' });
   return summary(Object.keys(days).length ? source : 'unknown', days);
@@ -207,7 +219,7 @@ function parseJson(data: any): ImportResult {
 
 export function summary(source: ImportResult['source'], days: Record<string, Day>): ImportResult {
   const all = Object.keys(days).length;
-  for (const d of Object.keys(days)) if (!isIso(d) || d > addDays(today(), 1)) delete days[d]; // une prévision d'une autre app n'est pas une saisie
+  for (const d of Object.keys(days)) if (!isIso(d) || d > today()) delete days[d]; // une prévision d'une autre app n'est pas une saisie
   const periodDays = Object.values(days).filter((x) => x.flow && x.flow !== 'spotting').length;
   return { source, days, periodDays, otherDays: Object.keys(days).length - periodDays, lost: all - Object.keys(days).length };
 }
@@ -248,6 +260,8 @@ function parseText(t: string, name: string): ImportResult {
     try { data = JSON.parse(t); } catch { ok = false; } // JSON abîmé : on tente encore le tableau CSV
     if (ok) return parseJson(data);
   }
+  const txt = floText(t, toDate);
+  if (txt) { const days: Record<string, Day> = {}; for (const [d, x] of txt.days) put(days, d, x); return summary(days && Object.keys(days).length ? 'flo' : 'unknown', days); }
   if (/\.(csv|txt)$/i.test(name) || /[,;\t]/.test(t.split('\n')[0])) return parseCsv(t);
   throw new Error('format');
 }

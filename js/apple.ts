@@ -58,7 +58,7 @@ export function appleLine(line: string, days: Record<string, Day>): boolean {
   if (type === 'CervicalMucusQuality') { const m = MUCUS[v]; if (!m) return false; d().mucus = m; return true; }
   if (/NotPresent|NoChange/.test(v)) return false;
   if (type === 'NightSweats') { d().night = true; return true; }
-  const k = SYM[type];
+  const k = type === 'AppetiteChanges' && /Decreased/.test(v) ? undefined : SYM[type]; // « appétit » de Nacre : en hausse
   if (!k) return false;
   const x = d();
   x.sym = [...new Set([...(x.sym || []), k])];

@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.93', [t('Import de Flo, Clue et drip bien plus complet : intensité du flux jour par jour, symptômes, humeurs, tests, glaire, température et notes. Mensinator et Peri sont aussi acceptés.')]],
   ['0.92', [t('Nouveau : une phrase de passe à la place du code, bien plus difficile à deviner (Réglages, Code de verrouillage).')]],
   ['0.91', [t('Plus lisible et plus facile à utiliser : textes plus contrastés sur les boutons choisis, texte jusqu\'à 175 %, messages et erreurs mieux lus par un lecteur d\'écran, « Annuler » affiché plus longtemps.'), t('Jour de douleur forte : appeler le 15 ou le 112 en un geste.')]],
   ['0.90', [t('Les analyses n\'affirment plus rien que le hasard pourrait expliquer : « Ce qui va avec quoi », « Courbes » et « Analyse par symptôme » montrent moins de choses, mais des choses vraies. Un jour non noté n\'est plus pris pour un jour sans douleur.'), t('Imports plus sûrs : dates américaines, tableur français, fichiers en plusieurs parties, règles en cours et saignements longs.')]],

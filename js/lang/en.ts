@@ -2488,5 +2488,6 @@ const d: Record<string, string> = {
   "Code enregistré. Ton faux code a été retiré, car il doit ressembler au vrai : choisis-en un nouveau.": "Passcode saved. Your decoy code was removed because it must look like the real one: choose a new one.",
   "Afficher ce que je tape": "Show what I type",
   "Nouveau : une phrase de passe à la place du code, bien plus difficile à deviner (Réglages, Code de verrouillage).": "New: a passphrase instead of the passcode, much harder to guess (Settings, Passcode).",
+  "Import de Flo, Clue et drip bien plus complet : intensité du flux jour par jour, symptômes, humeurs, tests, glaire, température et notes. Mensinator et Peri sont aussi acceptés.": "Much more complete import from Flo, Clue and drip: day-by-day flow, symptoms, moods, tests, cervical mucus, temperature and notes. Mensinator and Peri are accepted too.",
 };
 export default d;

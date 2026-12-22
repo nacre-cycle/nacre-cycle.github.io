@@ -12,7 +12,8 @@ const { parseImport, decodeText, dateOrder, joinResults, parseMany } = await imp
 const { csvText } = await import('../js/csv.ts');
 let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.error('ÉCHEC : ' + m); } };
-const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m} (${JSON.stringify(a)} au lieu de ${JSON.stringify(b)})`);
+const same = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v));
+const eq = (a, b, m) => ok(same(a) === same(b), `${m} (${JSON.stringify(a)} au lieu de ${JSON.stringify(b)})`);
 let seed = 7; const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const T = '2026-12-20'; setToday(T);
 const SY = ['headache', 'bloating', 'fatigue', 'acne', 'backache'], MO = ['calm', 'irritable', 'sad', 'happy'], TG = ['café', 'alcool', 'télétravail'];
@@ -80,7 +81,7 @@ eq(flow(parseImport(JSON.stringify({ periods: [{ start_date: '2026-03-01', end_d
 eq(parseImport(JSON.stringify([{ date: '2026-03-02', period: 'heavy', temperature: 97.7 }])).days['2026-03-02'].temp, 36.5, 'température en °F');
 eq(parseImport(JSON.stringify([{ date: '2026-03-02', period: 'heavy', temperature: 365 }])).days['2026-03-02'].temp, undefined, 'température impossible');
 const drip = parseImport('date,bleeding.value,bleeding.exclude,temperature.value,temperature.exclude,temperature.note,note.value\n2026-01-03,2,false,38.4,true,fièvre,"ligne 1\nligne 2"\n', 'drip.csv').days['2026-01-03'];
-eq([drip.note, drip.tempOut, drip.flow], ['ligne 1\nligne 2', true, 'medium'], 'drip : note sur deux lignes, mesure exclue');
+eq([drip.note, drip.tempOut, drip.flow], ['ligne 1\nligne 2\nfièvre', true, 'medium'], 'drip : notes réunies, mesure exclue');
 const mine = { '2026-03-01': { flow: 'medium', sym: ['cramps'], sleepH: 7, note: 'Très mal « ça passe »' }, '2026-03-14': { mood: ['calm'], temp: 36.6 } }, csv = csvText(mine, { notes: true });
 eq(parseImport(csv, 'nacre.csv').days, mine, 'CSV Nacre : aller-retour');
 eq(parseImport(csv.replace('2026-03-01', '01/03/2026').replace('2026-03-14', '14/03/2026').replace(/,/g, ';'), 'nacre.csv').days, mine, 'CSV Nacre réenregistré par un tableur français');
@@ -90,5 +91,26 @@ const u16 = new Uint8Array(2 + csv.length * 2); u16.set([0xff, 0xfe]); [...csv.s
 eq(Object.keys(parseImport(decodeText(u16.slice(0, 2 + (csv.length - 1) * 2).buffer), 'x.csv').days).length, 2, 'fichier UTF-16');
 eq(Object.keys(joinResults([parseImport('date,flow\n2026-03-01,heavy', 'a.csv'), parseImport('[{"date":"2026-03-01","symptoms":["cramps"]},{"date":"2026-03-09","symptoms":["headache"]}]')]).days['2026-03-01']).sort(), ['flow', 'sym'], 'deux fichiers dans un ZIP : réunis');
 eq(csvText({ '2026-03-01': { sym: ['a|b'] } }, { notes: false }).includes('a|b'), false, 'symptôme personnel contenant « | »');
+/* Formats des autres apps, d'après le code public d'outils qui les lisent (dates inventées) */
+{
+  const j = (o, f = 'x.json') => parseImport(JSON.stringify(o), f).days, ev = (category, subcategory, day, x = {}) => ({ category, subcategory, date: day + ' 23:30:00.0', local_date: day + ' 23:30:00.0', ...x });
+  const cyc = (s, e, i) => ({ period_start_date: s + ' 00:00:00.0', period_end_date: e && e + ' 00:00:00.0', ...(i ? { period_intensity: JSON.stringify(i) } : {}) });
+  const evs = [ev('Symptom', 'DrawingPain', '2026-03-01'), ev('Mood', 'Swings', '2026-03-10'), ev('Fluid', 'Eggwhite', '2026-03-12'), ev('OvulationTest', 'Positive', '2026-03-13'), ev('Bbt', 'N/A', '2026-03-14', { value: 36.62 }), ev('Symptom', 'EverythingFine', '2026-03-20')];
+  for (const [m, o] of [['dans operationalData', { operationalData: { cycles: [cyc('2026-03-01', '2026-03-04', { 0: 2, 1: 3, 2: 1, 3: 0 })], point_events_manual_v2: evs } }], ['à la racine', { operationalData: { cycles: [cyc('2026-03-01', '2026-03-04', { 0: 2, 1: 3, 2: 1, 3: 0 })] }, point_events_manual_v2: evs }], ['dans pointEventsManualData', { operationalData: { cycles: [cyc('2026-03-01', '2026-03-04', { 0: 2, 1: 3, 2: 1, 3: 0 })] }, pointEventsManualData: { point_events_manual_v2: evs } }]])
+    eq(j(o), { '2026-03-01': { flow: 'medium', sym: ['cramps'] }, '2026-03-02': { flow: 'heavy' }, '2026-03-03': { flow: 'light' }, '2026-03-04': { flow: 'spotting' }, '2026-03-10': { mood: ['sensitive'] }, '2026-03-12': { mucus: 'eggwhite' }, '2026-03-13': { lh: 'pos' }, '2026-03-14': { temp: 36.62 } }, `Flo, événements ${m}`);
+  eq(j({ operationalData: { cycles: [cyc('2026-12-18', null)], notes: [{ text: 'une', date: '2026-03-02 09:00:00.0' }, { text: 'deux', date: '2026-03-02 19:00:00.0' }] }, predictions: { cycles: [cyc('2026-11-01', '2026-11-04')] } }), { '2026-12-18': { flow: 'medium' }, '2026-03-02': { note: 'une\ndeux' } }, 'Flo : règles en cours, deux notes, prévisions ignorées');
+  eq(j({ operationalData: { cycles: [] }, point_events_manual_v2: [{ category: 'Symptom', subcategory: 'Headache', date: '2026-03-01 23:30:00.0', local_date: '2026-03-02 00:30:00.0' }] }), { '2026-03-02': { sym: ['headache'] } }, 'Flo : jour local');
+  eq(flow(parseImport('Period start date: 2026-03-01 00:00:00\nPeriod end date: 2026-03-03 00:00:00\nPregnant: False\n---------------\nPeriod start date: 2026-03-29 00:00:00\nPeriod end date: 2026-03-30 00:00:00\n', 'res.txt')).length, 5, 'Flo : export texte');
+  const m = (date, type, value) => ({ id: date + type, date, type, value }), o = (...a) => a.map((option) => ({ option }));
+  eq(j([m('2026-04-01', 'period', { option: 'very_heavy' }), m('2026-04-01', 'pain', o('period_cramps', 'lower_back')), m('2026-04-02', 'spotting', { option: 'red' }), m('2026-04-03', 'feelings', o('angry')), m('2026-04-04', 'skin', o('good_skin')), m('2026-04-05', 'tests', o('ovulation_positive')), m('2026-04-06', 'bbt', { celsius: 36.55, excluded: true }), m('2026-04-07', 'discharge', o('egg_white'))]),
+    { '2026-04-01': { flow: 'xheavy', sym: ['cramps', 'backache'] }, '2026-04-02': { flow: 'spotting' }, '2026-04-03': { mood: ['irritable'] }, '2026-04-05': { lh: 'pos' }, '2026-04-06': { temp: 36.55, tempOut: true }, '2026-04-07': { mucus: 'eggwhite' } }, 'Clue (measurements.json)');
+  eq(j({ version: 5, settings: {}, data: [{ day: '2026-04-01', period: 'heavy', pain: ['cramps', 'tender_breasts'], mood: ['sad'] }, { day: '2026-04-02', tags: ['no headache'], skin: ['good_skin'] }, { day: '2026-04-03', bbt: { temperature: 97.9, is_celsius: false, is_questionable: true } }, { day: '2026-04-04', pill: 'missed', sex: ['protected'] }] }),
+    { '2026-04-01': { flow: 'heavy', sym: ['cramps', 'breasts'], mood: ['sad'] }, '2026-04-02': { tags: ['no headache'] }, '2026-04-03': { temp: 36.61, tempOut: true }, '2026-04-04': { pill: 'missed', sex: 'protected' } }, 'Clue (ancien .cluedata)');
+  eq(parseImport('date,bleeding.value,bleeding.exclude,mucus.texture,note.value,temperature.note,pain.cramps,mood.anxious,sex.partner,sex.condom,desire.value\n2026-05-01,3,FALSE,,au lit,,TRUE,,,,\n2026-05-02,2,TRUE,,,,,,,,\n2026-05-03,,,2,,,,true,true,true,2\n', 'data.csv').days,
+    { '2026-05-01': { flow: 'heavy', note: 'au lit', sym: ['cramps'] }, '2026-05-02': { flow: 'spotting' }, '2026-05-03': { mucus: 'eggwhite', libido: 3, mood: ['anxious'], sex: 'protected' } }, 'drip : colonnes, majuscules, saignement exclu');
+  eq(j({ periods: [{ id: '1', date: '2026-06-01' }, { id: '2', date: '2026-06-02' }], symptoms: [{ id: '1', symptom_name: 'Heavy_Flow' }, { id: '2', symptom_name: 'Cramps' }], symptom_date: [{ symptom_date: '2026-06-01', symptom_id: '1' }, { symptom_date: '2026-06-02', symptom_id: '2' }] }), { '2026-06-02': { sym: ['cramps'], flow: 'medium' }, '2026-06-01': { flow: 'heavy' } }, 'Mensinator');
+  eq(Object.keys(j({ cycles: [{ cycleLength: 28, periodLength: 4, startDate: '2026-06-01' }], version: 1 })).length, 4, 'Peri');
+  eq(j({ operationalData: { cycles: [cyc('2026-01-01', '2026-02-20')] } }), { '2026-01-01': { flow: 'medium' } }, 'fin de règles impossible (51 jours) : le début est gardé');
+}
 console.log(bad ? `${bad} échec(s) sur ${n}` : `Analyses et imports honnêtes OK (${n})`);
 process.exit(bad ? 1 : 0);
