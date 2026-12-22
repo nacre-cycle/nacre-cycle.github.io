@@ -1,6 +1,6 @@
 // « Mon accueil » (0.74) : l'ordre des cartes de l'accueil, et celles qu'on ne veut pas voir.
 // Le cercle, le bouton des règles, les alertes santé et les rappels restent toujours en haut.
-import { S, on, sheetView, commit } from './app.ts';
+import { S, on, onRender, sheetView, commit } from './app.ts';
 import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 import type { State } from './model.ts';
@@ -31,12 +31,19 @@ sheetView('home', () => {
     ${s.settings.home || off.length ? `<div class="center"><button class="link" data-a="hm-reset">${t('Revenir à l\'ordre d\'origine')}</button></div>` : ''}
     <button class="btn" data-a="sheet-close">${t('Terminé')}</button>`;
 });
+let moved = '';
 on('hm-mv', (el) => commit((s) => {
+  moved = el.dataset.k!;
   const o = [...homeOrder(s)], i = o.indexOf(el.dataset.k!), j = i + Number(el.dataset.v);
   if (i < 0 || j < 0 || j >= o.length) return;
   [o[i], o[j]] = [o[j], o[i]];
   s.settings.home = o;
 }));
+// Arrivée en haut ou en bas, la flèche touchée se désactive : le focus passe à l'autre flèche de la même carte.
+onRender(() => {
+  if (S.sheets[S.sheets.length - 1]?.type !== 'home' || document.activeElement !== document.body || !moved) return;
+  document.querySelector<HTMLElement>(`[data-a="hm-mv"][data-k="${moved}"]:not([disabled])`)?.focus({ preventScroll: true });
+});
 on('hm-sw', (el) => commit((s) => {
   const k = el.dataset.k!, off = s.settings.homeOff || [];
   // L'article a déjà son réglage (« Ne plus proposer ») : un seul interrupteur pour les deux.

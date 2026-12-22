@@ -229,8 +229,12 @@ export function render() {
     }
   }
   const auto = el.querySelector('[data-autofocus]') as HTMLElement | null;
-  if (auto && !focusId) auto.focus();
-  else if (!focusId && !S.locked) {
+  // Champ qui avait le focus : gardé s'il existe encore ; s'il a disparu (fiche fermée), le focus revient au bouton d'origine (0.82.3).
+  const kept = !!focusId && !!document.getElementById(focusId);
+  if (auto && !kept) {
+    if (top && S.sheets.length > depthBefore) { while (openers.length < S.sheets.length - 1) openers.push(''); openers.push(focusSig); }
+    auto.focus();
+  } else if (!kept && !S.locked) {
     // Feuille ouverte : le focus va sur son titre. Fermée : il revient au bouton qui l'avait ouverte. Sinon : il reste sur le bouton touché.
     let target: HTMLElement | null = null;
     const depth = top ? S.sheets.length : 0;
