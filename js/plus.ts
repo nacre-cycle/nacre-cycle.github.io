@@ -7,6 +7,7 @@ import { icon } from './icons.ts';
 import { t, tn, fmtDMs } from './i18n.ts';
 import { symLabel } from './labels.ts';
 import { BLEED } from './model.ts';
+import { ovuKnown } from './when.ts';
 import { periodScore } from './flow.ts';
 import type { Period } from './cycles.ts';
 
@@ -97,7 +98,7 @@ sheetView('compare', (sh) => {
   const plus = isPlus();
   const span = !plus ? 6 : sh.span === 24 ? 24 : 8; // 8 derniers cycles, ou la frise de 2 ans (environ 24 cycles)
   const cs = a.cycles.slice(-span).reverse();
-  const rows = [...(a.lastStart && a.cycleDay && a.cycleDay <= 90 ? [{ start: a.lastStart, length: a.cycleDay, cur: true, excluded: false }] : []), ...cs.map((c) => ({ start: c.start, length: c.length, cur: false, excluded: c.excluded }))];
+  const rows = [...(a.lastStart && a.cycleDay && a.cycleDay <= 90 ? [{ start: a.lastStart, length: a.cycleDay, cur: true, excluded: false, ovu: false }] : []), ...cs.map((c) => ({ start: c.start, length: c.length, cur: false, excluded: c.excluded, ovu: ovuKnown(S.state, c) }))];
   const maxL = Math.max(28, ...rows.map((r) => r.length));
   const focus = plus ? sh.sym || '' : '';
   // Symptômes notés au moins une fois dans ces cycles, pour filtrer.
@@ -109,7 +110,7 @@ sheetView('compare', (sh) => {
     const dots = cells.map((c, i) => {
       const x = S.state.days[addDays(r.start, i)];
       const hit = focus ? x?.sym?.includes(focus) : false;
-      const ov = !r.cur && !c && i === r.length - 14; // ovulation estimée : environ 14 jours avant les règles suivantes
+      const ov = r.ovu && !c && i === r.length - 14; // ovulation estimée : environ 14 jours avant les règles suivantes
       return `<i class="cc ${c}${ov ? ' o' : ''}${hit ? ' hit' : ''}${r.cur && i === r.length - 1 ? ' now' : ''}"></i>`;
     }).join('');
     return `<div class="cmprow${r.excluded ? ' ex' : ''}" role="img" aria-label="${esc(`${fmtDMs(r.start)} : ${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}, ${t('Durée des règles')} ${tn(cells.filter((c) => c === 'p').length, '{n} jour', '{n} jours')}`)}"><span class="cml"><b>${esc(fmtDMs(r.start))}</b><small>${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}</small></span>
@@ -126,7 +127,7 @@ sheetView('compare', (sh) => {
   <div class="card glass cmp">
     <div class="cmphead"><span></span><span class="cmscale" style="grid-template-columns:repeat(${maxL},1fr)">${[1, 7, 14, 21, 28, 35, 42].filter((n) => n <= maxL).map((n) => `<b style="grid-column:${n}">${n}</b>`).join('')}</span></div>
     ${grid}
-    <p class="small cmleg"><i class="cc p"></i>${t('Règles')} <i class="cc s"></i>${t('Traces de sang')} <i class="cc o"></i>${t('Ovulation estimée')} ${focus ? `<i class="cc hit"></i>${esc(symLabel(focus))}` : ''}</p>
+    <p class="small cmleg"><i class="cc p"></i>${t('Règles')} <i class="cc s"></i>${t('Traces de sang')}${rows.some((r) => r.ovu) ? ` <i class="cc o"></i>${t('Ovulation estimée')}` : ''} ${focus ? `<i class="cc hit"></i>${esc(symLabel(focus))}` : ''}</p>
   </div>
   ${plus ? flowTrend(cs) : `<button class="li plusmini" data-a="open" data-sheet="plus" style="margin-top:14px">${icon('spark')}<span class="lt"><b>${t('Aller plus loin')} ${plusBadge()}</b><small>${t('2 ans de cycles, un symptôme mis en évidence, la courbe de ton flux')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   ${plus && syms.length ? `<p class="plab" style="margin:14px 2px 6px">${t('Montrer un symptôme')}</p><div class="chips">${syms.map(([k]) => `<button class="chip sm" data-a="cmp-sym" data-v="${esc(k)}" aria-pressed="${focus === k}">${esc(symLabel(k))}</button>`).join('')}</div>` : ''}

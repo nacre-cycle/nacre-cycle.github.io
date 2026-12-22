@@ -25,13 +25,13 @@ function momentCard(m: Moment, a: Analysis): string {
   const { p, win } = momentRisk(m, a);
   const lv = level(p);
   const dates = m.from === m.to ? fmtDM(m.from) : fmtRange(m.from, m.to);
-  const inDays = diff(today(), m.from);
+  const inDays = diff(today(), m.from), off = lv === 'unknown' && (!!a.periods.length || a.kind !== 'normal');
   return `<section class="card glass moment ${lv}">
     <div class="row"><span class="grow"><b>${esc(m.label)}</b><small>${dates}${inDays > 0 ? ' · ' + (inDays === 1 ? t('demain') : t('dans {n} jours', { n: inDays })) : ''}</small></span>
     <button class="iconbtn" data-a="mo-del" data-id="${m.id}" aria-label="${t('Supprimer {x}', { x: esc(m.label) })}">${icon('trash', 18)}</button></div>
-    <span class="mlv">${LEVEL_TXT()[lv]}</span>
+    <span class="mlv">${off ? t('Pas d\'estimation en ce moment') : LEVEL_TXT()[lv]}</span>
     ${win && lv !== 'none' ? `<p class="small" style="margin:6px 0 0">${t('Règles attendues {r}.', { r: fmtRange(win.from, win.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}
-    <p class="small muted" style="margin:6px 0 0">${ADVICE()[lv]}</p>
+    <p class="small muted" style="margin:6px 0 0">${off ? t('Nacre n\'estime pas tes prochaines règles actuellement (contraception, grossesse, long retard…). Ce moment sera recalculé dès que ce sera possible.') : ADVICE()[lv]}</p>
   </section>`;
 }
 

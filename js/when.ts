@@ -1,7 +1,7 @@
 // Calculs de dates purs (sans affichage), testés par tests/run.js : rappels personnalisés, prévisions à 12 cycles, moments.
 import { addDays, diff } from './core.ts';
 import { later, type Analysis, type Cycle, painTold } from './cycles.ts';
-import type { Day, State } from './model.ts';
+import { HORMONAL, type Day, type State } from './model.ts';
 
 /** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
  * avec des cycles très variables ou pendant un retard : l'ovulation n'y est pas estimable, la phase serait inventée.
@@ -17,12 +17,23 @@ export function forecast(a: Analysis, n = 12) {
 }
 
 
+/** Assez de cycles pour couvrir les 400 jours qu'on peut demander : avec des cycles courts, 14 s'arrêtaient à 10 mois (0.94). */
+const far = (a: Analysis) => Math.ceil(400 / Math.max(15, a.mean || a.len || 28)) + 2;
+
+/** L'ovulation de ce cycle passé peut-elle être située ? Seulement avant la première contraception hormonale connue, ou après son arrêt. Dans le doute, non. */
+export function ovuKnown(s: State, c: { start: string; next: string }): boolean {
+  const p = s.profile;
+  if (p.mode === 'hormone') return false;
+  if (p.hormoFrom && c.next <= p.hormoFrom) return true;
+  return !HORMONAL.includes(p.contra) && (!p.contraStop || c.start >= p.contraStop);
+}
+
 /** Chance (0 à 1) d'avoir ses règles un jour à venir : dates possibles × durée habituelle (0.81). */
 const bleedMemo = new WeakMap<Analysis, { m: Map<string, number>; fc: ReturnType<typeof forecast> }>();
 export function bleedChance(a: Analysis, d: string): number {
   if (a.kind !== 'normal' || !a.lastStart || !a.center || !a.dist || d < a.today) return 0; // sans estimation du jour, rien pour la suite non plus
   let memo = bleedMemo.get(a);
-  if (!memo) bleedMemo.set(a, memo = { m: new Map(), fc: forecast(a, 14).slice(1) });
+  if (!memo) bleedMemo.set(a, memo = { m: new Map(), fc: forecast(a, far(a)).slice(1) });
   const { m, fc } = memo;
   const hit = m.get(d);
   if (hit !== undefined) return hit;
@@ -45,12 +56,18 @@ export interface MyRem { id: string; label: string; rep: RemRep; date: string; c
 
 const daysIn = (y: number, m: number) => new Date(y, m, 0).getDate();
 
+/** Jour du cycle, à partir des dernières règles : le vrai jusqu'aux prochaines règles attendues (même en retard), estimé ensuite. */
+function dayAt(a: Analysis, d: string): number {
+  const n = diff(a.lastStart!, d) + 1, next = a.anchor || a.center;
+  if (d <= a.today || !next || d < next) return n;
+  return (diff(next, d) % Math.max(15, Math.round(a.mean || a.len || 28))) + 1;
+}
+
 /** Le rappel tombe-t-il ce jour-là ? */
 export function occursOn(r: MyRem, d: string, a: Analysis | null): boolean {
   if (r.rep === 'cycle') {
     if (!a || a.kind !== 'normal' || !a.lastStart || !r.cd || d < a.lastStart) return false;
-    const len = Math.max(15, Math.round(a.len || 28));
-    return (diff(a.lastStart, d) % len) + 1 === r.cd;
+    return dayAt(a, d) === r.cd;
   }
   if (d < r.date) return false;
   if (r.rep === 'none') return d === r.date;
@@ -67,31 +84,31 @@ export type Level = 'high' | 'mid' | 'low' | 'none' | 'unknown';
 
 /** Probabilité (0 à 1) que des règles touchent l'événement, et la fenêtre concernée. */
 export function momentRisk(m: Moment, a: Analysis): { p: number; win: { from: string; to: string } | null } {
-  const fc = forecast(a, 14);
+  const fc = forecast(a, far(a));
   if (!fc.length) return { p: -1, win: null };
   const L = Math.max(2, Math.round(a.periodLen || 5));
-  let best = 0, win: { from: string; to: string } | null = null;
+  let best = 0, sum = 0, win: { from: string; to: string } | null = null;
   // Règles en cours : les jours qui restent d'après la durée habituelle.
-  if (a.inPeriod && a.lastStart && m.from <= addDays(a.lastStart, L - 1) && m.to >= a.today) { best = 0.9; win = { from: a.lastStart, to: addDays(a.lastStart, L - 1) }; }
+  if (a.inPeriod && a.lastStart && m.from <= addDays(a.lastStart, L - 1) && m.to >= a.today) { best = 0.9; sum = 0.9; win = { from: a.lastStart, to: addDays(a.lastStart, L - 1) }; }
   for (const w of fc) {
     // Prochaines règles : les chances du jour (mises à jour en cas de retard), pas la fourchette figée.
     if (w.k === 0 && a.dist && a.lastStart) {
       let p = 0;
       a.dist.forEach((x, i) => { if (x > 1e-6) { const s = addDays(a.lastStart!, i); if (s <= m.to && addDays(s, L - 1) >= m.from) p += x; } });
+      sum += p;
       if (p > best) { best = p; win = { from: w.from, to: addDays(w.to, L - 1) }; }
       continue;
     }
-    let tot = 0, hit = 0;
-    for (let s = w.from; s <= w.to; s = addDays(s, 1)) {
-      const wt = Math.exp(-((diff(w.center, s) / w.sd) ** 2) / 2);
-      tot += wt;
-      const e = addDays(s, L - 1);
-      if (s <= m.to && e >= m.from) hit += wt;
+    // Cycles suivants : toute la courbe, comme le calendrier (bleedChance), pas seulement la fourchette affichée.
+    let p = 0;
+    for (let i = -Math.ceil(4 * w.sd); i <= 4 * w.sd; i++) {
+      const x = addDays(w.center, i);
+      if (x <= m.to && addDays(x, L - 1) >= m.from) p += Math.exp(-((i / w.sd) ** 2) / 2) / (w.sd * 2.5066);
     }
-    const p = tot ? hit / tot : 0;
+    sum += p;
     if (p > best) { best = p; win = { from: w.from, to: addDays(w.to, L - 1) }; }
   }
-  return { p: best, win };
+  return { p: Math.min(1, sum), win }; // un événement long, ou lointain, peut tomber sur l'une ou l'autre de deux règles
 }
 
 
@@ -101,8 +118,7 @@ export function cycleDay(a: Analysis, d: string, today: string): number | null {
   if (!starts.length) return null;
   const n = diff(starts[starts.length - 1], d) + 1;
   if (d <= today || a.kind !== 'normal') return n;
-  const len = Math.max(15, Math.round(a.len || 28));
-  return ((n - 1) % len) + 1;
+  return dayAt(a, d);
 }
 
 /** Avant / après une date (Nacre+, 0.57) : moyennes des cycles complets commencés avant et après. */

@@ -249,7 +249,29 @@ export function demoDays(seed = 0): Record<string, Day> {
 /** Les vraies données remplacent la démonstration : elle ne doit jamais se mêler aux prévisions. */
 function dropDemo(s: State) {
   if (!s.demo) return;
-  s.days = {}; s.alerts = { dismissed: {}, log: [] }; s.cycles = { excluded: [], kept: [] };
+  // Seuls les jours de la démonstration partent : ce qu'on a noté soi-même (avant ou pendant) porte une heure de saisie (`u`) et reste.
+  // La démonstration a pu être ajoutée il y a quelques semaines : on retrouve de combien de jours elle est décalée.
+  const demo = demoDays(), base = Object.entries(demo).map(([d, x]) => [d, JSON.stringify(x)] as const), bare = Object.keys(s.days).filter((d) => !s.days[d].u);
+  const own = Object.fromEntries(bare.map((d) => [d, JSON.stringify(s.days[d])]));
+  let shift = 0, best: string[] = [];
+  for (let k = 0; k <= 800; k++) { const hit = base.map(([d, x]) => [addDays(d, -k), x]).filter(([d, x]) => own[d] === x).map(([d]) => d); if (hit.length > best.length) { best = hit; shift = k; } }
+  const sure = best.length >= 3;
+  for (const d of sure ? best : bare) delete s.days[d];
+  // Un jour de la démonstration touché à la main : on lui retire ce qui venait d'elle, on garde ce qui a été ajouté.
+  if (sure) for (const [k] of base) {
+    const d = addDays(k, -shift), x: any = s.days[d], from: any = demo[k];
+    const strip = (y: any) => { delete y.flow; delete y.auto; delete y.end; };
+    // Jours remplis d'office à la suite de fausses règles (« Mes règles sont finies »).
+    if (from.flow) for (let e = addDays(d, 1); s.days[e]?.auto; e = addDays(e, 1)) { const y = { ...s.days[e] }; strip(y); if (isEmptyDay(y)) delete s.days[e]; else s.days[e] = y; }
+    if (!x) continue;
+    const y = { ...x };
+    if (y.flow === from.flow) strip(y);
+    if (y.pain === from.pain) delete y.pain;
+    for (const f of ['sym', 'mood']) if (from[f] && y[f]) { y[f] = y[f].filter((v: string) => !from[f].includes(v)); if (!y[f].length) delete y[f]; }
+    if (isEmptyDay(y)) delete s.days[d]; else s.days[d] = y;
+  }
+  s.alerts = { dismissed: {}, log: [] };
+  s.cycles = { excluded: s.cycles.excluded.filter((d) => s.days[d]), kept: s.cycles.kept.filter((d) => s.days[d]) };
   delete s.demo; delete s.periodDone;
 }
 on('demo-on', () => commit((s) => { s.days = { ...demoDays(), ...s.days }; s.demo = true; }));

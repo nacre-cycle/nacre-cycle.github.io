@@ -276,9 +276,12 @@ on('ct-set', (el) => commit((s) => {
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
   if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; } } // choisie hier ou aujourd'hui : simple erreur
+  // Première méthode hormonale : sert à savoir dans quels cycles l'ovulation a un sens. Choisie puis retirée aussitôt : simple erreur.
+  if (HORMONAL.includes(next)) { if (!HORMONAL.includes(prev) && !q.hormoFrom && !q.contraPrev && !q.contraStop) q.hormoFrom = today(); }
+  else if (q.hormoFrom && !q.contraStop && diff(q.hormoFrom, today()) <= 1) delete q.hormoFrom;
   if (HORMONAL.includes(next)) delete s.profile.contraStop;
   s.profile.contra = next;
-  q.contraSince = today();
+  if (!(HORMONAL.includes(prev) && HORMONAL.includes(next))) q.contraSince = today(); // d'une méthode hormonale à une autre : la même période
   if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
   if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';
 }));

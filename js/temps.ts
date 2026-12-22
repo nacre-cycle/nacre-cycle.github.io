@@ -131,5 +131,5 @@ on('tp-export', async () => {
   const c = document.createElement('canvas');
   c.width = vb[2] * 3; c.height = vb[3] * 3;
   c.getContext('2d')!.drawImage(img, 0, 0);
-  c.toBlob((b) => { if (b) shareFile('nacre-courbe.png', 'image/png', b); }, 'image/png');
+  c.toBlob((b) => { if (b) shareFile(`${S.state.settings.discreet ? 'carnet' : 'nacre'}-courbe.png`, 'image/png', b); }, 'image/png');
 });

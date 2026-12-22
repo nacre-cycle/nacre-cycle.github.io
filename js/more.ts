@@ -37,6 +37,16 @@ export function moreEntry(d: Day): string {
 
 /* ---------- Rappels mensuels : fils du stérilet, autopalpation ---------- */
 const month = () => today().slice(0, 7);
+/** Prochain jour où un rappel mensuel s'affichera sur l'accueil (21 jours), avec les mêmes conditions que lui. */
+export function monthlyDates(s: State, a: Analysis): string[] {
+  const r = s.settings.remind, done = s.settings.remDone || {}, T = today();
+  const keys = [r.strings && (s.profile.contra === 'hiud' || s.profile.contra === 'copper') ? 'strings' : '', r.breast ? 'breast' : ''].filter(Boolean);
+  if (!keys.length || a.kind === 'pregnancy' || a.ptest) return [];
+  const byCycle = a.kind === 'normal' && a.cycleDay !== null && a.lastStart, next = addDays(T.slice(0, 7) + '-01', 32).slice(0, 7) + '-01';
+  // Après les règles en cours ; les suivantes sont comptées quand elles sont notées.
+  const d = byCycle ? addDays(a.lastStart!, a.periodLen + 1) : Number(T.slice(8, 10)) <= 5 && keys.some((k) => done[k] !== T.slice(0, 7)) ? T : next;
+  return d >= T && d <= addDays(T, 20) && keys.some((k) => done[k] !== d.slice(0, 7)) ? [d] : [];
+}
 function monthlyDue(s: State, a: Analysis): boolean {
   // Quelques jours après la fin des règles ; sans cycle suivi, les premiers jours du mois.
   if (a.kind === 'normal' && a.cycleDay !== null && a.lastStart) {
@@ -147,7 +157,7 @@ on('ss-pick', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.f = el.data
 /* ---------- Recherche dans les notes ---------- */
 sheetView('notes', (sh) => {
   const q = fold((sh.q || '').trim());
-  const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || fold(S.state.days[d].note!).includes(q))).sort().reverse();
+  const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || !!found(S.state.days[d].note!, q))).sort().reverse();
   const any = Object.values(S.state.days).some((x) => x.note);
   if (!any) return `<h2>${t('Mes notes')}</h2>
   <div class="empty glass card" style="margin-top:12px">${icon('note', 28)}<b>${t('Aucune note pour l\'instant')}</b><p class="small">${t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.')}</p></div>
@@ -156,15 +166,18 @@ sheetView('notes', (sh) => {
   return `<h2>${t('Mes notes')}</h2>
   <input class="field" id="notes-q" type="search" aria-label="${t('Rechercher dans mes notes')}" placeholder="${t('Rechercher dans mes notes')}" value="${esc(sh.q || '')}" data-in="notes-q" style="margin-top:10px">
   <p class="small" style="margin:8px 0">${tn(list.length, '{n} note', '{n} notes')}</p>
-  <div class="list glass">${list.slice(0, 200).map((d) => `<button class="li" data-a="open" data-sheet="day" data-date="${d}"><span class="lt"><b>${fmtShort(d)}${cdLabel(d)}</b><small>${snippet(S.state.days[d].note!, q)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('') || `<p class="muted" style="padding:14px">${t('Aucune note pour l\'instant.')}</p>`}</div>
+  <div class="list glass">${list.slice(0, 200).map((d) => `<button class="li" data-a="open" data-sheet="day" data-date="${d}"><span class="lt"><b>${fmtShort(d)}${cdLabel(d)}</b><small>${snippet(S.state.days[d].note!, q)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('') || `<p class="muted" style="padding:14px">${t('Aucune note ne contient ce texte.')}</p>`}</div>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
 /** Minuscules sans accents, même longueur que le texte (pour retrouver la position dans l'original). */
 // Un caractère par point de code (les émojis deviennent \uFFFF) : les positions correspondent à [...texte].
 const fold = (s: string) => [...s].map((c) => { const f = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return f.length === 1 ? f : c.length === 1 ? c : '\uFFFF'; }).join('');
 /** Extrait de la note autour du mot cherché, mot surligné. */
-function snippet(note: string, q: string): string {
-  if (!q) return esc(note.slice(0, 140));
+/** Le mot cherché tel qu'il est écrit dans la note : « coeur » trouve « cœur », et l'inverse. */
+const found = (note: string, q: string) => { const f = fold(note); return [q, q.replace(/oe/g, 'œ').replace(/ae/g, 'æ'), q.replace(/œ/g, 'oe').replace(/æ/g, 'ae')].find((x) => f.includes(x)); };
+function snippet(note: string, q0: string): string {
+  if (!q0) return esc([...note].slice(0, 140).join(''));
+  const q = found(note, q0) || q0;
   const chars = [...note];
   const i = fold(note).indexOf(q);
   if (i < 0) return esc(chars.slice(0, 140).join(''));
@@ -265,14 +278,14 @@ export async function yearImage(y: number): Promise<Blob | null> {
   g.font = font(500, 40); g.fillStyle = '#5B5266';
   const lines = [tn(st.logged, '{n} jour noté', '{n} jours notés'), tn(st.periods, '{n} cycle suivi', '{n} cycles suivis')];
   lines.forEach((l, i) => g.fillText(l, 540, 820 + i * 70));
-  g.font = font(600, 34); g.fillStyle = '#8F76DA'; g.fillText('Nacre', 540, 1240);
+  g.font = font(600, 34); g.fillStyle = '#8F76DA'; g.fillText(S.state.settings.discreet ? 'Carnet' : 'Nacre', 540, 1240);
   return new Promise((r) => c.toBlob((b) => r(b), 'image/png'));
 }
 on('year-share', async (el) => {
   const y = Number(el.dataset.y);
   const b = await yearImage(y);
   if (!b) return;
-  const file = new File([b], `nacre-${y}.png`, { type: 'image/png' });
+  const file = new File([b], `${S.state.settings.discreet ? 'carnet' : 'nacre'}-${y}.png`, { type: 'image/png' });
   if ((navigator as any).canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch { /* annulé */ }
     return;

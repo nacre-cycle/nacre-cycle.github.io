@@ -1,7 +1,7 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
 import { inLochia } from './cycles.ts';
 import { pbacBlock } from './flow.ts';
-import { dropUndo, S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
+import { dropUndo, S, on, onInput, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum } from './i18n.ts';
@@ -196,8 +196,11 @@ on('d-copy', () => {
   });
   toast(t('Recopié depuis hier. Touche pour ajuster.'));
 });
+/** Valeur impossible (faute de frappe) : on garde l'ancienne et on le dit. Seul un champ vidé efface. */
+const typo = (el: HTMLElement, ok: boolean) => { const i = el as HTMLInputElement; if (ok || (!i.value.trim() && !i.validity?.badInput)) return false; render(); return true; };
 onInput('d-weight', (el) => {
   const v = parseFloat((el as HTMLInputElement).value.replace(',', '.'));
+  if (typo(el, v >= 25 && v <= 300)) return toast(t('Poids non enregistré : il doit être entre 25 et 300 kg.'));
   edit((d) => { if (v >= 25 && v <= 300) d.weight = Math.round(v * 10) / 10; else delete d.weight; });
 });
 onInput('d-temp', (el) => {
@@ -206,6 +209,7 @@ onInput('d-temp', (el) => {
   // 0.70.50 : une mesure en °F (93 à 103, ex. 97,7) était effacée sans rien dire ; convertie en °C, comme à l'import.
   const fahrenheit = v >= 93 && v <= 103 && /^\d{2,3}([.]\d{1,2})?$/.test(raw.trim());
   if (fahrenheit) v = Math.round(((v - 32) * 5 / 9) * 100) / 100;
+  if (typo(el, v >= 34 && v <= 39.5)) return toast(t('Température non enregistrée : elle doit être entre 34 et 39,5 °C.'));
   edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else delete d.temp; });
   if (fahrenheit && v >= 34 && v <= 39.5) toast(t('Converti en °C : {v}', { v: fmtNum(v) }));
 });
@@ -231,7 +235,7 @@ sheetView('custom', (sh) => {
   <p class="muted">${t('Touche pour afficher ou masquer. Ajoute les tiens en bas.')}</p>
   <div class="chips" style="margin-top:12px">${base.map((k) => chip('c-hide', k, lab(k), !hidden.includes(k), `data-kind="${kind}"`)).join('')}</div>
   ${kind === 'sym' ? `<h3>${t('Autres symptômes à suivre')}</h3><div class="chips">${SYMPTOMS_MORE.map((k) => chip('c-extra', k, lab(k), custom.includes(k))).join('')}</div>` : ''}
-  ${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(k)}">${esc(k)} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
+  ${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !SYMPTOMS_MORE.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(symLabel(k))}">${esc(symLabel(k))} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
   <label class="lab" for="c-new">${t('Ajouter')}</label>
   <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : voyage')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
@@ -248,15 +252,22 @@ on('c-del', (el) => undoable(t('Retiré de la liste.'), (s) => {
   const k = el.dataset.kind === 'tags' ? 'tags' : el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
   s.settings[k] = s.settings[k].filter((x) => x !== el.dataset.v);
 }));
+const plain = (x: string) => x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 on('c-add', () => {
   const inp = document.getElementById('c-new') as HTMLInputElement;
   const v = inp?.value.trim();
   const kind = S.sheets[S.sheets.length - 1]?.kind;
   if (!v) return;
+  const k = kind === 'tags' ? 'tags' : kind === 'sym' ? 'customSym' : 'customMood';
+  // « Crampes » ou « vertiges » écrits à la main : c'est celui qui existe déjà, sinon les jours seraient comptés à part.
+  const same = (x: string) => plain(x) === plain(v), st = S.state.settings;
+  const base = kind === 'sym' ? SYMPTOMS.find((x) => same(symLabel(x))) : kind === 'tags' ? undefined : MOODS.find((x) => same(moodLabel(x)));
+  const more = kind === 'sym' ? [...SYMPTOMS_MORE, 'joints', 'dryness', 'hair'].find((x) => same(symLabel(x))) : undefined, had = base || st[k].find((x) => same(x) || x === more);
   commit((s) => {
-    const k = kind === 'tags' ? 'tags' : kind === 'sym' ? 'customSym' : 'customMood';
-    if (!s.settings[k].includes(v)) s.settings[k].push(v);
+    if (base) { const h = kind === 'sym' ? 'hiddenSym' : 'hiddenMood'; s.settings[h] = s.settings[h].filter((x) => x !== base); }
+    else if (!had) s.settings[k].push(more || v);
   });
+  if (had) toast(t('Déjà dans la liste.'));
   const n = document.getElementById('c-new') as HTMLInputElement;
   if (n) n.value = '';
 });

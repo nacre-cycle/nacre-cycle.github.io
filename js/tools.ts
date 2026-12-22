@@ -6,10 +6,13 @@ import { myRemDates } from './myrem.ts';
 import { S, on, sheetView, commit, openSheet, replaceSheet, toast, onRender } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtRange, fmtDM } from './i18n.ts';
+import { t, tn, fmtRange, fmtDM } from './i18n.ts';
 import { inLochia, type Analysis } from './cycles.ts';
+import { quantile } from './predict.ts';
 import type { State } from './model.ts';
-import { phaseOf } from './more.ts';
+import { monthlyDates, phaseOf } from './more.ts';
+import { contraDates } from './extras.ts';
+import { isPlus } from './plus.ts';
 
 /* ---------- Notifications ----------
    Le navigateur ne sait pas programmer une notification à une heure précise. Sur Android, une app installée
@@ -44,10 +47,9 @@ export function notifPlan(s: State, a: Analysis): { d: string; b: string }[] {
     }
   }
   if (r.period && a.kind === 'normal' && a.next && !a.inPeriod) add(addDays(a.next.from, -r.periodDays), t('Un petit rappel t\'attend dans ton carnet.'));
-  if ((r.strings || r.breast) && a.kind === 'normal' && a.lastStart) {
-    for (const st of [a.lastStart, a.center].filter(Boolean) as string[]) add(addDays(st, a.periodLen + 1), t('Un petit rappel t\'attend dans ton carnet.'));
-  }
-  for (const d of myRemDates(a)) add(d, t('Un petit rappel t\'attend dans ton carnet.'));
+  // Seulement les jours où une carte attend vraiment sur l'accueil (0.94).
+  const visits = isPlus() ? (s.settings.visits || []).flatMap((v) => [addDays(v.date, -1), v.date]).filter((d) => d <= addDays(T, 20)) : [];
+  for (const d of [...contraDates(s, a), ...monthlyDates(s, a), ...visits, ...myRemDates(a)]) add(d, t('Un petit rappel t\'attend dans ton carnet.'));
   if (r.daily) for (let i = 0; i < 21; i++) add(addDays(T, i), t('Comment s\'est passée ta journée ? Note-la en un geste.'));
   return items.sort((x, y) => (x.d < y.d ? -1 : 1));
 }
@@ -129,8 +131,10 @@ const ymd = (d: string) => d.replace(/-/g, '');
 function icsWindows(a: Analysis, fert: boolean) {
   const out: { from: string; to: string; kind: 'p' | 'f' }[] = [];
   if (!a.next || !a.center) return out;
-  out.push({ ...a.next, kind: 'p' });
-  a.upcoming.forEach((w) => out.push({ ...w, kind: 'p' }));
+  // En retard : la fourchette passée ne sert plus ; on couvre les prochains jours, où elles restent attendues.
+  if (a.late > 0 && a.dist && a.lastStart) out.push({ from: today(), to: [addDays(a.lastStart, quantile(a.dist, 0.5)), today()].sort()[1], kind: 'p' });
+  else out.push({ ...a.next, kind: 'p' });
+  a.upcoming.filter((w) => w.to >= today()).forEach((w) => out.push({ ...w, kind: 'p' }));
   if (fert && a.fertile) for (let k = 0; k <= 3; k++) {
     const from = addDays(a.fertile.from, k * a.len), to = addDays(a.fertile.to, k * a.len);
     if (to >= today()) out.push({ from, to, kind: 'f' });
@@ -151,11 +155,11 @@ export function icsFold(line: string): string {
   parts.push(cur);
   return parts.join('\r\n ');
 }
-export function icsText(a: Analysis, clear: boolean, fert: boolean) {
+export function icsText(a: Analysis, clear: boolean, fert: boolean, hide = !clear) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ev = icsWindows(a, fert).map((w, i) => [
     'BEGIN:VEVENT',
-    `UID:${ymd(w.from)}-${w.kind}-${i}@nacre`,
+    `UID:${ymd(w.from)}-${w.kind}-${i}@${hide ? 'carnet' : 'nacre'}`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymd(w.from)}`,
     `DTEND;VALUE=DATE:${ymd(addDays(w.to, 1))}`,
@@ -164,7 +168,7 @@ export function icsText(a: Analysis, clear: boolean, fert: boolean) {
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
   ].map(icsFold).join('\r\n'));
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nacre//FR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${hide ? 'Carnet' : 'Nacre'}//FR`, 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR', ''].join('\r\n');
 }
 export async function shareFile(name: string, type: string, data: BlobPart) {
   const file = new File([data], name, { type });
@@ -177,23 +181,26 @@ export async function shareFile(name: string, type: string, data: BlobPart) {
   document.body.appendChild(el); el.click(); el.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
+/** En mode discret, le texte neutre est proposé d'abord. */
+const icsClear = (sh: any) => (sh.clear ?? (S.state.settings.discreet ? '0' : '1')) !== '0';
 sheetView('ics', (sh) => {
   const a = S.a;
-  const clear = sh.clear !== '0', fert = sh.fert === '1' && !!a.fertile;
+  const clear = icsClear(sh), fert = sh.fert === '1' && !!a.fertile;
   if (!a.next) return `<h2>${t('Ajouter à mon agenda')}</h2><p class="muted">${t('Il faut une prévision pour l\'ajouter à ton agenda : note d\'abord tes règles.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const n = icsWindows(a, fert).length;
   return `<h2>${t('Ajouter à mon agenda')}</h2>
-  <p class="muted">${t('Nacre crée un fichier avec tes {n} prochaines règles prévues. Ouvre-le avec l\'agenda de ton téléphone. Rien n\'est envoyé : c\'est toi qui l\'importes, et tu peux aussi le transmettre.', { n: a.upcoming.length + 1 })}</p>
+  <p class="muted">${t('Nacre crée un fichier avec tes prochaines règles prévues. Ouvre-le avec l\'agenda de ton téléphone. Rien n\'est envoyé : c\'est toi qui l\'importes, et tu peux aussi le transmettre.')}</p>
   <h3>${t('Texte des événements')}</h3>
   <div class="seg"><button data-a="ics-set" data-k="clear" data-v="1" aria-pressed="${clear}">${t('Clair')}</button><button data-a="ics-set" data-k="clear" data-v="0" aria-pressed="${!clear}">${t('Discret (« Rappel »)')}</button></div>
   ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><div class="seg"><button data-a="ics-set" data-k="fert" data-v="0" aria-pressed="${!fert}">${t('Sans')}</button><button data-a="ics-set" data-k="fert" data-v="1" aria-pressed="${fert}">${t('Avec')}</button></div>` : ''}
-  <p class="small">${t('{n} événements. L\'agenda ne se met pas à jour tout seul : refais un fichier si tes prévisions changent.', { n })}</p>
+  <p class="small">${tn(n, '{n} événement.', '{n} événements.') + ' ' + t('L\'agenda ne se met pas à jour tout seul : refais un fichier si tes prévisions changent.')}</p>
   <button class="btn" data-a="ics-go">${icon('calendar', 20)} ${t('Créer le fichier agenda')}</button>`;
 });
 on('ics-set', (el) => { const sh = S.sheets[S.sheets.length - 1]; replaceSheet({ ...sh, [el.dataset.k!]: el.dataset.v }); });
 on('ics-go', async () => {
   const sh = S.sheets[S.sheets.length - 1];
-  await shareFile('nacre.ics', 'text/calendar', icsText(S.a, sh.clear !== '0', sh.fert === '1' && !!S.a.fertile));
+  const clear = icsClear(sh), hide = !clear || !!S.state.settings.discreet;
+  await shareFile(hide ? 'carnet.ics' : 'nacre.ics', 'text/calendar', icsText(S.a, clear, sh.fert === '1' && !!S.a.fertile, hide));
 });
 
 /* ---------- Partager avec un ou une partenaire (sans serveur) ---------- */
@@ -214,18 +221,19 @@ function partnerText(sh: any): string {
   if (sh.phase !== '0' && ph) lines.push('• ' + t('Aujourd\'hui : {p}.', { p: hideFert ? t('milieu de cycle') : PHASE_NAME()[ph] }));
   if (sh.fert === '1' && a.fertile && a.fertile.to >= T) lines.push('• ' + t('Fenêtre fertile estimée : {r} (estimation, pas une contraception).', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) }));
   if (sh.help !== '0' && ph) lines.push('• ' + t('En ce moment, souvent : {h}', { h: hideFert ? t('une bonne énergie.') : SUPPORT()[ph] }));
-  return lines.join('\n');
+  return lines.length > 1 ? lines.join('\n') : '';
 }
 sheetView('partner', (sh) => {
   const a = S.a;
   const tog = (k: string, label: string, def: boolean) => { const v = sh[k] === undefined ? def : sh[k] === '1'; return `<button class="chip" data-a="partner-set" data-k="${k}" data-v="${v ? '0' : '1'}" aria-pressed="${v}">${label}</button>`; };
   const norm = { ...sh, next: sh.next ?? '1', phase: sh.phase ?? '1', help: sh.help ?? '1', fert: sh.fert ?? '0' };
+  const msg = partnerText(norm), off = msg ? '' : ' disabled';
   return `<h2>${t('Partager avec un ou une partenaire')}</h2>
   <p class="muted">${t('Pas de compte, pas de serveur : Nacre prépare un petit message, et c\'est toi qui l\'envoies, à qui tu veux, quand tu veux.')}</p>
   <h3>${t('Ce que je partage')}</h3>
   <div class="chips">${tog('next', t('Prochaines règles'), true)}${phaseOf(a) ? tog('phase', t('Phase du jour'), true) + tog('help', t('Ce que je ressens souvent'), true) : ''}${a.fertile ? tog('fert', t('Fenêtre fertile'), false) : ''}</div>
-  <div class="card glass prose" style="white-space:pre-line;margin-top:12px">${esc(partnerText(norm))}</div>
-  <div class="btns"><button class="btn" data-a="partner-go">${icon('share', 20)} ${t('Envoyer')}</button><button class="btn soft" data-a="partner-copy">${t('Copier')}</button></div>
+  <div class="card glass prose" style="white-space:pre-line;margin-top:12px">${esc(msg || t('Rien à partager pour l\'instant : aucune information n\'est choisie, ou Nacre n\'a pas de prévision en ce moment.'))}</div>
+  <div class="btns"><button class="btn" data-a="partner-go"${off}>${icon('share', 20)} ${t('Envoyer')}</button><button class="btn soft" data-a="partner-copy"${off}>${t('Copier')}</button></div>
   ${a.next && a.kind === 'normal' ? `<button class="btn soft" data-a="partner-img" style="margin-top:12px">${icon('calendar', 20)} ${t('Image des 3 prochains mois')}</button>` : ''}
   ${a.next ? `<button class="link" data-a="open" data-sheet="ics" style="margin-top:12px">${t('Partager aussi les dates en fichier agenda')}</button>` : ''}`;
 });

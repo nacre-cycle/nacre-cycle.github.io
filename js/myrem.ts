@@ -46,7 +46,7 @@ sheetView('myrem', (sh) => {
   const rep: RemRep = sh.rep || 'none';
   const T = today();
   const canCycle = S.a?.kind === 'normal';
-  const items = list.length ? `<section class="list glass" style="margin-top:12px">${list.map((r) => `<div class="li">${icon('bell')}<span class="lt"><b>${esc(r.label)}</b><small>${repLabel(r)}</small></span><button class="iconbtn" data-a="mr-del" data-id="${r.id}" aria-label="${t('Supprimer {x}', { x: esc(r.label) })}">${icon('trash', 18)}</button></div>`).join('')}</section>` : '';
+  const items = list.length ? `<section class="list glass" style="margin-top:12px">${list.map((r) => `<div class="li">${icon('bell')}<span class="lt"><b>${esc(r.label)}</b><small>${repLabel(r)}${r.rep === 'cycle' && !(S.a?.kind === 'normal' && S.a.lastStart) ? ' · ' + t('en pause') : ''}</small></span><button class="iconbtn" data-a="mr-del" data-id="${r.id}" aria-label="${t('Supprimer {x}', { x: esc(r.label) })}">${icon('trash', 18)}</button></div>`).join('')}</section>` : '';
   return `<h2>${t('Mes rappels')}</h2>
   <p class="muted">${t('Un rendez-vous, un médicament, un test : Nacre te le rappelle sur l\'accueil. Les notifications restent neutres, sans ton texte.')}</p>
   ${items}
@@ -74,6 +74,7 @@ on('mr-add', () => {
   const sh = top();
   const label = String(sh.l || '').trim();
   if (!label) { sh.err = t('Écris d\'abord ce qu\'il faut te rappeler.'); return render(); }
+  if ((sh.rep || 'none') === 'none' && sh.date && sh.date < today()) { sh.err = t('Cette date est déjà passée.'); return render(); }
   const r: MyRem = { id: Date.now().toString(36), label, rep: sh.rep || 'none', date: sh.date || today() };
   if (r.rep === 'cycle') r.cd = sh.cd || 1;
   sh.l = ''; sh.err = ''; sh.date = ''; sh.cd = 1;

@@ -139,7 +139,7 @@ function dayPeek(d: string): string {
   ].filter(Boolean);
   const more = logged.length > 6 ? `<span class="chip sm ghost">+${logged.length - 6}</span>` : '';
   const chips = logged.slice(0, 6).map((x) => `<span class="chip sm static">${esc(x)}</span>`).join('') + more;
-  const note = day.note ? `<p class="small peek-note">« ${esc(day.note.slice(0, 90))}${day.note.length > 90 ? '…' : ''} »</p>` : '';
+  const note = day.note ? `<p class="small peek-note">« ${esc([...day.note].slice(0, 90).join(''))}${day.note.length > 90 ? '…' : ''} »</p>` : '';
   const empty = !day.flow && isEmptyDay(day);
   const action = d > T
     ? `<p class="small" style="margin:10px 0 0">${t('Prévision : tu pourras noter ce jour le moment venu.')}</p>`

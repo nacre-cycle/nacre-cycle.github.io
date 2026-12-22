@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.94', [t('Les rappels d\'anneau, de patch, d\'injection et de rendez-vous arrivent aussi en notification, et le mode discret ne laisse plus le nom de l\'app dans les fichiers. Une valeur mal tapée n\'efface plus l\'ancienne.')]],
   ['0.93', [t('Import de Flo, Clue et drip bien plus complet : intensité du flux jour par jour, symptômes, humeurs, tests, glaire, température et notes. Mensinator et Peri sont aussi acceptés.')]],
   ['0.92', [t('Nouveau : une phrase de passe à la place du code, bien plus difficile à deviner (Réglages, Code de verrouillage).')]],
   ['0.91', [t('Plus lisible et plus facile à utiliser : textes plus contrastés sur les boutons choisis, texte jusqu\'à 175 %, messages et erreurs mieux lus par un lecteur d\'écran, « Annuler » affiché plus longtemps.'), t('Jour de douleur forte : appeler le 15 ou le 112 en un geste.')]],

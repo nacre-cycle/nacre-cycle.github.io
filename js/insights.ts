@@ -11,6 +11,7 @@ import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
 import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
+import { ovuKnown } from './when.ts';
 import { level, weekAhead } from './week.ts';
 import { painSigns } from './pain.ts';
 import { painSummary } from './painsum.ts';
@@ -74,7 +75,7 @@ const PH_LONG = () => ({ period: t('pendant tes règles'), follicular: t('après
 type NumField = 'energy' | 'sleep' | 'stress' | 'libido' | 'pain';
 function byPhase(s: State, a: Analysis, f: NumField) {
   const acc: Record<Ph, number[]> = { period: [], follicular: [], fertile: [], luteal: [] };
-  for (const c of a.cycles.filter((x) => !x.excluded && !x.flagged).slice(-6)) {
+  for (const c of a.cycles.filter((x) => !x.excluded && !x.flagged && ovuKnown(s, x)).slice(-6)) {
     for (let d = c.start; d < c.next; d = addDays(d, 1)) {
       const v = s.days[d]?.[f];
       if (typeof v === 'number' && (f === 'pain' || v > 0)) acc[phaseInCycle(s, c, d)].push(v);

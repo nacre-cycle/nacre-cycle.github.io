@@ -10,7 +10,7 @@ import { myRemCards } from './myrem.ts';
 import { S, on, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtNum } from './i18n.ts';
+import { t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp } from './i18n.ts';
 import { detailBtn, dropDetail } from './pain.ts';
 import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
@@ -322,7 +322,7 @@ function quickCard() {
   const syms = pick(symList(T), d.sym, 6).map((k) => chipQ('sym', k, esc(symLabel(k)), !!d.sym?.includes(k))).join('');
   const moods = pick(moodList(T), d.mood, 4).map((k) => chipQ('mood', k, esc(moodLabel(k)), !!d.mood?.includes(k))).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
-  const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtNum(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
+  const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
   return `<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
     ${sayBar()}

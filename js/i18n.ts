@@ -96,4 +96,5 @@ export function fmtRange(a: string, b: string) {
 export const fmtTime = (ms: number) => new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 /** Date d'un horodatage (ms), dans la langue de l'app. */
 export const fmtStamp = (ms: number) => er(fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms)));
+export const fmtTemp = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 2 }).format(n);
 export const fmtNum = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 }).format(n);

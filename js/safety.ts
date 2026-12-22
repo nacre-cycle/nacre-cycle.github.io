@@ -8,7 +8,7 @@ import { normalize, type State } from './model.ts';
 import { demoDays } from './data.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import * as store from './store.ts';
-import { analyze } from './cycles.ts';
+import { analyze, periods } from './cycles.ts';
 import { currentMinor } from './changelog.ts';
 
 /* ---------- Faux code ---------- */
@@ -108,7 +108,10 @@ function purge() {
   const key = today() + s.settings.autoErase;
   if (key === lastPurge) return;
   lastPurge = key;
-  const cut = addDays(today(), -365 * s.settings.autoErase);
+  let cut = addDays(today(), -365 * s.settings.autoErase);
+  // Des règles à cheval sur la limite partent d'un bloc, quand leur dernier jour l'atteint : coupées en deux, elles faussaient le premier cycle.
+  const across = periods(s.days).find((p) => p.start < cut && p.end >= cut && diff(p.start, cut) <= 45);
+  if (across) cut = across.start;
   // Date du téléphone déréglée, ou très longue absence : on demande avant d'effacer (c'est définitif).
   const seen = s.settings.lastDay || Object.keys(s.days).sort().pop(), jump = !!seen && Math.abs(diff(seen, today())) > 200;
   const old = Object.keys(s.days).filter((d) => d < cut);

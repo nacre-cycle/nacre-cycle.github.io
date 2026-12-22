@@ -23,6 +23,23 @@ export function usage(s: State, field: 'sym' | 'mood' | 'tags', skip = today(), 
 export const byUsage = (list: string[], u: Record<string, number>) => list.map((k, i) => [k, i] as const).sort((a, b) => (u[b[0]] || 0) - (u[a[0]] || 0) || a[1] - b[1]).map(([k]) => k);
 
 /* ---------- Rappels de contraception ---------- */
+/** Les jours des 21 prochains où un geste ou une date de contraception mérite une notification (mêmes règles que les cartes ci-dessous). */
+export function contraDates(s: State, a: Analysis): string[] {
+  const p = s.profile, T = today(), out: string[] = [];
+  if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return out;
+  const rp = p.contra === 'ring' || p.contra === 'patch';
+  for (let i = 0; i < 21; i++) {
+    const d = addDays(T, i);
+    if (rp && a.kind === 'pack' && a.pack) {
+      const n = ((a.pack.day - 1 + i) % 28) + 1;
+      if (n === 1 || n === a.pack.active + 1 || (p.contra === 'patch' && (n === 8 || n === 15))) out.push(d);
+    } else if (rp && p.regimen === 'cont' && p.packStart) { const n = diff(p.packStart, d); if (n > 0 && n % (p.contra === 'ring' ? 21 : 7) === 0) out.push(d); }
+  }
+  if (p.contra === 'injection' && p.contraDate) { const next = addDays(p.contraDate, (p.injWeeks || 12) * 7); out.push(...[-14, -7, -1, 0].map((k) => addDays(next, k))); }
+  if (['hiud', 'copper', 'implant'].includes(p.contra) && p.contraDate && p.contraYears) { const end = addDays(p.contraDate, Math.round(p.contraYears * 365.25)); out.push(...[-90, -30, 0].map((k) => addDays(end, k))); }
+  return out.filter((d) => d >= T && d <= addDays(T, 20));
+}
+
 const card = (title: string, text: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 0">${text}</p></section>`;
 export function contraReminders(s: State, a: Analysis): string {
   if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return ''; // enceinte : aucun rappel de contraception
@@ -193,7 +210,7 @@ sheetView('year', (sh) => {
   <p class="small center" style="margin:0">${t('L\'image montre seulement le nombre de jours notés et de cycles suivis.')}</p>
   <button class="btn" data-a="year-done" data-y="${y}">${t('Fermer')}</button>`;
 });
-on('year-done', (el) => { commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }); S.sheets.pop(); render(); });
+on('year-done', (el) => { if (Number(el.dataset.y) === recapYear()) commit((s) => { (s.settings as any).yearSeen = el.dataset.y; }); S.sheets.pop(); render(); });
 
 /* ---------- Grossesse : mouvements du bébé et contractions ---------- */
 let ticker: any = 0;

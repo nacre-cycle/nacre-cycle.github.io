@@ -11,6 +11,7 @@ export interface Visit { id: string; date: string; who: string; q: { x: string; 
 
 const WHO = () => [t('Gynécologue'), t('Sage-femme'), t('Médecin généraliste'), t('Endocrinologue')];
 const byId = (id: string) => (S.state.settings.visits || []).find((v) => v.id === id);
+const dm = (d: string) => fmtDM(d) + (d.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + d.slice(0, 4));
 const when = (d: string) => { const n = diff(today(), d); return n === 0 ? t('aujourd\'hui') : n === 1 ? t('demain') : n > 0 ? t('dans {n} jours', { n }) : ''; };
 
 sheetView('visits', (sh) => {
@@ -19,7 +20,7 @@ sheetView('visits', (sh) => {
   const T = today();
   const all = [...(S.state.settings.visits || [])].sort((a, b) => (a.date < b.date ? 1 : -1));
   const up = all.filter((v) => v.date >= T).reverse(), past = all.filter((v) => v.date < T);
-  const row = (v: Visit) => { const n = v.q.length, ok = v.q.filter((x) => x.ok).length; return `<button class="li" data-a="open" data-sheet="visit" data-id="${v.id}">${icon('file')}<span class="lt"><b>${esc(v.who)} · ${fmtDM(v.date)}</b><small>${[when(v.date), n ? (v.date >= T ? tn(n, '{n} question prête', '{n} questions prêtes') : (ok <= 1 ? t('{a} question posée sur {b}', { a: ok, b: n }) : t('{a} questions posées sur {b}', { a: ok, b: n }))) : t('Aucune question pour l\'instant'), v.notes ? t('compte rendu noté') : ''].filter(Boolean).join(' · ')}</small></span>${icon('chev', 18, 'chev')}</button>`; };
+  const row = (v: Visit) => { const n = v.q.length, ok = v.q.filter((x) => x.ok).length; return `<button class="li" data-a="open" data-sheet="visit" data-id="${v.id}">${icon('file')}<span class="lt"><b>${esc(v.who)} · ${dm(v.date)}</b><small>${[when(v.date), n ? (v.date >= T ? tn(n, '{n} question prête', '{n} questions prêtes') : (ok <= 1 ? t('{a} question posée sur {b}', { a: ok, b: n }) : t('{a} questions posées sur {b}', { a: ok, b: n }))) : t('Aucune question pour l\'instant'), v.notes ? t('compte rendu noté') : ''].filter(Boolean).join(' · ')}</small></span>${icon('chev', 18, 'chev')}</button>`; };
   return `${head}
   ${up.length ? `<p class="section-title" role="heading" aria-level="3">${t('À venir')}</p><section class="list glass">${up.map(row).join('')}</section>` : ''}
   ${past.length ? `<p class="section-title" role="heading" aria-level="3">${t('Passées')}</p><section class="list glass">${past.slice(0, 20).map(row).join('')}</section>` : ''}

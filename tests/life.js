@@ -66,5 +66,51 @@ start('2026-05-24', {}, [...REG, ['2026-05-24', 22]]); go('2026-06-14'); says(['
 start('2026-05-24', {}, REG); for (const d of ['2026-02-01', '2026-03-01', '2026-03-29', '2026-04-26']) for (let i = 1; i < 5; i++) delete S.state.days[addDays(d, i)]; ok(stats(S.state, A()).avgPeriod === null, 'débuts seuls : durée inconnue'); for (const d of ['2026-03-29', '2026-04-26']) S.state.days[d].end = true; ok(stats(S.state, A()).avgPeriod === 1, 'vraies règles d\'un jour, déclarées finies : comptées');
 start('2026-06-20', { cycleLen: 28 }, [['2026-02-01'], ['2026-03-23'], ['2026-05-12']]); ok(A().used.length === 2, 'vingt-huit jours déclarés, cinquante en vrai : les vrais cycles comptent');
 start('2026-05-10', { lastStart: '2026-05-01' }, [['2026-05-01']]); for (let i = 0; i < 5; i++) await tap('wipe-day', {}), 0; S.state.days = {}; const { commit } = await import('../js/app.ts'); S.state.days['2026-05-01'] = { flow: 'medium' }; commit((s) => { s.days = {}; }); ok(!S.state.profile.lastStart, 'premier jour effacé : plus de prévision fondée dessus');
+/* Outils secondaires (0.94) */
+{
+  const { notifPlan, icsText } = await import('../js/tools.ts'), { momentRisk, occursOn, bleedChance } = await import('../js/when.ts'), { demoDays } = await import('../js/data.ts'), { monthlyReminders } = await import('../js/more.ts');
+  const plan = () => { const a = A(); return notifPlan(S.state, a).filter((x) => x.b.includes('petit rappel')).map((x) => x.d); }, quiet = { period: false, pill: false, strings: false, breast: false, contra: true };
+  const text = (sh) => { S.sheets = [sh]; render(); return strip(ui.html()); };
+  // Démonstration : ce qu'on a noté soi-même survit à un import, même si elle date de plusieurs semaines.
+  start('2026-05-10', {}, []); S.state.days['2026-04-02'] = { note: 'migraine', u: 1 }; await tap('demo-on'); go('2026-06-02'); await tap('period-start');
+  S.sheets = [{ type: 'import', result: { days: { '2026-01-05': { flow: 'medium' } } } }]; await tap('im-other');
+  ok(Object.keys(S.state.days).sort().join() === '2026-01-05,2026-04-02,2026-06-02' && !S.state.demo, 'import après la démonstration : mes notes restent, la démonstration part');
+  // Événement lointain avec des cycles courts.
+  start('2026-06-01', {}, [['2026-02-18'], ['2026-03-13'], ['2026-04-05'], ['2026-04-28'], ['2026-05-21']]); { const a = A(), far = (n, len) => momentRisk({ id: '', label: '', from: addDays(T, n), to: addDays(T, n + len - 1) }, a).p;
+    ok(far(355, 8) > 0.25 && far(390, 1) > 0.1 && bleedChance(a, addDays(T, 390)) > 0.1, 'dans un an, cycles de 23 jours : jamais « très peu probable »'); }
+  // Notifications : les mêmes jours que les cartes de l'accueil.
+  start('2026-05-10', { contra: 'injection', contraDate: '2026-02-16' }, REG); Object.assign(S.state.settings.remind, quiet); ok(plan().includes('2026-05-11'), 'injection demain : notification');
+  start('2026-05-10', { contra: 'ring', regimen: '21_7', packStart: '2026-05-01' }, REG); Object.assign(S.state.settings.remind, quiet); ok(plan().join() === '2026-05-22,2026-05-29', 'anneau : jour du retrait et jour de la pose');
+  start('2026-05-10', { contra: 'patch', regimen: 'cont', packStart: '2026-05-01' }, REG); Object.assign(S.state.settings.remind, quiet); ok(plan().join() === '2026-05-15,2026-05-22,2026-05-29', 'patch en continu : chaque semaine');
+  for (const c of ['none', 'copper', 'hiud', 'pill']) for (const d of ['2026-04-28', '2026-05-10', '2026-05-29']) { start(d, { contra: c }, REG); Object.assign(S.state.settings.remind, quiet, { strings: true }); const ds = plan(); for (const x of ds) { setToday(x); const a = analyze(S.state, x); ok(!!monthlyReminders(S.state, a), `notification du ${x} (${c}) : une carte attend vraiment`); setToday(d); } if (c === 'none' || c === 'pill') ok(!ds.length, `${c} : pas de rappel des fils`); if (c === 'hiud' && d === '2026-05-29') ok(ds.length === 1, 'stérilet hormonal : rappel des fils'); }
+  // Rappel « jour du cycle » en retard.
+  start('2026-05-30', {}, REG); { const a = A(), r = (cd) => ({ id: 'x', label: 'x', rep: 'cycle', date: T, cd }); ok(occursOn(r(35), T, a) && !occursOn(r(7), T, a), 'jour 35 en retard : le rappel du jour 35, pas celui du jour 7'); }
+  // Mode discret, agenda en retard.
+  { const a = A(), f = icsText(a, false, false), first = /DTSTART;VALUE=DATE:(\d+)/.exec(f)[1]; ok(a.late > 0 && first === '20260530' && !/nacre/i.test(f), 'agenda en retard : commence aujourd\'hui, et rien ne nomme Nacre'); ok(/Nacre/.test(icsText(a, true, false)), 'agenda clair : nom gardé'); }
+  // Fautes de frappe.
+  start('2026-05-10', {}, REG); S.state.days[T] = { weight: 60, temp: 36.6, u: 1 }; S.sheets = [{ type: 'day', date: T }];
+  for (const [k, v] of [['d-weight', '600'], ['d-temp', '366']]) await fill(k, v); ok(S.state.days[T].weight === 60 && S.state.days[T].temp === 36.6, 'valeur impossible : l\'ancienne reste'); await fill('d-weight', ''); ok(S.state.days[T].weight === undefined && S.state.days[T].temp === 36.6, 'champ vidé : effacé');
+  // Moments, comparaison et partage quand les prévisions sont en pause.
+  start('2026-05-10', { contra: 'implant' }, REG); S.state.settings.plus = true; S.state.settings.moments = [{ id: 'm', label: 'Mariage', from: '2026-08-01', to: '2026-08-02' }];
+  { const h = text({ type: 'moments' }); ok(h.includes('Pas d\'estimation en ce moment') && !h.includes('au moins un début'), 'moment sous implant : dit pourquoi'); ok(!text({ type: 'compare' }).includes('Ovulation estimée'), 'implant : pas d\'ovulation dans la comparaison'); ok(text({ type: 'partner' }).includes('Rien à partager'), 'implant : pas de message vide'); }
+  // Résumé de l'année ouvert en août : la carte de décembre reste.
+  start('2026-08-10', {}, REG); S.sheets = [{ type: 'year', y: 2026 }]; await tap('year-done', { y: '2026' }); ok(!S.state.settings.yearSeen, 'résumé ouvert en août : proposé en décembre');
+  // Même symptôme écrit à la main.
+  { const real = document.getElementById; let v = ''; document.getElementById = (id) => (id === 'c-new' ? { value: v } : real(id)); const add = async (x, kind) => { S.sheets = [{ type: 'custom', kind }]; v = x; await tap('c-add', { kind }); };
+    S.state.settings.hiddenSym = ['cramps']; await add('crampes', 'sym'); await add('Acouphènes', 'sym'); await add('acouphenes', 'sym'); await add('Constipation', 'sym'); await add('constipation', 'sym'); document.getElementById = real;
+    ok(S.state.settings.customSym.join() === 'Acouphènes,constipation' && !S.state.settings.hiddenSym.length, 'symptôme déjà connu : pas de doublon'); }
+  // Effacement automatique : des règles partent d'un bloc.
+  start('2026-06-03', {}, [['2025-06-01'], ['2025-07-01'], ['2025-07-31']]); S.state.settings.autoErase = 1; S.state.settings.lastDay = '2026-06-02'; render(); await new Promise((r) => setTimeout(r, 5)); ok(S.state.days['2025-06-01'] && S.state.days['2025-06-05'], 'règles à cheval sur la limite : entières');
+  go('2026-06-07'); await new Promise((r) => setTimeout(r, 5)); ok(!Object.keys(S.state.days).some((d) => d < '2025-07-01'), '… puis effacées ensemble');
+  // Relecture du 22 décembre : jours de démonstration touchés, événements d'accord avec le calendrier, ovulation sous hormones.
+  start('2026-05-10', {}, []); await tap('demo-on'); { const dem = demoDays(), first = Object.keys(dem).find((d) => dem[d].flow), late = Object.keys(dem).filter((d) => dem[d].flow).pop(); Object.assign(S.state.days[first] = { ...S.state.days[first] }, { mood: ['happy'], u: 1 }); S.state.days[addDays(late, 1)] = { flow: 'medium', auto: true, u: 1 };
+    S.sheets = [{ type: 'import', result: { days: { '2025-01-05': { flow: 'medium' } } } }]; await tap('im-other'); const { u, ...x } = S.state.days[first] || {}; ok(JSON.stringify(x) === '{"mood":["happy"]}' && Object.keys(S.state.days).length === 2, 'démonstration touchée : seul ce qu\'on a ajouté reste'); }
+  for (const len of [21, 28, 35]) { start('2026-06-01', {}, [0, 1, 2, 3, 4, 5].map((k) => [addDays('2026-05-25', -len * k)]).reverse()); const a = A(); let gap = 0, top = 0; for (let k = 5; k < 398; k++) { const d = addDays(T, k), p = momentRisk({ id: '', label: '', from: d, to: d }, a).p; gap = Math.max(gap, Math.abs(p - bleedChance(a, d))); top = Math.max(top, momentRisk({ id: '', label: '', from: d, to: addDays(d, 14) }, a).p); } ok(gap < 0.08 && top <= 1, `cycles de ${len} jours : « Mes moments » et le calendrier disent la même chose (écart ${gap.toFixed(2)})`); }
+  { const { ovuKnown } = await import('../js/when.ts'), seen = () => A().cycles.filter((c) => ovuKnown(S.state, c)).length;
+    start('2026-05-10', { contra: 'pill', regimen: '21_7' }, REG); await contra('implant'); ok(seen() === 0, 'pilule puis implant : aucune ovulation passée');
+    await contra('none'); ok(seen() === 0, '… même après l\'arrêt');
+    start('2026-05-10', {}, REG); const all = seen(); await contra('pill'); ok(all === 3 && seen() === 3, 'première pilule aujourd\'hui : les cycles d\'avant restent lisibles'); await contra('none'); ok(seen() === 3 && !S.state.profile.hormoFrom, '… choisie par erreur : rien ne change');
+    start('2026-05-10', { contraStop: '2026-05-01' }, REG); ok(seen() === 0, 'arrêt récent : les cycles d\'avant étaient sous hormones'); }
+}
 console.log(bad ? `${bad} échec(s) sur ${n}` : `Enchaînements de vie OK (${n})`);
 process.exit(bad ? 1 : 0);
