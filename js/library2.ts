@@ -365,6 +365,14 @@ export const SOURCES2: Record<string, Src[]> = {
     S('NHS — PCOS (renommé PMOS)', 'https://www.nhs.uk/conditions/polyendocrine-metabolic-ovarian-syndrome-pmos/'),
   ],
   emergency: [SP_URGENCES, NHS_ECTOPIC, S('NHS — Toxic shock syndrome', 'https://www.nhs.uk/conditions/toxic-shock-syndrome/')],
+  afterbirth: [
+    S('HAS — Sortie de maternité : quand consulter', 'https://www.has-sante.fr/upload/docs/application/pdf/2014-02/document_dinformation.pdf'),
+    S('Ameli — Difficultés après la naissance', 'https://www.ameli.fr/assure/sante/devenir-parent/accouchement-nouveau-ne-et-retour-la-maison/difficultes-accouchement-naissance'),
+    S('NHS — Early days', 'https://www.nhs.uk/pregnancy/labour-and-birth/after-the-birth/early-days/'),
+    S('NHS — Pre-eclampsia', 'https://www.nhs.uk/conditions/pre-eclampsia/'),
+    S('NHS — Postpartum psychosis', 'https://www.nhs.uk/mental-health/conditions/post-partum-psychosis/'),
+    S('CDC — Urgent maternal warning signs', 'https://www.cdc.gov/hearher/maternal-warning-signs/index.html'),
+  ],
   missedpill: [
     AMELI_CONTRA,
     S('NHS — Combined pill', 'https://www.nhs.uk/contraception/methods-of-contraception/combined-pill/'),

@@ -181,6 +181,7 @@ const FEATURES = (): [string, string, string, string][] => [
   ['calendar', t('Ajouter des règles passées'), t('Retrouver ton historique'), 'data-sheet="pastp"'],
   ['leaf', t('Un moment pour soi'), t('Respiration guidée, conseils contre les crampes'), 'data-sheet="breathe"'],
   ['sos', t('Signes d\'urgence'), t('Quand appeler tout de suite'), 'data-sheet="info" data-page="emergency"'],
+  ['sos', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"'],
   ['heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-sheet="info" data-page="help"'],
   ['trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-sheet="wipe"'],
   ['shield', t('Ce que Nacre voit et ne voit pas'), t('Vie privée, chiffrement'), 'data-sheet="info" data-page="privacy"'],

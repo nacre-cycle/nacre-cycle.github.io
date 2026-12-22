@@ -1,7 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { stats } from './cycles.ts';
 import { S, on, onInput, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
-import { APP_VERSION, addDays, today } from './core.ts';
+import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
@@ -164,7 +164,8 @@ sheetView('mode', () => {
     ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${p.pregStart || S.a.lastStart || ''}" data-in="m-preg" data-on="change">`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
-         <div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`
+         ${p.loss ? '' : `<div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`}
+         <div class="li" style="padding:12px 0">${icon('heart')}<span class="lt"><b>${t('J\'ai perdu mon bébé')}</b><small>${t('Nacre ne parlera plus de bébé, d\'allaitement ni de nouvelle grossesse')}</small></span>${sw('m-loss', !!p.loss)}</div>`
       : '';
   return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
   ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>`).join('')}
@@ -173,13 +174,17 @@ sheetView('mode', () => {
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('m-set', (el) => commit((s) => {
-  const m = el.dataset.v as Mode;
+  const m = el.dataset.v as Mode, was = s.profile.mode, p = s.profile;
   s.profile.mode = m;
-  if (m === 'pregnancy' && !s.profile.pregStart) s.profile.pregStart = S.a.lastStart || undefined;
-  if (m === 'postpartum' && !s.profile.birth) s.profile.birth = today();
+  // Nouvelle grossesse : le début de la précédente (avant le dernier accouchement) ne vaut plus.
+  if (m === 'pregnancy' && (!p.pregStart || (p.birth && p.pregStart < p.birth))) p.pregStart = S.a.lastStart || undefined;
+  // Nouvel accouchement : la date du précédent ne doit pas servir. Mais un appui par erreur sur « grossesse » ne doit rien effacer :
+  // il faut que le précédent date de plus de 200 jours.
+  if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); }
   if (m === 'conception') s.settings.fertile = true;
 }));
 on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
+on('m-loss', () => commit((s) => { if (s.profile.loss) delete s.profile.loss; else { s.profile.loss = true; delete s.profile.breastfeeding; } }));
 on('m-bf', () => commit((s) => { s.profile.breastfeeding = !s.profile.breastfeeding; }));
 onInput('m-preg', (el) => commit((s) => { s.profile.pregStart = (el as HTMLInputElement).value || undefined; }));
 onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputElement).value || undefined; }));

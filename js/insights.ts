@@ -7,7 +7,7 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtNum, fmtWd } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
-import type { Analysis, Cycle } from './cycles.ts';
+import { lochiaEnd, type Analysis, type Cycle } from './cycles.ts';
 import { BLEED, type Day, type State } from './model.ts';
 import { level, weekAhead } from './week.ts';
 import { painSigns } from './pain.ts';
@@ -235,8 +235,9 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
   if (scored.some((n) => n >= 100) && !out.some((f) => f.page === 'heavy')) out.push({ title: t('Score de flux élevé'), why: t('Score de {n} sur des règles récentes : 100 ou plus est un repère de règles abondantes.', { n: Math.max(...scored) }), page: 'heavy' });
   // Saignements entre les règles (hors des règles et des 2 jours autour).
   const from = addDays(a.today, -90);
+  const lochia = lochiaEnd(s); // les saignements d'après naissance ne sont pas « entre les règles »
   const inOrNear = (d: string) => a.periods.some((p) => d >= addDays(p.start, -2) && d <= addDays(p.end, 2));
-  const between = Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d)).length;
+  const between = Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d) && !(lochia && d >= s.profile.birth! && d <= lochia)).length;
   if (between >= 2 && a.kind === 'normal') out.push({ title: t('Saignements entre les règles'), why: tn(between, '{n} jour sur les 3 derniers mois.', '{n} jours sur les 3 derniers mois.'), page: 'heavy' });
   if (a.kind === 'normal') {
     const cs = a.cycles.filter((c) => !c.excluded).slice(-6);

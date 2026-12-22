@@ -344,6 +344,29 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   eq(a.used.length, 0, 'post-partum : pas de cycle de 75 jours');
 }
 {
+  // Après une naissance : les saignements des premières semaines ne sont jamais des règles, nulle part, dans aucun mode.
+  const B = '2026-01-01', mk = (n, mode = 'postpartum') => { const s = defaultState(); s.onboarded = true; Object.assign(s.profile, { mode, birth: B }); for (const d of ['2025-02-20', '2025-03-20']) for (let i = 0; i < 5; i++) s.days[addDays(d, i)] = { flow: 'medium' }; for (let i = 0; i < n; i++) s.days[addDays(B, i)] = { flow: i < 3 ? 'xheavy' : 'medium' }; return s; };
+  for (const n of [5, 25, 41, 50]) for (const mode of ['postpartum', 'standard', 'conception']) {
+    const s = mk(n, mode), a = analyze(s, addDays(B, 55));
+    ok(!a.periods.some((p) => p.start >= B) && !a.inPeriod && a.cycleDay === null && a.periodLen === 5, `lochies ${n} j (${mode}) : pas des règles`);
+    ok(!a.next && a.late === 0 && !computeAlerts(s, a).some((x) => ['A4', 'A5', 'A6', 'A7', 'A8'].includes(x.id)), `lochies ${n} j (${mode}) : ni prévision ni fausse alerte`);
+    ok(!a.cycles.some((c) => c.next > B), `lochies ${n} j (${mode}) : la grossesse n'est pas un cycle`);
+  }
+  const s = mk(25); for (let i = 0; i < 5; i++) s.days[addDays(B, 60 + i)] = { flow: 'light' };
+  const a = analyze(s, addDays(B, 70)); ok(a.kind === 'normal' && a.lastStart === addDays(B, 60) && a.next && a.used.length === 0, 'retour des règles : les prévisions repartent de là');
+  const al = (f, d, mode = 'postpartum') => { const x = mk(5, mode); f(x); return computeAlerts(x, analyze(x, addDays(B, d))); }, a11 = (l) => l.find((y) => y.id === 'A11');
+  const late = al((x) => { x.days[addDays(B, 44)] = { flow: 'xheavy' }; x.days[addDays(B, 45)] = { flow: 'xheavy', pain: 3 }; }, 45);
+  ok(a11(late) && !late.some((y) => y.id === 'A5'), 'hémorragie tardive (45 j) : alertée, même si ça ressemble à un retour de règles');
+  ok(a11(al((x) => { x.days[addDays(B, 48)] = { flow: 'light' }; x.days[addDays(B, 60)] = { pain: 3 }; }, 60)), 'douleur forte à 60 j après un saignement : alertée');
+  for (const m of ['standard', 'hormone', 'conception', 'perimenopause']) ok(a11(al((x) => { x.days[addDays(B, 10)] = { flow: 'xheavy' }; }, 10, m)), `mode ${m} : l'alerte d'après accouchement reste`);
+  ok(!a11(al((x) => { x.days[addDays(B, 10)] = { flow: 'xheavy' }; }, 10, 'pregnancy')), 'grossesse : pas cette alerte');
+  const k1 = a11(al((x) => { x.days[addDays(B, 10)] = { pain: 3 }; }, 10)).key, k2 = a11(al((x) => { x.days[addDays(B, 10)] = { pain: 3, flow: 'xheavy' }; }, 10)).key;
+  ok(k1 !== k2, 'fermer l\'alerte pour une douleur ne cache pas un saignement noté ensuite');
+  for (const birth of [undefined, '2027-01-01']) { const x = mk(20); x.profile.birth = birth; const y = analyze(x, addDays(B, 25)); ok(y.kind === 'postpartum' && !y.next && !computeAlerts(x, y).some((z) => ['A4', 'A5', 'A6'].includes(z.id)) && !y.inPeriod, `date d'accouchement ${birth || 'absente'} : rien n'est prévu, la date est demandée`); x.days[addDays(B, 25)] = { flow: 'xheavy' }; ok(a11(computeAlerts(x, analyze(x, addDays(B, 25)))), 'date absente ou future : le saignement très abondant alerte quand même'); }
+  const hit = (o, d = 10) => { const x = mk(5); x.days[addDays(B, d)] = o; return computeAlerts(x, analyze(x, addDays(B, d))).some((y) => y.id === 'A11'); };
+  ok(hit({ flow: 'xheavy' }) && hit({ pain: 3 }) && !hit({ flow: 'medium', pain: 1 }) && !hit({ pain: 3 }, 100), 'alerte après la naissance : seulement si très abondant ou douleur forte');
+}
+{
   // Ménopause : un spotting après plus d'un an compte.
   const s = defaultState(); s.onboarded = true;
   Object.assign(s.profile, { mode: 'perimenopause' });

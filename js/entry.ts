@@ -1,4 +1,5 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
+import { inLochia } from './cycles.ts';
 import { pbacBlock } from './flow.ts';
 import { S, on, onInput, sheetView, commit, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -69,9 +70,6 @@ sheetView('day', (sh) => {
   if (p.mode === 'perimenopause') {
     more += `<h3>${icon('temp', 18)}${t('Bouffées de chaleur')}</h3><div class="chips">${[0, 1, 3, 5].map((n) => chip('d-num', String(n), n === 0 ? t('Aucune') : n === 5 ? t('5 ou plus') : n === 3 ? t('2 à 4') : t('1'), d.hot === n, 'data-f="hot"')).join('')}${chip('d-bool', 'night', t('Sueurs nocturnes'), !!d.night, 'data-f="night"')}</div>`;
   }
-  if (p.mode === 'postpartum' && p.birth && diff(p.birth, date) >= 0 && diff(p.birth, date) <= 60) {
-    more += `<h3>${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Ces saignements (lochies) ne comptent pas comme des règles.')}</p>`;
-  }
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
   if (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp) {
     more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>`;
@@ -85,6 +83,7 @@ sheetView('day', (sh) => {
   if (p.contra === 'pill') more += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
   if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>${p.mode === 'pregnancy' && d.meds?.includes('antiinflam') ? `<p class="small" style="color:var(--danger)" role="status">${NOAINS()}</p>` : ''}`;
 
+  const lochia = p.mode === 'postpartum' && inLochia(S.state, date) ? `<h3>${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Pendant les 6 premières semaines, Nacre ne compte pas ces saignements comme des règles.')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button></p>` : '';
   return `<div class="shead">
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, -1)}" aria-label="${t('Jour précédent')}">${icon('left')}</button>
       <h2 class="center" style="font-size:18px">${date === T ? t('Aujourd\'hui') : fmtLong(date)}</h2>
@@ -94,7 +93,8 @@ sheetView('day', (sh) => {
     <nav class="jumps" aria-label="${t('Aller à')}">${jump}</nav>
     ${sugHtml}
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
-    ${(d.flow && d.flow !== 'spotting') || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
+    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
+    ${lochia}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
     <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip" data-a="open" data-sheet="custom" data-kind="sym" aria-label="${t('Ajouter ou masquer des symptômes')}">${icon('plus', 16)}</button></div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
     <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip" data-a="open" data-sheet="custom" data-kind="mood" aria-label="${t('Ajouter ou masquer des humeurs')}">${icon('plus', 16)}</button></div>

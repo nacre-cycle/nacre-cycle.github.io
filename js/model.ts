@@ -67,6 +67,7 @@ export interface Profile {
   mode: Mode;
   birth?: string; // date de l'accouchement (post-partum)
   breastfeeding?: boolean;
+  loss?: boolean; // bébé décédé : Nacre ne parle plus de bébé, d'allaitement ni de nouvelle grossesse
   pregStart?: string; // 1er jour des dernières règles avant la grossesse
   contraDate?: string; // pose (stérilet, implant) ou dernière injection
   contraYears?: number; // durée de validité (stérilet, implant)

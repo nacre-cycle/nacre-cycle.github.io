@@ -117,6 +117,7 @@ const LIB = () => [
     ['conceive', t('Essayer d\'avoir un bébé'), t('Ce qui aide vraiment')],
     ['earlypreg', t('Premiers signes de grossesse'), t('Quand faire un test')],
     ['postpartum', t('Le retour des règles après l\'accouchement'), t('Et l\'ovulation avant les règles')],
+    ['afterbirth', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement')],
   ]],
   [t('Autres étapes de la vie'), [
     ['peri', t('Périménopause'), t('Les années avant la ménopause')],
@@ -132,12 +133,16 @@ const LIBALL = () => {
 };
 const allArticles = () => LIBALL().flatMap(([, xs]) => xs);
 
+/** Toutes les pages lisibles (rempli par info.ts) : la recherche lit aussi les fiches santé et les signes d'urgence. */
+export const ALL_PAGES: Record<string, () => string> = {};
+const textOf = (k: string): string => (ALL_PAGES[k] || (libPages as any)[k] || (libPages2 as any)[k] || (() => ''))();
+
 /** Articles qui parlent de ces mots (débuts de mots, sans accents), les plus proches d'abord : titre, puis résumé, puis texte. */
 export function searchArticles(words: string[]): string[][] {
   const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ');
   const need = Math.max(1, Math.ceil(words.length / 2));
   return allArticles().map((x) => {
-    const [k, title, sub] = x, a = flat(title), b = flat(sub), c = flat(((libPages as any)[k] || (libPages2 as any)[k] || (() => ''))().replace(/<[^>]+>/g, ' '));
+    const [k, title, sub] = x, a = flat(title), b = flat(sub), c = flat(textOf(k).replace(/<[^>]+>/g, ' '));
     let hit = 0, score = 0;
     for (const w of words) { const p = ' ' + w, n = c.split(p).length - 1; if (a.includes(p) || b.includes(p) || n) hit++; score += (a.includes(p) ? 12 : 0) + (b.includes(p) ? 5 : 0) + Math.min(6, n); }
     return { x, hit, score };
@@ -155,7 +160,7 @@ sheetView('library', (sh) => {
   if (q) {
     const nq = norm(q);
     const hits = allArticles().filter(([k, title, sub]) => {
-      const txt = norm(title + ' ' + sub + ' ' + (((libPages as any)[k] || (libPages2 as any)[k] || (() => ''))().replace(/<[^>]+>/g, ' ')));
+      const txt = norm(title + ' ' + sub + ' ' + (textOf(k).replace(/<[^>]+>/g, ' ')));
       return new RegExp('(^|[^a-z0-9])' + nq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(txt);
     });
     body = hits.length ? `<section class="list glass" style="margin-top:12px">${hits.map((x) => row(x, read)).join('')}</section>` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
@@ -194,7 +199,7 @@ const PICKS: Record<string, string[]> = {
   fertile: ['discharge', 'phases', 'contraception', 'sport'], // 0.70.16 : pas d'article « avoir un bébé » sans l'avoir choisi (mode conception)
   luteal: ['pms', 'mood', 'sleep', 'food'],
   pregnancy: ['earlypreg', 'food', 'infections', 'emergency'], // 0.70.23 : « Sommeil et cycle » (avant les règles) n'a pas sa place ici
-  postpartum: ['postpartum', 'contraception', 'food', 'help'], // 0.70.24 : plus d'articles « avant les règles » ; l'humeur est dans l'article post-partum
+  postpartum: ['afterbirth', 'postpartum', 'contraception', 'food', 'help'], // 0.70.24 : plus d'articles « avant les règles » ; l'humeur est dans l'article post-partum
   perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
   conception: ['conceive', 'discharge', 'phases', 'food'],
   other: ['phases', 'discharge', 'protections', 'mood', 'infections'],
@@ -206,7 +211,7 @@ export function dailyArticle(s: State, a: Analysis): string {
   const mode = s.profile.mode;
   const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
-  const list = PICKS[key];
+  const list = key === 'postpartum' && s.profile.loss ? ['afterbirth', 'help'] : PICKS[key];
   const read = s.settings.read || [];
   const unread = list.filter((k) => !read.includes(k));
   const pool = unread.length ? unread : list;

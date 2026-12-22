@@ -142,12 +142,12 @@ export function yearStats(s: State, a: Analysis, y: number) {
   const ys = String(y);
   const ps = a.periods.filter((p) => p.start.startsWith(ys));
   const cs = a.cycles.filter((c) => c.start.startsWith(ys) && !c.excluded);
-  let logged = 0, periodDays = 0;
+  let logged = 0;
+  const periodDays = a.periods.reduce((n, p) => n + p.days.filter((d) => d.startsWith(ys)).length, 0);
   const sym: Record<string, number> = {}, mood: Record<string, number> = {};
   for (const d in s.days) if (d.startsWith(ys)) {
     logged++;
     const x = s.days[d];
-    if (x.flow && x.flow !== 'spotting') periodDays++;
     for (const k of x.sym || []) sym[k] = (sym[k] || 0) + 1;
     for (const k of x.mood || []) mood[k] = (mood[k] || 0) + 1;
   }
@@ -271,11 +271,12 @@ export function postpartumMood(s: State): string {
   let n = 0;
   for (let i = 0; i < 14; i++) if ((s.days[addDays(today(), -i)]?.mood || []).some((m) => m === 'sad' || m === 'anxious' || m === 'low')) n++;
   if (n < 5) return '';
+  if (s.profile.loss) return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Ce que tu traverses est lourd, et personne ne devrait le porter sans aide. Ta sage-femme, ton médecin ou une association peuvent t\'accompagner.')}</p><button class="link" data-a="art-open" data-page="help">${t('Ressources d\'aide')}</button></section>`;
   return `<section class="card glass alert info"><b>${t('Ton humeur ces derniers jours')}</b><p class="small" style="margin:4px 0 8px">${t('Tu as noté une humeur triste, anxieuse ou sans énergie plusieurs jours ces deux dernières semaines. Après une naissance, c\'est fréquent, et ça se soigne : parles-en à ta sage-femme, à ton médecin ou à la PMI.')}</p><button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></section>`;
 }
 export function postpartumOvulation(s: State): string {
   const p = s.profile;
-  if (p.mode !== 'postpartum' || !p.birth) return '';
+  if (p.mode !== 'postpartum' || !p.birth || p.loss) return '';
   const shift = tempShift(s.days, addDays(p.birth, 21), today());
   if (!shift) return '';
   return `<section class="card glass alert"><b>${t('Ovulation peut-être revenue')}</b><p class="small" style="margin:4px 0 0">${t('Ta température a monté durablement le {d}. L\'ovulation revient souvent avant les premières règles : une grossesse est possible dès maintenant.', { d: fmtDM(shift) })}</p></section>`;

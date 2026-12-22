@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { LOCHIA, inLochia, recentBirth } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
 import { whatsNewCard } from './changelog.ts';
@@ -80,8 +81,10 @@ function mainVisual() {
     return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse')}</span>` : `<span class="n sm">${t('Grossesse')}</span>`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
   }
   if (a.kind === 'postpartum') {
-    const w = p.birth ? Math.floor(diff(p.birth, today()) / 7) : null;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('depuis la naissance')}</span>` : `<span class="n sm">${t('Post-partum')}</span>`, '');
+    // Les premiers jours en jours, puis en semaines, puis en mois : « semaine 42 » ne parle à personne.
+    const n = p.birth ? diff(p.birth, today()) : null;
+    const [v, u] = n === null ? [0, ''] : n < 14 ? [n, tn(n, 'jour', 'jours')] : n < 91 ? [Math.floor(n / 7), t('semaines')] : [monthsSince(p.birth!, today()), t('mois')];
+    return ring(n !== null && n >= 0 ? `<span class="n">${v}</span><span class="k">${u}</span><span class="k">${t('depuis l\'accouchement')}</span>` : `<span class="n sm">${t('Post-partum')}</span>`, '');
   }
   if (a.kind === 'pack' && a.pack) {
     const k = a.pack;
@@ -114,6 +117,21 @@ function mainVisual() {
 
 const confBars = (c: string) => `<span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i < ({ high: 3, mid: 2, low: 1 } as any)[c] ? 'on' : ''}"></i>`).join('')}</span>`;
 
+/** Après une naissance : ce qui compte change avec le temps (saignements et signes à connaître, puis rendez-vous, puis retour des règles). */
+function after() {
+  const { birth: b, loss } = S.state.profile;
+  if (!b || b > today()) return `<h3>${t('Quand as-tu accouché ?')}</h3><input class="field" type="date" aria-label="${t('Date de l\'accouchement')}" max="${today()}" data-in="m-birth" data-on="change"><p class="small">${t('Sans cette date, Nacre ne peut pas distinguer les saignements des premières semaines de tes règles.')}</p>`;
+  const n = diff(b, today());
+  const call = `<button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button>`;
+  const back = loss ? t('Tes règles reviendront à leur rythme. Note-les quand elles reviennent : les prévisions repartiront de là.') : t('Tes règles reviendront à leur rythme, souvent plus tard en cas d\'allaitement. Note-les quand elles reviennent : les prévisions repartiront de là.');
+  // Grossesse possible dès 21 jours (HAS, ameli, NHS), même sans règles : dit une fois, au moment où ça devient vrai.
+  const contra = !loss && n >= 21 && n < 183 ? `<div class="sep small">${t('Une nouvelle grossesse est possible dès 3 semaines après l\'accouchement, même sans règles et même en allaitant.')} <button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></div>` : '';
+  const visit = n >= 28 && n <= 63 ? `<div class="sep small">${t('Une consultation est prévue 6 à 8 semaines après l\'accouchement, avec une sage-femme ou un ou une médecin. C\'est le bon moment pour parler de tout, du corps comme du moral.')}</div>` : '';
+  if (n <= LOCHIA) return `<h3>${t('Des saignements sont attendus en ce moment')}</h3><p class="muted">${t('Ce sont le plus souvent les lochies, pas des règles. Elles diminuent peu à peu, souvent pendant 4 à 6 semaines, parfois un peu plus.')}</p>${call}${visit}${contra}`;
+  return `<h3>${t('Prévisions en pause')}</h3><p class="muted">${back}</p>${n <= 84 ? call : ''}${visit}${contra}`;
+}
+const monthsSince = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7)) - (b.slice(8) < a.slice(8) ? 1 : 0);
+
 function nextCard() {
   const a = S.a;
   const T = today();
@@ -130,8 +148,9 @@ function nextCard() {
     const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, 280)) })}</h2><p class="small" style="margin:2px 0 10px">${t('Calculé à partir du premier jour de tes dernières règles (40 semaines). En France, la date retenue est une semaine plus tard (41 SA) : {d}. Ton suivi médical donnera la date de référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : '';
     return `<section class="card glass"><p class="eyebrow">${t('Mode grossesse')}</p>${due}<h3>${t('Prévisions et alertes en pause')}</h3><p class="muted">${t('Tu peux continuer à noter tes symptômes. En cas de saignements pendant la grossesse, demande un avis médical.')}</p><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
-  if (a.kind === 'postpartum') {
-    return `<section class="card glass"><p class="eyebrow">${t('Après l\'accouchement')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${t('Tes règles reviendront à leur rythme, souvent plus tard en cas d\'allaitement. Note-les quand elles reviennent : les prévisions repartiront de là.')}</p></section>`;
+  // Date connue mais mode déjà changé : pendant 6 semaines, cette carte reste plus juste que « Pas encore de prévision ».
+  if (a.kind === 'postpartum' || (inLochia(S.state, T) && (a.kind === 'none' || a.kind === 'normal'))) {
+    return `<section class="card glass"><p class="eyebrow">${t('Après l\'accouchement')}</p>${after()}</section>`;
   }
   if (a.kind === 'none' || !a.next) {
     if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p></section>`;
@@ -188,7 +207,7 @@ function alertsHtml() {
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
     <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>
-    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link === 'late' ? 'late' : 'emergency'}">${x.link === 'late' ? t('Causes possibles') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
+    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }
 
@@ -242,6 +261,7 @@ screen('today', () => {
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod
       ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button>`
+      : inLochia(s, T) && a.kind !== 'pack' ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       : `<button class="btn" data-a="period-start">${t('Mes règles ont commencé')}</button><div class="center"><button class="link" data-a="open" data-sheet="startday" style="color:var(--ink2);font-weight:500">${t('Elles ont commencé un autre jour ?')}</button></div>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
@@ -249,7 +269,7 @@ screen('today', () => {
   // Jour difficile : douleur forte notée aujourd'hui (ou règles abondantes et douloureuses) → l'accueil se simplifie :
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
-  const hard = a.kind !== 'pregnancy' && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
+  const hard = a.kind !== 'pregnancy' && !recentBirth(s, T) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
   const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => dailyArticle(s, a) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;

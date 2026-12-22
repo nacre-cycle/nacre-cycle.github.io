@@ -7,7 +7,7 @@ import { S, on, sheetView, commit, openSheet, replaceSheet, toast, onRender } fr
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtRange, fmtDM } from './i18n.ts';
-import type { Analysis } from './cycles.ts';
+import { inLochia, type Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 import { phaseOf } from './more.ts';
 
@@ -118,7 +118,7 @@ on('notif-test', async () => {
 /* ---------- Raccourcis de l'icône (appui long) : ?go=log, ?go=start ---------- */
 on('go-log', () => openSheet({ type: 'day', date: today() }));
 on('go-start', () => {
-  if (S.a.inPeriod || S.a.kind === 'pregnancy') { openSheet({ type: 'day', date: today() }); return; }
+  if (S.a.inPeriod || S.a.kind === 'pregnancy' || inLochia(S.state, today())) { openSheet({ type: 'day', date: today() }); return; }
   openSheet({ type: 'gostart' });
 });
 sheetView('gostart', () => `<h2>${t('Tes règles ont commencé aujourd\'hui ?')}</h2>

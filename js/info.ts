@@ -14,7 +14,7 @@ import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
-import { libPages } from './library.ts';
+import { libPages, ALL_PAGES } from './library.ts';
 import { confLabel, contraLabel, flowLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
 import { reportPms } from './pms.ts';
 import { reportPain } from './pain.ts';
@@ -61,8 +61,31 @@ const pages: Record<string, () => string> = {
     <li>${t('tu as une forte fièvre, une éruption, des vomissements ou un malaise pendant tes règles : retire d\'abord ta protection interne ;')}</li>
     <li>${t('tu saignes pendant une grossesse ;')}</li>
     <li>${t('tu es enceinte, avec des maux de tête qui durent, des troubles de la vue, une douleur forte sous les côtes, un gonflement rapide, une perte de liquide ou un bébé qui bouge moins.')}</li></ul>
+    <p>${t('Tu as accouché ces dernières semaines ?')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Les signes à connaître après un accouchement')}</button></p>
     <div class="telrow">${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:15">${icon('phone', 18)} ${t('Appeler le {n}', { n: '15' })}</a>` : ''}<a class="btn soft tel-btn" href="tel:112">${icon('phone', 18)} ${t('Appeler le {n}', { n: '112' })}</a></div>
     <p>${t('Nacre ne remplace pas un avis médical. En cas de doute, il vaut toujours mieux demander.')}</p></div>`,
+  afterbirth: () => `<h2>${t('Après l\'accouchement : quand appeler')}</h2><div class="prose">
+    <p>${t('Saigner pendant les premières semaines est normal : ce sont les lochies. Elles changent de couleur, puis diminuent peu à peu. De petits caillots et des crampes les premiers jours sont fréquents.')}</p>
+    <h3>${t('Appelle le 15 ou le 112 tout de suite si :')}</h3>
+    <ul><li>${t('tu saignes beaucoup : un sang bien rouge qui trempe plusieurs grandes serviettes en deux heures, ou un saignement soudain et très abondant ;')}</li>
+    <li>${t('tu te sens partir : malaise, vertiges, cœur qui bat très vite ;')}</li>
+    <li>${t('tu as du mal à respirer ou une douleur à la poitrine ;')}</li>
+    <li>${t('tu as un mal de tête violent, ou qui ne passe pas, la vue troublée, une douleur forte sous les côtes, ou le visage, les mains ou les pieds qui gonflent d\'un coup, même plusieurs semaines après ;')}</li>
+    <li>${t('tu as de la fièvre avec de gros frissons, une respiration très rapide, de la confusion ou une grande faiblesse ;')}</li>
+    <li>${S.state?.profile.loss ? t('tu as des idées de te faire du mal ou de faire du mal à quelqu\'un, tes pensées deviennent confuses, ou tu vois ou entends des choses que les autres ne perçoivent pas.') : t('tu as des idées de te faire du mal ou de faire du mal à quelqu\'un, ton bébé compris, tes pensées deviennent confuses, ou tu vois ou entends des choses que les autres ne perçoivent pas.')}</li></ul>
+    <div class="telrow">${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:15">${icon('phone', 18)} ${t('Appeler le {n}', { n: '15' })}</a>` : ''}<a class="btn soft tel-btn" href="tel:112">${icon('phone', 18)} ${t('Appeler le {n}', { n: '112' })}</a>${getLang() === 'fr' ? `<a class="btn soft tel-btn" href="tel:3114">${icon('phone', 18)} ${t('Appeler le {n}', { n: '3114' })}</a>` : ''}</div>
+    <h3>${t('Appelle ta sage-femme, la maternité ou ton médecin le jour même si :')}</h3>
+    <ul><li>${t('tu as plus de 38 °C de fièvre, même si tu penses à la montée de lait ;')}</li>
+    <li>${t('tes saignements augmentent, ne diminuent pas, sentent mauvais, ou contiennent de gros caillots (plus gros qu\'une pièce de 2 €) ;')}</li>
+    <li>${t('tu as mal au ventre de plus en plus fort ;')}</li>
+    <li>${t('une jambe est gonflée, rouge ou douloureuse ;')}</li>
+    <li>${t('un sein est rouge et douloureux, avec ou sans l\'impression d\'avoir la grippe ;')}</li>
+    <li>${t('ta cicatrice (périnée ou césarienne) est plus douloureuse, très rouge ou coule ;')}</li>
+    <li>${t('uriner te brûle ou devient difficile.')}</li></ul>
+    <p>${t('Personne ne répond ? Appelle le 15 ou le 112. Et si quelque chose t\'inquiète sans être dans cette liste, appelle aussi : c\'est toujours une bonne raison.')}</p>
+    <p>${t('Montre cette page à un proche : il peut remarquer certains signes avant toi.')}</p>
+    ${S.state?.profile.loss ? '' : `<p class="small">${t('Ces signes sont les mêmes si ton bébé est décédé ou si la grossesse s\'est arrêtée tard. Dans « Ma situation », tu peux demander à Nacre de ne plus parler de bébé.')} <button class="link" data-a="open" data-sheet="mode">${t('Ma situation')}</button></p>`}
+    <p>${S.state?.profile.loss ? `<button class="link" data-a="art-open" data-page="help">${t('Ressources d\'aide')}</button>` : `<button class="link" data-a="art-open" data-page="postpartum">${t('Le retour des règles, le baby blues, la dépression du post-partum')}</button>`}</p></div>`,
   late: () => `<h2>${t('Un retard de règles')}</h2><div class="prose">
     <p>${t('Un retard de quelques jours est fréquent. Les causes les plus courantes :')}</p>
     <ul><li>${t('le stress, la fatigue, un choc émotionnel ;')}</li><li>${t('un voyage, un décalage horaire ;')}</li><li>${t('une maladie, un traitement ;')}</li>
@@ -103,6 +126,7 @@ const pages: Record<string, () => string> = {
     <p class="small">${t('Police Sora (licence SIL Open Font License).')}</p></div>`,
 };
 Object.assign(pages, healthPages, morePages, toolPages, libPages, libPages2);
+Object.assign(ALL_PAGES, pages);
 /** Sources de l'article et date de rédaction, sous chaque page qui en a. */
 const sourcesHtml = (k: string) => {
   const src = SOURCES2[k];
@@ -110,7 +134,17 @@ const sourcesHtml = (k: string) => {
   return `<details class="srcs"><summary>${t('Sources et date')}</summary><ul>${src.map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.label)}</a></li>`).join('')}</ul>
     <p class="small muted">${t('Rédigé en {d} à partir de ces sources. Ces repères ne remplacent pas un avis médical.', { d: fmtMY(REVIEWED + '-01') })}</p></details>`;
 };
-sheetView('info', (sh) => (pages[sh.page] || pages.about)() + sourcesHtml(sh.page) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+/** Article → outil de Nacre qui permet de suivre ce dont il parle (pas pendant une grossesse, où ces suivis n'ont pas de sens). */
+const TOOLS = (k: string): string => {
+  const go = (ic: string, l: string, sub: string, sheet: string) => `<section class="list glass" style="margin:14px 0">${`<button class="li" data-a="open" ${sheet}>${icon(ic)}<span class="lt"><b>${l}</b><small>${sub}</small></span>${icon('chev', 18, 'chev')}</button>`}</section>`;
+  if (k === 'postpartum') return go('sos', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"');
+  if (S.state?.profile.mode === 'pregnancy') return '';
+  if (k === 'pain' || k === 'endometriosis') return go('pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'), 'data-sheet="painlog"');
+  if (k === 'pms' || k === 'mood') return go('moon', t('Avant mes règles'), t('Syndrome prémenstruel ou pas ?'), 'data-sheet="pms"');
+  if (k === 'peri' || k === 'menopause') return go('temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"');
+  return '';
+};
+sheetView('info', (sh) => (pages[sh.page] || pages.about)() + TOOLS(sh.page) + sourcesHtml(sh.page) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
 
 sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();
