@@ -62,7 +62,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const suppressed = a.kind === 'suppressed';
   const pp = p.mode === 'postpartum';
   const peri = p.mode === 'perimenopause';
-  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged);
+  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm);
   const last2 = cs.slice(-2);
   const keyLast = cs.length ? cs[cs.length - 1].start : 'none';
   const ppFew = pp && cs.filter((c) => !p.birth || c.start > addDays(p.birth, 42)).length < 3;
@@ -140,7 +140,8 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   }
 
   // Retard : fin de la fourchette + 5 jours.
-  if (a.kind === 'normal' && !pp && !peri && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
+  // Avant 18 ans, les cycles varient beaucoup les premières années : l'accueil le dit déjà, l'alerte attend 3 mois (A7).
+  if (a.kind === 'normal' && !pp && !peri && !teen && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
     out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 

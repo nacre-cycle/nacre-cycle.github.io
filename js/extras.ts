@@ -286,7 +286,8 @@ export function pregnancyTools(): string {
     <button class="btn soft" data-a="open" data-sheet="kicks">${icon('heart', 18)} ${t('Mouvements')}</button>
     <button class="btn soft" data-a="open" data-sheet="contr">${icon('pulse', 18)} ${t('Contractions')}</button>
     <button class="btn soft" data-a="open" data-sheet="food">${icon('leaf', 18)} ${t('Puis-je en manger ?')}</button>
-    <button class="btn soft" data-a="open" data-sheet="bag">${icon('check', 18)} ${t('Ma valise')}</button></div></section>`;
+    <button class="btn soft" data-a="open" data-sheet="bag">${icon('check', 18)} ${t('Ma valise')}</button>
+    <button class="btn soft" data-a="open" data-sheet="bp">${icon('heart', 18)} ${t('Ma tension')}</button></div></section>`;
 }
 
 /* ---------- Après l'accouchement : retour possible de l'ovulation ---------- */

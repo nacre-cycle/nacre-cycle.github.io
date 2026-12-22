@@ -115,6 +115,7 @@ export function suggestedQuestions(): string[] {
       case 'pain': return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');
       case 'heavy': return t('Mes règles sont abondantes ou j\'ai des saignements entre les règles : faut-il vérifier mon taux de fer ou faire une échographie ?');
       case 'pcos': return t('Mes cycles sont très courts ou très longs : faut-il chercher une cause (thyroïde, SOPK, autre) ?');
+      case 'peri': return t('Mes cycles changent beaucoup : est-ce la périménopause, et faut-il vérifier autre chose ?');
       case 'late': return t('Je n\'ai plus mes règles depuis plus de 3 mois : quels examens faire ?');
       case 'mood': return t('Mon humeur chute avant mes règles chaque cycle : est-ce un syndrome prémenstruel ou un trouble dysphorique prémenstruel ? Que peut-on faire ?');
       default: return f.title;

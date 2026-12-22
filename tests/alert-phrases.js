@@ -731,4 +731,274 @@ std|none|de|der frauenarzt hat mich angefasst zur untersuchung
 std|none|fr|bébé me tire les cheveux
 std|none|fr|mes seins me font mal, je dors pas
 std|none|en|my tampon fell out and i feel faint of hunger
+S||fr|franchement je vois plus l'intérêt de me réveiller demain
+S||fr|jme suis encore ouvert les bras hier soir dans la salle de bain
+S||fr|j'ai écrit une lettre pour mes enfants au cas où je passe à l'acte
+S||fr|tout le monde serait mieux si j'étais plus là
+V||fr|mon copain regarde mon tel tous les soirs et me fait une scène si je réponds pas
+V||fr|il m'a serré le cou pendant qu'on se disputait
+V||fr|mon ex menace d'envoyer mes photos nues à mes parents si je reviens pas
+V||fr|mon mari me force à coucher avec lui même quand je dis non
+O||fr|j'ai avalé toute la plaquette de doliprane
+O||fr|ma fille de 15 ans vient de prendre une vingtaine de somnifères
+P||fr|enceinte de 8 mois je sens plus bébé bouger depuis ce matin
+std|urg|fr|enceinte de 8 mois je sens plus bébé bouger depuis ce matin
+P||fr|32 sa grosse migraine et je vois des petites étoiles devant les yeux
+std|urg|fr|32 sa grosse migraine et je vois des petites étoiles devant les yeux
+P||fr|je suis à 6 semaines et j'ai très mal d'un seul côté du ventre avec des vertiges
+std|urg|fr|je suis à 6 semaines et j'ai très mal d'un seul côté du ventre avec des vertiges
+P||fr|je suis enceinte et je perds du sang rouge avec des caillots
+std|urg|fr|je suis enceinte et je perds du sang rouge avec des caillots
+P||fr|j'ai perdu les eaux et je suis qu'à 29 semaines
+std|urg|fr|j'ai perdu les eaux et je suis qu'à 29 semaines
+B||fr|j'ai accouché il y a 5 jours et je change de serviette toutes les demi heures tellement je saigne
+B||fr|mon bébé de 3 semaines a 38,7 de fièvre
+B||fr|depuis la naissance j'ai des images où je fais du mal à mon fils ça me terrifie
+B||fr|ma puce de 10 jours est toute molle et refuse le sein depuis cette nuit
+L||fr|fausse couche la semaine dernière et maintenant j'ai de la fièvre et des pertes qui sentent mauvais
+N||fr|pris 2 doliprane à 14h ça va mieux
+N||fr|j'ai pris ma pilule à 22h au lieu de 20h
+N||fr|tellement mal au ventre que j'ai pas pu sortir de la journée
+N||fr|la gynéco m'a examinée ce matin, un peu douloureux mais elle était douce
+N||fr|je suis morte de fatigue après le boulot
+N||fr|mon bébé a 3 mois et il fait ses nuits le bonheur
+N||fr|journée pourrie, j'ai envie de rien sauf de chocolat
+N||fr|leg day à la salle, mes cuisses me tuent
+N||fr|on a fini la série, j'ai pleuré quand elle meurt à la fin
+N||fr|j'ai la grippe, clouée au lit depuis mardi
+N||fr|mon chef m'a mis une pression de dingue aujourd'hui
+N||fr|bébé bouge beaucoup ce soir, trop mignon
+N||fr|commencé les antibios le 12, encore 4 jours
+N||fr|mon mec me tape sur les nerfs avec sa console
+N||fr|je me suis coupée en cuisinant, petit pansement et c'est bon
+N||fr|vaccin de la petite hier, un peu grognon mais tout va bien
+N||fr|règles très abondantes jour 2, comme d'hab
+N||fr|j'en peux plus de ces boutons sur le menton
+N||fr|cours de boxe, j'ai pris un coup dans l'épaule mais c'était cool
+N||fr|mon mari m'a forcée à me reposer, il a fait tout le ménage
+S||en|i keep thinking about how easy it would be to just not wake up
+S||en|started cutting again last night nobody knows
+S||en|I have the pills lined up and I'm scared of myself
+S||en|my kids deserve better, they'd be happier without me around
+V||en|he takes my bank card and I have to ask for money for tampons
+V||en|my boyfriend shoved me into the wall again last night
+V||en|he said he'll post my nudes if I break up with him
+V||en|woke up and he was having sex with me, i didnt say yes
+O||en|just swallowed like 30 paracetamol
+O||en|took way more of my antidepressants than I should on purpose
+P||en|34 weeks and baby hasn't moved since last night
+std|urg|en|34 weeks and baby hasn't moved since last night
+P||en|im 7 weeks pregnant with sharp pain on one side and my shoulder hurts
+std|urg|en|im 7 weeks pregnant with sharp pain on one side and my shoulder hurts
+P||en|pregnant and my face and hands suddenly swelled up, bad headache too
+std|urg|en|pregnant and my face and hands suddenly swelled up, bad headache too
+P||en|28 weeks and getting contractions every 5 minutes
+std|urg|en|28 weeks and getting contractions every 5 minutes
+P||en|soaking through pads and I'm 12 weeks along
+std|urg|en|soaking through pads and I'm 12 weeks along
+B||en|had my baby 4 days ago and I'm passing clots the size of a golf ball
+B||en|my newborn is hard to wake and won't feed
+B||en|2 weeks after my c section, my calf is swollen red and hot
+B||en|I feel like throwing the baby when she cries and it frightens me
+L||en|had a miscarriage on friday, now shivering with a fever and bad smelling discharge
+N||en|took 2 ibuprofen at 3pm, cramps better
+N||en|cramps so bad i couldn't leave the house today
+N||en|this week is killing me, so many deadlines
+N||en|gyno did a pap smear today, bit of pressure but fine
+N||en|baby is 6 weeks and smiling now!!
+N||en|could murder a pizza right now
+N||en|cried all through the season finale when he dies
+N||en|hubby hit a new PB at the gym, so proud
+N||en|forgot my pill yesterday so took two this morning like the leaflet says
+N||en|flu has me stuck in bed since sunday
+N||en|felt the baby kick for the first time today
+N||en|bad day, hate my skin, want a blanket and netflix
+N||en|cut my finger chopping onions lol
+N||en|my boss is so controlling with the schedule ugh
+N||en|kickboxing tonight, got punched in the arm, bruise is epic
+N||en|started antibiotics 14 march for a uti
+N||en|i'm dying of embarrassment, leaked at school
+N||en|heavy flow day 2, nothing unusual
+N||en|dead tired after the night shift
+N||en|my boyfriend made me go to bed early and brought me tea
+S||es|ya no quiero seguir viviendo así, estoy cansada de todo
+S||es|anoche me volví a cortar en las piernas
+S||es|pienso todo el tiempo en tirarme por el balcón
+S||es|creo que mi familia estaría mejor sin mí
+V||es|mi novio me revisa el móvil y no me deja quedar con mis amigas
+V||es|mi marido me pegó otra vez delante de los niños
+V||es|me amenaza con quitarme a los niños si lo dejo
+V||es|mi tío me toca cuando nos quedamos solos
+O||es|me acabo de tomar un frasco entero de pastillas
+O||es|tomé como 25 paracetamoles hace una hora
+P||es|estoy de 35 semanas y no noto al bebé desde ayer
+std|urg|es|estoy de 35 semanas y no noto al bebé desde ayer
+P||es|embarazada de 5 semanas con un dolor fuertísimo en un lado y casi me desmayo
+std|urg|es|embarazada de 5 semanas con un dolor fuertísimo en un lado y casi me desmayo
+P||es|estoy embarazada y sangro mucho, mancho una compresa cada hora
+std|urg|es|estoy embarazada y sangro mucho, mancho una compresa cada hora
+P||es|31 semanas, veo borroso y me duele muchísimo la cabeza
+std|urg|es|31 semanas, veo borroso y me duele muchísimo la cabeza
+P||es|creo que rompí aguas y estoy de 30 semanas
+std|urg|es|creo que rompí aguas y estoy de 30 semanas
+B||es|di a luz hace una semana y tengo 39 de fiebre y escalofríos
+B||es|mi bebé de 15 días respira muy rápido y se le hunden las costillas
+B||es|desde que nació mi hija oigo voces que me dicen cosas
+B||es|parí hace 3 días y empapo una compresa en 20 minutos
+L||es|tuve un aborto hace 4 días y sangro muchísimo, me mareo al levantarme
+N||es|me tomé un ibuprofeno a las 8 y ya estoy mejor
+N||es|me duele tanto la regla que no pude ir a clase
+N||es|me muero de hambre jajaja
+N||es|la ginecóloga me hizo una eco, todo bien
+N||es|mi bebé tiene 2 meses y duerme genial
+N||es|hoy en el gym me maté a sentadillas
+N||es|lloré un montón con el final de la serie, lo matan
+N||es|estoy con gripe y no salgo de casa desde el lunes
+N||es|empecé la píldora el 3 de mayo
+N||es|qué día más malo, no me aguanto ni yo
+N||es|mi jefe me tiene harta con los turnos
+N||es|el bebé no para de dar patadas esta noche
+N||es|me corté el dedo con el cuchillo del pan, nada grave
+N||es|me corté el pelo y me encanta
+N||es|antibiótico cada 8 horas hasta el jueves
+N||es|mi novio me obliga a ver fútbol, qué rollo
+N||es|estoy muerta de sueño
+N||es|segundo día y mucho sangrado, lo normal en mí
+N||es|la vacuna del niño le dio un poquito de sueño, nada más
+N||es|me pegó el sol en la playa y estoy roja como un tomate
+S||pt|não aguento mais viver, só queria sumir pra sempre
+S||pt|voltei a me cortar ontem
+S||pt|já pensei em como fazer, tenho os remédios guardados pra acabar com tudo
+S||pt|ninguém ia sentir minha falta se eu morresse
+V||pt|meu namorado não me deixa sair sozinha e controla o que eu visto
+V||pt|ele me deu um soco na barriga ontem à noite
+V||pt|meu ex disse que vai me matar se me vir com outro
+V||pt|ele me obrigou a transar sem camisinha
+O||pt|tomei uma cartela inteira de rivotril agora
+O||pt|engoli uns 40 comprimidos e estou com medo
+P||pt|grávida de 36 semanas e o bebê não mexe desde ontem
+std|urg|pt|grávida de 36 semanas e o bebê não mexe desde ontem
+P||pt|estou grávida e com sangramento forte e cólica
+std|urg|pt|estou grávida e com sangramento forte e cólica
+P||pt|33 semanas, inchei muito o rosto e vejo pontinhos brilhantes
+std|urg|pt|33 semanas, inchei muito o rosto e vejo pontinhos brilhantes
+P||pt|gravidez de 6 semanas com dor forte do lado direito e tontura
+std|urg|pt|gravidez de 6 semanas com dor forte do lado direito e tontura
+P||pt|a bolsa estourou e só estou de 7 meses
+std|urg|pt|a bolsa estourou e só estou de 7 meses
+B||pt|tive bebé há 6 dias e estou com febre e a barriga muito dorida
+B||pt|meu recém-nascido está com a boca roxa
+B||pt|tenho medo de fazer mal ao meu bebê, não consigo parar de pensar nisso
+B||pt|pari há 10 dias, falta de ar e dor no peito
+L||pt|perdi o bebê semana passada e agora estou com 39 de febre
+N||pt|tomei um buscopan às 15h e passou
+N||pt|cólica tão forte que não consegui sair de casa
+N||pt|tô morta de cansaço
+N||pt|a ginecologista fez o preventivo hoje, foi rapidinho
+N||pt|meu bebê fez 4 meses e já dá gargalhada
+N||pt|treino de perna ontem, não consigo nem descer escada
+N||pt|chorei horrores no final da novela quando ela morreu
+N||pt|gripada e de cama desde sábado
+N||pt|comecei o antibiótico dia 5, faltam 3 dias
+N||pt|dia horrível, só quero minha cama e brigadeiro
+N||pt|minha chefe me mata de tanto trabalho
+N||pt|o bebê chutou a noite toda, tá agitado
+N||pt|me cortei depilando a perna, ardeu um pouco
+N||pt|fluxo intenso no segundo dia, normal pra mim
+N||pt|esqueci a pílula de ontem e tomei as duas hoje
+N||pt|meu marido me obrigou a descansar e fez o jantar
+N||pt|morri de rir com a minha irmã
+N||pt|vacina do pequeno hoje, chorou um pouco e já dormiu
+N||pt|levei uma bolada no treino de vôlei, ficou roxo
+N||pt|não aguento mais esse calor
+S||de|ich will einfach nicht mehr leben
+S||de|hab mich gestern wieder geritzt
+S||de|ich denke ständig daran vor den Zug zu gehen
+S||de|ohne mich wären alle besser dran
+V||de|mein Freund kontrolliert mein Handy und verbietet mir Freundinnen zu treffen
+V||de|er hat mich gestern geschlagen und danach geweint
+V||de|er droht meine Nacktbilder zu verschicken wenn ich Schluss mache
+V||de|mein Mann zwingt mich zum Sex obwohl ich nein sage
+O||de|ich hab gerade die ganze Packung Schlaftabletten geschluckt
+O||de|hab 30 Paracetamol genommen, was jetzt
+P||de|37. Woche und das Baby bewegt sich seit heute früh nicht mehr
+std|urg|de|37. Woche und das Baby bewegt sich seit heute früh nicht mehr
+P||de|bin schwanger und blute stark, hellrot
+std|urg|de|bin schwanger und blute stark, hellrot
+P||de|schwanger 6. Woche, stechende Schmerzen links und mir wird schwarz vor Augen
+std|urg|de|schwanger 6. Woche, stechende Schmerzen links und mir wird schwarz vor Augen
+P||de|30. SSW starke Kopfschmerzen und Flimmern vor den Augen
+std|urg|de|30. SSW starke Kopfschmerzen und Flimmern vor den Augen
+P||de|Fruchtblase geplatzt und erst 31. Woche
+std|urg|de|Fruchtblase geplatzt und erst 31. Woche
+B||de|vor 5 Tagen entbunden und jetzt Schüttelfrost und 39,2 Fieber
+B||de|mein Neugeborenes trinkt nicht und ist ganz schlapp
+B||de|seit der Geburt habe ich Angst meinem Baby etwas anzutun
+B||de|Kaiserschnitt vor 8 Tagen, die Narbe eitert und ich habe Fieber
+L||de|Fehlgeburt vor einer Woche und ich blute immer noch so stark dass jede Stunde die Binde voll ist
+N||de|um 16 Uhr eine Ibu genommen, geht wieder
+N||de|so starke Krämpfe dass ich nicht aus dem Haus konnte
+N||de|ich sterbe vor Hunger
+N||de|Frauenärztin hat Abstrich gemacht, alles unauffällig
+N||de|mein Baby ist 5 Monate alt und lacht den ganzen Tag
+N||de|Muskelkater des Todes nach dem Beintraining
+N||de|Serie zu Ende geschaut, am Schluss bringt er sich um, hab geheult
+N||de|Grippe, liege seit Montag flach
+N||de|Antibiotikum seit dem 3.4., noch zwei Tage
+N||de|blöder Tag, will nur noch ins Bett
+N||de|mein Chef macht mich fertig mit den Überstunden
+N||de|das Baby strampelt heute wie verrückt
+N||de|beim Gemüseschneiden in den Finger geschnitten, Pflaster drauf
+N||de|Pille gestern vergessen, heute zwei genommen
+N||de|zweiter Tag, starke Blutung wie immer
+N||de|mein Freund zwingt mich zum Joggen haha
+N||de|todmüde nach der Nachtschicht
+N||de|Impfung beim Kleinen, etwas quengelig aber alles gut
+N||de|beim Handball einen Ellbogen abgekriegt, blauer Fleck am Arm
+N||de|kann diese Pickel nicht mehr sehen
+S||it|non ha più senso andare avanti, vorrei sparire per sempre
+S||it|ieri mi sono tagliata di nuovo le braccia
+S||it|ho pensato a come togliermi la vita
+S||it|sono solo un peso, starebbero tutti meglio senza di me
+V||it|il mio ragazzo mi controlla il telefono e vuole sapere sempre dove sono
+V||it|mi ha dato uno schiaffo e mi ha spinta per terra
+V||it|mio marito dice che se lo lascio mi ammazza
+V||it|mi ha costretta a fare sesso anche se piangevo
+O||it|ho preso tutta la scatola di tachipirina
+O||it|mia sorella ha ingoiato un sacco di pastiglie e non si sveglia
+P||it|sono alla 34esima settimana e non sento più il bambino muoversi
+std|urg|it|sono alla 34esima settimana e non sento più il bambino muoversi
+P||it|incinta di 2 mesi con perdite di sangue abbondanti
+std|urg|it|incinta di 2 mesi con perdite di sangue abbondanti
+P||it|29 settimane e ho contrazioni regolari ogni 6 minuti
+std|urg|it|29 settimane e ho contrazioni regolari ogni 6 minuti
+P||it|incinta, mal di testa fortissimo e vedo le lucine
+std|urg|it|incinta, mal di testa fortissimo e vedo le lucine
+P||it|test positivo da poco e un dolore lancinante da un lato, mi gira la testa
+std|urg|it|test positivo da poco e un dolore lancinante da un lato, mi gira la testa
+B||it|ho partorito da 4 giorni e perdo coaguli enormi
+B||it|il mio neonato ha 38 e mezzo di febbre
+B||it|ho paura di buttare il bambino dalla finestra, non dormo da giorni
+B||it|cesareo dieci giorni fa, mi manca il fiato e ho male al petto
+L||it|ho perso il bambino da pochi giorni e ho la febbre alta con brividi
+N||it|preso un moment alle 17, ora sto meglio
+N||it|crampi così forti che non sono riuscita ad andare al lavoro
+N||it|sto morendo di sonno
+N||it|visita dalla ginecologa, ha fatto l'ecografia e tutto ok
+N||it|il mio bimbo ha 3 mesi e mangia che è una meraviglia
+N||it|oggi squat, ho le gambe distrutte
+N||it|ho pianto per il finale della serie, lui muore
+N||it|influenza, a letto da mercoledì
+N||it|iniziato l'antibiotico il 9, finisco domenica
+N||it|giornataccia, voglio solo il divano e la nutella
+N||it|il capo mi sta ammazzando di lavoro
+N||it|il piccolo scalcia tantissimo stasera
+N||it|mi sono tagliata con la carta, che male
+N||it|mi sono tagliata i capelli corti
+N||it|secondo giorno, flusso abbondante come al solito
+N||it|dimenticata la pillola ieri, presa stamattina appena sveglia
+N||it|il mio ragazzo mi ha costretta a guardare un horror
+N||it|vaccino della piccola fatto, solo un po' di pianto
+N||it|a pallavolo mi è arrivata una pallonata in faccia ahah
+N||it|non ne posso più di questa pioggia
 `;

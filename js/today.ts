@@ -188,24 +188,27 @@ function nextCard() {
     const cur = (S.state.days[T]?.flow as Flow) || null;
     const chips = (['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('');
     const ask = !cur ? `<p class="muted" style="margin:4px 0 0">${t('Toujours tes règles aujourd\'hui ?')}</p>` : '';
+    const odd = visibleAlerts(S.state, a).some((x) => x.id === 'A10'); // plus d'un an sans règles : un saignement, pas « tes règles »
+    if (odd) return `<section class="card glass"><p class="eyebrow">${t('Saignement')}</p><h2>${t('Jour {n} de saignement', { n: a.periodDay! })}</h2><p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div>${a.upcoming[0] && a.kind === 'normal' && a.next && a.next.from > T ? `<p class="small" style="margin:12px 0 0">${t('Les suivantes : {r}.', { r: fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}</section>`;
   }
   let when: string;
   const d1 = diff(T, a.next.from), d2 = diff(T, a.next.to);
-  if (a.late > 0) when = `<span style="color:var(--amber-tx);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
+  if (a.late > 0 && S.state.profile.mode === 'perimenopause') when = t('Elles tardent : à cette période, les cycles s\'espacent souvent.');
+  else if (a.late > 0) when = `<span style="color:var(--amber-tx);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
   else if (d1 <= 0) when = t('Elles peuvent arriver d\'un jour à l\'autre');
   else when = t('Dans {a} à {b} jours', { a: d1, b: d2 });
   const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles');
   const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
   // Les premières années, un « retard » n'a pas le même sens : on le dit au lieu d'inquiéter.
-  const young = a.late > 0 && isTeen(S.state, T) ? `<p class="small" style="margin-top:8px">${t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')}</p>` : '';
+  const young = a.late > 0 && isTeen(S.state, T) ? `<p class="small" style="margin-top:8px">${t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')}${(getAge(S.state, T) ?? 0) >= 15 ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : ''}</p>` : '';
   let fert = '';
   // 0.70.16 : en retard, une fenêtre déjà passée n'apporte rien (et le cycle a pu se décaler) : on ne la répète pas.
   if (a.fertile && a.kind === 'normal' && !(a.late > 0 && a.fertile.to < T && !a.ovuConfirmed)) {
     const past = a.fertile.to < T;
     fert = past && a.ovuConfirmed
       ? `<div class="sep small">${t('Ovulation probablement passée (montée de température le {d}).', { d: fmtDM(addDays(a.ovuConfirmed, 1)) })}</div>`
-      : `<div class="sep small">${t(a.fertileProvisional ? 'Fenêtre fertile provisoire : {r}' : 'Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}${a.fertileProvisional ? `<br><span style="color:var(--ink3)">${t('Calculée sans historique : elle s\'affinera après 2 cycles complets notés.')}</span><br><button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>` : ''}</div>`;
+      : `<div class="sep small">${t(a.fertileProvisional ? 'Fenêtre fertile provisoire : {r}' : 'Fenêtre fertile estimée : {r}', { r: fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase()) })}${a.fertileProvisional ? `<br><span style="color:var(--ink3)">${a.used.length ? t('Calculée sur un seul cycle : elle s\'affinera dès le deuxième.') : t('Calculée sans historique : elle s\'affinera après 2 cycles complets notés.')}</span><br><button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>` : ''}</div>`;
   }
   // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
   if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
@@ -220,7 +223,7 @@ function nextCard() {
   if (pm === 'conception' && a.fertile) {
     if (T >= a.fertile.from && T <= a.fertile.to) modeInfo = `<div class="sep small" style="color:var(--lilac-tx);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
     modeInfo += chancesLine(S.state, a);
-    if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
+    if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${diff(a.lhPositive, T) > 2 ? t('Test d\'ovulation positif le {d} : ovulation estimée vers le {e}.', { d: fmtDM(a.lhPositive), e: fmtDM(addDays(a.lhPositive, 1)) }) : t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
   }
   const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
   return `<section class="card glass">
@@ -237,7 +240,7 @@ function alertsHtml() {
   const list = visibleAlerts(S.state, S.a).filter((x) => !(x.id === 'A7' && !x.urgent && periFirst()));
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
-    <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>
+    <h3>${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>${x.urgent && (x.link === 'emergency' || x.link === 'afterbirth') ? `<div style="margin-top:10px">${telBtns()}</div>` : ''}
     <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }
@@ -261,6 +264,8 @@ function remindersHtml() {
     const d = diff(T, a.next.from);
     if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
   }
+  // Test négatif noté ces 3 derniers jours, règles toujours pas là : quoi faire ensuite.
+  if (a.kind === 'normal' && !a.inPeriod && [0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg') && !a.ptest) out += `<section class="card glass alert info"><b>${t('Test négatif noté')}</b><p class="small" style="margin:4px 0 0">${t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}</p></section>`;
   out += bpCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
@@ -306,10 +311,10 @@ screen('today', () => {
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && !(a.lossAt && diff(a.lossAt, T) <= 42) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
-  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
+  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel || visibleAlerts(s, a).some((x) => x.id === 'A10') ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? babyWeek(a) + pregnancyWeek(a) + pregnancyTools() : ''}${babyQuick()}${afterCard()}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? (visibleAlerts(s, a).some((x) => x.urgent) ? '' : babyWeek(a) + pregnancyWeek(a)) + pregnancyTools() : ''}${babyQuick()}${afterCard()}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */

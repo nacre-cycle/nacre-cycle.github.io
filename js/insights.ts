@@ -2,6 +2,7 @@
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
 import { whenToAsk } from './ttc.ts';
+import { bpFlag } from './bp.ts';
 import { periodScore } from './flow.ts';
 import { S, on, sheetView, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -217,12 +218,12 @@ export function chancesLine(s: State, a: Analysis): string {
   if (a.ovuConfirmed && T > addDays(a.ovuConfirmed, 1)) lvl = 0;
   const name = [t('faibles'), t('moyennes'), t('élevées')][lvl];
   return `<div class="sep small chances"><span>${t('Chances de conception aujourd\'hui :')} <b>${name}</b></span><span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span></div>
-    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${[0, 1, 2, 3, 4, 5, 6].some((i) => { const x = s.days[addDays(T, -i)]; return !!(x?.mucus || x?.lh); }) ? t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.') : t('D\'après ta fenêtre estimée. Note ta glaire ou tes tests d\'ovulation pour affiner.')}</p>`;
+    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${a.signal || [0, 1, 2, 3, 4, 5, 6].some((i) => { const x = s.days[addDays(T, -i)]; return !!(x?.mucus || x?.lh); }) ? t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.') : t('D\'après ta fenêtre estimée. Note ta glaire ou tes tests d\'ovulation pour affiner.')}</p>`;
 }
 
 /* ---------- Quand consulter ? Des repères, jamais un diagnostic ---------- */
 interface Flag { title: string; why: string; page: string; id?: string; urgent?: boolean }
-export function consultFlags(s: State, a: Analysis): Flag[] {
+function consultFlags0(s: State, a: Analysis): Flag[] {
   // D'abord ce qui presse : une alerte urgente du jour, même fermée sur l'accueil, reste écrite ici.
   const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency', id: x.id, urgent: x.id !== 'A10' }));
   // « Idées noires » notées ces 30 derniers jours : jamais oublié ici, quel que soit le mode.
@@ -271,7 +272,7 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
   if (a.kind === 'normal') {
     const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-6);
     const odd = cs.filter((c) => c.length < 21 || c.length > 45).length;
-    if (odd >= 2) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de 45 jours.', { n: odd, m: cs.length }), page: 'pcos' });
+    if (odd >= 2) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de 45 jours.', { n: odd, m: cs.length }), page: s.profile.mode === 'perimenopause' ? 'peri' : 'pcos' });
     if (a.daysSinceLast !== null && a.daysSinceLast >= 90 && s.profile.mode !== 'perimenopause') out.push({ title: t('Pas de règles depuis 3 mois'), why: tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), page: 'late' });
   }
   // Humeur très basse avant les règles, cycle après cycle.
@@ -282,11 +283,13 @@ export function consultFlags(s: State, a: Analysis): Flag[] {
   }
   return home();
 }
+/** Tout ce que les notes signalent, tension comprise (elle compte aussi enceinte, quand le reste se tait). */
+export function consultFlags(s: State, a: Analysis) { const b = bpFlag(s), xs = consultFlags0(s, a); return b ? [{ ...b, page: 'bp', id: 'bp' }, ...xs] : xs; }
 sheetView('consult', () => {
   const fl = consultFlags(S.state, S.a);
   return `<h2>${t('Quand consulter ?')}</h2>
   <p class="muted">${t('Nacre relit ce que tu as noté et te signale ce qui mérite d\'en parler à un ou une professionnelle de santé. Ce n\'est pas un diagnostic : seul un examen peut en poser un.')}</p>
-  ${fl.length ? `<section class="list glass" style="margin-top:12px">${fl.map((f) => `<button class="li" data-a="open" data-sheet="info" data-page="${f.page}">${icon('info')}<span class="lt"><b>${esc(f.title)}</b><small>${esc(f.why)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>
+  ${fl.length ? `<section class="list glass" style="margin-top:12px">${fl.map((f) => `<button class="li" data-a="open" ${f.page === 'bp' ? 'data-sheet="bp"' : `data-sheet="info" data-page="${f.page}"`}>${icon('info')}<span class="lt"><b>${esc(f.title)}</b><small>${esc(f.why)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>
     <p class="small">${t('Ça vaut la peine d\'en parler lors d\'une consultation. Le rapport de Nacre aide à montrer ce que tu vis.')}</p>
     <button class="btn" data-a="open" data-sheet="report">${icon('print', 20)} ${t('Préparer le rapport')}</button>`
     : `<div class="card glass" style="margin-top:12px"><b>${t('Rien de particulier dans ce que tu as noté.')}</b><p class="small" style="margin:6px 0 0">${t('Si quelque chose t\'inquiète, consulte quand même : tu connais ton corps mieux que n\'importe quelle app.')}</p></div>`}

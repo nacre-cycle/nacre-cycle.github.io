@@ -115,7 +115,7 @@ document.addEventListener('keydown', (e) => {
 /* ---------- Premier lancement ---------- */
 /** La situation d'abord : on ne demande ensuite que ce qui a un sens (pas de durée de cycle ni de contraception à une personne enceinte,
  * pas de dernières règles juste après un accouchement). */
-const stepsFor = (m?: Mode) => ['welcome', 'situation', 'last', 'durations', 'contra', 'age', 'lock', 'done'].filter((x) =>
+const stepsFor = (m?: Mode) => ['welcome', 'situation', 'age', 'last', 'durations', 'contra', 'lock', 'done'].filter((x) =>
   !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')
     || (m !== 'pregnancy' && (x === 'last' || x === 'durations') && Object.values(S.state.days).some((d) => d.flow)))); // historique importé : déjà connu
 

@@ -1,5 +1,5 @@
 // « Ma tension » (0.101, gratuit) : noter une mesure, savoir s'il faut appeler, montrer ses chiffres en consultation. Aucun diagnostic.
-import { S, on, onInput, sheetView, commit, render, toast, undoable } from './app.ts';
+import { S, on, onInput, sheetView, commit, render, toast, undoable, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtDM, fmtDMs, fmtShort, fmtTime } from './i18n.ts';
@@ -30,12 +30,12 @@ const val = (x: { s: number; d: number }) => `${x.s}/${x.d}`;
 const SIGNS = () => t('mal de tête violent, vue troublée, points brillants, douleur sous les côtes, gonflement soudain du visage ou des mains, essoufflement');
 /** Ce que dit la dernière mesure. Deux mesures très hautes à quelques minutes d'écart comptent plus qu'une seule. */
 const RANK = ['ok', 'low', 'watch', 'call', 'sos'];
-function verdict(s: State, last: Bp & { day: string }, all: (Bp & { day: string })[], quiet = false): string {
+function verdict(s: State, last: Bp & { day: string }, all: (Bp & { day: string })[], quiet = false, said: '' | 'preg' | 'post' = ''): string {
   // Enceinte ou juste après : une mesure plus basse quelques minutes plus tard n'efface pas l'appel à passer aujourd'hui.
-  const nb = nearBirth(s, last.day), rk = (y: Bp) => RANK.indexOf(bpLevel(y, true)), x = nb ? all.filter((y) => last.t - y.t < 864e5).reduce((a, y) => (rk(y) > rk(a) && rk(y) >= 3 ? y : a), last) : last, then = x !== last ? `<p class="small">${t('Mesure suivante : {v}. Appelle quand même.', { v: val(last) })}</p>` : '';
+  const nb = !!said || nearBirth(s, last.day), rk = (y: Bp) => RANK.indexOf(bpLevel(y, true)), x = nb ? all.filter((y) => last.t - y.t < 864e5).reduce((a, y) => (rk(y) > rk(a) && rk(y) >= 3 ? y : a), last) : last, then = x !== last ? `<p class="small">${t('Mesure suivante : {v}. Appelle quand même.', { v: val(last) })}</p>` : '';
   const l = bpLevel(x, nb), prev = all.find((y) => y.t < x.t && x.t - y.t < 36e5 && bpLevel(y, nb) === l);
   const card = (cls: string, title: string, txt: string, more = '') => `<section class="card glass alert ${cls} bpv" role="status">${quiet ? '' : `<p class="bpn">${val(x)}</p>`}<h3>${title}</h3>${quiet ? '' : then}<p class="muted" style="margin:0 0 10px">${txt}</p>${more}</section>`;
-  const preg = s.profile.mode === 'pregnancy';
+  const preg = said === 'preg' || (!said && s.profile.mode === 'pregnancy');
   if (l === 'sos') return card('', t('Très haute : appelle maintenant'), preg ? t('Enceinte, à partir de 160/110, il faut une prise en charge sans attendre. Appelle ta maternité ou le 15.') : t('Dans les semaines qui suivent une grossesse, à partir de 160/110, il faut une prise en charge sans attendre. Appelle ta maternité ou le 15.'), telBtns());
   if (l === 'call') return card('', t('Trop haute : appelle aujourd\'hui'), (preg ? t('Enceinte, à partir de 140/90, appelle ta maternité ou ta sage-femme le jour même.') : t('Dans les semaines qui suivent une grossesse, à partir de 140/90, appelle ta maternité ou ta sage-femme le jour même.')) + ' ' + t('Avec un de ces signes, appelle le 15 tout de suite : {x}.', { x: SIGNS() }), telBtns());
   if (l === 'again') return card('', prev ? t('Encore très haute') : t('Très haute : reprends la mesure'), (prev ? t('Deux mesures à ce niveau : demande un avis médical aujourd\'hui.') : t('Assieds-toi au calme cinq minutes, puis remesure. Si elle reste à ce niveau, demande un avis médical aujourd\'hui.')) + ' ' + t('Avec une douleur dans la poitrine, un essoufflement, un mal de tête violent, une vue troublée, une faiblesse d\'un côté ou du mal à parler : appelle le 15 ou le 112.'), telBtns());
@@ -66,7 +66,7 @@ sheetView('bp', (sh) => {
     ${sh.err ? `<p class="small" role="alert" style="color:var(--danger)">${sh.err}</p>` : ''}
     <button class="btn" data-a="bp-add">${t('Noter la mesure')}</button>
     ${fresh ? verdict(s, last, all) : ''}
-    ${m ? `<section class="card glass"><h3>${t('Moyenne sur 7 jours')}</h3><p class="bpn">${val(m)}</p><p class="small" style="margin:0">${tn(m.n, 'Sur {n} mesure.', 'Sur {n} mesures.')} ${!nb && !(fresh && bpLevel(last, false) === 'again') && (m.s >= home()[0] || m.d >= home()[1]) ? t('Le repère à la maison est {v} : prends rendez-vous.', { v: home().join('/') }) : ''}</p></section>` : ''}
+    ${m ? `<section class="card glass"><h3>${t('Moyenne sur 7 jours')}</h3><p class="bpn">${val(m)}</p><p class="small" style="margin:0">${tn(m.n, 'Sur {n} mesure.', 'Sur {n} mesures.')} ${!nb && !(fresh && bpLevel(last, false) === 'again') && (m.s >= home()[0] || m.d >= home()[1]) ? t('Le repère à la maison est {v} : prends rendez-vous.', { v: home().join('/') }) : nb && (m.s >= home()[0] || m.d >= home()[1]) ? t('Cette semaine, montre cette moyenne à la personne qui te suit.') : ''}</p></section>` : ''}
     ${all.length > 1 ? `<section class="card glass"><h3>${t('Courbe')}</h3>${chart(all.slice(0, 60), nb)}</section>` : ''}
     ${all.length ? `<p class="section-title" role="heading" aria-level="3">${t('Mes mesures')}</p><section class="list glass">${show.map((x) => `<div class="li"><span class="lt"><b>${val(x)}</b><small>${fmtDMs(x.day)} · ${fmtTime(x.t)}${x.p ? ` · ${t('pouls {n}', { n: x.p })}` : ''}</small></span><button class="iconbtn" data-a="bp-del" data-d="${x.day}" data-t="${x.t}" aria-label="${t('Supprimer la mesure {v}', { v: val(x) })}">${icon('trash', 18)}</button></div>`).join('')}</section>${all.length > show.length ? `<button class="link" data-a="bp-all">${t('Voir toutes les mesures')}</button>` : ''}` : ''}
     <details class="card glass bpt"><summary>${t('Bien mesurer')}</summary><ul class="small"><li>${t('Assieds-toi au calme cinq minutes avant, le dos soutenu, les pieds à plat.')}</li><li>${t('Pas de café, de tabac, de sport ni de repas dans la demi-heure qui précède.')}</li><li>${t('Brassard sur le bras nu, à hauteur du cœur. Ne parle pas pendant la mesure.')}</li><li>${t('Pour une moyenne fiable : trois mesures le matin et trois le soir, pendant trois jours, à une ou deux minutes d\'écart.')}</li><li>${t('Préfère un appareil de bras validé. Une montre ne suffit pas.')}</li></ul></details>${srcHtml('bp')}`;
@@ -77,7 +77,7 @@ on('bp-add', () => {
   const sh = cur(), pair = String(sh.s || '').match(/^\s*([\d.,]+)\s*[/ -]\s*([\d.,]+)\s*$/), r = pair && !sh.d ? readBp(pair[1], pair[2]) : readBp(sh.s || '', sh.d || ''), p = Math.round(Number(sh.p));
   if (!r) { sh.err = t('Écris les deux chiffres, par exemple 120 et 80 (ou 12 et 8).'); render(); return; }
   sh.err = sh.s = sh.d = sh.p = '';
-  commit((s) => { const T = today(), d: Day = { ...(s.days[T] || {}) }; d.bp = [...(d.bp || []), { t: Date.now(), ...r, ...(p >= 30 && p <= 220 ? { p } : {}) }]; d.u = Date.now(); s.days[T] = d; });
+  add(r, p >= 30 && p <= 220 ? p : undefined);
   toast(t('C\'est noté.'));
 });
 on('bp-all', () => { cur().all = true; render(); });
@@ -87,6 +87,19 @@ on('bp-del', (el) => undoable(t('Mesure supprimée.'), (s) => {
   if (!d.bp.length) delete d.bp;
   if (Object.keys(d).some((q) => q !== 'u')) s.days[k] = d; else delete s.days[k];
 }));
+const add = (r: { s: number; d: number }, p?: number) => commit((s) => { const T = today(), d: Day = { ...(s.days[T] || {}) }; d.bp = [...(d.bp || []), { t: Date.now(), ...r, ...(p ? { p } : {}) }]; d.u = Date.now(); s.days[T] = d; });
+/** Dans « Dis-le » : la même réponse que la fiche, et un bouton pour noter la mesure. */
+export function bpSay(r: { s: number; d: number }, said: '' | 'preg' | 'post' = ''): string {
+  const x = { t: Date.now(), ...r, day: today() };
+  return verdict(S.state, x, [x, ...bpAll(S.state, 1)], false, said) + `<button class="btn" data-a="bp-say" data-s="${r.s}" data-d="${r.d}">${t('Noter la mesure')}</button>`;
+}
+on('bp-say', (el) => { add({ s: Number(el.dataset.s), d: Number(el.dataset.d) }); replaceSheet({ type: 'bp' }); toast(t('C\'est noté.')); });
+/** Pour « Quand consulter ? » : la dernière mesure qui demande un avis, ou une moyenne haute. */
+export function bpFlag(s: State): { title: string; why: string } | null {
+  const all = bpAll(s, 7), nb = nearBirth(s), bad = all.find((x) => (nb ? ['sos', 'call'] : ['again', 'high2']).includes(bpLevel(x, nb))), m = bpMean(all);
+  if (bad) return { title: t('Tension élevée'), why: t('{v}, le {d}.', { v: val(bad), d: fmtDM(bad.day) }) };
+  return m && (m.s >= home()[0] || m.d >= home()[1]) ? { title: t('Tension élevée'), why: t('Moyenne de {v} sur 7 jours.', { v: val(m) }) } : null;
+}
 /** Accueil : seulement si la dernière mesure, de moins d'un jour, demande d'appeler. */
 export function bpCard(): string {
   const all = bpAll(S.state, 1), x = all[0];

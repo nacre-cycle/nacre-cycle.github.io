@@ -236,7 +236,7 @@ on('m-set', (el) => commit((s) => {
   // il faut que le précédent date de plus de 200 jours.
   if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); p.birthAuto = true; }
   if (m === 'postpartum') delete p.pregEnd; // naissance : ce n'était pas une grossesse interrompue
-  if (m === 'conception') s.settings.fertile = true;
+  if (m === 'conception') { s.settings.fertile = true; if (was !== m) s.settings.show.sex = s.settings.show.temp = true; } // rapports et tests d'ovulation : la base de « Mes essais »
 }));
 /** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */
 on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum'; if (!p.birth || diff(p.birth, today()) > 200) { delete p.loss; p.birth = today(); p.birthAuto = true; } }); openSheet({ type: 'mode' }); });
@@ -307,7 +307,7 @@ on('ct-set', (el) => commit((s) => {
   const q = s.profile as any;
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
-  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; } } // choisie hier ou aujourd'hui : simple erreur
+  if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; if (q.contraSince) q.hormoStart = q.contraSince; else delete q.hormoStart; } } // choisie hier ou aujourd'hui : simple erreur
   // Première méthode hormonale : sert à savoir dans quels cycles l'ovulation a un sens. Choisie puis retirée aussitôt : simple erreur.
   if (HORMONAL.includes(next)) { if (!HORMONAL.includes(prev) && !q.hormoFrom && !q.contraPrev && !q.contraStop) q.hormoFrom = today(); }
   else if (q.hormoFrom && !q.contraStop && diff(q.hormoFrom, today()) <= 1) delete q.hormoFrom;

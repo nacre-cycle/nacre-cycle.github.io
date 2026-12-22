@@ -36,7 +36,9 @@ sheetView('why', () => {
   else if (a.basis === 'history') how = t('Nacre regarde la durée de tes derniers cycles (au maximum 12) et calcule, pour chaque jour, la chance que tes règles commencent. Les cycles récents comptent plus, un cycle inhabituel compte peu.') + ' ' + t('Chaque matin sans règles, le calcul est refait.');
   else how = a.basis === 'declared'
     ? t('Il faut au moins 2 cycles complets pour apprendre ton rythme. En attendant, Nacre utilise la durée que tu as indiquée, avec une fourchette large de quelques jours.')
+    : lens.length === 1 ? tn(lens[0], 'Un seul cycle complet est noté ({n} jour). Nacre s\'appuie surtout sur lui, avec une fourchette large. Dès le deuxième, elle s\'affinera.', 'Un seul cycle complet est noté ({n} jours). Nacre s\'appuie surtout sur lui, avec une fourchette large. Dès le deuxième, elle s\'affinera.')
     : t('Il faut au moins 2 cycles complets pour apprendre ton rythme. En attendant, Nacre utilise une durée de 28 jours, avec une fourchette large de quelques jours.');
+  if (a.cycles.some((c) => c.horm)) how += ' ' + t('Les cycles sous contraception hormonale ne comptent pas.');
   const list = lens.length ? `<h3>${t('Cycles utilisés')}</h3><div class="chips">${a.used.slice().reverse().map((c) => `<span class="chip">${fmtShort(c.start)} · ${tn(c.length, '{n} jour', '{n} jours')}</span>`).join('')}</div>` : '';
   const flagged = a.cycles.filter((c) => c.flagged && !c.excluded).length;
   return `<h2>${t('Pourquoi ces dates ?')}</h2>

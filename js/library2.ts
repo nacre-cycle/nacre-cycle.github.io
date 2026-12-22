@@ -193,6 +193,7 @@ export const libPages2: Record<string, () => string> = {
       TEL('3919', '3919') + t(' — <b>Violences Femmes Info</b> : pour les victimes de violences conjugales, sexuelles ou autres, et leur entourage. Anonyme, jour et nuit. Ce n\'est pas un numéro d\'urgence : en danger immédiat, appelle le 17 ou envoie un SMS au 114.'),
       TEL('0800059595', '0800 05 95 95') + t(' — <b>Viols Femmes Informations</b> : écoute et conseils après des violences sexuelles. Anonyme. Du lundi au vendredi, de 10 h à 19 h.'),
       TEL('119', '119') + t(' — <b>Allô Enfance en danger</b> : si tu as moins de 18 ans et que tu es en danger, ou si tu t\'inquiètes pour un enfant. Jour et nuit.'),
+      TEL('3018', '3018') + t(' — <b>Violences en ligne</b> : images intimes, chantage, harcèlement. Gratuit et confidentiel, tous les jours de 9 h à 23 h.'),
     ]) +
     H(t('Sexualité, contraception, IVG')) +
     UL([

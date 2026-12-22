@@ -11,6 +11,7 @@ export interface Cycle {
   period: Period;
   flagged: boolean; // durée inhabituelle (« saisie oubliée ? »)
   excluded: boolean; // exclu du calcul (confirmé par l'utilisatrice)
+  horm?: boolean; // sous contraception hormonale depuis arrêtée : ne compte ni dans la prévision ni dans les moyennes
 }
 export type Confidence = 'high' | 'mid' | 'low';
 export type Kind = 'none' | 'normal' | 'pack' | 'suppressed' | 'pregnancy' | 'postpartum';
@@ -222,7 +223,12 @@ function compute(s: State, today: string): Analysis {
   const after = p.mode === 'postpartum' ? birth : null;
   const relevant = all.filter((c) => !after || c.start > after);
   // Un cycle inhabituel (règles oubliées ?) ne compte que si l'utilisatrice l'a confirmé.
-  const used = relevant.filter((c) => !c.excluded && !c.flagged).slice(-12);
+  // Sous pilule, patch, anneau…, les saignements suivent la plaquette : après l'arrêt, ces intervalles ne disent rien des cycles à venir.
+  // Début inconnu : la première pilule notée, sinon les 6 mois d'avant l'arrêt. Un stérilet hormonal laisse souvent les cycles naturels.
+  const stopAt = p.contraStop && p.contraStop <= today && !HORMONAL.includes(p.contra) && p.contraPrev !== 'hiud' ? p.contraStop : null;
+  const horm0 = stopAt && (p.hormoStart || Object.keys(past).filter((d) => past[d].pill && d < stopAt).sort()[0] || addDays(stopAt, -183));
+  if (stopAt && horm0) for (const c of all) if (c.start < stopAt && c.next > horm0) c.horm = true;
+  const used = relevant.filter((c) => !c.excluded && !c.flagged && !c.horm).slice(-12);
   const lastP = ps.length ? ps[ps.length - 1] : null;
   let lastStart = lastP && (!birth || lastP.start > birth) ? lastP.start : null; // les règles d'avant la grossesse ne disent plus rien d'aujourd'hui
   // Date déclarée au premier lancement : seulement tant qu'aucune règle n'est notée.
@@ -367,6 +373,8 @@ function compute(s: State, today: string): Analysis {
   }
   // Traitement hormonal : les cycles d'avant ne disent pas grand-chose de la suite, au moins ± 7 jours.
   if (p.mode === 'hormone' && width(w) < 14) w = { from: a.len - 7, to: a.len + 7, p: 1 };
+  // Un seul cycle, et très loin de 28 jours : peut-être des règles non notées. On élargit au lieu d'y croire au jour près.
+  if (a.basis === 'default' && lengths.length === 1 && !a.signal && Math.abs(lengths[0] - 28) > 10 && width(w) < 14) w = { from: a.len - 7, to: a.len + 7, p: 1 };
   if (width(w) > 28) { const c = quantile(dist, 0.5); w = { from: c - 14, to: c + 14, p: COVER }; }
   // Au moins ± 2 jours : aucun cycle n'est réglé au jour près.
   while (width(w) < 4) w = dist[w.from - 1] > dist[w.to + 1] ? { ...w, from: w.from - 1 } : { ...w, to: w.to + 1 };
@@ -443,7 +451,7 @@ function compute(s: State, today: string): Analysis {
 /** Statistiques simples (onglet Historique). */
 export function stats(s: State, a: Analysis) {
   // Mêmes cycles que la prévision : un cycle signalé (saisie oubliée ?) ne compte que si on a choisi de le garder.
-  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-12);
+  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm).slice(-12);
   const lens = cs.map((c) => c.length);
   const pl = a.periods.filter((x) => diff(x.end, a.today) >= 2 && (x.len > 1 || s.days[x.end]?.end)).slice(-12).map((x) => x.len);
   const count: Record<string, number> = {};

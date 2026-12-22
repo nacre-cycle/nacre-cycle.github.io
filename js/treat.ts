@@ -58,7 +58,7 @@ on('tr-take', (el) => commit((s) => {
 
 sheetView('treat', () => {
   const T = today(), xs = list(), now = xs.filter((x) => !x.to || x.to >= T), old = xs.filter((x) => x.to && x.to < T);
-  const row = (x: Treat) => { const n = taken(S.state, x, T); return `<button class="li" data-a="open" data-sheet="treatedit" data-id="${x.id}">${icon('pill')}<span class="lt"><b>${esc(x.name)}${x.dose ? ` · ${esc(x.dose)}` : ''}</b><small>${x.times.map(timeName).join(', ')}${x.to ? ` · ${t('jusqu\'au {d}', { d: fmtShort(x.to) })}` : ''}${n.due && x.from < T ? ` · ${dosesText(n)}` : ''}</small></span>${icon('chev', 18, 'chev')}</button>`; };
+  const row = (x: Treat) => { const n = taken(S.state, x, T); return `<button class="li" data-a="open" data-sheet="treatedit" data-id="${x.id}">${icon('pill')}<span class="lt"><b>${esc(x.name)}${x.dose ? ` · ${esc(x.dose)}` : ''}</b><small>${x.times.map(timeName).join(', ')}${x.to ? ` · ${t('jusqu\'au {d}', { d: fmtShort(x.to) })}` : ''}${n.ok && x.from < T ? ` · ${dosesText(n)}` : ''}</small></span>${icon('chev', 18, 'chev')}</button>`; };
   return `<h2>${t('Mes traitements')}</h2><p class="muted">${t('Fer, hormones, antidouleur de fond… Coche tes prises sur l\'accueil, et retrouve-les dans ton rapport de consultation.')}</p>
     ${treatCard()}${treatCard(addDays(T, -1))}
     ${now.length ? `<section class="list glass" style="margin-top:12px">${now.map(row).join('')}</section>` : ''}
@@ -109,5 +109,5 @@ on('tr-del', (el) => { S.sheets.pop(); if (cur()?.type !== 'treat') replaceSheet
 export function reportTreat(): string {
   const T = today(), xs = list().filter((x) => !x.to || diff(x.to, T) < 183);
   if (!xs.length) return '';
-  return `<h2>${t('Traitements notés')}</h2><ul>${xs.map((x) => { const n = taken(S.state, x, x.to && x.to < T ? x.to : T); return `<li>${esc(x.name)}${x.dose ? ` (${esc(x.dose)})` : ''} : ${x.times.map(timeName).join(', ').toLowerCase()}, ${x.to ? t('du {a} au {b}', { a: fmtDM(x.from), b: fmtDM(x.to) }) : t('depuis le {d}', { d: fmtShort(x.from) })}${n.due ? ` · ${dosesText(n)}` : ''}</li>`; }).join('')}</ul>`;
+  return `<h2>${t('Traitements notés')}</h2><ul>${xs.map((x) => { const n = taken(S.state, x, x.to && x.to < T ? x.to : T); return `<li>${esc(x.name)}${x.dose ? ` (${esc(x.dose)})` : ''} : ${x.times.map(timeName).join(', ').toLowerCase()}, ${x.to ? t('du {a} au {b}', { a: fmtDM(x.from), b: fmtDM(x.to) }) : t('depuis le {d}', { d: fmtShort(x.from) })}${n.ok ? ` · ${dosesText(n)}` : ''}</li>`; }).join('')}</ul>`;
 }

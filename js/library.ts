@@ -129,6 +129,7 @@ const LIB = () => [
 ] as [string, [string, string, string][]][];
 /** Deuil, violence, trouble alimentaire : jamais proposés au hasard, toujours trouvables. */
 const HARD = ['afterloss', 'babyloss', 'afterabort', 'infertmind', 'relation', 'sexting', 'eating'];
+const TENDER = [...HARD, 'ivg', 'miscarriage', 'ectopic', 'gynocancer'];
 /** Articles du dossier content/ (0.99), rangés par thème ; un article absent de la langue affichée n'apparaît pas. */
 const MORE = (): [string, string[]][] => [
   [t('Comprendre son cycle'), ['puberty', 'amenorrhea', 'poi', 'heat']],
@@ -159,6 +160,7 @@ const textOf = (k: string): string => contentPage(k) || (ALL_PAGES[k] || (libPag
 /** Articles qui parlent de ces mots (débuts de mots, sans accents), les plus proches d'abord : titre, puis résumé, puis texte. */
 /** Les mots des gens, quand le titre en emploie d'autres (6 langues, sans accents). */
 const SYN: Record<string, string> = {
+  miscarriage: 'fausse couche miscarriage aborto espontaneo fehlgeburt', ectopic: 'extra uterine geu ectopic ectopico extrauterin',
   eating: 'anorexie boulimie tca anorexia bulimia essstorung magersucht binge atracon', afterloss: 'fausse couche deuil miscarriage aborto espontaneo fehlgeburt', babyloss: 'bebe mort ne deces stillbirth sternenkind', relation: 'violence conjugale controle toxique abuse gewalt violencia violenza', sexting: 'nudes photo nue chantage', transperiod: 'trans non binaire testosterone nonbinary no binario', neuro: 'autisme tdah adhd tea autism adhs', disability: 'handicap fauteuil disability discapacidad deficiencia behinderung disabilita', breastlump: 'boule sein cancer du sein lump knoten nodulo bulto', reds: 'sport intensif amenorrhee athlete', postpill: 'arret pilule', pillmeds: 'interaction medicament antibiotique epilepsie millepertuis', heat: 'canicule chaleur hitze calor caldo', hyster: 'ablation uterus hysterectomy', recurvag: 'mycose a repetition', gynocancer: 'cancer ovaire uterus col vulve krebs',
   painrelief: 'mal au ventre douleur regles crampes soulager cramps period pain dolor de regla colicas colica regelschmerzen krampfe dolori mestruali crampi', pain: 'regles douloureuses mal ventre',
   mht: 'thm traitement hormonal menopause hrt hormone therapy terapia hormonal hormonersatz terapia ormonale', fertilitycheck: 'infertilite sterilite infertility infertilidad infertilidade unfruchtbar infertilita', ivf: 'fiv pma ivf insemination',
@@ -186,6 +188,19 @@ export function searchArticles(words: string[]): string[][] {
   }).filter((o) => o.hit >= need && o.score >= 3).sort((p, q) => q.score - p.score).map((o) => o.x);
 }
 
+/** Pour « Dis-le » : un article seulement si son titre ou ses mots le disent, ou si le mot est rare (« spermogramme »). Un deuil, une violence, une IVG ne viennent jamais d'un mot banal. */
+export function closeArticles(words: string[]): string[][] {
+  const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ') + ' ';
+  const all = allArticles().map((x) => ({ x, key: flat(SYN[x[0]] || ''), head: flat(x[1] + ' ' + x[2]) })), ws = words.filter((w) => w.length > 3);
+  if (!ws.length) return searchArticles(words).filter((x) => !TENDER.includes(x[0]));
+  const has = (h: string, w: string) => h.includes(' ' + w);
+  const head = searchArticles(words).filter((x) => { const o = all.find((y) => y.x[0] === x[0])!; return TENDER.includes(x[0]) ? ws.some((w) => has(o.key, w)) : ws.some((w) => has(o.key, w) || (has(o.head, w) && !DULL.includes(w))); });
+  if (head.length) return head;
+  // Aucun titre ne le dit : un mot rare, lu dans le texte de peu d'articles.
+  const text = all.map((o) => ({ x: o.x, t: flat(textOf(o.x[0]).replace(/<[^>]+>/g, ' ')) })), rare = ws.filter((w) => { const n = w.length >= 5 ? text.filter((o) => has(o.t, w)).length : 0; return n > 0 && n <= 7; });
+  return text.filter((o) => !TENDER.includes(o.x[0]) && rare.some((w) => has(o.t, w))).map((o) => ({ x: o.x, n: rare.reduce((n, w) => n + o.t.split(' ' + w).length - 1, 0) })).sort((p, q) => q.n - p.n).slice(0, 3).map((o) => o.x);
+}
+const DULL = ['regle', 'regles', 'corps', 'jours', 'pendant', 'apres', 'avant', 'faire', 'manger', 'signes', 'period', 'periods', 'body', 'regla', 'cuerpo', 'menst', 'menstrua', 'korper', 'periode', 'corpo', 'ciclo', 'mestrua', 'cycle', 'zyklus', 'perdu', 'perdre', 'cherche'];
 export const articleTitle = (k: string): string => allArticles().find((x) => x[0] === k)?.[1] || '';
 export const themes = () => { const all = LIBALL(), h = t('Besoin d\'aide'); return [...all.filter(([x]) => x !== h), ...all.filter(([x]) => x === h)]; };
 export const articleRow = (k: string): string => { const x = allArticles().find((y) => y[0] === k); return x ? row(x, S.state.settings.read || []) : ''; };
