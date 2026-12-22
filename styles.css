@@ -948,7 +948,7 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .pl-bars u { position: absolute; left: 0; right: 0; bottom: 0; background: var(--rose); }
 .pl-bars b { font-size: 10px; font-weight: 500; color: var(--ink3); margin-top: 5px; text-align: center; line-height: 1.15; }
 .lg.pl-s { background: var(--rose); } .lg.pl-a { background: color-mix(in srgb, var(--rose) 32%, transparent); }
-#print .bodies { max-width: 260px; margin: 6px 0; } #print .body { background: none; } #print { --skin: #E6E1E8; --rose: #CF6585; }
+#print .bodies { max-width: 260px; margin: 6px 0; } #print .body { background: none; } #print, #pdfsrc { --skin: #E6E1E8; --rose: #CF6585; }
 .alert .small .link, .hold-hint .link { padding: 0; font-size: inherit; }
 
 /* Mon accueil (0.74) */
@@ -981,3 +981,6 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 .cl-me .ic { color: var(--rose-tx); margin-top: 2px; }
 .cl-horm path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .cl-horm .hE { stroke: var(--rose); } .cl-horm .hP { stroke: var(--lilac); } .cl-horm .hL { stroke: var(--amber); }
+
+#pdfsrc { position: fixed; left: -9999px; top: 0; width: 600px; color: #2A2530; }
+@media print { #pdfsrc { display: none; } }

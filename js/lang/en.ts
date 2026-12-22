@@ -2150,5 +2150,10 @@ const d: Record<string, string> = {
   "Exemple d'un cycle de 28 jours. Schéma simplifié et courbe type : chaque corps varie.": "Example of a 28-day cycle. Simplified diagram and typical curve: every body is different.",
   "Lire l'article": "Read the article",
   "Mettre en pause": "Pause",
+  "Le rapport pour un ou une professionnelle de santé se partage maintenant en PDF, en un geste, avec les dessins et les tableaux.": "The report for a health professional can now be shared as a PDF in one tap, with its drawings and tables.",
+  "Partager en PDF": "Share as PDF",
+  "Imprimer": "Print",
+  "Le PDF n'est pas chiffré : partage-le seulement avec une personne de confiance.": "The PDF isn't encrypted: only share it with someone you trust.",
+  "Le PDF n'a pas pu être créé. Essaie « Imprimer ».": "The PDF couldn't be created. Try “Print”.",
 };
 export default d;

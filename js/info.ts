@@ -118,7 +118,7 @@ sheetView('alertlog', () => {
 });
 
 /* ---------- Rapport pour un ou une professionnelle de santé ---------- */
-function reportHtml() {
+export function reportHtml() {
   const s = S.state, a = S.a;
   const st = stats(s, a);
   const p = s.profile;
@@ -151,7 +151,9 @@ sheetView('report', () => `<h2>${t('Rapport pour un ou une professionnelle de sa
   <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
   <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<table style="width:100%;border-collapse:collapse;font-size:11px">')}</div>
   ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles, symptômes selon le moment du cycle et courbe de température inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport santé complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle, température')}</small></span>${icon('chev', 18, 'chev')}</button>`}
-  <button class="btn" data-a="print-report">${icon('print', 20)} ${t('Imprimer ou enregistrer en PDF')}</button>`);
+  <button class="btn" data-a="pdf-report">${icon('share', 20)} ${t('Partager en PDF')}</button>
+  <button class="btn soft" data-a="print-report">${icon('print', 20)} ${t('Imprimer')}</button>
+  <p class="small">${t('Le PDF n\'est pas chiffré : partage-le seulement avec une personne de confiance.')}</p>`);
 on('print-report', () => {
   let el = document.getElementById('print');
   if (!el) { el = document.createElement('div'); el.id = 'print'; document.body.appendChild(el); }

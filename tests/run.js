@@ -703,6 +703,28 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   if (back) { const x = (back.days || back)['2026-03-01']; eq([x.flow, x.painKind, x.painWhen, x.painImpact, x.painRelief, x.painAreas], ['xheavy', ['stab'], ['sex', 'urine'], 0, 3, ['lowbelly', 'sideR']], 'CSV : flux très abondant et précisions de douleur conservés'); } else ok(false, 'CSV : lecteur introuvable');
   eq(cleanDays0({ '2026-03-01': { pain: 2, painKind: 'x', painImpact: 'y' } }), { '2026-03-01': { pain: 2 } }, 'sauvegarde abîmée : précisions de douleur du mauvais type écartées');
 }
+/* ---------- PDF (0.76) ---------- */
+{
+  const { makePdf, wrap, width, clean } = await import('../js/pdf.ts');
+  const long = [{ x: 'Durée moyenne ' }, { x: 'très importante', b: true }, { x: ' « œdème » : 4,7 jours et unmotvraimentbeaucoupbeaucouptroplongpourtenirsuruneseuleligne fin' }];
+  const ls = wrap(long, 10, 120);
+  ok(ls.every((l) => l.reduce((p, r) => p + width(r.x, 10, r.b), 0) <= 121), 'PDF : aucune ligne plus large que la page');
+  eq(ls.flat().map((r) => r.x).join('').replace(/\s/g, ''), clean(long.map((r) => r.x).join('')).replace(/\s/g, ''), 'PDF : aucun texte perdu au retour à la ligne');
+  eq(clean('Ça va 😀 ≥ 3\u202f°C → ok Привет'), 'Ça va  >= 3\u00a0°C -> ok ??????', 'PDF : émojis retirés, signes proches, inconnus en « ? »');
+  const doc = makePdf([{ k: 'h1', x: 'Résumé (test) \\ ok' }, ...Array.from({ length: 90 }, (_, i) => ({ k: 'p', runs: [{ x: 'Ligne ' + i }] })), { k: 'table', head: ['A', 'B'], rows: Array.from({ length: 80 }, (_, i) => ['x' + i, 'texte assez long '.repeat(9)]) }, { k: 'img', data: new Uint8Array([255, 216, 255, 217]), w: 10, h: 5, maxW: 100 }], { title: 'Résumé', foot: '{p}/{n}', lang: 'fr' });
+  const txt = Buffer.from(doc).toString('latin1');
+  ok(txt.startsWith('%PDF-1.4') && txt.trimEnd().endsWith('%%EOF'), 'PDF : début et fin corrects');
+  const x0 = Number(/startxref\n(\d+)/.exec(txt)[1]);
+  ok(txt.startsWith('xref', x0), 'PDF : table des objets bien placée');
+  const rows = txt.slice(x0).split('\n').slice(3).filter((l) => / n $/.test(l)).map((l) => Number(l.slice(0, 10)));
+  ok(rows.length > 8 && rows.every((o, i) => txt.startsWith(`${i + 1} 0 obj`, o)), 'PDF : chaque objet est à l\'endroit annoncé');
+  const lens = [...txt.matchAll(/\/Length (\d+)[^\n]*>>\nstream\n/g)];
+  ok(lens.every((m) => txt.slice(m.index + m[0].length + Number(m[1])).trimStart().startsWith('endstream')), 'PDF : longueurs des contenus exactes');
+  const n = Number(/\/Count (\d+)/.exec(txt)[1]);
+  ok(n >= 3 && txt.includes(`(${n}/${n})`), 'PDF : pages numérotées');
+  ok(!/Ligne 89[\s\S]*Ligne 0\)/.test(txt) && !/ -\d+(\.\d+)? Tm/.test(txt), 'PDF : rien n\'est écrit sous la page');
+  ok(!/Creat|Producer|Author/.test(txt), 'PDF : aucun nom ni logiciel dans les propriétés');
+}
 /* ---------- Dis-le à Nacre (0.72) ---------- */
 {
   const { testSay, testExamples } = await import('./say.js');
