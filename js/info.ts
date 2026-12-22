@@ -9,6 +9,7 @@ import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtShort, fmtRange, fmtNum, fmtMY, fmtDM } from './i18n.ts';
+import { fullChances, signalLine } from './chances.ts';
 import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
@@ -22,7 +23,7 @@ sheetView('why', () => {
   const lens = a.used.map((c) => c.length);
   let how: string;
   if (a.kind === 'pack') how = t('Avec une pilule (ou un anneau, un patch) prise avec une pause, le saignement arrive pendant la semaine de pause. Ce n\'est pas des règles au sens strict : c\'est un saignement dû à l\'arrêt des hormones. Nacre le prévoit d\'après le premier jour de ta plaquette.');
-  else if (a.basis === 'history') how = t('Nacre prend la durée médiane de tes derniers cycles (au maximum 12), en comptant double les 3 plus récents. La fourchette correspond à l\'écart habituel entre tes cycles : plus ils sont réguliers, plus elle est étroite.');
+  else if (a.basis === 'history') how = t('Nacre regarde la durée de tes derniers cycles (au maximum 12) et calcule, pour chaque jour, la chance que tes règles commencent. Les cycles récents comptent plus, un cycle inhabituel compte peu.') + ' ' + t('Chaque matin sans règles, le calcul est refait.');
   else how = a.basis === 'declared'
     ? t('Il faut au moins 2 cycles complets pour apprendre ton rythme. En attendant, Nacre utilise la durée que tu as indiquée, avec une fourchette large de quelques jours.')
     : t('Il faut au moins 2 cycles complets pour apprendre ton rythme. En attendant, Nacre utilise une durée de 28 jours, avec une fourchette large de quelques jours.');
@@ -32,12 +33,14 @@ sheetView('why', () => {
   <div class="prose">
     ${a.next ? `<p><b>${fmtRange(a.next.from, a.next.to)}</b> · ${confLabel(a.confidence)}</p>` : ''}
     ${stageMeter()}
+    ${fullChances(a)}
     <p>${how}</p>
-    ${a.basis === 'history' && a.kind === 'normal' ? `<p>${t('Durée retenue : {n} jours, fourchette de plus ou moins {h} jours.', { n: a.len, h: a.half })}</p>` : ''}
+    ${a.signal ? `<p>${signalLine(a)} ${a.luteal.n ? t('Chez toi, les règles arrivent environ {n} jours après l\'ovulation (mesuré sur tes cycles).', { n: Math.round(a.luteal.mean) }) : t('Les règles arrivent en général 12 à 14 jours après l\'ovulation : c\'est plus précis que la durée du cycle.')}</p>` : ''}
+    ${a.basis === 'history' && a.kind === 'normal' ? `<p>${t('Durée retenue : {n} jours.', { n: a.len })}</p>` : ''}
     ${a.wide ? `<p>${t('Tes cycles varient beaucoup : plutôt que d\'afficher de fausses dates précises, Nacre montre une fourchette large. C\'est normal à certaines périodes de la vie, et ça n\'a rien d\'inquiétant en soi.')}</p>` : ''}
     ${a.recentStop ? `<p>${t('Tu as arrêté une contraception hormonale récemment : le cycle peut mettre quelques mois à se stabiliser, la confiance reste faible pendant 3 cycles.')}</p>` : ''}
     ${flagged ? `<p>${t('Un cycle de durée inhabituelle est signalé dans l\'historique. S\'il s\'agit d\'un oubli de saisie, tu peux l\'exclure du calcul.')}</p>` : ''}
-    ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la prévision en silence : elle affiche le retard par rapport à la fourchette.')}</p>` : ''}
+    ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la fourchette en silence : elle affiche le retard, et les chances jour par jour tiennent compte du temps déjà passé.')}</p>` : ''}
     ${list}
     ${pastChecks()}
     ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><p>${t('L\'ovulation a lieu en moyenne 12 à 14 jours avant les règles suivantes. La fenêtre fertile comprend les 5 jours qui précèdent l\'ovulation et le jour de l\'ovulation. C\'est une estimation : elle ne protège pas d\'une grossesse.')}</p>` : ''}

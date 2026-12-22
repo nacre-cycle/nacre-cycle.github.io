@@ -1,5 +1,6 @@
 // Calcul des cycles et des prévisions (cahier des charges §5 et §6). Fonctions pures, testées dans tests/run.js.
 import { addDays, clamp, diff, median } from './core.ts';
+import { fit, fromOvulation, given, lengthDist, lutealOf, mass, quantile, shortest, type Dist, type Prior } from './predict.ts';
 import { BLEED, FLOW_RANK, HORMONAL, type Day, type State } from './model.ts';
 
 export interface Period { start: string; end: string; len: number; days: string[] }
@@ -45,6 +46,23 @@ export interface Analysis {
   pregnancyWeek: number | null;
   daysSinceLast: number | null;
   recentStop: boolean;
+  dist: Dist | null; // probabilité de chaque durée de ce cycle, sachant que les règles ne sont pas encore arrivées
+  mean: number; // durée moyenne estimée (non arrondie)
+  sd1: number; // variation d'un cycle à l'autre (jours)
+  sdMean: number; // incertitude sur la durée moyenne (jours)
+  signal: { kind: 'temp' | 'lh'; date: string } | null; // ovulation repérée ce cycle : la prévision s'appuie dessus
+  luteal: { mean: number; n: number }; // délai ovulation → règles (n cycles mesurés)
+}
+
+/** Part de la probabilité contenue dans la fourchette affichée : environ 3 fois sur 4. */
+export const COVER = 0.75;
+/** Fourchette des règles k cycles après les prochaines : l'incertitude s'accumule. */
+export function later(a: Pick<Analysis, 'center' | 'mean' | 'half' | 'sd1' | 'sdMean'>, k: number) {
+  const c = addDays(a.center!, Math.round(k * a.mean));
+  const s0 = a.half / 1.15;
+  const sd = Math.sqrt(s0 * s0 + k * a.sd1 ** 2 + (k * a.sdMean) ** 2);
+  const h = k ? Math.min(14, Math.max(a.half + 1, Math.round(1.15 * sd))) : a.half;
+  return { center: c, sd, from: addDays(c, -h), to: addDays(c, h) };
 }
 
 const isBleed = (d: Day | undefined) => !!d?.flow && BLEED.includes(d.flow);
@@ -77,18 +95,6 @@ export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [
   return cs;
 }
 
-/** Médiane pondérée : les 3 derniers cycles comptent double. */
-export function weightedMedian(lengths: number[]) {
-  const xs = [...lengths, ...lengths.slice(-3)];
-  return median(xs);
-}
-
-/** Écart absolu médian. */
-export const mad = (xs: number[]) => {
-  const m = median(xs);
-  return median(xs.map((x) => Math.abs(x - m)));
-};
-
 const age = (s: State, today: string) => (s.profile.birthYear ? Number(today.slice(0, 4)) - s.profile.birthYear : null);
 export const isTeen = (s: State, today: string) => {
   const a = age(s, today);
@@ -106,6 +112,16 @@ export function tempShift(days: Record<string, Day>, from: string, to: string): 
     if (three.every((p) => p.t > base) && three[2].t >= base + 0.2) return pts[i].d;
   }
   return null;
+}
+
+const lhDays = (days: Record<string, Day>, from: string, to: string) => Object.keys(days).filter((d) => d >= from && d <= to && days[d].lh === 'pos').sort();
+const min = (a: string, b: string) => (a < b ? a : b), max = (a: string, b: string) => (a > b ? a : b);
+
+/** Probabilité que les règles commencent dans les `n` prochains jours, aujourd'hui compris (null si inconnue). */
+export function chanceWithin(a: Analysis, n: number): number | null {
+  if (!a.dist || !a.lastStart) return null;
+  const g = diff(a.lastStart, a.today);
+  return mass(a.dist, g, g + n - 1);
 }
 
 export function analyze(s: State, today: string): Analysis {
@@ -134,6 +150,7 @@ export function analyze(s: State, today: string): Analysis {
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
+    dist: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 },
   };
 
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
@@ -199,23 +216,49 @@ export function analyze(s: State, today: string): Analysis {
     return a;
   }
 
-  // Durée retenue et fourchette.
+  // Durée retenue et fourchette (0.71, js/predict.ts) : une probabilité par jour, la plus petite fourchette qui en contient 75 %.
   const lengths = used.map((c) => c.length);
-  if (lengths.length >= 2) {
-    a.basis = 'history';
-    a.len = Math.round(weightedMedian(lengths));
-    const spread = 1.5 * mad(lengths);
-    a.wide = spread > 10;
-    a.half = clamp(Math.round(spread), 2, 10);
-    a.confidence = lengths.length >= 4 && a.half <= 3 ? 'high' : a.half <= 6 ? 'mid' : 'low';
-  } else {
-    a.basis = p.cycleLen ? 'declared' : 'default';
-    a.len = lengths.length === 1 ? Math.round((lengths[0] + (p.cycleLen || lengths[0])) / 2) : p.cycleLen || 28;
-    a.half = p.variable || p.irregular || p.mode === 'hormone' ? 7 : 5;
-    a.confidence = 'low';
+  const loose = p.variable || p.irregular;
+  a.basis = lengths.length >= 2 ? 'history' : p.cycleLen ? 'declared' : 'default';
+  const prior: Prior = { mean: p.cycleLen || 29, tau: p.cycleLen ? 2.5 : 3.5, sd: p.mode === 'hormone' ? 7 : loose ? 5 : 2.8 };
+  const f0 = fit(lengths, prior);
+  a.mean = lengths.length || p.cycleLen ? f0.mean : 28;
+  if (a.basis === 'default' && !lengths.length) prior.mean = 28;
+  a.sd1 = f0.sd;
+  a.sdMean = Math.sqrt(Math.max(0, f0.pred ** 2 - f0.sd ** 2));
+  const base = lengthDist(lengths, prior);
+  const width = (w: { from: number; to: number }) => w.to - w.from;
+  const w0 = shortest(base, COVER);
+  a.len = quantile(base, 0.5);
+  a.wide = lengths.length >= 2 && width(w0) > 18;
+
+  // Phase lutéale mesurée sur les cycles passés (température), puis signe d'ovulation dans le cycle en cours.
+  const measured = p.mode === 'hormone' ? [] : used.map((c) => { const x = tempShift(s.days, c.start, addDays(c.next, -1)); return x ? diff(x, c.next) + 1 : 0; });
+  const lut = lutealOf(measured);
+  a.luteal = { mean: lut.mean, n: lut.n };
+  let dist = base, w = w0;
+  if (p.mode !== 'hormone') {
+    const shift = tempShift(s.days, lastStart, today);
+    const lh = lhDays(s.days, lastStart, today).pop();
+    if (shift) a.signal = { kind: 'temp', date: addDays(shift, -1) };
+    else if (lh) a.signal = { kind: 'lh', date: addDays(lh, 1) };
+    if (a.signal) {
+      // Un test positif annonce l'ovulation sans la prouver (surtout avec des cycles irréguliers) : on garde une part de l'habitude.
+      const keep = a.signal.kind === 'temp' ? 0.05 : loose ? 0.3 : 0.12;
+      const o = fromOvulation(diff(lastStart, a.signal.date), lut.mean, a.signal.kind === 'temp' ? lut.sd : lut.sd + 0.5);
+      dist = base.map((x, i) => keep * x + (1 - keep) * o[i]);
+      w = shortest(dist, COVER);
+    }
   }
+  // Traitement hormonal : les cycles d'avant ne disent pas grand-chose de la suite, au moins ± 7 jours.
+  if (p.mode === 'hormone' && width(w) < 14) w = { from: a.len - 7, to: a.len + 7, p: 1 };
+  if (width(w) > 28) { const c = quantile(dist, 0.5); w = { from: c - 14, to: c + 14, p: COVER }; }
+  // Au moins ± 2 jours : aucun cycle n'est réglé au jour près.
+  while (width(w) < 4) w = dist[w.from - 1] > dist[w.to + 1] ? { ...w, from: w.from - 1 } : { ...w, to: w.to + 1 };
+  a.half = Math.ceil(width(w) / 2);
+  a.confidence = lengths.length >= 4 && width(w) <= 7 ? 'high' : lengths.length >= 2 && width(w) <= 13 ? 'mid' : 'low';
   // Traitement hormonal : les cycles d'avant ne disent pas grand-chose de la suite, fourchette large et confiance faible.
-  if (p.mode === 'hormone') { a.half = Math.max(a.half, 7); a.confidence = 'low'; }
+  if (p.mode === 'hormone') a.confidence = 'low';
   // Arrêt récent d'une contraception hormonale : confiance faible pendant 3 cycles.
   if (p.contraStop && diff(p.contraStop, today) >= 0) {
     const since = all.filter((c) => c.start >= p.contraStop!).length;
@@ -226,14 +269,14 @@ export function analyze(s: State, today: string): Analysis {
   }
   if (after && relevant.length < 3) a.confidence = 'low';
 
-  a.center = addDays(lastStart, a.len);
-  a.next = { from: addDays(a.center, -a.half), to: addDays(a.center, a.half) };
+  a.center = addDays(lastStart, clamp(quantile(dist, 0.5), w.from, w.to));
+  a.next = { from: addDays(lastStart, w.from), to: addDays(lastStart, w.to) };
+  // La fourchette affichée ne bouge pas quand elle est dépassée (le retard est dit) ; la probabilité, elle, se met à jour chaque jour.
   a.late = Math.max(0, diff(a.next.to, today));
-  for (let k = 1; k <= 3; k++) {
-    const c = addDays(a.center, k * a.len);
-    const h = Math.min(14, a.half + 2 * k);
-    a.upcoming.push({ from: addDays(c, -h), to: addDays(c, h) });
-  }
+  const gone = diff(lastStart, today);
+  a.dist = given(dist, gone);
+  if (mass(a.dist, 0, a.dist.length) < 0.5) a.dist = null; // plus de 110 jours : rien d'honnête à dire
+  for (let k = 1; k <= 3; k++) { const x = later(a, k); a.upcoming.push({ from: x.from, to: x.to }); }
 
   // Fenêtre fertile et ovulation estimées (jamais de « jours sûrs »).
   const conception = p.mode === 'conception';
@@ -246,12 +289,17 @@ export function analyze(s: State, today: string): Analysis {
     // avec une marge qui grandit avec l'incertitude des cycles (± 1 jour + la moitié de la fourchette).
     // Moins de 2 cycles complets : fenêtre provisoire (durée déclarée ou 28 jours), marge de 3 jours autour de l'ovulation (1 + 2).
     a.fertileProvisional = lengths.length < 2;
-    const m = a.fertileProvisional ? 3 : 1 + Math.round(a.half / 2);
-    let ov: Window = { from: addDays(a.center, -13 - m), to: addDays(a.center, -13 + m) };
+    const back = Math.round(lut.mean);
+    const c0 = addDays(lastStart, a.len), h0 = Math.ceil(width(w0) / 2);
+    const m0 = a.fertileProvisional ? 3 : 1 + Math.round(Math.min(h0, 10) / 2);
+    let ov: Window = { from: addDays(c0, -back - m0), to: addDays(c0, -back + m0) };
+    // Ovulation repérée hors projet de grossesse : la fenêtre s'élargit pour la contenir, elle ne se resserre jamais
+    // (la resserrer pourrait faire croire à des « jours sûrs »).
+    if (a.signal && !conception) ov = { from: min(ov.from, addDays(a.signal.date, -1)), to: max(ov.to, addDays(a.signal.date, 1)) };
     const cycleEnd = addDays(a.next.to, 0);
     if (conception) {
       // Test d'ovulation positif : ovulation dans les 1 à 2 jours. Montée de température : ovulation la veille.
-      const lh = Object.keys(s.days).filter((d) => d >= lastStart! && d <= today && s.days[d].lh === 'pos').sort();
+      const lh = lhDays(s.days, lastStart, today);
       if (lh.length) {
         a.lhPositive = lh[lh.length - 1];
         ov = { from: addDays(a.lhPositive, 1), to: addDays(a.lhPositive, 2) };

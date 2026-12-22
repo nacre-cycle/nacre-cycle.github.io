@@ -1,6 +1,6 @@
 // Calculs de dates purs (sans affichage), testés par tests/run.js : rappels personnalisés, prévisions à 12 cycles, moments.
 import { addDays, diff } from './core.ts';
-import type { Analysis, Cycle } from './cycles.ts';
+import { later, type Analysis, type Cycle } from './cycles.ts';
 import type { Day, State } from './model.ts';
 
 /** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
@@ -8,15 +8,11 @@ import type { Day, State } from './model.ts';
  * Une montée de température confirmée reste une vraie information. */
 export const phaseKnown = (s: State, a: Analysis) => !!a.ovuConfirmed || !(s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5);
 
-/** Fenêtres des 12 prochaines règles : centre + n × durée, marge qui s'élargit (2 jours par cycle, plafonnée à 10). */
+/** Fenêtres des 12 prochaines règles : l'incertitude s'accumule d'un cycle à l'autre (0.71). */
 export function forecast(a: Analysis, n = 12) {
   if (!a.center || a.kind !== 'normal') return [];
-  const out: { k: number; from: string; to: string; center: string }[] = [];
-  for (let k = 0; k < n; k++) {
-    const c = addDays(a.center, k * a.len);
-    const h = Math.min(10, a.half + 2 * k);
-    out.push({ k, from: addDays(c, -h), to: addDays(c, h), center: c });
-  }
+  const out: { k: number; from: string; to: string; center: string; sd: number }[] = [];
+  for (let k = 0; k < n; k++) out.push(k ? { k, ...later(a, k) } : { k, from: a.next!.from, to: a.next!.to, center: a.center, sd: a.half / 1.15 });
   return out;
 }
 
@@ -53,10 +49,9 @@ export function momentRisk(m: Moment, a: Analysis): { p: number; win: { from: st
   const L = Math.max(2, Math.round(a.periodLen || 5));
   let best = 0, win: { from: string; to: string } | null = null;
   for (const w of fc) {
-    const h = diff(w.from, w.center);
     let tot = 0, hit = 0;
     for (let s = w.from; s <= w.to; s = addDays(s, 1)) {
-      const wt = h + 1 - Math.abs(diff(w.center, s));
+      const wt = Math.exp(-((diff(w.center, s) / w.sd) ** 2) / 2);
       tot += wt;
       const e = addDays(s, L - 1);
       if (s <= m.to && e >= m.from) hit += wt;

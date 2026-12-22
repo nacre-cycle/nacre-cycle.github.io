@@ -5,6 +5,7 @@ import { icon } from './icons.ts';
 import { t } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.71', [t('Nouveau moteur de prévision : les chances que tes règles commencent, jour par jour, recalculées chaque matin.'), t('Ta température et tes tests d\'ovulation affinent maintenant la date de tes prochaines règles : une ovulation tardive n\'est plus prise pour un retard.')]],
   ['0.70', [t("Effacer un jour, un rendez-vous ou un moment se fait d'un geste, sans fenêtre de confirmation : un bouton « Annuler » reste affiché quelques secondes en cas d'erreur."), t("Nacre s'adapte mieux à ta situation : cycles très variables, retard, pilule, grossesse, post-partum, périménopause ou traitement hormonal. Plus de phase ni de fenêtre affirmée quand elle ne peut pas être estimée.")]],
   ['0.69', [t('Import depuis Apple Santé : choisis le fichier export.zip (règles, température, tests, glaire, symptômes). Même un très gros export est lu sur ton téléphone, sans rien envoyer.')]],
   ['0.68', [t('« Tes prévisions passées » : une petite frise par cycle montre la fourchette prévue et le jour où tes règles sont arrivées.')]],

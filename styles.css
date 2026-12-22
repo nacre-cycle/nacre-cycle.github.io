@@ -646,7 +646,7 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .cal.editing .cd.on { background: linear-gradient(180deg, var(--rose-l), var(--rose)); color: #fff; box-shadow: none; }
 .cal.editing .cd:not(.on)::before, .cal.editing .cd:not(.on)::after { display: none; }
 #calgrid { touch-action: pan-y; }
-.mainact { margin: 4px 0 16px; } .mainact .btn { margin-top: 0; }
+.mainact { margin: 12px 0 16px; } .mainact .btn { margin-top: 0; }
 /* Zones tactiles (0.34) : au moins 34 px visibles, 44 px réels grâce à une marge invisible. */
 .pbc .stepper button { width: 32px; height: 32px; position: relative; }
 .pbc .stepper button::after { content: ''; position: absolute; inset: -6px; }
@@ -888,3 +888,17 @@ html[data-theme="dark"] .toast-undo { color: var(--rose-l); }
 .alert > *, .vq .grow, .li .lt { min-width: 0; }
 .alert b, .alert span, .vq .grow, .li .lt, .chip { overflow-wrap: anywhere; }
 .chip { max-width: 100%; }
+
+/* Chances jour par jour (0.71) */
+.chw-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: end; }
+.chw-bars span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; }
+.chw-bars em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--ink2); margin-bottom: 4px; white-space: nowrap; }
+.chw-bars em small { font-size: 9px; font-weight: 500; margin-left: 1px; }
+.chw-bars i { width: 100%; max-width: 26px; border-radius: 7px; background: linear-gradient(180deg, var(--rose-l), var(--rose)); opacity: .5; }
+.chw-bars .best i { opacity: 1; }
+.chw-bars .best em { color: var(--ink); font-weight: 700; }
+.chw-bars b { font-size: 11px; font-weight: 500; color: var(--ink3); margin-top: 5px; }
+.chf { margin: 4px 0 16px; }
+.chf svg { display: block; width: 100%; height: auto; }
+.chf .row { margin: 6px 0 4px; }
+.chf figcaption { line-height: 1.45; }

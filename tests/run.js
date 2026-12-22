@@ -2,7 +2,8 @@
 // Seuls les calculs sont testés (pas l'affichage). Node lit directement les fichiers TypeScript.
 import { addDays, diff, setToday, APP_VERSION } from '../js/core.ts';
 import { defaultState, normalize } from '../js/model.ts';
-import { analyze, periods, weightedMedian, tempShift, stats } from '../js/cycles.ts';
+import { fit, given, lengthDist, lutealOf, shortest } from '../js/predict.ts';
+import { analyze, chanceWithin, periods, tempShift, stats } from '../js/cycles.ts';
 import { computeAlerts } from '../js/alerts.ts';
 import { sealFile, openFile } from '../js/crypto.ts';
 import { parseImport, mergeDays } from '../js/importers.ts';
@@ -34,7 +35,6 @@ ok(/^\d+\.\d+\.\d+$/.test(APP_VERSION), 'version x.y.z');
   const ps = periods(s.days);
   eq(ps.map((p) => [p.start, p.end, p.len]), [['2026-01-01', '2026-01-04', 4], ['2026-01-29', '2026-01-29', 1]], 'un jour sans saignement est toléré, le spotting ne démarre pas de règles');
 }
-eq(weightedMedian([28, 30, 26, 29, 31, 27]), 29, 'médiane pondérée (3 derniers doublés)');
 
 /* ---------- Prévisions ---------- */
 {
@@ -98,7 +98,7 @@ eq(weightedMedian([28, 30, 26, 29, 31, 27]), 29, 'médiane pondérée (3 dernier
 {
   const { s, last } = make([22, 45, 30, 60, 25, 50]);
   const a = analyze(s, addDays(last, 3));
-  eq(a.half, 10, 'fourchette plafonnée à ± 10');
+  ok(a.half >= 10 && a.half <= 14, 'cycles très variables : fourchette large, plafonnée à ± 14');
   ok(a.wide, 'cycles très variables signalés');
   eq(a.confidence, 'low', 'confiance faible');
   eq(a.fertile, null, 'fenêtre fertile masquée si cycles très variables');
@@ -641,6 +641,47 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     const c = parseImport(JSON.stringify([{ date: '2024-06-01', type: 'period', value: { option: 'medium' } }, { date: '2024-06-01', type: 'pain', value: [{ option: 'cramps' }, { option: 'headache' }] }]));
     eq([c.source, c.days['2024-06-01'].flow, c.days['2024-06-01'].sym], ['clue', 'medium', ['cramps', 'headache']], 'JSON : format Clue (type + value.option) toujours reconnu');
   }
+}
+/* ---------- Moteur par probabilités (0.71) ---------- */
+{
+  const sum = (d) => d.reduce((x, y) => x + y, 0);
+  const pr = { mean: 29, tau: 3.5, sd: 2.8 };
+  const d = lengthDist([28, 29, 27, 28], pr);
+  ok(Math.abs(sum(d) - 1) < 1e-9, 'moteur : les probabilités font 100 %');
+  const g = given(d, 35);
+  ok(Math.abs(sum(g) - 1) < 1e-9 && sum(g.slice(0, 35)) === 0, 'moteur : les jours passés sans règles sont retirés');
+  const w = shortest(d, 0.75);
+  ok(w.p >= 0.75 && w.p - Math.min(d[w.from], d[w.to]) < 0.75, 'moteur : la plus petite fourchette qui contient 75 %');
+  ok(Math.abs(fit([28, 28, 29, 28, 27, 50, 28, 28], pr).mean - 28.2) < 0.7, 'moteur : un cycle atypique ne déplace presque pas la moyenne');
+  ok(fit([30, 30, 30, 26, 26, 26], pr).mean < 28, 'moteur : les cycles récents comptent plus');
+  eq([lutealOf([]).mean, Math.round(lutealOf([11, 11, 11, 11]).mean * 10) / 10, lutealOf([3, 40]).n], [13, 11.7, 0], 'moteur : phase lutéale personnelle, valeurs impossibles ignorées');
+
+  // Une probabilité doit être vraie : parmi les cas annoncés « 75 % », environ 3 sur 4 tombent juste (cycles simulés).
+  let seed = 11; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const gs = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  let hit = 0, wk = 0, wkP = 0; const N = 1500;
+  for (let i = 0; i < N; i++) {
+    const mu = 29 + 3 * gs(), dr = () => Math.max(16, Math.round(mu + 2.6 * gs() + (rnd() < 0.05 ? 4 + rnd() * 14 : 0)));
+    const q = lengthDist([dr(), dr(), dr(), dr(), dr()], pr), y = dr(), v = shortest(q, 0.75);
+    if (y >= v.from && y <= v.to) hit++;
+    if (y >= 27) { const c = given(q, 27); wkP += sum(c.slice(27, 30)); if (y < 30) wk++; }
+  }
+  ok(hit / N > 0.72 && hit / N < 0.86, 'moteur : la fourchette à 75 % tombe juste environ 3 fois sur 4 (' + Math.round((100 * hit) / N) + ' %)');
+  ok(Math.abs(wk - wkP) / wk < 0.12, 'moteur : les chances sur 3 jours correspondent à ce qui arrive (' + wk + ' annoncés ' + Math.round(wkP) + ')');
+}
+{
+  const { s, last } = make([28, 28, 28, 28, 28]);
+  const T = addDays(last, 25), p1 = chanceWithin(analyze(s, T), 3), p2 = chanceWithin(analyze(s, addDays(last, 29)), 3);
+  ok(p1 > 0 && p2 > p1 && p2 <= 1, 'chances : elles montent quand la date approche');
+  const calm = analyze(s, addDays(last, 22));
+  // Ovulation repérée tard (jour 21) : la prévision recule d'autant, et ce n'est pas un retard.
+  const temps = (from, shift, to) => { for (let i = from; i <= to; i++) s.days[addDays(last, i)] = { ...s.days[addDays(last, i)], temp: i >= shift ? 36.8 : 36.4 }; };
+  temps(8, 21, 26);
+  const b = analyze(s, addDays(last, 32));
+  eq([b.signal?.kind, b.signal?.date, b.late], ['temp', addDays(last, 20), 0], 'ovulation tardive repérée par la température : pas de faux retard');
+  ok(diff(calm.center, b.center) >= 4 && diff(calm.center, b.center) <= 6, 'ovulation tardive : la date centrale suit (ovulation + 13 j)');
+  ok(b.fertile.to >= addDays(last, 20) && b.fertile.from <= calm.fertile.from, 'hors projet de grossesse, la fenêtre fertile s\'élargit, jamais ne se resserre');
+  s.profile.mode = 'perimenopause'; ok(!analyze(s, addDays(last, 32)).fertile, 'périménopause : fenêtre fertile toujours masquée');
 }
 setToday(null);
 void diff;
