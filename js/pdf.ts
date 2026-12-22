@@ -34,6 +34,7 @@ const lit = (s: string) => { let o = ''; for (const c of s) { const n = code(c);
 
 /** Coupe des morceaux de texte (gras ou non) en lignes de largeur `max`. */
 export function wrap(runs: Run[], size: number, max: number): Run[][] {
+  max = Math.max(max, size * 1.2); // jamais plus étroit qu'une lettre
   const lines: Run[][] = [[]];
   let w = 0;
   const put = (x: string, b?: boolean) => { const l = lines[lines.length - 1], p = l[l.length - 1]; if (p && !!p.b === !!b) p.x += x; else l.push({ x, b }); };
@@ -44,7 +45,7 @@ export function wrap(runs: Run[], size: number, max: number): Run[][] {
     let ww = width(word, size, r.b);
     if (space) { if (w) { put(' ', r.b); w += ww; } continue; }
     if (w + ww > max && w) { lines.push([]); w = 0; }
-    while (ww > max) { // mot plus long que la ligne : coupé
+    while (ww > max && word.length > 1) { // mot plus long que la ligne : coupé
       let n = word.length; while (n > 1 && width(word.slice(0, n), size, r.b) > max) n--;
       put(word.slice(0, n), r.b); lines.push([]); word = word.slice(n); ww = width(word, size, r.b);
     }

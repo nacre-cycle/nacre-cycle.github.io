@@ -2194,5 +2194,7 @@ const d: Record<string, string> = {
   "Comprendre mon cycle": "Entender mi ciclo",
   "Douleur, humeur, symptômes": "Dolor, ánimo, síntomas",
   "Santé et rendez-vous": "Salud y citas",
+  "Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).": "Da una fecha concreta («lunes», «el 12», «hace 3 días»).",
+  "J'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?": "He anotado dolores particulares (ver la parte Dolor): ¿a qué pueden deberse y qué pruebas hacer?",
 };
 export default d;

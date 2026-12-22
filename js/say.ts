@@ -1,7 +1,7 @@
 // « Dis-le à Nacre » (0.72) : comprend une phrase ordinaire, sur le téléphone, sans IA ni connexion.
 // Pur et testé (tests/say.js). Deux sorties : ce qu'on peut noter (par jour), ou la question posée.
 import { addDays, diff, isIso, parse as toDate } from './core.ts';
-import { LEX, type Lex } from './saylex.ts';
+import { LEX, REAL, type Lex } from './saylex.ts';
 import type { Day, Flow } from './model.ts';
 
 export const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/œ/g, 'oe');
@@ -13,7 +13,7 @@ export type Ask =
   | { k: 'next' | 'last' | 'late' | 'fertile' | 'length' | 'day' }
   | { k: 'on'; date: string }
   | { k: 'item'; field: 'sym' | 'mood' | 'pain' | 'sex' | 'meds' | 'act'; v: string };
-export interface Said { days: { date: string; patch: Patch }[]; ask: Ask | null; question: boolean; future: boolean; words: string[] }
+export interface Said { days: { date: string; patch: Patch }[]; ask: Ask | null; question: boolean; future: boolean; vague: boolean; words: string[] }
 
 const TOMORROW = 'demain|apres demain|tomorrow|manana|pasado manana|amanha|depois de amanha|morgen|ubermorgen|domani|dopodomani';
 const src = (alts: string) => alts.split('|').filter(Boolean).sort((a, b) => b.length - a.length).map((x) => x.replace(/\*/g, '[a-z]*')).join('|');
@@ -29,31 +29,33 @@ function compile(L: Lex, lang: string) {
   }
   for (let d = 0; d < 7; d++) wds[fold(new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(new Date(2024, 0, 7 + d, 12))).split('-')[0]] = d;
   const nums = L.nums.split('|');
-  const N = `(\\d{1,2}|${nums.slice(1).join('|')}|une|one|a|uma|una|eine|einem)`;
+  const N = `(\\d{1,2}|${nums.slice(1).join('|')}|une|one|a|uma|una|eine|einem|einer)`;
   const M = `(?:${byLen(months).join('|')})`, W = `(?:${byLen(wds).join('|')})(?: feira)?`, O = '(?:er|st|nd|rd|th|\\.)?';
   // Une date, sous toutes ses formes ; toujours relue par readDate().
   const D = [
     `(?:${W} )?(?:(?:${L.the}) )?\\d{1,2}${O} (?:de |of )?${M}(?: (?:de )?\\d{4})?`,
     `(?:${W} )?${M} \\d{1,2}(?:st|nd|rd|th)?`,
-    `(?:(?:${L.the}) )?\\d{1,2}[/.]\\d{1,2}(?:[/.]\\d{2,4})?\\.?(?! ?(?:kg|c))(?!\\d)`,
+    // « 7/10 » est une note, « 5.2 » une distance : une date en chiffres a un article, une année ou un point final.
+    `(?:${L.the}) \\d{1,2}[/.]\\d{1,2}(?:[/.]\\d{2,4})?\\.?(?!\\d)`, `\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}(?!\\d)`, `\\d{1,2}\\.\\d{1,2}\\.(?!\\d)`,
     `(?:${L.the}) \\d{1,2}${O}(?! ?(?:${L.hours}|${L.days})(?![a-z]))(?![.,/]?\\d)`,
     `(?:(?:${L.the}) )?${W}`, src([L.before, L.yesterday, L.today, TOMORROW, ...Object.values(L.feast)].join('|')),
   ].map((x) => `(?:${x})`).join('|');
-  const loose = `${D}|\\d{1,2}${O}`; // dans « du 3 au 7 décembre », le premier jour n'a pas de mois
-  const mk = (tpl: string, d: string) => tpl.split('|').sort((a, b) => b.length - a.length).map((x) => new RegExp(`(?<![a-z0-9])${x.replace(/\{n\}/g, N).replace(/\{d\}/g, `(${d})`)}(?![a-z0-9])`));
+  const loose = `${D}|\\d{1,2}[/.]\\d{1,2}\\.?|\\d{1,2}${O}`; // dans « du 3 au 7 décembre », le premier jour n'a pas de mois
+  const mk = (tpl: string, d: string) => tpl.split(/\|(?![^(]*\))/).sort((a, b) => b.length - a.length).map((x) => new RegExp(`(?<![a-z0-9])${x.replace(/\{n\}/g, N).replace(/\{d\}/g, `(${d})`)}(?![a-z0-9])`));
   const items = Object.entries(L.items).flatMap(([k, v]) => v.split('|').map((x) => ({ k, x })));
   const r = (k: 'hi' | 'very' | 'lo' | 'neg' | 'notneg' | 'pos' | 'negat' | 'next' | 'last' | 'late' | 'fertile' | 'cycle' | 'length' | 'where' | 'count') => re(L[k]);
   return {
     L, months, wds, nums, D: new RegExp(`(?<![a-z0-9])(?:${D})(?![a-z0-9])`),
-    ago: mk(L.ago, D), since: mk(L.since, D), range: mk(L.range, loose),
+    ago: mk(L.ago, D), agoW: mk(L.agoW, D), vague: mk(L.vague, D), future: mk(L.future, D), since: mk(L.since, D), range: mk(L.range, loose),
     items: items.sort((a, b) => b.x.length - a.x.length).map(({ k, x }) => ({ k, r: re(x) })),
-    single: items.filter(({ x }) => !x.includes(' ') && x.replace('*', '').length >= 6).map(({ k, x }) => ({ k, x: x.replace('*', ''), open: x.endsWith('*') })),
+    single: items.filter(({ x }) => !x.includes(' ') && x.replace('*', '').length >= 7).map(({ k, x }) => ({ k, x: x.replace('*', ''), open: x.endsWith('*') })),
     split: new RegExp(`[,;.!?]+(?=\\s|$)|(?<![a-z0-9])(?:${src(L.split)})(?![a-z0-9])`, 'g'),
     qStart: new RegExp(`^(?:${src(L.q)})(?![a-z0-9])`), stop: new Set(L.stop.split(' ')),
     hi: r('hi'), very: r('very'), lo: r('lo'), neg: r('neg'), notneg: r('notneg'), pos: r('pos'), negat: r('negat'), next: r('next'), last: r('last'), late: r('late'),
     fertile: r('fertile'), cycle: r('cycle'), length: r('length'), where: r('where'), count: r('count'),
+    over: re(L.over), family: re(L.family), fever: re(L.fever), nose: re(L.nose), almost: re(L.almost), drink: new RegExp(`(?:${L.drink})(?![a-z])`),
     before: re(L.before), yesterday: re(L.yesterday), today: re(L.today), slept: re(L.items.slept),
-    hours: new RegExp(`(?<![\\d.,])(\\d{1,2}) ?(?:${L.hours})(?![a-z])(?: ?\\d{2})?`),
+    hours: new RegExp(`(?<![\\d.,])(?<!(?<![a-z])(?:${L.upto}) )(\\d{1,2}) ?(?:${L.hours})(?![a-z])(?: ?\\d{2})?`),
   };
 }
 type C = ReturnType<typeof compile>;
@@ -106,7 +108,7 @@ function near1(a: string, b: string) {
 interface Found { k: string; neg: boolean; lvl: number } // lvl : 0 légère · 1 normale · 2 forte · 3 très forte
 interface Part { found: Found[]; nums: Partial<Record<'temp' | 'weight' | 'sleepH' | 'water', number>>; test: '' | 'pos' | 'neg' }
 
-function readPart(c: C, text: string, custom: { k: string; r: RegExp }[]): Part {
+function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], question: boolean): Part {
   let x = ` ${text} `;
   const keys: string[] = [];
   const nums: Part['nums'] = {};
@@ -116,20 +118,27 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[]): Part 
   if (m && val(m[1]) >= 25 && val(m[1]) <= 300) { nums.weight = val(m[1]); x = x.replace(m[0], ' '); }
   if (c.slept.test(x) && (m = c.hours.exec(x)) && Number(m[1]) <= 16) { nums.sleepH = Math.max(5, Math.min(9, Number(m[1]))); x = x.replace(m[0], ' '); }
   m = /(?<!\d)(3[5-8][.,]\d{1,2})(?!\d)/.exec(x);
-  if (m && val(m[1]) >= 35 && val(m[1]) <= 38.5) { nums.temp = val(m[1]); x = x.replace(m[0], ' '); }
+  if (m && c.fever.test(x)) x = x.replace(m[0], ' '); // une fièvre n'est pas une température au réveil
+  else if (m && val(m[1]) >= 35 && val(m[1]) <= 38.5) { nums.temp = val(m[1]); x = x.replace(m[0], ' '); }
   m = /(?<!\d)(\d{1,2}) (?:verres?|glass|glasses|vasos?|copos?|glas|glaser|bicchier[ei])(?![a-z])/.exec(x);
-  if (m) { nums.water = Math.min(20, Number(m[1])); x = x.replace(m[0], ' '); }
+  if (m && !c.drink.test(x)) { nums.water = Math.min(20, Number(m[1])); x = x.replace(m[0], ' '); }
+  // Une autre personne, ou « j'ai plus mal » (davantage ? ou plus du tout ?) : on ne devine pas.
+  if (c.family.test(x) || (!question && /(?<!n ai )(?<![a-z])plus mal(?![a-z])/.test(x))) return { found: [], nums: {}, test: '' }; // il s'agit d'une autre personne
   const lots = !!take(c.notneg);
+  const over = !question && c.over.test(x), nose = c.nose.test(x), almost = c.almost.test(x);
   for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
+  // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
+  const drop = (k: string) => ((k === 'flow' || k === 'spot') && (over || nose)) || (k === 'pill:missed' && almost) || (k === 'prod:tampon' && nose);
+  if (keys.some(drop)) { const keep = keys.filter((k) => !drop(k)); keys.length = 0; keys.push(...keep); if (!keys.length) return { found: [], nums, test: '' }; }
   // Fautes de frappe : seulement si rien n'a été reconnu dans ce morceau.
   if (!keys.length) for (const w of x.split(/[^a-z]+/)) {
-    if (w.length < 6) continue;
-    const h = c.single.find((s) => near1(w, s.x) || (s.open && [1, 2].some((n) => near1(w.slice(0, -n), s.x))));
+    if (w.length < 7 || REAL.includes(w)) continue;
+    const h = c.single.find((s) => near1(w, s.x));
     if (h) { keys.push(h.k); x = x.replace(w, ' '); break; }
   }
   const neg = c.neg.test(x), hi = lots || c.hi.test(x), very = c.very.test(x), lo = c.lo.test(x);
   const lvl = very && !lo ? (hi ? 3 : 2) : hi && !lo ? 2 : lo ? 0 : 1;
-  return { found: keys.map((k) => ({ k, neg, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) ? 'pos' : '' };
+  return { found: keys.map((k) => ({ k, neg, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) && !neg ? 'pos' : '' };
 }
 
 const FLOW_LV: Flow[] = ['light', 'medium', 'heavy', 'xheavy'];
@@ -157,6 +166,7 @@ function toPatch(parts: Part[], test: string): Patch {
       else { add(f, v); if (f === 'sym' && lvl >= 2) add('symHi', v); }
     }
   }
+  if (!p.pain) { delete p.painImpact; delete p.painAreas; delete p.painWhen; } // précisions sans douleur : invisibles ailleurs
   return p;
 }
 
@@ -184,18 +194,30 @@ export function understand(text: string, lang: string, today: string, own: { sym
     return n < 0 || n > 14 ? [b] : Array.from({ length: n + 1 }, (_, i) => addDays(a, i));
   };
   const first1 = (rs: RegExp[], f: (m: RegExpExecArray) => (string | null)[]) => { for (const r of rs) { const m = r.exec(x); if (m) { mark(m, f(m)); return; } } };
+  // La température d'abord (« 36.7 » n'est pas une date), puis l'avenir et les périodes trop floues (« la semaine dernière »).
+  const temps: string[] = [];
+  x = x.replace(/(?<![\d/.])3[5-8][.,]\d{1,2}(?![\d/.])/g, (v) => { temps.push(v.replace('.', ',')); return ` ¤${temps.length - 1}¤ `; });
+  for (const r of c.future) { const m = r.exec(x); if (m) { mark(m, [addDays(today, 1)]); break; } }
+  let vague = false;
+  for (const r of c.vague) if (r.test(x)) { vague = true; break; }
+  // « hier et aujourd'hui » : deux dates pour la même idée.
+  x = x.replace(/¤(\d+)¤/g, (_, i) => temps[Number(i)]);
   const g = (m: RegExpExecArray) => m.slice(1).filter((s): s is string => s !== undefined);
   first1(c.range, (m) => { const [a, b] = g(m); const to = readDate(c, b, today, question); return span(readDate(c, a, today, question, to || undefined), to); });
   first1(c.since, (m) => { const s = g(m)[0]; return span(/^\d+$/.test(s) || c.nums.includes(s) ? addDays(today, 1 - num(c, s)) : readDate(c, s, today, false), today); });
+  first1(c.agoW, (m) => [addDays(today, -7 * num(c, g(m)[0]))]);
   first1(c.ago, (m) => [addDays(today, -num(c, g(m)[0]))]);
   for (let i = 0; i < 8; i++) { const m = c.D.exec(x); if (!m) break; mark(m, [readDate(c, m[0], today, question)]); }
+
+  const pair = new RegExp(`§(\\d+)§ *(?:,|(?<![a-z])(?:${src(c.L.split)})(?![a-z])) *§(\\d+)§`);
+  for (let m = pair.exec(x); m; m = pair.exec(x)) { marks.push([...new Set([...marks[Number(m[1])], ...marks[Number(m[2])]])].sort()); x = x.slice(0, m.index) + ` §${marks.length - 1}§ ` + x.slice(m.index + m[0].length); }
 
   // 2. Les idées : la phrase est découpée, chaque morceau garde sa date, sinon celle d'avant, sinon la première d'après.
   const chunks = x.replace(c.split, '\u0001').split('\u0001').map((s) => s.trim()).filter(Boolean);
   // Un morceau qui ne dit que l'intensité (« règles depuis samedi, très abondantes ») complète le précédent.
-  const bare = (s: string) => { const p = readPart(c, s, custom); return !p.found.length && !Object.keys(p.nums).length && !/§/.test(s) && (c.hi.test(` ${s} `) || c.very.test(` ${s} `) || c.lo.test(` ${s} `)); };
+  const bare = (s: string) => { const p = readPart(c, s, custom, question); return !p.found.length && !Object.keys(p.nums).length && !/§/.test(s) && (c.hi.test(` ${s} `) || c.very.test(` ${s} `) || c.lo.test(` ${s} `)); };
   for (let i = chunks.length - 1; i > 0; i--) if (bare(chunks[i])) chunks.splice(i - 1, 2, chunks[i - 1] + ' ' + chunks[i]);
-  const parts = chunks.map((s) => ({ dates: [...s.matchAll(/§(\d+)§/g)].flatMap((m) => marks[Number(m[1])]), ...readPart(c, s.replace(/§\d+§/g, ' '), custom) }));
+  const parts = chunks.map((s) => ({ dates: [...s.matchAll(/§(\d+)§/g)].flatMap((m) => marks[Number(m[1])]), ...readPart(c, s.replace(/§\d+§/g, ' '), custom, question) }));
   const first = parts.find((p) => p.dates.length)?.dates || [today];
   const test = parts.map((p) => p.test).find(Boolean) || '';
   const by: Record<string, Part[]> = {};
@@ -204,7 +226,7 @@ export function understand(text: string, lang: string, today: string, own: { sym
     if (p.dates.length) last = p.dates;
     for (const d of last) if (d > today) future = true; else (by[d] ||= []).push(p);
   }
-  let days = question ? [] : Object.entries(by).map(([date, ps]) => ({ date, patch: toPatch(ps, test) })).filter((d) => Object.keys(d.patch).length).sort((a, b) => (a.date < b.date ? -1 : 1));
+  let days = question || vague ? [] : Object.entries(by).map(([date, ps]) => ({ date, patch: toPatch(ps, test) })).filter((d) => Object.keys(d.patch).length).sort((a, b) => (a.date < b.date ? -1 : 1));
 
   // 3. La question, s'il y en a une (ou quelques mots seulement : « prochaines règles », « crampes »).
   let ask: Ask | null = null;
@@ -226,5 +248,5 @@ export function understand(text: string, lang: string, today: string, own: { sym
     if (ask && (ask.k === 'last' || ask.k === 'next')) days = [];
     else if (ask && ask.k !== 'item' && days.length) ask = null;
   }
-  return { days, ask, question, future, words };
+  return { days, ask, question, future, vague: vague && !question, words };
 }

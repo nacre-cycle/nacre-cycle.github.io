@@ -53,6 +53,39 @@ export function testSay(eq, ok) {
   note('it', 'crampi forti ieri e mal di testa', [['12-21', { sym: ['cramps', 'headache'], symHi: ['cramps'] }]]);
   note('it', 'mestruazioni dal 3 al 7 dicembre', five({ flow: 'medium' }));
 
+  // Faux positifs trouvés par la relecture du 2026-12-22 : rien (ou presque) ne doit être proposé.
+  const none = (lang, ...qs) => { for (const q of qs) note(lang, q, []); };
+  none('fr', 'règles finies', 'mes règles sont terminées depuis 3 jours', 'fin des règles', 'retard de règles 3 jours', 'j\'attends mes règles', 'règles dans 3 jours', 'règles prévues vendredi', 'ma sœur a ses règles', 'mon mari a la nausée', 'saignement de nez', '3 verres de vin', 'le flux de travail', 'bouton de ma veste', 'marché de Noël hier', 'ça marche bien', 'il faut régler la facture', 'mal de tête la semaine dernière', 'j\'ai failli oublier ma pilule', 'restée au lit avec la grippe');
+  none('en', 'my period is over', 'period is late', 'waiting for my period', 'period in 3 days', 'my daughter has her period', 'my period hasn\'t started', 'ran out of milk', 'running late', 'cup of tea', 'note pad', 'almost forgot my pill', '2 glasses of wine', 'sensitive skin', 'my period should come on saturday', 'breeding dogs');
+  none('es', 'se me fue la regla', 'regla atrasada', 'análisis de sangre ayer', 'por regla general', 'una copa de vino', 'mi hermana tiene la regla', 'espero la regla el viernes', 'estoy casada', 'casi olvido la pastilla');
+  none('pt', 'menstruação atrasada', 'regras do jogo', 'fluxo de caixa', '2 copos de cerveja', 'sou casada', 'quase esqueci a pílula', 'minha irmã está menstruada');
+  none('de', 'Periode vorbei', 'Periode verspätet', 'in der Regel stehe ich um 7 auf', 'Handy kaputt', 'Tasse Kaffee', 'die Waschmaschine ist gelaufen', 'mein Sohn hat Durchfall', 'Periode in 3 Tagen', 'stressfrei');
+  none('it', 'mestruazioni finite', 'mestruazioni in ritardo', 'un momento', 'corso di inglese', 'tampone covid', 'mestruazioni tra 3 giorni', 'mia sorella ha le mestruazioni', 'voglio dormire');
+  // Une note sur 10 n'est pas une date ; une semaine compte ; une fièvre n'est pas une température au réveil.
+  eq(days('fr', 'douleur 7/10').map((x) => x[0]), ['12-22'], 'dis-le : « 7/10 » n\'est pas le 7 octobre');
+  eq(days('en', '7/10 pain').map((x) => x[0]), ['12-22'], 'dis-le (en) : 7/10');
+  note('fr', '36.7 ce matin', [['12-22', { temp: 36.7 }]]);
+  note('en', 'temp 36.6', [['12-22', { temp: 36.6 }]]);
+  eq(days('fr', 'fièvre 38,2 et mal de tête').map((x) => x[1]), [{ sym: ['headache'] }], 'dis-le : la fièvre n\'est pas une température basale');
+  note('fr', 'mes règles ont commencé il y a une semaine', [['12-15', { flow: 'medium' }]]);
+  note('en', 'period 2 weeks ago', [['12-08', { flow: 'medium' }]]);
+  note('de', 'Periode vor einer Woche', [['12-15', { flow: 'medium' }]]);
+  note('it', 'mestruazioni una settimana fa', [['12-15', { flow: 'medium' }]]);
+  note('fr', 'crampes hier et aujourd\'hui', [['12-21', { sym: ['cramps'] }], ['12-22', { sym: ['cramps'] }]]);
+  note('en', 'cramps yesterday and today', [['12-21', { sym: ['cramps'] }], ['12-22', { sym: ['cramps'] }]]);
+  note('fr', 'j\'ai plus mal au ventre', []); // ambigu : davantage, ou plus du tout ?
+  note('fr', 'je n\'ai plus mal', [['12-22', { pain: 0 }]]);
+  note('de', 'meine Tage waren stressig', [['12-22', { stress: 3 }]]);
+  eq(days('fr', 'couru 5.2 km').map((x) => x[0]), ['12-22'], 'dis-le : 5.2 km n\'est pas le 5 février');
+  note('fr', 'j\'ai dormi jusqu\'à 10h, bien dormi', [['12-22', { sleep: 3 }]]);
+  note('en', 'ovulation test wasn\'t positive', []);
+  note('pt', 'estou com cólica hoje', [['12-22', { sym: ['cramps'] }]]);
+  note('pt', 'estou menstruada', [['12-22', { flow: 'medium' }]]);
+  note('es', 'estoy en casa con cólicos', [['12-22', { sym: ['cramps'] }]]);
+  note('it', 'sono in vacanza, crampi', [['12-22', { sym: ['cramps'] }]]);
+  eq(days('en', 'less tired today').map((x) => x[1].symHi), [undefined], 'dis-le (en) : moins fatigué n\'est pas « très »');
+  note('fr', 'le 05/12 règles', [['12-05', { flow: 'medium' }]]);
+
   // Solidité : n'importe quel texte, dans n'importe quelle langue, sans plantage ni valeur hors limites.
   let seed = 5; const rnd = (n) => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n;
   const bank = 'le 31/2 99/99 du au 3 7 30 février crampes § §0§ 36,9 999 kg ?? ... pas très et ((( [a-z]* \\ 😀 hier il y a 45 jours depuis règles 0 jours 12h dormi'.split(' ');

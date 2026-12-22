@@ -2194,5 +2194,7 @@ const d: Record<string, string> = {
   "Comprendre mon cycle": "Understanding my cycle",
   "Douleur, humeur, symptômes": "Pain, mood, symptoms",
   "Santé et rendez-vous": "Health and appointments",
+  "Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).": "Give a specific date (“Monday”, “the 12th”, “3 days ago”).",
+  "J'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?": "I've logged some specific pain (see the Pain section): what could be causing it, and which tests should I have?",
 };
 export default d;

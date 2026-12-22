@@ -56,9 +56,11 @@ function bits(said: Said): Bit[] {
       if (f === 'symHi') continue;
       if ((LISTS as readonly string[]).includes(f)) for (const x of v as string[]) {
         const hi = f === 'sym' && patch.symHi?.includes(x);
-        if (f === 'painAreas' || !(have as any)[f]?.includes(x) || (hi && !have.symHi?.includes(x))) out.push({ id: `${date}|${f}|${x}`, date, f, v: x, label: (f === 'painAreas' ? `${t('Où ?')} ` : '') + itemLabel(f, x) + (hi ? ' ++' : ''), old: '' });
+        if (!(have as any)[f]?.includes(x) || (hi && !have.symHi?.includes(x))) out.push({ id: `${date}|${f}|${x}`, date, f, v: x, label: (f === 'painAreas' ? `${t('Où ?')} ` : '') + itemLabel(f, x) + (hi ? ' ++' : ''), old: '' });
       } else {
         const cur = (have as any)[f];
+        // « Règles » sans précision ne remplace pas un flux déjà noté plus finement.
+        if (f === 'flow' && v === 'medium' && cur && cur !== 'spotting') continue;
         if (cur !== v) out.push({ id: `${date}|${f}|${v}`, date, f, v, label: scalar(f, v), old: cur !== undefined ? scalar(f, cur).split(/\s?: /).pop()! : '' });
       }
     }
@@ -202,7 +204,7 @@ sheetView('say', (sh) => {
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
-    const sig = (d: string) => bs.filter((x) => x.date === d).map((x) => x.f + x.v).join();
+    const sig = (d: string) => bs.filter((x) => x.date === d).map((x) => x.f + x.v + '|' + x.old).join();
     const runs: string[][] = [];
     for (const d of dates) { const r = runs[runs.length - 1]; if (r && diff(r[r.length - 1], d) === 1 && sig(d) === sig(r[0])) r.push(d); else runs.push([d]); }
     const group = (title: string, xs: Bit[], ids: (b: Bit) => string) => `<p class="say-day">${title}</p><div class="chips">${xs.map((b) => { const on = !off.includes(b.id); return `<button class="chip" data-a="say-off" data-v="${esc(ids(b))}" aria-pressed="${on}">${on ? icon('check', 15) : ''}${esc(b.label)}${b.old ? `<small class="say-old">${t('au lieu de : {v}', { v: esc(b.old) })}</small>` : ''}</button>`; }).join('')}</div>`;
@@ -216,7 +218,7 @@ sheetView('say', (sh) => {
       : known ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     const reply = said.ask ? answer(said.ask) : '';
     const more = (said.question || said.words.length <= 3) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
-    const lost = !entry && !reply && !more ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
+    const lost = !entry && !reply && !more ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
     body = reply + entry + more + lost;
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>`;
@@ -224,7 +226,7 @@ sheetView('say', (sh) => {
 
 const top = () => S.sheets[S.sheets.length - 1];
 onInput('say-q', (el) => { const sh = top(); sh.q = (el as HTMLTextAreaElement).value.replace(/\n/g, ' '); sh.off = []; render(); });
-on('say-ex', (el) => { const sh = top(); sh.q = el.dataset.v; render(); });
+on('say-ex', (el) => { const sh = top(); sh.q = el.dataset.v; render(); document.getElementById('say-q')?.focus({ preventScroll: true }); });
 on('say-off', (el) => { const sh = top(); const ids = el.dataset.v!.split('§'); const off: string[] = sh.off || []; sh.off = off.includes(ids[0]) ? off.filter((x) => !ids.includes(x)) : [...off, ...ids]; render(); });
 on('say-note', () => { const sh = top(); sh.note = !sh.note; render(); });
 
@@ -250,7 +252,7 @@ on('say-save', () => {
         } else { d[b.f] = b.v; if (b.f === 'pain' && !b.v) dropDetail(d); if (b.f === 'flow') delete d.auto; }
         if (SHOW[b.f]) s.settings.show[SHOW[b.f]] = true;
       }
-      if (d.painAreas?.length && !d.pain) delete d.painAreas;
+      if (!d.pain) dropDetail(d); // douleur décochée : ses précisions partent avec
       if (sh.note && date === dates[dates.length - 1]) addNote(d, q);
       d.u = Date.now();
       if (!isEmptyDay(d)) s.days[date] = d;
