@@ -1,6 +1,6 @@
 // Rapport en PDF (0.76) : relit le rapport déjà affiché (une seule source) et le met en page avec js/pdf.ts.
 // Les dessins (silhouette, courbes) deviennent des images. Tout se passe sur le téléphone ; le partage est le geste de la personne.
-import { S, on, toast } from './app.ts';
+import { S, toast } from './app.ts';
 import { today } from './core.ts';
 import { getLang, t, fmtShort } from './i18n.ts';
 import { makePdf, type Block, type Run } from './pdf.ts';
@@ -64,10 +64,10 @@ export async function reportPdf(): Promise<Uint8Array> {
   } finally { box.remove(); }
 }
 let busy = false;
-on('pdf-report', async () => {
+export async function sharePdf() {
   if (busy) return;
   busy = true;
   try { await shareFile(`${S.state.settings.discreet ? 'rapport' : 'rapport-cycle'}-${today()}.pdf`, 'application/pdf', (await reportPdf()) as BlobPart); }
   catch { toast(t('Le PDF n\'a pas pu être créé. Essaie « Imprimer ».')); }
   finally { busy = false; }
-});
+}

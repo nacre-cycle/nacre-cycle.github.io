@@ -2196,5 +2196,10 @@ const d: Record<string, string> = {
   "Santé et rendez-vous": "Gesundheit und Termine",
   "Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).": "Gib ein genaues Datum an („Montag“, „am 12.“, „vor 3 Tagen“).",
   "J'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?": "Ich habe besondere Schmerzen eingetragen (siehe Abschnitt Schmerzen): Woher können sie kommen, und welche Untersuchungen sind sinnvoll?",
+  "Semaine de pause": "Pausenwoche",
+  "Oui, sans doute : c'est au moment de ta semaine de pause.": "Ja, wahrscheinlich: Das fällt in deine Pausenwoche.",
+  "Sans doute pas : le saignement de pause le plus proche est attendu {r}.": "Wahrscheinlich nicht: Die nächstgelegene Abbruchblutung wird {r} erwartet.",
+  "{n} jour de retard": "{n} Tag Verspätung",
+  "{n} jours de retard": "{n} Tage Verspätung",
 };
 export default d;

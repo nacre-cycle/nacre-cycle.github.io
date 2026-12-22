@@ -9,11 +9,12 @@ import { t } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { HORMONAL } from './model.ts';
 import { hormones, usualKeys } from './ringtouch.ts';
+import { phaseKnown } from './when.ts';
 
 interface Model { len: number; ov: number; per: number } // durée du cycle, jour d'ovulation (1 = premier jour des règles), durée des règles
 function model(): Model {
-  const a = S.a, own = a.kind === 'normal' && a.lastStart && !a.wide;
-  const len = own ? clamp(a.len, 21, 45) : 28;
+  const a = S.a, own = a.kind === 'normal' && a.lastStart && phaseKnown(S.state, a);
+  const len = own ? clamp(a.len, 18, 100) : 28;
   const ov = own && a.ovulation ? clamp(diff(a.lastStart!, a.ovulation.from) + Math.round(diff(a.ovulation.from, a.ovulation.to) / 2) + 1, 8, len - 9) : len - 13;
   return { len, ov, per: clamp(own ? a.periodLen : 5, 2, 8) };
 }
@@ -110,7 +111,7 @@ sheetView('cyclelab', (sh) => {
     <div class="cl-ctl"><button class="iconbtn" id="cl-play" data-a="cl-play" aria-label="${t('Lancer l\'animation')}">${PLAY}</button><input type="range" id="cl-range" min="1" max="${m.len}" step="0.1" value="${d}" data-in="cl-range" aria-label="${t('Jour du cycle')}" aria-valuetext="${t('Jour {n}', { n: Math.floor(d) })}"></div>
     <p class="hleg small"><span><i class="hE"></i>${t('Œstrogènes')}</span><span><i class="hP"></i>${t('Progestérone')}</span><span><i class="hL"></i>${t('LH')}</span></p>
     <section class="card glass cl-info" id="cl-info" aria-live="polite">${info(m, d)}</section>
-    <p class="small">${pill ? t('Ce schéma montre un cycle sans traitement hormonal. Avec le tien, il peut être très différent : selon la méthode, l\'ovulation peut être bloquée.') : a.kind === 'normal' && !a.wide ? t('Recalé sur ta durée de cycle ({n} jours). Schéma simplifié et courbe type : ce ne sont pas tes valeurs.', { n: m.len }) : t('Exemple d\'un cycle de 28 jours. Schéma simplifié et courbe type : chaque corps varie.')}</p>
+    <p class="small">${pill ? t('Ce schéma montre un cycle sans traitement hormonal. Avec le tien, il peut être très différent : selon la méthode, l\'ovulation peut être bloquée.') : a.kind === 'normal' && a.lastStart && phaseKnown(S.state, a) ? t('Recalé sur ta durée de cycle ({n} jours). Schéma simplifié et courbe type : ce ne sont pas tes valeurs.', { n: m.len }) : t('Exemple d\'un cycle de 28 jours. Schéma simplifié et courbe type : chaque corps varie.')}</p>
     <button class="btn soft" data-a="open" data-sheet="info" data-page="phases">${icon('book', 18)} ${t('Lire l\'article')}</button>`;
 });
 const PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.86l10.500-6.500a1 1 0 0 0 0-1.720L9.500 4.640A1 1 0 0 0 8 5.500Z"/></svg>';

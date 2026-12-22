@@ -3,7 +3,7 @@
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
 import { isPlus, plusBadge } from './plus.ts';
-import { S, sheetView, on } from './app.ts';
+import { S, sheetView, on, toast } from './app.ts';
 import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxFlow, maxPain, stats } from './cycles.ts';
@@ -155,6 +155,7 @@ sheetView('report', () => `<h2>${t('Rapport pour un ou une professionnelle de sa
   <button class="btn" data-a="pdf-report">${icon('share', 20)} ${t('Partager en PDF')}</button>
   <button class="btn soft" data-a="print-report">${icon('print', 20)} ${t('Imprimer')}</button>
   <p class="small">${t('Le PDF n\'est pas chiffré : partage-le seulement avec une personne de confiance.')}</p>`);
+on('pdf-report', async () => { try { await (await import('./reportpdf.ts')).sharePdf(); } catch { toast(t('Le PDF n\'a pas pu être créé. Essaie « Imprimer ».')); } });
 on('print-report', () => {
   let el = document.getElementById('print');
   if (!el) { el = document.createElement('div'); el.id = 'print'; document.body.appendChild(el); }

@@ -11,7 +11,7 @@ import { searchArticles } from './library.ts';
 import { isEmptyDay, type Day, type Flow, type State } from './model.ts';
 import { actLabel, prodLabel } from './more.ts';
 import { dropDetail, impactLabel, whenLabel } from './pain.ts';
-import { fold, understand, type Ask, type Said } from './say.ts';
+import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
@@ -69,7 +69,10 @@ function bits(said: Said): Bit[] {
 }
 
 const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customMood, tags: s.settings.tags });
-const read = (q: string): Said => understand(q, getLang(), today(), own(S.state));
+// L'analyseur et son vocabulaire (6 langues) ne sont chargés qu'à l'ouverture de la fiche : l'app démarre plus vite.
+let say: typeof import('./say.ts') | null = null;
+const loadSay = () => { if (!say) import('./say.ts').then((m) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => {}); };
+const read = (q: string): Said => say!.understand(q, getLang(), today(), own(S.state));
 
 /* ---------- Réponses ---------- */
 const ans = (title: string, text: string, link = '') => `<section class="card glass say-ans" role="status"><h3>${title}</h3><p class="muted" style="margin:0">${text}</p>${link}</section>`;
@@ -95,9 +98,9 @@ function answer(ask: Ask): string {
     if (!a.next) return none;
     if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : ''), why);
     const w = chanceWithin(a, 7);
-    if (a.late > 0) return ans(tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) + (w !== null ? ' ' + t('D\'ici une semaine : {o}, hors grossesse.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
+    if (a.late > 0) return ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) + (w !== null ? ' ' + t('D\'ici une semaine : {o}, hors grossesse.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
     const d = diff(T, a.next.from);
-    return ans(ask.k === 'late' ? t('Non, pas de retard') : fmtRange(a.next.from, a.next.to), (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
+    return ans(ask.k === 'late' ? t('Non, pas de retard') : fmtRange(a.next.from, a.next.to), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(fmtRange(a.next.from, a.next.to)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
   }
   if (ask.k === 'last') {
     const p = a.periods[a.periods.length - 1];
@@ -117,11 +120,18 @@ function answer(ask: Ask): string {
   }
   if (ask.k === 'day') {
     if (a.kind === 'pregnancy' && a.pregnancyWeek !== null) return ans(`${t('Semaine')} ${a.pregnancyWeek}`, t('de grossesse'));
+    if (a.pack) return a.pack.inBreak ? ans(t('Semaine de pause'), t('jour {n}', { n: a.pack.day - a.pack.active })) : ans(`${t('Comprimé')} ${a.pack.day}`, t('sur {n}', { n: a.pack.active }) + '.');
     if (a.cycleDay === null) return none;
-    const ph = a.inPeriod ? t('Règles') : a.kind !== 'normal' || !phaseKnown(s, a) || !a.ovulation ? '' : T < a.ovulation.from ? t('Phase folliculaire') : T <= a.ovulation.to ? t('Autour de l\'ovulation') : t('Phase lutéale');
+    if (a.kind === 'suppressed' && a.cycleDay > 60) { const n = diff(a.lastStart!, T); return ans(`${n} ${tn(n, 'jour sans saignement', 'jours sans saignement')}`, t('Depuis le {d}', { d: fmtShort(a.lastStart!) }) + '.'); }
+    const ph = a.inPeriod ? t('Règles') : a.kind !== 'normal' || !phaseKnown(s, a) || !a.ovulation ? '' : a.fertile && T >= a.fertile.from && T < a.ovulation.from ? t('Fenêtre fertile estimée') : T < a.ovulation.from ? t('Phase folliculaire') : T <= a.ovulation.to ? t('Autour de l\'ovulation') : t('Phase lutéale');
     return ans(t('Jour {n} du cycle', { n: a.cycleDay }), ph ? ph + '.' : t('Depuis le {d}', { d: fmtShort(a.lastStart!) }) + '.', go(t('Voir ce qui se passe'), 'data-sheet="cyclelab"'));
   }
   if (ask.k === 'on') {
+    if (a.kind === 'pack' && a.next) {
+      // Pilule avec pause : le saignement revient tous les 28 jours, pendant la pause.
+      const k = Math.max(0, Math.round(diff(a.next.from, ask.date) / 28)), from = addDays(a.next.from, k * 28), to = addDays(a.next.to, k * 28 + 3);
+      return ans(fmtLong(ask.date), ask.date >= from && ask.date <= to ? t('Oui, sans doute : c\'est au moment de ta semaine de pause.') : t('Sans doute pas : le saignement de pause le plus proche est attendu {r}.', { r: low(fmtRange(from, addDays(to, -3))) }), why);
+    }
     const r = a.kind === 'normal' ? momentRisk({ id: '', label: '', from: ask.date, to: ask.date }, a) : { p: -1, win: null };
     if (r.p < 0) return none;
     const far = diff(T, ask.date) > a.len * 4;
@@ -176,7 +186,7 @@ const stem = (w: string) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)
 function found(words: string[]): string {
   if (!words.length) return '';
   const st = words.map(stem);
-  const hits = (txt: string) => { const f = ' ' + fold(txt).replace(/[^a-z0-9]+/g, ' '); return st.filter((w) => f.includes(' ' + w)).length; };
+  const hits = (txt: string) => { const f = ' ' + say!.fold(txt).replace(/[^a-z0-9]+/g, ' '); return st.filter((w) => f.includes(' ' + w)).length; };
   const need = Math.max(1, Math.ceil(st.length / 2));
   const feats = FEATURES().map((x) => ({ x, n: hits(x[1]) * 2 + hits(x[2]) })).filter((o) => o.n >= need).sort((a, b) => b.n - a.n).slice(0, 3);
   const arts = searchArticles(st).slice(0, 4);
@@ -193,13 +203,15 @@ on('go-say', () => openSheet({ type: 'say' })); // raccourci de l'icône (0.78.1
 sheetView('say', (sh) => {
   const q: string = sh.q || '';
   const first = !sh.started;
+  loadSay();
   sh.started = true;
   const field = `<textarea class="field say-field" id="say-q" rows="2" maxlength="600" data-in="say-q" data-enter="say-save" enterkeyhint="done" ${first ? 'data-autofocus' : ''} aria-label="${t('Ta phrase ou ta question')}" placeholder="${t('Écris ta journée ou pose une question…')}">${esc(q)}</textarea>`;
   let body: string;
   if (!q.trim()) {
     body = `<p class="small" style="margin:14px 2px 8px">${t('Par exemple :')}</p><div class="say-ex">${EXAMPLES().map((x) => `<button class="chip" data-a="say-ex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans intelligence artificielle ni connexion. Rien n\'est noté sans ton accord.')}</span></p>`;
-  } else {
+  } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
+  else {
     const said = read(q), off: string[] = sh.off || [];
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
@@ -235,7 +247,7 @@ const addNote = (d: Day, q: string) => { d.note = (d.note ? d.note.trimEnd() + '
 const SHOW: Record<string, keyof State['settings']['show']> = { stress: 'stress', libido: 'libido', weight: 'weight', sleepH: 'sleepH', water: 'water', act: 'act', prod: 'prod', sex: 'sex', dis: 'dis', temp: 'temp', lh: 'temp', mucus: 'temp', ptest: 'temp', meds: 'meds', energy: 'energy', sleep: 'energy' };
 on('say-save', () => {
   const sh = top(), q: string = sh.q || '';
-  if (!q.trim()) return;
+  if (!q.trim() || !say) return;
   const said = read(q), off: string[] = sh.off || [];
   const bs = bits(said).filter((b) => !off.includes(b.id));
   if (!bs.length) return;

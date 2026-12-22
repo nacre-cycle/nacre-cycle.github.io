@@ -2196,5 +2196,10 @@ const d: Record<string, string> = {
   "Santé et rendez-vous": "Health and appointments",
   "Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).": "Give a specific date (“Monday”, “the 12th”, “3 days ago”).",
   "J'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?": "I've logged some specific pain (see the Pain section): what could be causing it, and which tests should I have?",
+  "Semaine de pause": "Break week",
+  "Oui, sans doute : c'est au moment de ta semaine de pause.": "Yes, probably: it falls in your break week.",
+  "Sans doute pas : le saignement de pause le plus proche est attendu {r}.": "Probably not: the closest break bleed is expected {r}.",
+  "{n} jour de retard": "{n} day late",
+  "{n} jours de retard": "{n} days late",
 };
 export default d;
