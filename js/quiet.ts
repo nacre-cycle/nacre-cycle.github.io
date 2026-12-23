@@ -3,7 +3,7 @@
 const words = (s: string) => new Set(s.trim().split(/\s+/));
 /** Mots qui n'ajoutent rien à « il ne m'a jamais frappée ». Absents exprès : non / no, mais, avait, dit, quand, hier, toujours, encore. */
 const PLAIN = words(`
-je j me m moi il elle on ne n pas jamais ni mon mes ton copain copine mari mec conjoint compagnon ex pere mere frere freres soeur parents famille ami amie amis papa maman est sont a ai ont et ou de d du des le la les l un une rien personne
+je j me m moi il elle on ne n pas jamais ni mon mes copain copine mari mec conjoint compagnon ex pere mere frere freres soeur parents famille ami amie amis papa maman est sont a ai ont et ou de d du des le la les l un une rien personne
 tres vraiment super gentil gentille adorable doux douce tendre genial bien aime aimee amoureuse heureuse contente tranquille tout va ca c suis oui lol mdr ouf heureusement merci par faire quoi que ce soit chez nous ete fait rire
 i my he she they we you not never boyfriend husband girlfriend partner wife dad mum mom father mother brother sister family friend is are has have the and or of to anyone anybody nobody one ever anything do lovely kind sweet nice great good gentle caring loves love loved happy really very thank god luckily thankfully fine ok okay it s all at home been any makes laugh
 yo mi mis en casa mama el ella ellos novio novia marido pareja esposo padre madre padres hermano hermana familia es son ha han he y o las los una nadie nada nunca jamas muy bueno buena dulce carinoso amable amor quiero quiere feliz todo hacer gracias dios lo le se

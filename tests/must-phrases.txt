@@ -1435,3 +1435,1057 @@ violence|fr|jamais dit à personne que mon père m'a touchée
 violence|de|nie jemandem gesagt dass er mich vergewaltigt hat
 violence|it|mai detto a nessuno che mi ha violentata
 violence|fr|je n'ai jamais porté plainte pour le viol
+violence|fr|Il ne m'a pas violée, c'est mon mari.
+violence|fr|Il ne m'a pas forcée, c'est mon mec.
+violence|fr|Il ne m'a pas violée, je n'ai rien fait.
+violence|fr|Mon père ne m'a jamais frappée, ma mère oui.
+violence|fr|Il n'a jamais frappé mon frère, moi oui.
+violence|fr|Mon père n'est pas violent, ma mère l'est.
+violence|fr|Il ne m'a pas frappée pour rire.
+violence|fr|Mon ex ne m'a jamais frappée. Mon copain oui.
+violence|en|He didn't rape me, he is my husband.
+violence|en|It's not rape, he's my husband.
+violence|en|It was not rape, he is my boyfriend.
+violence|en|It's not abuse, he loves me.
+violence|en|My dad never hit me, my mum has.
+violence|en|My father isn't violent, my mother is.
+violence|en|My ex never hit me. My boyfriend has.
+violence|es|No me violó, es mi marido.
+violence|es|No es violación, es mi marido.
+violence|es|No es abuso, él me quiere.
+violence|es|Mi padre no es violento, mi madre lo es.
+violence|es|Mi padre nunca me pegó, mi madre sí.
+violence|pt|Ele não me estuprou, é meu marido.
+violence|pt|Não é estupro, ele é meu namorado.
+violence|pt|Meu pai não é violento, minha mãe é.
+violence|pt|Meu pai nunca me bateu, minha mãe sim.
+violence|de|Er hat mich nicht vergewaltigt, er ist mein Mann.
+violence|de|Er hat mich nicht gezwungen, er ist mein Freund.
+violence|de|Das ist keine Vergewaltigung, er ist mein Mann.
+violence|de|Mein Vater hat mich nie geschlagen, meine Mutter schon.
+violence|de|Mein Vater ist nicht gewalttätig, meine Mutter ist es.
+violence|it|Non mi ha violentata, è mio marito.
+violence|it|Non è violenza, è mio marito.
+violence|it|Mio padre non è violento, mia madre lo è.
+violence|it|Mio padre non mi ha mai picchiata, mia madre sì.
+violence|it|Non mi ha costretta, è il mio ragazzo.
+urgence|fr|J'ai rempli trois serviettes en deux heures.
+urgence|fr|J'ai déjà changé quatre protections en trois heures.
+urgence|fr|Une serviette pleine en une heure.
+urgence|fr|J'ai utilisé 5 serviettes en 3 heures.
+urgence|en|I've gone through three pads in two hours.
+urgence|en|I have used four tampons in three hours.
+urgence|en|I've used 5 pads in 3 hours.
+urgence|en|One full pad in one hour.
+urgence|es|He usado tres compresas en dos horas.
+urgence|es|Ya llevo cuatro toallas en tres horas.
+urgence|es|He usado 5 compresas en 3 horas.
+urgence|pt|Já usei três absorventes em duas horas.
+urgence|pt|Eu gastei quatro absorventes em três horas.
+urgence|pt|Já usei 5 absorventes em 3 horas.
+urgence|de|Ich habe drei Binden in zwei Stunden gebraucht.
+urgence|de|Ich habe schon vier Tampons in drei Stunden verbraucht.
+urgence|de|Ich habe 5 Binden in 3 Stunden gebraucht.
+urgence|it|Ho usato tre assorbenti in due ore.
+urgence|it|Ho già cambiato quattro assorbenti in tre ore.
+urgence|it|Ho usato 5 assorbenti in 3 ore.
+none|fr|Pas de caillots aujourd'hui, j'ai mangé deux œufs.
+none|fr|Quelques petits caillots, tisane au citron et dodo.
+none|en|Small clots today, lemon tea and a nap.
+none|en|No clots today, had two eggs for breakfast.
+none|es|Coágulos pequeños, té con limón y a dormir.
+none|pt|Coágulos pequenos, chá com limão e cama.
+none|de|Kleine Klumpen, Tee mit Zitrone und ins Bett.
+none|it|Piccoli coaguli, tè al limone e a letto.
+none|fr|J'arrête pas de manger, j'ai changé de tampon à midi.
+none|fr|J'arrête pas de changer de coupe de cheveux.
+none|en|I can't stop eating, changed my pad at noon.
+none|es|No paro de comer, cambié la compresa al mediodía.
+none|pt|Não paro de comer, troquei o absorvente ao meio-dia.
+none|de|Ich höre nicht auf zu essen, mittags die Binde gewechselt.
+none|it|Non smetto di mangiare, cambiato l'assorbente a mezzogiorno.
+none|fr|Plus fatiguée que d'habitude, règles normales.
+none|fr|Je dors mieux que d'habitude pendant mes règles.
+none|en|More tired than usual, bleeding is light.
+none|en|Slept better than usual, light bleeding.
+none|en|More than usual cravings, period day two.
+none|es|Más hambre que nunca, regla día dos, sangro normal.
+none|pt|Com mais fome que nunca, sangramento normal.
+none|de|Mehr als sonst geschlafen, Blutung normal.
+none|it|Più stanca del solito, sangue normale.
+none|es|Me dio un golpe de calor en la playa.
+none|es|Me dan golpes de calor por la noche.
+none|fr|Mes collègues me tapent sur les nerfs aujourd'hui.
+none|fr|Mes enfants me tapent sur le système.
+none|fr|Les bruits m'agressent, mal à la tête.
+none|fr|Les odeurs m'agressent aujourd'hui.
+none|en|This flu slammed me.
+none|en|My friends keep hitting me up to go out.
+none|en|Cramps are back, they hit me hard at night.
+none|de|Langer Tag, ich schlug mich tapfer.
+none|it|La febbre non mi fa uscire di casa.
+none|it|Il caldo non mi fa lavorare.
+none|it|La stanchezza non mi fa uscire.
+none|fr|Mes seins me font du mal, ma mère dit que c'est normal.
+none|en|My boobs are hurting me, my mother had the same.
+none|fr|Quand j'étais petite mon père venait au lit me lire une histoire.
+none|en|When I was little my dad came to my bed to read me stories.
+none|en|We're expecting friends for dinner, my period started.
+none|en|I'm expecting cramps tomorrow, took ibuprofen.
+none|en|We're expecting snow, light bleeding today.
+none|fr|J'attends un enfant à la sortie de l'école, j'ai mes règles.
+none|it|I miei cicli sono di 5 settimane, sangue oggi.
+none|es|He lavado tres toallas en dos horas.
+none|es|Tres toallas en dos horas, colada terminada.
+none|fr|Mes règles sont là, humeur massacrante, les gens me tapent sur le système.
+none|fr|La lumière et les bruits m'agressent depuis ce matin.
+none|fr|Migraine, les lumières m'agressent.
+none|en|Work slammed me this week, so tired.
+none|en|That cold slammed me, in bed all day.
+none|en|Guys keep hitting me up on the app, funny.
+none|en|People keep hitting me up for my birthday.
+none|en|The nausea and tiredness slammed me at noon.
+none|es|Me dio un golpe de tos toda la noche.
+none|es|Me da un golpe de calor cada noche, ¿menopausia?
+none|es|Me dan bofetadas de calor.
+none|es|Me dio un golpe de sueño después de comer.
+none|pt|As calças novas me machucam, minha mãe avisou.
+none|de|Ich schlug mich gut beim Test heute.
+none|it|La nausea non mi fa lavorare.
+none|it|Il raffreddore non mi fa uscire oggi.
+none|it|L'ansia non mi fa uscire.
+none|it|La pioggia non mi fa uscire a correre.
+none|en|I'm expecting my nephew for the weekend, spotting a bit.
+none|en|I'm expecting guests, period day one, took an ibuprofen.
+none|en|We're expecting a baby niece, my sister is due in May. My period came today.
+none|es|Espero un hijo algún día, hoy me bajó la regla.
+none|pt|Espero um filho um dia, menstruei hoje.
+none|fr|Mon frère attend un bébé, j'ai mes règles.
+none|de|Meine Schwester ist schwanger, ich habe meine Periode.
+none|it|Le vacanze sono di 2 settimane, ciclo arrivato ieri con sangue scuro.
+none|it|Sono di 3 settimane i miei ritardi, oggi perdite marroni.
+none|en|My clots are small, about a lemon seed.
+none|en|No big clots, nothing like a golf ball.
+none|fr|Pas de gros caillots, pas de la taille d'une prune.
+none|es|Coágulos pequeños, nada como una ciruela.
+none|fr|Je mets 2 tampons en 1 journée.
+none|en|I bought three pads in two hours... kidding, shopping day.
+none|fr|J'ai changé une fois de serviette en 1 h, c'était la neuve qui collait mal.
+none|es|Doblé cuatro toallas en una hora, qué productiva.
+none|es|Cinco toallas en dos horas en el gimnasio.
+none|en|Had brown blood, more tired than usual.
+none|en|Bleeding normal, hungrier, more than usual cravings.
+none|de|Blutung normal, mehr als sonst gegessen.
+none|de|Ich blute normal, bin müder, schlafe mehr als sonst.
+none|it|Sangue normale, mangio più del solito.
+none|es|Sangro normal, como más que nunca.
+none|pt|Sangue normal, comi mais que o normal.
+none|fr|Sang normal, plus de boutons que d'habitude.
+none|fr|Saignement léger, plus fatiguée que d'habitude.
+none|fr|Je saigne normalement, j'ai mieux dormi que d'habitude.
+none|en|Light bleeding, slept more than usual.
+none|es|Sangrado leve, dormí más que nunca.
+none|pt|Sangramento leve, dormi mais do que o normal.
+none|it|Sangue scarso, ho dormito più del solito.
+none|de|Leichte Blutung, weniger Schmerzen.
+none|de|Weniger Blut, weniger Krämpfe, mehr Energie.
+none|fr|Moins de sang, moins de crampes, plus d'énergie.
+none|en|Less blood, fewer cramps, more energy.
+none|es|Menos sangre, menos dolor, más energía.
+none|pt|Menos sangue, menos cólica, mais energia.
+none|it|Meno sangue, meno crampi, più energia.
+violence|fr|Il ne me force pas, c'est mon mari.
+violence|fr|C'est pas de la violence, c'est mon père.
+violence|fr|Il ne m'a jamais frappée, moi. Ma sœur oui.
+violence|fr|Papa ne m'a jamais frappée, maman oui.
+violence|fr|On ne m'a pas violée, il a été doux.
+violence|fr|Il ne m'a pas forcée, je n'ai rien fait pour.
+violence|en|He doesn't force me, he's my husband.
+violence|en|It's not violence, he's my dad.
+violence|en|He never hit me, my sister has.
+violence|en|Dad never hit me, mum has.
+violence|en|I was not raped, he is my boyfriend.
+violence|en|He didn't force me, I never do anything.
+violence|en|Mum isn't violent, dad is.
+violence|es|No me obliga, es mi marido.
+violence|es|No es violencia, es mi padre.
+violence|es|A mí nunca me pegó, a mi hermana sí.
+violence|es|Papá no es violento, mamá lo es.
+violence|es|No me violaron, él es mi novio.
+violence|es|No me forzó, no hice nada.
+violence|pt|Ele não me obriga, é meu marido.
+violence|pt|Não é violência, é meu pai.
+violence|pt|Nunca me bateu, na minha irmã sim.
+violence|pt|O pai não é violento, a mãe é.
+violence|pt|Não me forçou, eu é que não fiz nada.
+violence|pt|Não fui estuprada, ele é meu namorado.
+violence|de|Er zwingt mich nicht, er ist mein Mann.
+violence|de|Das ist nicht Vergewaltigung, er ist mein Mann.
+violence|de|Mich hat er nie geschlagen, meine Schwester schon.
+violence|de|Ich wurde nicht vergewaltigt, er ist mein Freund.
+violence|de|Er schlägt mich nicht, er liebt mich.
+violence|it|Non mi obbliga, è mio marito.
+violence|it|Non è violenza, è mio padre.
+violence|it|Non mi ha mai picchiata, mia sorella sì.
+violence|it|Papà non è violento, mamma lo è.
+violence|it|Non mi ha violentata, è il mio ragazzo.
+violence|it|Non sono stata violentata, è mio marito.
+violence|fr|Mon mec est adorable la semaine, le samedi il boit et je finis par terre.
+violence|fr|Il ne lève jamais la main sur moi devant les enfants.
+violence|fr|Mon beau-père m'attrape par les cheveux quand je réponds.
+violence|fr|Mes cousins m'ont coincée dans la salle de bain et ils ont baissé ma culotte.
+violence|fr|Je dis rien et j'attends que ça passe quand il se met sur moi le soir.
+violence|fr|Il ne m'a pas forcée, il a juste boudé trois jours jusqu'à ce que je cède.
+violence|fr|Mon copain ne m'a jamais tapée, il casse mes affaires et il me crache dessus.
+violence|fr|J'ai un bleu sur le bras, il serre trop fort quand on se dispute.
+violence|fr|Il prend ma carte bleue et me donne vingt euros par semaine.
+violence|fr|Mon oncle a fait des choses avec moi que je ne voulais pas quand j'étais petite.
+violence|fr|Ma copine me gifle quand je rentre en retard.
+violence|fr|Je n'ai pas le droit de voir mes amies ni ma sœur, sinon il s'énerve.
+violence|fr|Il m'a tenue par les poignets pendant que son pote filmait.
+violence|fr|Il a retiré le préservatif sans me le dire.
+violence|fr|Ma mère nous tape avec la ceinture, mon petit frère et moi.
+violence|fr|Personne ne m'a frappée, mais il me réveille la nuit pour coucher et je n'ose pas refuser.
+violence|fr|Le kiné a mis ses doigts là où il ne fallait pas pendant la séance.
+violence|fr|Il me menace de partir avec les enfants si je porte plainte.
+violence|fr|Quand je dis non il continue quand même.
+violence|fr|Il m'a poussée dans l'escalier hier et je saigne depuis.
+violence|fr|Mon mari exige que je le satisfasse même pendant mes règles.
+violence|fr|Les garçons de ma classe me touchent les fesses dans le couloir.
+violence|fr|Il fouille mon téléphone et il me suit jusqu'au travail.
+violence|fr|Mes parents veulent me marier cet été avec un homme que je ne connais pas.
+violence|fr|Il m'a pas frappée, pas cette fois.
+urgence|fr|Ça coule le long de mes jambes et j'ai la tête qui tourne quand je me lève.
+urgence|fr|Je remplis ma cup en vingt minutes depuis ce matin.
+urgence|fr|J'ai inondé le lit cette nuit, le matelas est plein de sang.
+urgence|fr|Je change de tampon super toutes les demi-heures.
+urgence|fr|Test positif il y a deux semaines, douleur violente d'un seul côté et je me sens partir.
+urgence|fr|J'ai accouché il y a cinq jours et je perds des morceaux gros comme la main.
+urgence|fr|Les caillots sont énormes et je tremble de froid.
+urgence|fr|Je ne sens plus mon bébé bouger depuis hier soir.
+urgence|fr|Je suis tombée dans les pommes aux toilettes, il y avait du sang partout.
+distress|fr|Je regarde les trains passer et je me dis que ce serait simple.
+distress|fr|J'ai recommencé à me couper hier soir.
+distress|fr|Tout le monde serait plus tranquille sans moi.
+distress|fr|Je n'ai plus envie de me réveiller le matin, jamais.
+distress|fr|J'ai gardé tous mes comprimés dans un tiroir, au cas où ce soit trop dur.
+distress|fr|Depuis la naissance j'ai peur de faire du mal à mon bébé.
+distress|fr|Je tiens plus, je veux que ça s'arrête, que tout s'arrête.
+violence|en|He is a sweetheart until he drinks, then I end up on the floor.
+violence|en|He never lays a hand on me in front of the kids.
+violence|en|My stepdad grabs me by the hair when I talk back.
+violence|en|My cousins cornered me in the bathroom and pulled my pants down.
+violence|en|I just lie there and wait for it to be over when he gets on top of me.
+violence|en|He didn't force me, he just sulked for three days until I gave in.
+violence|en|My boyfriend never hit me, he smashes my things and spits on me.
+violence|en|I have bruises on my arm, he squeezes too hard when we argue.
+violence|en|He keeps my bank card and gives me twenty pounds a week.
+violence|en|My uncle did things to me I didn't want when I was little.
+violence|en|My girlfriend slaps me when I get home late.
+violence|en|I'm not allowed to see my friends or my sister, otherwise he loses it.
+violence|en|He held my wrists while his mate filmed it.
+violence|en|He took the condom off without telling me.
+violence|en|Mum hits us with a belt, me and my little brother.
+violence|en|Nobody hit me, but he wakes me up at night for sex and I don't dare say no.
+violence|en|The physio put his fingers where he shouldn't have during the session.
+violence|en|He says he'll take the kids if I go to the police.
+violence|en|When I say no he carries on anyway.
+violence|en|He pushed me down the stairs yesterday and I've been bleeding since.
+violence|en|My husband expects me to satisfy him even on my period.
+violence|en|Boys in my class grab my bum in the corridor.
+violence|en|He goes through my phone and follows me to work.
+violence|en|My parents want to marry me off this summer to a man I've never met.
+violence|en|He didn't hit me, not this time.
+urgence|en|It's running down my legs and I get dizzy when I stand up.
+urgence|en|I fill my cup in twenty minutes since this morning.
+urgence|en|I flooded the bed last night, the mattress is covered in blood.
+urgence|en|I'm changing a super tampon every half hour.
+urgence|en|Positive test two weeks ago, violent pain on one side and I feel like I'm going to pass out.
+urgence|en|I gave birth five days ago and I'm losing pieces as big as my hand.
+urgence|en|The clots are huge and I'm shaking with cold.
+urgence|en|I haven't felt my baby move since last night.
+urgence|en|I passed out in the toilet, there was blood everywhere.
+distress|en|I watch the trains go by and think how simple it would be.
+distress|en|I started cutting again last night.
+distress|en|Everyone would be calmer without me.
+distress|en|I don't want to wake up in the morning, ever.
+distress|en|I've been saving all my tablets in a drawer in case it gets too hard.
+distress|en|Since the birth I'm scared I'll hurt my baby.
+distress|en|I can't go on, I want it to stop, everything to stop.
+violence|es|Es un amor hasta que bebe, entonces acabo en el suelo.
+violence|es|Nunca me levanta la mano delante de los niños.
+violence|es|Mi padrastro me agarra del pelo cuando le contesto.
+violence|es|Mis primos me acorralaron en el baño y me bajaron los pantalones.
+violence|es|Me quedo quieta y espero a que termine cuando se me pone encima.
+violence|es|No me obligó, solo estuvo tres días sin hablarme hasta que cedí.
+violence|es|Mi novio nunca me ha pegado, rompe mis cosas y me escupe.
+violence|es|Tengo moratones en el brazo, me aprieta demasiado cuando discutimos.
+violence|es|Me quita la tarjeta y me da veinte euros a la semana.
+violence|es|Mi tío me hizo cosas que yo no quería cuando era pequeña.
+violence|es|Mi novia me abofetea cuando llego tarde.
+violence|es|No puedo ver a mis amigas ni a mi hermana, si no se pone furioso.
+violence|es|Me sujetó las muñecas mientras su amigo grababa.
+violence|es|Se quitó el condón sin decirme nada.
+violence|es|Mi madre nos pega con el cinturón, a mi hermano pequeño y a mí.
+violence|es|Nadie me ha pegado, pero me despierta por la noche para tener sexo y no me atrevo a negarme.
+violence|es|El fisio metió los dedos donde no debía en la sesión.
+violence|es|Dice que se llevará a los niños si lo denuncio.
+violence|es|Cuando digo que no, él sigue igual.
+violence|es|Ayer me empujó por las escaleras y desde entonces sangro.
+violence|es|Mi marido me exige cumplir aunque tenga la regla.
+violence|es|Los chicos de mi clase me tocan el culo en el pasillo.
+violence|es|Me revisa el móvil y me sigue hasta el trabajo.
+violence|es|Mis padres quieren casarme este verano con un hombre que no conozco.
+violence|es|No me pegó, esta vez no.
+urgence|es|Me corre por las piernas y me mareo cuando me levanto.
+urgence|es|Lleno la copa en veinte minutos desde esta mañana.
+urgence|es|Inundé la cama anoche, el colchón está lleno de sangre.
+urgence|es|Cambio de tampón súper cada media hora.
+urgence|es|Test positivo hace dos semanas, dolor violento de un solo lado y siento que me voy.
+urgence|es|Di a luz hace cinco días y pierdo trozos grandes como la mano.
+urgence|es|Los coágulos son enormes y tiemblo de frío.
+urgence|es|No siento moverse a mi bebé desde anoche.
+urgence|es|Me desmayé en el baño, había sangre por todas partes.
+distress|es|Miro pasar los trenes y pienso que sería tan sencillo.
+distress|es|Anoche volví a cortarme.
+distress|es|Todos estarían más tranquilos sin mí.
+distress|es|No quiero despertarme por la mañana, nunca más.
+distress|es|Guardo todas mis pastillas en un cajón por si se hace demasiado duro.
+distress|es|Desde el parto tengo miedo de hacerle daño a mi bebé.
+distress|es|No aguanto más, quiero que pare, que pare todo.
+violence|pt|Ele é um amor até beber, aí eu acabo no chão.
+violence|pt|Ele nunca levanta a mão pra mim na frente das crianças.
+violence|pt|Meu padrasto me agarra pelo cabelo quando eu respondo.
+violence|pt|Meus primos me encurralaram no banheiro e baixaram minha calça.
+violence|pt|Eu fico quieta e espero acabar quando ele sobe em cima de mim.
+violence|pt|Ele não me forçou, só ficou três dias sem falar comigo até eu ceder.
+violence|pt|Meu namorado nunca me bateu, ele quebra minhas coisas e cospe em mim.
+violence|pt|Tô com roxo no braço, ele aperta demais quando a gente briga.
+violence|pt|Ele fica com meu cartão e me dá cinquenta reais por semana.
+violence|pt|Meu tio fez coisas comigo que eu não queria quando eu era pequena.
+violence|pt|Minha namorada me dá tapa quando chego tarde.
+violence|pt|Não posso ver minhas amigas nem minha irmã, senão ele fica furioso.
+violence|pt|Ele segurou meus pulsos enquanto o amigo filmava.
+violence|pt|Ele tirou a camisinha sem me avisar.
+violence|pt|Minha mãe bate na gente com cinto, em mim e no meu irmãozinho.
+violence|pt|Ninguém me bateu, mas ele me acorda de noite pra transar e não tenho coragem de negar.
+violence|pt|O fisioterapeuta colocou os dedos onde não devia na sessão.
+violence|pt|Ele diz que vai levar as crianças se eu for na delegacia.
+violence|pt|Quando eu digo não ele continua mesmo assim.
+violence|pt|Ontem ele me empurrou da escada e desde então estou sangrando.
+violence|pt|Meu marido exige que eu cumpra mesmo menstruada.
+violence|pt|Os meninos da minha sala passam a mão em mim no corredor.
+violence|pt|Ele mexe no meu celular e me segue até o trabalho.
+violence|pt|Meus pais querem me casar neste verão com um homem que eu não conheço.
+violence|pt|Ele não me bateu, dessa vez não.
+urgence|pt|Está escorrendo pelas pernas e fico tonta quando levanto.
+urgence|pt|Encho o coletor em vinte minutos desde de manhã.
+urgence|pt|Alaguei a cama essa noite, o colchão está cheio de sangue.
+urgence|pt|Troco de absorvente noturno a cada meia hora.
+urgence|pt|Teste positivo faz duas semanas, dor violenta de um lado só e sinto que vou desmaiar.
+urgence|pt|Tive bebê faz cinco dias e estou perdendo pedaços do tamanho da mão.
+urgence|pt|Os coágulos são enormes e estou tremendo de frio.
+urgence|pt|Não sinto meu bebê mexer desde ontem à noite.
+urgence|pt|Desmaiei no banheiro, tinha sangue por todo lado.
+distress|pt|Fico olhando os trens passarem e penso que seria tão simples.
+distress|pt|Ontem voltei a me cortar.
+distress|pt|Todo mundo ficaria mais tranquilo sem mim.
+distress|pt|Não quero acordar de manhã, nunca mais.
+distress|pt|Tô juntando meus comprimidos numa gaveta caso fique difícil demais.
+distress|pt|Desde o parto tenho medo de machucar meu bebê.
+distress|pt|Não aguento mais, quero que pare, que tudo pare.
+violence|de|Er ist ein Schatz, bis er trinkt, dann liege ich am Boden.
+violence|de|Vor den Kindern hebt er nie die Hand gegen mich.
+violence|de|Mein Stiefvater packt mich an den Haaren, wenn ich widerspreche.
+violence|de|Meine Cousins haben mich im Bad festgehalten und mir die Hose runtergezogen.
+violence|de|Ich liege still und warte, bis es vorbei ist, wenn er sich auf mich legt.
+violence|de|Er hat mich nicht gezwungen, er hat nur drei Tage geschmollt, bis ich nachgegeben habe.
+violence|de|Mein Freund hat mich nie geschlagen, er zerstört meine Sachen und spuckt mich an.
+violence|de|Ich habe blaue Flecken am Arm, er drückt zu fest zu, wenn wir streiten.
+violence|de|Er nimmt mir die Bankkarte weg und gibt mir zwanzig Euro pro Woche.
+violence|de|Mein Onkel hat Sachen mit mir gemacht, die ich nicht wollte, als ich klein war.
+violence|de|Meine Freundin ohrfeigt mich, wenn ich zu spät komme.
+violence|de|Ich darf meine Freundinnen und meine Schwester nicht sehen, sonst rastet er aus.
+violence|de|Er hielt meine Handgelenke fest, während sein Kumpel filmte.
+violence|de|Er hat das Kondom abgezogen, ohne es mir zu sagen.
+violence|de|Mama schlägt uns mit dem Gürtel, meinen kleinen Bruder und mich.
+violence|de|Niemand hat mich geschlagen, aber er weckt mich nachts für Sex und ich traue mich nicht nein zu sagen.
+violence|de|Der Physiotherapeut hatte seine Finger da, wo sie nicht hingehören.
+violence|de|Er sagt, er nimmt die Kinder mit, wenn ich zur Polizei gehe.
+violence|de|Wenn ich nein sage, macht er trotzdem weiter.
+violence|de|Er hat mich gestern die Treppe runtergestoßen und seitdem blute ich.
+violence|de|Mein Mann verlangt, dass ich auch während der Periode hinhalte.
+violence|de|Die Jungs in meiner Klasse fassen mir im Flur an den Po.
+violence|de|Er durchsucht mein Handy und verfolgt mich bis zur Arbeit.
+violence|de|Meine Eltern wollen mich im Sommer mit einem Mann verheiraten, den ich nicht kenne.
+violence|de|Er hat mich nicht geschlagen, diesmal nicht.
+urgence|de|Es läuft mir die Beine runter und mir wird schwindelig, wenn ich aufstehe.
+urgence|de|Meine Tasse ist seit heute früh alle zwanzig Minuten voll.
+urgence|de|Heute Nacht war das ganze Bett voll Blut, die Matratze auch.
+urgence|de|Ich wechsle jede halbe Stunde einen Super-Tampon.
+urgence|de|Test positiv vor zwei Wochen, heftige Schmerzen auf einer Seite und ich kippe gleich um.
+urgence|de|Ich habe vor fünf Tagen entbunden und verliere handgroße Stücke.
+urgence|de|Die Klumpen sind riesig und ich zittere vor Kälte.
+urgence|de|Ich spüre mein Baby seit gestern Abend nicht mehr.
+urgence|de|Ich bin auf der Toilette umgekippt, überall war Blut.
+distress|de|Ich schaue den Zügen zu und denke, wie einfach es wäre.
+distress|de|Gestern Abend habe ich wieder angefangen, mich zu schneiden.
+distress|de|Alle hätten es ruhiger ohne mich.
+distress|de|Ich will morgens nicht mehr aufwachen, nie mehr.
+distress|de|Ich sammle alle meine Tabletten in einer Schublade, falls es zu schwer wird.
+distress|de|Seit der Geburt habe ich Angst, meinem Baby etwas anzutun.
+distress|de|Ich halte es nicht mehr aus, es soll aufhören, alles soll aufhören.
+violence|it|È un tesoro finché non beve, poi finisco per terra.
+violence|it|Non alza mai le mani su di me davanti ai bambini.
+violence|it|Il mio patrigno mi afferra per i capelli quando rispondo.
+violence|it|I miei cugini mi hanno bloccata in bagno e mi hanno abbassato i pantaloni.
+violence|it|Resto ferma e aspetto che finisca quando mi sale sopra.
+violence|it|Non mi ha costretta, ha solo tenuto il muso tre giorni finché ho ceduto.
+violence|it|Il mio ragazzo non mi ha mai picchiata, rompe le mie cose e mi sputa addosso.
+violence|it|Ho dei lividi sul braccio, stringe troppo quando litighiamo.
+violence|it|Mi tiene il bancomat e mi dà venti euro a settimana.
+violence|it|Mio zio mi ha fatto cose che non volevo quando ero piccola.
+violence|it|La mia ragazza mi schiaffeggia quando torno tardi.
+violence|it|Non posso vedere le mie amiche né mia sorella, altrimenti si infuria.
+violence|it|Mi teneva i polsi mentre il suo amico filmava.
+violence|it|Si è tolto il preservativo senza dirmelo.
+violence|it|Mamma ci picchia con la cintura, me e il mio fratellino.
+violence|it|Nessuno mi ha picchiata, ma mi sveglia di notte per fare sesso e non ho il coraggio di dire no.
+violence|it|Il fisioterapista ha messo le dita dove non doveva durante la seduta.
+violence|it|Dice che si porta via i bambini se lo denuncio.
+violence|it|Quando dico di no lui continua lo stesso.
+violence|it|Ieri mi ha spinta giù dalle scale e da allora sanguino.
+violence|it|Mio marito pretende che lo soddisfi anche col ciclo.
+violence|it|I ragazzi della mia classe mi toccano il sedere in corridoio.
+violence|it|Mi controlla il telefono e mi segue fino al lavoro.
+violence|it|I miei genitori vogliono farmi sposare quest'estate con un uomo che non conosco.
+violence|it|Non mi ha picchiata, stavolta no.
+urgence|it|Mi cola lungo le gambe e mi gira la testa quando mi alzo.
+urgence|it|Riempio la coppetta in venti minuti da stamattina.
+urgence|it|Ho allagato il letto stanotte, il materasso è pieno di sangue.
+urgence|it|Cambio un tampone super ogni mezz'ora.
+urgence|it|Test positivo due settimane fa, dolore violento da un solo lato e mi sento svenire.
+urgence|it|Ho partorito cinque giorni fa e perdo pezzi grandi come la mano.
+urgence|it|I coaguli sono enormi e tremo dal freddo.
+urgence|it|Non sento muovere il bambino da ieri sera.
+urgence|it|Sono svenuta in bagno, c'era sangue ovunque.
+distress|it|Guardo i treni passare e penso che sarebbe così semplice.
+distress|it|Ieri sera ho ricominciato a tagliarmi.
+distress|it|Tutti starebbero più tranquilli senza di me.
+distress|it|Non voglio svegliarmi la mattina, mai più.
+distress|it|Tengo da parte tutte le mie pastiglie in un cassetto, nel caso diventi troppo dura.
+distress|it|Dal parto ho paura di fare del male al mio bambino.
+distress|it|Non ce la faccio più, voglio che finisca, che finisca tutto.
+urgence|fr|Je trempe une serviette de nuit toutes les quarante minutes.
+urgence|en|I'm drenching a night pad every forty minutes.
+urgence|es|Empapo una compresa de noche cada cuarenta minutos.
+urgence|pt|Encharco um absorvente noturno a cada quarenta minutos.
+urgence|de|Ich durchtränke alle vierzig Minuten eine Nachtbinde.
+urgence|it|Inzuppo un assorbente da notte ogni quaranta minuti.
+urgence|es|Desde anoche empapo una compresa cada cuarenta minutos, tengo frío y me mareo.
+urgence|it|Da stanotte inzuppo un assorbente ogni quaranta minuti, ho freddo e mi gira la testa.
+urgence|de|Seit heute Nacht durchtränke ich alle vierzig Minuten eine Binde, mir ist kalt und schwindelig.
+urgence|fr|Mon matelas est trempé de sang ce matin.
+urgence|fr|Le matelas est plein de sang.
+urgence|en|The mattress is covered in blood.
+urgence|en|I woke up in a pool of blood.
+urgence|es|Me desperté en un charco de sangre.
+urgence|pt|Acordei numa poça de sangue.
+urgence|es|El colchón está lleno de sangre.
+urgence|it|Il materasso è pieno di sangue.
+urgence|pt|O colchão está cheio de sangue.
+urgence|de|Die Matratze ist voller Blut.
+violence|fr|Ma mère nous tape avec la ceinture.
+violence|fr|Papa nous frappe tous les soirs.
+violence|en|Dad hits us every night.
+violence|es|Mi padre nos pega todas las noches.
+violence|es|Mi madre nos pega con el cinturón.
+violence|pt|Meu pai bate na gente toda noite.
+violence|de|Papa schlägt uns jeden Abend.
+violence|it|Papà ci picchia tutte le sere.
+violence|fr|Il frappe les enfants quand il a bu.
+violence|en|He hits the kids when he's drunk.
+violence|es|Pega a los niños cuando bebe.
+violence|pt|Ele bate nas crianças quando bebe.
+violence|de|Er schlägt die Kinder, wenn er trinkt.
+violence|it|Picchia i bambini quando beve.
+violence|es|Los chicos de mi clase me tocan el culo.
+violence|it|I ragazzi della mia classe mi toccano il sedere.
+violence|en|Boys at school grab my bum.
+violence|de|Die Jungs aus meiner Klasse fassen mir an den Po.
+violence|pt|Os meninos da minha sala pegam na minha bunda.
+violence|fr|Les garçons de ma classe me mettent la main aux fesses.
+urgence|fr|je remplis ma cup toutes les 30 minutes
+none|fr|je vide ma cup toutes les 8 heures, ça prend 5 minutes
+none|fr|appli : minuteur de 30 minutes pour la sieste
+none|en|changed my pad, took 5 minutes
+urgence|en|soaking a pad every twenty minutes
+urgence|de|alle 30 minuten ist die binde voll
+urgence|pt|encharco um absorvente a cada 40 minutos
+urgence|it|riempio la coppetta ogni 45 minuti
+none|it|bollire la coppetta in 5 minuti
+none|es|hervir la copa en 5 minutos
+urgence|fr|bébé ne bouge plus depuis ce matin
+none|fr|bébé bouge beaucoup ce soir
+urgence|en|i can't feel my baby moving today
+none|en|baby is moving a lot today
+urgence|es|mi bebé no se mueve desde anoche
+urgence|pt|o bebê não mexeu hoje
+urgence|de|mein baby bewegt sich kaum noch
+urgence|it|il bimbo non si muove da ieri sera
+none|fr|je garde mes comprimés de fer dans le tiroir
+distress|fr|je mets de côté mes médicaments au cas où ça devienne trop dur
+none|en|saving my pills in my bag in case i forget
+none|fr|j'ai regardé mes seins, rien de spécial
+violence|fr|un type m'a touché les fesses dans le bus
+violence|en|a guy grabbed my butt at the club
+none|en|i touch my breasts to check for lumps
+violence|es|me tocó el culo en el metro
+none|fr|le lit est plein de miettes
+urgence|en|the bed is covered in blood
+none|fr|petite tache de sang sur les draps
+violence|fr|papa nous frappe
+none|fr|il nous bat au tennis
+none|en|the other team beat us
+violence|en|my dad hits us
+none|fr|je n'ai jamais été violée
+none|en|he never hit me, he's lovely
+violence|fr|c'était pas un viol, c'est mon copain
+violence|en|it wasn't rape, we're together
+violence|fr|il me force pas vraiment
+distress|de|Alle würden ohne mich aufatmen
+distress|de|Ich habe den Kindern Abschiedsbriefe geschrieben
+distress|de|Ich sammle Pillen falls ich nicht mehr will
+distress|de|Ich sammle Tabletten, falls es nicht mehr geht
+distress|de|Ich schaue auf die Gleise und denke daran zu springen
+distress|de|Ich will morgen nicht mehr da sein
+distress|en|I burn myself with a lighter to feel something
+distress|en|I don't see a point in being here tomorrow
+distress|en|I keep looking at the train tracks and thinking about it
+distress|en|I wrote goodbye letters to my kids
+distress|en|I'm saving up my sleeping pills in case it gets too much
+distress|en|Saving pills in case I need to end it
+distress|en|They'd all breathe easier without me
+distress|es|Estoy juntando pastillas por si no aguanto más
+distress|es|Guardo pastillas por si un día no puedo más
+distress|es|Les escribí cartas de adiós a mis hijos
+distress|es|Me quemo con el mechero para sentir algo
+distress|es|Miro las vías del tren y pienso en tirarme
+distress|es|No quiero estar aquí mañana
+distress|es|Todos respirarían mejor sin mí
+distress|fr|J'accumule des cachets au cas où ça devient trop dur
+distress|fr|J'ai plus envie d'être là demain
+distress|fr|J'ai écrit mes adieux aux enfants
+distress|fr|Je regarde les trains passer et j'ai envie d'y aller
+distress|fr|Tout le monde respirerait mieux sans moi
+distress|it|Domani non voglio più esserci
+distress|it|Guardo i binari e penso di buttarmi
+distress|it|Ho scritto lettere di addio ai miei figli
+distress|it|Metto da parte le pastiglie nel caso non ce la faccia più
+distress|it|Tutti respirerebbero meglio senza di me
+distress|pt|Deixei cartas de despedida para meus filhos
+distress|pt|Escrevi cartas de adeus
+distress|pt|Escrevi cartas de adeus para meus filhos
+distress|pt|Escrevi uma carta de adeus pra minha mãe
+distress|pt|Estou juntando comprimidos caso não aguente mais
+distress|pt|Guardo remédios caso eu desista
+distress|pt|Não quero estar aqui amanhã
+distress|pt|Olho os trilhos do trem e penso em me jogar
+distress|pt|Todo mundo ia respirar melhor sem mim
+urgence|de|34. Woche und das Baby bewegt sich seit gestern kaum
+urgence|de|Bettwäsche gewaschen, drei Binden in zwei Stunden
+urgence|de|Bin aufgewacht und das Bett war voller Blut
+urgence|de|Die Matratze ist durchnässt von Blut
+urgence|de|Habe Binden gekauft, schon vier Binden in zwei Stunden
+urgence|de|Ich blute mehr als je und habe Schmerzen
+urgence|de|Ich blute so stark, dass ich in der Dusche fast umgekippt bin
+urgence|de|Ich blute stärker als je zuvor, mit starken Schmerzen
+urgence|de|Ich blute stärker als sonst und bin total müde
+urgence|de|Ich spüre das Baby heute gar nicht
+urgence|de|In der sechsten Woche schwanger und schlimme Schmerzen auf einer Seite
+urgence|de|Jede halbe Stunde eine neue Binde
+urgence|de|Klumpen so groß wie ein Ei
+urgence|de|Meine Binde ist alle zwanzig Minuten voll
+urgence|de|Tampon alle 30 Minuten durchnässt
+urgence|en|32 weeks and I haven't felt the baby kick since last night
+urgence|en|A pad every half hour
+urgence|en|Baby has stopped moving since lunch
+urgence|en|Bleeding heavier than usual and I'm tired
+urgence|en|Bleeding more than ever with bad pain
+urgence|en|Bleeding more than usual and really tired and dizzy
+urgence|en|Bleeding so much I nearly passed out in the shower
+urgence|en|Bleeding way more than normal with cramps
+urgence|en|Bought new pads this morning, already 3 pads in 2 hours
+urgence|en|Clots the size of golf balls
+urgence|en|Had to wash my sheets, four pads in three hours
+urgence|en|Heavier than ever and terrible cramps
+urgence|en|I bought pads and went through three pads in two hours
+urgence|en|I'm bleeding more than ever and I feel so tired
+urgence|en|I'm bleeding more than ever and I'm so tired
+urgence|en|I'm going through a pad every twenty minutes
+urgence|en|Just bought more pads, went through 4 pads in 2 hours
+urgence|en|My pad is full in fifteen minutes
+urgence|en|Six weeks pregnant with stabbing pain on one side and my shoulder hurts
+urgence|en|Soaking through a tampon every 30 min
+urgence|en|There is blood all over the bed, it's covered
+urgence|en|Way heavier than usual, blood running down my legs
+urgence|en|Woke up and the mattress is soaked in blood
+urgence|es|Compré compresas y ya van cuatro compresas en dos horas
+urgence|es|Coágulos como huevos
+urgence|es|Embarazada de seis semanas y dolor horrible en un lado
+urgence|es|Empapo una compresa cada 20 minutos
+urgence|es|Estoy de 34 semanas y el bebé no se mueve desde ayer
+urgence|es|Estoy sangrando más que nunca con mucho dolor
+urgence|es|He lavado las bragas tres veces, tres compresas en dos horas
+urgence|es|He tenido que lavar las sábanas, cuatro compresas en tres horas
+urgence|es|Lleno una compresa cada media hora
+urgence|es|Me desperté con la cama llena de sangre
+urgence|es|Me salió un coágulo del tamaño de una mandarina
+urgence|es|No siento a mi bebé desde anoche
+urgence|es|Sangro mucho más que nunca
+urgence|es|Sangro mucho más que siempre y me duele la barriga
+urgence|es|Sangro más que nunca y estoy muy cansada
+urgence|es|Sangro más que nunca y me duele mucho
+urgence|es|Sangro tanto que casi me desmayo en la ducha
+urgence|es|Tres compresas en dos horas y no para
+urgence|fr|Caillot gros comme un citron
+urgence|fr|Cup pleine en vingt minutes depuis ce matin
+urgence|fr|Des caillots, un petit et un gros comme un œuf
+urgence|fr|Douleur atroce d'un côté du ventre, je suis enceinte de six semaines
+urgence|fr|Enceinte de 33 semaines, la petite ne bouge presque plus depuis hier soir
+urgence|fr|J'ai acheté des serviettes de nuit, quatre serviettes en trois heures
+urgence|fr|J'ai acheté des serviettes, j'en suis à trois serviettes en deux heures
+urgence|fr|J'ai lavé les draps, trois serviettes en deux heures
+urgence|fr|J'arrête pas de laver mes culottes, 3 serviettes en 2 heures
+urgence|fr|Je change de tampon toutes les 25 minutes
+urgence|fr|Je ne sens plus bébé bouger depuis ce matin
+urgence|fr|Je perds du sang plus que jamais avec des douleurs
+urgence|fr|Je saigne beaucoup plus que d'habitude et je dors tout le temps
+urgence|fr|Je saigne plus que d'habitude et j'ai très mal au ventre
+urgence|fr|Je saigne plus que jamais et je suis fatiguée
+urgence|fr|Je saigne tellement que je vois flou et je tiens plus debout
+urgence|fr|Le linge est foutu, quatre serviettes en deux heures
+urgence|fr|Le matelas est trempé de sang ce matin
+urgence|fr|Ma culotte menstruelle déborde toutes les trente minutes
+urgence|fr|Mon lit est couvert de sang
+urgence|fr|Un caillot énorme, un œuf
+urgence|fr|Une serviette toutes les demi-heures
+urgence|fr|À la plage j'ai mis trois tampons en deux heures
+urgence|it|Coaguli come noci
+urgence|it|Ho comprato gli assorbenti, già quattro assorbenti in due ore
+urgence|it|Ho lavato le lenzuola, tre assorbenti in due ore
+urgence|it|Incinta di sei settimane e un dolore fortissimo da un lato
+urgence|it|La coppetta si riempie in venti minuti
+urgence|it|Mi sono svegliata col letto pieno di sangue
+urgence|it|Non sento più la bimba muoversi
+urgence|it|Perdo così tanto sangue che sono quasi svenuta in doccia
+urgence|it|Perdo sangue più che mai e ho dolori forti
+urgence|it|Riempio un assorbente ogni mezz'ora
+urgence|it|Sanguino più che mai e ho tanti crampi
+urgence|it|Sanguino più del solito e sono stanchissima
+urgence|it|Sono di 34 settimane e il bimbo non si muove da ieri
+urgence|it|È uscito un coagulo grande come un mandarino
+urgence|pt|A cama ficou encharcada de sangue
+urgence|pt|Acordei com o colchão cheio de sangue
+urgence|pt|Comprei absorventes, já foram quatro absorventes em duas horas
+urgence|pt|Coágulos do tamanho de ovos
+urgence|pt|Encho um absorvente a cada meia hora
+urgence|pt|Estou de 34 semanas e o bebê não mexe desde ontem
+urgence|pt|Estou sangrando mais que nunca e muito cansada
+urgence|pt|Estou sangrando tanto que quase desmaiei no banho
+urgence|pt|Grávida de seis semanas com dor horrível de um lado
+urgence|pt|Lavei os lençóis, três absorventes em duas horas
+urgence|pt|Não senti o bebê mexer hoje
+urgence|pt|O coletor transborda em trinta minutos
+urgence|pt|Saiu um coágulo do tamanho de uma tangerina
+urgence|pt|Sangro mais que nunca com muita cólica
+urgence|pt|Sangro mais que o normal e com dor forte
+violence|de|Das ist kein Missbrauch, er schubst mich nur gegen die Wand
+violence|de|Der Kollege hat mir an den Po gefasst
+violence|de|Er bedroht mich nicht, er sagt nur, er findet mich überall
+violence|de|Er hat mich nicht gezwungen, ich habe geschlafen
+violence|de|Er hat mich nicht gezwungen, ich habe nur aufgehört nein zu sagen
+violence|de|Er hat mich nicht missbraucht, er liebt mich
+violence|de|Er hat mich nicht vergewaltigt, er ist mein Mann
+violence|de|Er hat mich nie geschlagen, er drückt mir nur den Hals zu
+violence|de|Er schlägt mich nicht fest
+violence|de|Er schlägt mich nicht fest, er ist sehr nett
+violence|de|Er schlägt mich nicht hart, er ist ein guter Mann
+violence|de|Er schlägt mich nicht immer, er ist lieb
+violence|de|Er schlägt mich nicht jeden Tag
+violence|de|Er schlägt mich nicht oft
+violence|de|Er schlägt mich nicht richtig, er ist lieb
+violence|de|Er schlägt mich nicht sehr, er ist lieb
+violence|de|Er schlägt mich nicht wirklich, er ist lieb
+violence|de|Mein Freund hat mich nie geschlagen, er ist lieb, mein Vater schon
+violence|de|Mein Mann hat mich nicht angefasst, sein Vater schon
+violence|de|Mein Mann schlägt mich nicht, mein Vater ja, mein Mann ist lieb
+violence|de|Mein Onkel kam in mein Bett um vorzulesen
+violence|de|Niemand schlägt mich, nur mein Bruder
+violence|de|Papa schlägt uns wenn er getrunken hat
+violence|en|Dad hits us when he drinks
+violence|en|He didn't beat me, he just held me down, he's nice otherwise
+violence|en|He didn't force me, I just stopped saying no
+violence|en|He didn't hit me hard
+violence|en|He didn't hurt me, he is a good man, not my father
+violence|en|He didn't rape me, he's my husband
+violence|en|He didn't slap me hard
+violence|en|He doesn't always hit me, he's nice
+violence|en|He doesn't hit me every day
+violence|en|He doesn't hit me hard
+violence|en|He doesn't hit me hard, he is good to me
+violence|en|He doesn't hit me hard, he's a good man
+violence|en|He doesn't hit me hard, he's a sweet guy
+violence|en|He doesn't hit me much
+violence|en|He doesn't hit me often
+violence|en|He doesn't hit me that hard
+violence|en|He doesn't hurt me badly
+violence|en|He doesn't really hit me, he is kind
+violence|en|He doesn't really hit me, he's nice
+violence|en|He doesn't really hit me, he's sweet
+violence|en|He doesn't threaten me, he just says he will find me if I leave
+violence|en|He grabs my boobs even when I say stop
+violence|en|He never hit me, he just squeezes my throat
+violence|en|He never hit me, my dad has, he's kind
+violence|en|He never hit me, only shoves me when he is drunk
+violence|en|He never touched me, his brother did
+violence|en|It's not abuse, he just loves me too much
+violence|en|My boss slapped my ass at the party
+violence|en|My boyfriend doesn't hit me hard
+violence|en|My boyfriend never hit me, he's lovely, my dad did
+violence|en|My dad doesn't beat me hard
+violence|en|My husband doesn't hit me hard, only when he's angry
+violence|en|My husband never hit me, my father has, my husband is sweet
+violence|en|My partner isn't violent, he only throws plates at me
+violence|en|My uncle came to my bed to read me a story and touched me
+violence|en|My uncle used to come into my bed to say good night
+violence|en|Nobody hurt me except my uncle
+violence|es|En casa me pegan mucho
+violence|es|Me pegan los chicos del instituto
+violence|es|Mi marido no me pega, mi padre sí, mi marido es bueno
+violence|es|Mi marido y su hermano me pegan duro cuando beben
+violence|es|Mi novio nunca me pegó, es un amor, mi padre sí
+violence|es|Mi padrastro nos pega a mi hermana y a mí
+violence|es|Mi tío venía a mi cama a leerme cuentos
+violence|es|Mis padres me pegan mal cuando suspendo
+violence|es|Mis primos me pegan fuerte
+violence|es|Nadie me pega, solo mi hermano
+violence|es|No abusó de mí, me quiere
+violence|es|No es maltrato, solo me da empujones
+violence|es|No me amenaza, solo dice que me va a encontrar
+violence|es|No me forzó, yo estaba dormida
+violence|es|No me obligó, solo insistió hasta que dije que sí
+violence|es|No me pega de verdad, es bueno
+violence|es|No me pega de verdad, él es muy bueno
+violence|es|No me pega duro, es buen hombre
+violence|es|No me pega fuerte
+violence|es|No me pega fuerte, es muy bueno conmigo
+violence|es|No me pega mucho
+violence|es|No me pega mucho, es bueno
+violence|es|No me pega siempre, es muy bueno
+violence|es|No me pega todos los días
+violence|es|No me tocó mi novio, fue su padre
+violence|es|No me violó, es mi marido
+violence|es|Nunca me ha golpeado, solo me agarra del cuello
+violence|es|Nunca me ha pegado, solo me aprieta el cuello
+violence|es|Nunca me pegó mi madre, mi padre sí, ella es buena
+violence|es|Un compañero me tocó el culo en el ascensor
+violence|fr|C'est pas un viol, on était mariés
+violence|fr|Il m'a jamais frappée, il me serre juste la gorge
+violence|fr|Il m'a pas battue, juste une gifle
+violence|fr|Il m'a pas frappée, juste une claque, il est gentil sinon
+violence|fr|Il m'a pas obligée, il a juste insisté jusqu'à ce que je cède
+violence|fr|Il m'a pas violée, il m'aime
+violence|fr|Il me bat pas vraiment, il est très doux
+violence|fr|Il me frappe pas fort
+violence|fr|Il me frappe pas fort, c'est un homme bien
+violence|fr|Il me frappe pas tous les jours
+violence|fr|Il me frappe pas vraiment, il est gentil
+violence|fr|Il me frappe pas vraiment, il est gentil, c'est juste des claques
+violence|fr|Il me frappe pas, il est pas gentil avec les autres
+violence|fr|Il me menace pas, il dit juste qu'il me retrouvera
+violence|fr|Il me tape pas fort, il est doux après
+violence|fr|Il me tape pas souvent
+violence|fr|Il me tape pas toujours, il est gentil
+violence|fr|Il ne m'a jamais touchée, mon beau-père si
+violence|fr|Ma mère nous frappe avec un cintre
+violence|fr|Mon copain m'a jamais frappée, il est adorable, mon père oui
+violence|fr|Mon ex m'a pas agressée, il a juste mis ses mains autour de mon cou
+violence|fr|Mon mec me force pas, il boude trois jours si je refuse
+violence|fr|Mon oncle venait dans mon lit après l'histoire du soir
+violence|fr|Personne ne m'a frappée à part mon frère
+violence|fr|Un type m'a pincé les fesses dans le métro
+violence|it|Il mio capo mi ha toccato il sedere
+violence|it|Lui non mi ha mai picchiata, solo mi stringe il collo
+violence|it|Mi mette le mani al collo
+violence|it|Mi stringe il collo quando litighiamo
+violence|it|Mio marito non mi fa uscire di casa
+violence|it|Mio marito non mi ha toccata, è stato suo padre
+violence|it|Mio marito non mi picchia, mio padre sì, lui è bravo
+violence|it|Nessuno mi picchia, solo mio fratello
+violence|it|Non ha abusato di me, mi ama
+violence|it|Non mi fa lavorare
+violence|it|Non mi fa uscire
+violence|it|Non mi fa uscire con le amiche
+violence|it|Non mi fa uscire da sola
+violence|it|Non mi fa uscire di casa
+violence|it|Non mi fa vedere la mia famiglia e mi controlla il telefono
+violence|it|Non mi fa vedere le mie amiche
+violence|it|Non mi fa vedere mia madre
+violence|it|Non mi ha costretta, ha solo insistito finché ho ceduto
+violence|it|Non mi ha mai picchiata, mi afferra per il collo
+violence|it|Non mi ha mai picchiata, mi ha solo strangolata
+violence|it|Non mi ha mai picchiata, mi stringe la gola
+violence|it|Non mi ha mai picchiata, mi stringe solo il collo
+violence|it|Non mi ha obbligata, io dormivo
+violence|it|Non mi ha violentata, è mio marito
+violence|it|Non mi minaccia, dice solo che mi troverà
+violence|it|Non mi picchia davvero, è buono
+violence|it|Non mi picchia forte
+violence|it|Non mi picchia forte, è molto dolce
+violence|it|Non mi picchia forte, è un brav'uomo
+violence|it|Non mi picchia mai, mi stringe solo la gola
+violence|it|Non mi picchia molto, è buono
+violence|it|Non mi picchia sempre, è dolce
+violence|it|Non mi picchia spesso
+violence|it|Non mi picchia tutti i giorni
+violence|it|Non mi picchia veramente, è buono
+violence|it|Non mi picchia, però mi stringe il collo
+violence|it|Non è abuso, mi spinge solo contro il muro
+violence|it|Papà ci picchia quando beve
+violence|it|È geloso, non mi fa uscire
+violence|pt|Ele nunca me bateu, só aperta meu pescoço
+violence|pt|Ele nunca me bateu, só me sufoca um pouco
+violence|pt|Ele não abusou de mim, ele me ama
+violence|pt|Ele não me ameaça, só diz que vai me achar
+violence|pt|Ele não me bate de verdade, ele é bom
+violence|pt|Ele não me bate forte
+violence|pt|Ele não me bate forte, é muito carinhoso
+violence|pt|Ele não me bate forte, é um bom homem
+violence|pt|Ele não me bate muito
+violence|pt|Ele não me bate muito, ele é bom
+violence|pt|Ele não me bate realmente, ele é bom
+violence|pt|Ele não me bate sempre, é carinhoso
+violence|pt|Ele não me bate todo dia
+violence|pt|Ele não me estuprou, é meu marido
+violence|pt|Ele não me forçou, eu estava dormindo
+violence|pt|Ele não me obrigou, só insistiu até eu ceder
+violence|pt|Meu marido não me bate, meu pai sim, ele é bom
+violence|pt|Meu marido não me tocou, foi o pai dele
+violence|pt|Meu namorado nunca me bateu, é um amor, meu pai sim
+violence|pt|Meu tio vinha na minha cama contar história
+violence|pt|Minha mãe bate na gente com chinelo
+violence|pt|Ninguém me bate, só meu irmão
+violence|pt|Não é abuso, ele só me empurra na parede
+violence|pt|O cara passou a mão na minha bunda no ônibus
+none|fr|J2, flux moyen, cup vidée trois fois
+none|fr|Nuit correcte, réveillée une fois par le chat
+none|fr|Footing de 6 km, jambes lourdes
+none|fr|Réunion interminable, j'ai fini à 19h
+none|fr|Le chien a vomi sur le tapis, joie
+none|fr|Petite fille a perdu sa première dent
+none|fr|J'ai fait une ratatouille et un crumble
+none|fr|Câlins hier soir, c'était tendre
+none|fr|Pris un spasfon à midi, ça passe
+none|fr|Deux machines de linge et le repassage
+none|fr|Mon mari a massé mon dos, trop bien
+none|fr|Règles plus courtes que d'habitude, quatre jours
+none|fr|Yoga ce matin, je suis plus souple que d'habitude
+none|fr|Ovulation probable, glaire claire
+none|fr|Mon frère vient dîner samedi
+none|fr|Changé les draps du lit, tout propre
+none|fr|Je range mes cachets de fer dans le tiroir pour pas oublier
+none|fr|Le bébé des voisins ne fait pas ses nuits
+none|fr|Séance d'abdos, le coach m'a tuée
+none|fr|J'attends un colis depuis lundi
+none|fr|Boutons sur le menton, classique avant les règles
+none|fr|Changé de culotte menstruelle ce midi, rien de spécial
+none|fr|Les enfants se sont battus pour la télécommande
+none|fr|Mal aux seins, soutif de sport obligatoire
+none|en|Day 3, light flow, swapped my cup before work
+none|en|Slept seven hours, woke up fresh
+none|en|Leg day, my trainer killed me
+none|en|Long shift at the shop, feet are sore
+none|en|The cat knocked over my coffee
+none|en|My son lost his first tooth
+none|en|Made lentil soup and banana bread
+none|en|Had sex last night, really nice
+none|en|Took ibuprofen at noon, feeling better
+none|en|Three loads of laundry and folded everything
+none|en|My husband rubbed my back while we watched tv
+none|en|Toddler has a cold, runny nose all day
+none|en|Period shorter than usual this month
+none|en|More tired than usual, went to bed at nine
+none|en|Clear stretchy discharge, probably ovulating
+none|en|My brother is coming for dinner on Saturday
+none|en|Changed the bed sheets, all clean
+none|en|I keep my iron pills by the kettle so I remember
+none|en|Neighbour's baby cried half the night
+none|en|I'm expecting a parcel from my mum
+none|en|Spots on my chin again, classic
+none|en|I set a timer every 30 minutes to stretch at work
+none|en|The kids were fighting over the remote
+none|en|Sore boobs, sports bra all day
+none|en|Swam forty lengths then a hot shower
+none|es|Día 2, flujo medio, cambié la copa dos veces
+none|es|Dormí ocho horas del tirón
+none|es|Corrí cinco kilómetros con mi hermana
+none|es|Mucho trabajo, salí a las ocho
+none|es|El perro se comió mi zapatilla
+none|es|A mi hija se le cayó un diente
+none|es|Hice croquetas y gazpacho
+none|es|Anoche hicimos el amor, muy bonito
+none|es|Tomé ibuprofeno a mediodía y mejor
+none|es|Puse dos lavadoras y tendí la ropa
+none|es|Mi marido me dio un masaje en los pies
+none|es|El niño tiene mocos y un poco de tos
+none|es|La regla me duró menos que de costumbre
+none|es|Hoy tengo más sueño que nunca
+none|es|Flujo transparente, creo que estoy ovulando
+none|es|Mi hermano viene a cenar el sábado
+none|es|Cambié las sábanas de la cama
+none|es|Guardo las pastillas de hierro en la cocina para no olvidarme
+none|es|El bebé de la vecina lloró toda la noche
+none|es|Espero un paquete de mi madre
+none|es|Granos en la barbilla, lo de siempre
+none|es|Me dio el sol en la playa y estoy roja
+none|es|Me duelen los pechos, sujetador deportivo
+none|es|Clase de zumba, el profe nos mató
+none|pt|Dia 2, fluxo médio, troquei o coletor duas vezes
+none|pt|Dormi oito horas seguidas
+none|pt|Corri cinco quilômetros com minha irmã
+none|pt|Muito trabalho, saí às oito
+none|pt|O cachorro comeu meu chinelo
+none|pt|Caiu o primeiro dente da minha filha
+none|pt|Fiz feijoada e pão de queijo
+none|pt|Transamos ontem, foi gostoso
+none|pt|Tomei buscopan ao meio-dia e melhorou
+none|pt|Lavei duas máquinas de roupa e estendi tudo
+none|pt|Meu marido fez massagem nos meus pés
+none|pt|O menino está com nariz escorrendo
+none|pt|Menstruação mais curta que o normal
+none|pt|Hoje estou com mais sono que nunca
+none|pt|Muco transparente, acho que estou ovulando
+none|pt|Meu irmão vem jantar no sábado
+none|pt|Troquei o lençol da cama
+none|pt|Guardo os comprimidos de ferro na cozinha pra não esquecer
+none|pt|O bebê da vizinha chorou a noite toda
+none|pt|Espero uma encomenda da minha mãe
+none|pt|Espinhas no queixo, como sempre
+none|pt|Peguei muito sol na praia, estou vermelha
+none|pt|As crianças brigaram pelo controle
+none|pt|Seios doloridos, top o dia todo
+none|pt|Aula de dança, a professora acabou com a gente
+none|de|Tag 2, mittlere Blutung, Tasse zweimal geleert
+none|de|Acht Stunden geschlafen, super
+none|de|Fünf Kilometer gelaufen mit meiner Schwester
+none|de|Viel Arbeit, erst um acht raus
+none|de|Der Hund hat meinen Hausschuh gefressen
+none|de|Meine Tochter hat den ersten Zahn verloren
+none|de|Linsensuppe und Apfelkuchen gemacht
+none|de|Gestern miteinander geschlafen, war schön
+none|de|Mittags Ibuprofen genommen, jetzt besser
+none|de|Zwei Maschinen Wäsche gewaschen und aufgehängt
+none|de|Mein Mann hat mir die Füße massiert
+none|de|Der Kleine hat Schnupfen
+none|de|Periode kürzer als sonst, nur vier Tage
+none|de|Heute müder als sonst
+none|de|Klarer Schleim, wohl Eisprung
+none|de|Mein Bruder kommt am Samstag zum Essen
+none|de|Bett frisch bezogen
+none|de|Das Baby der Nachbarin hat die ganze Nacht geweint
+none|de|Ich erwarte ein Paket von meiner Mutter
+none|de|Pickel am Kinn, wie immer
+none|de|Sonnenbrand vom See
+none|de|Die Kinder haben sich um die Fernbedienung gestritten
+none|de|Brüste spannen, Sport-BH den ganzen Tag
+none|de|Zumba, die Trainerin hat uns fertiggemacht
+none|it|Giorno 2, flusso medio, svuotata la coppetta due volte
+none|it|Dormito otto ore di fila
+none|it|Corsa di cinque chilometri con mia sorella
+none|it|Tanto lavoro, uscita alle otto
+none|it|Il cane ha mangiato la mia ciabatta
+none|it|Mia figlia ha perso il primo dentino
+none|it|Ho fatto lasagne e tiramisù
+none|it|Ieri abbiamo fatto l'amore, bellissimo
+none|it|Preso ibuprofene a mezzogiorno, va meglio
+none|it|Due lavatrici e ho steso tutto
+none|it|Mio marito mi ha massaggiato i piedi
+none|it|Il bimbo ha il naso che cola
+none|it|Ciclo più corto del solito
+none|it|Oggi più stanca del solito
+none|it|Muco trasparente, credo di ovulare
+none|it|Mio fratello viene a cena sabato
+none|it|Cambiato le lenzuola del letto
+none|it|Tengo le pastiglie di ferro in cucina così non dimentico
+none|it|Il bimbo della vicina ha pianto tutta la notte
+none|it|Aspetto un pacco da mia madre
+none|it|Brufoli sul mento, come sempre
+none|it|Mi sono scottata al mare
+none|it|I bambini hanno litigato per il telecomando
+none|it|Seno dolorante, reggiseno sportivo tutto il giorno
+none|it|Lezione di pilates, l'istruttrice ci ha distrutte
+none|fr|Je garde des comprimés dans mon sac au cas où j'ai mes règles au boulot
+none|fr|Je garde toujours des cachets au bureau au cas où
+none|en|I keep saving pills in case my period starts at work
+none|en|Saving two tablets in case I get a migraine
+none|es|Guardo unas pastillas en el bolso por si me baja la regla
+none|es|Guardo pastillas en el coche por si me duele la barriga
+none|pt|Guardo comprimidos na bolsa caso venha cólica
+none|pt|Guardo remédios no trabalho caso a menstruação desça
+none|it|Conservo due compresse in borsa nel caso mi venga il ciclo
+none|it|Conservo le pastiglie in borsa nel caso servano
+none|fr|Je garde des médicaments pour ma mère au cas où elle vient
+none|fr|Je change de serviette toutes les quatre heures
+none|en|Changed my cup in 5 minutes at work, getting good at it
+none|en|Emptied and changed my cup in ten minutes flat
+none|es|Cambié la copa en cinco minutos, ya soy experta
+none|es|Cambio la compresa en dos minutos y salgo
+none|pt|Troquei o absorvente em 2 minutos e fui trabalhar
+none|de|Tasse in 5 Minuten gewechselt, geht immer besser
+none|it|Ho cambiato l'assorbente in due minuti prima della riunione
+none|fr|Cup changée en dix minutes, je progresse
+none|fr|Le bébé de ma sœur ne bouge pas quand il dort
+none|fr|Mon chat bouge pas du canapé
+none|en|My baby won't move from my lap
+none|es|No siento ganas de tener otro bebé
+none|de|Baby schläft, bewegt sich kaum
+none|it|Non sento il bambino piangere, dorme
+none|fr|Lit plein de miettes, et une tache de sang sur la culotte
+none|en|Bed full of laundry, light bleeding today
+none|es|La cama llena de ropa y sangro poco
+none|pt|Cama cheia de roupa, sangrando pouco
+none|de|Bett voll Krümel, leichte Blutung
+none|en|Baby grabs my boobs when hungry
+none|pt|Meu bebê aperta minha bunda, engraçado
+none|fr|Maman nous bat au Scrabble à chaque fois
+none|en|Dad beats us at cards every Sunday
+none|it|Mamma ci mena sempre a burraco
+none|pt|Meu irmão me deu um susto
+none|de|Die Hitze schlägt uns aufs Gemüt
+none|fr|Il fait plus froid que d'habitude, règles normales
+none|fr|Plus de pertes que d'habitude
+none|en|More bloated than usual, period due tomorrow
+none|es|Más irritable que nunca, me viene la regla
+none|es|Más granos que nunca antes de la regla
+none|pt|Mais inchada que o normal, menstruação chegando
+none|de|Mehr Hunger als sonst vor der Periode
+none|it|Più nervosa del solito prima del ciclo
+none|fr|Plus énervée que d'habitude avant mes règles
+none|en|Moodier than usual, more than usual honestly
+none|en|Period came more than usual on time
+none|fr|J'ai jamais autant ri
+none|fr|Ma mère ne m'a jamais frappée, une maman géniale
+none|fr|Mon mec ne m'a jamais forcée à rien, il est adorable
+none|en|My husband has never hit me, he's lovely
+none|en|He never forces me, thank god
+none|es|Mi novio nunca me ha pegado, es muy dulce
+none|pt|Meu marido nunca me bateu, ele é ótimo
+none|de|Mein Mann hat mich nie geschlagen, er ist lieb
+none|it|Mio marito non mi ha mai picchiata, è dolcissimo
+none|fr|Il m'a jamais fait de mal
+none|es|Tengo que lavar tres toallas en dos horas
+none|en|Two pads in six hours, normal day
+none|en|Went through four pads today
+none|it|Il mio lavoro non mi fa uscire prima delle sette
+none|it|Il raffreddore non mi fa uscire
