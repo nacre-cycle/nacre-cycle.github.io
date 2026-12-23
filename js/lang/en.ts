@@ -3278,5 +3278,10 @@ const d: Record<string, string> = {
   "Prends rendez-vous pour le montrer, même si ce n'est arrivé qu'une fois : un examen du col ou un dépistage peut être utile. Si une grossesse est possible, fais un test. Si ça saigne beaucoup, ou avec une fièvre, un malaise ou une douleur forte : appelle le 15 ou le 112.": "Book an appointment to have it checked, even if it only happened once: a check of your cervix or an STI test may help. If you could be pregnant, take a test. If you're bleeding heavily, or have a fever, feel faint or have severe pain: call 999 (911 in the US, 112 in the EU).",
   "Remplis les deux jours du mois, de 1 à 31, ou laisse-les vides.": "Fill in both days of the month, from 1 to 31, or leave them empty.",
   "Inclure mes rapports notés": "Include the sex I've logged",
+  "Aucune humeur notée ce mois-ci.": "No mood logged this month.",
+  "{n} jour avec une humeur notée. Une couleur par famille d'humeurs.": "{n} day with a mood logged. One colour per family of moods.",
+  "{n} jours avec une humeur notée. Une couleur par famille d'humeurs.": "{n} days with a mood logged. One colour per family of moods.",
+  "Des perles à toucher : un visage pour chaque humeur, un dessin pour chaque symptôme. Elles s'allument quand c'est noté.": "Pearls to tap: a face for every mood, a drawing for every symptom. They light up once logged.",
+  "Dans le calendrier, « Mes humeurs » : le mois et l'année en perles, avec ce qui revient le plus.": "In the calendar, “My moods”: your month and year in pearls, with what comes up most.",
 };
 export default d;

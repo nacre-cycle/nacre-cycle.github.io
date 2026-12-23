@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { pearl } from './glyphs.ts';
 import { whenToAsk } from './ttc.ts';
 import { bpFlag } from './bp.ts';
 import { periodScore } from './flow.ts';
@@ -30,7 +31,7 @@ export function weekCard(s: State, a: Analysis): string {
   const say = rows.map((r) => { const d = ds.filter((_, i) => level(r.p[i]) >= 2); const d1 = d.length ? d : ds.filter((_, i) => level(r.p[i]) === 1); return `${name(r.k)} : ${d.length ? t('probable') : t('possible')} ${d1.map(fmtDM).join(', ')}`; }).join('. ');
   return `<section class="card glass wk7"><h3>${t('Ta semaine à venir')}</h3>
     <div class="wk7-g" role="img" aria-label="${esc(say)}">${ds.map((d, i) => `<b class="${i ? '' : 'now'}">${i ? fmtWd(d) : t('Auj.')}</b>`).join('')}
-    ${rows.map((r) => `<span class="wk7-n">${esc(name(r.k))}</span>${r.p.map((p) => `<i class="l${level(p)}${r.k === 'flow' ? ' fl' : ''}"></i>`).join('')}`).join('')}</div>
+    ${rows.map((r) => `<span class="wk7-n">${/^[sm]:/.test(r.k) ? pearl(r.k.slice(2), 22) : ''}${esc(name(r.k))}</span>${r.p.map((p) => `<i class="l${level(p)}${r.k === 'flow' ? ' fl' : ''}"></i>`).join('')}`).join('')}</div>
     <p class="small wk7-l" aria-hidden="true"><span><i class="l1"></i>${t('possible')}</span><span><i class="l2"></i>${t('probable')}</span><span><i class="l3"></i>${t('presque à chaque cycle')}</span></p>
     <p class="small" style="margin:8px 0 0">${t('D\'après ce que tu as noté aux mêmes moments de tes cycles. Une tendance, pas une certitude.')}</p></section>`;
 }

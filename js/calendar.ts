@@ -13,6 +13,7 @@ import { consultFlags } from './insights.ts';
 import { fmtMon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel, moodLabel, painLabel } from './labels.ts';
+import { pearl, pearlTop } from './glyphs.ts';
 import { fmtLong } from './i18n.ts';
 import { isEmptyDay, shownMood, type Day } from './model.ts';
 import { screen } from './today.ts';
@@ -54,17 +55,18 @@ screen('calendar', () => {
     // Ce que les couleurs disent, aussi pour le lecteur d'écran.
     const p = out || S.calEdit || layer ? 0 : bleedChance(S.a, d);
     const on = !!layer && !out && layerHas(d, layer);
-    const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? 'lay ' : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
+    const pk = on ? layerPearl(d, layer) : '';
+    const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? (pk ? 'per ' : 'lay ') : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
     const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtLong(d) : fmtLong(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
-      on ? layers.find(([k]) => k === layer)![1] : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', '));
+      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', '));
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
         ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
-        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${Number(d.slice(8))}</button>`;
+        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${pk}${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];
@@ -81,7 +83,8 @@ screen('calendar', () => {
     <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
     ${S.calEdit ? `<p class="caledit-hint">${t('Touche chaque jour de saignement pour l\'ajouter ou l\'enlever.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter plusieurs mois d\'un coup')}</button></p>` : ''}
     <div class="cal${S.calEdit ? ' editing' : ''}" id="calgrid">${cells}</div>
-    ${S.calEdit || layers.length < 2 ? '' : `<div class="chips scrollx cal-lay" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-lay" data-v="" aria-pressed="${!layer}">${t('Tout')}</button>${layers.map(([k, l]) => `<button class="chip sm" data-a="cal-lay" data-v="${esc(k)}" aria-pressed="${k === layer}">${esc(l)}</button>`).join('')}</div>`}
+    ${S.calEdit || layers.length < 2 ? '' : `<div class="chips scrollx cal-lay" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-lay" data-v="" aria-pressed="${!layer}">${t('Tout')}</button>${layers.map(([k, l]) => `<button class="chip sm" data-a="cal-lay" data-v="${esc(k)}" aria-pressed="${k === layer}">${k[1] === ':' ? pearl(k.slice(2), 22) : k === 'moods' ? pearl('happy', 22) : ''}${esc(l)}</button>`).join('')}</div>`}
+    ${!S.calEdit && layer === 'moods' ? moodCount(m) : ''}
     ${S.calEdit ? '' : dayPeek(sel)}
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
@@ -112,9 +115,22 @@ function calLayers(): [string, string][] {
   let pain = 0;
   for (const d in S.state.days) if (d >= from) { const x = S.state.days[d]; if (x.pain) pain++; for (const k of x.sym || []) n['s:' + k] = (n['s:' + k] || 0) + 1; for (const k of shownMood(x.mood)) n['m:' + k] = (n['m:' + k] || 0) + 1; }
   const top = Object.entries(n).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([k]) => [k, k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))] as [string, string]);
-  return [...(pain >= 2 ? [['pain', t('Douleur')] as [string, string]] : []), ...top];
+  const moods = Object.keys(S.state.days).filter((d) => d >= from && shownMood(S.state.days[d].mood).length).length;
+  return [...(moods >= 3 ? [['moods', t('Mes humeurs')] as [string, string]] : []), ...(pain >= 2 ? [['pain', t('Douleur')] as [string, string]] : []), ...top];
 }
-const layerHas = (d: string, k: string) => { const x = S.state.days[d]; return !!x && (k === 'pain' ? (x.pain || 0) > 0 : k[0] === 's' ? !!x.sym?.includes(k.slice(2)) : !!x.mood?.includes(k.slice(2))); };
+/** La perle du jour quand on isole une humeur ou un symptôme : l'humeur notée en premier, ou le signe choisi. */
+function layerPearl(d: string, k: string): string {
+  if (k === 'pain') return '';
+  return pearl(k === 'moods' ? shownMood(S.state.days[d].mood)[0] : k.slice(2), 28);
+}
+/** Les humeurs du mois affiché, comptées. */
+function moodCount(m: string): string {
+  const n: Record<string, number> = {};
+  for (const d in S.state.days) if (d.slice(0, 7) === m) for (const k of shownMood(S.state.days[d].mood)) n[k] = (n[k] || 0) + 1;
+  const xs = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  return `<div class="mcount">${xs.length ? xs.map(([k, c]) => `<span>${pearl(k, 24)}${esc(moodLabel(k))} <b>${c}</b></span>`).join('') : `<span>${t('Aucune humeur notée ce mois-ci.')}</span>`}</div>`;
+}
+const layerHas = (d: string, k: string) => { const x = S.state.days[d]; return !!x && (k === 'pain' ? (x.pain || 0) > 0 : k === 'moods' ? shownMood(x.mood).length > 0 : k[0] === 's' ? !!x.sym?.includes(k.slice(2)) : !!x.mood?.includes(k.slice(2))); };
 on('cal-lay', (el) => { S.calLayer = el.dataset.v || ''; render(); });
 
 /** Jour du cycle pour une date passée ou future (estimation au-delà des prochaines règles). */
@@ -132,13 +148,13 @@ function dayPeek(d: string): string {
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
   const logged = [
-    ...(day.sym || []).map((k) => symLabel(k) + (day.symHi?.includes(k) ? ' ++' : '')),
-    ...(day.mood || []).map((k) => moodLabel(k)),
-    day.pain ? t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() }) : '',
-    ...(day.tags || []),
+    ...(day.sym || []).map((k) => pearl(k, 22) + esc(symLabel(k) + (day.symHi?.includes(k) ? ' ++' : ''))),
+    ...(day.mood || []).map((k) => pearl(k, 22) + esc(moodLabel(k))),
+    day.pain ? esc(t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() })) : '',
+    ...(day.tags || []).map(esc),
   ].filter(Boolean);
   const more = logged.length > 6 ? `<span class="chip sm ghost">+${logged.length - 6}</span>` : '';
-  const chips = logged.slice(0, 6).map((x) => `<span class="chip sm static">${esc(x)}</span>`).join('') + more;
+  const chips = logged.slice(0, 6).map((x) => `<span class="chip sm static">${x}</span>`).join('') + more;
   const note = day.note ? `<p class="small peek-note">« ${esc([...day.note].slice(0, 90).join(''))}${day.note.length > 90 ? '…' : ''} »</p>` : '';
   const empty = !day.flow && isEmptyDay(day);
   const action = d > T
@@ -292,7 +308,7 @@ screen('history', () => {
     for (let d = addDays(today(), -29); d <= today(); d = addDays(d, 1)) { const x = s.days[d]; if (x?.hot) { days++; total += x.hot; } if (x?.night) nights++; }
     hot = `<section class="card glass"><h3>${t('30 derniers jours')}</h3><p class="muted" style="margin:0">${tn(days, '{n} jour avec des bouffées de chaleur', '{n} jours avec des bouffées de chaleur')} · ${tn(nights, '{n} nuit avec des sueurs', '{n} nuits avec des sueurs')}</p><p class="small">${t('Si ces symptômes te gênent, il existe des solutions : tu peux en parler à un ou une professionnelle de santé.')}</p><button class="link" data-a="open" data-sheet="perilog">${t('Mes signes, mois par mois')}</button></section>`;
   }
-  const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="chips" style="margin-top:8px">${st.top.map(([k, n]) => `<span class="chip">${esc(symLabel(k))} · ${n}</span>`).join('')}</div></section>` : '';
+  const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="pgrid" style="margin-top:10px">${st.top.map(([k, n]) => pearlTop(k, esc(symLabel(k)), n)).join('')}</div></section>` : '';
   return `<header class="top"><h1>${t('Historique')}</h1></header>
   ${statsHtml}
   ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p></section>` : ''}

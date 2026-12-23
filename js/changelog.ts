@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.105', [
+    t('Des perles à toucher : un visage pour chaque humeur, un dessin pour chaque symptôme. Elles s\'allument quand c\'est noté.'),
+    t('Dans le calendrier, « Mes humeurs » : le mois et l\'année en perles, avec ce qui revient le plus.'),
+  ]],
   ['0.104', [
     t('Un rapport de consultation plus utile selon ta situation : tests d\'ovulation par cycle, signes de la périménopause mois par mois, tension en premier.'),
     t('Mes traitements : certains jours du mois. Ma tension : une mesure prise plus tôt se note à la bonne heure.'),

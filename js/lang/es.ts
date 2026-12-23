@@ -3278,5 +3278,10 @@ const d: Record<string, string> = {
   "Prends rendez-vous pour le montrer, même si ce n'est arrivé qu'une fois : un examen du col ou un dépistage peut être utile. Si une grossesse est possible, fais un test. Si ça saigne beaucoup, ou avec une fièvre, un malaise ou une douleur forte : appelle le 15 ou le 112.": "Pide cita para que lo valoren, aunque solo haya pasado una vez: puede ser útil una revisión del cuello del útero o una prueba de ITS. Si puede haber embarazo, hazte una prueba. Si sangras mucho, o tienes fiebre, un mareo o un dolor fuerte: llama al 112.",
   "Remplis les deux jours du mois, de 1 à 31, ou laisse-les vides.": "Rellena los dos días del mes, del 1 al 31, o déjalos vacíos.",
   "Inclure mes rapports notés": "Incluir mis relaciones anotadas",
+  "Aucune humeur notée ce mois-ci.": "Ningún estado de ánimo anotado este mes.",
+  "{n} jour avec une humeur notée. Une couleur par famille d'humeurs.": "{n} día con un estado de ánimo anotado. Un color por familia de emociones.",
+  "{n} jours avec une humeur notée. Une couleur par famille d'humeurs.": "{n} días con un estado de ánimo anotado. Un color por familia de emociones.",
+  "Des perles à toucher : un visage pour chaque humeur, un dessin pour chaque symptôme. Elles s'allument quand c'est noté.": "Perlas para tocar: una cara para cada estado de ánimo, un dibujo para cada síntoma. Se iluminan al anotarlas.",
+  "Dans le calendrier, « Mes humeurs » : le mois et l'année en perles, avec ce qui revient le plus.": "En el calendario, «Mis estados de ánimo»: el mes y el año en perlas, con lo que más se repite.",
 };
 export default d;

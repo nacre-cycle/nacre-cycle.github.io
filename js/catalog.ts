@@ -3,6 +3,7 @@
 import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
 import { esc, today } from './core.ts';
 import { icon } from './icons.ts';
+import { pearlBtn } from './glyphs.ts';
 import { t, tn, fmtLong } from './i18n.ts';
 import { tels } from './care.ts';
 import { articleTitle } from './library.ts';
@@ -40,7 +41,7 @@ sheetView('pick', (sh) => {
   const known = new Set(groups.flatMap(([, xs]) => xs)), on = d[kind] || [];
   const mine = [...new Set([...(kind === 'sym' ? st.customSym : st.customMood), ...on])].filter((k) => !known.has(k));
   const q = String(sh.q || '').trim(), nq = flat(q);
-  const chip = (k: string) => `<button class="chip" data-a="pk" data-v="${esc(k)}" aria-pressed="${on.includes(k)}">${esc(lab(k))}</button>`;
+  const chip = (k: string) => pearlBtn('pk', k, esc(lab(k)), on.includes(k));
   const all: [string, string[]][] = [...(mine.length ? [[t('Ajoutés par toi'), mine] as [string, string[]]] : []), ...groups];
   const hits = all.map(([g, xs]) => [g, nq ? xs.filter((k) => flat(lab(k)).includes(nq)) : xs] as [string, string[]]).filter(([, xs]) => xs.length);
   const exact = all.some(([, xs]) => xs.some((k) => flat(lab(k)) === nq));
@@ -48,7 +49,7 @@ sheetView('pick', (sh) => {
     <p class="muted" style="margin-top:2px">${date === today() ? t('Aujourd\'hui') : fmtLong(date)}</p>
     <input class="field" type="search" id="pk-q" maxlength="30" autocomplete="off" aria-label="${t('Chercher')}" placeholder="${kind === 'sym' ? t('Chercher : ventre, peau, sommeil…') : t('Chercher une humeur')}" value="${esc(sh.q || '')}" data-in="pk-q">
     ${darkCard(d)}${nq ? `<p class="sr" data-say>${tn(hits.reduce((n, [, xs]) => n + xs.length, 0), '{n} résultat', '{n} résultats')}</p>` : ''}
-    ${hits.map(([g, xs]) => `<h3>${g}</h3><div class="chips">${xs.map(chip).join('')}</div>`).join('')}
+    ${hits.map(([g, xs]) => `<h3>${g}</h3><div class="pgrid">${xs.map(chip).join('')}</div>`).join('')}
     ${nq && !exact ? `<button class="chip" style="margin-top:14px" data-a="pk-new">${icon('plus', 16)} ${t('Ajouter « {x} »', { x: esc(q) })}</button>` : ''}
     ${nq ? '' : readMore(d)}
     <div class="center" style="margin-top:16px"><button class="link" data-a="open" data-sheet="custom" data-kind="${kind}">${t('Choisir ce qui s\'affiche en premier')}</button></div>

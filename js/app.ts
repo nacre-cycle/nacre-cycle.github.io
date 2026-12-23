@@ -20,6 +20,7 @@ export const S = {
   calYear: 0,
   calEdit: false,
   calLayer: '' as string, // ce que montre le calendrier ('' = tout, 'pain', 's:crampes', 'm:humeur')
+  calMood: false, // vue année : les humeurs au lieu des règles
   calSel: '' as string, // jour choisi dans le calendrier ('' = aujourd'hui)
   toast: '' as string,
   ob: { step: 0, draft: {} as any },

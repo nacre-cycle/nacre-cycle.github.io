@@ -8,6 +8,7 @@ import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
 import { SEXY, sexyLabel, areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { shownMood, DISCHARGE, FLOWS, MEDS, MOODS, MOODS_MORE, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
 import { darkCard, readMore } from './catalog.ts';
+import { pearl, pearlBtn, pearlMore } from './glyphs.ts';
 import { content } from './content.ts';
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
@@ -63,7 +64,7 @@ sheetView('day', (sh) => {
   const flows = FLOWS.map((f, i) => `<button class="flb" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${flowLabel(f)}</small></button>`).join('');
   // Suggestions : ce que tu notes souvent à ce moment du cycle, en un geste.
   const sug = usualKeys(S.state, S.a, date).filter((k) => !(k[0] === 's' ? d.sym : d.mood)?.includes(k.slice(2)));
-  const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${icon('plus', 14)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';
+  const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${pearl(k.slice(2), 22)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';
   const nNoted = (d.flow ? 1 : 0) + (d.pain !== undefined ? 1 : 0) + (d.sym?.length || 0) + (d.mood?.length || 0) + (d.tags?.length || 0) + (d.note ? 1 : 0);
   const jump = [['flow', t('Flux')], ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
@@ -71,8 +72,8 @@ sheetView('day', (sh) => {
   const hi = (k: string) => !!d.symHi?.includes(k);
   // Un symptôme ou une étiquette retirés de la liste restent visibles sur les jours où ils sont notés.
   const own = (list: string[], mine: string[] = []) => [...new Set([...list, ...mine])];
-  const syms = own(symList(date), d.sym).map((k) => chip('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="hi-b" aria-hidden="true">++</span><span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k) ? 'hi' : '')).join('');
-  const moods = own(moodList(date), d.mood).map((k) => chip('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
+  const syms = own(symList(date), d.sym).map((k) => pearlBtn('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k))).join('');
+  const moods = own(moodList(date), d.mood).map((k) => pearlBtn('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const tags = own(tagList(date), d.tags).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';
   if (st.show.sleepH) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
@@ -116,8 +117,8 @@ sheetView('day', (sh) => {
     ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
     ${lochia}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
-    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="chips">${syms}<button class="chip more" data-a="open" data-sheet="pick" data-kind="sym" data-date="${date}">${icon('search', 16)} ${t('Tout voir')}</button></div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
-    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="chips">${moods}<button class="chip more" data-a="open" data-sheet="pick" data-kind="mood" data-date="${date}">${icon('search', 16)} ${t('Tout voir')}</button></div>${darkCard(d)}
+    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${date}"`)}</div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
+    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${date}"`)}</div>${darkCard(d)}
     ${more}
     ${readMore(d)}
     <h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>

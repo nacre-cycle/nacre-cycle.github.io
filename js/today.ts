@@ -22,6 +22,7 @@ import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
 import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumMood, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
+import { pearlBtn, pearlMore } from './glyphs.ts';
 import { likeYesterday, moodList, symList } from './entry.ts';
 import { darkCard } from './catalog.ts';
 import { protimerCard } from './protimer.ts';
@@ -351,17 +352,16 @@ function quickCard() {
   const T = today();
   const d = S.state.days[T] || {};
   const pick = (all: string[], sel: string[] = [], n: number) => { const top = all.slice(0, n); return [...top, ...sel.filter((k) => !top.includes(k))]; };
-  const chipQ = (f: string, k: string, label: string, on: boolean) => `<button class="chip" data-a="q-toggle" data-f="${f}" data-v="${esc(k)}" aria-pressed="${on}">${label}</button>`;
-  const syms = pick(symList(T), d.sym, 6).map((k) => chipQ('sym', k, esc(symLabel(k)), !!d.sym?.includes(k))).join('');
-  const moods = pick(moodList(T), d.mood, 4).map((k) => chipQ('mood', k, esc(moodLabel(k)), !!d.mood?.includes(k))).join('');
+  const syms = pick(symList(T), d.sym, 7).map((k) => pearlBtn('q-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
+  const moods = pick(moodList(T), d.mood, 3).map((k) => pearlBtn('q-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
   return `${darkCard(d)}<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
     ${sayBar()}${modeChips(d)}
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${detailBtn(T, d)}
-    <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="chips">${syms}<button class="chip more" data-a="open" data-sheet="pick" data-kind="sym" data-date="${T}">${icon('search', 16)} ${t('Tout voir')}</button></div>
-    <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="chips">${moods}<button class="chip more" data-a="open" data-sheet="pick" data-kind="mood" data-date="${T}">${icon('search', 16)} ${t('Tout voir')}</button></div>
+    <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${T}"`)}</div>
+    <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${T}"`)}</div>
     ${S.state.profile.mode === 'conception' ? `<p class="qlab">${icon('drop', 15)}${t('Glaire')}</p><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => `<button class="chip" data-a="q-mucus" data-v="${k}" aria-pressed="${d.mucus === k}">${mucusLabel(k)}</button>`).join('')}</div>` : ''}
     ${others.length ? `<p class="small" data-reveal="others" style="margin:10px 0 0">${t('Aussi noté : {l}', { l: others.join(', ') })}</p>` : ''}
     <div class="btns" style="margin-top:12px"><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Tout noter')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}" data-sec="note">${icon('note', 18)} ${t('Note')}</button></div>

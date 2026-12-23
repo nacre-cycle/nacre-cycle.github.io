@@ -128,7 +128,7 @@ a { color: var(--lilac-tx); }
 /* Calendrier */
 .calhead { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
 .calhead h2 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal .wd { text-align: center; font-size: 12px; color: var(--ink3); padding: 4px 0; }
 .cd { position: relative; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--ink); font-feature-settings: 'tnum' 1; }
 .cd.out { visibility: hidden; }
@@ -1169,3 +1169,35 @@ body.veiled #app { visibility: hidden; }
 .ttcl b.kp, .ttcl b.kf { width: 12px; height: 4px; border-radius: 2px; } .ttcl b.kp { background: var(--rose); } .ttcl b.kf { background: var(--lilac); }
 [data-theme="dark"] { --ink3: #BBB2C7; --rose-tx: color-mix(in srgb, var(--rose) 86%, #fff); --danger: #FF9EB2; } /* textes discrets lisibles même sur un halo (0.103) */
 .trmd { gap: 14px; } .trmd label { display: flex; align-items: center; gap: 8px; flex: 1; font-size: 14px; } .trmd .field { min-width: 0; text-align: center; }
+
+/* Perles de saisie (0.106) : un visage par humeur, un dessin par symptôme. Pâle au repos, la perle s'allume quand c'est noté. */
+.prl { width: var(--s); height: var(--s); border-radius: 50%; flex: none; display: inline-grid; place-items: center; color: color-mix(in srgb, var(--q) 55%, #241c2a); background: radial-gradient(circle at 33% 26%, #fff 0, color-mix(in srgb, var(--p) 30%, #fff) 34%, var(--p) 82%, color-mix(in srgb, var(--p) 80%, var(--q)) 100%); box-shadow: inset -2px -3px 7px color-mix(in srgb, var(--q) 26%, transparent), 0 4px 10px color-mix(in srgb, var(--q) 20%, transparent); }
+.prl svg { width: 66%; height: 66%; display: block; } .prl b { font-size: calc(var(--s) * .42); font-weight: 700; line-height: 1; }
+.t-rose { --p: #F2B3C4; --q: #B94C70; } .t-red { --p: #F3A79C; --q: #B5402F; } .t-peach { --p: #F6C6A6; --q: #B0622A; } .t-gold { --p: #F3D68C; --q: #96690C; }
+.t-mint { --p: #A9DDCF; --q: #2B7A68; } .t-blue { --p: #AFCBF0; --q: #3566A8; } .t-lilac { --p: #CDBCF5; --q: #6A4FBF; } .t-grey { --p: #CFC9D6; --q: #5A5266; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 12px 2px; }
+.pbtn { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 4px 1px 2px; border-radius: 18px; color: var(--ink2); position: relative; }
+.pbtn .pl { width: 100%; font-size: 12px; line-height: 1.2; font-weight: 500; text-align: center; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
+.pbtn .prl { transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s; }
+.pbtn[aria-pressed="false"] .prl { background: radial-gradient(circle at 33% 26%, #fff 0, color-mix(in srgb, var(--p) 14%, #fff) 45%, color-mix(in srgb, var(--p) 48%, #fff) 100%); box-shadow: inset -2px -3px 6px color-mix(in srgb, var(--q) 12%, transparent), 0 3px 8px rgba(80, 50, 90, .1); }
+.pbtn[aria-pressed="true"] { color: var(--ink); }
+.pbtn[aria-pressed="true"] .pl { font-weight: 650; }
+.pbtn[aria-pressed="true"] .prl { transform: scale(1.06); box-shadow: inset -2px -3px 7px color-mix(in srgb, var(--q) 30%, transparent), 0 0 0 2.5px var(--lilac), 0 6px 14px color-mix(in srgb, var(--q) 30%, transparent); }
+.pbtn:active .prl { transform: scale(.94); }
+.pbtn.hi .prl { box-shadow: inset -2px -3px 7px color-mix(in srgb, var(--q) 30%, transparent), 0 0 0 2.5px var(--lilac), 0 0 0 5.5px color-mix(in srgb, var(--rose) 75%, transparent); }
+.pbtn .hi-b { position: absolute; top: 0; left: calc(50% + 10px); min-width: 22px; padding: 1px 4px; border-radius: 10px; font-size: 11px; line-height: 16px; font-weight: 800; color: #fff; background: #A83A5C; box-shadow: 0 0 0 2px var(--bg); }
+.pbtn.more .prl { background: transparent; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--lilac) 50%, transparent); color: var(--lilac-tx); } .pbtn.more .prl svg { width: 20px; height: 20px; } .pbtn.more .pl { color: var(--lilac-tx); font-weight: 600; }
+[data-theme="dark"] .pbtn[aria-pressed="false"] .prl { background: radial-gradient(circle at 33% 26%, color-mix(in srgb, var(--p) 50%, #fff) 0, color-mix(in srgb, var(--p) 62%, #3a3344) 50%, color-mix(in srgb, var(--p) 40%, #2a2433) 100%); color: #1d1724; box-shadow: inset -2px -3px 6px rgba(0, 0, 0, .25); }
+[data-theme="dark"] .pbtn[aria-pressed="true"] .prl { box-shadow: inset -2px -3px 7px color-mix(in srgb, var(--q) 30%, transparent), 0 0 0 2.5px var(--bg), 0 0 0 5px var(--lilac); }
+.chip .prl { margin-left: -4px; box-shadow: inset -1px -1px 3px color-mix(in srgb, var(--q) 26%, transparent); }
+@media (forced-colors: active) { .prl { border: 1px solid; } .pbtn[aria-pressed="true"] .prl { outline: 3px solid Highlight; } }
+@media (prefers-reduced-motion: reduce) { .pbtn .prl { transition: none; } }
+/* Le calendrier en perles : l'humeur ou le signe du jour, à la place du rond. */
+.cd.per { align-content: center; gap: 1px; font-size: 10px; line-height: 1; color: var(--ink2); overflow: visible; }
+.cd.per.bleed.dim { background: none; color: var(--rose-tx); font-weight: 700; }
+.mcount { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 2px; font-size: 13px; color: var(--ink2); }
+.mcount span { display: inline-flex; align-items: center; gap: 6px; } .mcount .prl { box-shadow: inset -1px -1px 3px color-mix(in srgb, var(--q) 26%, transparent); } .mcount b { color: var(--ink); font-weight: 700; }
+.ymg i.mo { background: color-mix(in srgb, var(--p) 78%, var(--q)); border-radius: 50%; } .ymg i.no { border-radius: 50%; }
+.ptop { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 1.2; color: var(--ink2); text-align: center; } .ptop .pl { width: 100%; hyphens: manual; overflow-wrap: anywhere; } .ptop b { font-size: 13px; font-weight: 700; color: var(--ink); }
+.wk7-n { display: flex; align-items: center; gap: 7px; } .wk7-n .prl { box-shadow: inset -1px -1px 3px color-mix(in srgb, var(--q) 26%, transparent); }
+.pbtn.pop .prl { animation: pop .32s var(--spring); }

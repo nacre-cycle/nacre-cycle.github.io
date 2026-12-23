@@ -1,5 +1,6 @@
 // Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
+import { pearlTop } from './glyphs.ts';
 import { binomTail } from './stat.ts';
 import { NOAINS } from './library.ts';
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
@@ -132,6 +133,7 @@ export function habits(s: State, a: Analysis): Habit[] {
   }
   return out.sort((x, y) => y.n - x.n);
 }
+const habitPearl = (h: Habit) => pearlTop(h.k, habitLabel(h));
 const habitLabel = (h: Habit) => esc(h.f === 'sym' ? symLabel(h.k) : moodLabel(h.k));
 /** Carte « Ces jours-ci, tu notes souvent… » dans les 5 jours qui précèdent les règles prévues. */
 export function habitsSoon(s: State, a: Analysis): string {
@@ -148,7 +150,7 @@ export function habitsCard(s: State, a: Analysis): string {
   if (!hs.length) return '';
   const line = (ph: Phase, title: string) => {
     const l = hs.filter((h) => h.phase === ph).slice(0, 6);
-    return l.length ? `<p class="small" style="margin:10px 0 6px">${title}</p><div class="chips">${l.map((h) => `<span class="chip">${habitLabel(h)}</span>`).join('')}</div>` : '';
+    return l.length ? `<p class="small" style="margin:10px 0 6px">${title}</p><div class="pgrid">${l.map(habitPearl).join('')}</div>` : '';
   };
   return `<section class="card glass"><h3>${t('Tes habitudes')}</h3><p class="small" style="margin:4px 0 0">${t('Ce qui revient souvent au même moment de tes cycles (sur tes derniers cycles complets).')}</p>
     ${line('pre', t('Dans les 5 jours avant tes règles'))}${line('period', t('Pendant tes règles'))}</section>`;
@@ -206,7 +208,7 @@ sheetView('year', (sh) => {
     ${big(st.logged, tn(st.logged, 'jour noté', 'jours notés'))}
   </div>
   ${st.min !== null ? `<p class="muted" style="margin-top:12px">${t('Ton cycle le plus court a duré {a} jours, le plus long {b} jours.', { a: st.min, b: st.max! })}</p>` : ''}
-  ${st.sym.length ? `<h3>${t('Ce que tu as noté le plus')}</h3><div class="chips">${st.sym.map(([k, n]) => `<span class="chip">${esc(symLabel(k))} · ${n}</span>`).join('')}</div>` : ''}
+  ${st.sym.length ? `<h3>${t('Ce que tu as noté le plus')}</h3><div class="pgrid">${st.sym.map(([k, n]) => pearlTop(k, esc(symLabel(k)), n)).join('')}</div>` : ''}
   ${st.mood.length ? `<p class="muted" style="margin-top:12px">${t('Humeur la plus notée : {m}.', { m: esc(moodLabel(st.mood[0][0])) })}</p>` : ''}
   <p class="small" style="margin-top:14px">${t('Merci de prendre soin de toi. Ce résumé reste sur ton téléphone.')}</p>
   <button class="btn soft" data-a="year-share" data-y="${y}">${icon('share', 18)} ${t('Partager une image')}</button>

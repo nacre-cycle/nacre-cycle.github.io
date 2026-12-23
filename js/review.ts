@@ -1,5 +1,6 @@
 // Bilan du cycle (Nacre+) et compléments du rapport santé (0.20.0, nuit du 2026-12-21).
 // Tout est calculé sur le téléphone à partir des saisies ; rien n'est envoyé.
+import { pearlTop } from './glyphs.ts';
 import { S, on, sheetView, commit } from './app.ts';
 import { addDays, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
@@ -65,7 +66,7 @@ function reviewHtml(s: State, idx: number) {
   return `<p class="muted" style="margin-top:4px">${t('Du {a} au {b}', { a: fmtDMs(c.start), b: fmtDMs(addDays(c.next, -1)) })} · ${tn(cur.logged, '{n} jour noté', '{n} jours notés')}</p>
   <div class="stats" style="margin-top:12px">${tiles.map(([v, l]) => `<div class="stat glass"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
   ${changes.length ? `<section class="card glass" style="margin-top:12px"><h3>${t('Ce qui a changé')}</h3><ul class="rvl">${changes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
-  ${sy.length ? `<section class="card glass"><h3>${t('Ce qui est revenu le plus')}</h3><div class="chips" style="margin-top:8px">${sy.map(([k, n]) => `<span class="chip sm">${esc(symLabel(k))} · ${n}</span>`).join('')}${mo.map(([k, n]) => `<span class="chip sm">${esc(moodLabel(k))} · ${n}</span>`).join('')}</div></section>` : ''}
+  ${sy.length ? `<section class="card glass"><h3>${t('Ce qui est revenu le plus')}</h3><div class="pgrid" style="margin-top:10px">${sy.map(([k, n]) => pearlTop(k, esc(symLabel(k)), n)).join('')}${mo.map(([k, n]) => pearlTop(k, esc(moodLabel(k)), n)).join('')}</div></section>` : ''}
   ${c.flagged ? `<p class="small">${t('Ce cycle a une durée inhabituelle : une saisie a peut-être été oubliée.')}</p>` : ''}`;
 }
 
