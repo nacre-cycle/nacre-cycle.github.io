@@ -23,6 +23,8 @@ import { reportPms } from './pms.ts';
 import { reportPoints } from './learn.ts';
 import { reportTreat } from './treat.ts';
 import { reportBp } from './bp.ts';
+import { reportTtc, repSexHtml, repSexOff } from './ttc.ts';
+import { reportPeri } from './peri.ts';
 import { reportPain } from './pain.ts';
 import { reportTemp } from './temps.ts';
 
@@ -196,16 +198,17 @@ export function reportHtml() {
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportBp()}${reportPoints()}${reportQuestions()}
+  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
-sheetView('report', () => `<h2>${t('Rapport pour ma consultation')}</h2>
+sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>
   <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
   <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<div class="rep-tab" tabindex="0"><table>').replace(/<\/table>/g, '</table></div>')}</div>
+  ${repSexHtml(S.state)}
   ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles, symptômes selon le moment du cycle et courbe de température inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle, température')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   <button class="btn" data-a="pdf-report">${icon('share', 20)} ${t('Partager en PDF')}</button>
   <button class="btn soft" data-a="print-report">${icon('print', 20)} ${t('Imprimer')}</button>
-  <p class="small">${t('Le PDF n\'est pas chiffré : partage-le seulement avec une personne de confiance.')}</p>`);
+  <p class="small">${t('Le PDF n\'est pas chiffré : partage-le seulement avec une personne de confiance.')}</p>`; });
 on('pdf-report', async () => { try { await (await import('./reportpdf.ts')).sharePdf(); } catch { toast(t('Le PDF n\'a pas pu être créé. Essaie « Imprimer ».')); } });
 on('print-report', () => {
   let el = document.getElementById('print');

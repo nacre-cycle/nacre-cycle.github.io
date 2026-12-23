@@ -2,7 +2,10 @@
 // Pas de « stade » ni de score : seul un ou une professionnelle peut situer la transition. Repères : NHS, OMS (ménopause = 12 mois sans règles).
 import { S, sheetView } from './app.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtMon, fmtShort } from './i18n.ts';
+import { t, tn, fmtMon, fmtMY, fmtShort } from './i18n.ts';
+import { esc } from './core.ts';
+import type { State } from './model.ts';
+import type { Analysis } from './cycles.ts';
 import { periSummary, type Peri, type PeriMonth } from './perisum.ts';
 
 /** Douze segments, un par mois sans règles. */
@@ -38,3 +41,12 @@ sheetView('perilog', () => {
       <div class="row" style="gap:16px;margin-top:4px"><button class="link" data-a="art-open" data-page="menopause">${t('Lire l\'article')}</button><button class="link" data-a="open" data-sheet="report">${t('Préparer le rapport')}</button></div></section>
     <button class="btn" data-a="open" data-sheet="day" data-date="${S.a.today}">${icon('plus', 20)} ${t('Noter aujourd\'hui')}</button>`;
 });
+
+/** Rapport de consultation : bouffées de chaleur, sueurs, sommeil et humeur, mois par mois, avec le début des traitements notés. */
+export function reportPeri(s: State, a: Analysis): string {
+  if (s.profile.mode !== 'perimenopause') return '';
+  const began = (m: string) => (s.settings.treat || []).filter((x) => x.from.slice(0, 7) === m).map((x) => esc(x.name)).join(', ');
+  const rows = periSummary(s, a, 6).rows.filter((r) => r.logged || began(r.m));
+  if (!rows.some((r) => r.hot || r.night || r.sleep || r.mood)) return '';
+  return `<h2>${t('Signes de la périménopause, en jours par mois')}</h2><table><thead><tr><th>${t('Mois')}</th><th>${t('Bouffées de chaleur')}</th><th>${t('Sueurs nocturnes')}</th><th>${t('Mauvais sommeil')}</th><th>${t('Humeur difficile')}</th><th>${t('Jours notés')}</th></tr></thead><tbody>${rows.reverse().map((r) => `<tr><td>${fmtMY(r.m + '-01')}${began(r.m) ? ` (${t('début : {x}', { x: began(r.m) })})` : ''}</td><td>${r.hot}</td><td>${r.night}</td><td>${r.sleep}</td><td>${r.mood}</td><td>${r.logged}</td></tr>`).join('')}</tbody></table>`;
+}

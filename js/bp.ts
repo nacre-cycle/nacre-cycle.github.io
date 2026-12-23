@@ -7,6 +7,8 @@ import { telBtns } from './tel.ts';
 import { srcHtml } from './content.ts';
 import type { Day, State } from './model.ts';
 
+/** Date et heure du téléphone, au format du champ (« 2026-12-22T08:30 »). */
+const isoLocal = (ms: number) => { const d = new Date(ms), z = (n: number) => String(n).padStart(2, '0'); return `${String(d.getFullYear()).padStart(4, '0')}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 export interface Bp { t: number; s: number; d: number; p?: number }
 /** « 12/8 » et « 120/80 » disent la même chose ; une saisie impossible est refusée. */
 export function readBp(hi: string, lo: string): { s: number; d: number } | null {
@@ -55,16 +57,25 @@ export function bpMean(xs: Bp[]): { s: number; d: number; n: number } | null {
 function chart(xs: (Bp & { day: string })[], nb: boolean): string {
   const ys = [...xs].reverse(), W = 300, H = 130, from = ys[0].t, span = Math.max(1, ys[ys.length - 1].t - from), hi = Math.max(...ys.map((x) => x.s), 150), lo = Math.min(...ys.map((x) => x.d), 60);
   const X = (ms: number) => 12 + ((ms - from) / span) * (W - 24), Y = (v: number) => 12 + ((hi - v) / (hi - lo)) * (H - 34), lim: number[] = nb ? [140, 90] : home();
+  const x1 = 18 + 6 * Math.max(t('Haut').length, t('Bas').length); // la ligne de repère commence après l'étiquette
   const row = (k: 's' | 'd', c: string) => `<path d="${ys.map((x, i) => `${i ? 'L' : 'M'}${X(x.t).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2"${k === 'd' ? ' stroke-dasharray="5 3"' : ''}/><text x="12" y="${(Y(ys[0][k]) - 7).toFixed(1)}" font-size="10" fill="var(--ink2)">${k === 's' ? t('Haut') : t('Bas')}</text>${ys.map((x) => `<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x[k]).toFixed(1)}" r="2.6" fill="${c}"/>`).join('')}`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de tension')} : ${tn(ys.length, '{n} mesure', '{n} mesures')}, ${fmtDM(ys[0].day)} – ${fmtDM(ys[ys.length - 1].day)}. ${t('Dernière : {v}. La plus haute : {w}.', { v: val(ys[ys.length - 1]), w: val(ys.reduce((a, x) => (x.s > a.s ? x : a))) })}">${lim.map((v) => `<line x1="12" x2="${W - 12}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 4" opacity=".6"/><text x="${W - 12}" y="${(Y(v) - 3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${v}</text>`).join('')}${row('s', 'var(--rose)')}${row('d', 'var(--lilac)')}<text x="12" y="${H - 4}" font-size="10" fill="var(--ink3)">${fmtDM(ys[0].day)}</text><text x="${W - 12}" y="${H - 4}" font-size="10" text-anchor="end" fill="var(--ink3)">${fmtDM(ys[ys.length - 1].day)}</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de tension')} : ${tn(ys.length, '{n} mesure', '{n} mesures')}, ${fmtDM(ys[0].day)} – ${fmtDM(ys[ys.length - 1].day)}. ${t('Dernière : {v}. La plus haute : {w}.', { v: val(ys[ys.length - 1]), w: val(ys.reduce((a, x) => (x.s > a.s ? x : a))) })}">${lim.map((v) => `<line x1="${x1}" x2="${W - 12}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 4" opacity=".6"/><text x="${W - 12}" y="${(Y(v) - 3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${v}</text>`).join('')}${row('s', 'var(--rose)')}${row('d', 'var(--lilac)')}<text x="12" y="${H - 4}" font-size="10" fill="var(--ink3)">${fmtDM(ys[0].day)}</text><text x="${W - 12}" y="${H - 4}" font-size="10" text-anchor="end" fill="var(--ink3)">${fmtDM(ys[ys.length - 1].day)}</text></svg>`;
+}
+/** Une mesure haute saisie après coup : dite tout de suite, même si une mesure plus récente est bonne. */
+function pastHigh(s: State, x: (Bp & { day: string }) | undefined, all: (Bp & { day: string })[]): string {
+  if (!x || Date.now() - x.t < 864e5 || !['sos', 'call', 'again', 'high2'].includes(bpLevel(x, nearBirth(s, x.day)))) return '';
+  if (diff(x.day, today()) <= 7 || nearBirth(s)) return `<p class="small" style="margin:12px 2px 0"><b>${t('Mesure du {d}', { d: fmtDMs(x.day) })}</b> · ${t('Remesure aussi maintenant.')}</p>${verdict(s, x, all.filter((y) => y.t <= x.t))}`;
+  return `<section class="card glass alert bpv" data-say><p class="bpn">${val(x)}</p><h3>${t('Cette mesure était haute')}</h3><p class="muted" style="margin:0 0 10px">${t('Remesure ta tension aujourd\'hui, et montre ce chiffre à la personne qui te suit.')}</p></section>`;
 }
 sheetView('bp', (sh) => {
   const s = S.state, all = bpAll(s), last = all[0], fresh = last && Date.now() - last.t < 864e5, nb = nearBirth(s), week = all.filter((x) => diff(x.day, today()) < 7), m = bpMean(week), show = all.slice(0, sh.all ? 200 : 6);
-  const f = (id: string, k: string, label: string, ph: string) => `<label class="lab" for="${id}">${label}<input class="field" id="${id}" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="${ph}" value="${esc(sh[k] || '')}" data-in="bp-f" data-k="${k}"${sh.err && k !== 'p' ? ' aria-invalid="true" aria-describedby="bp-e"' : ''}></label>`;
+  const f = (id: string, k: string, label: string, ph: string) => `<label class="lab" for="${id}">${label}<input class="field" id="${id}" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="${ph}" value="${esc(sh[k] || '')}" data-in="bp-f" data-k="${k}"${sh.err && !sh.errAt && k !== 'p' ? ' aria-invalid="true" aria-describedby="bp-e"' : ''}></label>`;
   return `<h2>${t('Ma tension')}</h2><p class="muted">${t('Note tes mesures et montre-les en consultation. Nacre ne pose pas de diagnostic.')}</p>
     <div class="bpf">${f('bp-s', 's', t('Haut'), '120')}${f('bp-d', 'd', t('Bas'), '80')}${f('bp-p', 'p', t('Pouls'), '–')}</div>
     ${sh.err ? `<p class="small" id="bp-e" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
+    <details class="hmore"><summary>${t('Mesure prise plus tôt ?')}</summary><input class="field" type="datetime-local" id="bp-at" max="${isoLocal(Date.now())}" value="${esc(sh.at || '')}" data-in="bp-f" data-k="at" aria-label="${t('Date et heure de la mesure')}"${sh.errAt ? ' aria-invalid="true" aria-describedby="bp-e"' : ''} style="margin:4px 0 12px"></details>
     <button class="btn" data-a="bp-add">${t('Noter la mesure')}</button>
+    ${sh.last ? pastHigh(s, all.find((x) => x.t === sh.last), all) : ''}
     ${fresh ? verdict(s, last, all) : ''}
     ${m ? `<section class="card glass"><h3>${t('Moyenne sur 7 jours')}</h3><p class="bpn">${val(m)}</p><p class="small" style="margin:0">${tn(m.n, 'Sur {n} mesure.', 'Sur {n} mesures.')} ${!nb && !(fresh && bpLevel(last, false) === 'again') && (m.s >= home()[0] || m.d >= home()[1]) ? t('Le repère à la maison est {v} : prends rendez-vous.', { v: home().join('/') }) : nb && (m.s >= home()[0] || m.d >= home()[1]) ? t('Cette semaine, montre cette moyenne à la personne qui te suit.') : ''}</p></section>` : ''}
     ${all.length > 1 ? `<section class="card glass"><h3>${t('Courbe')}</h3>${chart(all.slice(0, 60), nb)}</section>` : ''}
@@ -75,9 +86,15 @@ const cur = () => S.sheets[S.sheets.length - 1];
 onInput('bp-f', (el) => { cur()[el.dataset.k!] = (el as HTMLInputElement).value; });
 on('bp-add', () => {
   const sh = cur(), pair = String(sh.s || '').match(/^\s*([\d.,]+)\s*[/ -]\s*([\d.,]+)\s*$/), r = pair && !sh.d ? readBp(pair[1], pair[2]) : readBp(sh.s || '', sh.d || ''), p = Math.round(Number(sh.p));
+  sh.errAt = false;
   if (!r) { sh.err = t('Écris les deux chiffres, par exemple 120 et 80 (ou 12 et 8).'); render(); return; }
-  sh.err = sh.s = sh.d = sh.p = '';
-  add(r, p >= 30 && p <= 220 ? p : undefined);
+  // Date tapée sans l'heure : le champ rend une valeur vide, ce n'est pas « maintenant ».
+  if (!sh.at && (document.getElementById('bp-at') as HTMLInputElement | null)?.validity?.badInput) { sh.errAt = true; sh.err = t('Complète la date et l\'heure de la mesure.'); render(); return; }
+  const at = freeAt(sh.at ? new Date(sh.at).getTime() : Date.now()), ok = Number.isFinite(at) && at <= Date.now() + 6e4 && at > Date.now() - 367 * 864e5 && isoLocal(at).slice(0, 10) >= addDays(today(), -365);
+  if (!ok) { sh.errAt = true; sh.err = t('Vérifie la date : elle doit être passée, et de moins d\'un an.'); render(); return; }
+  sh.err = sh.s = sh.d = sh.p = sh.at = '';
+  sh.last = at;
+  add(r, p >= 30 && p <= 220 ? p : undefined, at);
   toast(t('C\'est noté.'));
 });
 on('bp-all', () => { cur().all = true; render(); });
@@ -87,7 +104,9 @@ on('bp-del', (el) => undoable(t('Mesure supprimée.'), (s) => {
   if (!d.bp.length) delete d.bp;
   if (Object.keys(d).some((q) => q !== 'u')) s.days[k] = d; else delete s.days[k];
 }));
-const add = (r: { s: number; d: number }, p?: number) => commit((s) => { const T = today(), d: Day = { ...(s.days[T] || {}) }; d.bp = [...(d.bp || []), { t: Date.now(), ...r, ...(p ? { p } : {}) }]; d.u = Date.now(); s.days[T] = d; });
+/** L'heure sert d'identifiant : deux mesures de la même minute sont décalées d'une seconde. */
+const freeAt = (at: number) => { const T = isoLocal(at).slice(0, 10), used = new Set((S.state.days[T]?.bp || []).map((x) => x.t)); while (used.has(at)) at += 1000; return at; };
+const add = (r: { s: number; d: number }, p?: number, at = Date.now()) => commit((s) => { const T = isoLocal(at).slice(0, 10), d: Day = { ...(s.days[T] || {}) }; d.bp = [...(d.bp || []), { t: at, ...r, ...(p ? { p } : {}) }].sort((x, y) => x.t - y.t); d.u = Date.now(); s.days[T] = d; });
 /** Dans « Dis-le » : la même réponse que la fiche, et un bouton pour noter la mesure. */
 export function bpSay(r: { s: number; d: number }, said: '' | 'preg' | 'post' = ''): string {
   const x = { t: Date.now(), ...r, day: today() };

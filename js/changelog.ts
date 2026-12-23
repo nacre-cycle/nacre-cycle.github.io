@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.104', [
+    t('Un rapport de consultation plus utile selon ta situation : tests d\'ovulation par cycle, signes de la périménopause mois par mois, tension en premier.'),
+    t('Mes traitements : certains jours du mois. Ma tension : une mesure prise plus tôt se note à la bonne heure.'),
+  ]],
   ['0.103', [
     t('Tous les textes de santé relus ensemble : mêmes repères partout, et l\'urgence annoncée au même moment sur chaque écran.'),
     t('Nacre se lit mieux avec un lecteur d\'écran, et ses boutons sont plus faciles à voir et à toucher.'),

@@ -210,6 +210,8 @@ export function defaultState(lang = 'fr'): State {
   };
 }
 
+/** Deux jours du mois, de 1 à 31. */
+const okMd = (m: any) => Array.isArray(m) && m.length === 2 && m.every((n: any) => Number.isInteger(n) && n >= 1 && n <= 31);
 /** Complète un état ancien ou importé avec les valeurs par défaut (jamais de champ manquant). */
 export function normalize(s: any): State {
   const d = defaultState(s?.settings?.lang);
@@ -235,7 +237,7 @@ export function normalize(s: any): State {
   if (st.prodT !== undefined && !(obj(st.prodT) && ['pad', 'tampon', 'cup', 'underwear', 'disc', 'liner'].includes(st.prodT.k) && okMs(st.prodT.at) && st.prodT.h > 0 && st.prodT.h <= 24)) delete st.prodT;
   if (st.babyRun !== undefined && !(obj(st.babyRun) && ['l', 'r', 'sleep'].includes(st.babyRun.k) && okMs(st.babyRun.t))) delete st.babyRun;
   if (st.ttc !== undefined && !(str(st.ttc) && /^\d{4}-(0[1-9]|1[0-2])$/.test(st.ttc))) delete st.ttc;
-  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
+  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, md: okMd(x.md) ? x.md : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(okMd(p.md) ? { md: p.md } : {}), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
   if (st.examOff !== undefined && !str(st.examOff)) delete st.examOff;
   if (st.exams !== undefined) st.exams = obj(st.exams) ? Object.fromEntries(Object.entries(st.exams).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && str(v) && /^\d{4}-(0[1-9]|1[0-2])$/.test(v as string))) : {};
   if (st.points !== undefined) st.points = obj(st.points) ? Object.fromEntries(Object.entries(st.points).filter(([k, v]: any) => /^[\w-]{1,40}$/.test(k) && obj(v) && isIso(v.at)).map(([k, v]: any) => [k, { at: v.at, yes: nums(v.yes), ...(v.un > 0 && v.un < 100 ? { un: v.un } : {}) }])) : {};

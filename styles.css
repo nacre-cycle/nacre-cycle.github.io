@@ -1168,3 +1168,4 @@ body.veiled #app { visibility: hidden; }
 .ttcs i.p { border-top: 3px solid var(--rose); } .ttcs i.f { border-bottom: 3px solid var(--lilac); } .ttcs b.l, .ttcl b.l { border-radius: 1px; background: var(--amber-tx); } .ttcs b.m, .ttcl b.m { border-radius: 1px; transform: rotate(45deg); background: var(--mint-tx); } .ttcs b.h, .ttcl b.h { background: var(--rose-tx); }
 .ttcl b.kp, .ttcl b.kf { width: 12px; height: 4px; border-radius: 2px; } .ttcl b.kp { background: var(--rose); } .ttcl b.kf { background: var(--lilac); }
 [data-theme="dark"] { --ink3: #BBB2C7; --rose-tx: color-mix(in srgb, var(--rose) 86%, #fff); --danger: #FF9EB2; } /* textes discrets lisibles même sur un halo (0.103) */
+.trmd { gap: 14px; } .trmd label { display: flex; align-items: center; gap: 8px; flex: 1; font-size: 14px; } .trmd .field { min-width: 0; text-align: center; }

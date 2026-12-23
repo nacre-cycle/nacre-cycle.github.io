@@ -1,8 +1,8 @@
 // « Mes essais » (0.102, gratuit) : le cycle en cours vu pour une grossesse souhaitée. Des repères, jamais un reproche ni une promesse.
-import { S, on, onInput, sheetView, commit } from './app.ts';
+import { S, on, onInput, onLock, render, sheetView, commit } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtMY, fmtRange } from './i18n.ts';
+import { t, tn, fmtDM, fmtMY, fmtRange, fmtShort } from './i18n.ts';
 import { getAge, type Analysis } from './cycles.ts';
 import { ovuKnown } from './when.ts';
 import { articleTitle } from './library.ts';
@@ -54,3 +54,25 @@ on('ttc-clear', () => commit((s) => { delete s.settings.ttc; }));
 /** Carte de l'accueil en mode conception. */
 export const ttcCard = (s: State, a: Analysis): string => (s.profile.mode === 'conception' && !a.ptest
   ? `<button class="card glass selfcare" data-a="open" data-sheet="ttc"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes essais')}</b><small>${whenToAsk(s, a.today) === 'now' ? t('C\'est le bon moment pour demander un bilan') : s.settings.ttc ? t('Depuis {d}', { d: fmtMY(s.settings.ttc + '-01') }) : t('Ce cycle, en un coup d\'œil')}</small></span>${icon('chev', 18, 'chev')}</button>` : '');
+
+/** Les rapports sexuels n'entrent dans le rapport de consultation que si la personne le demande. */
+let withSex = false;
+onLock(() => { withSex = false; });
+/** À chaque ouverture du rapport, le choix repart de zéro. */
+export const repSexOff = () => { withSex = false; };
+on('rep-sex', () => { withSex = !withSex; render(); });
+const canSex = (s: State) => s.profile.mode === 'conception' && s.settings.show.sex && Object.values(s.days).some((d) => d.sex === 'unprotected');
+export const repSexHtml = (s: State): string => (canSex(s) ? `<div class="chips" style="margin:12px 0 0"><button class="chip" data-a="rep-sex" aria-pressed="${withSex}">${t('Inclure mes rapports notés')}</button></div>` : '');
+/** Rapport de consultation, en essayant d'avoir un bébé : ce que la personne qui consulte demande en premier. `a` : l'analyse du rapport, sans grossesse perdue. */
+export function reportTtc(s: State, a: Analysis): string {
+  if (s.profile.mode !== 'conception') return '';
+  const sexToo = withSex && canSex(s), last = a.periods[a.periods.length - 1]?.start;
+  const now = last && last === S.a.lastStart && (S.a.next || S.a.inPeriod) && !a.cycles.some((c) => c.start === last) ? [{ start: last, next: addDays(a.today, 1), len: t('en cours') }] : [];
+  const cs = [...a.cycles.filter((c) => !c.horm).slice(-6).map((c) => ({ start: c.start, next: c.next, len: `${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}` })), ...now].map((c) => {
+    let sex = 0, lh = '', egg = 0;
+    for (let d = c.start; d < c.next; d = addDays(d, 1)) { if (had(s, d)) sex++; if (s.days[d]?.lh === 'pos' && !lh) lh = d; if (s.days[d]?.mucus === 'eggwhite' || s.days[d]?.mucus === 'watery') egg++; }
+    return { c, sex, lh, egg };
+  });
+  if (!cs.some((x) => (sexToo && x.sex) || x.lh || x.egg)) return '';
+  return `<h2>${t('Essais de grossesse')}</h2><table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Test d\'ovulation positif')}</th><th>${t('Glaire fertile (jours)')}</th>${sexToo ? `<th>${t('Rapports non protégés (jours)')}</th>` : ''}</tr></thead><tbody>${cs.reverse().map((x) => `<tr><td>${fmtShort(x.c.start)}</td><td>${x.c.len}</td><td>${x.lh ? t('jour {n}', { n: diff(x.c.start, x.lh) + 1 }) : '–'}</td><td>${x.egg || '–'}</td>${sexToo ? `<td>${x.sex || '–'}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+}

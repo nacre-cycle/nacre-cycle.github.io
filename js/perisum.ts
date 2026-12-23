@@ -23,11 +23,11 @@ export function periSummary(s: State, a: Analysis, n = 6): Peri {
     const r = at[d.slice(0, 7)];
     if (!r || d > a.today) continue;
     const x = s.days[d];
-    r.logged++;
+    if (x.flow || x.hot || x.night || x.sleep || x.sym?.length || x.mood?.length) r.logged++; // une tension seule n'est pas un jour de suivi des signes
     if (x.hot || x.sym?.includes('hotflash')) r.hot++;
     if (x.night) r.night++;
     if (x.sleep === 1 || x.sym?.includes('insomnia')) r.sleep++;
-    if (x.mood?.some((k) => HARD_MOODS.includes(k))) r.mood++;
+    if (x.mood?.some((k) => k !== 'dark' && HARD_MOODS.includes(k))) r.mood++;
   }
   const months = end ? monthsBetween(end, a.today) : 0;
   const gaps = a.cycles.filter((c) => !c.excluded).slice(-6).map((c) => c.length);
