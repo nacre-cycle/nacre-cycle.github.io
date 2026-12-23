@@ -51,7 +51,7 @@ const KIND_TEXT = (): Record<Kind, string> => ({
   luteal: t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
   none: '',
 });
-const DOT: Record<Kind, string> = { period: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: '#B8AACB', luteal: '#D9A99A', none: '#B8AACB' };
+const DOT: Record<Kind, string> = { period: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: 'var(--dot0)', luteal: 'var(--dot0)', none: 'var(--dot0)' }; // jours ordinaires : gris neutre, pour ne pas passer pour la fenêtre fertile
 
 /* ---------- Modèle : les jours du cycle en cours, dans le même ordre que le cercle ---------- */
 interface Model { dates: string[]; kinds: Kind[]; todayIdx: number }

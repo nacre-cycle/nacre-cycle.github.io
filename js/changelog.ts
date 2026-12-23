@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.110', [
+    t('Enceinte, Nacre répond aussi sur ton terme et ton bébé. Tes rendez-vous se prévoient depuis le calendrier.'),
+    t('Dans l\'Historique : tes cycles qui varient plus qu\'avant, les dates de chaque signe, et la couleur de chaque humeur.'),
+  ]],
   ['0.109', [
     t('Dans la fiche du jour, l\'énergie et le sommeil se notent en perles, et le menu du haut mène à toutes les rubriques.'),
     t('Grossesse : la taille de ton bébé est dessinée à l\'échelle. Tes moments prévus sont marqués d\'un losange sur le calendrier.'),

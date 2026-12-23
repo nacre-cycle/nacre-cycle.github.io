@@ -25,4 +25,12 @@ export function necklace(from: string, next: string): string {
   const say = t('Ton cycle en perles : {a}, {b}.', { a: tn(bled, '{n} jour de règles', '{n} jours de règles'), b: tn(mood, '{n} jour avec une humeur notée', '{n} jours avec une humeur notée') });
   return `<svg class="nk" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(say)}"><defs>${Object.entries(TONE).map(([k, [a, b]]) => `<radialGradient id="nk-${k}" cx=".33" cy=".27" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('')}</defs><path d="${path}" fill="none" stroke="var(--ink3)" stroke-opacity=".35" stroke-width="1.2"/>${dots}</svg>`;
 }
-export const necklaceCard = (from: string, next: string, title: string, eyebrow: string) => `<section class="card glass"><p class="eyebrow">${eyebrow}</p><h3 class="nk-h">${title}</h3>${necklace(from, next)}<p class="small" style="margin:6px 0 0">${t('Rouge : règles. Les autres couleurs suivent ton humeur. Touche une perle pour ouvrir le jour.')}</p></section>`;
+/** Sous le fil : ce que veut dire chaque couleur présente (joie et irritable partagent le jaune : les deux noms sont écrits). */
+function key(from: string): string {
+  const by: Record<string, Set<string>> = {}; let bled = false;
+  for (let d = from; d <= today(); d = addDays(d, 1)) { const x = S.state.days[d]; if (x?.flow && BLEED.includes(x.flow)) { bled = true; continue; } const m = shownMood(x?.mood)[0]; if (m) (by[tintOf(m)] ??= new Set()).add(moodLabel(m)); }
+  const it = (c: string, label: string) => `<span><i style="background:radial-gradient(circle at 33% 27%, #fff, ${TONE[c][0]} 45%, ${TONE[c][1]})"></i>${esc(label)}</span>`;
+  const rows = [...(bled ? [it('red', [t('Règles'), ...(by.red || [])].join(', '))] : by.red ? [it('red', [...by.red].join(', '))] : []), ...Object.keys(by).filter((k) => k !== 'red').map((k) => it(k, [...by[k]].join(', ')))];
+  return rows.length ? `<div class="nk-k">${rows.join('')}</div>` : '';
+}
+export const necklaceCard = (from: string, next: string, title: string, eyebrow: string) => `<section class="card glass"><p class="eyebrow">${eyebrow}</p><h3 class="nk-h">${title}</h3>${necklace(from, next)}${key(from)}<p class="small" style="margin:6px 0 0">${t('Touche une perle pour ouvrir le jour.')}</p></section>`;

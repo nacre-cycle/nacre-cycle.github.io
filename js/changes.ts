@@ -7,11 +7,12 @@ import { FLOW_RANK, HORMONAL, shownMood, type State } from './model.ts';
 import { fisher, welch } from './stat.ts';
 
 export interface Change {
-  k: 'len' | 'plen' | 'pain' | 'flow' | 'sym';
+  k: 'len' | 'plen' | 'pain' | 'flow' | 'sym' | 'vary';
   up: boolean;
   a: number; b: number; // maintenant, avant : moyenne en jours, ou nombre de cycles
   na: number; nb: number; // sur combien de cycles
   id?: string; // 's:crampes' ou 'm:triste'
+  c?: number; d?: number; // « vary » : le plus court et le plus long, avant
   w: number; // plus c'est grand, plus c'est net
 }
 export const NOW = 6, MIN = 10;
@@ -32,6 +33,11 @@ export function changes(s: State, a: Analysis): { list: Change[]; enough: boolea
     if (Math.abs(z) >= 3.4 && Math.abs(d) >= gap) out.push({ k, up: d > 0, a: mean(x), b: mean(y), na: now.length, nb: old.length, w: Math.abs(z) });
   };
   num('len', (c) => c.length, 2);
+  // La durée varie plus (ou moins) qu'avant : rapport des écarts, exigeant, et un écart qui se voit vraiment en jours.
+  { const x = now.map((c) => c.length), y = old.map((c) => c.length), sd = (v: number[]) => Math.sqrt(v.reduce((p, c) => p + (c - mean(v)) ** 2, 0) / (v.length - 1)), sx = Math.max(1.5, sd(x)), sy = Math.max(1.5, sd(y)), rx = Math.max(...x) - Math.min(...x), ry = Math.max(...y) - Math.min(...y);
+    if (!out.length && y.length >= 5) { const up = sx > sy, f = up ? (sx / sy) ** 2 : (sy / sx) ** 2; // Un seul cycle à part (fatigue, voyage) ne suffit pas : l'écart doit tenir sans lui.
+      const trim = (v: number[]) => { const m = mean(v), k = v.reduce((p, c, i) => (Math.abs(c - m) > Math.abs(v[p] - m) ? i : p), 0); return v.filter((_, i) => i !== k); }, tx = Math.max(1.5, sd(up ? trim(x) : x)), ty = Math.max(1.5, sd(up ? y : trim(y))), hold = (up ? tx / ty : ty / tx) ** 2 >= 3;
+      if (f >= 7 && hold && Math.abs(rx - ry) >= 6 && Math.max(rx, ry) >= 9) out.push({ k: 'vary', up, a: Math.min(...x), b: Math.max(...x), na: now.length, nb: old.length, w: 3.5, c: Math.min(...y), d: Math.max(...y) }); } }
   // Un jour de règles noté seul, sans la suite, ne dit rien de leur durée.
   const long = (c: Cycle) => c.period.len > 1;
   if (now.every((c) => long(c) && real(c)) && old.every((c) => long(c) && real(c))) num('plen', (c) => c.period.len, 1);

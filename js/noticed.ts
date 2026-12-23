@@ -19,18 +19,21 @@ export function changeText(c: Change): [string, string] {
   const often = t('{a} fois sur {n}, contre {b} sur {m} avant.', { a: c.a, n: c.na, b: c.b, m: c.nb });
   if (c.k === 'len') return [c.up ? t('Tes cycles s\'allongent') : t('Tes cycles raccourcissent'), t('{a} jours en moyenne sur les {n} derniers, {b} avant.', { a: one(c.a), n: c.na, b: one(c.b) })];
   if (c.k === 'plen') return [c.up ? t('Tes règles durent plus longtemps') : t('Tes règles durent moins longtemps'), t('{a} jours en moyenne sur les {n} dernières, {b} avant.', { a: one(c.a), n: c.na, b: one(c.b) })];
+  if (c.k === 'vary') return [c.up ? t('Tes cycles varient plus qu\'avant') : t('Tes cycles varient moins qu\'avant'), t('De {a} à {b} jours sur les {n} derniers, de {c} à {d} avant.', { a: c.a, b: c.b, n: c.na, c: c.c!, d: c.d! })];
   if (c.k === 'pain') return [c.up ? t('Tes règles font plus mal') : t('Tes règles font moins mal'), t('Douleur forte : {x}', { x: often })];
   if (c.k === 'flow') return [c.up ? t('Tes règles sont plus abondantes') : t('Tes règles sont moins abondantes'), t('Deux jours abondants ou plus : {x}', { x: often })];
   return [c.up ? t('{x} : plus souvent', { x: name(c.id) }) : t('{x} : moins souvent', { x: name(c.id) }), t('Dans {a} de tes {n} derniers cycles, contre {b} sur {m} avant.', { a: c.a, n: c.na, b: c.b, m: c.nb })];
 }
-const mark = (c: Change) => (c.id ? pearl(c.id.slice(2), 34) : `<span class="prl t-${c.k === 'pain' ? 'rose' : c.k === 'len' ? 'lilac' : 'red'}" style="--s:34px" aria-hidden="true">${icon(c.k === 'pain' ? 'pulse' : c.k === 'len' ? 'today' : 'drop', 18)}</span>`);
+const mark = (c: Change) => (c.id ? pearl(c.id.slice(2), 34) : `<span class="prl t-${c.k === 'pain' ? 'rose' : c.k === 'len' || c.k === 'vary' ? 'lilac' : 'red'}" style="--s:34px" aria-hidden="true">${icon(c.k === 'pain' ? 'pulse' : c.k === 'len' || c.k === 'vary' ? 'today' : 'drop', 18)}</span>`);
+/** Écart entre le plus court et le plus long, sur les cycles comparés : au-delà de 9 jours, dire « la durée ressemble à avant » contredirait le graphique. */
+const spread = (s: State, a: Analysis) => { const v = comparable(s, a).slice(-12).map((c) => c.length); return v.length ? Math.max(...v) - Math.min(...v) : 0; };
 /** En tête de l'historique, dès 10 cycles. Rien de net : on le dit aussi. */
 export function changesCard(s: State, a: Analysis): string {
   const r = changes(s, a), n = comparable(s, a).length;
   if (!r.enough) return n >= 6 ? `<section class="card glass small chg-wait">${tn(MIN - n, 'Encore {n} cycle, et Nacre te dira ce qui a changé depuis le début.', 'Encore {n} cycles, et Nacre te dira ce qui a changé depuis le début.')}</section>` : '';
-  const care = r.list.some((c) => c.up && ['pain', 'flow', 'plen'].includes(c.k)) || r.list.some((c) => c.k === 'len');
+  const care = r.list.some((c) => c.up && ['pain', 'flow', 'plen'].includes(c.k)) || r.list.some((c) => c.k === 'len' || (c.k === 'vary' && c.up));
   return `<section class="card glass chg"><p class="eyebrow">${t('Tes 6 derniers cycles, comparés à ceux d\'avant')}</p><h2>${t('Ce qui a changé')}</h2>
-    ${r.list.length ? r.list.map((c) => { const [b, x] = changeText(c); return `<div class="chg-r">${mark(c)}<p><b>${b}</b><br>${x}</p></div>`; }).join('') : `<p class="muted" style="margin:4px 0 0">${t('Rien de net : durée, douleur, flux et signes ressemblent à ceux d\'avant.')}</p>`}
+    ${r.list.length ? r.list.map((c) => { const [b, x] = changeText(c); return `<div class="chg-r">${mark(c)}<p><b>${b}</b><br>${x}</p></div>`; }).join('') : `<p class="muted" style="margin:4px 0 0">${spread(s, a) > 9 ? t('Tes cycles sont trop variables pour comparer leur durée. Pour la douleur, le flux et les signes, rien de net.') : t('Rien de net : durée, douleur, flux et signes ressemblent à ceux d\'avant.')}</p>`}
     ${care ? `<div class="row" style="gap:18px;margin-top:8px"><button class="link" data-a="open" data-sheet="report">${t('Préparer le rapport')}</button><button class="link" data-a="open" data-sheet="consult">${t('Quand consulter ?')}</button></div>` : ''}</section>`;
 }
 

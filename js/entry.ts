@@ -71,7 +71,7 @@ sheetView('day', (sh) => {
   const hi = (k: string) => !!d.symHi?.includes(k);
   // Un symptôme ou une étiquette retirés de la liste restent visibles sur les jours où ils sont notés.
   const own = (list: string[], mine: string[] = []) => [...new Set([...list, ...mine])];
-  const syms = own(symList(date), d.sym).map((k) => pearlBtn('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k))).join('');
+  const syms = own(symList(date), d.sym).filter((k) => k !== 'hotflash' || p.mode !== 'perimenopause' || !!d.sym?.includes(k)).map((k) => pearlBtn('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k))).join('');
   const moods = own(moodList(date), d.mood).map((k) => pearlBtn('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const tags = own(tagList(date), d.tags).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';

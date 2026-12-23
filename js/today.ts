@@ -311,7 +311,7 @@ screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
   const head = `<header class="top"><h1 class="sr">${t('Aujourd\'hui')}</h1>${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span><button class="iconbtn glass" data-a="open" data-sheet="say" aria-label="${t('Dis-le à Nacre')}">${icon('search', 20)}</button>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
-  const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles : {d}', { d: fmtSpan(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: fmtSpan(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
+  const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles attendues : {d}', { d: fmtSpan(a.next.from, a.next.to) }) : a.inPeriod && !a.lost && a.next && a.next.from > T ? t('Prochaines règles : {d}', { d: fmtSpan(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: fmtSpan(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod && !a.ptest
@@ -365,7 +365,7 @@ function quickCard() {
   const T = today();
   const d = S.state.days[T] || {};
   const pick = (all: string[], sel: string[] = [], n: number) => { const top = all.slice(0, n); for (const k of sel) if (!top.includes(k)) { const i = top.map((x) => sel.includes(x)).lastIndexOf(false); if (i < 0) top.push(k); else top[i] = k; } return top; }; // ce qui est noté reste visible, sans rallonger la rangée
-  const syms = pick(symList(T), d.sym, 7).map((k) => pearlBtn('q-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
+  const syms = pick(symList(T).filter((k) => k !== 'hotflash' || S.state.profile.mode !== 'perimenopause' || !!d.sym?.includes(k)), d.sym, 7).map((k) => pearlBtn('q-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
   const moods = pick(moodList(T), d.mood, 3).map((k) => pearlBtn('q-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);

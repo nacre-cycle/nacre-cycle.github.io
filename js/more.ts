@@ -3,11 +3,11 @@
 // phase du jour ; analyse par symptôme ; recherche dans les notes ; grossesse semaine par semaine ; bilan en image.
 import { binomTail } from './stat.ts';
 import { content } from './content.ts';
-import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
+import { S, on, onInput, sheetView, closeAll, commit, render, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtNum, fmtDMs, getLang } from './i18n.ts';
+import { t, tn, fmtShort, fmtNum, fmtDM, fmtDMs, getLang } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { isTeen, type Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
@@ -108,6 +108,14 @@ function allKeys(s: State): { f: F; k: string; n: number }[] {
   return Object.entries(c).sort((x, y) => y[1] - x[1]).map(([fk, n]) => { const [f, ...k] = fk.split(':'); return { f: f as F, k: k.join(':'), n }; });
 }
 const lab = (f: F, k: string) => esc(f === 'sym' ? symLabel(k) : f === 'mood' ? moodLabel(k) : k);
+/** Pendant les règles ou la semaine d'avant ? Au moins la moitié des jours, et bien plus que le hasard. '' : rien de net. */
+export function whenOf(ds: string[]): '' | 'per' | 'pre' {
+  let per = 0, pre = 0, known = 0, L = 0, P = 0;
+  for (const d of ds) { const c = S.a.cycles.find((x) => d >= x.start && d < x.next && !x.excluded); if (!c) continue; known++; L += c.length; P += c.period.len; if (d <= c.period.end) per++; else if (diff(d, c.next) <= 7) pre++; }
+  if (known < 5) return '';
+  return per / known >= 0.5 && binomTail(per, known, P / L) < 0.02 ? 'per' : pre / known >= 0.5 && binomTail(pre, known, (7 * known) / L) < 0.02 ? 'pre' : '';
+}
+export const whenText = (w: '' | 'per' | 'pre') => (w === 'per' ? t('Le plus souvent pendant tes règles.') : w === 'pre' ? t('Le plus souvent dans la semaine avant tes règles.') : '');
 sheetView('symstats', (sh) => {
   const s = S.state, a = S.a;
   const keys = allKeys(s);
@@ -142,18 +150,21 @@ sheetView('symstats', (sh) => {
   const inCycles = starts.filter((st) => { for (let x = -2; x <= 2; x++) { const d = addDays(st, mid - 1 + x); if (d <= today() && s.days[d]?.[f]?.includes(k)) return true; } return false; }).length;
   const seenIn = starts.filter((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st; x <= end; x = addDays(x, 1)) if (s.days[x]?.[f]?.includes(k)) return true; return false; }).length;
   const clear = total >= 4 && best >= total / 2 && inCycles >= 2 && inCycles >= seenIn * 0.6 && binomTail(best, total, 5 / len) < 0.01 / (len / 5);
+  const all = Object.keys(s.days).filter((d) => d >= addDays(today(), -365) && d <= today() && s.days[d][f]?.includes(k)).sort(), lastOnes = all.slice(-6).reverse();
   const toLate = a.periods.length && a.len ? Math.round(a.len) - peak + 1 : 0;
   const summary = total < 4 || seenIn < 2 ? t('Pas encore assez de jours notés pour voir un rythme.')
-    : !clear ? t('Pas de moment précis : c\'est noté à différents moments du cycle.')
+    : !clear ? whenText(whenOf(all)) || t('Pas de moment précis : c\'est noté à différents moments du cycle.')
     : toLate > 0 && toLate <= 7 && peak > 7 ? t('Surtout vers le jour {d} de ton cycle, environ {n} jours avant tes règles.', { d: peak, n: toLate })
     : t('Surtout vers le jour {d} de ton cycle.', { d: peak });
   return `<h2>${t('Analyse par symptôme')}</h2>
   <div class="chips scrollx" style="margin-top:10px">${keys.slice(0, 24).map((x) => `<button class="chip" data-a="ss-pick" data-f="${x.f}" data-v="${esc(x.k)}" aria-pressed="${x.f === f && x.k === k}">${lab(x.f, x.k)}</button>`).join('')}</div>
   <p class="muted" style="margin:12px 0 4px"><b>${lab(f, k)}</b> · ${tn(total, 'noté {n} jour sur tes derniers cycles', 'noté {n} jours sur tes derniers cycles')}${strong ? ` (${tn(strong, 'dont {n} avec une intensité forte', 'dont {n} avec une intensité forte')})` : ''}. ${summary}</p>
+  ${lastOnes.length ? `<p class="small" style="margin:10px 0 6px">${t('Les dernières fois')}</p><div class="chips">${lastOnes.map((d) => `<button class="chip sm" data-a="open" data-sheet="day" data-date="${d}">${fmtDM(d)}</button>`).join('')}</div>${all.length >= 2 ? `<button class="link" data-a="ss-cal" data-k="${esc((f === 'mood' ? 'm:' : 's:') + k)}"${f === 'tags' ? ' hidden' : ''}>${t('Voir dans le calendrier')}</button>` : ''}` : ''}
   ${starts.length ? `<div class="heat" role="img" aria-label="${t('Jours où c\'est noté, cycle par cycle')}">${rows}<div class="hrow axis"><span></span><div class="hcells"><b style="grid-column:1 / span 4">1</b><b style="grid-column:10 / span 4">10</b><b style="grid-column:20 / span 4">20</b><b style="grid-column:30 / span 4">30</b></div></div></div>
   <p class="small"><i class="lg on"></i> ${t('noté')} · ${strong ? `<i class="lg on hi"></i> ${t('intensité forte')} · ` : ''}<i class="lg fl"></i> ${t('règles')} · ${t('une ligne par cycle, du jour 1 au jour 40')}</p>` : `<p class="small">${t('La carte apparaîtra après tes premières règles notées.')}</p>`}
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
+on('ss-cal', (el) => { S.calLayer = el.dataset.k!; S.calView = 'month'; S.month = today().slice(0, 7); S.tab = 'calendar'; closeAll(); window.scrollTo(0, 0); });
 on('ss-pick', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.f = el.dataset.f; sh.k = el.dataset.v; render(); });
 
 /* ---------- Recherche dans les notes ---------- */

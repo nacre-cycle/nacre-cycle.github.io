@@ -831,9 +831,8 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 /* Barre d'onglets avec texte agrandi (0.66) : colonnes qui ne débordent jamais, libellés un peu plus petits. */
 .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html[data-z="1"] .tab, html[data-z="2"] .tab { font-size: 10px; letter-spacing: -.1px; }
 /* 0.70.30 : écran étroit + grand texte → la barre d'onglets garde sa taille normale (libellés entiers plutôt que « Aujourd'… »). */
-@media (max-width: 400px) { html[data-z="1"] .tabbar { zoom: .893; } html[data-z="2"] .tabbar { zoom: .8; } html[data-z="1"] .tab, html[data-z="2"] .tab { font-size: 11px; letter-spacing: 0; } }
+@media (max-width: 520px) { html[data-z="1"] .tabbar { zoom: .893; } html[data-z="2"] .tabbar { zoom: .8; } html[data-z="3"] .tabbar { zoom: .667; } html[data-z="4"] .tabbar { zoom: .572; } html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tab { font-size: 10.5px; letter-spacing: -.1px; } }
 /* Légende du cercle : passe à la ligne plutôt que de déborder (texte agrandi, langues longues). */
 .legend { max-width: 100%; flex-wrap: wrap; row-gap: 4px; }
 /* Tuiles de l'historique : colonnes souples et césure (texte agrandi, allemand). */
@@ -1142,7 +1141,7 @@ body.veiled #app { visibility: hidden; }
 .ptools { flex-wrap: wrap; } .ptools .btn { flex: 1 1 42%; margin: 0; }
 .bbt { margin-top: 12px; } .bbt .tile[aria-pressed="true"] { background: var(--lilac-t); border-color: var(--lilac); } .bbs { margin: 14px 0; }
 .sheet .field { border-color: var(--line); }
-@media (max-width: 350px) { .tab { font-size: 9.4px; letter-spacing: -.25px; } }
+@media (max-width: 374px) { .tab, html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tab { font-size: 9.7px; letter-spacing: -.22px; } } @media (max-width: 335px) { .tab, html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tab { font-size: 9.1px; letter-spacing: -.25px; } }
 .ptq { margin-top: 20px; padding: 0; } .ptq legend { padding: 0 0 8px; margin: 0; } .ptq .seg button { line-height: 1.15; padding: 4px; }
 /* Mes essais, traitements (0.102) */
 .ttcs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; margin: 12px 0 8px; } .ttcs i { position: relative; height: 46px; border-radius: 3px; background: var(--line); font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; } .ttcs i.p { background: var(--rose-t); } .ttcs i.f { background: color-mix(in srgb, var(--lilac) 32%, transparent); } .ttcs i.z { opacity: .55; } .ttcs i.t { box-shadow: 0 0 0 1.5px var(--ink); } .ttcs em { position: absolute; top: calc(100% + 1px); font-size: 9px; font-style: normal; color: var(--ink3); }
@@ -1265,3 +1264,9 @@ button.ptop { padding: 2px 0; }
 .pk { max-width: 100%; overflow-wrap: anywhere; }
 .pw-hero { grid-template-columns: minmax(0, 1fr); } .pw-r { max-width: 100%; height: auto; }
 .em-s { width: 220px; max-width: 100%; height: auto; margin-bottom: 6px; } .card > .empty { padding: 8px 0 2px; } .empty.card { margin-top: 12px; }
+/* 0.110 : essai d'usage. */
+:root { --dot0: rgba(107, 98, 118, .28); } [data-theme="dark"] { --dot0: rgba(187, 178, 199, .3); }
+.pk.plan { background: color-mix(in srgb, var(--amber) 20%, var(--bg)); color: var(--ink); }
+.nk-k { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font-size: 13px; color: var(--ink2); } .nk-k span { display: inline-flex; align-items: center; gap: 6px; } .nk-k i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+/* Barre d'onglets : sa taille ne suit pas le texte agrandi, sinon « Aujourd'hui » se coupe. */
+.food-l { margin: 4px 0 10px; font-size: 14.5px; } .food-l dt { font-weight: 650; margin-top: 10px; } .food-l dd { margin: 3px 0 0; color: var(--ink2); hyphens: auto; } .fv-no { color: var(--danger); } .fv-care { color: var(--amber-tx); } .fv-yes { color: var(--mint-tx, var(--ink)); }

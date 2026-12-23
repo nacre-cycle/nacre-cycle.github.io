@@ -24,8 +24,14 @@ import { screen } from './today.ts';
 
 const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
 
-/** Un moment prévu (vacances, examen…) ce jour-là : un petit losange sur la grille. */
-const momentOn = (d: string) => (isPlus() ? (S.state.settings.moments || []).find((m) => m.to >= today() && d >= m.from && d <= m.to) : undefined); // un moment passé n'est plus dans « Mes moments » : il quitte aussi la grille
+/** Ce qui est prévu ce jour-là : un rappel daté, un rendez-vous, un moment (vacances, examen…). Un petit losange sur la grille. Le passé n'y est plus : il quitte aussi les listes. */
+function plansOn(d: string): string[] {
+  if (d < today()) return [];
+  const st = S.state.settings, out = (st.myRem || []).filter((r) => r.rep === 'none' && r.date === d && !r.done?.includes(d)).map((r) => r.label);
+  if (isPlus()) { out.push(...(st.visits || []).filter((v) => v.date === d).map((v) => v.who)); out.push(...(st.moments || []).filter((m) => m.to >= today() && d >= m.from && d <= m.to).map((m) => m.label)); }
+  return out;
+}
+const anyPlan = () => { const st = S.state.settings, T = today(); return (st.myRem || []).some((r) => r.rep === 'none' && r.date >= T && !r.done?.includes(r.date)) || (isPlus() && ((st.visits || []).some((v) => v.date >= T) || (st.moments || []).some((m) => m.to >= T))); };
 function dayClasses(d: string) {
   const s = S.state, a = S.a, T = today();
   const day = s.days[d];
@@ -41,7 +47,7 @@ function dayClasses(d: string) {
   if (rest && !isEmptyDay(rest)) c.push('entry');
   if (d === T) c.push('today');
   if (d > T) c.push('future');
-  if (momentOn(d)) c.push('mom');
+  if (plansOn(d).length) c.push('mom');
   return c.join(' ');
 }
 
@@ -52,7 +58,8 @@ screen('calendar', () => {
   const T = today();
   const sel = S.calSel || T;
   const layers = calLayers();
-  if (S.calLayer && !layers.some(([k]) => k === S.calLayer)) S.calLayer = '';
+  // Un signe choisi depuis l'analyse, même s'il n'est pas dans les plus notés.
+  if (S.calLayer && !layers.some(([k]) => k === S.calLayer)) { const k = S.calLayer; if (/^[sm]:/.test(k) && Object.keys(S.state.days).some((d) => layerHas(d, k))) layers.unshift([k, k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2))]); else S.calLayer = ''; }
   const layer = S.calLayer;
   let cells = weekdaysShort().map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('');
   for (let i = 0; i < 42; i++) {
@@ -68,7 +75,7 @@ screen('calendar', () => {
     const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtLong(d) : fmtLong(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
-      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : '', has('mom') ? momentOn(d)!.label : ''].filter(Boolean).join(', '));
+      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : '', has('mom') ? plansOn(d).join(', ') : ''].filter(Boolean).join(', '));
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
@@ -96,7 +103,7 @@ screen('calendar', () => {
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
       <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
-      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${isPlus() && S.state.settings.moments?.some((m) => m.to >= today()) ? `<span><i class="sw mo-k"></i>${t('Mes moments')}</span>` : ''}
+      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
   </section>
@@ -142,7 +149,12 @@ const layerHas = (d: string, k: string) => { const x = S.state.days[d]; return !
 on('cal-lay', (el) => { S.calLayer = el.dataset.v || ''; render(); });
 
 /** Jour du cycle pour une date passée ou future (estimation au-delà des prochaines règles). */
-const cycleDayOf = (d: string) => cycleDay(S.a, d, today());
+const cycleDayOf = (d: string) => {
+  const a = S.a, T = today();
+  if (d <= T || a.kind !== 'normal' || !a.next) return cycleDay(a, d, T);
+  // Règles attendues : on continue de compter jusqu'à la fin de la fourchette, puis plus rien. Le numéro sautait de 30 à 3 du jour au lendemain (essai d'usage, 0.110).
+  return d <= a.next.to ? diff(a.lastStart!, d) + 1 : null;
+};
 
 /** Aperçu du jour choisi : où il se situe dans le cycle et ce qui est noté. */
 function dayPeek(d: string): string {
@@ -155,13 +167,13 @@ function dayPeek(d: string): string {
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
-  const mo = momentOn(d); if (mo) status.push(`<span class="pk lilac ghost">${esc(mo.label)}</span>`);
+  for (const x of plansOn(d).slice(0, 3)) status.push(`<span class="pk plan">${esc(x)}</span>`);
   const logged = [
     ...(day.sym || []).map((k) => pearl(k, 22) + esc(symLabel(k) + (day.symHi?.includes(k) ? ' ++' : ''))),
     ...(day.mood || []).map((k) => pearl(k, 22) + esc(moodLabel(k))),
     day.pain ? esc(t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() })) : '',
     ...(day.tags || []).map(esc),
-    day.hot ? esc(`${t('Bouffées de chaleur')} : ${day.hot}`) : '', day.night ? esc(t('Sueurs nocturnes')) : '', day.sleepH ? esc(t('{n} h de sommeil', { n: fmtNum(day.sleepH) })) : '', day.energy ? esc(`${t('Énergie')} : ${[t('Basse'), t('Moyenne'), t('Haute')][day.energy - 1].toLowerCase()}`) : '',
+    day.hot ? esc(`${t('Bouffées de chaleur')} : ${day.hot}`) : '', day.night ? esc(t('Sueurs nocturnes')) : '', day.sleep ? pearl('lv-s' + day.sleep, 22) + esc(`${t('Sommeil')} : ${[t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][day.sleep - 1].toLowerCase()}`) : '', day.sleepH ? esc(t('{n} h de sommeil', { n: fmtNum(day.sleepH) })) : '', day.bp?.length ? esc(`${t('Tension')} : ${day.bp[day.bp.length - 1].s}/${day.bp[day.bp.length - 1].d}`) : '', day.energy ? esc(`${t('Énergie')} : ${[t('Basse'), t('Moyenne'), t('Haute')][day.energy - 1].toLowerCase()}`) : '',
     day.temp ? esc(`${fmtNum(day.temp)} °C`) : '', day.lh ? esc(`${t('Test d\'ovulation')} : ${(day.lh === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '', day.ptest ? esc(`${t('Test de grossesse')} : ${(day.ptest === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '',
     ...(day.meds || []).map((k) => esc(medLabel(k))), day.sex && day.sex !== 'none' ? esc(t('Rapport|sexe')) : '',
   ].filter(Boolean);
@@ -170,7 +182,7 @@ function dayPeek(d: string): string {
   const note = day.note ? `<p class="small peek-note">« ${esc([...day.note].slice(0, 90).join(''))}${day.note.length > 90 ? '…' : ''} »</p>` : '';
   const empty = !day.flow && isEmptyDay(day);
   const action = d > T
-    ? `<p class="small" style="margin:10px 0 0">${t('Prévision : tu pourras noter ce jour le moment venu.')}</p>`
+    ? `<p class="small" style="margin:10px 0 0">${t('Prévision : tu pourras noter ce jour le moment venu.')}</p><button class="btn soft peek-btn" data-a="open" data-sheet="myrem" data-date="${d}">${icon('plus', 18)} ${t('Prévoir un rendez-vous ou un rappel')}</button>`
     : `<button class="btn ${empty ? '' : 'soft'} peek-btn" data-a="open" data-sheet="day" data-date="${d}">${empty ? `${icon('plus', 18)} ${t('Noter ce jour')}` : t('Voir et modifier')}</button>`;
   return `<div class="peek" aria-live="polite">
     <div class="peek-h"><b>${d === T ? t('Aujourd\'hui') : fmtLong(d)}</b>${cd ? `<span class="small">${t('Jour {n} du cycle', { n: cd })}</span>` : ''}</div>
@@ -230,8 +242,9 @@ screen('history', () => {
   const st = stats(s, a);
   const cs = a.cycles.slice(-12);
   // Enceinte ou après une naissance : il n'y a pas de cycles à montrer, mais il y a des notes.
-  if (!a.periods.length && ['pregnancy', 'postpartum'].includes(s.profile.mode)) {
-    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>${histTools(s, a)}`;
+  if (a.kind === 'pregnancy' || (!a.periods.length && ['pregnancy', 'postpartum'].includes(s.profile.mode))) {
+    const bpDays = Object.keys(s.days).filter((d) => s.days[d].bp?.length).sort().reverse().slice(0, 4), bpRows = bpDays.map((d) => { const b = s.days[d].bp!, x = b[b.length - 1]; return `<button class="li" data-a="open" data-sheet="bp"><span class="lt"><b>${x.s}/${x.d}</b><small>${fmtShort(d)}</small></span>${icon('chev', 18, 'chev')}</button>`; }).join('');
+    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>${bpRows ? `<p class="section-title" role="heading" aria-level="2">${t('Ma tension')}</p><section class="list glass">${bpRows}</section>` : ''}${histTools(s, a)}`;
   }
   if (!a.periods.length) {
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>${!s.demo && !Object.keys(s.days).length ? `<div class="center"><button class="link" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button></div>` : ''}</section>${Object.keys(s.days).length ? histTools(s, a) : ''}`;
@@ -263,7 +276,7 @@ screen('history', () => {
     ${cs.length ? `<h3 class="rh-h">${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p>` : ''}
   </section>`;
   const tiles = histTools(s, a);
-  const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
+  const current = a.lastStart ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
     const flag = c.excluded
       ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Remettre dans le calcul')}</button></div>`
@@ -295,8 +308,8 @@ screen('history', () => {
   // Bouffées de chaleur (périménopause) sur 30 jours.
   let hot = '';
   if (s.profile.mode === 'perimenopause') {
-    let days = 0, total = 0, nights = 0;
-    for (let d = addDays(today(), -29); d <= today(); d = addDays(d, 1)) { const x = s.days[d]; if (x?.hot) { days++; total += x.hot; } if (x?.night) nights++; }
+    let days = 0, nights = 0;
+    for (let d = addDays(today(), -29); d <= today(); d = addDays(d, 1)) { const x = s.days[d]; if (x?.hot || x?.sym?.includes('hotflash')) days++; if (x?.night) nights++; }
     hot = `<section class="card glass"><h3>${t('30 derniers jours')}</h3><p class="muted" style="margin:0">${tn(days, '{n} jour avec des bouffées de chaleur', '{n} jours avec des bouffées de chaleur')} · ${tn(nights, '{n} nuit avec des sueurs', '{n} nuits avec des sueurs')}</p><p class="small">${t('Si ces symptômes te gênent, il existe des solutions : tu peux en parler à un ou une professionnelle de santé.')}</p><button class="link" data-a="open" data-sheet="perilog">${t('Mes signes, mois par mois')}</button></section>`;
   }
   const all = a.cycles.length, open = !!S.histAll || all <= 4, list = rows.slice(0, open ? rows.length : 3).join('');
@@ -313,7 +326,7 @@ screen('history', () => {
 on('hist-all', () => { S.histAll = true; render(); });
 /** Tous les outils qui lisent les notes : les mêmes, que des règles soient notées ou non. */
 function histTools(s: typeof S.state, a: typeof S.a): string {
-  const n = consultFlags(s, a).length, cyc = a.periods.length > 0, preg = s.profile.mode === 'pregnancy';
+  const n = consultFlags(s, a).length, preg = s.profile.mode === 'pregnancy', cyc = a.periods.length > 0 && !preg;
   return tools(t('Regarder de plus près'), [
     ...(s.profile.mode === 'perimenopause' ? [tool('perilog', 'temp', 'red', t('Ma périménopause'))] : []),
     tool('painlog', 'pulse', 'rose', t('Ma douleur')), ...(cyc ? [tool('pms', 'moon', 'lilac', t('Avant mes règles'))] : []), tool('symstats', 'search', 'peach', t('Analyse par symptôme')), tool('trends', 'sun', 'gold', t('Courbes')),

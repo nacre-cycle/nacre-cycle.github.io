@@ -4,7 +4,7 @@
 import { S, on, onInput, sheetView, commit, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtDM } from './i18n.ts';
+import { t, fmtDM, fmtLong } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
 import { occursOn, type MyRem, type RemRep } from './when.ts';
 export type { MyRem } from './when.ts';
@@ -15,6 +15,8 @@ export const repLabel = (r: MyRem) => r.rep === 'none' ? t('Le {d}', { d: fmtDM(
       : t('Au jour {n} de chaque cycle', { n: r.cd || 1 });
 
 /** Les rappels à afficher aujourd'hui (et un rappel unique oublié, pendant 3 jours). */
+/** Un rappel daté, demain ou après-demain : dit à l'avance, une ligne. */
+const soon = () => (S.state.settings.myRem || []).filter((r) => r.rep === 'none' && r.date > today() && diff(today(), r.date) <= 2 && !r.done?.includes(r.date)).sort((a, b) => (a.date < b.date ? -1 : 1));
 export function dueToday(): { r: MyRem; late: boolean }[] {
   const s = S.state, T = today();
   return (s.settings.myRem || []).flatMap((r): { r: MyRem; late: boolean }[] => {
@@ -25,11 +27,11 @@ export function dueToday(): { r: MyRem; late: boolean }[] {
 }
 
 export function myRemCards(): string {
-  const due = dueToday();
-  if (!due.length) return '';
+  const due = dueToday(), next = soon(), ahead = next.map((r) => `<div class="mrrow"><span class="grow"><b>${esc(r.label)}</b><small>${diff(today(), r.date) === 1 ? t('Demain') : fmtLong(r.date)}</small></span></div>`).join('');
+  if (!due.length) return next.length ? `<section class="card glass alert info myrem"><div class="row"><b class="grow">${t('À venir')}</b><button class="link small" data-a="open" data-sheet="myrem" style="color:var(--ink2)">${t('Modifier')}</button></div>${ahead}</section>` : '';
   const rows = due.map(({ r, late }) => `<div class="mrrow"><span class="grow"><b>${esc(r.label)}</b>${late ? `<small>${t('Prévu le {d}', { d: fmtDM(r.date) })}</small>` : ''}</span>
     <button class="chip sm" data-a="mr-done" data-id="${r.id}" data-d="${late ? r.date : today()}">${icon('check', 16)}${t('Fait')}</button></div>`).join('');
-  return `<section class="card glass alert info myrem"><div class="row"><b class="grow">${due.length > 1 ? t('Tes rappels du jour') : t('Ton rappel du jour')}</b><button class="link small" data-a="open" data-sheet="myrem" style="color:var(--ink2)">${t('Modifier')}</button></div>${rows}</section>`;
+  return `<section class="card glass alert info myrem"><div class="row"><b class="grow">${due.length > 1 ? t('Tes rappels du jour') : t('Ton rappel du jour')}</b><button class="link small" data-a="open" data-sheet="myrem" style="color:var(--ink2)">${t('Modifier')}</button></div>${rows}${ahead}</section>`;
 }
 
 /** Les dates où une notification est utile (21 jours). */
@@ -58,7 +60,7 @@ sheetView('myrem', (sh) => {
     <div class="chips">${REPS().filter(([k]) => k !== 'cycle' || canCycle).map(([k, l]) => `<button class="chip sm" data-a="mr-rep" data-v="${k}" aria-pressed="${rep === k}">${l}</button>`).join('')}</div>
     ${rep === 'cycle'
     ? `<div class="stepper" style="margin-top:12px"><button class="glass" data-a="mr-cd" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-label="${t('Jour {n}', { n: sh.cd || 1 })}">${sh.cd || 1}</output><button class="glass" data-a="mr-cd" data-d="1" aria-label="${t('Plus')}">+</button></div>`
-    : `<input class="field" type="date" id="mr-date" min="${T}" value="${sh.date || T}" data-in="mr-date" data-on="change" style="margin-top:12px" aria-label="${rep === 'none' ? t('Date') : t('À partir du')}">`}
+    : `<input class="field" type="date" id="mr-date" min="${T}" value="${sh.date || (sh.pick ? '' : T)}" data-in="mr-date" data-on="change" style="margin-top:12px" aria-label="${rep === 'none' ? t('Date') : t('À partir du')}">`}
     ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="mr-add" style="margin-top:14px">${t('Ajouter le rappel')}</button>
   </section>
@@ -74,6 +76,7 @@ on('mr-add', () => {
   const sh = top();
   const label = String(sh.l || '').trim();
   if (!label) { sh.err = t('Écris d\'abord ce qu\'il faut te rappeler.'); return render(); }
+  if ((sh.rep || 'none') === 'none' && !sh.date && sh.pick) { sh.err = t('Choisis la date.'); return render(); }
   if ((sh.rep || 'none') === 'none' && sh.date && sh.date < today()) { sh.err = t('Cette date est déjà passée.'); return render(); }
   const r: MyRem = { id: Date.now().toString(36), label, rep: sh.rep || 'none', date: sh.date || today() };
   if (r.rep === 'cycle') r.cd = sh.cd || 1;

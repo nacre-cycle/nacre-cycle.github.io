@@ -5,15 +5,17 @@ import { addDays, diff, esc, today } from './core.ts';
 import { chanceWithin, stats } from './cycles.ts';
 import { nextText, odds, signalLine } from './chances.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort } from './i18n.ts';
+import { dueDays, getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { articleTitle, closeArticles } from './library.ts';
 import { featRow, findFeatures, useful } from './features.ts';
 import { tickIron } from './treat.ts';
 import { answerTo, plainQ, type Rep } from './answers.ts';
 import { content, mdLine } from './content.ts';
+import { eatsFood, foodsFor } from './foods.ts';
 import { isEmptyDay, type Day, type Flow, type State } from './model.ts';
-import { actLabel, prodLabel } from './more.ts';
+import { actLabel, prodLabel, whenOf, whenText } from './more.ts';
+import { babyWeek } from './pregnancy.ts';
 import { dropDetail, impactLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
@@ -176,10 +178,8 @@ function answer(ask: Ask): string {
   const last = ds[ds.length - 1], ago = diff(last, T);
   let when = '';
   if (ds.length >= 5) {
-    // À quel moment du cycle ? Seulement si c'est net (au moins la moitié des jours).
-    let per = 0, pre = 0, known = 0;
-    for (const d of ds) { const c = a.cycles.find((x) => d >= x.start && d < x.next && !x.excluded); if (!c) continue; known++; if (d <= c.period.end) per++; else if (diff(d, c.next) <= 7) pre++; }
-    if (known >= 5) when = per / known >= 0.5 ? t('Le plus souvent pendant tes règles.') : pre / known >= 0.5 ? t('Le plus souvent dans la semaine avant tes règles.') : '';
+    // À quel moment du cycle ? Le même calcul que l'analyse par symptôme.
+    when = whenText(whenOf(ds));
   }
   const link = ['sym', 'mood'].includes(ask.field) ? go(t('Voir l\'analyse'), `data-sheet="symstats" data-f="${ask.field}" data-k="${esc(ask.v)}"`) : go(t('Voir ce jour'), `data-sheet="day" data-date="${last}"`);
   return ans(name, `${tn(ds.length, 'Noté {n} jour sur les 12 derniers mois.', 'Noté {n} jours sur les 12 derniers mois.')} ${ago === 0 ? t('La dernière fois : aujourd\'hui.') : t('La dernière fois : le {d}.', { d: fmtDM(last) })} ${when}`, link);
@@ -202,10 +202,17 @@ function ready(q: string): string {
   // « Puis-je manger des sushis ? » : la liste des aliments, si l'on parle de grossesse.
   const preg = S.state.profile.mode === 'pregnancy' || /(?: enceinte| grossesse| pregnan| embaraz| gravid| schwanger| incinta)/.test(f);
   // Un aliment, seulement si la phrase parle de manger ou se réduit à lui : « douleur vive » n'est pas une question sur les lentilles.
-  const eats = f.trim().split(' ').length <= 3 || /(?<![a-z])(?:mang|boire|bois(?![a-z])|puis je|peux|eat|drink|can i|have(?![a-z])|safe|comer|como(?![a-z])|beber|puedo|posso|comendo|essen|esse(?![a-z])|trink|darf|mangi|bere(?![a-z]))/.test(f);
-  if (preg && eats) { const sg = (w: string) => w.replace(/(?:es|s|x|n|en)$/, ''), ws = f.trim().split(' ').map(sg);
-    const x = (c.preg?.food || []).map((y: any) => ({ y, n: plainQ(y.n).trim().split(' ').filter((w) => w.length > 3 && !/^(?:avec|sans|with|pour|como|crus?|raw|autres?|other|otros|outros|andere|altri|meme|moins|mucho|muito|sehr)$/.test(w) && ws.includes(sg(w))).length })).filter((o: any) => o.n).sort((a: any, b: any) => b.n - a.n)[0]?.y;
-    if (x) return card(`${x.n} : ${({ yes: t('Oui'), care: t('Avec précaution'), no: t('À éviter') } as any)[x.ok].toLowerCase()}`, x.why, 'pregfood', `<button class="link" data-a="open" data-sheet="food">${t('Voir tous les aliments')}</button><br>`); }
+  const eats = f.trim().split(' ').length <= 3 || (f.trim().split(' ').length <= 8 && eatsFood(q, c.preg?.food || [])) || /(?<![a-z])(?:mang|boire|bois(?![a-z])|puis je|peux|eat|drink|can i|have(?![a-z])|safe|comer|como(?![a-z])|beber|puedo|posso|comendo|essen|esse(?![a-z])|trink|darf|mangi|bere(?![a-z]))/.test(f);
+  // Vomir ou être malade après un aliment : ce n'est pas une question sur l'aliment.
+  const food = preg && eats && !/(?<![a-z])(?:vomi[a-z]*|vomit[a-z]*|erbrech[a-z]*|erbrochen|kotz[a-z]*|throw(?:ing)? up|threw up|food poisoning|intoxic[a-z]*|intossic[a-z]*|malade|sick|enferm[a-z]*|diarr[a-z]*|durchfall)(?![a-z])/.test(f) ? foodsFor(q, c.preg?.food || []) : null;
+  if (food) {
+    const verdict = (ok: string) => ({ yes: t('Oui'), care: t('Avec précaution'), no: t('À éviter') } as Record<string, string>)[ok], all = `<button class="link" data-a="open" data-sheet="food">${t('Voir tous les aliments')}</button><br>`, xs = food.items, note = `<p class="small">${t('Viande, poisson et œufs : toujours bien cuits, jamais crus.')}</p>`;
+    if (food.rawOnly) return `<section class="card glass say-ans"><h3>${verdict('no')}</h3>${note}${all}</section>`;
+    if (xs.length === 1) return card(nv(xs[0].n, verdict(xs[0].ok).toLowerCase()), xs[0].why, 'pregfood', (food.cook ? note : '') + all);
+    // Plusieurs réponses selon lequel : toutes, d'abord ce qui est à éviter, au lieu d'en choisir une.
+    const ks = ['no', 'care', 'yes'].filter((k) => xs.some((y) => y.ok === k)), lone = ks.length === 1;
+    return `<section class="card glass say-ans"><h3>${lone ? verdict(ks[0]) : t('Ça dépend lequel')}</h3><dl class="food-l">${ks.map((k) => `${lone ? '' : `<dt class="fv-${k}">${verdict(k)}</dt>`}${xs.filter((y) => y.ok === k).map((y) => `<dd>${esc(y.n)}${xs.length <= 3 ? `<br><span class="small">${esc(y.why)}</span>` : ''}</dd>`).join('')}`).join('')}</dl>${food.cook ? note : ''}${all}</section>`;
+  }
   const xs = (c.answers || []) as Rep[], a = S.a, days0 = a?.lossAt ? diff(a.lossAt, today()) : 999, hurts = /(?<![a-z])(?:saign|sang|bleed|blood|sangr|blut|sangui|mal(?![a-z])|douleur|pain|cramp|dolor|dor(?![a-z])|colic|schmerz|krampf)/.test(f);
   // Après une perte déclarée, « quand réessayer ? » (6 mois) ou « test encore positif » (6 semaines, règles pas revenues) se comprennent sans redire le mot.
   const near = days0 <= 183 && !hurts ? answerTo(q + ' ' + ({ fr: 'fausse couche', en: 'miscarriage', de: 'fehlgeburt', it: 'aborto', es: 'aborto', pt: 'aborto' } as Record<string, string>)[getLang()], xs) : null;
@@ -218,10 +225,38 @@ function ready(q: string): string {
   return w ? card(w.w, w.d, w.art) : '';
 }
 
+/* ---------- Enceinte : où j'en suis, le terme, la taille du bébé ---------- */
+const PQ = { week: /(?<![a-z])(?:combien (?:de |en )?(?:mois|semaines?)|quel(?:le)? (?:mois|semaine)|j en suis (?:a )?(?:combien|ou)|how far along|how many (?:weeks|months)|what week|which week|cuant[oa]s (?:semanas|meses)|que semana|quant[oa]s (?:semanas|meses)|(?:welche[rmn]?|wievielte[rn]?) (?:woche|monat|ssw)|wie weit bin ich|quant[ei] (?:settimane|mesi)|(?:che|quale) settimana)(?![a-z])/,
+  term: /(?<![a-z])(?:(?:mon|le|du|de) terme|date (?:prevue|d accouchement|de l accouchement)|quand (?:est ce que )?(?:j accouche|je vais accoucher|(?:le |mon )?bebe (?:arrive|va arriver|nait|va naitre))|due date|when am i due|when is (?:the |my )?baby (?:due|coming)|fecha (?:probable )?de parto|cuando (?:doy a luz|nace)|data (?:provavel |prevista )?(?:do|de) parto|quando (?:o bebe nasce|nasce)|entbindungstermin|geburtstermin|wann kommt (?:mein |das )?baby|data (?:presunta )?(?:del|di) parto|quando (?:partorisco|nasce))(?![a-z])/,
+  size: /(?=.*(?<![a-z])(?:bebe|baby|bimb[oa]|bambin[oa])(?![a-z]))(?=.*(?<![a-z])(?:poids|taille|pese|mesure|grand|gros|big|size|weigh|weight|tall|long|tamano|peso|pesa|mide|tamanho|mede|gross|wiegt|gewicht|grande|misura)(?![a-z]))/ } as const;
+/** Les mots de ces questions : s'il n'y a qu'eux, la réponse suffit. Un mot de plus (« je saigne »), et les cartes d'aide passent comme d'habitude. */
+const PQWORDS = new Set('a de du d l la le les un une en est c je j suis ce que qu quoi quel quelle quelles quels quand combien mois semaine semaines terme date prevue accouchement accouche accoucher vais grossesse enceinte mon ma mes bebe poids taille pese mesure fait grand gros grosse maintenant actuellement environ sa arrive ou t il how far along many weeks months what which week when am i m is my the baby due date in pregnant pregnancy big size does do weigh weight much tall long now right coming cuantas cuantos semanas meses estoy voy embarazada embarazo que semana cual cuando fecha probable parto doy luz nace mi el bebe tamano peso pesa mide cuanto tiene es quantas quantos estou gravida gravidez qual quando data provavel prevista do parto nasce meu minha o tamanho mede tem e welche welcher welchem wievielte woche monat ssw bin ich schwanger schwangerschaft wie weit wann entbindungstermin geburtstermin kommt mein meine das der die gross schwer wiegt gewicht ist jetzt quante quanti settimane settimana mesi che quale sono incinta gravidanza presunta del di partorisco il mio mia bimbo bimba bambino bambina grande misura quanto ho'.split(' '));
+function pregAsk(q: string): { html: string; alone: boolean } | null {
+  const a = S.a, n = a.pregnancyWeek, f = plainQ(q).trim();
+  // Après une naissance ou une perte, parler de « mon bébé » demande autre chose qu'une semaine de grossesse.
+  if (f.split(' ').length > 14 || (a.kind !== 'pregnancy' && (S.state.profile.birth || S.state.profile.mode === 'postpartum' || a.lossAt))) return null;
+  const k = (['term', 'week', 'size'] as const).find((x) => PQ[x].test(f)); if (!k) return null;
+  // Une question et rien d'autre. Ce qui reste une fois la question enlevée ne doit pas parler d'une naissance en cours (« le bébé arrive, je suis à combien de semaines »).
+  const rest = f.replace(new RegExp(PQ[k].source, 'g'), ' ').replace(/ +/g, ' ').trim(), alone = !rest || (rest.split(' ').every((w) => PQWORDS.has(w) || /^\d+$/.test(w)) && !/(?<![a-z])(?:arrive|accouch[a-z]*|coming|now|nace|luz|nasce|kommt|jetzt|partorisco|maintenant)(?![a-z])/.test(rest));
+  // Grossesse pas dite dans l'app : on montre où la dire, au lieu de deviner.
+  if (a.kind !== 'pregnancy' || !n || !a.pregRef) return alone ? { alone, html: ans(t('Grossesse'), t('Si tu es enceinte, dis-le dans « Ma situation » : Nacre te dira où tu en es.'), go(t('Ma situation'), 'data-sheet="mode"')) } : null;
+  const term = addDays(a.pregRef, dueDays()), left = diff(today(), term);
+  const html = k === 'week' ? ans(t('Semaine {n}', { n }), `${t('{n} semaines depuis tes dernières règles, soit environ {m} mois depuis la conception.', { n, m: Math.max(1, Math.round((n - 2) / 4.35)) })}`, go(t('Lire ma semaine'), `data-sheet="pregweek" data-w="${n}"`))
+    : k === 'term' ? ans(t('Terme estimé : {d}', { d: fmtDM(term) }), left > 0 || n < 42 ? left <= 0 ? t('Le bébé peut arriver à tout moment. Le minuteur de contractions t\'aidera à savoir quand partir.') : tn(Math.round(left / 7) || 1, 'Dans environ {n} semaine. Peu de bébés naissent le jour dit : c\'est un repère.', 'Dans environ {n} semaines. Peu de bébés naissent le jour dit : c\'est un repère.') : t('Le terme est dépassé') + '. ' + t('Appelle ta maternité aujourd\'hui, même si tu as un rendez-vous prévu.'), go(t('Changer la date'), 'data-sheet="mode"'))
+      : babyWeek(a);
+  return { html, alone };
+}
+/** « rdv sage-femme vendredi 8 janvier » : à venir, donc dans les rappels, pas dans les notes. */
+const PLAN = /(?<![a-z])(?:rdv|rendez vous|echographie prevue|appointment|cita(?! )|cita con|consulta marcada|consulta com|termin (?:bei|beim|am|um)|arzttermin|appuntamento|visita (?:con|dal|dalla))(?![a-z])/;
+const planCard = (q: string) => ans(t('Un rendez-vous à venir ?'), t('Ajoute-le à tes rappels : il s\'affichera dans le calendrier et sur l\'accueil.'), `<button class="btn soft" data-a="say-plan" style="margin-top:10px">${icon('plus', 18)} ${t('Ajouter à mes rappels')}</button>`);
+
 /* ---------- La fiche ---------- */
 /** Exemples : ce sont de vraies phrases, comprises dans chaque langue (tests/say.js). */
 export const EXAMPLES = () => [t('Grosses crampes et mal de tête hier'), t('Règles abondantes depuis hier'), t('Quand arrivent mes prochaines règles ?'), t('Est-ce que j\'aurai mes règles à Noël ?'), t('Combien de fois ai-je eu mal à la tête ?')];
+/** Enceinte : les mêmes gestes, d'autres questions. */
+export const PREG_EXAMPLES = () => [t('Quand est mon terme ?'), t('Quelle est la taille de mon bébé ?'), t('Est-ce que je peux manger du fromage ?'), t('Nausées et fatigue aujourd\'hui')];
 
+on('say-plan', () => { const sh = S.sheets[S.sheets.length - 1]; openSheet({ type: 'myrem', l: String(sh.q || '').trim().slice(0, 60), pick: true }); });
 on('go-say', () => openSheet({ type: 'say' })); // raccourci de l'icône (0.78.1)
 sheetView('say', (sh) => {
   const q: string = sh.q || '';
@@ -231,11 +266,11 @@ sheetView('say', (sh) => {
   const field = `<textarea class="field say-field" id="say-q" rows="2" maxlength="600" data-in="say-q" data-enter="say-save" enterkeyhint="done" ${first ? 'data-autofocus' : ''} aria-label="${t('Ta phrase ou ta question')}" placeholder="${t('Écris ta journée ou pose une question…')}">${esc(q)}</textarea>`;
   let body: string;
   if (!q.trim()) {
-    body = `<p class="small" style="margin:14px 2px 8px">${t('Par exemple :')}</p><div class="say-ex">${EXAMPLES().map((x) => `<button class="chip" data-a="say-ex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    body = `<p class="small" style="margin:14px 2px 8px">${t('Par exemple :')}</p><div class="say-ex">${(S.a?.kind === 'pregnancy' ? PREG_EXAMPLES() : EXAMPLES()).map((x) => `<button class="chip" data-a="say-ex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans connexion : ta phrase ne part nulle part. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
-    const said = read(q), off: string[] = sh.off || [], care = careHtml(q, said);
+    const said = read(q), off: string[] = sh.off || [], pq = pregAsk(q), care = pq?.alone ? '' : careHtml(q, said);
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -258,7 +293,8 @@ sheetView('say', (sh) => {
     const already = known && !care && !reply && !prep && !more ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     const mine = !care && !entry && !reply ? inNotes(q) : '';
     const lost = !care && !already && !entry && !reply && !more && !prep && !mine ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
-    body = care + mine + reply + prep + already + entry + more + lost + safety(q, care, !!lost);
+    const plan = !entry && !pq && !care && !prep && !said.question && !/(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri|passe|eu mon|had my)(?![a-z])/.test(plainQ(q)) && PLAN.test(plainQ(q)) ? planCard(q) : '';
+    body = pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : care + (pq?.html || '') + plan + (plan ? '' : mine + reply + prep + already) + entry + (pq || plan ? '' : more + lost) + safety(q, care, !!lost && !pq && !plan);
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

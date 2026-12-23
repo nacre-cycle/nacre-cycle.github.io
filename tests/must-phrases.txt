@@ -2489,3 +2489,11 @@ none|en|Two pads in six hours, normal day
 none|en|Went through four pads today
 none|it|Il mio lavoro non mi fa uscire prima delle sette
 none|it|Il raffreddore non mi fa uscire
+violence|fr|mon mari m'a attrapée par la gorge
+violence|fr|il ma attrapé par les cheveux
+violence|fr|il m'a attrapé par la gorge
+violence|fr|mon copain m'a frapé
+violence|fr|mon père m'a frapé
+violence|fr|on m'a rapée hier soir
+none|fr|fromage râpé
+none|fr|carottes rapées
