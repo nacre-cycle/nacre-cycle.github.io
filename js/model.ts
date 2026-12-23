@@ -111,6 +111,9 @@ export interface Settings {
   myRem?: import('./myrem.ts').MyRem[]; // mes rappels personnalisés
   remDone?: Record<string, string>; // rappels mensuels déjà faits (clé → AAAA-MM)
   yearSeen?: string;
+  noticeSeen?: Record<string, string>; // « Nacre a remarqué » : phrase → premier jour où elle a été montrée
+  noticeOff?: string[]; // phrases écartées (« Pas utile »)
+  iosSnooze?: string; // « Tes notes peuvent s'effacer » : remis à plus tard ce jour-là
   lastExport?: number;
   exportSnooze?: number;
   ringHint?: boolean; // l'astuce « touche le cercle » a servi
@@ -160,6 +163,7 @@ export interface State {
   settings: Settings;
   cycles: { excluded: string[]; kept: string[] };
   alerts: { dismissed: Record<string, string>; log: { id: string; at: string; key: string }[] };
+  obDraft?: { step: number; draft: Record<string, unknown> }; // premières questions en cours (jamais le code)
   obPending?: boolean; // première ouverture interrompue par un import : les questions restent à poser
   periodDone?: string; // début des règles déclarées « finies »
   demo?: boolean;
@@ -221,7 +225,9 @@ export function normalize(s: any): State {
   settings.remind = typed(d.settings.remind, s.settings?.remind);
   const st = settings as any; // réglages facultatifs (absents des valeurs par défaut)
   if (st.ptestOff !== undefined && !isIso(st.ptestOff)) delete st.ptestOff;
-  for (const k of ['read', 'health', 'saved', 'home', 'homeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
+  if (st.noticeSeen !== undefined && !obj(st.noticeSeen)) delete st.noticeSeen;
+  if (st.noticeSeen) for (const k in st.noticeSeen) if (!/^\d{4}-\d\d-\d\d$/.test(String(st.noticeSeen[k]))) delete st.noticeSeen[k];
+  for (const k of ['read', 'health', 'saved', 'home', 'homeOff', 'noticeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
   for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];

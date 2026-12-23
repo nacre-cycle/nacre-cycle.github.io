@@ -884,7 +884,7 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   for (const st of starts) { s.days[st].sym = ['cramps']; s.days[addDays(st, -2)] = { mood: ['irritable'] }; s.days[addDays(st, 13)] = { sym: ['headache'] }; }
   delete s.days[addDays(starts[0], -2)];
   const a = analyze(s, addDays(last, 24)), rows = weekAhead(s, a), by = Object.fromEntries(rows.map((r) => [r.k, r.p]));
-  ok(rows[0].k === 'flow', 'semaine : les règles en premier');
+  ok(!by.flow, 'semaine : la date des règles est déjà dite juste au-dessus');
   const top = (p) => p.indexOf(Math.max(...p));
   eq([top(by['s:cramps']), top(by['m:irritable'])], [4, 2], 'semaine : crampes le 1er jour des règles, irritabilité 2 jours avant');
   ok(!by['s:headache'], 'semaine : un symptôme de milieu de cycle n\'apparaît pas avant les règles');

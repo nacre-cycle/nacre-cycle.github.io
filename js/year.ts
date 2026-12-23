@@ -49,7 +49,7 @@ export function yearView(): string {
     <div class="calhead"><button class="iconbtn" data-a="cal-year" data-v="${y - 1}" aria-label="${t('Année précédente')}">${icon('left')}</button><h2>${y}</h2><button class="iconbtn" data-a="cal-year" data-v="${y + 1}" aria-label="${t('Année suivante')}">${icon('right')}</button></div>
     ${noted.length >= 3 ? `<div class="chips" style="margin:0 0 12px" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-mood" data-v="" aria-pressed="${!moody}">${t('Règles')}</button><button class="chip sm" data-a="cal-mood" data-v="1" aria-pressed="${moody}">${pearl('happy', 22)}${t('Mes humeurs')}</button></div>` : ''}
     <div class="year">${months}</div>
-    ${moody ? `${yearMoods(noted)}` : `<div class="callegend"><span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="yk p"></i>${t('Règles prévues')}</span><span><i class="yk m"></i>${t('Marge possible')}</span></div>`}
+    ${moody ? `${yearMoods(noted)}` : `<div class="callegend"><span><i class="yk b"></i>${t('Règles notées')}</span><span><i class="yk p"></i>${t('Règles prévues')}</span><span><i class="yk m"></i>${t('Marge possible')}</span>${a.fertile ? `<span><i class="yk f"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>`}
   </section>
   ${list && !moody ? `<p class="section-title" role="heading" aria-level="3">${t('Prévisions sur un an')}</p><section class="list glass">${list}</section>
   <p class="small" style="margin:8px 4px">${t('Plus la date est lointaine, plus la marge est grande. Ces dates bougeront à mesure que tu notes tes règles.')}</p>` : ''}`;

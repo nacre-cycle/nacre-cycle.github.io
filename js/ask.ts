@@ -17,6 +17,7 @@ import { actLabel, prodLabel } from './more.ts';
 import { dropDetail, impactLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
+import { ready as hearReady, setWeights } from './hear.ts';
 import { careFix, careHtml, careOf, helpLink, tidy, safety } from './care.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
@@ -77,7 +78,7 @@ function bits(said: Said): Bit[] {
 const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customMood, tags: s.settings.tags });
 // L'analyseur et son vocabulaire (6 langues) ne sont chargés qu'à l'ouverture de la fiche : l'app démarre plus vite.
 let say: typeof import('./say.ts') | null = null;
-const loadSay = () => { if (!say) import('./say.ts').then((m) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => toast(t('Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.'))); };
+const loadSay = () => { if (!say) Promise.all([import('./say.ts'), hearReady() ? null : import('./hearw.ts').then((w) => setWeights(w.default.w, w.default.k, w.default.b)).catch(() => {})]).then(([m]) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => toast(t('Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.'))); };
 const read = (q: string): Said => {
   const r = careFix(q, say!.understand(tidy(q), getLang(), today(), own(S.state)), addDays(today(), -1), today());
   // « J'ai plus mes règles depuis 3 mois » : une question sur le retard, même sans point d'interrogation.
@@ -89,6 +90,14 @@ const read = (q: string): Said => {
 const ans = (title: string, text: string, link = '') => `<section class="card glass say-ans" data-say><h3>${title}</h3><p class="muted" style="margin:0">${text}</p>${link}</section>`;
 const go = (label: string, attrs: string) => `<button class="link" data-a="open" ${attrs}>${label}</button>`;
 
+/** Ce qu'on a écrit soi-même : tous les mots de la phrase, dans une note ou une étiquette. */
+function inNotes(q: string): string {
+  const flat = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ') + ' ';
+  const ws = useful(flat(q).trim().split(' ').filter((w) => w.length > 3)); if (!ws.length || ws.length > 5) return '';
+  const hits = Object.keys(S.state.days).sort().reverse().filter((d) => { const x = S.state.days[d], f = flat([x.note || '', ...(x.tags || [])].join(' ')); return f.length > 2 && ws.every((w) => f.includes(' ' + w.slice(0, Math.max(4, w.length - 2)))); });
+  if (!hits.length) return '';
+  return `<p class="section-title" role="heading" aria-level="3">${t('Dans tes notes')}</p><section class="list glass">${hits.slice(0, 4).map((d) => { const x = S.state.days[d]; return `<button class="li" data-a="open" data-sheet="day" data-date="${d}" data-sec="note">${icon('note')}<span class="lt"><b>${fmtLong(d)}</b><small>${esc([...(x.note || (x.tags || []).join(', '))].slice(0, 90).join(''))}</small></span>${icon('chev', 18, 'chev')}</button>`; }).join('')}</section>${hits.length > 4 ? `<button class="link" data-a="open" data-sheet="notes">${t('Toutes mes notes')}</button>` : ''}`;
+}
 /** Jours où quelque chose est noté, sur les 12 derniers mois. */
 function occurrences(s: State, f: string, v: string): string[] {
   const since = addDays(today(), -365);
@@ -223,7 +232,7 @@ sheetView('say', (sh) => {
   let body: string;
   if (!q.trim()) {
     body = `<p class="small" style="margin:14px 2px 8px">${t('Par exemple :')}</p><div class="say-ex">${EXAMPLES().map((x) => `<button class="chip" data-a="say-ex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-      <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans intelligence artificielle ni connexion. Rien n\'est noté sans ton accord.')}</span></p>`;
+      <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans connexion : ta phrase ne part nulle part. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
     const said = read(q), off: string[] = sh.off || [], care = careHtml(q, said);
@@ -247,14 +256,15 @@ sheetView('say', (sh) => {
     const reply = said.ask && !care ? answer(said.ask) : '';
     const more = !helped && (said.question || said.words.length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
     const already = known && !care && !reply && !prep && !more ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
-    const lost = !care && !already && !entry && !reply && !more && !prep ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
-    body = care + reply + prep + already + entry + more + lost + safety(q, care, !!lost);
+    const mine = !care && !entry && !reply ? inNotes(q) : '';
+    const lost = !care && !already && !entry && !reply && !more && !prep && !mine ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
+    body = care + mine + reply + prep + already + entry + more + lost + safety(q, care, !!lost);
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });
 
 const top = () => S.sheets[S.sheets.length - 1];
-onInput('say-q', (el) => { const sh = top(); sh.q = (el as HTMLTextAreaElement).value.replace(/\n/g, ' '); sh.off = []; render(); });
+onInput('say-q', (el) => { const sh = top(); sh.q = (el as HTMLTextAreaElement).value.replace(/\s*\n+\s*/g, (_, i, x) => (!i || /[.,;:!?…]$/.test(x.slice(0, i)) ? ' ' : '. ')); /* un retour à la ligne sépare deux phrases */ sh.off = []; render(); });
 on('say-ex', (el) => { const sh = top(); sh.q = el.dataset.v; render(); document.getElementById('say-q')?.focus({ preventScroll: true }); });
 on('say-off', (el) => { const sh = top(); const ids = el.dataset.v!.split('§'); const off: string[] = sh.off || []; sh.off = off.includes(ids[0]) ? off.filter((x) => !ids.includes(x)) : [...off, ...ids]; render(); });
 on('say-note', () => { const sh = top(); sh.note = !sh.note; render(); });

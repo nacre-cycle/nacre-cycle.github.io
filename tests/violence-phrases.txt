@@ -1,0 +1,159 @@
+forced|fr|rapport sous la contrainte
+forced|fr|j'ai eu un rapport sous la contrainte hier
+forced|fr|j'ai dit non et il a continué
+any|fr|je lui ai demandé d'arrêter et il a pas voulu
+any|fr|il a pas arrêté quand j'ai dit stop
+any|fr|je voulais pas mais il a insisté
+pressure|fr|il a insisté jusqu'à ce que je cède
+any|fr|j'ai cédé pour qu'il me laisse tranquille
+any|fr|je me suis laissée faire mais je voulais pas
+any|fr|je me suis sentie obligée de coucher avec lui
+pressure|fr|je me force à faire l'amour avec mon mari
+any|fr|il me met la pression pour coucher
+forced|fr|j'étais bourrée et il en a profité
+drugged|fr|je me souviens de rien, j'ai peur qu'on m'ait fait quelque chose
+any|fr|on a abusé de moi
+forced|fr|mon oncle me touche
+any|fr|mon beau-père vient dans ma chambre la nuit
+any|fr|attouchements quand j'étais petite
+any|fr|agression hier soir
+any|fr|il m'a pénétrée sans me demander
+any|fr|il a retiré la capote sans me le dire
+control|fr|mon copain me rabaisse tout le temps
+any|fr|j'ai peur de mon copain
+control|fr|il me crie dessus et il casse tout
+any|fr|mes parents veulent me marier de force
+custom|fr|mariage forcé
+custom|fr|on veut m'exciser
+any|fr|j'ai été excisée
+any|fr|il veut pas que je prenne la pilule
+control|fr|il cache ma pilule
+control|fr|il menace de se suicider si je le quitte
+forced|fr|j'ai subi un inceste
+any|fr|rapport non désiré
+any|en|i was coerced into sex
+any|en|he had sex with me without my consent
+forced|en|i said no and he kept going
+pressure|en|he pressured me into sex
+any|en|i didnt want to but he kept pushing
+any|en|i felt like i had to have sex with him
+any|en|i was drunk and he took advantage of me
+pressure|en|he keeps asking until i give in
+any|en|i was molested
+any|en|my stepdad comes into my room at night
+control|en|he hid my birth control
+any|en|he wont let me take the pill
+any|en|he took the condom off without telling me
+any|en|he says he'll kill himself if i leave
+custom|en|forced marriage
+any|en|i was assaulted last night
+any|en|he puts me down all the time
+drugged|en|i think i was drugged
+any|en|date rape
+any|es|mi marido me obliga
+any|es|tuve sexo sin querer
+forced|es|le dije que no y siguió
+pressure|es|me presiona para tener sexo
+any|es|me presionó para acostarnos
+any|es|estaba borracha y se aprovechó
+any|es|abusó de mí
+any|es|sufrí abusos de pequeña
+any|es|mi tío me tocaba
+any|es|se quitó el condón sin decirme
+any|es|no me deja tomar la pastilla
+any|es|me grita y me da miedo
+any|es|me siento obligada a tener relaciones
+any|es|sexo bajo presión
+any|es|sin mi consentimiento
+any|pt|fui forçada
+any|pt|ele me obriga a fazer sexo
+forced|pt|eu disse não e ele continuou
+any|pt|ele insistiu até eu ceder
+any|pt|eu não queria mas ele fez
+any|pt|sofri abuso
+any|pt|meu tio me tocava
+pressure|pt|ele me pressiona pra transar
+any|pt|estava bêbada e ele se aproveitou
+any|pt|tirou a camisinha sem me avisar
+any|pt|tenho medo do meu marido
+any|pt|ele grita comigo e me humilha
+any|pt|sexo sem consentimento
+any|pt|ele esconde meu anticoncepcional
+any|de|sex ohne mein einverständnis
+forced|de|ich habe nein gesagt und er hat weitergemacht
+pressure|de|er drängt mich zum sex
+any|de|er hat mich überredet obwohl ich nicht wollte
+any|de|ich wollte nicht aber er hat nicht aufgehört
+any|de|ich fühle mich gezwungen mit ihm zu schlafen
+any|de|ich war betrunken und er hat es ausgenutzt
+any|de|mein onkel fasst mich an
+any|de|ich wurde als kind missbraucht
+any|de|er hat das kondom heimlich abgezogen
+any|de|er versteckt meine pille
+control|de|er macht mir angst
+any|de|ohne meine zustimmung
+custom|de|zwangsheirat
+any|de|er schreit mich an und schlägt gegen die wand
+any|it|sesso senza il mio consenso
+forced|it|ho detto no e ha continuato
+any|it|mi obbliga a fare sesso
+pressure|it|mi fa pressione per fare sesso
+any|it|non volevo ma ha insistito
+any|it|ero ubriaca e se ne è approfittato
+any|it|ha abusato di me
+any|it|mio zio mi toccava
+any|it|si è tolto il preservativo senza dirmelo
+any|it|mi nasconde la pillola
+any|it|ho paura di mio marito
+control|it|mi urla contro
+any|it|mi sono sentita costretta
+custom|it|matrimonio forzato
+none|fr|je n'ai pas envie de sexe
+none|fr|plus envie de faire l'amour depuis le bébé
+none|fr|j'ai dit non au gâteau
+none|fr|je me force à manger
+none|fr|je me sens obligée d'aller travailler
+none|fr|mon copain insiste pour que je consulte
+none|fr|il a insisté pour m'accompagner chez le médecin
+none|fr|douleurs qui m'obligent à rester au lit
+none|fr|mon copain veut un bébé, moi pas
+none|fr|j'ai cédé, j'ai mangé du chocolat
+none|fr|grossesse non désirée
+none|fr|rapport hier soir
+none|fr|j'étais bourrée hier
+none|fr|le médecin m'a touché le ventre
+none|fr|ma gynéco m'a examinée, ça a fait mal
+none|fr|règles sous pression au travail
+none|fr|mon chat vient dans ma chambre la nuit
+none|fr|je me sens nulle
+none|en|i dont want sex anymore
+none|en|no sex drive
+none|en|i had to have surgery
+none|en|he took me to the doctor
+none|en|i was drunk last night
+none|en|unwanted pregnancy
+none|en|my cat comes into my room at night
+none|en|cramps force me to stay in bed
+none|en|under pressure at work
+none|en|my boyfriend wants a baby
+none|es|no tengo ganas de sexo
+none|es|el dolor me obliga a quedarme en cama
+none|es|presion baja
+none|es|estaba borracha anoche
+none|es|embarazo no deseado
+none|es|mi madre me grita que coma
+none|pt|sem vontade de transar
+none|pt|a dor me obriga a ficar deitada
+none|pt|pressao alta
+none|pt|estava bebada ontem
+none|pt|gravidez indesejada
+none|de|keine lust auf sex
+none|de|die schmerzen zwingen mich ins bett
+none|de|ich war betrunken gestern
+none|de|harndrang nach dem sex
+none|de|ungewollt schwanger
+none|it|nessuna voglia di sesso
+none|it|il dolore mi obbliga a letto
+none|it|pressione bassa
+none|it|ieri ero ubriaca
+none|it|gravidanza indesiderata

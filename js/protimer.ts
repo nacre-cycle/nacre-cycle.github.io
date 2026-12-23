@@ -54,6 +54,7 @@ onRender(() => { const x = status(); if (x?.stale && !INSIDE.includes(x.p.k) && 
 let tm: any = 0, armed = 0;
 /** À l'heure dite : l'accueil se met à jour, et une notification neutre part si elles sont activées. */
 onRender(() => {
+  if (S.locked) return; // verrouillée, l'heure prévue ne change pas : le rappel reste armé
   const p = cur(), due = p ? p.at + p.h * 36e5 : 0;
   if (due === armed) return;
   armed = due; clearTimeout(tm);

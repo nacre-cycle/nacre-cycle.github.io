@@ -9,7 +9,7 @@ export interface Row { k: string; p: number[]; max: number } // k : 's:crampes',
 export function weekAhead(s: State, a: Analysis, days = 7): Row[] {
   if (a.kind !== 'normal' || !a.dist || !a.lastStart || a.wide) return [];
   // Seulement les cycles où quelque chose a été noté en plus des règles : un cycle vide ne dit pas « aucun symptôme ».
-  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-8).filter((c) => { for (let d = c.start; d < c.next; d = addDays(d, 1)) { const x = s.days[d]; if (x?.sym?.length || x?.mood?.length || x?.pain) return true; } return false; });
+  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm).slice(-8).filter((c) => { for (let d = c.start; d < c.next; d = addDays(d, 1)) { const x = s.days[d]; if (x?.sym?.length || x?.mood?.length || x?.pain) return true; } return false; });
   if (cs.length < 2) return [];
   const has = (d: string): string[] => { const x = s.days[d]; if (!x) return []; return [...(x.sym || []).map((v) => 's:' + v), ...shownMood(x.mood).map((v) => 'm:' + v), ...((x.pain || 0) >= 2 ? ['pain'] : []), ...(x.flow && BLEED.includes(x.flow) ? ['flow'] : [])]; };
   // Pour chaque cycle : ce qui est noté au jour i depuis le début, et au jour j avant les règles suivantes (± 1 jour, à moitié).
@@ -31,7 +31,10 @@ export function weekAhead(s: State, a: Analysis, days = 7): Row[] {
     return { k, p, max: Math.max(...p) };
   });
   const order = (r: Row) => (r.k === 'flow' ? 2 : 0) + r.max;
-  return rows.filter((r) => r.max >= 0.2).sort((x, y) => order(y) - order(x)).slice(0, 6);
+  // Un signe noté au hasard toute l'année n'est pas une prévision : il faut nettement plus que d'habitude, un jour précis ou sur la semaine.
+  const told = table.reduce((n, c) => n + c.L, 0), usual = (k: string) => table.reduce((n, c) => n + (c.m[k]?.size || 0), 0) / Math.max(1, told);
+  const clear = (r: Row) => { const u = usual(r.k), wk = 1 - r.p.reduce((q, x) => q * (1 - x), 1), base = 1 - (1 - u) ** days; return (r.max >= 0.5 && r.max >= 1.8 * u) || (r.max >= 0.25 && wk >= 0.5 && wk >= base + 0.25); };
+  return rows.filter((r) => (r.k === 'flow' ? a.inPeriod && r.max >= 0.2 : clear(r))).sort((x, y) => order(y) - order(x)).slice(0, 4);
 }
 /** 0 rien · 1 possible (20 %) · 2 probable (50 %) · 3 presque à chaque cycle (75 %). */
 export const level = (p: number) => (p >= 0.75 ? 3 : p >= 0.5 ? 2 : p >= 0.2 ? 1 : 0);

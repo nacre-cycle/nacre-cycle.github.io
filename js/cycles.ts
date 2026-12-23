@@ -3,7 +3,7 @@ import { addDays, clamp, diff, median } from './core.ts';
 import { fit, fromOvulation, given, lengthDist, lutealOf, mass, quantile, shortest, type Dist, type Prior } from './predict.ts';
 import { BLEED, FLOW_RANK, HORMONAL, type Day, type State } from './model.ts';
 
-export interface Period { start: string; end: string; len: number; days: string[] }
+export interface Period { start: string; end: string; len: number; days: string[]; run: number; faint?: boolean } // faint : un ou deux jours légers seulement
 export interface Cycle {
   start: string;
   next: string;
@@ -11,6 +11,7 @@ export interface Cycle {
   period: Period;
   flagged: boolean; // durée inhabituelle (« saisie oubliée ? »)
   excluded: boolean; // exclu du calcul (confirmé par l'utilisatrice)
+  mid?: string; // un ou deux jours légers au milieu : saignement entre les règles, pas de nouvelles règles
   horm?: boolean; // sous contraception hormonale depuis arrêtée : ne compte ni dans la prévision ni dans les moyennes
 }
 export type Confidence = 'high' | 'mid' | 'low';
@@ -75,35 +76,43 @@ export function later(a: Pick<Analysis, 'center' | 'anchor' | 'mean' | 'half' | 
 const isBleed = (d: Day | undefined) => !!d?.flow && BLEED.includes(d.flow);
 
 /** Regroupe les jours de saignement en règles (un jour sans saignement au milieu est toléré). */
-export function periods(days: Record<string, Day>): Period[] {
+export function periods(days: Record<string, Day>, strict = false): Period[] {
   const ds = Object.keys(days).filter((k) => isBleed(days[k])).sort();
   const out: Period[] = [];
   for (const d of ds) {
     const last = out[out.length - 1];
-    if (last && diff(last.end, d) <= 2) {
+    // Deux ou trois jours oubliés au milieu (« 1er » puis « 4 ») : les mêmes règles, tant que leur fin n'est pas déclarée.
+    if (last && (diff(last.end, d) <= 2 || (!strict && diff(last.start, d) < 7 && !days[last.end]?.end))) {
       last.end = d;
       last.days.push(d);
-    } else out.push({ start: d, end: d, len: 1, days: [d] });
+    } else out.push({ start: d, end: d, len: 1, days: [d], run: 1 });
   }
-  for (const p of out) p.len = diff(p.start, p.end) + 1;
+  for (const p of out) { p.len = diff(p.start, p.end) + 1; for (let i = 0, f = p.days[0]; i < p.days.length; i++) { if (i && diff(p.days[i - 1], p.days[i]) > 2) f = p.days[i]; p.run = Math.max(p.run, diff(f, p.days[i]) + 1); } if (p.len <= 2 && p.days.every((d) => days[d].flow === 'light')) p.faint = true; }
   return out;
 }
 
-/** `usual` : durée habituelle déclarée, ou false si les cycles sont connus pour varier (peu d'historique : on ne signale alors rien de plus). */
-export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false): Cycle[] {
+/** `skip` : cycles qui ne disent rien de ceux d'aujourd'hui (sous hormones, d'avant une naissance) : ils ne servent pas à juger les autres.
+ *  `usual` : durée habituelle déclarée, ou false si les cycles sont connus pour varier (peu d'historique : on ne signale alors rien de plus). */
+export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false, skip: (c: Cycle) => boolean = () => false): Cycle[] {
   const cs: Cycle[] = [];
+  // Un ou deux jours légers au milieu d'un cycle (28 jours coupés en 14 + 14) : un saignement entre les règles. Le cycle reste entier.
+  // Des saignements plus longs ou plus forts toutes les deux semaines, eux, comptent : l'alerte « Cycles courts » doit les voir.
+  const chosen = (d: string) => kept.includes(d) || excluded.includes(d);
+  const mid = (i: number) => !!ps[i]?.faint && !!ps[i - 1] && !!ps[i + 1] && !ps[i - 1].faint && !ps[i + 1].faint && !chosen(ps[i].start) && !chosen(ps[i - 1].start)
+    && diff(ps[i - 1].start, ps[i].start) < 21 && diff(ps[i].start, ps[i + 1].start) < 21 && diff(ps[i - 1].start, ps[i + 1].start) >= 21 && diff(ps[i - 1].start, ps[i + 1].start) <= 35;
   for (let i = 0; i + 1 < ps.length; i++) {
+    if (mid(i + 1)) { cs.push({ start: ps[i].start, next: ps[i + 2].start, length: diff(ps[i].start, ps[i + 2].start), period: ps[i], flagged: false, excluded: false, mid: ps[i + 1].start }); i++; continue; }
     cs.push({ start: ps[i].start, next: ps[i + 1].start, length: diff(ps[i].start, ps[i + 1].start), period: ps[i], flagged: false, excluded: false });
   }
   // Périménopause : 28 puis 70 jours, c'est courant ; un cycle court d'au moins 21 jours y est un vrai cycle.
   // Un écart de moins de 15 jours n'est pas un cycle (règles coupées en deux par une correction) : il ne fausse pas la médiane.
-  const real = cs.filter((c) => c.length >= 15), lens = (real.length ? real : cs).slice(-12).map((c) => c.length), starts = new Set(cs.map((c) => c.start)), near = (list: string[], d: string) => list.some((x) => x === d || (!starts.has(x) && Math.abs(diff(x, d)) <= 3));
+  const own0 = cs.filter((c) => !skip(c)), own = own0.length >= 3 ? own0 : cs, real = own.filter((c) => c.length >= 15), lens = (real.length ? real : own).slice(-12).map((c) => c.length), starts = new Set(cs.map((c) => c.start)), near = (list: string[], d: string) => list.some((x) => x === d || (!starts.has(x) && Math.abs(diff(x, d)) <= 3));
   const med = median(lens);
   // Avec un ou deux cycles, la médiane ne dit rien : on compare au plus court (28 puis 84 jours : deux règles oubliées), ou à la durée déclarée.
-  const few = cs.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...lens)) : 0;
+  const few = own.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...lens)) : 0;
   for (const c of cs) {
     // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
-    c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || c.length > 1.7 * med || (cs.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
+    c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || c.length > 1.7 * med || (own.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
     c.excluded = near(excluded, c.start); // le début a pu être corrigé d'un jour ou deux
   }
   return cs;
@@ -165,7 +174,7 @@ export const recentBirth = (s: State, d: string) => {
 export function lochiaEnd(s: State): string | null {
   const b = s.profile.birth;
   if (!b) return null;
-  const lim = addDays(b, LOCHIA), run = periods(s.days).filter((x) => x.end >= b && x.start <= lim).pop();
+  const lim = addDays(b, LOCHIA), run = periods(s.days, true).filter((x) => x.end >= b && x.start <= lim).pop();
   return run && run.end > lim ? run.end : lim;
 }
 export function analyze(s: State, today: string): Analysis {
@@ -183,7 +192,8 @@ export function analyze(s: State, today: string): Analysis {
 const NO_DATES = { next: null, center: null, upcoming: [], fertile: null, ovulation: null, dist: null, anchor: null, signal: null };
 /** Dernier test de grossesse positif depuis `n` jours, sans test négatif ni accouchement ensuite. */
 export function lastPositive(s: State, today: string, n: number): string | null {
-  const last = Object.keys(s.days).filter((d) => d <= today && s.days[d].ptest && diff(d, today) <= n).sort().pop();
+  const from = addDays(today, -n); let last = '';
+  for (const d in s.days) if (d > last && d >= from && d <= today && s.days[d].ptest) last = d;
   const b = s.profile.birth;
   return last && s.days[last].ptest === 'pos' && !(b && b >= last && b <= today) ? last : null;
 }
@@ -207,7 +217,7 @@ function compute(s: State, today: string): Analysis {
   // Grossesse interrompue : le mode a pu être changé quelques jours après le début des saignements ; on part de ce début.
   // Les saignements commencés dans les 3 semaines ne sont pas des règles : ils ne relancent aucune prévision.
   const lossEnd = p.pregEnd && p.pregEnd <= today && p.mode !== 'pregnancy' && !(birth && birth >= p.pregEnd) ? p.pregEnd : null;
-  const runs = periods(past);
+  const runs = periods(past, !!birth || !!lossEnd);
   let lost0: string | null = lossEnd, lost1: string | null = lossEnd; // premier et dernier saignement de cette perte
   if (lossEnd) {
     // Le mode a pu être changé des semaines après : on remonte à 8 semaines, jamais avant 3 semaines de grossesse.
@@ -216,18 +226,22 @@ function compute(s: State, today: string): Analysis {
     if (before.length) { lost0 = lost1 = before[0].start; for (const x of before) if (diff(lost1, x.start) <= 21) lost1 = x.start; }
   }
   const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21));
-  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause')
-    .filter((c) => !birth || !(c.start <= birth && c.next > birth))
-    .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0));
-  // Après un accouchement, seuls les cycles qui suivent comptent.
-  const after = p.mode === 'postpartum' ? birth : null;
-  const relevant = all.filter((c) => !after || c.start > after);
-  // Un cycle inhabituel (règles oubliées ?) ne compte que si l'utilisatrice l'a confirmé.
   // Sous pilule, patch, anneau…, les saignements suivent la plaquette : après l'arrêt, ces intervalles ne disent rien des cycles à venir.
   // Début inconnu : la première pilule notée, sinon les 6 mois d'avant l'arrêt. Un stérilet hormonal laisse souvent les cycles naturels.
   const stopAt = p.contraStop && p.contraStop <= today && !HORMONAL.includes(p.contra) && p.contraPrev !== 'hiud' ? p.contraStop : null;
   const horm0 = stopAt && (p.hormoStart || Object.keys(past).filter((d) => past[d].pill && d < stopAt).sort()[0] || addDays(stopAt, -183));
-  if (stopAt && horm0) for (const c of all) if (c.start < stopAt && c.next > horm0) c.horm = true;
+  // Contraception hormonale prise plus de deux mois : dès deux cycles naturels après l'arrêt, eux seuls comptent, et eux seuls servent de repère.
+  const off0 = stopAt && horm0 && diff(horm0, stopAt) > 60 ? addDays(stopAt, -7) : null, off = off0 && ps.filter((x) => x.start >= off0).length >= 3 ? off0 : null;
+  const hormC = (c: Cycle) => !!stopAt && !!horm0 && c.start < stopAt && c.next > horm0;
+  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause', (c) => hormC(c) || (!!birth && c.start <= birth) || (!!off && c.start < off))
+    .filter((c) => !birth || !(c.start <= birth && c.next > birth))
+    .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0));
+  // Après un accouchement, seuls les cycles qui suivent comptent : tout de suite en post-partum, dès qu'il y en a deux ensuite.
+  const after = birth && (p.mode === 'postpartum' || all.filter((c) => c.start > birth && !c.flagged && !c.excluded).length >= 2) ? birth : null;
+  const since = off && all.filter((c) => c.start >= off && !c.flagged && !c.excluded && !c.horm).length >= 2 ? off : null;
+  const relevant = all.filter((c) => (!after || c.start > after) && (!since || c.start >= since));
+  // Un cycle inhabituel (règles oubliées ?) ne compte que si l'utilisatrice l'a confirmé.
+  for (const c of all) if (hormC(c)) c.horm = true;
   const used = relevant.filter((c) => !c.excluded && !c.flagged && !c.horm).slice(-12);
   const lastP = ps.length ? ps[ps.length - 1] : null;
   let lastStart = lastP && (!birth || lastP.start > birth) ? lastP.start : null; // les règles d'avant la grossesse ne disent plus rien d'aujourd'hui
@@ -336,7 +350,7 @@ function compute(s: State, today: string): Analysis {
   const lengths = used.map((c) => c.length);
   const loose = p.variable || p.irregular;
   a.basis = lengths.length >= 2 ? 'history' : p.cycleLen ? 'declared' : 'default';
-  const prior: Prior = { mean: p.cycleLen || 29, tau: p.cycleLen ? 2.5 : 3.5, sd: p.mode === 'hormone' ? 7 : loose ? 5 : 2.8 };
+  const prior: Prior = { mean: p.cycleLen || 29, tau: p.cycleLen ? 2.5 : 3.5, sd: p.mode === 'hormone' ? 7 : loose || (lengths.length < 3 && (p.mode === 'perimenopause' || isTeen(s, today))) ? 5 : 2.8 }; // premières années et périménopause : peu de cycles notés, la fourchette reste large
   const f0 = fit(lengths, prior);
   a.mean = lengths.length || p.cycleLen ? f0.mean : 28;
   if (a.basis === 'default' && !lengths.length) prior.mean = 28;
@@ -360,7 +374,7 @@ function compute(s: State, today: string): Analysis {
     // et le retard doit rester visible. Une montée de température très en avance sur l'habitude est jugée douteuse.
     const lhOk = lh && lh.from <= addDays(lastStart, w0.to);
     const early = shift && diff(lastStart, shift) - 1 + lut.mean < w0.from - 8;
-    const after = shift && lhOk && lh.from > addDays(shift, 1);
+    const after = shift && lhOk && lh.from > addDays(shift, 1) && diff(shift, lh.from) <= 9 && !lhDays(s.days, addDays(shift, -4), addDays(shift, 1)).length;
     if (shift && !early && !after) a.signal = { kind: 'temp', date: addDays(shift, -1) };
     else if (lhOk) a.signal = { kind: 'lh', date: addDays(lh.from, 1) };
     if (a.signal) {
@@ -417,7 +431,7 @@ function compute(s: State, today: string): Analysis {
     a.fertileProvisional = lengths.length < 2;
     const back = Math.round(lut.mean);
     const c0 = addDays(lastStart, a.len), h0 = Math.ceil(width(w0) / 2);
-    const m0 = a.fertileProvisional ? 3 : 1 + Math.round(Math.min(h0, 10) / 2);
+    const m0 = a.fertileProvisional ? (prior.sd >= 5 ? 5 : 3) /* premières années : moins sûr, donc plus large */ : 1 + Math.round(Math.min(h0, 10) / 2);
     let ov: Window = { from: addDays(c0, -back - m0), to: addDays(c0, -back + m0) };
     // Ovulation repérée hors projet de grossesse : la fenêtre s'élargit pour la contenir, elle ne se resserre jamais
     // (la resserrer pourrait faire croire à des « jours sûrs »).
@@ -430,8 +444,9 @@ function compute(s: State, today: string): Analysis {
         a.lhPositive = lh.from;
         ov = { from: addDays(lh.from, 1), to: max(addDays(lh.from, 2), addDays(lh.to, 1)) };
       }
+      // Une montée suivie, plus d'un jour après, d'un test positif n'était pas l'ovulation (rhume, mauvaise nuit).
       const shift = tempShift(s.days, lastStart, today);
-      if (shift) {
+      if (shift && a.signal?.kind === 'temp') { // même décision que la prévision, plus haut
         a.ovuConfirmed = addDays(shift, -1);
         ov = { from: a.ovuConfirmed, to: a.ovuConfirmed };
       }

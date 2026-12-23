@@ -123,8 +123,7 @@ export function weekStrip(s: State, a: Analysis): string {
   const from = Math.max(0, Math.min(n - 7, sel - 3));
   let html = '';
   for (let i = from; i < Math.min(n, from + 7); i++) {
-    const d = m.dates[i], k = m.kinds[i];
-    const x = s.days[d];
+    const d = m.dates[i], x = s.days[d], past = i < m.todayIdx && !x?.flow && /per|pred/.test(m.kinds[i]), k = past ? 'none' as typeof m.kinds[number] : m.kinds[i];
     const noted = !!x && !!(x.flow || x.sym?.length || x.mood?.length || x.note || x.pain);
     html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc([fmtLong(d), kindLabel(k), noted ? t('Jour noté') : ''].filter(Boolean).join(', '))}">
       <small>${esc(i === m.todayIdx ? t('Auj.') : fmtWd(d))}</small><b>${Number(d.slice(8))}</b><i class="wk" style="background:${DOT[k]}"></i>${noted ? '<em class="wn"></em>' : ''}</button>`;

@@ -1,6 +1,6 @@
 // Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
-import { pearlTop } from './glyphs.ts';
+import { pearl, pearlTop, soft } from './glyphs.ts';
 import { binomTail } from './stat.ts';
 import { NOAINS } from './library.ts';
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
@@ -133,7 +133,7 @@ export function habits(s: State, a: Analysis): Habit[] {
   }
   return out.sort((x, y) => y.n - x.n);
 }
-const habitPearl = (h: Habit) => pearlTop(h.k, habitLabel(h));
+const habitPearl = (h: Habit) => `<button class="ptop" data-a="open" data-sheet="symstats" data-f="${h.f}" data-k="${esc(h.k)}">${pearl(h.k, 40)}<span class="pl">${soft(habitLabel(h))}</span></button>`;
 const habitLabel = (h: Habit) => esc(h.f === 'sym' ? symLabel(h.k) : moodLabel(h.k));
 /** Carte « Ces jours-ci, tu notes souvent… » dans les 5 jours qui précèdent les règles prévues. */
 export function habitsSoon(s: State, a: Analysis): string {

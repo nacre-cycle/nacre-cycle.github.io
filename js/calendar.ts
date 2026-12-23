@@ -12,14 +12,20 @@ import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
 import { fmtMon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
-import { symLabel, flowLabel, moodLabel, painLabel } from './labels.ts';
-import { pearl, pearlTop } from './glyphs.ts';
+import { symLabel, flowLabel, medLabel, moodLabel, painLabel } from './labels.ts';
+import { pearl } from './glyphs.ts';
+import { changesCard } from './noticed.ts';
+import { necklaceCard } from './necklace.ts';
+import { tool, tools } from './tiles.ts';
+import { findLinks, linkLine } from './links.ts';
 import { fmtLong } from './i18n.ts';
 import { isEmptyDay, shownMood, type Day } from './model.ts';
 import { screen } from './today.ts';
 
 const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
 
+/** Un moment prévu (vacances, examen…) ce jour-là : un petit losange sur la grille. */
+const momentOn = (d: string) => (isPlus() ? (S.state.settings.moments || []).find((m) => m.to >= today() && d >= m.from && d <= m.to) : undefined); // un moment passé n'est plus dans « Mes moments » : il quitte aussi la grille
 function dayClasses(d: string) {
   const s = S.state, a = S.a, T = today();
   const day = s.days[d];
@@ -35,6 +41,7 @@ function dayClasses(d: string) {
   if (rest && !isEmptyDay(rest)) c.push('entry');
   if (d === T) c.push('today');
   if (d > T) c.push('future');
+  if (momentOn(d)) c.push('mom');
   return c.join(' ');
 }
 
@@ -61,12 +68,12 @@ screen('calendar', () => {
     const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtLong(d) : fmtLong(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
-      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : ''].filter(Boolean).join(', '));
+      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : '', has('mom') ? momentOn(d)!.label : ''].filter(Boolean).join(', '));
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
         ? `<button class="cd${d === T ? ' today' : ''}${d > T ? ' future' : ''}${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? ' on' : ''}" ${d > T ? 'disabled' : `data-a="cal-toggle" data-date="${d}"`} aria-pressed="${!!S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting'}" aria-label="${label}">${Number(d.slice(8))}</button>`
-        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${pk}${Number(d.slice(8))}</button>`;
+        : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${pk}${has('mom') ? '<i class="mo" aria-hidden="true"></i>' : ''}${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
   const info: string[] = [];
@@ -89,15 +96,16 @@ screen('calendar', () => {
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
       <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
-      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>
+      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${isPlus() && S.state.settings.moments?.some((m) => m.to >= today()) ? `<span><i class="sw mo-k"></i>${t('Mes moments')}</span>` : ''}
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
   </section>
   ${info.length ? `<section class="card glass small" style="display:grid;gap:10px;color:var(--ink2)">${info.join('')}</section>` : ''}
   ${S.a.next ? `<section class="list glass" style="margin-top:14px">
+    <button class="li" data-a="open" data-sheet="moments">${icon('spark')}<span class="lt"><b>${t('Un événement prévu ?')}${isPlus() ? '' : ' ' + plusBadge()}</b><small>${t('Vacances, examen : tes règles tomberont-elles dessus ?')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="ics">${icon('calendar')}<span class="lt"><b>${t('Ajouter à mon agenda')}</b><small>${t('Tes prochaines règles dans l\'agenda du téléphone')}</small></span>${icon('chev', 18, 'chev')}</button>
     <button class="li" data-a="open" data-sheet="partner">${icon('heart')}<span class="lt"><b>${t('Partager avec un ou une partenaire')}</b><small>${t('Un message que tu envoies toi-même')}</small></span>${icon('chev', 18, 'chev')}</button>
-  </section>` : ''}`;
+  </section>` : isPlus() && S.state.settings.moments?.some((m) => m.to >= today()) ? `<section class="list glass" style="margin-top:14px"><button class="li" data-a="open" data-sheet="moments">${icon('spark')}<span class="lt"><b>${t('Mes moments')}</b></span>${icon('chev', 18, 'chev')}</button></section>` : ''}`;
 });
 on('cal-go', (el) => { S.month = el.dataset.m!; if (el.dataset.view) S.calView = 'month'; render(); });
 on('cal-today', () => { S.month = today().slice(0, 7); S.calSel = ''; render(); });
@@ -147,11 +155,15 @@ function dayPeek(d: string): string {
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
+  const mo = momentOn(d); if (mo) status.push(`<span class="pk lilac ghost">${esc(mo.label)}</span>`);
   const logged = [
     ...(day.sym || []).map((k) => pearl(k, 22) + esc(symLabel(k) + (day.symHi?.includes(k) ? ' ++' : ''))),
     ...(day.mood || []).map((k) => pearl(k, 22) + esc(moodLabel(k))),
     day.pain ? esc(t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() })) : '',
     ...(day.tags || []).map(esc),
+    day.hot ? esc(`${t('Bouffées de chaleur')} : ${day.hot}`) : '', day.night ? esc(t('Sueurs nocturnes')) : '', day.sleepH ? esc(t('{n} h de sommeil', { n: fmtNum(day.sleepH) })) : '', day.energy ? esc(`${t('Énergie')} : ${[t('Basse'), t('Moyenne'), t('Haute')][day.energy - 1].toLowerCase()}`) : '',
+    day.temp ? esc(`${fmtNum(day.temp)} °C`) : '', day.lh ? esc(`${t('Test d\'ovulation')} : ${(day.lh === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '', day.ptest ? esc(`${t('Test de grossesse')} : ${(day.ptest === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '',
+    ...(day.meds || []).map((k) => esc(medLabel(k))), day.sex && day.sex !== 'none' ? esc(t('Rapport|sexe')) : '',
   ].filter(Boolean);
   const more = logged.length > 6 ? `<span class="chip sm ghost">+${logged.length - 6}</span>` : '';
   const chips = logged.slice(0, 6).map((x) => `<span class="chip sm static">${x}</span>`).join('') + more;
@@ -219,12 +231,10 @@ screen('history', () => {
   const cs = a.cycles.slice(-12);
   // Enceinte ou après une naissance : il n'y a pas de cycles à montrer, mais il y a des notes.
   if (!a.periods.length && ['pregnancy', 'postpartum'].includes(s.profile.mode)) {
-    const go = (sheet: string, ic: string, title: string, sub: string) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}</b><small>${sub}</small></button>`;
-    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>
-      <div class="tiles">${go('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}${go('symstats', 'search', t('Analyse par symptôme'), t('Quand ça revient'))}${go('notes', 'note', t('Mes notes'), t('Toutes tes notes, avec recherche'))}${go('painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'))}${go('report', 'print', t('Rapport'), t('Tes notes, prêtes à montrer'))}${s.profile.mode === 'postpartum' && !s.profile.loss ? go('baby', 'baby', t('Carnet du bébé'), t('Repas, couches, sommeil')) : go('treat', 'pill', t('Mes traitements'), t('Fer, hormones… à cocher'))}</div>`;
+    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>${histTools(s, a)}`;
   }
   if (!a.periods.length) {
-    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles deux fois.')}</p>${!s.demo ? `<button class="btn soft" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button>` : ''}</section>`;
+    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>${!s.demo && !Object.keys(s.days).length ? `<div class="center"><button class="link" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button></div>` : ''}</section>${Object.keys(s.days).length ? histTools(s, a) : ''}`;
   }
   const maxL = Math.max(40, ...cs.map((c) => c.length));
   const hPct = (L: number) => Math.max(12, ((L - 10) / (maxL - 10)) * 100);
@@ -238,7 +248,7 @@ screen('history', () => {
   const verdict = spread === null || st.n < 3 ? t('Encore quelques cycles pour juger ta régularité') : spread <= 7 ? t('Cycles réguliers') : spread <= 9 ? t('Cycles un peu variables') : t('Cycles variables');
   const statsHtml = `<section class="card glass rhythm">
     <p class="eyebrow">${t('Ton rythme')}</p>
-    <div class="rh-top"><b>${st.avgCycle ?? '–'}</b><span>${t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>
+    ${st.avgCycle ? `<div class="rh-top"><b>${st.avgCycle}</b><span>${st.n >= 12 ? t('jours en moyenne, sur tes 12 derniers cycles') : t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>` : a.cycleDay ? `<div class="rh-top"><b>${a.cycleDay}</b><span>${t('jours depuis le début du premier cycle suivi')}<em>${verdict}</em></span></div>` : ''}
     ${st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${st.min === st.max ? t('Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, c: nlo, d: nhi }) : t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
       <i class="rh-norm" style="left:${pos(nlo)}%;width:${pos(nhi) - pos(nlo)}%"></i>
       <i class="rh-you" style="left:${pos(st.min)}%;width:${Math.max(2, pos(st.max) - pos(st.min))}%"></i>
@@ -247,31 +257,12 @@ screen('history', () => {
     <div class="rh-leg"><span><i class="dot you"></i>${st.min === st.max ? t('Ton cycle : {a} j', { a: st.min }) : t('Tes cycles : {a} à {b} j', { a: st.min, b: st.max })}</span><span><i class="dot norm"></i>${t('Repères : {a} à {b} j', { a: nlo, b: nhi })}</span></div>` : ''}
     <div class="rh-mini">
       <div><b>${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'}</b><span>${t('jours de règles')}</span></div>
-      <div><b>${st.n}</b><span>${tn(st.n, 'cycle complet', 'cycles complets')}</span></div>
+      <div><b>${a.cycles.length}</b><span>${tn(a.cycles.length, 'cycle complet', 'cycles complets')}</span></div>
       <div><b>${a.periods.length}</b><span>${tn(a.periods.length, 'règles notées', 'règles notées')}</span></div>
     </div>
+    ${cs.length ? `<h3 class="rh-h">${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p>` : ''}
   </section>`;
-  const tile = (sheet: string, ic: string, title: string, sub: string, plus = false) => `<button class="tile glass" data-a="open" data-sheet="${sheet}">${icon(ic, 20)}<b>${title}${plus && !isPlus() ? ' ' + plusBadge() : ''}</b><small>${sub}</small></button>`;
-  const tiles = `
-    <p class="section-title" role="heading" aria-level="2">${t('Comprendre mon cycle')}</p><div class="tiles">
-    ${tile('cyclelab', 'today', t('Le cycle, jour par jour'), t('Ce qui se passe dans ton corps'))}
-    ${tile('trends', 'sun', t('Courbes'), t('Énergie, sommeil, stress'))}
-    ${tile('compare', 'history', t('Comparer'), t('Cycles côte à côte'))}
-    ${tile('review', 'spark', t('Bilan du cycle'), t('Ce qui a changé'), true)}
-    </div>
-    <p class="section-title" role="heading" aria-level="2">${t('Douleur, humeur, symptômes')}</p><div class="tiles">
-    ${tile('painlog', 'pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'))}
-    ${tile('pms', 'moon', t('Avant mes règles'), t('Syndrome prémenstruel ou pas ?'))}
-    ${tile('symstats', 'search', t('Analyse par symptôme'), t('Quand ça revient'))}
-    ${tile('links', 'pulse', t('Ce qui va avec quoi'), t('Habitudes et symptômes'), true)}
-    </div>
-    <p class="section-title" role="heading" aria-level="2">${t('Santé et rendez-vous')}</p><div class="tiles">
-    ${tile('consult', 'info', t('Quand consulter ?'), (() => { const n = consultFlags(s, a).length; return n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler'); })())}
-    ${tile('report', 'print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'))}
-    ${tile('visits', 'file', t('Carnet de consultation'), t('Mes questions, ce qu\'on m\'a dit'), true)}
-    ${tile('beforeafter', 'pill', t('Avant / après'), t('Depuis un traitement'), true)}
-    ${tile('moments', 'calendar', t('Mes moments'), t('Un événement pendant mes règles ?'), true)}
-    </div>`;
+  const tiles = histTools(s, a);
   const current = a.lastStart && a.kind !== 'pregnancy' ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
     const flag = c.excluded
@@ -286,7 +277,7 @@ screen('history', () => {
       <div class="row between"><b>${fmtShort(c.start)}</b><span class="small">${tn(c.length, '{n} jour', '{n} jours')}</span></div>
       <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>${scoreLine(s, c.period)}
       <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}</div></div>`;
-  }).join('');
+  });
   // Courbe de température du cycle en cours (conception, ou si la température est notée).
   let tempChart = '';
   if (a.lastStart) {
@@ -308,21 +299,36 @@ screen('history', () => {
     for (let d = addDays(today(), -29); d <= today(); d = addDays(d, 1)) { const x = s.days[d]; if (x?.hot) { days++; total += x.hot; } if (x?.night) nights++; }
     hot = `<section class="card glass"><h3>${t('30 derniers jours')}</h3><p class="muted" style="margin:0">${tn(days, '{n} jour avec des bouffées de chaleur', '{n} jours avec des bouffées de chaleur')} · ${tn(nights, '{n} nuit avec des sueurs', '{n} nuits avec des sueurs')}</p><p class="small">${t('Si ces symptômes te gênent, il existe des solutions : tu peux en parler à un ou une professionnelle de santé.')}</p><button class="link" data-a="open" data-sheet="perilog">${t('Mes signes, mois par mois')}</button></section>`;
   }
-  const top = st.top.length ? `<section class="card glass"><h3>${t('Symptômes les plus fréquents')}</h3><div class="pgrid" style="margin-top:10px">${st.top.map(([k, n]) => pearlTop(k, esc(symLabel(k)), n)).join('')}</div></section>` : '';
+  const all = a.cycles.length, open = !!S.histAll || all <= 4, list = rows.slice(0, open ? rows.length : 3).join('');
+  const now = a.lastStart && a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 60 && !a.lost ? necklaceCard(a.lastStart, a.center && a.center > today() ? a.center : addDays(today(), 1), t('Ton cycle en perles'), t('Depuis le {d}', { d: fmtShort(a.lastStart) })) : '';
   return `<header class="top"><h1>${t('Historique')}</h1></header>
+  ${changesCard(s, a)}
+  ${now}
   ${statsHtml}
-  ${cs.length ? `<section class="card glass"><h3>${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p></section>` : ''}
+  ${habitsCard(s, a)}${linksCard(s)}${painTrend(s, a)}${tempChart}${hot}
   ${tiles}
-  ${tempChart}${hot}${top}${habitsCard(s, a)}${painTrend(s, a)}
   <p class="section-title" role="heading" aria-level="2">${t('Mes cycles')}</p>
-  <section class="list glass">${current}${rows || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></div>`}</section>
-  <p class="section-title" role="heading" aria-level="2">${t('Garder une trace')}</p>
-  <section class="list glass">
-    <button class="li" data-a="open" data-sheet="notes">${icon('note')}<span class="lt"><b>${t('Mes notes')}</b><small>${t('Toutes tes notes, avec recherche')}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="year" data-y="${(recapYear() ?? Number(today().slice(0, 4)))}">${icon('spark')}<span class="lt"><b>${t('Ton année en résumé')}</b><small>${recapYear() ?? today().slice(0, 4)}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="li" data-a="open" data-sheet="alertlog">${icon('bell')}<span class="lt"><b>${t('Journal des alertes')}</b><small>${tn(s.alerts.log.length, '{n} message', '{n} messages')}</small></span>${icon('chev', 18, 'chev')}</button>
-  </section>`;
+  <section class="list glass">${current}${list || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></div>`}${open ? '' : `<div class="center" style="padding:4px 0 12px"><button class="link" data-a="hist-all">${t('Voir mes {n} cycles', { n: all })}</button></div>`}</section>`;
 });
+on('hist-all', () => { S.histAll = true; render(); });
+/** Tous les outils qui lisent les notes : les mêmes, que des règles soient notées ou non. */
+function histTools(s: typeof S.state, a: typeof S.a): string {
+  const n = consultFlags(s, a).length, cyc = a.periods.length > 0, preg = s.profile.mode === 'pregnancy';
+  return tools(t('Regarder de plus près'), [
+    ...(s.profile.mode === 'perimenopause' ? [tool('perilog', 'temp', 'red', t('Ma périménopause'))] : []),
+    tool('painlog', 'pulse', 'rose', t('Ma douleur')), ...(cyc ? [tool('pms', 'moon', 'lilac', t('Avant mes règles'))] : []), tool('symstats', 'search', 'peach', t('Analyse par symptôme')), tool('trends', 'sun', 'gold', t('Courbes')),
+    ...(cyc ? [tool('compare', 'history', 'lilac', t('Comparer mes cycles')), tool('review', 'spark', 'mint', t('Bilan du cycle'), '', true)] : []), tool('links', 'heart', 'red', t('Ce qui va avec quoi'), '', true),
+  ]) + tools(t('Pour ma consultation'), [
+    tool('consult', 'info', n ? 'red' : 'mint', t('Quand consulter ?'), n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler')), tool('report', 'print', 'blue', t('Rapport'), t('À montrer ou en PDF')),
+    tool('visits', 'file', 'gold', t('Carnet de consultation'), '', true), ...(cyc && !preg ? [tool('beforeafter', 'pill', 'lilac', t('Avant / après'), '', true)] : []),
+  ]) + tools(t('Garder une trace'), [tool('notes', 'note', 'gold', t('Mes notes')), tool('year', 'spark', 'rose', t('Ton année en résumé'), '', false, `data-y="${recapYear() ?? Number(today().slice(0, 4))}"`), tool('alertlog', 'bell', 'grey', t('Journal des alertes'))]);
+}
+/** Les deux liens les plus nets, en phrases (Nacre+). */
+function linksCard(s: typeof S.state): string {
+  if (!isPlus()) return '';
+  const ls = findLinks(s); if (!ls.length) return '';
+  return `<section class="card glass"><h3>${t('Ce qui va avec quoi')}</h3>${ls.slice(0, 2).map((l) => `<p class="lk-l">${linkLine(l)}</p>`).join('')}<p class="small">${t('Un lien dans tes notes, pas une cause prouvée.')}</p>${ls.length > 2 ? `<button class="link" data-a="open" data-sheet="links">${t('Tout voir ({n})', { n: ls.length })}</button>` : ''}</section>`;
+}
 on('cyc-excl', (el) => commit((s) => { s.cycles.excluded = [...new Set([...s.cycles.excluded, el.dataset.s!])]; }));
 on('cyc-keep', (el) => commit((s) => { s.cycles.excluded = s.cycles.excluded.filter((x) => Math.abs(diff(x, el.dataset.s!)) > 3); s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));
 on('cyc-ok', (el) => commit((s) => { s.cycles.kept = [...new Set([...s.cycles.kept, el.dataset.s!])]; }));

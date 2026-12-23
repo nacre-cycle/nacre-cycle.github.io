@@ -62,7 +62,9 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const suppressed = a.kind === 'suppressed';
   const pp = p.mode === 'postpartum';
   const peri = p.mode === 'perimenopause';
-  const cs = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm);
+  // « Tes deux derniers cycles » : récents, et d'après la dernière naissance. Un vieil historique ne dit rien d'aujourd'hui.
+  const cs0 = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm && (!p.birth || c.start > p.birth));
+  const cs = cs0.length && diff(cs0[cs0.length - 1].next, a.today) <= 183 ? cs0 : [];
   const last2 = cs.slice(-2);
   const keyLast = cs.length ? cs[cs.length - 1].start : 'none';
   const ppFew = pp && cs.filter((c) => !p.birth || c.start > addDays(p.birth, 42)).length < 3;
@@ -125,9 +127,9 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const maxLen = 7;
   // Saignement qui dure et continue : on n'attend pas qu'il s'arrête pour le dire. (Sous contraception hormonale, les longs saignements
   // légers sont courants : seulement au-delà de 14 jours.)
-  const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.len > (suppressed ? 14 : maxLen);
-  if (going && !early && a.kind !== 'postpartum') out.unshift({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.len, m: maxLen } });
-  if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.len > maxLen && diff(lastDone.end, a.today) <= 40) {
+  const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.run > (suppressed ? 14 : maxLen);
+  if (going && !early && a.kind !== 'postpartum') out.unshift({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.run, m: maxLen } });
+  if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.run > maxLen && diff(lastDone.end, a.today) <= 40) {
     out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', text: teen
       ? 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.'
       : 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.' });
@@ -173,10 +175,10 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     };
     const ranges: [string, string][] = cs.slice(-2).map((c) => [c.start, addDays(c.next, -1)]);
     if (a.lastStart) ranges.push([a.lastStart, a.today]);
-    const flags = ranges.map(([f, t]) => spotOutside(f, t, a.periods));
-    const n = flags.length;
+    const flags = ranges.map(([f, t], i) => !!cs.slice(-2)[i]?.mid || spotOutside(f, t, a.periods));
+    const n = flags.length, seen = ranges[flags.lastIndexOf(true)]?.[0]; // fermée, l'alerte ne revient qu'avec de nouvelles traces
     if (n >= 2 && ((flags[n - 1] && flags[n - 2]) || (n >= 3 && flags[n - 2] && flags[n - 3]))) {
-      out.push({ id: 'A8', key: a.lastStart || keyLast, title: 'Saignements entre les règles', text: 'Tu as noté des saignements en dehors de tes règles deux cycles de suite. Ça vaut le coup d\'en parler à un ou une professionnelle de santé.' });
+      out.push({ id: 'A8', key: seen || keyLast, title: 'Saignements entre les règles', text: 'Tu as noté des saignements en dehors de tes règles deux cycles de suite. Ça vaut le coup d\'en parler à un ou une professionnelle de santé.' });
     }
   }
 

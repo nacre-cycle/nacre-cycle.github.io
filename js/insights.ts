@@ -2,6 +2,7 @@
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
 import { pearl } from './glyphs.ts';
+import { emptyState } from './empty.ts';
 import { whenToAsk } from './ttc.ts';
 import { bpFlag } from './bp.ts';
 import { periodScore } from './flow.ts';
@@ -61,7 +62,7 @@ export function forecastCard(s: State, a: Analysis): string {
   if (!top.length) return '';
   const label = (k: string) => k.startsWith('s:') ? symLabel(k.slice(2)) : k.startsWith('m:') ? moodLabel(k.slice(2)) : t('Douleur moyenne ou forte');
   return `<section class="card glass"><p class="eyebrow">${t('Souvent à ce moment de ton cycle')}</p>
-    <div class="chips" style="margin-top:6px">${top.map(([k, n]) => `<span class="chip">${esc(label(k))} · ${n}/${cs.length}</span>`).join('')}</div>
+    <div class="chips" style="margin-top:6px">${top.map(([k, n]) => `<span class="chip">${/^[sm]:/.test(k) ? pearl(k.slice(2), 22) : ''}${esc(label(k))} · ${n}/${cs.length}</span>`).join('')}</div>
     <p class="small" style="margin:8px 0 0">${tn(cs.length, 'D\'après ton dernier cycle complet, autour du même jour.', 'D\'après tes {n} derniers cycles complets, autour du même jour.')}</p></section>`;
 }
 
@@ -157,7 +158,7 @@ sheetView('trends', () => {
   if (sl) { any = true; out += `<section class="card glass"><h3>${t('Sommeil (30 jours)')}</h3>${sl.html}<p class="small" style="margin:6px 0 0">${t('En moyenne {v} h par nuit.', { v: fmtNum(sl.avg) })}</p></section>`; }
   const wa = bars30(s, 'water', 12, '');
   if (wa) { any = true; out += `<section class="card glass"><h3>${t('Eau (30 jours)')}</h3>${wa.html}<p class="small" style="margin:6px 0 0">${t('En moyenne {v} verres par jour.', { v: fmtNum(wa.avg) })}</p></section>`; }
-  if (!any) out += `<p class="muted" style="margin-top:12px">${t('Pas encore assez de données. Note ton énergie, ton sommeil, ton stress ou ton poids pendant un ou deux cycles : les courbes apparaîtront ici.')}</p><p class="small">${t('Ces catégories s\'activent dans Réglages, « Ce que je note ».')}</p>`;
+  if (!any) out += `${emptyState('curves', t('Pas encore assez de données'), t('Note ton énergie, ton sommeil, ton stress ou ton poids pendant un ou deux cycles : les courbes apparaîtront ici.'))}<p class="small">${t('Ces catégories s\'activent dans Réglages, « Ce que je note ».')}</p>`;
   return out + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
 
@@ -253,7 +254,7 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   if (ps.length >= 2) {
     const painful = ps.filter((p) => { for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) if ((s.days[d]?.pain || 0) >= 3) return true; return false; }).length;
     if (painful >= 2) out.push({ title: t('Douleurs fortes pendant les règles'), why: t('Notées pendant {n} de tes {m} dernières règles.', { n: painful, m: ps.length }), page: 'pain' });
-    const heavy = ps.filter((p) => p.len > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2).length;
+    const heavy = ps.filter((p) => p.run > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2).length;
     if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }), page: 'heavy' });
   }
   // Journal de la douleur (0.73) : signes notés sur 6 mois.
@@ -269,16 +270,17 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   const lochia = lochiaEnd(s); // les saignements d'après naissance ne sont pas « entre les règles »
   const inOrNear = (d: string) => a.periods.some((p) => d >= addDays(p.start, -2) && d <= addDays(p.end, 2));
   const ended = (d: string) => !!a.lossAt && d >= a.lossAt && !a.periods.some((p) => p.start > a.lossAt! && p.start <= d); // fin d'une grossesse : jamais « entre les règles »
-  const between = Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d) && !(lochia && d >= s.profile.birth! && d <= lochia) && !ended(d)).length;
+  const mids = a.cycles.filter((c) => c.mid && c.mid >= from).length;
+  const between = mids + Object.keys(s.days).filter((d) => d >= from && d <= a.today && s.days[d].flow && !inOrNear(d) && !(lochia && d >= s.profile.birth! && d <= lochia) && !ended(d)).length;
   if (between >= 2 && a.kind === 'normal') out.push({ title: t('Saignements entre les règles'), why: tn(between, '{n} jour sur les 3 derniers mois.', '{n} jours sur les 3 derniers mois.'), page: 'heavy' });
   if (a.kind === 'normal') {
-    const cs = a.cycles.filter((c) => !c.excluded && !c.flagged).slice(-6);
+    const cs = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm && c.next >= since && (!s.profile.birth || c.start > s.profile.birth)).slice(-6);
     const lim = isTeen(s, a.today) || s.profile.mode === 'perimenopause' ? 45 : 35, odd = cs.filter((c) => c.length < 21 || c.length > lim).length;
     if (odd >= (lim === 35 ? 3 : 2) || cs.some((c, i) => i && [c, cs[i - 1]].every((x) => x.length < 21 || x.length > lim))) out.push({ title: t('Cycles très courts ou très longs'), why: t('{n} de tes {m} derniers cycles durent moins de 21 jours ou plus de {x} jours.', { x: lim, n: odd, m: cs.length }), page: s.profile.mode === 'perimenopause' ? 'peri' : 'pcos' });
     if (a.daysSinceLast !== null && a.daysSinceLast >= 90 && s.profile.mode !== 'perimenopause') out.push({ title: t('Pas de règles depuis 3 mois'), why: tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.'), page: 'late' });
   }
   // Humeur très basse avant les règles, cycle après cycle.
-  const cs = a.cycles.filter((c) => !c.excluded).slice(-3);
+  const cs = a.cycles.filter((c) => !c.excluded && c.next >= since).slice(-3);
   if (cs.length >= 2) {
     const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => LOW_MOODS.includes(m))) n++; return n >= 3; }).length;
     if (low >= 2) out.push({ title: t('Humeur difficile avant les règles'), why: t('Plusieurs jours avant {n} de tes {m} dernières règles.', { n: low, m: cs.length }), page: 'mood' });

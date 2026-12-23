@@ -3,10 +3,12 @@
 import { LIB2, libPages2 } from './library2.ts';
 import { content, md } from './content.ts';
 import { featRow, findFeatures, useful } from './features.ts';
-import { S, on, onInput, sheetView, commit, openSheet, render } from './app.ts';
+import { S, on, onInput, sheetView, commit, openSheet, render, onRender } from './app.ts';
 import { esc, today, parse } from './core.ts';
 import { icon } from './icons.ts';
-import { t } from './i18n.ts';
+import { cover, famOf, tint, type Fam } from './covers.ts';
+import { soft } from './glyphs.ts';
+import { t, tn } from './i18n.ts';
 import { isTeen, type Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 import { phaseOf } from './more.ts';
@@ -221,9 +223,15 @@ export function related(k: string): string {
   const three = [...rest.filter((x) => !read.includes(x[0])), ...rest.filter((x) => read.includes(x[0]))].slice(0, 3);
   return three.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire aussi')}</p><section class="list glass">${three.map((x) => row(x, read)).join('')}</section>` : '';
 }
+/** La famille d'un article, pour son dessin et sa couleur. */
+let famMemo: Record<string, Fam> = {}, famFor: unknown = null;
+export const famKey = (k: string): Fam => { const all = content() || t; if (famFor !== all) { famFor = all; famMemo = {}; for (const [th, xs] of LIBALL()) for (const x of xs) famMemo[x[0]] ??= famOf(th); } return famMemo[k] ?? 'cycle'; };
+export const themeName = (k: string): string => LIBALL().find(([, xs]) => xs.some((x) => x[0] === k))?.[0] || '';
+/** Les familles d'articles, avec leur couverture. */
+export const themeGrid = () => `<div class="cvg">${themes().map(([name, xs]) => { const f = famOf(name); return `<button class="cv cv-m glass" style="${tint(f)}" data-a="x-theme" data-v="${esc(name)}">${cover(f)}<span class="cv-t"><b>${soft(esc(name))}</b><small>${tn(xs.length, '{n} article', '{n} articles')}</small></span></button>`; }).join('')}</div>`;
 export const isArticle = (k: string) => allArticles().some((x) => x[0] === k);
 const row = ([k, title, sub]: string[], read: string[]) =>
-  `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
+  `<button class="li" data-a="art-open" data-page="${k}"><span class="cv cv-s" style="${tint(famKey(k))}">${cover(famKey(k))}</span><span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
 
 sheetView('library', (sh) => {
   const q = String(sh.q || '').trim().toLowerCase();
@@ -247,13 +255,14 @@ sheetView('library', (sh) => {
     const rest = all.filter(([th]) => th !== t('Besoin d\'aide'));
     const ordered = [...help, ...rest];
     const th = sh.theme as string | undefined;
-    const chips = `<div class="libchips"><button class="chip sm" data-a="lib-theme" data-v="" aria-pressed="${!th}">${t('Tout')}</button>${ordered.map(([x, xs]) => `<button class="chip sm" data-a="lib-theme" data-v="${esc(x)}" aria-pressed="${th === x}">${esc(x)} <span class="count">${xs.length}</span></button>`).join('')}</div>`;
-    body = chips + ordered.filter(([x]) => !th || x === th).map(([theme, xs]) => `<p class="section-title" role="heading" aria-level="3">${esc(theme)}</p><section class="list glass">${xs.map((x) => row(x, read)).join('')}</section>`).join('');
+    const chips = `<div class="libchips"><button class="chip sm" data-a="lib-theme" data-v="" aria-pressed="${!th}">${t('Toutes les familles')}</button>${ordered.map(([x, xs]) => `<button class="chip sm" data-a="lib-theme" data-v="${esc(x)}" aria-pressed="${th === x}">${esc(x)} <span class="count">${xs.length}</span></button>`).join('')}</div>`;
+    if (th) { const f = famOf(th), xs = ordered.find(([x]) => x === th)?.[1] || []; return `<div class="cv cv-h" style="${tint(f)}">${cover(f)}<span class="cv-t"><h2>${esc(th)}</h2><small>${tn(xs.length, '{n} article', '{n} articles')}</small></span></div>${chips}<section class="list glass" style="margin-top:12px">${xs.map((x) => row(x, read)).join('')}</section><p class="small center" style="margin-top:14px">${t('Des repères simples, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>`; }
+    const saved = S.state.settings.saved || [];
+    body = `${dailyArticle(S.state, S.a)}${saved.length ? `<p class="section-title" role="heading" aria-level="3">${t('Gardés pour plus tard')}</p><section class="list glass">${saved.map(articleRow).join('')}</section>` : ''}<p class="section-title" role="heading" aria-level="3">${t('Toutes les familles')}</p>${themeGrid()}`;
   }
   return `<h2>${t('Bibliothèque')}</h2>
   <p class="muted">${t('Des repères simples, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>
   <input class="field" type="search" id="lib-q" aria-label="${t('Rechercher dans la bibliothèque')}" placeholder="${t('Rechercher : fer, pertes, sport…')}" value="${esc(sh.q || '')}" data-in="lib-q" autocomplete="off"${sh.focus && !q ? ' data-autofocus' : ''}>
-  ${q ? '' : `<section class="list glass" style="margin-top:14px"><button class="li" data-a="open" data-sheet="breathe">${icon('leaf')}<span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée, conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button><button class="li" data-a="open" data-sheet="consult">${icon('info')}<span class="lt"><b>${t('Quand consulter ?')}</b><small>${t('D\'après ce que tu as noté')}</small></span>${icon('chev', 18, 'chev')}</button></section>`}
   ${body}
   `;
 });
@@ -263,7 +272,9 @@ on('art-open', (el) => {
   if (!(S.state.settings.read || []).includes(k)) commit((s) => { s.settings.read = [...(s.settings.read || []), k]; });
   openSheet({ type: 'info', page: k });
 });
-on('lib-theme', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.theme = el.dataset.v || undefined; render(); });
+on('lib-theme', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.theme = el.dataset.v || undefined; sh.seen = false; render(); });
+// La puce du thème ouvert depuis Explorer peut être hors de l'écran : on l'amène au milieu.
+onRender(() => { const sh = S.sheets[S.sheets.length - 1]; if (sh?.type === 'library' && sh.theme && !sh.seen) { sh.seen = true; const c = document.querySelector<HTMLElement>('.sheet .libchips [aria-pressed="true"]'); if (c?.parentElement) c.parentElement.scrollLeft = c.offsetLeft - 60; } });
 
 /* ---------- À lire aujourd'hui : un article choisi selon la phase ou la situation ---------- */
 const PICKS: Record<string, string[]> = {
@@ -302,7 +313,6 @@ export function dailyArticle(s: State, a: Analysis): string {
   const k = pickCache.k;
   const art = allArticles().find((x) => x[0] === k);
   if (!art) return '';
-  return `<section class="card glass daily"><p class="eyebrow">${t('À lire aujourd\'hui')}</p>
-    <button class="dl" data-a="art-open" data-page="${k}"><span class="lt"><b>${esc(art[1])}</b><small>${esc(art[2])}</small></span>${icon('chev', 18, 'chev')}</button>
-    <button class="link" style="margin-top:6px" data-a="open" data-sheet="library">${t('Toute la bibliothèque')}</button></section>`;
+  const f = famKey(k);
+  return `<button class="cv cv-d glass" style="${tint(f)}" data-a="art-open" data-page="${k}">${cover(f)}<span class="cv-t"><small>${t('À lire aujourd\'hui')}</small><b>${esc(art[1])}</b><small>${esc(art[2])}</small></span></button>`;
 }

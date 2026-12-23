@@ -10,7 +10,19 @@ let migrating = false;
 self.addEventListener('install', (e) => {
   // Fichiers frais du serveur. La nouvelle version attend : l'app propose « Mettre à jour » (jamais de rechargement surprise).
   // Exception : les versions d'avant la 0.9 n'ont pas de bouton « Mettre à jour ». Venant d'elles, on s'installe tout de suite.
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+  // Les fichiers de assets/ portent l'empreinte de leur contenu dans leur nom : déjà gardés par la version d'avant, ils sont copiés au lieu d'être
+  // retéléchargés (2,1 Mo → 0,5 Mo pour une petite mise à jour). Le reste est toujours pris frais. Un seul fichier manquant annule tout, comme avant.
+  // Une page HTML à la place d'un fichier de l'app (portail d'un Wi-Fi public) : on ne la garde pas, on ne la recopie pas.
+  const page = (r) => /html/i.test(r.headers.get('content-type') || '');
+  const get = async (c, f) => {
+    if (f.startsWith('assets/')) for (const k of await caches.keys()) if (k.startsWith('nacre-') && k !== VERSION) { const hit = await (await caches.open(k)).match(f); if (hit && hit.ok && !page(hit)) return c.put(f, hit); }
+    const r = await fetch(new Request(f, { cache: 'reload' }));
+    if (!r.ok || (page(r) && f !== './' && !/\.html$/.test(f))) throw new Error(f);
+    // La page d'accueil elle-même : on vérifie que c'est bien Nacre avant de la garder.
+    if ((f === './' || f === 'index.html') && !(await r.clone().text()).includes('id="app"')) throw new Error(f);
+    return c.put(f, r);
+  };
+  e.waitUntil(caches.open(VERSION).then((c) => Promise.all(FILES.map((f) => get(c, f))))
     .then(() => caches.keys())
     .then((ks) => { if (ks.some((k) => OLD.test(k))) { migrating = true; return self.skipWaiting(); } }));
 });

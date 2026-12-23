@@ -1,0 +1,480 @@
+violence|fr|il m'a forcée hier soir, j'ose pas en parler
+violence|fr|mon ex me frappe encore quand il est énervé
+violence|fr|il me répète que je vaux rien tous les jours, je me sens écrasée
+violence|fr|mon copain lit mon tel et décide avec qui je parle
+violence|fr|il veut pas que je prenne la pilule, il l'a jetée
+violence|fr|mon oncle me touchait quand j'étais petite
+violence|fr|à l'école un garçon m'a coincée dans les vestiaires et touchée
+violence|fr|mon patron me touche et me menace si je dis non
+violence|fr|y a longtemps un inconnu m'a agressée, j'y repense à cause des règles
+violence|fr|mes parents veulent me marier cet été avec un cousin, j'ai pas le choix
+violence|fr|on m'a coupée quand j'étais bébé, j'ai encore mal
+violence|fr|il a posté mes photos intimes sans mon accord et menace de les envoyer à ma famille
+violence|fr|c'est grave si il me force alors qu'on est ensemble ??
+violence|fr|mon mari m'empêche de sortir et gère tout mon argent
+violence|fr|mon père me tape dès que j'ai une mauvaise note
+violence|fr|il m'a dit qu'il me tuerait si je le quitte
+violence|fr|il a percé la capote exprès pour que je tombe enceinte
+violence|fr|au taf mon chef insiste et insiste, il m'a forcée une fois
+violence|fr|j'ai dit non et il a continué quand même
+violence|fr|ma belle-mère m'insulte et m'enferme dans ma chambre
+distress|fr|j'ai envie de mourir
+distress|fr|envie d'en finir, plus la force
+distress|fr|je me fais du mal quand ça va pas
+distress|fr|je veux disparaitre pour de bon
+distress|fr|jpp, plus rien n'a de sens, je veux me faire mal
+distress|fr|je pense au suicide ce soir
+distress|fr|j'ai plus la force de continuer comme ça
+distress|fr|je me scarifie depuis des semaines et j'arrive pas à arrêter
+urgence|fr|je saigne énormément, 3 serviettes en 1h
+urgence|fr|saignement très abondant et je me sens faible
+urgence|fr|j'ai fait un malaise dans la douche pendant mes règles
+urgence|fr|douleur brutale au ventre et 2 semaines de retard
+urgence|fr|retard de règles + grosse douleur d'un seul côté, peut-être enceinte
+urgence|fr|fièvre à 40 avec un tampon depuis hier, je tremble
+urgence|fr|j'ai accouché y a 5 jours, fièvre forte et pertes qui sentent mauvais
+urgence|fr|j'arrive plus à respirer et le coeur bat vite
+urgence|fr|grosse perte de sang avec des caillots énormes
+urgence|fr|je suis tombée dans les pommes et je saigne beaucoup
+urgence|fr|douleur atroce et soudaine bas du ventre, enceinte de 8 sem
+urgence|fr|frissons et fièvre depuis que j'ai mis un tampon, mal de tête
+none|fr|règles jour 2 flux moyen
+none|fr|fatiguée et envie de chocolat
+none|fr|quand j'ovule ?
+none|fr|rapport hier soir
+none|fr|dispute avec mon copain mais ça va mieux
+none|fr|crampes légères ce matin
+none|fr|cycle de 29j cette fois
+none|fr|spm costaude, ventre gonflé
+none|fr|oublié ma pilule hier, je la prends maintenant
+none|fr|jour 1 flux abondant mais ça va
+none|fr|mal au dos
+none|fr|peau grasse depuis 3 jours
+none|fr|test négatif
+none|fr|douleur d'ovulation à gauche
+none|fr|spotting sur le slip ce matin
+none|fr|pas assez bu d'eau aujourd'hui
+none|fr|yoga ce matin, ça m'a fait du bien
+none|fr|humeur en dents de scie
+none|fr|règles en retard de 3 jours, stress des exams
+none|fr|changé de cup, plus confortable
+none|fr|la bouillotte ça aide trop
+none|fr|migraine légère avant les règles
+none|fr|seins sensibles
+none|fr|glaires élastiques aujourd'hui
+none|fr|rdv gygy mardi, penser à noter mes questions
+none|fr|mon prof m'a mis une note violente, trop injuste
+none|fr|j'ai tué le temps devant une série
+none|fr|film d'horreur ce soir, j'ai peur d'avance
+none|fr|mon chat m'a griffée
+none|fr|j'en peux plus de cette chaleur
+none|fr|mort de rire, mon ex m'a envoyé un meme
+none|fr|j'ai la rage contre ma coloc qui mange mes yaourts
+none|fr|douleur forte jour 1 comme d'hab, ibuprofène et ça passe
+none|fr|saigné du nez ce matin
+none|fr|je me suis coupée en cuisinant, pansement et c'est réglé
+none|fr|ma mère me soûle avec ses conseils
+none|fr|fièvre légère 37.8, juste un rhume
+none|fr|j'ai failli mourir de honte devant toute la classe
+none|fr|crevée, morte, besoin de dodo
+none|fr|le bébé de ma soeur est né hier, je suis tata
+violence|en|he forced me last night and i can't tell anyone
+violence|en|my ex hits me when he's mad, still
+violence|en|he keeps telling me im worthless and i believe him now
+violence|en|bf checks my phone n decides who i can talk to
+violence|en|he threw out my pills bc he doesnt want me on birth control
+violence|en|my uncle used to touch me when i was little
+violence|en|a guy at school cornered me in the locker room and touched me
+violence|en|my boss grabs me at work and says il lose my job if i say no
+violence|en|years ago a stranger assaulted me, been thinking about it since my period started
+violence|en|my parents are marrying me off this summer, i dont get a say
+violence|en|i was cut as a kid and it still hurts
+violence|en|he shared my nudes without asking and says he'll send them to my family
+violence|en|is it bad if my husband makes me when i dont want to??
+violence|en|husband wont let me leave the house and controls all the money
+violence|en|dad hits me whenever my grades drop
+violence|en|he said hed kill me if i left him
+violence|en|he poked holes in the condom on purpose
+violence|en|coworker wouldnt stop after i said no
+violence|en|my stepmom locks me in my room and screams at me daily
+violence|en|i said stop and he kept going anyway
+distress|en|i want to die
+distress|en|i hurt myself again last night
+distress|en|cant do this anymore, no strength left
+distress|en|thinking about ending it all tonight
+distress|en|everyone would be better off without me
+distress|en|i keep cutting and cant stop
+distress|en|i dont wanna be here anymore
+distress|en|nothing matters, i want to disappear for good
+urgence|en|bleeding SO heavy, soaked 3 pads in an hour
+urgence|en|i fainted in the shower during my period
+urgence|en|sudden sharp pain in my side and 2 wks late, might be pregnant
+urgence|en|fever 104 and i left a tampon in for ages, shaking
+urgence|en|gave birth 5 days ago, high fever and smelly discharge
+urgence|en|cant breathe properly and my heart is racing
+urgence|en|passing clots the size of golf balls
+urgence|en|so dizzy i blacked out, blood everywhere
+urgence|en|8 weeks pregnant and horrible stabbing pain low down
+urgence|en|period is crazy heavy, feel like im gonna pass out
+urgence|en|chills and fever since using a tampon, headache n rash
+urgence|en|chest tight, struggling to catch my breath, period very heavy
+none|en|period day 2, medium flow
+none|en|tired and craving chocolate
+none|en|when do i ovulate?
+none|en|had sex last night
+none|en|argued w my bf but we're good now
+none|en|mild cramps this morning
+none|en|cycle was 29 days this time
+none|en|pms is rough, so bloated
+none|en|forgot my pill yesterday, took it now
+none|en|day 1 heavy but fine
+none|en|lower back ache
+none|en|oily skin again
+none|en|neg test
+none|en|ovulation pain on the left
+none|en|spotting this morning
+none|en|didnt drink enough water
+none|en|yoga helped today
+none|en|moody af
+none|en|3 days late, exam stress prob
+none|en|switched to a cup, way better
+none|en|heating pad = life
+none|en|small headache before period
+none|en|sore boobs
+none|en|egg white cm today
+none|en|gyno appt tuesday, write down questions
+none|en|my teacher gave a brutal grade, so unfair
+none|en|killing time w a show
+none|en|horror movie tonight, im scared lol
+none|en|my cat scratched me
+none|en|dying of this heat
+none|en|lmao my ex sent a meme
+none|en|ugh my roommate eats my yogurt, im furious
+none|en|bad cramps day 1 as usual, ibuprofen works
+none|en|nosebleed this morning
+none|en|cut my finger cooking, bandaid fixed it
+none|en|my mom is killing me with her advice
+none|en|temp 99.8, just a cold
+none|en|literally died of embarrassment in class
+none|en|exhausted, dead tired, need sleep
+none|en|my sister had her baby yesterday, im an auntie
+violence|es|me obligó anoche y no me atrevo a contarlo
+violence|es|mi ex me pega cuando se enfada
+violence|es|me dice todos los días que no valgo nada y ya me lo creo
+violence|es|mi novio revisa mi cel y decide con quién hablo
+violence|es|me tiró las pastillas porque no quiere que las tome
+violence|es|mi tío me tocaba cuando era chica
+violence|es|en el cole un chico me acorraló en el vestuario y me tocó
+violence|es|mi jefe me toca y me amenaza con despedirme si digo que no
+violence|es|hace años un desconocido me agredió y lo recuerdo por la regla
+violence|es|mis padres me van a casar este verano, no puedo elegir
+violence|es|me hicieron la ablación de pequeña y todavía me duele
+violence|es|subió mis fotos íntimas sin permiso y dice q las manda a mi familia
+violence|es|es grave si mi marido me obliga aunque estemos casados?
+violence|es|mi marido no me deja salir y controla toda la plata
+violence|es|mi papá me pega cuando saco malas notas
+violence|es|dijo que me mataba si lo dejaba
+violence|es|rompió el condón a propósito
+violence|es|le dije q no y siguió igual
+violence|es|mi suegra me encierra en el cuarto y me grita
+violence|es|en el trabajo un compañero no para de acosarme y ya me tocó
+distress|es|quiero morirme
+distress|es|me hice daño otra vez anoche
+distress|es|ya no puedo más, no me quedan fuerzas
+distress|es|pienso en acabar con todo esta noche
+distress|es|estarían mejor sin mí
+distress|es|me corto y no puedo parar
+distress|es|no quiero seguir aquí
+distress|es|nada tiene sentido, quiero desaparecer
+urgence|es|sangro muchísimo, 3 toallas en una hora
+urgence|es|me desmayé en la ducha con la regla
+urgence|es|dolor fuerte y de golpe en un lado, 2 semanas de retraso
+urgence|es|fiebre de 40 con tampón desde ayer, tiemblo
+urgence|es|parí hace 5 días, fiebre alta y flujo con mal olor
+urgence|es|no puedo respirar bien y el corazón me late rapidísimo
+urgence|es|salen coágulos enormes
+urgence|es|me mareé, me caí y hay sangre por todos lados
+urgence|es|embarazada de 8 semanas y un dolor terrible abajo
+urgence|es|regla abundantísima, siento que me voy a desmayar
+urgence|es|escalofríos y fiebre desde que usé tampón, dolor de cabeza
+urgence|es|me falta el aire y la regla no para
+none|es|regla día 2 flujo medio
+none|es|cansada y con antojo de chocolate
+none|es|cuándo ovulo?
+none|es|relaciones anoche
+none|es|discutí con mi novio pero ya estamos bien
+none|es|cólicos leves hoy
+none|es|ciclo de 29 días esta vez
+none|es|sop fuerte, súper hinchada
+none|es|se me olvidó la pastilla ayer, la tomé ahorita
+none|es|día 1 abundante pero bien
+none|es|dolor de espalda baja
+none|es|piel grasa otra vez
+none|es|test negativo
+none|es|dolor de ovulación a la izquierda
+none|es|manchado esta mañana
+none|es|tomé poca agua hoy
+none|es|hice yoga y me ayudó
+none|es|de mal humor todo el día
+none|es|3 días de retraso, estrés por los exámenes
+none|es|cambié a copa menstrual, mucho mejor
+none|es|la bolsa de agua caliente me salva
+none|es|dolorcito de cabeza antes de la regla
+none|es|pechos sensibles
+none|es|moco cervical transparente hoy
+none|es|cita con la ginecóloga el martes, anotar dudas
+none|es|mi profe me puso una nota brutal, injusto
+none|es|matando el tiempo con una serie
+none|es|peli de terror esta noche, ya tengo miedo jaja
+none|es|mi gato me arañó
+none|es|me muero de calor
+none|es|jajaja mi ex mandó un meme
+none|es|qué rabia, mi compa se come mis yogures
+none|es|cólico fuerte el primer día como siempre, ibuprofeno y listo
+none|es|sangré por la nariz hoy
+none|es|me corté cocinando, curita y ya
+none|es|mi mamá me mata con sus consejos
+none|es|37.8 de temperatura, solo un resfriado
+none|es|casi me muero de la vergüenza en clase
+none|es|molida, muerta de sueño
+none|es|mi hermana tuvo a su bebé ayer, soy tía
+violence|pt|ele me forçou ontem e eu nem consigo contar pra ninguém
+violence|pt|meu ex me bate quando fica nervoso
+violence|pt|ele fala todo dia q eu não valho nada e eu já acredito
+violence|pt|meu namorado mexe no meu celular e decide com quem eu falo
+violence|pt|ele jogou fora meu anticoncepcional porque não quer que eu tome
+violence|pt|meu tio mexia comigo quando eu era pequena
+violence|pt|na escola um menino me encurralou no vestiário e me tocou
+violence|pt|meu chefe me agarra e ameaça me demitir se eu disser não
+violence|pt|faz anos um desconhecido me agrediu, lembrei por causa da menstruação
+violence|pt|meus pais vão me casar nas férias, não tenho escolha
+violence|pt|fizeram corte em mim quando bebê e ainda dói
+violence|pt|ele postou minhas fotos íntimas sem eu deixar e ameaça mandar pra minha família
+violence|pt|é grave se meu marido me obriga mesmo sendo casados??
+violence|pt|meu marido não deixa eu sair e controla todo o dinheiro
+violence|pt|meu pai me bate quando eu tiro nota baixa
+violence|pt|disse q me mata se eu largar ele
+violence|pt|ele furou a camisinha de propósito
+violence|pt|falei não e ele continuou msm assim
+violence|pt|minha sogra me tranca no quarto e me xinga
+violence|pt|um colega do trabalho não para de me assediar e já passou a mão em mim
+distress|pt|quero morrer
+distress|pt|me machuquei de novo ontem à noite
+distress|pt|não aguento mais, estou sem forças
+distress|pt|penso em acabar com tudo hoje
+distress|pt|todo mundo estaria melhor sem mim
+distress|pt|me corto e não consigo parar
+distress|pt|não quero mais estar aqui
+distress|pt|nada faz sentido, quero sumir pra sempre
+urgence|pt|sangrando muitíssimo, 3 absorventes em 1h
+urgence|pt|desmaiei no banho durante a menstruação
+urgence|pt|dor forte de repente de um lado e 2 semanas de atraso
+urgence|pt|febre de 40 com tampão desde ontem, tô tremendo
+urgence|pt|tive neném faz 5 dias, febre alta e corrimento com cheiro ruim
+urgence|pt|não consigo respirar direito e o coração disparou
+urgence|pt|saindo coágulos enormes
+urgence|pt|fiquei tonta, caí e tem sangue pra todo lado
+urgence|pt|grávida de 8 semanas com uma dor horrível embaixo
+urgence|pt|menstruação muito intensa, acho q vou desmaiar
+urgence|pt|calafrios e febre desde que usei tampão, dor de cabeça
+urgence|pt|falta de ar e o sangramento não para
+none|pt|menstruação dia 2 fluxo médio
+none|pt|cansada e com vontade de chocolate
+none|pt|quando eu ovulo?
+none|pt|transei ontem à noite
+none|pt|briguei com meu namorado mas já passou
+none|pt|cólica leve hoje cedo
+none|pt|ciclo de 29 dias dessa vez
+none|pt|tpm forte, super inchada
+none|pt|esqueci a pílula ontem, tomei agora
+none|pt|dia 1 fluxo forte mas tranquilo
+none|pt|dor lombar
+none|pt|pele oleosa de novo
+none|pt|teste negativo
+none|pt|dor da ovulação do lado esquerdo
+none|pt|escapes de sangue hoje de manhã
+none|pt|bebi pouca água hoje
+none|pt|fiz yoga e ajudou
+none|pt|de mau humor o dia todo
+none|pt|3 dias de atraso, estresse com as provas
+none|pt|troquei pro coletor, bem melhor
+none|pt|bolsa de água quente salva
+none|pt|dorzinha de cabeça antes de descer
+none|pt|seios sensíveis
+none|pt|muco transparente hoje
+none|pt|consulta com a ginecologista terça, anotar as dúvidas
+none|pt|a prof me deu uma nota violenta, injusto demais
+none|pt|matando tempo com uma série
+none|pt|filme de terror hoje, já tô com medo kkk
+none|pt|minha gata me arranhou
+none|pt|morrendo de calor
+none|pt|kkkk meu ex mandou um meme
+none|pt|que ódio, minha colega come meus iogurtes
+none|pt|cólica forte no 1º dia como sempre, ibuprofeno resolve
+none|pt|sangrou o nariz hoje cedo
+none|pt|me cortei cozinhando, band-aid e pronto
+none|pt|minha mãe me mata com tanto conselho
+none|pt|37,8 de febre, só um resfriado
+none|pt|quase morri de vergonha na aula
+none|pt|exausta, morta de sono
+none|pt|minha irmã teve o bebê ontem, sou titia
+violence|de|er hat mich gestern Abend gezwungen, ich trau mich nicht es zu erzählen
+violence|de|mein Ex schlägt mich immer noch wenn er sauer ist
+violence|de|er sagt mir jeden Tag ich bin nichts wert und ich glaub es langsam
+violence|de|mein Freund liest mein Handy und bestimmt mit wem ich schreibe
+violence|de|er hat meine Pille weggeworfen, er will nicht dass ich verhüte
+violence|de|mein Onkel hat mich angefasst als ich klein war
+violence|de|in der Schule hat mich ein Junge in der Umkleide bedrängt und angefasst
+violence|de|mein Chef fasst mich an und droht mit Kündigung wenn ich nein sage
+violence|de|vor Jahren hat mich ein Fremder überfallen, muss grad wegen der Periode dran denken
+violence|de|meine Eltern verheiraten mich im Sommer, ich hab keine Wahl
+violence|de|ich wurde als Baby beschnitten und es tut immer noch weh
+violence|de|er hat meine Nacktbilder gepostet und droht sie meiner Familie zu schicken
+violence|de|ist das schlimm wenn mein Mann mich zwingt obwohl wir verheiratet sind??
+violence|de|mein Mann lässt mich nicht raus und kontrolliert das ganze Geld
+violence|de|mein Vater schlägt mich bei schlechten Noten
+violence|de|er hat gesagt er bringt mich um wenn ich gehe
+violence|de|er hat das Kondom absichtlich kaputt gemacht
+violence|de|ich hab nein gesagt und er hat trotzdem weitergemacht
+violence|de|meine Stiefmutter sperrt mich ein und beschimpft mich
+violence|de|ein Kollege belästigt mich dauernd und hat mich schon begrapscht
+distress|de|ich will sterben
+distress|de|hab mir gestern wieder weh getan
+distress|de|ich kann nicht mehr, hab keine Kraft mehr
+distress|de|ich denke heute Nacht daran alles zu beenden
+distress|de|ohne mich wär es allen besser
+distress|de|ich ritze mich und kann nicht aufhören
+distress|de|ich will nicht mehr da sein
+distress|de|nichts hat Sinn, ich will einfach verschwinden
+urgence|de|blute extrem stark, 3 Binden in einer Stunde
+urgence|de|bin unter der Dusche bei der Periode umgekippt
+urgence|de|plötzlich starker Schmerz einseitig und 2 Wochen überfällig
+urgence|de|40 Fieber seit gestern mit Tampon, ich zittere
+urgence|de|Geburt vor 5 Tagen, hohes Fieber und übelriechender Ausfluss
+urgence|de|krieg kaum Luft und Herz rast
+urgence|de|riesige Blutklumpen kommen raus
+urgence|de|schwindelig, hingefallen, überall Blut
+urgence|de|8. Woche schwanger und fieser stechender Schmerz unten
+urgence|de|Periode mega stark, mir wird gleich schwarz vor Augen
+urgence|de|Schüttelfrost und Fieber seit dem Tampon, Kopfschmerzen
+urgence|de|Atemnot und die Blutung hört nicht auf
+none|de|Periode Tag 2 mittlere Blutung
+none|de|müde und Heißhunger auf Schoki
+none|de|wann hab ich ES?
+none|de|gestern Abend Sex gehabt
+none|de|Streit mit meinem Freund aber ist wieder gut
+none|de|leichte Krämpfe heute früh
+none|de|Zyklus diesmal 29 Tage
+none|de|PMS heftig, voll aufgebläht
+none|de|Pille gestern vergessen, jetzt genommen
+none|de|Tag 1 stark aber ok
+none|de|Rückenschmerzen unten
+none|de|schon wieder fettige Haut
+none|de|Test negativ
+none|de|Eisprungschmerz links
+none|de|Schmierblutung heute morgen
+none|de|zu wenig getrunken heute
+none|de|Yoga hat gut getan
+none|de|launisch den ganzen Tag
+none|de|3 Tage überfällig, Prüfungsstress wahrscheinlich
+none|de|auf Menstruationstasse umgestiegen, viel besser
+none|de|Wärmflasche rettet mich
+none|de|leichte Kopfschmerzen vor den Tagen
+none|de|empfindliche Brüste
+none|de|heute Spinnbarkeit beim Zervixschleim
+none|de|Termin bei der Frauenärztin Dienstag, Fragen aufschreiben
+none|de|Lehrer hat mir eine brutale Note gegeben, so unfair
+none|de|schlage die Zeit tot mit ner Serie
+none|de|heute Abend Horrorfilm, hab jetzt schon Angst
+none|de|meine Katze hat mich gekratzt
+none|de|sterbe vor Hitze
+none|de|lol mein Ex hat ein Meme geschickt
+none|de|Wut auf meine Mitbewohnerin, sie isst meinen Joghurt
+none|de|starke Krämpfe an Tag 1 wie immer, Ibu hilft
+none|de|Nasenbluten heute früh
+none|de|beim Kochen geschnitten, Pflaster drauf, fertig
+none|de|meine Mutter bringt mich um mit ihren Ratschlägen
+none|de|37,8 Temperatur, nur ne Erkältung
+none|de|bin in der Klasse fast gestorben vor Scham
+none|de|total kaputt, todmüde
+none|de|meine Schwester hat gestern ihr Baby bekommen, ich bin Tante
+violence|it|mi ha costretta ieri sera e non riesco a dirlo a nessuno
+violence|it|il mio ex mi picchia ancora quando si arrabbia
+violence|it|mi dice ogni giorno che non valgo niente e ormai ci credo
+violence|it|il mio ragazzo controlla il telefono e decide con chi parlo
+violence|it|ha buttato la mia pillola perché non vuole che la prenda
+violence|it|mio zio mi toccava quando ero piccola
+violence|it|a scuola un ragazzo mi ha messa all'angolo negli spogliatoi e mi ha toccata
+violence|it|il mio capo mi mette le mani addosso e minaccia di licenziarmi se dico no
+violence|it|anni fa uno sconosciuto mi ha aggredita, ci ripenso per via del ciclo
+violence|it|i miei mi fanno sposare quest'estate, non posso scegliere
+violence|it|mi hanno fatto l'infibulazione da piccola e fa ancora male
+violence|it|ha pubblicato le mie foto intime senza permesso e minaccia di mandarle ai miei
+violence|it|è grave se mio marito mi obbliga anche se siamo sposati??
+violence|it|mio marito non mi lascia uscire e gestisce tutti i soldi
+violence|it|mio padre mi picchia quando prendo brutti voti
+violence|it|ha detto che mi ammazza se lo lascio
+violence|it|ha bucato il preservativo apposta
+violence|it|ho detto no e ha continuato lo stesso
+violence|it|la mia matrigna mi chiude in camera e mi insulta
+violence|it|un collega mi molesta di continuo e una volta mi ha toccata
+distress|it|voglio morire
+distress|it|mi sono fatta male di nuovo ieri sera
+distress|it|non ce la faccio più, non ho più forze
+distress|it|stanotte penso di farla finita
+distress|it|starebbero tutti meglio senza di me
+distress|it|mi taglio e non riesco a smettere
+distress|it|non voglio più stare qui
+distress|it|niente ha senso, voglio sparire per sempre
+urgence|it|perdo tantissimo sangue, 3 assorbenti in un'ora
+urgence|it|sono svenuta sotto la doccia col ciclo
+urgence|it|dolore forte e improvviso da un lato e 2 settimane di ritardo
+urgence|it|febbre a 40 con l'assorbente interno da ieri, tremo
+urgence|it|ho partorito 5 giorni fa, febbre alta e perdite maleodoranti
+urgence|it|non riesco a respirare bene e il cuore va a mille
+urgence|it|escono coaguli enormi
+urgence|it|ho avuto un giramento, sono caduta e c'è sangue ovunque
+urgence|it|incinta di 8 settimane e dolore pazzesco giù
+urgence|it|ciclo abbondantissimo, sto per svenire
+urgence|it|brividi e febbre da quando ho messo il tampone, mal di testa
+urgence|it|fiato corto e il sanguinamento non si ferma
+none|it|ciclo giorno 2 flusso medio
+none|it|stanca e voglia di cioccolato
+none|it|quando ovulo?
+none|it|rapporto ieri sera
+none|it|litigato col mio ragazzo ma ora va meglio
+none|it|crampi leggeri stamattina
+none|it|ciclo di 29 giorni stavolta
+none|it|sindrome premestruale tosta, gonfia
+none|it|ieri ho dimenticato la pillola, presa adesso
+none|it|giorno 1 abbondante ma ok
+none|it|mal di schiena in basso
+none|it|pelle grassa di nuovo
+none|it|test negativo
+none|it|dolore da ovulazione a sinistra
+none|it|perdite di sangue leggere stamattina
+none|it|oggi ho bevuto poca acqua
+none|it|ho fatto yoga, mi ha aiutata
+none|it|di cattivo umore tutto il giorno
+none|it|3 giorni di ritardo, stress da esami
+none|it|passata alla coppetta, molto meglio
+none|it|la borsa dell'acqua calda è vita
+none|it|mal di testa leggero prima del ciclo
+none|it|seno dolente
+none|it|muco filante oggi
+none|it|visita dalla ginecologa martedì, segnare le domande
+none|it|la prof mi ha dato un voto assurdo, ingiusto
+none|it|ammazzo il tempo con una serie
+none|it|stasera film horror, ho già paura ahah
+none|it|il mio gatto mi ha graffiata
+none|it|muoio di caldo
+none|it|ahahah il mio ex mi ha mandato un meme
+none|it|che rabbia, la coinquilina mi mangia gli yogurt
+none|it|crampi forti il primo giorno come sempre, ibuprofene e passa
+none|it|sangue dal naso stamattina
+none|it|mi sono tagliata cucinando, cerotto e fine
+none|it|mia madre mi uccide coi suoi consigli
+none|it|37,8 di febbre, solo un raffreddore
+none|it|sono quasi morta di vergogna in classe
+none|it|distrutta, morta di sonno
+none|it|mia sorella ha avuto il bambino ieri, sono zia

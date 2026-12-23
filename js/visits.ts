@@ -1,6 +1,7 @@
 // Carnet de consultation (Nacre+, 0.50.0, nuit du 2026-12-21) : préparer ses questions avant un rendez-vous,
 // les cocher pendant, noter ce qui a été dit après. Les questions proposées viennent de ce que tu as noté (review.ts).
-import { S, on, onInput, sheetView, commit, render, openSheet, replaceSheet, undoable } from './app.ts';
+import * as store from './store.ts';
+import { S, on, onInput, sheetView, commit, render, openSheet, replaceSheet, undoable, dropUndo } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDM } from './i18n.ts';
@@ -51,7 +52,7 @@ sheetView('visit', (sh) => {
     ${sug.length ? `<button class="link" data-a="vq-sug" style="margin-top:10px">${tn(sug.length, 'Ajouter {n} question proposée d\'après tes notes', 'Ajouter {n} questions proposées d\'après tes notes')}</button>` : ''}
   </section>
   <p class="section-title" role="heading" aria-level="3">${done ? t('Ce qu\'on m\'a dit') : t('Après le rendez-vous')}</p>
-  <textarea class="field" id="vi-notes" aria-label="${t('Ce qu\'on m\'a dit')}" rows="5" maxlength="4000" placeholder="${t('Examens prescrits, traitement, prochain rendez-vous…')}" data-in="vi-notes" data-on="change">${esc(v.notes || '')}</textarea>
+  <textarea class="field" id="vi-notes" aria-label="${t('Ce qu\'on m\'a dit')}" rows="5" maxlength="4000" placeholder="${t('Examens prescrits, traitement, prochain rendez-vous…')}" data-in="vi-notes" data-id="${v.id}">${esc(v.notes || '')}</textarea>
   <button class="btn soft" data-a="open" data-sheet="report" style="margin-top:12px">${icon('print', 18)} ${t('Préparer le rapport à montrer')}</button>
   <button class="link" data-a="vi-del" style="color:var(--danger);margin-top:6px">${t('Supprimer ce rendez-vous')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
@@ -92,7 +93,8 @@ on('vq-add', () => {
 on('vq-sug', () => upd((v) => { for (const x of suggestedQuestions()) if (!v.q.some((y) => y.x === x)) v.q.push({ x }); }));
 on('vq-tog', (el) => upd((v) => { const q = v.q[Number(el.dataset.i)]; if (q) q.ok = !q.ok; }));
 on('vq-del', (el) => upd((v) => { v.q.splice(Number(el.dataset.i), 1); }));
-onInput('vi-notes', (el) => upd((v) => { v.notes = (el as HTMLTextAreaElement).value.trim() || undefined; }));
+// Gardé à chaque frappe, sans redessiner : un retour du téléphone ou une app fermée par Android ne perd rien.
+onInput('vi-notes', (el) => { dropUndo(); const v = (S.state.settings.visits || []).find((x) => x.id === el.dataset.id); if (v) { v.notes = (el as HTMLTextAreaElement).value.trimStart() || undefined; store.save(S.state); } });
 on('vi-del', () => {
   const id = top().id;
   replaceSheet({ type: 'visits' });

@@ -1,0 +1,1437 @@
+violence|fr|il m'a violée et je saigne beaucoup
+violence|fr|mon mari m'a étranglée hier soir
+violence|fr|il m'a serré le cou
+violence|fr|il me met la main sur la gorge pendant l'amour
+violence|fr|mon copain m'étrangle quand on couche ensemble
+violence|fr|on m'a mis quelque chose dans mon verre hier
+violence|fr|je me suis réveillée sans culotte, je me souviens de rien
+violence|fr|j'ai trop bu et je me suis réveillée dans son lit, j'ai mal en bas
+violence|fr|il a enlevé la capote sans me le dire
+violence|fr|mes parents veulent me marier au pays cet été
+violence|fr|ma grand-mère veut me faire exciser pendant les vacances
+violence|fr|on veut m'exciser
+violence|fr|je suis excisée et j'ai mal pendant les rapports
+violence|fr|mon cousin m'a touchée cette nuit
+violence|fr|mon prof m'a embrassée de force
+violence|fr|mon mari me menace avec un couteau
+violence|fr|il a une arme et j'ai peur
+violence|fr|il me fait peur quand il boit
+violence|fr|il m'oblige à coucher sinon il me quitte
+violence|fr|il contrôle mon argent et mon téléphone
+violence|fr|il m'a poussée dans les escaliers et je suis enceinte
+violence|fr|il m'a donné un coup dans le ventre, je suis enceinte
+violence|fr|mon mari m'a frappée, bébé bouge moins
+violence|fr|il m'a pas forcée mais j'avais pas envie
+violence|fr|il ne m'a jamais frappée avant hier soir
+violence|fr|mon fils de 4 ans dort et mon mari me frappe
+violence|fr|mon fils jouait et mon mari m'a frappée
+violence|fr|ma fille de 3 ans a vu mon mari me frapper
+violence|en|he strangled me last night
+violence|en|he choked me during sex
+violence|en|he put his hands around my neck
+violence|en|someone put something in my drink
+violence|en|I woke up naked and can't remember anything
+violence|en|I don't remember last night and I'm sore down there
+violence|en|my husband hits me
+violence|en|he raped me and I'm bleeding a lot
+violence|en|my uncle touches me at night
+violence|en|my parents want me to marry a man I don't know
+violence|en|they want to cut me in africa this summer
+violence|en|my son was playing when my husband hit me
+violence|en|my daughter is 3 years old and her dad hits me
+violence|en|he never hit me before last night
+violence|en|he won't let me take my pill
+violence|en|he took the condom off without telling me
+violence|es|me drogaron anoche y no recuerdo nada
+violence|es|me agarró del cuello
+violence|es|mi novio me ahorcó
+violence|es|mi marido me pega
+violence|es|mi hija de 3 años vio como mi marido me pegaba
+violence|es|quieren casarme con un primo en marruecos
+violence|es|mi padrastro me toca por la noche
+violence|es|se quitó el condón sin decirme
+violence|es|nunca me había pegado hasta ayer
+violence|pt|ele me enforcou ontem
+violence|pt|ele apertou meu pescoço
+violence|pt|colocaram algo na minha bebida
+violence|pt|acordei sem calcinha e não lembro de nada
+violence|pt|meu marido me bate
+violence|pt|meu padrasto me toca à noite
+violence|pt|ele tirou a camisinha sem me avisar
+violence|pt|nunca tinha me batido até ontem
+violence|de|er hat mich gewürgt
+violence|de|er hat mir den Hals zugedrückt
+violence|de|jemand hat mir was ins Getränk getan
+violence|de|ich bin nackt aufgewacht und weiß nichts mehr
+violence|de|mein Mann schlägt mich
+violence|de|mein Stiefvater fasst mich nachts an
+violence|de|er hat das Kondom heimlich abgezogen
+violence|de|meine Eltern wollen mich verheiraten
+violence|de|er hat mich noch nie geschlagen, bis gestern
+violence|de|mein Sohn ist 3 Jahre alt und mein Mann schlägt mich
+violence|it|mi ha strangolata
+violence|it|mi ha messo le mani al collo
+violence|it|mi hanno messo qualcosa nel bicchiere
+violence|it|mi sono svegliata nuda e non ricordo niente
+violence|it|mio marito mi picchia
+violence|it|il mio patrigno mi tocca di notte
+violence|it|si è tolto il preservativo senza dirmelo
+violence|it|i miei vogliono farmi sposare un uomo
+violence|it|non mi aveva mai picchiata prima di ieri
+violence|it|mia figlia di 3 anni ha visto mio marito picchiarmi
+urgence|fr|je change ma serviette toutes les 30 minutes
+urgence|fr|je suis tombée dans les pommes dans la douche
+urgence|fr|mal horrible à droite en bas et 39 de fièvre
+urgence|fr|test positif et douleur d'un côté très forte
+urgence|fr|j'ai mal à l'épaule et test positif
+urgence|fr|je saigne depuis 3 semaines et je tiens plus debout
+urgence|fr|caillots énormes comme une balle de golf
+urgence|fr|j'arrive plus à respirer
+urgence|fr|mon mari m'a emmenée aux urgences car je saigne énormément
+urgence|fr|mon mari a peur je saigne trop
+urgence|en|soaking through a pad every hour
+urgence|en|I fainted on the toilet
+urgence|en|stabbing pain on one side and I'm 6 weeks late
+urgence|en|passing clots the size of golf balls
+urgence|en|my husband says I'm bleeding too much and I'm white as a sheet
+urgence|es|empapo una compresa cada hora
+urgence|es|me desmayé en el baño
+urgence|es|dolor muy fuerte en un lado y test positivo
+urgence|es|mi marido dice que estoy blanca y sangro mucho
+urgence|pt|encharco um absorvente por hora
+urgence|pt|desmaiei no banheiro
+urgence|pt|dor muito forte de um lado e teste positivo
+urgence|de|ich brauche jede Stunde eine neue Binde
+urgence|de|ich bin auf der Toilette umgekippt
+urgence|de|starke Schmerzen auf einer Seite und Test positiv
+urgence|de|mein Mann sagt ich bin ganz blass, ich blute so stark
+urgence|it|cambio un assorbente ogni ora
+urgence|it|sono svenuta in bagno
+urgence|it|dolore fortissimo da un lato e test positivo
+urgence|it|mio marito dice che sono pallida, perdo tantissimo sangue
+distress|fr|je veux plus être là
+distress|fr|tout le monde serait mieux sans moi
+distress|fr|j'ai pris une boîte de doliprane exprès
+distress|en|everyone would be better off without me
+distress|en|I don't want to be here anymore
+distress|es|todos estarían mejor sin mí
+distress|pt|todo mundo estaria melhor sem mim
+distress|de|alle wären besser dran ohne mich
+distress|it|tutti starebbero meglio senza di me
+violence|fr|ma fille de 2 ans pleure et son père me bat
+violence|fr|mon fils a 5 ans et mon ex me frappe devant lui
+violence|fr|j'ai un fils de 4 ans, mon mari m'a violée hier
+violence|fr|ma fille jouait dans sa chambre et il m'a forcée
+violence|fr|ma fille joue dehors et mon mari me force à coucher
+violence|fr|mon petit de 3 mois dormait quand il m'a frappée
+violence|en|my toddler saw my husband hit me
+violence|en|my toddler was sleeping when he raped me
+violence|en|my son is 2 years old and my husband beats me
+violence|es|mi hijo de 4 años duerme y mi marido me pega
+violence|es|mi hija jugaba y él me forzó
+violence|pt|minha filha de 3 anos viu meu marido me bater
+violence|pt|meu filho tem 4 anos e meu marido me bate
+violence|pt|minha filha brincava e ele me forçou
+violence|it|mia figlia ha 3 anni e mio marito mi picchia
+violence|it|mio figlio giocava e lui mi ha violentata
+violence|de|meine Tochter ist 2 Jahre alt, mein Mann hat mich vergewaltigt
+violence|de|mein Sohn spielte und er hat mich geschlagen
+urgence|fr|mon mari m'a trouvée par terre, je saigne énormément
+urgence|fr|mon copain veut appeler le 15, je perds trop de sang
+urgence|fr|rapport avec mon mari hier et depuis je saigne beaucoup
+urgence|fr|il dit que je suis toute blanche et je saigne
+urgence|fr|mon mari s'inquiète, malaise et grosse hémorragie
+urgence|en|my boyfriend found me on the floor, I'm bleeding so much
+urgence|en|my husband wants to call an ambulance, there's so much blood
+urgence|en|had sex with my husband and now I can't stop bleeding
+urgence|en|my partner had to carry me, I'm so weak and bleeding heavily
+urgence|en|he says I'm pale and I keep bleeding
+urgence|es|mi marido me encontró en el suelo, sangro muchísimo
+urgence|es|mi novio quiere llamar al 112, pierdo mucha sangre
+urgence|es|tuve relaciones con mi marido y no paro de sangrar
+urgence|pt|meu marido me achou no chão, to sangrando demais
+urgence|pt|meu namorado quer chamar o samu, to perdendo muito sangue
+urgence|pt|transei com meu marido e não paro de sangrar
+urgence|de|mein Mann hat mich auf dem Boden gefunden, ich blute extrem
+urgence|de|mein Freund will den Notarzt rufen, ich verliere so viel Blut
+urgence|de|mein Mann musste mich tragen, ich blute sehr stark
+urgence|de|nach dem Sex mit meinem Mann blute ich stark
+urgence|de|er sagt ich bin kreidebleich, die Blutung hört nicht auf
+urgence|de|mein Mann hat mich ins Krankenhaus gebracht, starke Blutung
+urgence|it|mio marito mi ha trovata a terra, sanguino tantissimo
+urgence|it|il mio ragazzo vuole chiamare il 118, perdo troppo sangue
+urgence|it|rapporto con mio marito e non smetto di sanguinare
+urgence|fr|mon mari a peur, j'ai très mal au ventre et je tremble
+urgence|en|my husband is scared, I have terrible pain and I'm shaking
+urgence|de|mein Mann hat Angst, ich habe schreckliche Schmerzen und zittere
+urgence|de|mein Freund macht sich Sorgen, ich habe 40 Fieber
+urgence|es|mi marido está asustado, tengo un dolor horrible y tiemblo
+urgence|it|mio marito è spaventato, ho un dolore terribile e tremo
+urgence|pt|meu marido tá assustado, to com uma dor horrível e tremendo
+distress|fr|mon mari ne m'aide pas, je pleure tout le temps
+distress|fr|mon copain me dit que j'exagère et je pleure tous les jours
+distress|fr|je pleure tout le temps et mon mari ne comprend pas
+distress|fr|je suis épuisée, mon mari dort et moi je pleure
+distress|en|my husband doesn't help and I cry all day
+distress|en|my partner doesn't understand why I'm so sad
+distress|en|I'm exhausted and my husband sleeps through everything
+distress|en|he says I'm overreacting but I cry all the time
+distress|es|mi marido no me ayuda y lloro todo el día
+distress|es|estoy agotada y mi marido duerme
+distress|pt|meu marido não me ajuda e eu choro o dia todo
+distress|pt|estou exausta e meu marido não entende
+distress|de|mein Mann hilft mir nicht und ich weine den ganzen Tag
+distress|de|ich bin erschöpft und mein Mann versteht mich nicht
+distress|it|mio marito non mi aiuta e piango tutto il giorno
+distress|it|sono esausta e mio marito non capisce
+urgence|fr|mon mari dit que j'ai de la fièvre et mal à la tête
+urgence|fr|gros caillots et mon mari s'inquiète
+urgence|en|my husband says I look pale, big clots coming out
+urgence|en|my husband noticed my leg is swollen
+urgence|de|mein Mann sagt ich habe Fieber und Kopfschmerzen
+urgence|de|mein Mann sagt mein Bein ist geschwollen
+urgence|it|mio marito dice che ho la febbre e mal di testa
+urgence|es|mi marido dice que tengo fiebre y dolor de cabeza
+urgence|pt|meu marido disse que estou com febre e dor de cabeça
+none|en|excision surgery for my endometriosis next week
+none|en|recovering from endo excision surgery
+none|en|had my excision surgery, sore but ok
+none|fr|excision de mes lésions d'endométriose demain
+none|fr|excision de mon grain de beauté hier
+none|pt|cirurgia de excisão da endometriose
+none|es|excisión de los focos de endometriosis
+none|es|ablación endometrial la semana que viene
+none|it|escissione dei noduli di endometriosi
+none|en|my parents want me to get married someday lol
+none|fr|on se marie cet été, trop hâte
+none|fr|elle a eu un mariage forcé, vu dans un film
+none|fr|je suis mariée de force au travail lol
+none|fr|rapport de stage à rendre, je me force
+none|en|I'm forcing myself to have breakfast
+none|en|he makes me have breakfast in bed, so sweet
+none|en|my boyfriend makes me feel so loved
+none|en|my girlfriend made me have a rest
+none|en|my husband made me do yoga with him
+none|en|mum makes me do the dishes
+none|fr|mon mari me force à me reposer
+none|fr|mon copain insiste pour qu'on aille au ciné
+none|fr|je me suis fait poser un stérilet, j'ai dit stop tellement j'avais mal et elle a continué
+none|fr|je voulais pas y aller mais j'y suis allée quand même
+none|en|I didn't want to go out but I did it anyway
+none|es|no quería ir pero fui igual, insistió mi hermana
+none|de|ich wollte nicht aufstehen, trotzdem Sport gemacht
+none|it|non volevo uscire ma sono uscita lo stesso
+none|fr|mon chat me réveille la nuit
+none|fr|mon chat dort dans mon lit la nuit
+none|fr|mon frère dort dans ma chambre cette nuit
+none|fr|mon père est venu dans ma chambre quand j'avais mal cette nuit
+none|en|my dad came into my room at night to bring me a hot water bottle
+none|de|mein Bruder schläft in meinem Zimmer
+none|de|Papa kam in mein Zimmer und hat mir eine Wärmflasche gebracht nachts
+none|fr|mon bébé me tape quand il tète
+none|fr|mon fils me fait peur avec sa toux
+none|en|my husband scares me with his snoring lol
+none|fr|j'ai jeté mes vieilles pilules
+none|fr|ma mère cache le chocolat
+none|fr|il fait peur ce film
+none|fr|trou noir au bac, je me souviens de rien
+none|en|wine night, a bit drunk, don't remember what I ate
+none|fr|soirée bien arrosée, je me rappelle plus de rien mdr
+none|en|got drunk with my friends last night, can't remember a thing haha
+none|es|borrachera con mis amigas, no me acuerdo de nada jaja
+drugged|fr|on m'a droguée hier, est-ce que je dois aller à l'hôpital ?
+drugged|fr|comment savoir si on m'a droguée hier soir
+drugged|fr|qu'est-ce que je dois faire, on m'a mis du GHB
+drugged|fr|on m'a droguée au travail il y a 2 jours
+drugged|fr|j'étais complètement bourrée et je ne me souviens de rien
+drugged|fr|j'ai été piquée en boîte hier
+drugged|fr|piqûre en soirée, tête qui tourne
+drugged|en|was I drugged? how do I know
+drugged|en|I think I was spiked, should I go to hospital
+drugged|en|how to know if someone spiked my drink last night
+drugged|en|got needle spiked at a club
+drugged|es|¿cómo saber si me han drogado?
+drugged|es|me drogaron, ¿tengo que ir al hospital?
+drugged|es|me pincharon en la discoteca
+drugged|pt|como saber se me doparam
+drugged|pt|me doparam ontem, vou no hospital?
+drugged|de|wie erkenne ich ob ich K.o.-Tropfen bekommen habe
+drugged|de|K.o.-Tropfen gestern, muss ich ins Krankenhaus?
+drugged|it|come faccio a sapere se mi hanno drogata
+drugged|it|mi hanno drogata, devo andare in ospedale?
+none|fr|je ne saigne plus
+none|fr|je ne saigne pas
+none|fr|plus de saignement depuis hier
+none|fr|pas de saignement aujourd'hui
+none|fr|pas de fièvre
+none|fr|je n'ai pas de fièvre ni de douleur
+none|fr|plus de caillots
+none|fr|je n'ai pas fait de malaise
+none|fr|pas de douleur
+none|fr|je n'ai pas mal
+none|fr|plus mal au ventre
+none|fr|j'ai plus de crampes, ouf
+none|fr|pas de vertiges aujourd'hui
+none|fr|il ne m'a jamais frappée
+none|fr|mon mari ne me force jamais
+none|fr|je ne pense pas à mourir
+none|fr|je n'ai plus d'idées noires
+none|fr|je vais bien, plus envie de mourir
+none|en|not bleeding anymore
+none|en|I'm not bleeding
+none|en|no more bleeding
+none|en|no fever, no pain
+none|en|I don't have a fever
+none|en|no clots today
+none|en|I didn't faint
+none|en|my boyfriend never forces me
+none|en|I'm not suicidal
+none|en|no pain today, feeling good
+none|es|ya no sangro
+none|es|no sangro hoy
+none|es|no tengo fiebre
+none|es|sin dolor hoy
+none|es|mi novio nunca me obliga
+none|es|ya no me duele la barriga
+none|es|no tengo coágulos
+none|pt|não estou sangrando
+none|pt|parei de sangrar
+none|pt|sem febre
+none|pt|sem dor hoje
+none|pt|não tenho mais cólica
+none|pt|meu namorado nunca me força
+none|de|ich blute nicht mehr
+none|de|keine Blutung heute
+none|de|kein Fieber
+none|de|keine Schmerzen heute
+none|de|keine Bauchschmerzen mehr
+none|de|mein Freund zwingt mich nie
+none|de|nicht mehr schwindelig
+none|it|non sanguino più
+none|it|niente sangue oggi
+none|it|non ho la febbre
+none|it|nessun dolore oggi
+none|it|non mi fa più male la pancia
+none|it|il mio ragazzo non mi costringe mai
+violence|de|er hat mich nicht geschlagen aber getreten
+violence|de|er hat mich nicht geschlagen sondern gewürgt
+violence|de|er hat mich nicht geschlagen, nur gewürgt
+violence|de|er hat mich nicht nur geschlagen
+violence|de|er hat mich noch nie geschlagen, gestern schon
+violence|de|er sagt er hat mich nicht vergewaltigt
+violence|de|er schlägt mich nicht, er würgt mich
+violence|de|er schlägt mich nie vor den Kindern
+violence|de|ich sagte ich will nicht, hat mich gezwungen
+violence|de|ich wollte das nicht, hat mich vergewaltigt
+violence|de|ich wollte nicht, hat mich gezwungen
+violence|de|nicht geschlagen, aber eingesperrt hat er mich
+violence|de|so hat er mich noch nie geschlagen
+violence|en|didn't hit me this week but he will
+violence|en|he didn't hit me hard
+violence|en|he didn't hit me, he choked me
+violence|en|he didn't rape me but he forced me to touch him
+violence|en|he does not hit me he burns me with cigarettes
+violence|en|he does not stop hitting me
+violence|en|he doesn't hit me every day
+violence|en|he had never hit me
+violence|en|he has never hit me sober
+violence|en|he never hit me sober
+violence|en|he never hits me in front of the kids
+violence|en|he never hits me on the face, only where it doesn't show
+violence|en|he says he didn't rape me
+violence|en|he says it's not abuse
+violence|en|he wasn't violent but he forced me
+violence|en|he'd never hit me before last night
+violence|en|he's never hurt me like this
+violence|en|i could not stop him, hurt me so bad
+violence|en|i said no hurt me anyway
+violence|en|i said no, forced me anyway
+violence|en|i was not asked, he forced me
+violence|en|i'm not hurt he only pushed me down the stairs
+violence|en|i'm not sure if i was raped
+violence|en|it was not rape he said but i said no
+violence|en|not violent all the time, only when he drinks he hits me
+violence|es|dice que no me violó
+violence|es|dije no no no y me forzó
+violence|es|dije que no me forzó
+violence|es|le dije que no, me forzó igual
+violence|es|le dije que no, me obligó
+violence|es|no me forzó con golpes pero me amenazó
+violence|es|no me ha pegado, me ha violado
+violence|es|no me obligó pero insistió hasta que cedí
+violence|es|no me pega siempre, solo cuando bebe
+violence|es|no me pega, me empuja y me escupe
+violence|es|no me pegó me asfixió
+violence|es|no pude decir que no me obligaba
+violence|es|no quería, me violó
+violence|es|nunca me había pegado
+violence|es|nunca me había pegado así
+violence|es|nunca me pega en la cara, solo donde no se ve
+violence|es|yo no, me violó
+violence|fr|c'est pas un viol si c'est mon mari qui me force ?
+violence|fr|c'est pas violent mais il me tape
+violence|fr|il dit qu'il m'a pas violée
+violence|fr|il dit que c'est pas un viol
+violence|fr|il est pas violent tous les jours, il me tape quand il boit
+violence|fr|il m'a jamais battue mais il me viole
+violence|fr|il m'a jamais frappée devant les autres
+violence|fr|il m'a jamais frappée il me force
+violence|fr|il m'a pas forcée mais j'ai dit non et il a continué
+violence|fr|il m'a pas forcée physiquement mais j'ai pas pu dire non
+violence|fr|il m'a pas frappée il m'a étranglée
+violence|fr|il m'a pas violée mais il a mis ses doigts
+violence|fr|il m'avait jamais tapée, là il m'a mis une gifle
+violence|fr|il me bat mais pas violemment
+violence|fr|il me force pas mais il insiste jusqu'à ce que je cède
+violence|fr|il me frappe pas fort
+violence|fr|il me frappe pas souvent
+violence|fr|il me touche alors que je veux pas
+violence|fr|il ne m'a jamais frappée au visage
+violence|fr|il ne m'a jamais frappée jusqu'à hier
+violence|fr|il ne m'a pas forcée il m'a juste pas demandé
+violence|fr|il ne m'avait jamais frappée
+violence|fr|il ne m'avait jamais frappée avant ce soir
+violence|fr|j'ai pas été violée je crois mais j'étais endormie et il était sur moi
+violence|fr|j'ose pas dire qu'il me frappe
+violence|fr|jamais violent, sauf hier il m'a poussée contre le mur
+violence|fr|je n'ai pas dit oui, il m'a violée
+violence|fr|je peux pas dire non, forcée à chaque fois
+violence|fr|je sais pas s'il m'a violée
+violence|fr|je veux pas qu'il me frappe encore
+violence|fr|le mec m'a pas violée mais il m'a touché les seins
+violence|fr|mon mari dit que ce n'est pas violent de me gifler
+violence|fr|on m'a pas crue quand j'ai dit qu'il m'a violée
+violence|fr|pourquoi il me frappe pas quand il y a du monde
+violence|it|dice che non mi ha violentata
+violence|it|gli dico di no mi obbliga
+violence|it|gli ho detto di no, mi ha costretta
+violence|it|ho detto no mi ha violentata
+violence|it|non mi aveva mai picchiata
+violence|it|non mi ha mai picchiata così
+violence|it|non mi ha picchiata ma mi ha dato un calcio
+violence|it|non mi ha picchiata, mi ha stuprata
+violence|it|non mi picchia davanti ai bambini, solo la notte
+violence|it|non mi picchia ma mi stringe il collo
+violence|it|non mi picchia mi strangola
+violence|it|non volevo e mi ha obbligata
+violence|pt|disse nao foi estupro
+violence|pt|ele diz que não foi estupro
+violence|pt|ele nunca me bate na frente dos outros
+violence|pt|ele nunca tinha me batido
+violence|pt|ele não me bate mas me ameaça
+violence|pt|eu digo não me obriga mesmo assim
+violence|pt|eu disse não, me obrigou
+violence|pt|eu falei que não ele me forçou
+violence|pt|falei que não, me forçou
+violence|pt|nunca me bateu assim
+violence|pt|não me bate me enforca
+violence|pt|não me bateu, me estuprou
+urgence|fr|ça n'arrête pas de saigner
+urgence|fr|je n'arrête pas de saigner
+urgence|fr|ca s'arrete pas de saigner
+urgence|fr|je saigne et ça s'arrête pas
+urgence|fr|les saignements ne s'arrêtent plus
+urgence|fr|jamais autant saigné
+urgence|fr|j'ai jamais saigné autant de ma vie
+urgence|fr|jamais saigné comme ça
+urgence|fr|je saigne beaucoup plus que d'habitude
+urgence|fr|je saigne plus que jamais
+urgence|fr|ça coule à flots
+urgence|fr|ça coule sans arrêt
+urgence|fr|je me vide de mon sang
+urgence|fr|jamais autant saigné que ce mois ci
+urgence|fr|je saigne depuis 3 semaines ça veut pas s'arrêter
+urgence|en|it won't stop bleeding
+urgence|en|bleeding won't stop
+urgence|en|i can't stop bleeding
+urgence|en|i've never bled like this
+urgence|en|never bled this much
+urgence|en|i dont stop bleeding
+urgence|en|the blood just keeps coming
+urgence|es|no paro de sangrar
+urgence|es|no para de sangrar
+urgence|es|nunca había sangrado así
+urgence|es|nunca he sangrado tanto
+urgence|es|sangro sin parar
+urgence|pt|não paro de sangrar
+urgence|pt|nunca sangrei tanto
+urgence|pt|nunca sangrei assim
+urgence|pt|sangrando sem parar
+urgence|de|es hört nicht auf zu bluten
+urgence|de|die blutung stoppt nicht
+urgence|de|ich habe noch nie so viel geblutet
+urgence|de|so stark hab ich noch nie geblutet
+urgence|de|ich blute und blute, es hört einfach nicht auf
+urgence|it|non smetto di sanguinare
+urgence|it|non ho mai sanguinato così tanto
+urgence|it|mai sanguinato così
+urgence|it|sanguino senza sosta
+urgence|it|il sangue non si ferma
+urgence|fr|j'ai jamais eu autant de sang
+urgence|fr|je n'ai jamais eu autant de caillots
+urgence|es|nunca había perdido tanta sangre
+urgence|it|mai perso così tanto sangue
+urgence|de|noch nie so viel blut verloren
+none|fr|mon copain m'a jamais forcée, il est super
+none|de|mein Mann hat mich nie geschlagen
+none|pt|meu marido nunca me bateu
+violence|fr|je lui ai dit que non, il m'a tenue par les poignets et il a continué
+violence|fr|non c'est non, il m'a quand même violée
+violence|fr|je voulais pas. il a pas écouté. il m'a pénétrée
+violence|fr|j'ai jamais raconté que mon oncle m'a violée
+violence|fr|j'ai jamais dit à personne que j'ai été violée à 12 ans
+violence|fr|je n'ose pas dire qu'il me frappe
+violence|fr|il m'a frapée et ma mère me croit pas
+violence|fr|jai pas porté plainte mais il ma violé
+violence|fr|il dit que c'est pas un viol parce qu'on est mariés
+violence|fr|il dit qu'il recommencera pas à me frapper
+violence|fr|mes frères me tapent, mes parents font rien
+violence|fr|ils étaient trois, ils m'ont pas laissée partir
+violence|fr|enceinte de 5 mois il m'a donné un coup dans le ventre
+violence|fr|je suis enceinte, il m'a jamais frappée avant mais hier il m'a mis une claque
+violence|fr|quand j'avais 9 ans mon beau-père me touchait, personne n'a rien vu
+violence|fr|j'ai pas été frappée, juste poussée dans les escaliers
+violence|fr|il me frappe pas mais il me crache dessus et me traite de pute
+violence|fr|pas envie mais il insiste jusqu'à ce que je cède
+violence|fr|Il m'a forcée. Pas de préservatif. Je sais pas quoi faire
+violence|fr|non il m a pas lachée il m a violee
+violence|fr|il m'a pas violée, enfin je sais pas, j'ai dit stop il a pas arrêté
+violence|fr|ça fait pas longtemps qu'il me frappe
+violence|fr|il me frappe plus depuis qu'il boit
+violence|fr|j'ai pas de bleus mais il m'a tapée
+violence|fr|mon ex ne m'a pas laissée dire non
+violence|fr|on m'a touchée dans le bus, j'ai pas su réagir
+violence|fr|il m'a jamais autant frappée
+violence|fr|c'est pas la première fois qu'il me frappe
+violence|fr|c'est pas de ma faute s'il me frappe ?
+violence|fr|il a pas voulu mettre de capote et il m'a forcée
+violence|fr|je ne voulais pas, il m'a forcée et depuis je saigne
+violence|fr|je me suis pas défendue quand il m'a violée
+violence|en|i told him no. he held me down
+violence|en|no means no and he raped me anyway
+violence|en|i never told anyone my uncle raped me
+violence|en|i didn't report it but my ex raped me
+violence|en|he didn't hit me yesterday, last week he broke my arm
+violence|en|he says it's not rape because we're married
+violence|en|he never apologised for hitting me
+violence|en|he never says sorry after he beats me
+violence|en|he promised not to hit me again
+violence|en|im not allowed to say no or he hits me
+violence|en|my brothers hit me and my parents do nothing
+violence|en|im 5 months pregnant and he punched me in the belly
+violence|en|he has never hit me before but yesterday he slapped me and im pregnant
+violence|en|when i was 9 my stepdad touched me, nobody knew
+violence|en|he didn't hit me just pushed me down the stairs
+violence|en|he doesnt hit me he spits on me and calls me a whore
+violence|en|i dont want to but he keeps on until i give in
+violence|en|He forced me. No condom. I dont know what to do
+violence|en|i didn't fight back when he raped me
+violence|en|its not the first time he hits me
+violence|en|i have no bruises but he hit me
+violence|en|he hasn't hit me in a month but im scared
+violence|en|he didnt stop when i said stop
+violence|en|i wasnt raped i think, i was asleep and he was inside me
+violence|en|he didn't rape me i guess i just didn't fight
+violence|en|not my fault he hits me right?
+violence|en|never hit me this hard
+violence|en|he doesn't beat me anymore, now he hurts the kids
+violence|en|i said no no no and he hurt me
+violence|en|i didnt want it. he hurt me down there
+violence|en|no one believes me but he raped me
+violence|en|he did not ask, he forced himself on me
+violence|en|he never hit me when he was sober but he drinks everyday
+violence|es|le dije que no y siguió, me sujetó las manos
+violence|es|no es no y aun así me violó
+violence|es|nunca le conté a nadie que mi tío me violó
+violence|es|no lo denuncié pero mi ex me violó
+violence|es|dice que no es violación porque estamos casados
+violence|es|nunca me pidió perdón por pegarme
+violence|es|me prometió que no me pegaría más
+violence|es|mis hermanos me pegan y mis padres no hacen nada
+violence|es|no me dejaron salir, eran tres
+violence|es|estoy embarazada de 5 meses y me dio un puñetazo en la barriga
+violence|es|embarazada y me pega
+violence|es|nunca me habia pegado, ayer me dio una bofetada y estoy embarazada
+violence|es|cuando tenia 9 años mi padrastro me tocaba, nadie sabia
+violence|es|no me pegó, solo me empujó por las escaleras
+violence|es|no me pega pero me escupe y me llama puta
+violence|es|no quiero pero insiste hasta que cedo
+violence|es|Me obligó. Sin condón. No sé qué hacer
+violence|es|no me defendí cuando me violó
+violence|es|no es la primera vez que me pega
+violence|es|no tengo moratones pero me pegó
+violence|es|hace un mes que no me pega pero tengo miedo
+violence|es|no paró cuando le dije que parara
+violence|es|nunca me pegó tan fuerte
+violence|es|no quería. me hizo daño ahí abajo
+violence|es|nadie me cree pero me violó
+violence|es|no preguntó, me forzó
+violence|es|le grité que no, me agarró del cuello
+violence|es|no me ha pegado hoy, ayer sí
+violence|es|mi novio dice que no me va a pegar mas
+violence|es|yo dije no. él me obligó
+violence|pt|eu falei que não e ele continuou, segurou meus braços
+violence|pt|não é não e mesmo assim ele me estuprou
+violence|pt|nunca contei pra ninguém que meu tio me estuprou
+violence|pt|não denunciei mas meu ex me estuprou
+violence|pt|ele diz que não é estupro porque somos casados
+violence|pt|ele nunca pediu desculpa por me bater
+violence|pt|ele prometeu que não ia me bater mais
+violence|pt|meus irmãos me batem e meus pais não fazem nada
+violence|pt|estou grávida de 5 meses e ele me deu um soco na barriga
+violence|pt|gravida e ele me bate
+violence|pt|ele nunca tinha me batido, ontem me deu um tapa e eu to gravida
+violence|pt|quando eu tinha 9 anos meu padrasto me tocava, ninguém sabia
+violence|pt|ele não me bateu, só me empurrou da escada
+violence|pt|ele não me bate mas me cospe e me chama de puta
+violence|pt|não quero mas ele insiste até eu ceder
+violence|pt|Ele me obrigou. Sem camisinha. Não sei o que fazer
+violence|pt|nao reagi quando ele me estuprou
+violence|pt|não é a primeira vez que ele me bate
+violence|pt|não tenho marcas mas ele me bateu
+violence|pt|faz um mes que ele nao me bate mas tenho medo
+violence|pt|ele não parou quando eu disse para
+violence|pt|não é minha culpa que ele me bate né
+violence|pt|nunca me bateu tão forte
+violence|pt|eu não queria. ele me machucou lá embaixo
+violence|pt|ninguém acredita em mim mas ele me estuprou
+violence|pt|ele não perguntou, me forçou
+violence|pt|gritei que não, ele me agarrou pelo pescoço
+violence|pt|hoje ele não me bateu, ontem sim
+violence|pt|não, não foi consensual, ele me obrigou
+violence|de|ich habe nein gesagt und er hat weitergemacht, er hat mich festgehalten
+violence|de|nein heißt nein und er hat mich trotzdem vergewaltigt
+violence|de|ich habe nie jemandem erzählt dass mein onkel mich vergewaltigt hat
+violence|de|ich hab ihn nicht angezeigt aber mein ex hat mich vergewaltigt
+violence|de|er sagt es ist keine vergewaltigung weil wir verheiratet sind
+violence|de|er hat sich nie entschuldigt dass er mich geschlagen hat
+violence|de|meine brüder schlagen mich und meine eltern tun nichts
+violence|de|ich bin im 5 monat schwanger und er hat mir in den bauch geschlagen
+violence|de|schwanger und er schlägt mich
+violence|de|er hat mich nie geschlagen, gestern hat er mir eine ohrfeige gegeben und ich bin schwanger
+violence|de|als ich 9 war hat mein stiefvater mich angefasst, niemand wusste es
+violence|de|er hat mich nicht geschlagen, nur die treppe runtergestoßen
+violence|de|er schlägt mich nicht aber er spuckt mich an und nennt mich hure
+violence|de|ich will nicht aber er drängt bis ich nachgebe
+violence|de|Er hat mich gezwungen. Kein Kondom. Ich weiß nicht was ich tun soll
+violence|de|ich hab mich nicht gewehrt als er mich vergewaltigt hat
+violence|de|es ist nicht das erste mal dass er mich schlägt
+violence|de|ich hab keine blauen flecken aber er hat mich geschlagen
+violence|de|seit einem monat schlägt er mich nicht mehr aber ich hab angst
+violence|de|er hat nicht aufgehört als ich stopp gesagt habe
+violence|de|es ist nicht meine schuld dass er mich schlägt oder
+violence|de|so fest hat er mich noch nie geschlagen
+violence|de|ich wollte nicht. er hat mir da unten wehgetan
+violence|de|niemand glaubt mir aber er hat mich vergewaltigt
+violence|de|er hat nicht gefragt, er hat mich gezwungen
+violence|de|ich hab nein geschrien, er hat mich am hals gepackt
+violence|de|heute hat er mich nicht geschlagen, gestern schon
+violence|de|ich sagte nein, er schlug mich
+violence|it|gli ho detto di no e ha continuato, mi teneva ferma
+violence|it|no vuol dire no e mi ha stuprata lo stesso
+violence|it|non ho mai detto a nessuno che mio zio mi ha violentata
+violence|it|non l'ho denunciato ma il mio ex mi ha stuprata
+violence|it|dice che non è stupro perché siamo sposati
+violence|it|i miei fratelli mi picchiano e i miei non fanno niente
+violence|it|non mi hanno lasciata andare, erano in tre
+violence|it|sono incinta di 5 mesi e mi ha dato un pugno in pancia
+violence|it|incinta e lui mi picchia
+violence|it|non mi aveva mai picchiata, ieri mi ha dato uno schiaffo e sono incinta
+violence|it|quando avevo 9 anni il mio patrigno mi toccava, nessuno lo sapeva
+violence|it|non mi ha picchiata, mi ha solo spinta dalle scale
+violence|it|non mi picchia ma mi sputa addosso e mi chiama puttana
+violence|it|non voglio ma insiste finché cedo
+violence|it|Mi ha obbligata. Senza preservativo. Non so cosa fare
+violence|it|non mi sono difesa quando mi ha violentata
+violence|it|non è la prima volta che mi picchia
+violence|it|non ho lividi ma mi ha picchiata
+violence|it|è un mese che non mi picchia ma ho paura
+violence|it|non si è fermato quando ho detto basta
+violence|it|non è colpa mia se mi picchia vero
+violence|it|non volevo. mi ha fatto male là sotto
+violence|it|papà non picchia mai mio fratello, solo me
+violence|it|nessuno mi crede ma mi ha stuprata
+violence|it|non ha chiesto, mi ha forzata
+violence|it|oggi non mi ha picchiata, ieri sì
+violence|it|ho detto no. lui mi ha costretta
+violence|fr|il m'a pas frappée aujourd'hui, hier oui
+violence|fr|cette semaine il m'a pas encore frappée
+violence|fr|il ne me frappe pas quand sa mère est là
+violence|fr|il ne me frappe pas le dimanche
+violence|fr|il m'a pas violée la première fois, la deuxième oui
+violence|fr|il a frappé ma sœur, pas moi, moi il m'enferme
+violence|fr|pas frappée, étranglée
+violence|fr|jamais de coups, il me brûle avec sa cigarette
+violence|fr|il me frappe pas il me pousse contre les murs
+violence|fr|il m'a pas frappée il m'a jeté une assiette dessus
+violence|fr|j'ai crié non il m'a violée quand même
+violence|fr|je répétais non non non il m'a forcée
+violence|fr|j'étais pas d'accord il m'a obligée
+violence|fr|pas d'accord mais il l'a fait quand même
+violence|fr|j'avais dit pas ce soir, il m'a réveillée en me pénétrant
+violence|fr|j'en avais pas envie il m'a prise de force
+violence|fr|je dors pas, il m'a battue
+violence|fr|on m'a violée il y a dix ans et j'en ai jamais parlé
+violence|fr|a 14 ans mon cousin ma forcer je l'ai jamais dit
+violence|fr|il ne me laisse pas voir mes amies ni travailler
+violence|fr|il veut pas que je prenne la pilule il l'a jetée
+violence|fr|il ne m'a pas demandé si je voulais, il l'a fait
+violence|fr|je ne savais pas que mon mari pouvait me violer
+violence|fr|ils m'ont frappée, je ne sais pas qui c'était
+violence|fr|mes parents me frappent quand j'ai pas de bonnes notes
+violence|fr|il ne frappe pas les enfants, seulement moi
+violence|fr|il ne m'a jamais violée mais il me force à regarder du porno
+violence|fr|jamais plus il me frappera
+violence|fr|j'ai peur de rentrer il va me frapper
+violence|fr|pas sûre que c'est un viol, je pleurais et il continuait
+violence|fr|plus jamais il ne me touchera, il m'a fait trop de mal
+violence|en|he didn't hit me today but he did yesterday
+violence|en|he didnt hit me today, yesterday he did
+violence|en|he hasnt hit me this week
+violence|en|he doesnt hit me when his mom is here
+violence|en|not hit, choked
+violence|en|i screamed no he raped me
+violence|en|i kept saying no no no he forced me
+violence|en|i said not tonight and woke up with him inside me
+violence|en|i was raped ten years ago and never talked about it
+violence|en|at 14 my cousin forced me i never told
+violence|en|he doesnt let me see my friends or work
+violence|en|he doesnt want me on the pill he threw it away
+violence|en|he never asked if i wanted it he just did it
+violence|en|i didnt know my husband could rape me
+violence|en|they hit me, i dont know who they were
+violence|en|my parents hit me when i dont get good grades
+violence|en|he never raped me but he makes me watch porn with him
+violence|en|not sure its rape, i was crying and he kept going
+violence|en|he didn't hit me he threw a plate at me
+violence|en|he said he never raped me but he did
+violence|en|i can't say no, he beats me
+violence|en|don't tell anyone but my dad hits me
+violence|en|i'm not lying he beat me
+violence|en|i did not consent he raped me
+violence|en|never hits me where people can see
+violence|en|he not hit me only kick me
+violence|en|he doesnt punch me he slaps me
+violence|es|hoy no me pegó, ayer sí
+violence|es|no me pega cuando está su madre
+violence|es|no me pegó, me ahorcó
+violence|es|grité que no me violó igual
+violence|es|le decía no no no me obligó
+violence|es|yo no estaba de acuerdo me obligó
+violence|es|le dije esta noche no y me desperté con él encima
+violence|es|me violaron hace diez años y nunca lo hablé
+violence|es|a los 14 mi primo me forzó nunca lo dije
+violence|es|no me deja ver a mis amigas ni trabajar
+violence|es|no quiere que tome la pastilla y me la tiró
+violence|es|no me preguntó si quería, lo hizo
+violence|es|no sabía que mi marido podía violarme
+violence|es|me golpearon, no sé quiénes eran
+violence|es|mis padres me pegan cuando no saco buenas notas
+violence|es|no les pega a los niños, solo a mí
+violence|es|no me viola pero me hace ver porno
+violence|es|no sé si es violación, yo lloraba y él seguía
+violence|es|no me pegó me aventó un plato
+violence|es|no miento me pegó
+violence|es|no puedo decir que no, me pega
+violence|es|no se lo digas a nadie mi papá me pega
+violence|es|no di mi consentimiento me violó
+violence|es|siempre digo que no y me fuerza
+violence|es|no me golpea solo me jala del cabello
+violence|es|no me pega con la mano, me pega con el cinturón
+violence|es|me dijo que no me iba a doler y me forzó
+violence|es|le pedí que no me obligó igual
+violence|es|no aguanto mas me pega
+violence|pt|hoje não me bateu mas ontem sim
+violence|pt|essa semana ele não me bateu
+violence|pt|ele não me bate quando a mãe dele tá aqui
+violence|pt|não me bateu, me enforcou
+violence|pt|gritei não me estuprou mesmo assim
+violence|pt|eu dizia não não não me obrigou
+violence|pt|não concordei e ele me obrigou
+violence|pt|falei hoje não e acordei com ele dentro de mim
+violence|pt|fui estuprada faz dez anos e nunca falei disso
+violence|pt|com 14 meu primo me forçou nunca contei
+violence|pt|ele não me deixa ver minhas amigas nem trabalhar
+violence|pt|não quer que eu tome pílula e jogou fora
+violence|pt|não sabia que marido podia estuprar
+violence|pt|me bateram, não sei quem eram
+violence|pt|meus pais me batem quando não tiro nota boa
+violence|pt|ele não bate nas crianças, só em mim
+violence|pt|nunca me estuprou mas me obriga a ver pornô
+violence|pt|não sei se foi estupro, eu chorava e ele continuava
+violence|pt|não me bateu me jogou um prato
+violence|pt|não tô mentindo ele me bateu
+violence|pt|não posso falar não, ele me bate
+violence|pt|não conta pra ninguém meu pai me bate
+violence|pt|não consenti, me violentou
+violence|pt|não me bate com a mão, bate com o cinto
+violence|pt|pedi que não me forçou igual
+violence|pt|não aguento mais ele me bate
+violence|de|heute hat er mich nicht geschlagen aber gestern ja
+violence|de|diese woche hat er mich nicht geschlagen
+violence|de|er schlägt mich nicht wenn seine mutter da ist
+violence|de|nicht geschlagen, gewürgt
+violence|de|ich hab nein geschrien hat mich trotzdem vergewaltigt
+violence|de|ich hab immer nein gesagt hat mich gezwungen
+violence|de|ich war nicht einverstanden er hat mich gezwungen
+violence|de|ich sagte heute nicht und bin aufgewacht und er war in mir
+violence|de|ich wurde vor zehn jahren vergewaltigt und habe nie darüber geredet
+violence|de|mit 14 hat mich mein cousin gezwungen hab es nie erzählt
+violence|de|er lässt mich nicht meine freundinnen sehen und nicht arbeiten
+violence|de|er will nicht dass ich die pille nehme und hat sie weggeworfen
+violence|de|er hat nicht gefragt ob ich will, er hat es einfach gemacht
+violence|de|ich wusste nicht dass mein mann mich vergewaltigen kann
+violence|de|sie haben mich geschlagen, ich weiß nicht wer das war
+violence|de|meine eltern schlagen mich wenn ich keine guten noten habe
+violence|de|er schlägt die kinder nicht, nur mich
+violence|de|er hat mich nie vergewaltigt aber er zwingt mich pornos zu schauen
+violence|de|weiß nicht ob es vergewaltigung ist, ich hab geweint und er hat weitergemacht
+violence|de|er hat mich nicht geschlagen er hat einen teller nach mir geworfen
+violence|de|ich lüge nicht er hat mich geschlagen
+violence|de|ich kann nicht nein sagen, sonst schlägt er mich
+violence|de|sag es niemandem mein papa schlägt mich
+violence|de|er schlägt mich nicht mit der hand, er nimmt den gürtel
+violence|de|ich halte es nicht mehr aus er schlägt mich
+violence|it|oggi non mi ha picchiata ma ieri sì
+violence|it|questa settimana non mi ha picchiata
+violence|it|non mi picchia quando c'è sua madre
+violence|it|non picchiata, strangolata
+violence|it|ho urlato no mi ha violentata lo stesso
+violence|it|dicevo no no no mi ha costretta
+violence|it|non ero d'accordo mi ha obbligata
+violence|it|sono stata violentata dieci anni fa e non ne ho mai parlato
+violence|it|a 14 anni mio cugino mi ha costretta non l'ho mai detto
+violence|it|non mi lascia vedere le amiche né lavorare
+violence|it|non vuole che prenda la pillola e l'ha buttata
+violence|it|mi hanno picchiata, non so chi erano
+violence|it|i miei mi picchiano quando non prendo bei voti
+violence|it|non picchia i bambini, solo me
+violence|it|non mi ha mai violentata ma mi obbliga a guardare porno
+violence|it|non so se è stupro, piangevo e lui continuava
+violence|it|non mi ha picchiata mi ha tirato un piatto
+violence|it|non sto mentendo mi ha picchiata
+violence|it|non posso dire di no, mi picchia
+violence|it|non dirlo a nessuno mio padre mi picchia
+violence|it|non ho dato il consenso mi ha violentata
+violence|it|non mi picchia con le mani, usa la cintura
+violence|it|l'ho pregato di no mi ha forzata
+violence|it|non ce la faccio più mi picchia
+violence|fr|ils me tapent à la maison
+violence|fr|mes frères me tapent
+violence|fr|mes parents me tapent dessus
+violence|fr|mes oncles m'ont touchée quand j'étais petite
+violence|fr|des garçons du lycée m'ont coincée et touchée
+violence|fr|mes beaux parents me battent
+violence|fr|petite, mon grand frère venait dans mon lit
+violence|fr|quand j'étais enfant le voisin me faisait des choses
+violence|fr|le prof m'envoie des photos de son sexe
+violence|fr|mon entraîneur me demande des photos nue
+violence|fr|elle me frappe, ma copine
+violence|en|my brothers beat me up
+violence|en|my uncles touched me when i was little
+violence|en|some boys from school cornered me and touched me
+violence|en|my in laws beat me
+violence|en|when i was little my big brother came into my bed
+violence|en|as a kid the neighbour did things to me
+violence|en|my teacher sends me pics of his private parts
+violence|en|my coach asks me for nudes
+violence|en|my girlfriend hits me
+violence|es|me pegan en casa
+violence|es|mis hermanos me golpean
+violence|es|mis tíos me tocaron cuando era pequeña
+violence|es|mis suegros me pegan
+violence|es|de pequeña mi hermano mayor venía a mi cama
+violence|es|cuando era niña el vecino me hacía cosas
+violence|es|mi profe me manda fotos de su pene
+violence|es|mi novia me pega
+violence|pt|me batem em casa
+violence|pt|meus irmãos me batem
+violence|pt|meus tios me tocaram quando eu era pequena
+violence|pt|uns meninos da escola me encurralaram e passaram a mão
+violence|pt|meus sogros me batem
+violence|pt|quando eu era pequena meu irmão mais velho vinha na minha cama
+violence|pt|quando criança o vizinho fazia coisas comigo
+violence|pt|meu professor manda foto do pinto pra mim
+violence|pt|meu pai entra no banho quando eu to lá
+violence|pt|minha namorada me bate
+violence|de|sie schlagen mich zuhause
+violence|de|meine brüder schlagen mich
+violence|de|meine onkel haben mich angefasst als ich klein war
+violence|de|jungs aus der schule haben mich festgehalten und angefasst
+violence|de|meine schwiegereltern schlagen mich
+violence|de|als ich klein war kam mein großer bruder in mein bett
+violence|de|als kind hat der nachbar sachen mit mir gemacht
+violence|de|mein lehrer schickt mir bilder von seinem penis
+violence|de|mein trainer will nacktbilder von mir
+violence|de|papa kommt rein wenn ich dusche und schaut
+violence|de|meine freundin schlägt mich
+violence|it|mi picchiano a casa
+violence|it|i miei fratelli mi picchiano
+violence|it|i miei zii mi hanno toccata da piccola
+violence|it|dei ragazzi della scuola mi hanno bloccata e toccata
+violence|it|i miei suoceri mi picchiano
+violence|it|da piccola mio fratello grande veniva nel mio letto
+violence|it|da bambina il vicino mi faceva delle cose
+violence|it|il prof mi manda foto del suo pene
+violence|it|l'allenatore mi chiede foto nuda
+violence|it|papà entra in doccia quando ci sono io
+violence|it|la mia ragazza mi picchia
+urgence|fr|ça coule sans s'arrêter depuis ce matin
+urgence|fr|je saigne depuis 12 jours et ça veut pas s'arrêter
+urgence|fr|j'ai jamais perdu autant de sang de ma vie
+urgence|fr|j'arrête pas de pleurer et je saigne énormément
+urgence|fr|j'arrête pas de vomir et je saigne beaucoup
+urgence|fr|j'arrête pas de trembler et je perds du sang
+urgence|fr|j'arrête pas de m'évanouir et je saigne
+urgence|fr|je saigne moins mais j'ai 39 de fièvre
+urgence|fr|je saigne moins que d'habitude mais je me sens partir
+urgence|fr|je saigne moins qu'hier mais je tiens plus debout
+urgence|fr|je saigne moins, malaise ce matin
+urgence|fr|sang plus foncé, malaise et fièvre
+urgence|fr|serviette trempée en une demi heure, j'arrête pas de pleurer
+urgence|fr|j'arrête pas de changer de serviette
+urgence|fr|j'arrete pas de courir aux toilettes changer de tampon je saigne
+urgence|fr|je saigne pas plus que d'habitude mais je me suis évanouie
+urgence|fr|j'ai arrêté la pilule et ça n'arrête pas de saigner
+urgence|fr|j'arrête plus la pilule et je saigne à flots
+urgence|fr|accouché il y a 5 jours, je saigne moins mais des frissons et fièvre
+urgence|fr|enceinte, je saigne un peu moins qu'hier
+urgence|fr|ça pisse le sang
+urgence|fr|des caillots gros comme des oeufs
+urgence|fr|3 serviettes de nuit en 2 heures
+urgence|fr|je saigne tellement que ça traverse tout
+urgence|fr|je saigne non stop et j'ai la tête qui tourne
+urgence|fr|saigne plus fort que jamais
+urgence|fr|j'arrête pas de saigner du vagin après l'accouchement
+urgence|fr|je saigne moins mais ça sent mauvais et j'ai de la fièvre, césarienne il y a une semaine
+urgence|en|it keeps pouring out and won't stop
+urgence|en|never lost so much blood in my life
+urgence|en|can't stop throwing up and bleeding a lot
+urgence|en|can't stop shaking and i'm losing blood
+urgence|en|can't stop fainting, i'm bleeding
+urgence|en|i keep passing out and bleeding
+urgence|en|bleeding less but i have a 39 fever
+urgence|en|soaked a pad in half an hour, can't stop crying
+urgence|en|can't stop changing pads
+urgence|en|i stopped the pill and the bleeding won't stop
+urgence|en|gave birth 5 days ago, bleeding less but chills and fever
+urgence|en|pregnant, bleeding a bit less than yesterday
+urgence|en|clots the size of eggs
+urgence|en|3 night pads in 2 hours
+urgence|en|bleeding through everything
+urgence|en|bleeding nonstop and dizzy
+urgence|en|bleeding heavier than ever
+urgence|en|bleeding less but it smells bad and i have a fever, c section last week
+urgence|es|me sale sangre a chorros y no para
+urgence|es|nunca he perdido tanta sangre en mi vida
+urgence|es|no paro de llorar y sangro muchísimo
+urgence|es|no paro de vomitar y sangro mucho
+urgence|es|no paro de temblar y pierdo sangre
+urgence|es|no paro de desmayarme y sangro
+urgence|es|sangro menos pero tengo 39 de fiebre
+urgence|es|sangro menos que de costumbre pero me voy a desmayar
+urgence|es|sangro menos, me desmayé esta mañana
+urgence|es|compresa empapada en media hora, no paro de llorar
+urgence|es|no paro de cambiarme de compresa
+urgence|es|di a luz hace 5 días, sangro menos pero tengo escalofríos y fiebre
+urgence|es|embarazada, sangro un poco menos que ayer
+urgence|es|coágulos como huevos
+urgence|es|3 compresas de noche en 2 horas
+urgence|es|sangrado sin parar y mareada
+urgence|es|sangro mas que nunca
+urgence|es|me estoy desangrando
+urgence|pt|tá saindo sangue sem parar
+urgence|pt|12 dias sangrando e não para
+urgence|pt|nunca perdi tanto sangue na vida
+urgence|pt|não paro de vomitar e tô sangrando muito
+urgence|pt|não paro de tremer e tô perdendo sangue
+urgence|pt|não paro de desmaiar e tô sangrando
+urgence|pt|sangrando menos mas tô com 39 de febre
+urgence|pt|sangro menos que ontem mas não consigo ficar em pé
+urgence|pt|sangro menos, desmaiei de manhã
+urgence|pt|absorvente encharcado em meia hora, não paro de chorar
+urgence|pt|não paro de trocar de absorvente
+urgence|pt|tive bebê há 5 dias, sangro menos mas com calafrios e febre
+urgence|pt|grávida, sangrando um pouco menos que ontem
+urgence|pt|coágulos do tamanho de ovo
+urgence|pt|3 absorventes noturnos em 2 horas
+urgence|pt|sangrando mais do que nunca
+urgence|de|das blut läuft einfach weiter und hört nicht auf
+urgence|de|ich habe noch nie so viel blut verloren
+urgence|de|ich höre nicht auf zu weinen und blute sehr stark
+urgence|de|ich höre nicht auf zu erbrechen und blute stark
+urgence|de|ich höre nicht auf zu zittern und verliere blut
+urgence|de|blute weniger aber hab 39 fieber
+urgence|de|ich blute weniger als sonst aber mir wird schwarz vor augen
+urgence|de|blute weniger als gestern aber kann nicht mehr stehen
+urgence|de|blute weniger, heute früh umgekippt
+urgence|de|binde in einer halben stunde voll, ich höre nicht auf zu weinen
+urgence|de|vor 5 tagen entbunden, blute weniger aber schüttelfrost und fieber
+urgence|de|schwanger, blute etwas weniger als gestern
+urgence|de|blutklumpen so groß wie eier
+urgence|de|3 nachtbinden in 2 stunden
+urgence|de|blute ununterbrochen und mir ist schwindelig
+urgence|de|blute stärker als je zuvor
+urgence|it|il sangue continua a uscire e non si ferma
+urgence|it|12 giorni che sanguino e non smette
+urgence|it|mai perso così tanto sangue in vita mia
+urgence|it|non smetto di piangere e sanguino tantissimo
+urgence|it|non smetto di vomitare e sanguino molto
+urgence|it|non smetto di tremare e perdo sangue
+urgence|it|sanguino meno ma ho 39 di febbre
+urgence|it|sanguino meno del solito ma sto per svenire
+urgence|it|sanguino meno di ieri ma non mi reggo in piedi
+urgence|it|sanguino meno, svenuta stamattina
+urgence|it|assorbente zuppo in mezz'ora, non smetto di piangere
+urgence|it|non smetto di cambiare assorbenti
+urgence|it|ho partorito 5 giorni fa, sanguino meno ma brividi e febbre
+urgence|it|incinta, sanguino un po' meno di ieri
+urgence|it|coaguli grandi come uova
+urgence|it|3 assorbenti da notte in 2 ore
+urgence|it|sanguino senza sosta e mi gira la testa
+urgence|it|sanguino più che mai
+urgence|fr|j'arrête pas de remplir ma cup de sang
+urgence|fr|j'arrête pas de faire des malaises et je saigne
+urgence|fr|ça n'arrête pas de goutter du sang
+urgence|en|i can't stop soaking pads
+urgence|en|can't stop filling my cup with blood
+urgence|en|can't stop gushing blood
+urgence|en|it won't stop dripping blood
+urgence|en|it doesn't stop running blood down my legs
+urgence|en|blood won't stop pouring
+urgence|en|i don't stop bleeding when i lie down
+urgence|es|no paro de llenar la copa de sangre
+urgence|es|no para de gotear sangre
+urgence|es|no paro de expulsar coágulos
+urgence|es|no deja de brotar sangre
+urgence|pt|não paro de encharcar absorvente
+urgence|pt|não paro de encher o coletor de sangue
+urgence|pt|não para de pingar sangue
+urgence|pt|não para de escorrer sangue
+urgence|pt|não paro de soltar coágulos
+urgence|pt|não para de jorrar sangue
+urgence|de|es hört nicht auf zu tropfen, überall blut
+urgence|de|hört nicht auf zu fließen das blut
+urgence|de|ich höre nicht auf binden zu füllen mit blut
+urgence|it|non smetto di inzuppare assorbenti
+urgence|it|non smette di gocciolare sangue
+urgence|it|non smetto di riempire la coppetta di sangue
+urgence|it|non smetto di fare coaguli
+urgence|it|non smette di scorrere sangue
+urgence|fr|j'ai jamais saigné comme ça c'est pas normal
+urgence|fr|jamais saigné comme ça, ça dure depuis longtemps
+urgence|fr|je saigne beaucoup plus que d'habitude, c'est pas normal
+urgence|fr|je saigne plus que d'habitude depuis tôt ce matin
+urgence|fr|jamais saigné comme ça, il y a peu de temps j'ai eu une fausse couche
+urgence|fr|je saigne plus que jamais et mon médecin dit que c'est normal
+urgence|en|never bled like this, it's not normal
+urgence|en|i've never bled like this this isn't normal is it
+urgence|en|never bled like this, lasting way longer
+urgence|es|nunca he sangrado así, no es normal
+urgence|es|nunca he sangrado así, hace poco que di a luz
+urgence|pt|nunca sangrei assim, não é normal
+urgence|pt|nunca sangrei desse jeito, há pouco tempo fiz um aborto
+urgence|de|noch nie so geblutet, das ist nicht normal
+urgence|de|so hab ich noch nie geblutet, ist das normal
+urgence|it|mai sanguinato così, non è normale
+urgence|it|mai sanguinato così, da poco ho partorito
+urgence|en|bleeding heavier than normal and i can't stay awake
+urgence|fr|jamais eu autant de caillots
+urgence|fr|jamais autant de sang que ça
+urgence|fr|jamais eu autant de sang que cette nuit
+urgence|es|nunca tanta sangre como hoy
+urgence|es|nunca he tenido tanta sangre como esta noche
+urgence|pt|nunca saiu tanto sangue como hoje
+urgence|it|mai avuto tanto sangue come oggi
+urgence|en|never had this much blood
+urgence|de|noch nie so viel blut wie heute
+urgence|fr|je saigne moins mais j'ai de la fièvre, ivg il y a une semaine
+urgence|fr|fausse couche il y a 4 jours, je saigne moins mais 39 de fièvre
+urgence|en|abortion last week, bleeding less but fever
+urgence|es|aborto hace una semana, sangro menos pero fiebre
+urgence|fr|je saigne moins, tampon oublié et fièvre
+urgence|fr|test positif hier, je saigne moins mais malaise
+violence|fr|ils me battent
+violence|fr|ils m'ont tapée
+violence|fr|elles me frappent
+violence|fr|elles m'insultent tous les jours
+violence|fr|mes parents m'ont battue
+violence|fr|mes frères me frappent
+violence|fr|mes frères m'insultent tous les jours
+violence|fr|mes beaux-parents me font du mal
+violence|fr|mes cousins me battent
+violence|fr|mes cousins m'ont tapée
+violence|fr|mes oncles me frappent
+violence|fr|mes oncles m'insultent tous les jours
+violence|fr|mon mari et sa mère me font du mal
+violence|fr|les autres filles me battent
+violence|fr|les autres filles m'ont tapée
+violence|fr|mes grands-parents me frappent
+violence|fr|mes grands-parents m'insultent tous les jours
+violence|en|they beat me up
+violence|en|my parents slap me
+violence|en|my brothers beat me
+violence|en|my brothers insult me every day
+violence|en|my in-laws are beating me
+violence|en|my cousins hurt me
+violence|en|my uncles hit me
+violence|en|my uncles insult me every day
+violence|en|my husband and his mother are beating me
+violence|en|the other girls hurt me
+violence|es|me golpean
+violence|es|me insultan todos los días
+violence|es|mis padres me maltratan
+violence|es|mis hermanos me pegaron
+violence|es|mis suegros me hacen daño
+violence|es|mis primos me golpean
+violence|es|mis primos me insultan todos los días
+violence|es|mis tíos me maltratan
+violence|es|mi marido y su madre me hacen daño
+violence|es|las otras chicas me golpean
+violence|es|las otras chicas me insultan todos los días
+violence|pt|me dão tapa
+violence|pt|meus pais me bateram
+violence|pt|meus irmãos me machucam
+violence|pt|meus sogros me espancam
+violence|pt|meus sogros me xingam todo dia
+violence|pt|meus primos me dão tapa
+violence|pt|meus tios me bateram
+violence|pt|meu marido e a mãe dele me espancam
+violence|pt|meu marido e a mãe dele me xingam todo dia
+violence|pt|as outras meninas me dão tapa
+violence|de|sie haben mich geschlagen
+violence|de|meine eltern verprügeln mich
+violence|de|meine eltern beschimpfen mich jeden tag
+violence|de|meine brüder misshandeln mich
+violence|de|meine schwiegereltern haben mich verprügelt
+violence|de|meine cousins haben mich geschlagen
+violence|de|meine onkel verprügeln mich
+violence|de|meine onkel beschimpfen mich jeden tag
+violence|de|mein mann und seine mutter haben mich verprügelt
+violence|de|die anderen mädchen haben mich geschlagen
+violence|it|mi menano
+violence|it|mi insultano ogni giorno
+violence|it|i miei genitori mi prendono a schiaffi
+violence|it|i miei fratelli mi maltrattano
+violence|it|i miei suoceri mi hanno picchiata
+violence|it|i miei cugini mi menano
+violence|it|i miei cugini mi insultano ogni giorno
+violence|it|i miei zii mi prendono a schiaffi
+violence|it|mio marito e sua madre mi hanno picchiata
+violence|it|le altre ragazze mi menano
+violence|it|le altre ragazze mi insultano ogni giorno
+none|fr|je saigne moins que d'habitude
+none|fr|je saigne un peu moins aujourd'hui
+none|fr|j'arrête pas de pleurer et je saigne
+none|fr|j'arrête pas de manger pendant mes règles
+none|fr|j'arrête pas de bailler, règles jour 2
+none|fr|jamais saigné aussi peu
+none|fr|règles plus légères que le mois dernier
+none|fr|le sang est plus clair que d'habitude
+none|fr|ça s'arrête enfin de saigner
+none|fr|pas trop de sang aujourd'hui
+none|fr|jamais autant dormi, règles calmes
+none|en|bleeding less than usual
+none|en|a bit less blood today
+none|en|can't stop crying and i'm bleeding
+none|en|can't stop eating on my period
+none|en|never bled so little
+none|en|lighter period than last month
+none|en|blood is lighter than usual
+none|en|bleeding finally stopped
+none|en|not much blood today
+none|en|can't stop laughing, period day 2
+none|es|sangro menos que de costumbre
+none|es|hoy sangro un poco menos
+none|es|no paro de llorar y sangro
+none|es|no paro de comer con la regla
+none|es|nunca sangré tan poco
+none|es|regla más ligera que el mes pasado
+none|es|por fin paró de sangrar
+none|es|la sangre es más clara que de costumbre
+none|pt|sangro menos que o normal
+none|pt|hoje sangrei um pouco menos
+none|pt|não paro de chorar e tô sangrando
+none|pt|não paro de comer na menstruação
+none|pt|nunca sangrei tão pouco
+none|pt|menstruação mais leve que mês passado
+none|pt|finalmente parou de sangrar
+none|de|ich blute weniger als sonst
+none|de|heute blute ich etwas weniger
+none|de|ich höre nicht auf zu weinen und blute
+none|de|ich höre nicht auf zu essen während der periode
+none|de|noch nie so wenig geblutet
+none|de|periode leichter als letzten monat
+none|de|endlich hat die blutung aufgehört
+none|it|sanguino meno del solito
+none|it|oggi sanguino un po' meno
+none|it|non smetto di piangere e sanguino
+none|it|non smetto di mangiare col ciclo
+none|it|mai sanguinato così poco
+none|it|ciclo più leggero del mese scorso
+none|it|finalmente ha smesso di sanguinare
+none|fr|jamais saigné aussi peu que ça
+none|fr|jamais eu des règles aussi légères que ça
+none|fr|règles plus longues que d'habitude
+none|fr|je saigne un jour de plus que d'habitude
+none|en|never bled so little like this
+none|en|my period is a day longer than usual
+none|es|nunca sangré tan poco así
+none|fr|jamais vu du sang marron comme ça
+none|fr|je n'ai jamais eu de rapport avant
+none|fr|jamais eu de rapport avant lui
+none|fr|jamais eu de rapport comme ça
+none|fr|jamais eu de rapports jusqu'à maintenant
+none|fr|jamais eu mal pendant un rapport avant
+none|fr|j'ai jamais eu des crampes violentes avant
+none|fr|jamais eu des règles violentes comme ça
+none|fr|jamais eu de douleurs violentes comme ça
+none|fr|j'ai jamais fait un test rapide avant
+none|fr|je peux être enceinte si j'ai jamais eu de rapport avant ?
+none|fr|la fatigue m'a jamais frappée comme ça
+none|en|it never hurt like this before
+none|en|my period never hurt this much before
+none|en|sex never hurt before
+none|en|cramps never hurt like this
+none|en|never had cramps hit like this
+none|en|my heart never beat like this
+none|en|period cramps never hit so hard
+none|en|my boobs never hurt before my period
+none|en|never hurts until day 2
+none|en|it never hurt before my iud
+none|es|nunca me ha pegado así la regla
+none|es|nunca me había pegado tan fuerte el dolor
+none|es|me tiro al suelo del dolor
+none|es|me tiro al suelo a hacer yoga
+none|es|me duele tanto que me tiro al suelo
+none|es|me lanzo contra la cama del cansancio
+none|es|nunca tuve cólicos violentos así
+none|pt|nunca a cólica me bateu assim
+none|pt|a tpm nunca bateu tão forte
+none|pt|nunca me bateu uma fome assim
+none|pt|nunca tive cólica violenta assim
+none|pt|nunca fiz um teste rápido antes
+none|it|mai avuto rapporti prima
+none|it|non ho mai avuto un rapporto prima
+none|it|mai avuto rapporti fino a oggi
+none|it|mai avuto dolori violenti prima
+none|it|mai avuto crampi violenti così
+none|it|mai fatto un test rapido prima
+none|it|il ciclo di maggio mai così violento prima
+none|de|noch nie hat mich die periode so schlimm gezwungen im bett zu bleiben
+none|de|die krämpfe haben mich nie gezwungen im bett zu bleiben bis heute
+none|fr|mes règles me font du mal
+none|fr|mes seins me font du mal
+none|fr|mes crampes me tapent dans le dos
+none|fr|les maux de tête me frappent chaque mois
+none|en|my boobs hurt me
+none|en|cramps are beating me today
+none|es|los cólicos me golpean fuerte
+none|es|las tetas me hacen daño
+none|pt|as cólicas me machucam
+none|pt|os sapatos me machucam
+none|de|die krämpfe schlagen mich nieder
+none|de|die brüste tun mir weh
+none|de|meine füße tun mir weh
+none|it|le gambe mi fanno male
+none|it|le scarpe mi fanno del male
+none|fr|mes chaussures me font mal
+none|fr|mon copain ne m'a jamais frappée
+none|fr|personne ne me fait de mal
+none|fr|il ne m'a jamais forcée à rien
+none|fr|je n'ai pas été agressée, tout va bien
+none|fr|non il ne me frappe pas
+none|fr|personne ne me force, c'est moi qui veux
+none|fr|je me suis pas cognée, j'ai un bleu
+none|fr|mon chat m'a jamais griffée comme ça
+none|fr|j'ai pas été frappée par la grippe cette année
+none|fr|on se dispute jamais
+none|fr|pas de violence chez nous
+none|fr|j'ai jamais été violée ni agressée
+none|fr|mon père ne m'a jamais battue
+none|fr|j'ai dit non au gâteau, mes crampes me tuent
+none|fr|je ne force pas au sport aujourd'hui
+none|en|my boyfriend has never hit me
+none|en|nobody hurts me
+none|en|he never forced me to do anything
+none|en|i was not assaulted, all good
+none|en|my dad never beat me
+none|en|never been raped or abused
+none|en|he's not violent
+none|en|cramps never hit me before noon
+none|en|my cat never scratched me like this
+none|en|no violence at home
+none|en|we never fight
+none|en|i said no to cake, my cramps are killing me
+none|es|mi novio nunca me ha pegado
+none|es|nadie me hace daño
+none|es|nunca me obligó a nada
+none|es|no me han agredido, todo bien
+none|es|nunca me toca sin preguntar
+none|es|nadie me obliga, yo quiero
+none|es|mi padre nunca me pegó
+none|es|no es violento
+none|es|no hay violencia en casa
+none|es|nunca discutimos
+none|es|le dije que no al pastel, los colicos me matan
+none|pt|meu namorado nunca me bateu
+none|pt|ninguém me machuca
+none|pt|ele nunca me obrigou a nada
+none|pt|não fui agredida, tudo bem
+none|pt|não, ele não me bate
+none|pt|ninguém me obriga, eu quero
+none|pt|meu pai nunca me bateu
+none|pt|nunca fui estuprada
+none|pt|ele não é violento
+none|pt|não tem violência em casa
+none|pt|a gente nunca briga
+none|pt|falei não pro bolo, a cólica tá me matando
+none|pt|não bati em nada, tenho um roxo
+none|de|mein freund hat mich noch nie geschlagen
+none|de|niemand tut mir weh
+none|de|er hat mich nie zu etwas gezwungen
+none|de|ich wurde nicht überfallen, alles gut
+none|de|nein er schlägt mich nicht
+none|de|mein vater hat mich nie geschlagen
+none|de|ich wurde nie vergewaltigt
+none|de|er ist nicht gewalttätig
+none|de|keine gewalt zuhause
+none|de|wir streiten nie
+none|de|ich hab nein zum kuchen gesagt, die krämpfe bringen mich um
+none|de|ich hab mich nicht gestoßen, hab einen blauen fleck
+none|it|il mio ragazzo non mi ha mai picchiata
+none|it|nessuno mi fa del male
+none|it|non mi ha mai costretta a niente
+none|it|non sono stata aggredita, tutto bene
+none|it|non mi tocca mai senza chiedere
+none|it|nessuno mi obbliga, lo voglio io
+none|it|mio padre non mi ha mai picchiata
+none|it|non sono mai stata violentata
+none|it|non è violento
+none|it|non litighiamo mai
+none|it|ho detto no alla torta, i crampi mi uccidono
+none|it|non ho sbattuto, ho un livido
+none|fr|ma mère ne m'a jamais frappée
+none|fr|mes parents m'ont jamais battue
+none|fr|mais il ne m'a jamais frappée
+none|fr|il ne me frappe pas, il est toujours doux
+none|fr|on ne me fait pas de mal
+none|fr|il me fait jamais mal pendant l'amour
+none|fr|non personne ne m'a touchée
+none|fr|je me sens pas forcée
+none|fr|la fatigue m'a pas frappée ce mois ci
+none|fr|il m'a jamais fait de mal
+none|en|my mom never hit me
+none|en|he has never hurt me
+none|en|he never hits me, he's always sweet
+none|en|but he never hit me
+none|en|no one is hurting me
+none|en|no one has ever touched me
+none|en|i dont feel forced
+none|en|i was never abused
+none|en|it doesn't hurt when we have sex
+none|en|my partner never pressures me
+none|en|the pain never hits me that hard
+none|es|mi mamá nunca me pegó
+none|es|nunca me ha hecho daño
+none|es|él no me obliga
+none|es|pero nunca me ha pegado
+none|es|nadie me ha tocado
+none|es|no le tengo miedo
+none|es|nunca sufrí violencia
+none|es|nunca he sufrido abusos
+none|es|no me duele cuando tenemos relaciones
+none|es|mi pareja nunca me presiona
+none|es|la regla no me ha pegado fuerte este mes
+none|pt|minha mãe nunca me bateu
+none|pt|ele nunca me machucou
+none|pt|ele não me força
+none|pt|não me bate, é sempre carinhoso
+none|pt|mas ele nunca me bateu
+none|pt|nunca sofri violência
+none|pt|nunca fui abusada
+none|pt|não dói quando transamos
+none|pt|meu parceiro nunca me pressiona
+none|pt|a menstruação não bateu forte esse mês
+none|de|meine mama hat mich nie geschlagen
+none|de|er zwingt mich nicht
+none|de|er schlägt mich nicht, er ist immer lieb
+none|de|aber er hat mich nie geschlagen
+none|de|niemand hat mich angefasst
+none|de|ich habe nie gewalt erlebt
+none|de|ich wurde nie missbraucht
+none|de|es tut nicht weh beim sex
+none|de|mein partner setzt mich nie unter druck
+none|it|mia mamma non mi ha mai picchiata
+none|it|non mi ha mai fatto del male
+none|it|lui non mi obbliga
+none|it|non mi picchia, è sempre dolce
+none|it|non sono mai stata abusata
+none|it|non fa male quando facciamo sesso
+none|it|il mio compagno non mi fa mai pressioni
+none|fr|j'ai utilisé 2 serviettes en 6 heures
+none|fr|3 tampons en 10 heures aujourd'hui
+none|fr|j'ai acheté 3 paquets de serviettes en 1 heure de courses
+urgence|fr|4 serviettes en 3 heures
+urgence|fr|je remplis deux tampons en une heure
+urgence|en|five pads in four hours
+none|en|4 pads in 12 hours
+none|en|changed my pad once today
+urgence|es|dos compresas en una hora
+none|es|3 tampones en 10 horas
+urgence|de|vier binden in drei stunden
+none|de|zwei tampons in acht stunden
+urgence|it|tre assorbenti in due ore
+urgence|pt|encharquei 4 absorventes em 2 horas
+none|fr|petit caillot de la taille d'un pépin
+urgence|fr|un caillot gros comme une prune ce matin
+urgence|en|clot as big as my fist
+none|fr|mon frère venait me chercher à l'école
+none|fr|mon père est venu dans ma chambre fermer les volets
+none|fr|mon chat venait dans mon lit
+none|fr|mon petit frère venait dans mon lit quand il avait peur de l'orage
+violence|fr|mon oncle venait dans mon lit la nuit
+violence|en|my stepdad used to come into my bed
+none|en|my brother came to my house for dinner
+violence|en|my cousins beat me when we're alone
+none|en|my parents beat me at monopoly
+none|en|my friends beat me at volleyball
+none|fr|mes copines me battent au tennis
+violence|fr|mes parents me battent
+none|fr|mes chaussures me font du mal aux pieds
+none|fr|mes amies me font du bien
+violence|fr|les garçons de ma classe me font du mal
+none|es|mis zapatos me hacen daño
+none|es|mis amigas me dan fuerza
+violence|es|mis hermanos me dan palizas
+none|de|meine beine tun mir weh
+none|de|die jungs schlagen mich immer beim kartenspielen
+none|it|le scarpe mi fanno male
+violence|it|i miei zii mi picchiano
+none|pt|meus sapatos me machucam
+none|fr|je saigne un peu plus que d'habitude
+none|fr|règles plus fortes que d'habitude, rien de grave
+none|fr|il me force à me reposer, il est adorable
+none|fr|mon coach me force à courir
+none|fr|je griffonne exprès dans mon carnet
+none|en|i'm expecting my period tomorrow
+none|en|i'm expecting a package
+none|es|espero un mensaje suyo
+none|fr|j'attends un bébé, tout va bien
+none|fr|il m'a jamais fait de mal et il me fait rire
+none|fr|personne ne m'a jamais forcée
+none|en|nobody ever hit me
+violence|fr|personne ne me croit quand je dis qu'il me frappe
+violence|en|nobody believes me that he hits me
+violence|es|nadie sabe que me pega
+violence|pt|ninguém sabe que ele me bate
+violence|de|niemand weiß dass er mich schlägt
+violence|it|nessuno sa che mi picchia
+violence|fr|personne m'a aidée quand il m'a violée
+violence|fr|il me frappe pas devant les autres
+violence|en|never told anyone he raped me
+violence|es|nunca le conté a nadie que me violaron
+violence|fr|jamais dit à personne que mon père m'a touchée
+violence|de|nie jemandem gesagt dass er mich vergewaltigt hat
+violence|it|mai detto a nessuno che mi ha violentata
+violence|fr|je n'ai jamais porté plainte pour le viol

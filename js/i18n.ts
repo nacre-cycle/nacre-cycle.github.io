@@ -66,7 +66,10 @@ export const tn = (n: number, one: string, many: string) => t((lang === 'fr' || 
 /** Français : « 1er janvier », pas « 1 janvier » (0.70.47). */
 /** Italien « 1° novembre », portugais du Brésil « 1º de novembro ». */
 const er = (x: string) => (lang === 'fr' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11er ') : lang === 'it' ? x.replace(/(^|\s)1 (?=\p{L})/u, '$11° ') : lang === 'pt' ? x.replace(/(^|\s)1 (?=de )/u, '$11º ') : x);
-const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALE[lang], o);
+/** Un format par langue et par forme, gardé : en recréer un à chaque date prenait un tiers du temps d'affichage (audit du 23/12/2026). */
+const FM: Record<string, any> = {};
+const fmt = (o: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => (FM[lang + new Date().getTimezoneOffset() + JSON.stringify(o)] ||= new Intl.DateTimeFormat(LOCALE[lang], o)); // le fuseau compte : on peut voyager sans fermer l'app
+const num = (d: number): Intl.NumberFormat => (FM[lang + 'n' + d] ||= new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: d }));
 /** « jeudi 19 décembre » */
 export const fmtLong = (s: string) => cap(er(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(parse(s))));
 /** « 19 décembre » */
@@ -89,6 +92,8 @@ export const weekdaysShort = () => {
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** « Entre le 3 et le 7 janvier » : le premier jour sans le mois s'il est le même (sauf en anglais). */
+/** « 6 – 10 janv. » : court, pour la légende sous le cercle. */
+export const fmtSpan = (a: string, b: string) => { const f = fmt({ day: 'numeric', month: 'short' }); if (a.slice(0, 4) !== b.slice(0, 4)) return `${f.format(parse(a))} – ${f.format(parse(b))}`; try { return ((f as any).formatRange(parse(a), parse(b)) as string).replace(/\s*[–-]\s*/g, ' – '); } catch { return `${f.format(parse(a))} – ${f.format(parse(b))}`; } };
 export function fmtRange(a: string, b: string) {
   const same = a.slice(0, 7) === b.slice(0, 7);
   const left = same && lang !== 'en' ? (a.endsWith('-01') && ['fr', 'it', 'pt'].includes(lang) ? ({ fr: '1er', it: '1°', pt: '1º' } as Record<string, string>)[lang] : String(parse(a).getDate()) + (lang === 'de' ? '.' : '')) : fmtDM(a);
@@ -97,8 +102,8 @@ export function fmtRange(a: string, b: string) {
 
 /** Nombre au format de la langue (« 4,7 » en français). */
 /** Heure « 14:05 » dans la langue de l'app (0.70.39 ; avant : langue du téléphone). */
-export const fmtTime = (ms: number) => new Intl.DateTimeFormat(LOCALE[lang], { hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
+export const fmtTime = (ms: number) => fmt({ hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 /** Date d'un horodatage (ms), dans la langue de l'app. */
 export const fmtStamp = (ms: number) => er(fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms)));
-export const fmtTemp = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 2 }).format(n);
-export const fmtNum = (n: number) => new Intl.NumberFormat(LOCALE[lang], { maximumFractionDigits: 1 }).format(n);
+export const fmtTemp = (n: number) => num(2).format(n);
+export const fmtNum = (n: number) => num(1).format(n);

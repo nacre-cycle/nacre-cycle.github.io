@@ -70,14 +70,15 @@ export function toFlow(v: unknown, dripScale = false): Flow | null {
     return n > 0 ? 'medium' : null; // échelle inconnue : 0 = rien
   }
   const s = String(v).toLowerCase().trim();
+  if (/^(?:aucune?|ningun[oa]?|nessun[oa]?|nenhum[a]?|ohne|kein\w*|sin|sem|senza|sans|no|pas de)\s[^,;.]*$/.test(s)) return null;
   if (/^(none|no|non|aucun|false|0)$|\bno flow\b|\bnone\b|pas de|\b(no|not|without|kein\w*|sin|sem|senza|sans)\s+([^\s,.;]+\s+)?(bleed|period|flow|menstru|blut|sangr|règle|regla)/.test(s)) return null;
-  if (/spot/.test(s)) return 'spotting';
-  if (/(very|super|très|tres)[ _-]?(light|léger|leger)/.test(s)) return 'light';
-  if (/very|super|xheavy|très/.test(s)) return 'xheavy';
-  if (/heavy|abond|strong/.test(s)) return 'heavy';
-  if (/medium|moder|moyen|normal/.test(s)) return 'medium';
-  if (/light|léger|leger|\blow\b|weak/.test(s)) return 'light';
-  if (s === 'true' || /period|bleed|menstru|règles/.test(s)) return 'medium';
+  if (/spot|traces?|manchad|escape|schmier|macchi/.test(s)) return 'spotting';
+  if (/(very|super|très|tres|muy|muito|sehr|molto)[ _-]?(light|léger|leger|faible|ligero|escaso|leve|leicht|schwach|scarso|leggero|légère|legere|leggera|ligera|escasa|scarsa)/.test(s) || /^(?:peu|poco|pouco|wenig|little|not very|nicht sehr|pas très|non molto|no muy)\b/.test(s)) return 'light';
+  if (/very|super|xheavy|très|^tres |^muy |^muito |^sehr |^molto |h[eé]morrag/.test(s)) return 'xheavy';
+  if (/heavy|abond|strong|^forte?s?$|\bforte?s?\b|abundant|intens|fuerte|stark|abbondant/.test(s)) return 'heavy';
+  if (/medium|moder|moyen|normal|\bm[eé]di[oa]\b|mittel|\bregular\b/.test(s)) return 'medium';
+  if (/light|léger|leger|\blow\b|weak|faible|liger|escas|\bleve\b|fraco|leicht|schwach|scars/.test(s)) return 'light';
+  if (/^(true|yes|y|oui|s[ií]|sim|ja|x|vrai|wahr|vero)$/.test(s) || /period|bleed|menstru|r[eè]gles?|regla|blutung|mestruaz/.test(s)) return 'medium';
   return null;
 }
 
@@ -118,8 +119,8 @@ function parseCsv(text: string): ImportResult {
   const head = rows[0].map((h) => h.toLowerCase());
   if (isNacreCsv(head)) return summary('nacre', readNacreCsv(sep === '\t' ? rows.map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(',')).join('\n') : body, toDate));
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
-  const iDate = col(/^(date|day|jour)$/) >= 0 ? col(/^(date|day|jour)$/) : col(/date|day/);
-  const iFlow = col(/bleeding\.value|^flow|flux|^period|menstru|bleed/);
+  const iDate = col(/^(date|day|jour|fecha|datum|data|giorno|tag|dia|día)$/) >= 0 ? col(/^(date|day|jour|fecha|datum|data|giorno|tag|dia|día)$/) : col(/date|day|fecha|datum/);
+  const iFlow = col(/bleeding\.value|^flow|flux|^flujo|^fluxo|^flusso|^blutung|^period|menstru|mestrua|bleed|saignement|sangrado|sangramento|sanguinamento|^r[eè]gles?$|^regla$/);
   const iTemp = col(/temperature\.value|^temp/);
   const iNote = col(/^notes?(\.value)?$/) >= 0 ? col(/^notes?(\.value)?$/) : head.findIndex((h) => /note/.test(h) && !/^(temperature|bleeding|mucus|cervix|sex|desire|mood|pain)\./.test(h));
   const iNoFlow = col(/^bleeding\.exclude$/), iNoTemp = col(/^temperature\.exclude$/);

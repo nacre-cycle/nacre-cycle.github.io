@@ -1,5 +1,6 @@
 // Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
 // ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { cover, tint } from './covers.ts';
 import { telBtns } from './tel.ts';
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
@@ -16,7 +17,7 @@ import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
 import { morePages } from './more.ts';
 import { toolPages } from './tools.ts';
-import { libPages, ALL_PAGES, contentPage, isArticle, related } from './library.ts';
+import { libPages, ALL_PAGES, contentPage, isArticle, related, famKey, themeName } from './library.ts';
 import { sourcesOf } from './content.ts';
 import { confLabel, contraLabel, modeLabel, painLabel, regimenLabel, symLabel } from './labels.ts';
 import { reportPms } from './pms.ts';
@@ -126,7 +127,7 @@ const pages: Record<string, () => string> = {
   faq: () => `<h2>${t('Questions fréquentes')}</h2><div class="prose">
     <h3>${t('Pourquoi une fourchette et pas une date ?')}</h3><p>${t('Aucun cycle n\'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.')}</p>
     <h3>${t('Mes données sont-elles sauvegardées ?')}</h3><p>${t('Elles sont enregistrées sur ce téléphone, chiffrées. Elles ne partent nulle part. Si tu perds ton téléphone ou si tu effaces les données du navigateur, elles disparaissent : crée régulièrement une sauvegarde chiffrée (Réglages, puis Sauvegarder).')}</p>
-    <h3>${t('Comment changer de téléphone ?')}</h3><p>${t('Sur l\'ancien : Réglages, Sauvegarder. Sur le nouveau : ouvre Nacre, touche « J\'ai une sauvegarde » (ou Réglages, Restaurer), choisis le fichier et tape son mot de passe.')}</p>
+    <h3>${t('Comment changer de téléphone ?')}</h3><p>${t('Sur l\'ancien : Réglages, Sauvegarder. Sur le nouveau : ouvre Nacre, touche « Reprendre mon historique » (ou Réglages, Restaurer), choisis le fichier et tape son mot de passe.')}</p>
     <h3>${t('Comment installer Nacre sur l\'écran d\'accueil ?')}</h3><p>${t('Dans Chrome sur Android : menu ⋮, puis « Ajouter à l\'écran d\'accueil » ou « Installer l\'application ». Sur iPhone, dans Safari : bouton Partager, puis « Sur l\'écran d\'accueil ». Nacre s\'ouvre ensuite comme une app, même sans connexion.')}</p>
     <h3>${t('Une erreur de saisie ?')}</h3><p>${t('Ouvre le calendrier et touche le jour à corriger : tu peux changer ou effacer tout ce qui est noté.')}</p>
     <h3>${t('Nacre peut-elle servir de contraception ?')}</h3><p>${t('Non. Les prévisions et la fenêtre fertile sont des estimations. Pour éviter une grossesse, parle de contraception avec un ou une professionnelle de santé.')}</p>
@@ -156,9 +157,15 @@ const TOOLS = (k: string): string => {
   if (k === 'peri' || k === 'menopause') return go('temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"');
   return '';
 };
-const saveBtn = (k: string) => { const on = !!S.state?.settings.saved?.includes(k); return `<div class="center"><button class="chip" data-a="art-save" data-page="${k}" aria-pressed="${on}">${icon('heart', 18)} ${on ? t('Gardé') : t('Garder pour plus tard')}</button></div>`; };
+const saveBtn = (k: string) => { const on = !!S.state?.settings.saved?.includes(k); return `<button class="cv-save" data-a="art-save" data-page="${k}" aria-pressed="${on}" aria-label="${on ? t('Gardé') : t('Garder pour plus tard')}">${icon('heart', 20)}</button>`; };
+/** Le lecteur (0.107) : couverture de la famille, titre, durée, premier paragraphe en grand, puis le texte. */
+function reader(k: string, html: string): string {
+  const f = famKey(k), i = html.indexOf('</h2>') + 5, words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter((x) => x.length > 1).length, min = Math.max(1, Math.round(words / 200));
+  return `<div class="rprog" aria-hidden="true"><i></i></div><article class="art"><div class="cv cv-a" style="${tint(f)}">${cover(f)}${S.state?.onboarded ? saveBtn(k) : ''}</div><p class="art-f">${esc(themeName(k))}</p>${html.slice(0, i)}<p class="small art-m">${t('{n} min de lecture', { n: min })}</p>${html.slice(i)}</article>`;
+}
+document.addEventListener('scroll', (e) => { const x = e.target as HTMLElement, b = x.querySelector?.('.rprog i') as HTMLElement | null; if (b) b.style.transform = `scaleX(${Math.min(1, x.scrollTop / Math.max(1, x.scrollHeight - x.clientHeight))})`; }, { capture: true, passive: true });
 on('art-save', (el) => commit((s) => { const k = el.dataset.page!, xs = s.settings.saved || []; s.settings.saved = xs.includes(k) ? xs.filter((x) => x !== k) : [k, ...xs]; }));
-sheetView('info', (sh) => (contentPage(sh.page) || (pages[sh.page] || pages.about)()) + TOOLS(sh.page) + sourcesHtml(sh.page) + (S.state?.onboarded && isArticle(sh.page) ? saveBtn(sh.page) + related(sh.page) : '') + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+sheetView('info', (sh) => ((x) => (isArticle(sh.page) && sh.page !== 'help' ? reader(sh.page, x) : x))(contentPage(sh.page) || (pages[sh.page] || pages.about)()) + TOOLS(sh.page) + sourcesHtml(sh.page) + (S.state?.onboarded && isArticle(sh.page) ? related(sh.page) : '') + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
 
 sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();

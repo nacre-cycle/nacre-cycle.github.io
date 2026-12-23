@@ -49,7 +49,11 @@ try {
 } catch {}
 
 store.setSaveErrorHandler((e) => {
+  if (!e) { if (S.unsaved) { S.unsaved = false; toast(t('C\'est enregistré.')); } return; }
   console.error(e);
+  // Le message une seule fois ; ensuite le bandeau reste, sans redessiner pendant une frappe.
+  if (S.unsaved) return;
+  S.unsaved = true;
   toast(t('Impossible d\'enregistrer sur ce téléphone (stockage plein ?). Crée une sauvegarde dès que possible.'));
 });
 
@@ -147,16 +151,26 @@ try {
 // 0.70.36 : l'app restée ouverte d'un jour à l'autre (arrière-plan, ou passage de minuit) affichait encore
 // « aujourd'hui » à la date de la veille. On redessine quand le jour change, sauf pendant une saisie (fiche ouverte :
 // sa fermeture redessine de toute façon).
-let shownDay = today();
-function refreshDay() {
+let shownDay = today(), leftAt = 0;
+/** `away` : absence réelle, connue seulement au retour dans l'app ; l'horloge qui tourne (toutes les 60 s) n'en a pas. */
+document.addEventListener('visibilitychange', () => { if (document.hidden) leftAt = Date.now(); else { const away = leftAt ? Date.now() - leftAt : 0; leftAt = 0; refreshDay(away); } });
+function refreshDay(away = 0) {
   if (document.hidden || today() === shownDay) return;
-  if (S.locked || !S.state || S.sheets.length) return;
+  if (S.locked || !S.state) return;
+  // Fiche restée ouverte la nuit : elle passe au nouveau jour, sinon ce qu'on note le matin partirait sur la veille. Jamais pendant une frappe.
+  if (S.sheets.length) {
+    // À minuit pile, la fiche ouverte parle encore de la soirée : on ne change de jour qu'au retour d'une vraie absence.
+    if (away < 36e5) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+    for (const x of S.sheets) if (x.date === shownDay) x.date = today();
+    S.sheets = S.sheets.filter((x) => !['endday', 'startday', 'gostart'].includes(x.type));
+  }
   // Le calendrier suit le nouveau mois s'il montrait celui du jour affiché (passage au 1er du mois, au Nouvel An…).
   if (S.month === shownDay.slice(0, 7)) S.month = today().slice(0, 7);
   shownDay = today();
   render();
 }
-setInterval(refreshDay, 60000);
+setInterval(() => refreshDay(), 60000);
 window.addEventListener('pagehide', () => { store.flush(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
 

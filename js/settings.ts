@@ -1,9 +1,10 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
+import { installed } from './install.ts';
 import { condName, conds, healthCards } from './health.ts';
 import { stats } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
-import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render } from './app.ts';
+import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
@@ -26,7 +27,7 @@ const liSw = (ic: string, title: string, sub: string, act: string, val: boolean,
 
 // Installation sur l'écran d'accueil (Chrome Android) : le navigateur propose l'événement, on le garde pour le bouton.
 let installEvt: any = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.state && !S.locked) render(); });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; if (S.state && !S.locked && S.tab === 'settings') render(); }); // ailleurs, rien à redessiner
 on('install', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); });
 
 // Recherche dans les réglages : filtre les lignes sans redessiner l'écran (le clavier reste ouvert).
@@ -49,7 +50,15 @@ const WORDS: Record<string, string> = {
   ics: 'calendrier agenda google calendar kalender', partner: 'copain copine mari conjoint partner pareja parceiro compagno', home: 'cartes accueil ecran cards tarjetas inicio cartoes karten startseite schede',
   urgent: 'pilule oubliee lendemain preservatif urgence missed pill condom emergency olvido preservativo esquecimento camisinha vergessen kondom dimenticanza', plus: 'prix payer abonnement price precio preco preis prezzo',
 };
+// Le filtre tient quand l'écran se redessine (interrupteur touché, fiche refermée) ; il s'efface en quittant l'onglet ou au verrouillage.
+let setQ = '';
+onRender(() => {
+  if (S.locked || S.tab !== 'settings') { setQ = ''; return; }
+  const el = document.getElementById('set-q') as HTMLInputElement | null;
+  if (setQ && el && el.value !== setQ) { el.value = setQ; el.dispatchEvent(new Event('input', { bubbles: true })); }
+});
 onInput('set-q', (el) => {
+  setQ = (el as HTMLInputElement).value;
   const q = norm((el as HTMLInputElement).value.trim());
   const extra = (row: HTMLElement) => { const k = row.dataset.sheet || row.dataset.a || row.querySelector<HTMLElement>('[data-a]')?.dataset.a || ''; return (WORDS[k] || '') + (k === 'pin' ? ' ' + WORDS.bio : '') + (norm(row.innerText || '').startsWith(norm(t('Langue'))) ? ' anglais espagnol allemand italien portugais traduction language idioma sprache lingua' : norm(row.innerText || '').startsWith(norm(t('Thème'))) ? ' mode nuit sombre noir dark night oscuro escuro dunkel scuro notte' : ''); };
   const text = (row: HTMLElement) => ' ' + (norm(row.innerText || '') + ' ' + extra(row)).replace(/[^a-z0-9+]+/g, ' ');
@@ -151,7 +160,7 @@ screen('settings', () => {
   </section>
   <p class="section-title" role="heading" aria-level="2">${t('Aide')}</p>
   <section class="list glass">
-    ${installEvt ? li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), 'data-a="install"') : ''}
+    ${installed() ? '' : li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), installEvt ? 'data-a="install"' : 'data-a="open" data-sheet="install"')}
     ${li('book', t('Bibliothèque'), t('Dans l\'onglet Explorer'), 'data-a="tab" data-tab="explore"')}
     ${li('sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-a="open" data-sheet="urgent"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}

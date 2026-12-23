@@ -5,6 +5,22 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.109', [
+    t('Dans la fiche du jour, l\'énergie et le sommeil se notent en perles, et le menu du haut mène à toutes les rubriques.'),
+    t('Grossesse : la taille de ton bébé est dessinée à l\'échelle. Tes moments prévus sont marqués d\'un losange sur le calendrier.'),
+  ]],
+  ['0.108', [
+    t('Sur iPhone, Nacre t\'aide à la poser sur l\'écran d\'accueil pour ne rien perdre. Les premières questions donnent la même date que l\'accueil.'),
+    t('Nacre s\'ouvre plus vite et défile mieux sur les petits téléphones. La loupe retrouve aussi ce que tu as écrit dans tes notes.'),
+  ]],
+  ['0.107', [
+    t('L\'accueil dit ce que Nacre a remarqué, et l\'Historique ce qui a changé depuis tes cycles d\'avant, en phrases.'),
+    t('Ton cycle en perles, des articles illustrés et plus agréables à lire, et un onglet Explorer plus court.'),
+  ]],
+  ['0.106', [
+    t('« Dis-le » entend mieux les appels à l\'aide : violences, détresse, urgence, même dites à demi-mot. Tout se passe sur ton téléphone.'),
+    t('Des calculs plus justes : règles notées avec un jour oublié, cycles longs après la pilule ou une naissance, alertes seulement sur tes cycles récents.'),
+  ]],
   ['0.105', [
     t('Des perles à toucher : un visage pour chaque humeur, un dessin pour chaque symptôme. Elles s\'allument quand c\'est noté.'),
     t('Dans le calendrier, « Mes humeurs » : le mois et l\'année en perles, avec ce qui revient le plus.'),

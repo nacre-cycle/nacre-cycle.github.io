@@ -5,8 +5,9 @@ import { binomTail } from './stat.ts';
 import { content } from './content.ts';
 import { S, on, onInput, sheetView, commit, render, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
+import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort, fmtNum, fmtDMs } from './i18n.ts';
+import { t, tn, fmtShort, fmtNum, fmtDMs, getLang } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { isTeen, type Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
@@ -86,17 +87,17 @@ const PHASES = () => ({
   fertile: [t('Fenêtre fertile estimée'), t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes, la libido plus forte.')],
   luteal: [t('Phase lutéale'), t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.')],
 } as Record<string, string[]>);
-export function phaseCard(s: State, a: Analysis): string {
+export function phaseLine(s: State, a: Analysis): string {
   const p = phaseOf(a);
   if (!p || s.profile.mode === 'hormone') return ''; // sous testostérone, « les hormones sont au plus bas » serait faux
   // 0.70.21 : périménopause ou cycles très variables : l'ovulation n'est pas estimable, une phase hors règles serait inventée.
   if (p !== 'period' && !phaseKnown(s, a)) return '';
-  const [title, text] = p === 'fertile' && isTeen(s, today())
+  const [title] = p === 'fertile' && isTeen(s, today())
     ? [t(a.fertileProvisional ? 'Fenêtre fertile provisoire' : 'Fenêtre fertile estimée'), t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes.')]
     : p === 'fertile' && a.fertileProvisional
     ? [t('Fenêtre fertile provisoire'), t('Peut-être autour de l\'ovulation : Nacre ne connaît pas encore ton rythme. Les pertes peuvent devenir plus filantes, la libido plus forte.')]
     : PHASES()[p];
-  return `<section class="card glass phase"><p class="eyebrow">${t('Ta phase aujourd\'hui')}</p><h3 style="margin:2px 0 4px">${title}</h3><p class="small" style="margin:0">${text} <button class="link" data-a="open" data-sheet="cyclelab">${t('Voir ce qui se passe')}</button></p></section>`;
+  return `<div class="sep small phl"><span>${t('En ce moment : {p}', { p: getLang() === 'de' ? title : title.replace(/^./, (c) => c.toLowerCase()) })}</span> <button class="link" data-a="open" data-sheet="cyclelab">${t('Voir ce qui se passe')}</button></div>`;
 }
 
 /* ---------- Analyse par symptôme (carte de chaleur jour du cycle × cycle) ---------- */
@@ -110,7 +111,7 @@ const lab = (f: F, k: string) => esc(f === 'sym' ? symLabel(k) : f === 'mood' ? 
 sheetView('symstats', (sh) => {
   const s = S.state, a = S.a;
   const keys = allKeys(s);
-  if (!keys.length) return `<h2>${t('Analyse par symptôme')}</h2><p class="muted">${t('Note quelques symptômes pendant un ou deux cycles pour voir apparaître leur rythme.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+  if (!keys.length) return `<h2>${t('Analyse par symptôme')}</h2>${emptyState('rhythm', t('Pas encore de symptôme noté'), t('Note quelques symptômes pendant un ou deux cycles pour voir apparaître leur rythme.'))}<button class="btn" data-a="open" data-sheet="day" data-date="${today()}">${t('Noter ma journée')}</button><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const f: F = sh.f || keys[0].f, k: string = sh.k ?? keys[0].k;
   const starts = a.periods.map((p) => p.start).slice(-8);
   const maxLen = 40;
@@ -161,7 +162,7 @@ sheetView('notes', (sh) => {
   const list = Object.keys(S.state.days).filter((d) => S.state.days[d].note && (!q || !!found(S.state.days[d].note!, q))).sort().reverse();
   const any = Object.values(S.state.days).some((x) => x.note);
   if (!any) return `<h2>${t('Mes notes')}</h2>
-  <div class="empty glass card" style="margin-top:12px">${icon('note', 28)}<b>${t('Aucune note pour l\'instant')}</b><p class="small">${t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.')}</p></div>
+  ${emptyState('notes', t('Aucune note pour l\'instant'), t('Écris une note dans la fiche d\'un jour : un rendez-vous, un ressenti, une question pour ta consultation. Elles se retrouvent toutes ici, chiffrées.'))}
   <button class="btn" data-a="open" data-sheet="day" data-date="${today()}">${t('Écrire une note pour aujourd\'hui')}</button>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   return `<h2>${t('Mes notes')}</h2>

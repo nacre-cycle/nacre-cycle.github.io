@@ -173,7 +173,7 @@ let pending: State | null = null;
 /** Appelée si un enregistrement échoue (stockage plein…), pour prévenir. */
 export let onSaveError: (e: unknown) => void = (e) => console.error(e);
 export const setSaveErrorHandler = (f: (e: unknown) => void) => { onSaveError = f; };
-let timer: any = 0;
+let timer: any = 0, fails = 0;
 let chain: Promise<void> = Promise.resolve();
 /** Enregistre (chiffré) en regroupant les saisies rapprochées. */
 export function save(state: State) {
@@ -187,7 +187,8 @@ export function flush() {
   const s = pending;
   pending = null;
   // La clé et le carnet sont lus au moment d'écrire (pas avant) : un changement de code en cours est terminé, sa nouvelle clé sert.
-  chain = chain.then(() => write(s)).catch((e) => onSaveError(e));
+  // Un échec ne perd rien : on garde l'état et on réessaie, de plus en plus lentement, jusqu'à la réussite.
+  chain = chain.then(() => write(s)).then(() => { if (fails) { fails = 0; onSaveError(null); } }, (e) => { if (!pending && fails < 40) { pending = s; clearTimeout(timer); timer = setTimeout(flush, Math.min(60000, 2000 * 2 ** Math.min(5, fails++))); } onSaveError(e); });
   return chain;
 }
 
@@ -239,12 +240,13 @@ export const catchUp = (s: State) => {
 
 /** Oublie la clé et les données en mémoire (verrouillage). */
 export async function lock() {
-  do { await flush(); } while (pending); // une saisie arrivée pendant l'écriture part aussi, dans le bon carnet
+  // Une saisie arrivée pendant l'écriture part aussi, dans le bon carnet. Stockage en panne : un seul essai, verrouiller passe avant.
+  const was = fails; do { await flush(); } while (pending && fails <= was);
   clearTimeout(timer);
   forget();
 }
 function forget() {
-  pending = null; key = null; bioKek = null; decoy = false; decoyOn = false; lastIv = ''; lastText = '';
+  fails = 0; pending = null; key = null; bioKek = null; decoy = false; decoyOn = false; lastIv = ''; lastText = '';
 }
 
 /* ---------- Essais de code ---------- */
@@ -317,7 +319,7 @@ export async function unlockPin(pin: string): Promise<State | null> {
 // Passe après tout enregistrement en attente. Vérifie, dans la transaction, que l'autre copie n'a rien changé ; sinon fusionne et recommence.
 async function rekey(state: State, make: () => Promise<{ m: (old: Meta) => Meta; k: CryptoKey; text: string; put?: Record<string, any>; del?: string[]; done?: () => void }>) {
   clearTimeout(timer);
-  pending = null;
+  const left = pending; pending = null;
   const job = chain.catch(() => {}).then(async () => {
     for (let i = 0; i < 4; i++) {
       const x = await make(), slot = BLOB(), blob = await C.seal(x.k, x.text);
@@ -331,7 +333,8 @@ async function rekey(state: State, make: () => Promise<{ m: (old: Meta) => Meta;
     }
     throw new Error('conflit');
   });
-  chain = job.catch(() => {});
+  // Refusé (stockage en panne) : ce qui attendait d'être enregistré attend toujours.
+  chain = job.catch(() => { if (left && !pending && key) save(left); });
   return job;
 }
 const wrapPin = async (pin: string, raw: Uint8Array) => { const salt = C.randomBytes(16); return { salt: C.b64(salt), iter: C.PIN_ITER, wrap: await C.seal(await C.deriveKey(norm(pin), salt), raw) }; };

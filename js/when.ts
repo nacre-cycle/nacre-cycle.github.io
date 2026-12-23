@@ -60,7 +60,10 @@ const daysIn = (y: number, m: number) => new Date(y, m, 0).getDate();
 function dayAt(a: Analysis, d: string): number {
   const n = diff(a.lastStart!, d) + 1, next = a.anchor || a.center;
   if (d <= a.today || !next || d < next) return n;
-  return (diff(next, d) % Math.max(15, Math.round(a.mean || a.len || 28))) + 1;
+  // Même calcul que les règles prévues plus loin (`later`) : k fois la moyenne, arrondi à la fin, sinon le jour 1 glisse de mois en mois.
+  const m = Math.max(15, a.mean || a.len || 28), gone = diff(next, d);
+  let k = Math.floor(gone / m); while (Math.round((k + 1) * m) <= gone) k++; while (k > 0 && Math.round(k * m) > gone) k--;
+  return gone - Math.round(k * m) + 1;
 }
 
 /** Le rappel tombe-t-il ce jour-là ? */

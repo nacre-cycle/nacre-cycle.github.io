@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
 import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth } from './cycles.ts';
@@ -11,7 +12,7 @@ import { myRemCards } from './myrem.ts';
 import { S, on, offerUndo, undoable, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
-import { dueDays, getLang, t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp } from './i18n.ts';
+import { dueDays, getLang, t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp, fmtSpan } from './i18n.ts';
 import { detailBtn, dropDetail } from './pain.ts';
 import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
@@ -23,7 +24,9 @@ import * as store from './store.ts';
 import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumMood, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
 import { pearlBtn, pearlMore } from './glyphs.ts';
-import { likeYesterday, moodList, symList } from './entry.ts';
+import { emptyState } from './empty.ts';
+import { noticedCard } from './noticed.ts';
+import { closeOld, likeYesterday, moodList, symList } from './entry.ts';
 import { darkCard } from './catalog.ts';
 import { protimerCard } from './protimer.ts';
 import { treatCard } from './treat.ts';
@@ -33,7 +36,7 @@ import { firstCard, lossCard } from './steps.ts';
 import { ttcCard } from './ttc.ts';
 import { examCard } from './prevention.ts';
 import { afterCard, babyQuick, babyRunCard, babyWeek } from './pregnancy.ts';
-import { monthlyReminders, phaseCard, pregnancyWeek, pregnancyPlan } from './more.ts';
+import { monthlyReminders, phaseLine, pregnancyWeek, pregnancyPlan } from './more.ts';
 import { pillPack } from './tools.ts';
 import { quickExitBtn } from './safety.ts';
 import { reviewCard } from './review.ts';
@@ -55,7 +58,8 @@ export const screen = (name: string, fn: () => string) => { screens[name] = fn; 
 
 view('shell', () => {
   const nav = tabs().map(([id, ic, label]) => `<button class="tab" data-a="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></button>`).join('');
-  return `${bg()}<main class="wrap" id="main">${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>${quickExitBtn()}`;
+  const save = S.unsaved ? `<section class="card glass alert urgent" role="alert"><b>${t('Pas encore enregistré')}</b><p class="small" style="margin:4px 0 8px">${t('Ton téléphone a refusé l\'enregistrement (stockage plein ?). Nacre réessaie toute seule. Garde l\'app ouverte, et crée une sauvegarde pour ne rien perdre.')}</p><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button></section>` : '';
+  return `${bg()}<main class="wrap" id="main">${save}${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>${quickExitBtn()}`;
 });
 
 /* ---------- Anneau ---------- */
@@ -185,7 +189,7 @@ function nextCard() {
   if (a.paused && a.kind === 'none') return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${a.lossAt === a.paused ? t('Après la fin d\'une grossesse, les règles reviennent souvent en 4 à 8 semaines.') : S.state.profile.contraPrev === 'injection' ? t('Après une injection, le retour des règles peut prendre un an, parfois plus.') : t('Après l\'arrêt d\'une contraception hormonale, le retour des règles peut prendre quelques semaines, parfois quelques mois.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')} ${t('Une grossesse est possible avant leur retour.')}</p></section>`;
   if (a.kind === 'none' || !a.next) {
     if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" aria-label="${t('Quand as-tu commencé ta plaquette actuelle ?')}" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p>${S.state.profile.contra === 'pill' ? `<button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button>` : ''}</section>`;
-    return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas encore de prévision')}</h3><p class="muted">${t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.')}</p></section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p>${emptyState('cycle', t('Pas encore de prévision'), t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.'), false)}</section>`;
   }
   if (a.inPeriod) {
     const cur = (S.state.days[T]?.flow as Flow) || null;
@@ -224,9 +228,15 @@ function nextCard() {
     modeInfo = `<div class="sep small">${tn(a.daysSinceLast, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.')}${a.daysSinceLast >= 60 ? ' ' + t('On parle de ménopause après 12 mois consécutifs sans règles.') : ''} <button class="link" data-a="open" data-sheet="perilog">${t('Mes signes')}</button></div>`;
   }
   if (pm === 'conception' && a.fertile) {
-    if (T >= a.fertile.from && T <= a.fertile.to) modeInfo = `<div class="sep small" style="color:var(--lilac-tx);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
+    if (T >= a.fertile.from && T <= a.fertile.to && !phaseLine(S.state, a)) modeInfo = `<div class="sep small" style="color:var(--lilac-tx);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
     modeInfo += chancesLine(S.state, a);
     if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${diff(a.lhPositive, T) > 2 ? t('Test d\'ovulation positif le {d} : ovulation estimée vers le {e}.', { d: fmtDM(a.lhPositive), e: fmtDM(addDays(a.lhPositive, 1)) }) : t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
+  }
+  // Dans la fenêtre : une seule ligne, avec les dates et le lien (la phase répétait la même chose juste au-dessus).
+  let phase = phaseLine(S.state, a);
+  if (phase && a.fertile && !a.ovuConfirmed && fert.startsWith('<div class="sep small">') && T >= a.fertile.from && T <= a.fertile.to) {
+    phase = '';
+    fert = `<div class="sep small phl"><span>${fert.slice('<div class="sep small">'.length, -'</div>'.length)}</span> <button class="link" data-a="open" data-sheet="cyclelab">${t('Voir ce qui se passe')}</button></div>`;
   }
   const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
   return `<section class="card glass">
@@ -234,7 +244,7 @@ function nextCard() {
     <h2>${nextText(a)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
-    ${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${weekChances(a)}${fert}${modeInfo}
+    ${phase}${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${weekChances(a)}${fert}${modeInfo}
   </section>`;
 }
 
@@ -244,7 +254,7 @@ function alertsHtml() {
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
     <h3 aria-level="2">${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>${x.urgent && (x.link === 'emergency' || x.link === 'afterbirth') ? `<div style="margin-top:10px">${telBtns()}</div>` : ''}
-    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
+    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}${['A1', 'A2', 'A3', 'A5', 'A8', 'A9'].includes(x.id) ? `<button class="link" data-a="open" data-sheet="report">${t('Préparer le rapport')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }
 
@@ -253,7 +263,7 @@ function remindersHtml() {
   let out = '';
   if (OLD_HOST) {
     out += `<section class="card glass alert"><b>${t('Nacre déménage')}</b>
-      <p class="small" style="margin:6px 0 12px">${t('Nacre a maintenant sa propre adresse, séparée des autres apps, pour mieux protéger tes données. 1. Crée une sauvegarde. 2. Ouvre la nouvelle adresse et installe-la. 3. Restaure ta sauvegarde (« J\'ai une sauvegarde »).')}</p>
+      <p class="small" style="margin:6px 0 12px">${t('Nacre a maintenant sa propre adresse, séparée des autres apps, pour mieux protéger tes données. 1. Crée une sauvegarde. 2. Ouvre la nouvelle adresse et installe-la. 3. Restaure ta sauvegarde (« Reprendre mon historique »).')}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="open" data-sheet="export">${t('1. Sauvegarder')}</button><a class="btn soft" style="text-decoration:none" href="${NEW_HOME}" target="_blank" rel="noopener">${t('2. Ouvrir la nouvelle adresse')}</a></div></section>`;
   }
   out += healthHome();
@@ -301,11 +311,12 @@ screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
   const head = `<header class="top"><h1 class="sr">${t('Aujourd\'hui')}</h1>${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span><button class="iconbtn glass" data-a="open" data-sheet="say" aria-label="${t('Dis-le à Nacre')}">${icon('search', 20)}</button>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
-  const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : t('Fenêtre fertile estimée')}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
+  const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles : {d}', { d: fmtSpan(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: fmtSpan(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod && !a.ptest
-      ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button>`
+      // Le premier jour, il y a surtout à noter ; la fin passe devant quand elle approche (0.107).
+      ? (a.periodDay! >= Math.max(3, a.periodLen - 1) ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>` : `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="period-end">${t('Mes règles sont finies')}</button>`)
       : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       // Loin des règles attendues : le geste du jour est de noter sa journée. Le début des règles reste juste dessous, avec une confirmation (0.95).
       : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('Mes règles ont commencé')}</button>`
@@ -317,10 +328,12 @@ screen('today', () => {
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && !(a.lossAt && diff(a.lossAt, T) <= 42) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
-  const cards: Record<string, () => string> = { next: nextCard, quick: quickCard, phase: () => (S.ringSel || visibleAlerts(s, a).some((x) => x.id === 'A10') ? '' : phaseCard(s, a)), forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
+  const cards: Record<string, () => string> = { next: nextCard, noticed: () => noticedCard(s, a), quick: quickCard, forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
+  // La date des prochaines règles, si elle est en tête de l'accueil, passe devant les rappels : c'est ce qu'on vient chercher.
+  const first = homeOrder(s)[0] === 'next' && !s.settings.homeOff?.includes('next') && a.kind === 'normal', lead = first ? shown[0] || '' : '', rest = first ? shown.slice(1) : shown;
   if (hard) return `${head}${mainVisual()}${legend}${hardDayCard()}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${quickCard()}${remindersHtml()}${nextCard()}${foot}`;
-  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${remindersHtml()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? (visibleAlerts(s, a).some((x) => x.urgent) ? '' : babyWeek(a) + pregnancyWeek(a)) + pregnancyTools() : ''}${babyQuick()}${afterCard()}${shown.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}${upkeepHtml()}${shown.slice(2).join('')}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
+  return `${head}${mainVisual()}${legend}${mainBtn ? `<div class="mainact">${mainBtn}</div>` : ''}${alertsHtml()}${lead}${remindersHtml()}${installCard()}${periodRecap()}${reviewCard(S.state)}${a.kind === 'pregnancy' ? (visibleAlerts(s, a).some((x) => x.urgent) ? '' : babyWeek(a) + pregnancyWeek(a)) + pregnancyTools() : ''}${babyQuick()}${afterCard()}${rest.slice(0, 2).join('')}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}${rest.slice(2).join('')}${upkeepHtml()}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */
@@ -343,7 +356,7 @@ function hardDayCard() {
 /** En un appui, ce qui compte dans la situation : rapports et test d'ovulation en essayant d'avoir un bébé, bouffées de chaleur en périménopause. */
 function modeChips(d: Day): string {
   const m = S.state.profile.mode, c = (f: string, v: string, label: string, on: boolean) => `<button class="chip" data-a="q-one" data-f="${f}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
-  if (m === 'conception') return `<p class="qlab">${icon('heart', 15)}${t('Mes essais')}</p><div class="chips">${S.state.settings.show.sex ? c('sex', 'unprotected', t('Rapport'), d.sex === 'unprotected' || d.sex === 'protected') : ''}${c('lh', 'pos', t('Test d\'ovulation positif'), d.lh === 'pos')}${c('lh', 'neg', t('Négatif'), d.lh === 'neg')}</div>`;
+  if (m === 'conception') return `<p class="qlab">${icon('heart', 15)}${t('Mes essais')}</p><div class="chips">${S.state.settings.show.sex ? c('sex', 'unprotected', t('Rapport|sexe'), d.sex === 'unprotected' || d.sex === 'protected') : ''}${c('lh', 'pos', t('Test d\'ovulation positif'), d.lh === 'pos')}${c('lh', 'neg', t('Négatif'), d.lh === 'neg')}</div>`;
   if (m === 'perimenopause') return `<p class="qlab">${icon('temp', 15)}${t('Bouffées de chaleur')}</p><div class="chips">${([[0, t('Aucune')], [1, '1'], [3, t('2 à 4')], [5, t('5 ou plus')]] as [number, string][]).map(([n, l]) => c('hot', String(n), l, d.hot === n)).join('')}</div>`;
   return '';
 }
@@ -351,7 +364,7 @@ on('q-one', (el) => editToday((d) => { const f = el.dataset.f as 'sex' | 'lh' | 
 function quickCard() {
   const T = today();
   const d = S.state.days[T] || {};
-  const pick = (all: string[], sel: string[] = [], n: number) => { const top = all.slice(0, n); return [...top, ...sel.filter((k) => !top.includes(k))]; };
+  const pick = (all: string[], sel: string[] = [], n: number) => { const top = all.slice(0, n); for (const k of sel) if (!top.includes(k)) { const i = top.map((x) => sel.includes(x)).lastIndexOf(false); if (i < 0) top.push(k); else top[i] = k; } return top; }; // ce qui est noté reste visible, sans rallonger la rangée
   const syms = pick(symList(T), d.sym, 7).map((k) => pearlBtn('q-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
   const moods = pick(moodList(T), d.mood, 3).map((k) => pearlBtn('q-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
@@ -364,7 +377,7 @@ function quickCard() {
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${T}"`)}</div>
     ${S.state.profile.mode === 'conception' ? `<p class="qlab">${icon('drop', 15)}${t('Glaire')}</p><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => `<button class="chip" data-a="q-mucus" data-v="${k}" aria-pressed="${d.mucus === k}">${mucusLabel(k)}</button>`).join('')}</div>` : ''}
     ${others.length ? `<p class="small" data-reveal="others" style="margin:10px 0 0">${t('Aussi noté : {l}', { l: others.join(', ') })}</p>` : ''}
-    <div class="btns" style="margin-top:12px"><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Tout noter')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}" data-sec="note">${icon('note', 18)} ${t('Note')}</button></div>
+    <div class="row between" style="margin-top:12px"><button class="link" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 16)} ${t('Tout noter')}</button><button class="link" data-a="open" data-sheet="day" data-date="${T}" data-sec="note">${icon('note', 16)} ${t('Écrire une note')}</button></div>
   </section>`;
 }
 const editToday = (fn: (d: Day) => void) => commit((s) => {
@@ -405,6 +418,7 @@ function periodStart() {
     // Elles repartent : la fin déclarée juste avant ne vaut plus.
     for (let i = 0; i <= 3; i++) delete s.days[addDays(T, -i)]?.end;
     delete s.periodDone;
+    closeOld(s, T);
     if (s.profile.mode === 'pregnancy') return;
   });
   offerUndo(snap, t('C\'est noté. Prends soin de toi.')); // un appui par erreur se reprend tout de suite

@@ -1,6 +1,6 @@
 // Synthèse de la douleur sur une période (0.73). Calcul pur, testé par tests/run.js.
 import { addDays } from './core.ts';
-import type { Analysis } from './cycles.ts';
+import { lochiaEnd, type Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 
 export interface PainSum {
@@ -20,6 +20,9 @@ export function painSummary(s: State, a: Analysis, from: string, to: string): Pa
   const by: Record<string, { start: string; days: number; strong: number }> = {};
   for (const st of starts) if (st >= from) by[st] = { start: st, days: 0, strong: 0 };
   const spans = a.periods.filter((q) => q.end >= addDays(from, -1)).map((q) => ({ from: addDays(q.start, -1), to: q.end, start: q.start }));
+  // Enceinte, dans les semaines qui suivent une naissance ou une perte : la douleur n'est pas « en dehors des règles », elle a d'autres causes.
+  const b = s.profile.birth, le = lochiaEnd(s), preg = a.kind === 'pregnancy' ? a.pregRef || '0' : '';
+  const apart = (d: string) => (!!b && d >= addDays(b, -280) && d <= (le || addDays(b, 42))) || (!!preg && d >= preg) || (!!a.lossAt && d >= addDays(a.lossAt, -7) && d <= addDays(a.lossAt, 21));
   for (const d of Object.keys(s.days).sort()) {
     if (d < from || d > to) continue;
     const x = s.days[d];
@@ -29,7 +32,7 @@ export function painSummary(s: State, a: Analysis, from: string, to: string): Pa
     if (x.pain! >= 3) p.strong++;
     if (x.painImpact !== undefined) p.told++;
     if ((x.painImpact || 0) >= 2) p.stopped++;
-    if (x.pain! >= 2 && !spans.some((q) => d >= q.from && d <= q.to)) p.outside++;
+    if (x.pain! >= 2 && !apart(d) && !spans.some((q) => d >= q.from && d <= q.to)) p.outside++;
     inc(p.zones, x.painAreas); inc(p.kind, x.painKind); inc(p.when, x.painWhen);
     if (x.painRelief && x.painRelief >= 1 && x.painRelief <= 3) p.relief[x.painRelief]++;
     let st = ''; for (const q of spans) { if (q.from > d) break; st = q.start; }

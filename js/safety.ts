@@ -1,6 +1,6 @@
 // Protections en plus (0.18.0, nuit du 2026-12-21) : faux code, sortie rapide, effacement automatique.
 // Pensé pour les situations où quelqu'un pourrait forcer l'accès au téléphone. Tout reste gratuit.
-import { S, on, sheetView, commit, closeSheet, replaceSheet, toast, lockApp, onRender } from './app.ts';
+import { S, on, sheetView, commit, closeSheet, replaceSheet, toast, lockApp, onRender, hasGuard, setLeaving } from './app.ts';
 import { addDays, diff, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
@@ -83,8 +83,11 @@ on('decoy-off', async () => { try { await store.removeDecoy(S.state); } catch { 
 // Un bouton toujours visible en haut de l'écran : l'app se verrouille et laisse place à une page web neutre.
 export const quickExitBtn = () => (S.state?.settings.quickExit ? `<button class="qexit" data-a="quick-exit" aria-label="${t('Sortie rapide')}">${icon('close', 18)}</button>` : '');
 on('quick-exit', async () => {
+  setLeaving();
   try { await lockApp(); } catch {}
-  location.replace(navigator.onLine ? 'https://www.google.com/' : 'about:blank');
+  let done = false; const go = () => { if (!done) { done = true; location.replace(navigator.onLine ? 'https://www.google.com/' : 'about:blank'); } };
+  // Une fiche ou un autre onglet avait ajouté une entrée à l'historique : on la retire d'abord, pour que « retour » ne ramène pas à Nacre.
+  if (hasGuard()) { window.addEventListener('popstate', go, { once: true }); history.back(); setTimeout(go, 300); } else go();
 });
 on('set-qexit', () => commit((s) => { s.settings.quickExit = !s.settings.quickExit; }));
 

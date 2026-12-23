@@ -4,6 +4,7 @@
 // Jamais un diagnostic : « ça vaut la peine d'en parler ».
 import { S, on, sheetView, commit, render } from './app.ts';
 import { addDays, esc, today } from './core.ts';
+import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtDMs, fmtLong } from './i18n.ts';
 import { areaLabel, painLabel } from './labels.ts';
@@ -126,7 +127,7 @@ sheetView('painlog', (sh) => {
   const seg = `<div class="seg" role="group" aria-label="${t('Période')}">${[3, 6, 12].map((n) => `<button data-a="pl-m" data-v="${n}" aria-pressed="${months === n}">${t('{n} mois', { n })}</button>`).join('')}</div>`;
   const add = `<button class="btn soft" data-a="open" data-sheet="pain" data-date="${T}">${icon('plus', 18)} ${t('Noter une douleur aujourd\'hui')}</button>`;
   const head = `<h2>${t('Ma douleur')}</h2><p class="muted">${t('Ce que tu notes, mis en forme pour comprendre et pour en parler en consultation.')}</p>${seg}`;
-  if (!p.days) return `${head}<div class="card glass"><b>${t('Aucune douleur notée sur cette période')}</b><p class="small" style="margin:6px 0 0">${t('Quand tu as mal, note où, comment et ce que ça t\'empêche de faire : quelques jours suffisent pour donner une image claire.')}</p></div>${add}`;
+  if (!p.days) return `${head}${emptyState('pain', t('Aucune douleur notée sur cette période'), t('Quand tu as mal, note où, comment et ce que ça t\'empêche de faire : quelques jours suffisent pour donner une image claire.'))}${add}`;
   const signs = painSigns(p);
   const cell = (n: number | string, l: string) => `<div><b>${n}</b><span>${l}</span></div>`;
   const zones = Object.keys(p.zones).length;

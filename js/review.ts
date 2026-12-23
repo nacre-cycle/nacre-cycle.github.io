@@ -4,7 +4,7 @@ import { pearlTop } from './glyphs.ts';
 import { S, on, sheetView, commit } from './app.ts';
 import { addDays, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDMs, fmtShort } from './i18n.ts';
+import { t, tn, fmtDMs, fmtShort, fmtNum } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { painTold, type Cycle } from './cycles.ts';
 import { BLEED, shownMood, type State } from './model.ts';
@@ -60,7 +60,7 @@ function reviewHtml(s: State, idx: number) {
     [String(c.length), t('jours de cycle')],
     [String(c.period.len), t('jours de règles')],
     [painTold(s.days, c.start, addDays(c.next, -1)) ? String(cur.pain) : '–', t('jours avec douleur')],
-    cur.sleep !== null ? [String(cur.sleep).replace('.', ','), t('h de sommeil en moyenne')] : [painTold(s.days, c.start, addDays(c.next, -1)) ? String(cur.strong) : '–', t('jours de douleur forte')],
+    cur.sleep !== null ? [fmtNum(cur.sleep), t('h de sommeil en moyenne')] : [painTold(s.days, c.start, addDays(c.next, -1)) ? String(cur.strong) : '–', t('jours de douleur forte')],
   ];
   const sy = top(cur.sym), mo = top(cur.mood);
   return `<p class="muted" style="margin-top:4px">${t('Du {a} au {b}', { a: fmtDMs(c.start), b: fmtDMs(addDays(c.next, -1)) })} · ${tn(cur.logged, '{n} jour noté', '{n} jours notés')}</p>
@@ -137,7 +137,7 @@ export function reportPlus(): string {
   const y = (v: number) => H - 20 - ((v - min) / (max - min)) * (H - 34);
   const pts = cs.map((c, i) => `${x(i).toFixed(1)},${y(c.length).toFixed(1)}`).join(' ');
   const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px" role="img" aria-label="${esc(t('Durée de tes {n} derniers cycles : {l} jours.', { n: cs.length, l: cs.map((c) => c.length).join(', ') }))}">
-    ${[21, 28, 35].filter((v) => v >= min && v <= max).map((v) => `<line x1="30" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc" stroke-dasharray="3 3"/><text x="4" y="${y(v) + 3}" font-size="9" fill="#777">${v} j</text>`).join('')}
+    ${[21, 28, 35].filter((v) => v >= min && v <= max).map((v) => `<line x1="30" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc" stroke-dasharray="3 3"/><text x="4" y="${y(v) + 3}" font-size="9" fill="#777">${esc(t('{n} j', { n: v }))}</text>`).join('')}
     <polyline points="${pts}" fill="none" stroke="#CF6585" stroke-width="2"/>
     ${cs.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.length)}" r="3" fill="#CF6585"/><text x="${x(i)}" y="${H - 4}" font-size="8" fill="#777" text-anchor="middle">${esc(fmtDMs(c.start))}</text>`).join('')}</svg>`;
   // Symptômes par moment du cycle : part des cycles où le symptôme apparaît pendant les règles / avant les règles / le reste du temps.

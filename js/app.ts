@@ -20,10 +20,12 @@ export const S = {
   calYear: 0,
   calEdit: false,
   calLayer: '' as string, // ce que montre le calendrier ('' = tout, 'pain', 's:crampes', 'm:humeur')
+  unsaved: false, // le dernier enregistrement a échoué, Nacre réessaie
+  histAll: false, // historique : tous les cycles dépliés
   calMood: false, // vue année : les humeurs au lieu des règles
   calSel: '' as string, // jour choisi dans le calendrier ('' = aujourd'hui)
   toast: '' as string,
-  ob: { step: 0, draft: {} as any },
+  ob: { step: 0, draft: {} as any } as { step: number; draft: any; ios?: boolean; back?: boolean },
   ringSel: '' as string, // jour choisi sur le cercle de l'accueil ('' = aujourd'hui)
   go: '' as string, // raccourci de l'icône (?go=log, ?go=start), appliqué une fois l'app ouverte
 };
@@ -53,6 +55,7 @@ let closing = false;
 /** Ferme la fiche du dessus, avec une petite animation de sortie. */
 export function closeSheet() {
   if (closing) return;
+  (document.activeElement as HTMLElement | null)?.blur?.(); // un poids en cours de frappe s'enregistre avant que la fiche parte, au bon jour
   const el = document.querySelector('.sheet');
   if (!el || reduced()) { S.sheets.pop(); render(); return; }
   closing = true;
@@ -80,7 +83,7 @@ export function undoable(msg: string, fn: (s: State) => void) {
   offerUndo(snap, msg);
 }
 /** Des données d'une autre copie viennent d'arriver : « Annuler » les effacerait, on le retire. */
-export function dropUndo() { if (undoSnap) { undoSnap = ''; S.toast = ''; } }
+export function dropUndo() { if (undoSnap) { undoSnap = ''; S.toast = ''; document.querySelector('.toast')?.remove(); } }
 /** Propose « Annuler » pour revenir à un état noté avant (JSON.stringify(S.state)). */
 export function offerUndo(snap: string, msg: string) {
   undoSnap = snap;
@@ -113,6 +116,7 @@ const lockFns: (() => void)[] = [];
 /** Appelé à chaque verrouillage. */
 export const onLock = (f: () => void) => lockFns.push(f);
 export async function lockApp() {
+  (document.activeElement as HTMLElement | null)?.blur?.();
   for (const f of lockFns) f();
   await store.lock();
   S.locked = true;
@@ -302,6 +306,8 @@ export function render() {
       target.focus({ preventScroll: true });
     }
   }
+  const at = S.sheets.length + ':' + (S.ob?.step ?? ''), was = grewFrom.split(':'); // la pile de fiches grandit, ou l'étape change
+  if (at !== grewFrom) { if (S.sheets.length > Number(was[0] || 0) || (was[1] !== undefined && was[1] !== at.split(':')[1])) grewAt = Date.now(); grewFrom = at; }
   scheduleBackSync();
   if (S.go && S.state && !S.locked && S.state.onboarded) {
     const g = S.go; S.go = '';
@@ -315,11 +321,19 @@ export function scrollToId(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
 }
 
+// Un champ quitté en touchant un bouton enregistre d'abord, et redessine : le bouton visé n'existait plus, et l'appui était perdu. On attend la fin de l'appui.
+let pressing = false; const later: (() => void)[] = [];
+const flushLater = () => setTimeout(() => { pressing = false; for (const f of later.splice(0)) f(); }, 0);
+/** Quand une fiche ou une étape vient d'apparaître. */
+let grewAt = 0, grewFrom = '';
 /** Branche les écouteurs une seule fois, sur le document. */
 export function listen() {
   document.addEventListener('click', async (ev) => {
     const el = (ev.target as HTMLElement).closest('[data-a]') as HTMLElement | null;
     if (!el) return;
+    // Deuxième appui d'une double-touche : la fiche vient de s'ouvrir (ou se ferme) sous le doigt, il ne doit rien cocher.
+    if (ev.detail > 0 && el.dataset.a !== 'undo' && el.dataset.a !== 'quick-exit' && (closing || Date.now() - grewAt < 380)) { ev.preventDefault(); return; }
+    for (const f of later.splice(0)) f(); // ce qui vient d'être tapé s'enregistre avant l'action du bouton
     const fn = handlers[el.dataset.a!];
     if (fn) {
       lastTap = { sel: tapSig(el), at: Date.now() };
@@ -327,6 +341,8 @@ export function listen() {
       await fn(el, ev);
     }
   });
+  document.addEventListener('mousedown', () => { pressing = true; setTimeout(() => { if (pressing) flushLater(); }, 1500); }, true);
+  document.addEventListener('mouseup', flushLater, true);
   const inp = async (ev: Event) => {
     const el = (ev.target as HTMLElement).closest('[data-in]') as HTMLElement | null;
     if (!el) return;
@@ -341,6 +357,7 @@ export function listen() {
       toast(t('Choisis une date passée.'));
       return;
     }
+    if (ev.type === 'change' && pressing && lazy === 'change') { later.push(() => { if (S.state && !S.locked) inputs[name]?.(el, ev); }); return; }
     await inputs[name]?.(el, ev);
   };
   document.addEventListener('input', inp);
@@ -379,8 +396,11 @@ function backTarget(): (() => void) | null {
   return null;
 }
 let skipPop = 0;
-const hasGuard = () => { try { return !!history.state?.nacre; } catch { return false; } };
+/** Sortie rapide en cours : on ne touche plus à l'historique, sinon le départ est annulé. */
+let leaving = false; export const setLeaving = () => { leaving = true; };
+export const hasGuard = () => { try { return !!history.state?.nacre; } catch { return false; } };
 function syncBack() {
+  if (leaving) return;
   try {
     const need = !!backTarget();
     if (need && !hasGuard()) history.pushState({ nacre: 1 }, '');

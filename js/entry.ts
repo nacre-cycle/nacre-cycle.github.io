@@ -1,14 +1,14 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
 import { inLochia } from './cycles.ts';
 import { pbacBlock } from './flow.ts';
-import { dropUndo, offerUndo, S, on, onInput, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
+import { dropUndo, offerUndo, S, on, onInput, onRender, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
 import { SEXY, sexyLabel, areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { shownMood, DISCHARGE, FLOWS, MEDS, MOODS, MOODS_MORE, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
 import { darkCard, readMore } from './catalog.ts';
-import { pearl, pearlBtn, pearlMore } from './glyphs.ts';
+import { levelBtn, pearl, pearlBtn, pearlMore } from './glyphs.ts';
 import { content } from './content.ts';
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
@@ -65,8 +65,7 @@ sheetView('day', (sh) => {
   // Suggestions : ce que tu notes souvent à ce moment du cycle, en un geste.
   const sug = usualKeys(S.state, S.a, date).filter((k) => !(k[0] === 's' ? d.sym : d.mood)?.includes(k.slice(2)));
   const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${pearl(k.slice(2), 22)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';
-  const nNoted = (d.flow ? 1 : 0) + (d.pain !== undefined ? 1 : 0) + (d.sym?.length || 0) + (d.mood?.length || 0) + (d.tags?.length || 0) + (d.note ? 1 : 0);
-  const jump = [['flow', t('Flux')], ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
+  const nNoted = (d.flow ? 1 : 0) + (d.pain !== undefined ? 1 : 0) + (d.sym?.length || 0) + (d.mood?.length || 0) + (d.tags?.length || 0) + (d.note ? 1 : 0) + (['energy', 'sleep', 'sleepH', 'stress', 'libido', 'water', 'weight', 'temp', 'lh', 'mucus', 'ptest', 'sex', 'pill', 'dis', 'hot', 'night', 'lochia'] as (keyof Day)[]).filter((k) => d[k] !== undefined && d[k] !== false && d[k] !== 'none').length + (d.meds?.length || 0) + (d.act?.length || 0) + (d.sexy?.length || 0) + ((d as any).prod?.length || 0);
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${[...PAIN_AREAS, ...(d.painAreas || []).filter((k) => !PAIN_AREAS.includes(k))].map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>${detailBtn(date, d)}</div>` : '';
   const hi = (k: string) => !!d.symHi?.includes(k);
@@ -76,11 +75,11 @@ sheetView('day', (sh) => {
   const moods = own(moodList(date), d.mood).map((k) => pearlBtn('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const tags = own(tagList(date), d.tags).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
   let more = '';
-  if (st.show.sleepH) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
-  if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" aria-label="${t('Poids')} (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
+  if (st.show.sleepH && !st.show.energy) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
+  if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" aria-label="${t('Poids')} (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
   if (st.show.energy) {
-    more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n, 'data-f="energy"')).join('')}</div>`;
-    more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="chips">${[1, 2, 3].map((n) => chip('d-num', String(n), [t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][n - 1], d.sleep === n, 'data-f="sleep"')).join('')}</div>`;
+    more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="pgrid lv">${[1, 2, 3].map((n) => levelBtn('energy', n, 'lv-e' + n, [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n)).join('')}</div>`;
+    more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="pgrid lv">${[1, 2, 3].map((n) => levelBtn('sleep', n, 'lv-s' + n, [t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][n - 1], d.sleep === n)).join('')}</div>${st.show.sleepH ? `<p class="small" style="margin:12px 0 6px">${t('Heures de sommeil')}</p><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>` : ''}`;
   }
   more += moreEntry(d);
   if (p.mode === 'perimenopause') {
@@ -104,7 +103,11 @@ sheetView('day', (sh) => {
   const cats: [keyof typeof st.show, string][] = ([['sex', t('Rapports')], ['dis', t('Pertes')], ['libido', t('Libido')], ['stress', t('Stress')], ['act', t('Activité physique')], ['sleepH', t('Heures de sommeil')], ['water', t('Eau')], ['weight', t('Poids')], ['temp', t('Température, tests, glaire')]] as [keyof typeof st.show, string][]).filter(([k]) => !st.show[k] && !(k === 'temp' && ['conception', 'pregnancy', 'postpartum'].includes(p.mode)));
   if (cats.length) more += sh.cats ? `<h3>${icon('plus', 18)}${t('Noter aussi')}</h3><div class="chips" data-reveal="cats">${cats.map(([k, l]) => `<button class="chip" data-a="cat" data-k="${k}">${icon('plus', 14)} ${l}</button>`).join('')}</div>` : `<div style="margin-top:14px"><button class="link" data-a="d-cats">${icon('plus', 16)} ${t('Noter autre chose : rapports, pertes, libido…')}</button></div>`;
 
-  const lochia = p.mode === 'postpartum' && inLochia(S.state, date) ? `<h3>${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Pendant les 6 premières semaines, Nacre ne compte pas ces saignements comme des règles.')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button></p>` : '';
+  // Le menu du haut mène à toutes les rubriques affichées, pas seulement aux premières.
+  const secs: [string, string][] = [];
+  more = more.replace(/<h3>(<svg[\s\S]*?<\/svg>)?([^<]+)/g, (_, svg, label) => { const id = 'm' + secs.length; secs.push([id, label]); return `<h3 id="sec-${id}">${svg || ''}${label}`; });
+  const jump = [['flow', t('Flux')], ...(p.mode === 'postpartum' && inLochia(S.state, date) ? [['lochia', t('Saignements après l\'accouchement')]] : []), ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ...secs, ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
+  const lochia = p.mode === 'postpartum' && inLochia(S.state, date) ? `<h3 id="sec-lochia">${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Pendant les 6 premières semaines, Nacre ne compte pas ces saignements comme des règles.')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button></p>` : '';
   return `<div class="shead">
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, -1)}" aria-label="${t('Jour précédent')}">${icon('left')}</button>
       <h2 class="center" style="font-size:18px">${date === T ? t('Aujourd\'hui') : fmtLong(date)}</h2>
@@ -131,8 +134,7 @@ sheetView('day', (sh) => {
 });
 
 const cur = () => (S.sheets[S.sheets.length - 1]?.date as string) || today();
-const edit = (fn: (d: Day) => void) => {
-  const date = cur();
+const edit = (fn: (d: Day) => void, date = cur()) => {
   commit((s) => {
     const d: Day = { ...(s.days[date] || {}) };
     fn(d);
@@ -224,7 +226,7 @@ const typo = (el: HTMLElement, ok: boolean) => { const i = el as HTMLInputElemen
 onInput('d-weight', (el) => {
   const v = parseFloat((el as HTMLInputElement).value.replace(',', '.'));
   if (typo(el, v >= 25 && v <= 300)) return toast(t('Poids non enregistré : il doit être entre 25 et 300 kg.'));
-  edit((d) => { if (v >= 25 && v <= 300) d.weight = Math.round(v * 10) / 10; else delete d.weight; });
+  edit((d) => { if (v >= 25 && v <= 300) d.weight = Math.round(v * 10) / 10; else delete d.weight; }, el.dataset.date);
 });
 onInput('d-temp', (el) => {
   const raw = (el as HTMLInputElement).value.replace(',', '.');
@@ -233,7 +235,7 @@ onInput('d-temp', (el) => {
   const fahrenheit = v >= 93 && v <= 103 && /^\d{2,3}([.]\d{1,2})?$/.test(raw.trim());
   if (fahrenheit) v = Math.round(((v - 32) * 5 / 9) * 100) / 100;
   if (typo(el, v >= 34 && v <= 39.5)) return toast(t('Température non enregistrée : elle doit être entre 34 et 39,5 °C.'));
-  edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else delete d.temp; });
+  edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else delete d.temp; }, el.dataset.date);
   if (fahrenheit && v >= 34 && v <= 39.5) toast(t('Converti en °C : {v}', { v: fmtNum(v) }));
 });
 
@@ -307,6 +309,11 @@ sheetView('startday', () => {
 });
 /** « 0026 » tapé au clavier : une année impossible est refusée, avec le mot pour le dire. */
 const badYear = (d: string) => { const by = S.state.profile.birthYear, y = Number(d.slice(0, 4)); return y < (by ? by + 7 : Number(today().slice(0, 4)) - 50) ? t('Vérifie l\'année : {y}.', { y }) : ''; };
+/** De nouvelles règles commencent alors que les précédentes sont finies depuis plus de 2 jours : on le retient, sinon un faux départ d'il y a 5 jours les avalerait. */
+export function closeOld(s: typeof S.state, date: string) {
+  const lp = S.a?.periods.filter((p) => p.start < date).pop();
+  if (lp && !S.a.inPeriod && diff(lp.end, date) > 2 && s.days[lp.end]) s.days[lp.end] = { ...s.days[lp.end], end: true, u: Date.now() };
+}
 function markStart(date: string) {
   const bad = badYear(date);
   if (bad) return toast(bad);
@@ -318,10 +325,12 @@ function markStart(date: string) {
     delete d.end;
     s.days[date] = d;
     delete s.periodDone;
+    closeOld(s, date);
     // Si les règles sont sans doute encore en cours, on remplit jusqu'à aujourd'hui (moyen, modifiable).
     const len = S.a?.periodLen || 5;
     if (diff(date, T) < len) for (let x = addDays(date, 1); x <= T; x = addDays(x, 1)) if (!s.days[x]?.flow) s.days[x] = { ...(s.days[x] || {}), flow: 'medium', auto: true, u: Date.now() };
   });
+  S.sheets = S.sheets.filter((x) => x.type !== 'gostart'); // « Aujourd'hui ? » n'a plus lieu d'être
   closeSheet();
   offerUndo(snap, t('C\'est noté.'));
 }
@@ -444,3 +453,7 @@ document.addEventListener('contextmenu', (ev) => {
   else if (!swallow) holdSym(el.dataset.v!);
 });
 on('d-tempout', (el) => commit((s) => { const x = s.days[el.dataset.date!]; if (!x) return; if (x.tempOut) delete x.tempOut; else x.tempOut = true; x.u = Date.now(); }));
+/** Le menu du haut garde sa place quand la fiche se redessine. */
+let jumpX = 0;
+document.addEventListener('scroll', (e) => { const x = e.target as HTMLElement; if (x?.classList?.contains('jumps')) jumpX = x.scrollLeft; }, true);
+onRender(() => { const j = document.querySelector('.jumps'); if (j) j.scrollLeft = jumpX; else jumpX = 0; });

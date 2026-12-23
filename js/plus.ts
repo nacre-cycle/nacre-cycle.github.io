@@ -127,7 +127,7 @@ sheetView('compare', (sh) => {
   <div class="card glass cmp">
     <div class="cmphead"><span></span><span class="cmscale" style="grid-template-columns:repeat(${maxL},1fr)">${[1, 7, 14, 21, 28, 35, 42].filter((n) => n <= maxL).map((n) => `<b style="grid-column:${n}">${n}</b>`).join('')}</span></div>
     ${grid}
-    <p class="small cmleg"><i class="cc p"></i>${t('Règles')} <i class="cc s"></i>${t('Traces de sang')}${rows.some((r) => r.ovu) ? ` <i class="cc o"></i>${t('Ovulation estimée')}` : ''} ${focus ? `<i class="cc hit"></i>${esc(symLabel(focus))}` : ''}</p>
+    <p class="small cmleg"><span><i class="cc p"></i>${t('Règles')}</span><span><i class="cc s"></i>${t('Traces de sang')}</span>${rows.some((r) => r.ovu) ? `<span><i class="cc o"></i>${t('Ovulation estimée')}</span>` : ''}${focus ? `<span><i class="cc hit"></i>${esc(symLabel(focus))}</span>` : ''}</p>
   </div>
   ${plus ? flowTrend(cs) : `<button class="li plusmini" data-a="open" data-sheet="plus" style="margin-top:14px">${icon('spark')}<span class="lt"><b>${t('Aller plus loin')} ${plusBadge()}</b><small>${t('2 ans de cycles, un symptôme mis en évidence, la courbe de ton flux')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   ${plus && syms.length ? `<p class="plab" style="margin:14px 2px 6px">${t('Montrer un symptôme')}</p><div class="chips">${syms.map(([k]) => `<button class="chip sm" data-a="cmp-sym" data-v="${esc(k)}" aria-pressed="${focus === k}">${esc(symLabel(k))}</button>`).join('')}</div>` : ''}

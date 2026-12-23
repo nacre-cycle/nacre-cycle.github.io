@@ -27,7 +27,7 @@ const planned = (x: Treat, d: string, s: State = S.state) => { const got = s.day
 /** Prises notées sur les derniers jours : une prise non cochée n'est pas forcément un oubli, on dit seulement ce qui est noté. */
 export function taken(s: State, x: Treat, T: string, span = 30) {
   let due = 0, ok = 0;
-  for (let i = 0; i < span; i++) { const d = addDays(T, -i); if (d < x.from) break; const got0 = (s.days[d]?.tx?.[x.id] || []).length; if (!dueOn(x, d)) { due += got0; ok += got0; continue; } const ts = planned(x, d, s), done = (s.days[d]?.tx?.[x.id] || []).filter((k) => ts.includes(k)).length; if (d === T && !done) continue; due += ts.length; ok += done; }
+  for (let i = 0; i < span; i++) { const d = addDays(T, -i); if (d < x.from) break; const got0 = (s.days[d]?.tx?.[x.id] || []).length; if (!dueOn(x, d)) { due += got0; ok += got0; continue; } const ts = planned(x, d, s), done = (s.days[d]?.tx?.[x.id] || []).filter((k) => ts.includes(k)).length; if (d === today() && !done) continue; due += ts.length; ok += done; }
   return { due, ok };
 }
 const IRON = /(?<![a-z])(?:fer|iron|hierro|ferro|eisen|tardyferon|timoferol|ferrograd|fumafer|ascofer|maltofer|feramax|ferinsol|ferro sanol|feroglobin|feosol|noripurum)(?![a-z])/i;

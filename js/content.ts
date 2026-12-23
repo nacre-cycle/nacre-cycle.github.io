@@ -48,7 +48,7 @@ export function ensureContent() {
 }
 
 /** Typographie : espaces insécables du français (comme t()). */
-const typo = (s: string) => (getLang() === 'fr' ? s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!%])/g, '\u00a0$1') : s);
+export const typo = (s: string) => (getLang() === 'fr' ? s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!%])/g, '\u00a0$1') : s);
 const inline = (s: string) => typo(esc(s))
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
   .replace(/\[\[@([\w:.-]+)\|(.+?)\]\]/g, (_, k, x) => { const [sh, page] = k.split(':'); return `<button class="link" data-a="open" data-sheet="${sh}"${page ? ` data-page="${page}"` : ''}>${x}</button>`; })

@@ -1,8 +1,9 @@
 // Courbe de température détaillée (Nacre+, 0.52.0, nuit du 2026-12-21) : symptothermie.
 // Ligne de base (la plus haute des 6 mesures avant la montée), mesures exclues d'un toucher (fièvre, nuit courte),
 // glaire et tests d'ovulation sous la courbe, cycles précédents, export en image. La petite courbe reste gratuite.
-import { S, on, sheetView, commit, render, toast } from './app.ts';
+import { S, on, openSheet, sheetView, commit, render, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
+import { emptyState } from './empty.ts';
 import { tempShift } from './cycles.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM, fmtDMs, fmtNum, fmtShort } from './i18n.ts';
@@ -84,7 +85,7 @@ sheetView('temps', (sh) => {
   const head = `<h2>${t('Ma courbe de température')}</h2>`;
   if (!isPlus()) return head + `<p class="muted">${t('Ligne de base, mesures exclues, glaire et tests sous la courbe, cycles précédents, export en image.')}</p>` + plusLock(t('Courbe de température détaillée'), t('Pour suivre ta température et ta glaire de près')) + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const list = spans();
-  if (!list.length) return head + `<p class="muted">${t('Note le début de tes règles et ta température au réveil pour voir ta courbe.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
+  if (!list.length) return head + `${emptyState('temp', t('Pas encore de courbe'), t('Note le début de tes règles et ta température au réveil pour voir ta courbe.'))}<button class="btn" data-a="tp-first">${t('Noter ma journée')}</button><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const ci = Math.min(Number(sh.ci || 0), list.length - 1);
   const sp = list[ci];
   const { svg, info } = chart(sp);
@@ -99,6 +100,8 @@ sheetView('temps', (sh) => {
   <p class="small muted" style="margin:10px 2px">${t('La symptothermie (suivre sa température et sa glaire) demande un apprentissage. Cette courbe aide à observer ; seule, elle ne sert pas de contraception.')}</p>
   <button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
 });
+/** La température n'est pas demandée d'office : ce bouton l'ajoute à la fiche du jour, sinon il mènerait à une fiche sans champ. */
+on('tp-first', () => { commit((s) => { s.settings.show.temp = true; }); openSheet({ type: 'day', date: today() }); setTimeout(() => document.getElementById('temp-' + today())?.scrollIntoView({ block: 'center' }), 420); });
 on('tp-cyc', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.ci = Math.max(0, Number(el.dataset.v)); render(); });
 on('tp-out', (el) => {
   const d = el.dataset.date!;

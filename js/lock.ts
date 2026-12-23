@@ -1,10 +1,13 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
+import { atRisk, installStep } from './install.ts';
+import { nextText } from './chances.ts';
+import { analyze } from './cycles.ts';
 import { dropUndo, S, on, onBack, onInput, onRender, view, commit, render, toast } from './app.ts';
 import { addDays, today, isIso } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtLong } from './i18n.ts';
+import { t, tn, getLang } from './i18n.ts';
 import { modeLabel } from './labels.ts';
-import { HORMONAL, type Contra, type Mode } from './model.ts';
+import { HORMONAL, type Contra, type Mode, type State } from './model.ts';
 import { CONTRAS, contraBody, modeHelp, dueDays, dueLabel, fromDue } from './settings.ts';
 import { bg } from './today.ts';
 import { codeInput, codeValue, isPhrase } from './codefield.ts';
@@ -53,7 +56,8 @@ view('lock', () => {
 async function unlocked(st: any) {
   if (store.isDecoy()) freshenDecoy(st);
   S.state = st;
-  S.locked = false;
+  S.locked = false; if (S.unsaved) { S.unsaved = false; setTimeout(() => toast(t('La dernière saisie n\'a pas pu être gardée. Vérifie ta journée.')), 0); }
+  S.month = today().slice(0, 7); // verrouillée le mois dernier, rouverte aujourd'hui
   pin = '';
   err = false;
   forgot = false;
@@ -98,7 +102,7 @@ on('lk-del', () => { pin = pin.slice(0, -1); err = false; render(); });
 on('lk-bio', async () => { const st = await store.unlockBio(); if (st) unlocked(st); });
 on('lk-forgot', () => { forgot = true; render(); });
 onBack(() => (S.locked && forgot ? () => { forgot = false; render(); } : null));
-onBack(() => (!S.locked && S.state && !S.state.onboarded && !S.sheets.length && S.ob.step > 0 ? () => { S.ob.step--; render(); } : null));
+onBack(() => (!S.locked && S.state && !S.state.onboarded && !S.sheets.length && S.ob.step > 0 ? () => obBack() : null));
 on('lk-back', () => { forgot = false; render(); });
 on('lk-wipe', async () => {
   if (!confirm(t('Effacer définitivement toutes les données de Nacre sur ce téléphone ?'))) return;
@@ -127,6 +131,7 @@ view('onboarding', () => {
   const prog = `<div class="obtop"><button class="iconbtn" data-a="ob-back" aria-label="${t('Retour')}">${icon('left')}</button><div class="progress" aria-hidden="true">${STEPS.slice(1, -1).map((_, i) => `<i class="${i < S.ob.step ? 'on' : ''}"></i>`).join('')}</div><span class="small" aria-live="polite">${t('{a} sur {b}', { a: Math.min(S.ob.step, nSteps), b: nSteps })}</span></div>`;
   const nav = (next = t('Continuer'), skip = true) => `<button class="btn" data-a="ob-next">${next}</button>${skip ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : ''}`;
   let body = '';
+  if (step === 'welcome' && atRisk() && !S.ob.ios) return `${bg()}<div class="ob">${installStep()}</div>`;
   if (step === 'welcome') {
     return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
       <span class="pearl big" aria-hidden="true"></span>
@@ -139,21 +144,22 @@ view('onboarding', () => {
       </ul></div>
       <button class="btn" data-a="ob-next">${t('Commencer')}</button>
       <button class="btn soft" data-a="ob-restore">${t('Reprendre mon historique')}</button>
-      <p class="center small" style="margin:8px 0 0">${t('Depuis Flo, Clue, drip, Apple Santé, ou une sauvegarde de Nacre.')}</p></div>`;
+      <p class="center small" style="margin:8px 0 0">${t('Depuis Flo, Clue, drip, Apple Santé, ou une sauvegarde de Nacre.')}</p>
+      <div class="center"><button class="link" data-a="ob-zoom">${t('Aa Agrandir le texte')}</button></div></div>`;
   }
   if (step === 'last') {
     body = `<h1>${dr.mode === 'pregnancy' ? t('Premier jour des dernières règles avant la grossesse') : t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
       <input class="field" type="date" id="ob-last" aria-label="${t('Quand ont commencé tes dernières règles ?')}" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
       <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
       <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
-      <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140, 196, 238] : [7, 14, 21, 28]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>
+      <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140, 196, 238] : [7, 14, 21, 28, 42, 61, 92]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${n === 61 ? t('2 mois') : n === 92 ? t('3 mois ou plus') : tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>
       ${dr.mode === 'pregnancy' ? `<label class="lab" for="ob-due" style="margin-top:16px">${dueLabel()}</label><input class="field" type="date" id="ob-due" min="${T}" value="${dr.lastStart ? addDays(dr.lastStart, dueDays()) : ''}" data-in="ob-due" data-on="change">` : ''}`;
   }
   if (step === 'durations') {
     body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
       <h3 style="margin-top:20px">${t('Durée du cycle')}</h3>
-      <div class="stepper"><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${dr.cycleLen || 28}</output><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
-      <div class="chips" style="justify-content:center"><button class="chip" data-a="ob-cyc" data-v="unknown" aria-pressed="${dr.cyc === 'unknown'}">${t('Je ne sais pas')}</button><button class="chip" data-a="ob-cyc" data-v="var" aria-pressed="${dr.cyc === 'var'}">${t('Très variable')}</button></div>
+      <div class="stepper"><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="-1" aria-label="${t('Moins')}">−</button><output${dr.cyc === 'known' ? '' : ' class="idle"'}>${dr.cycleLen || 28}</output><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+      <div class="chips" style="justify-content:center"><button class="chip" data-a="ob-cyc" data-v="unknown" aria-pressed="${!dr.cyc || dr.cyc === 'unknown'}">${t('Je ne sais pas')}</button><button class="chip" data-a="ob-cyc" data-v="var" aria-pressed="${dr.cyc === 'var'}">${t('Très variable')}</button></div>
       <h3 style="margin-top:20px">${t('Durée des règles')}</h3>
       <div class="stepper"><button class="glass" data-a="ob-du" data-f="periodLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${dr.periodLen || 5}</output><button class="glass" data-a="ob-du" data-f="periodLen" data-d="1" aria-label="${t('Plus')}">+</button></div>`;
   }
@@ -183,13 +189,10 @@ view('onboarding', () => {
     return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
       <span class="pearl big" aria-hidden="true"></span><h1 class="center">${t('C\'est prêt')}</h1>
       ${(() => {
-        // Aperçu de la première prévision, à partir de ce qui vient d'être répondu.
-        if (!dr.lastStart || HORMONAL.includes(dr.contra) || (dr.mode && !['standard', 'conception'].includes(dr.mode))) return '';
-        const len = dr.cyc === 'known' && dr.cycleLen ? dr.cycleLen : 28;
-        let nx = addDays(dr.lastStart, len);
-        while (nx < T) nx = addDays(nx, len);
-        const half = dr.cyc === 'var' ? 7 : 5;
-        return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p><b>${t('Prochaines règles : {d}', { d: fmtLong(nx) })}</b><small>${t('À {n} jours près pour commencer : la fourchette se resserre à chaque cycle noté.', { n: half })}</small></section>`;
+        // La même prévision que l'accueil, calculée de la même façon : jamais deux dates différentes à une touche d'écart.
+        let a; try { const c = JSON.parse(JSON.stringify(S.state)) as State; fill(c, { ...dr }); a = analyze(c, T); } catch { return ''; }
+        if (!a.next || a.kind !== 'normal' || a.inPeriod) return '';
+        return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p>${a.late > 0 || a.next.from <= T ? `<b>${t('Tes règles peuvent arriver d\'un jour à l\'autre, ou plus tard.')}</b>` : `<b>${t('Prochaines règles : {r}', { r: nextText(a).replace(/^./, (x) => (getLang() === 'de' ? x : x.toLowerCase())) })}</b><small>${t('La fourchette se resserre à chaque cycle noté.')}</small>`}</section>`;
       })()}
       <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Crée de temps en temps une sauvegarde chiffrée dans Réglages. Nacre te le rappellera chaque mois.')}</p></div>
       <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
@@ -198,11 +201,20 @@ view('onboarding', () => {
 });
 
 const dr = () => S.ob.draft;
-const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.step + 1); render(); window.scrollTo(0, 0); toTitle(); };
+/** Page rechargée ou app fermée au milieu : on reprend à la même question. Le code n'est jamais gardé. */
+const keep = () => {
+  const { pin, pinErr, ...draft } = dr(), at = stepsFor(dr().mode).indexOf('lock');
+  // Code choisi mais pas encore posé : si l'app se ferme ici, on le redemande. Sans ça, elle s'ouvrirait sans code alors qu'on se croit protégé.
+  S.state.obDraft = { step: pin ? Math.min(S.ob.step, at) : S.ob.step, draft }; store.save(S.state);
+};
+on('ob-zoom', () => { S.state.settings.textSize = ((S.state.settings.textSize || 0) + 1) % 4; store.save(S.state); render(); });
+onRender(() => { const x = S.state?.obDraft; if (!x || S.locked || S.state.onboarded || S.ob.step || Object.keys(S.ob.draft).length || S.ob.back) return; S.ob.step = Math.min(x.step, stepsFor(x.draft.mode as Mode).length - 1); S.ob.draft = { ...x.draft }; if (S.ob.step) setTimeout(render, 0); });
+const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.step + 1); keep(); render(); window.scrollTo(0, 0); toTitle(); };
 /** Question suivante : le titre reçoit le focus, donc il est lu. */
 const toTitle = () => { const h = document.querySelector<HTMLElement>('.ob h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 on('ob-next', next);
-on('ob-skip', next);
+// « Plus tard » après être revenu sur ses pas : le code choisi juste avant ne doit pas être posé quand même.
+on('ob-skip', () => { if (stepsFor(dr().mode)[S.ob.step] === 'lock') { delete dr().pin; delete dr().pinErr; } next(); });
 // Première ouverture : seule une sauvegarde de Nacre contient déjà les réponses. Fiche fermée, ou historique venu d'une autre app :
 // on revient aux questions, sinon contraception et grossesse ne seraient jamais demandées.
 // « obPending » est enregistré avec l'état : app fermée au milieu, ou restauration annulée, les questions reviennent quand même.
@@ -223,11 +235,15 @@ onInput('ob-last', (el) => {
 on('ob-lastnow', () => { dr().lastStart = today(); render(); });
 on('ob-lastnone', () => { dr().lastStart = null; render(); });
 on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); render(); });
-on('ob-back', () => { S.ob.step = Math.max(0, S.ob.step - 1); render(); window.scrollTo(0, 0); toTitle(); });
+/** Retour, par le bouton de l'écran ou celui du téléphone : la même chose. */
+function obBack() { S.ob.step = Math.max(0, S.ob.step - 1); S.ob.back = true; keep(); render(); window.scrollTo(0, 0); toTitle(); }
+on('ob-back', obBack);
 on('ob-du', (el) => {
   const f = el.dataset.f!;
   const [min, max, def] = f === 'cycleLen' ? [15, 90, 28] : [1, 15, 5];
-  dr()[f] = Math.min(max, Math.max(min, (dr()[f] || def) + Number(el.dataset.d)));
+  // Premier appui : la durée affichée devient la réponse ; les suivants l'ajustent.
+  if (f === 'cycleLen' && dr().cyc !== 'known') dr()[f] = dr()[f] || def;
+  else dr()[f] = Math.min(max, Math.max(min, (dr()[f] || def) + Number(el.dataset.d)));
   if (f === 'cycleLen') dr().cyc = 'known';
   render();
 });
@@ -252,8 +268,8 @@ on('ob-finish', async () => {
   const d = dr();
   await commitOnboarding(d);
 });
-async function commitOnboarding(d: any) {
-  const s = S.state;
+/** Les réponses, posées dans un état (le vrai, ou une copie pour l'aperçu). */
+function fill(s: State, d: any) {
   const p = s.profile;
   // Une réponse donnée avant de changer de situation ne compte que si la question se pose encore.
   const asked = stepsFor(d.mode);
@@ -281,9 +297,14 @@ async function commitOnboarding(d: any) {
   if (d.birth && d.mode === 'postpartum') p.birth = d.birth;
   if (d.mode === 'pregnancy') p.pregStart = d.lastStart || undefined;
   if (d.birthYear) p.birthYear = d.birthYear;
-  // Avant 15 ans, la fenêtre fertile est éteinte au départ (Réglages permet de l'afficher).
-  if (d.birthYear && Number(today().slice(0, 4)) - d.birthYear < 15 && p.mode === 'standard') s.settings.fertile = false;
+  // Avant 18 ans, la fenêtre fertile est éteinte au départ (Réglages permet de l'afficher).
+  if (d.birthYear && Number(today().slice(0, 4)) - d.birthYear < 18 && p.mode === 'standard') s.settings.fertile = false;
   if (HORMONAL.includes(p.contra)) s.settings.fertile = true;
+}
+async function commitOnboarding(d: any) {
+  const s = S.state;
+  fill(s, d);
+  delete s.obDraft;
   s.onboarded = true;
   s.settings.seenLog = currentMinor();
   if (d.pin && store.forcedLen() && d.pin.length !== store.forcedLen()) toast(t('Impossible d\'enregistrer sur ce téléphone. Réessaie.'));

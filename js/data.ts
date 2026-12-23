@@ -160,13 +160,21 @@ on('im-restore', (el) => {
     const ask = t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?') + (lost ? '\n\n' + tn(lost, '{n} jour noté sur ce téléphone n\'est pas dans la sauvegarde : il sera effacé.', '{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.') : '');
     if (!confirm(ask)) return;
     const keepLang = S.state.settings.lang;
-    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, obPending: undefined, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
+    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, obPending: undefined, obDraft: undefined, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
   } else {
     commit((s) => {
       dropDemo(s);
-      delete s.obPending; // première ouverture : une sauvegarde de Nacre contient déjà les réponses
+      // Première ouverture : la sauvegarde contient déjà les réponses (situation, contraception, âge, santé). Sans elles, une personne enceinte serait suivie comme si elle ne l'était pas.
+      if (s.obPending) { s.profile = JSON.parse(JSON.stringify(st.profile)); s.settings = { ...JSON.parse(JSON.stringify(st.settings)), lang: st.settings.lang || s.settings.lang }; }
+      delete s.obDraft;
+      delete s.obPending;
       s.days = mergeDays(s.days, st.days);
       s.cycles.excluded = [...new Set([...s.cycles.excluded, ...st.cycles.excluded])];
+      s.cycles.kept = [...new Set([...(s.cycles.kept || []), ...(st.cycles.kept || [])])];
+      // Les listes auxquelles les jours font référence viennent avec eux ; ce qui existe déjà ici n'est pas touché.
+      const here = s.settings as any, there = st.settings as any;
+      for (const k of ['treat', 'myRem', 'visits', 'moments']) if (there[k]?.length) here[k] = [...(here[k] || []), ...there[k].filter((x: any) => !(here[k] || []).some((y: any) => y.id === x.id || (k === 'treat' && y.name === x.name && y.from === x.from)))];
+      for (const k of ['customSym', 'customMood', 'tags']) if (there[k]?.length) here[k] = [...new Set([...(here[k] || []), ...there[k]])];
     });
   }
   store.save(S.state);
@@ -200,7 +208,7 @@ on('csv-go', async () => {
   const sh = S.sheets[S.sheets.length - 1];
   const per = sh.per || 'all';
   const from = per === 'all' ? undefined : addDays(today(), -Math.round(Number(per) * 30.44));
-  const text = csvText(S.state.days, { from, notes: !!sh.notes });
+  const text = csvText(S.state.days, { from, notes: !!sh.notes, names: Object.fromEntries((S.state.settings.treat || []).map((x) => [x.id, x.name])) });
   if (await deliver(`${S.state.settings.discreet ? 'carnet' : 'nacre'}-${today()}.csv`, text, 'text/csv')) { closeSheet(); toast(t('Fichier créé.')); }
 });
 

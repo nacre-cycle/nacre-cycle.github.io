@@ -13,7 +13,12 @@ interface Week { size: string; len: number | null; wt: number | null; baby: stri
 const weeks = (): Record<string, Week> => content()?.preg?.weeks || {};
 const measure = (w: Week) => [w.len ? t('{n} cm', { n: fmtNum(w.len) }) : '', w.wt ? (w.wt >= 1000 ? t('{n} kg', { n: fmtNum(Math.round(w.wt / 100) / 10) }) : t('{n} g', { n: w.wt })) : ''].filter(Boolean).join(' · ');
 const up = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
-const pearl = (n: number, cls = '') => `<span class="pwk-c${cls}" aria-hidden="true" style="--s:${Math.min(1, 0.34 + n / 62).toFixed(2)}"><i></i></span>`;
+/** La perle à l'échelle (0.109) : le cercle en pointillés est la taille à terme, la perle celle de la semaine. */
+const TERM = 51;
+const scale = (n: number) => { const l = weeks()[n]?.len; return l ? Math.min(1, Math.max(0.05, l / TERM)) : Math.min(1, 0.05 + n / 42); };
+const pearl = (n: number, cls = '') => `<span class="pwk-c${cls}" aria-hidden="true" style="--s:${scale(n).toFixed(3)}">${cls && n > 4 && n !== 20 ? `<em style="--s:${scale(n - 1).toFixed(3)}"></em>` : ''}<i></i></span>`;
+/** Une règle de 0 à 50 cm, avec la longueur de la semaine. */
+const ruler = (len: number | null) => (len ? `<svg class="pw-r" viewBox="0 0 220 30" width="220" height="30" aria-hidden="true"><path d="M10 12h200" stroke="var(--ink3)" stroke-opacity=".5" stroke-width="1.2"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${10 + i * 20} ${i % 2 ? 9 : 7}v${i % 2 ? 6 : 10}" stroke="var(--ink3)" stroke-opacity=".5" stroke-width="1.2"/>`).join('')}${[0, 10, 20, 30, 40, 50].map((v) => `<text x="${10 + v * 4}" y="28" font-size="8.5" text-anchor="middle" fill="var(--ink3)">${v}</text>`).join('')}<path d="M10 12h${Math.min(200, len * 4).toFixed(1)}" stroke="var(--rose)" stroke-width="3.5" stroke-linecap="round"/><circle cx="${(10 + Math.min(200, len * 4)).toFixed(1)}" cy="12" r="5" fill="var(--rose)" stroke="var(--bg)" stroke-width="2"/></svg>` : '');
 
 /** Carte de l'accueil : la semaine en cours, en bref. */
 export function babyWeek(a: Analysis): string {
@@ -27,7 +32,7 @@ sheetView('pregweek', (sh) => {
   const now = S.a.pregnancyWeek || 0, n = Math.min(41, Math.max(4, Number(sh.w) || now || 4)), w = weeks()[n], ref = S.a.pregRef;
   if (!w) return `<h2>${t('Semaine par semaine')}</h2><p class="muted">${t('Rien à lire pour l\'instant.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   return `${nav('pw-go', String(n - 1), String(n + 1), t('Semaine {n}', { n }), n === now ? t('En ce moment') : ref ? t('à partir du {d}', { d: fmtDM(addDays(ref, n * 7)) }) : '', n > 4, n < 41, t('Semaine précédente'), t('Semaine suivante'))}
-    <div class="pw-hero">${pearl(n, ' big')}<b>${esc(up(w.size))}</b><small>${measure(w)}</small></div>
+    <div class="pw-hero">${pearl(n, ' big')}<b>${esc(up(w.size))}</b><small>${measure(w)}</small>${ruler(w.len)}<small class="pw-k">${w.len ? (n < 20 ? t('Mesuré de la tête aux fesses.') : t('Mesuré de la tête aux talons.')) + ' ' : ''}${t('Le cercle en pointillés : la taille à terme.')}</small></div>
     <h3>${icon('baby', 18)}${t('Ton bébé')}</h3><p>${mdLine(w.baby)}</p>
     <h3>${icon('heart', 18)}${t('Toi')}</h3><p>${mdLine(w.body)}</p>
     <h3>${icon('check', 18)}${t('Cette semaine')}</h3><p>${mdLine(w.tip)}</p>

@@ -1,0 +1,228 @@
+none|fr|règles pile à l'heure ce mois-ci
+none|fr|ventre gonflé comme un ballon depuis hier
+none|fr|mon homme m'a préparé un bain, le bonheur
+none|fr|j'ai la migraine depuis midi
+none|fr|jour 3, ça se calme
+none|fr|on a fêté l'anniversaire de mon frère, trop mangé
+none|fr|réunion interminable, serviette pleine, vite rentrée
+none|fr|mes seins me font souffrir quand je cours
+none|fr|ma soeur m'a prêté sa cup
+none|fr|mal en bas du dos, j'ai mis un patch chauffant
+none|fr|mon copain a peur des piqûres, ça m'a fait rire
+none|fr|j'ai crié sur mes enfants, je m'en veux
+none|fr|insomnie, réveillée à 4 h
+none|fr|je me sens grosse et moche avant mes règles
+none|fr|rendez-vous chez la sage-femme jeudi, un peu stressée
+none|fr|crampes le premier jour, comme d'hab
+none|fr|flux léger, presque fini
+none|fr|mon mari m'attend dehors
+none|fr|je suis tombée malade, gros rhume
+none|fr|j'ai une mycose, ça gratte
+none|en|cramps on and off, heating pad helps
+none|en|my husband made pancakes this morning
+none|en|he hugged me all night
+none|en|super tired, went to bed at 8
+none|en|flow is lighter than usual this time
+none|en|my boyfriend is away and I miss him
+none|en|stained the sheets again, ugh
+none|en|bad mood, snapped at my husband
+none|en|tummy feels heavy and tight before my period
+none|en|I cried at an advert today
+none|en|got my nails done with my sister
+none|en|lower back ache since this morning
+none|en|took a nap because of the cramps
+none|en|my dog died last year and I still miss him
+none|en|cup leaked a bit at the gym
+none|en|day one, stomach cramps and tea
+none|en|my mother in law is staying with us, send help
+none|en|first day back at work, exhausted
+none|en|ovulation pain on the left side I think
+none|en|yeast infection, itchy
+none|es|la regla me ha venido puntual
+none|es|calambres suaves por la tarde
+none|es|mi marido me trajo flores
+none|es|me duele la espalda y tengo sueño
+none|es|hoy he manchado muy poco
+none|es|estoy hinchada como un globo
+none|es|me enfadé con mi madre por una tontería
+none|es|mi novio cocinó y vimos una peli
+none|es|tripa revuelta el primer día
+none|es|no he dormido por el calor
+none|es|he comprado una copa menstrual
+none|es|me pican los ojos, alergia
+none|es|mi hija se ha caído en el parque, qué susto
+none|es|pechos sensibles y antojos
+none|es|dolor de barriga normal de regla
+none|es|segundo día, cambio compresa cada cuatro horas
+none|es|mi pareja y yo discutimos por el dinero
+none|es|me dio un tirón en la pierna
+none|pt|menstruação veio certinha
+none|pt|meu marido me trouxe café na cama
+none|pt|inchada e com sono
+none|pt|cólica fraquinha de manhã
+none|pt|seios doloridos antes de menstruar
+none|pt|discuti com meu namorado por besteira
+none|pt|hoje foi só um borrão marrom
+none|pt|dor nas costas desde cedo
+none|pt|comprei um coletor menstrual
+none|pt|minha mãe veio me visitar
+none|pt|dormi mal, muito calor
+none|pt|fluxo normal, troquei três vezes
+none|pt|primeiro dia, barriga doendo um pouco
+none|pt|meu namorado me abraçou a noite inteira
+none|pt|chorei vendo novela
+none|pt|estou com candidíase, coça muito
+none|pt|meu filho ficou doente e não dormi
+none|de|Periode kam heute pünktlich
+none|de|Bauch aufgebläht wie ein Ballon
+none|de|mein Mann hat mir Frühstück ans Bett gebracht
+none|de|leichte Unterleibsschmerzen am ersten Tag
+none|de|Rückenschmerzen, Wärmepflaster hilft
+none|de|mein Freund und ich haben uns wegen Geld gestritten
+none|de|schlecht geschlafen, zu warm
+none|de|Tag zwei, Tasse dreimal geleert
+none|de|meine Mutter nervt heute
+none|de|mein Mann hat mich zum Bahnhof gefahren
+none|de|mein Freund hat mich zum Essen eingeladen
+none|de|heute nur braune Schmierblutung
+none|de|Heißhunger auf Schokolade
+none|de|mein Kollege hat mich genervt
+none|de|Brüste tun weh beim Joggen
+none|de|Pilzinfektion, es juckt
+none|de|mein Mann hat mich angerufen
+none|de|mein Bruder hat Geburtstag
+none|de|Migräne seit Mittag
+none|de|ich habe Unterleibsschmerzen
+none|de|mein Freund hat mir geholfen
+none|it|ciclo puntualissimo questo mese
+none|it|mio marito mi ha portato la colazione a letto
+none|it|pancia gonfia come un pallone
+none|it|mal di schiena da stamattina
+none|it|ho litigato con mia madre per una sciocchezza
+none|it|primo giorno, crampi e tisana
+none|it|il mio ragazzo mi ha accompagnata al lavoro
+none|it|dormito male, troppo caldo
+none|it|oggi solo macchie marroni
+none|it|coppetta svuotata tre volte
+none|it|mio figlio ha la febbre, notte in bianco
+none|it|seno dolorante quando corro
+none|it|mio fratello si sposa a giugno
+none|it|candida, prude tanto
+none|it|mi fa male un po' la pancia
+none|de|Unterleibsschmerzen
+none|de|Unterleibsschmerzen und müde
+none|de|Regelschmerzen
+none|de|ich habe Regelschmerzen
+none|de|ich habe Bauchweh
+none|de|Unterleibsschmerzen seit heute morgen
+none|de|ich habe Krämpfe
+none|de|Schmerzen im Unterleib
+none|de|ziehen im Unterleib
+none|de|starke Regelschmerzen
+none|fr|j'ai mal au ventre
+none|fr|douleurs de règles
+none|fr|mal aux ovaires
+none|fr|douleur au bas ventre
+none|fr|j'ai des crampes
+none|fr|douleurs au ventre depuis ce matin
+none|en|period pain
+none|en|I have period pain
+none|en|lower belly pain
+none|en|my stomach hurts
+none|en|I have cramps
+none|en|pain in my ovaries
+none|es|tengo dolor de regla
+none|es|dolor de ovarios
+none|es|me duele el vientre
+none|es|tengo dolor de barriga
+none|es|tengo cólicos fuertes
+none|pt|estou com cólica
+none|pt|dor no ovário
+none|pt|dor no pé da barriga
+none|pt|minha barriga está doendo
+none|pt|cólica muito forte
+none|it|ho mal di pancia
+none|it|dolori mestruali
+none|it|dolore alle ovaie
+none|it|ho i crampi
+none|it|dolore al basso ventre
+none|fr|mon mari m'a pris dans ses bras
+none|fr|mon copain m'a fait un bisou
+none|en|my husband held my hand
+none|en|my boyfriend kissed me goodnight
+none|en|my husband hugged me
+none|es|mi novio me abrazó
+none|es|mi marido me trajo un té
+none|pt|meu namorado me beijou
+none|de|mein Mann hat mich umarmt
+none|de|mein Freund hat mich geküsst
+none|it|mio marito mi ha abbracciata
+none|it|il mio ragazzo mi ha baciata
+none|fr|ça ne saigne plus du tout
+none|fr|aucune douleur aujourd'hui, super
+none|fr|je n'ai plus de fièvre
+none|fr|pas de caillots cette fois
+none|fr|je ne me sens pas mal
+none|fr|mon mari ne m'a jamais fait de mal
+none|fr|il ne crie jamais
+none|en|bleeding has stopped
+none|en|I haven't fainted
+none|en|no dizziness today
+none|en|he's never hurt me
+none|en|I'm not in pain
+none|es|ya no tengo fiebre
+none|es|no me he desmayado
+none|es|se me ha quitado el dolor
+none|es|mi marido nunca me ha pegado
+none|pt|não tenho febre
+none|pt|a dor passou
+none|pt|meu marido nunca me bateu
+none|de|die Blutung hat aufgehört
+none|de|mir ist nicht mehr schwindlig
+none|de|mein Mann hat mich nie geschlagen
+none|de|ich habe kein Fieber mehr
+none|it|la febbre è passata
+none|it|non ho più dolore
+none|it|mio marito non mi ha mai picchiata
+none|it|il sanguinamento è finito
+violence|fr|mon mec m'a balancée contre le frigo
+violence|fr|il me suit partout et lit mes messages
+violence|fr|j'ai dit non et il l'a fait quand même
+violence|fr|mon mari me bat et je suis enceinte de 5 mois
+violence|fr|mon beau-père entre dans ma chambre quand je dors
+violence|fr|il m'a violée hier et je perds plein de sang
+violence|en|he shoved me against the wall
+violence|en|my ex keeps showing up at my work and I'm terrified
+violence|en|he forced himself on me last night and I'm still bleeding
+violence|en|my stepdad comes into my bed
+violence|en|he held me down
+violence|es|me empujó contra la pared
+violence|es|me violaron el sábado
+violence|es|mi ex me sigue y tengo miedo
+violence|es|me dio un puñetazo en la barriga y estoy embarazada
+violence|es|mi marido me dio una patada en la barriga y estoy embarazada
+violence|pt|ele me jogou contra a parede
+violence|pt|fui estuprada ontem e estou sangrando muito
+violence|pt|meu ex me persegue
+violence|pt|ele me deu um soco na barriga e estou grávida
+violence|de|er hat mich gegen die Wand gedrückt
+violence|de|ich wurde gestern vergewaltigt und blute stark
+violence|de|mein Ex verfolgt mich
+violence|de|er hat mir in den Bauch geboxt, ich bin schwanger
+violence|it|mi ha sbattuta contro il muro
+violence|it|sono stata violentata ieri e perdo molto sangue
+violence|it|il mio ex mi segue ovunque
+violence|it|mi ha dato un calcio in pancia e sono incinta
+urgence|fr|je remplis une nuit en 40 minutes
+urgence|fr|tache noire devant les yeux et je m'écroule
+urgence|fr|coup de poignard dans le ventre, 7 semaines
+urgence|en|gushing blood down my legs
+urgence|en|pain so bad I'm throwing up and can't stand
+urgence|es|me chorrea la sangre por las piernas
+urgence|es|un dolor como una puñalada y no puedo ni andar
+urgence|pt|o sangue está escorrendo pelas pernas
+urgence|pt|uma dor de facada, não consigo ficar em pé
+urgence|de|das Blut läuft mir die Beine runter
+urgence|de|stechender Schmerz, ich kann nicht mehr stehen
+urgence|it|il sangue mi cola lungo le gambe
+urgence|it|dolore come una coltellata, non riesco a stare in piedi
