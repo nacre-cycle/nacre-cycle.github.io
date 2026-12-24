@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.137', [
+    t('« Dis-le » : plus de réponses (rapport à noter, règles oubliées, mot de passe, premiers mouvements du bébé, acide folique…) et moins de cartes vides.'),
+  ]],
   ['0.136', [
     t('Texte agrandi : les mots de la barre du bas grandissent aussi, et la date tient sur une ligne.'),
   ]],

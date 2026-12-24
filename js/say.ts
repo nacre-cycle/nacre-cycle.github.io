@@ -100,7 +100,7 @@ function readDate(c: C, x: string, today: string, future: boolean, near?: string
 /** Les règles comme repère (« avant mes », « entre les », « j'attends mes ») ou celles de quelqu'un d'autre, dans les 6 langues. */
 const ABOUTP = /(?<![a-z])(?:(?:avant|apres) (?:mes|les|d avoir (?:mes|les)|l arrivee de mes|mes prochaines) regles|attend\w* (?:toujours |encore |que )?(?:mes|les) regles|entre (?:mes|les|deux|2|chaque|mes deux) regles|(?:leurs|ses) regles|(?:before|after|between) (?:my |the |two |each |getting my )?(?:next )?periods?|waiting (?:for|on) (?:my |the )?period|(?:their|her) periods?|(?:antes|despues) de (?:que me (?:baje|venga) )?(?:la |mi |tener la )?(?:regla|periodo|menstruacion)|entre (?:las |mis |dos )?(?:reglas|periodos|menstruaciones)|esper\w* (?:la |mi |a que me baje la )?(?:regla|menstruacion)|sus? reglas?|(?:antes|depois) d[ae] (?:minha )?menstruacao|antes de menstruar|entre (?:as |duas )?menstruacoes|esper\w* a (?:minha )?menstruacao|menstruacao del[ae]s?|(?:vor|nach) (?:der|meiner|den|meinen) (?:periode|regel|tagen|regelblutung)|zwischen (?:den |zwei )?(?:perioden|regelblutungen)|wart\w* auf (?:meine |die )?(?:periode|tage|regel)|(?:ihre|ihrer) (?:periode|tage|regel)|(?:prima|dopo) (?:delle |le |del |il )?(?:mie |mio )?(?:mestruazioni|ciclo)|tra (?:le |due )?mestruazioni|aspett\w* (?:le |il )?(?:mie |mio )?(?:mestruazioni|ciclo)|(?:loro|sue) mestruazioni)(?![a-z])/;
 /** La phrase entière, posée par la lecture : « j'attendais mes règles et elles sont arrivées » se lit en deux morceaux, et c'est le deuxième qui le dit. */
-let whole = '';
+let whole = '', dated = false;
 const CAMEW = /(?<![a-z])(?:ca y est|c est arrive|elles? (?:sont|est|ont|a) (?:enfin |bien )?(?:arrivee?s?|venues?|la|debarquee?s?|commencee?)|(?:it|they) (?:finally |just )?(?:came|started|arrived|showed up)|(?:me )?(?:ha |han )?(?:venido|llegado|bajado)|me (?:vino|llego|bajo)|desceu|veio hoje|chegou|(?:sie )?(?:ist|sind) (?:endlich |jetzt |heute |gestern )?(?:da|gekommen)|(?:sono|e) (?:finalmente )?(?:arrivat[aoei]|venut[aoei]))(?![a-z])/;
 /** Un autre mot de règles dans le reste de la phrase (« j'attendais mes règles et elles sont arrivées ») : là, on les note. */
 const COMEW = /(?<![a-z])(?:regles?|ragnagnas|periods?|reglas?|menstru\w*|periode|regel|tage|mestruazioni|ciclo)(?![a-z])/;
@@ -125,6 +125,8 @@ const PERIODW = /(?<![a-z])(?:regle|ragnagna|menstru|period|regla|ciclo|periode|
 interface Found { k: string; neg: boolean; slight?: boolean; lvl: number } // lvl : 0 légère · 1 normale · 2 forte · 3 très forte
 interface Part { found: Found[]; nums: Partial<Record<'temp' | 'weight' | 'sleepH' | 'water', number>>; test: '' | 'pos' | 'neg' }
 
+/** « J'ai oublié de noter mes règles » : elles sont passées. Sans date, rien à noter aujourd'hui (0.137). */
+const FORGOTLOG = /(?<![a-z])(?:(?:oublie|pas pu|pas) (?:de )?(?:noter|note)|forgot(?:ten)? to (?:log|add|note|enter|track|put)|(?:didn t|did not|haven t) (?:log|logged|track|tracked)|olvid\w* (?:de )?(?:anotar|apuntar|registrar)|no (?:he )?(?:anote|anotado|apunte|apuntado)|esqueci de (?:anotar|registrar|marcar)|nao (?:anotei|registrei)|vergessen (?:.{0,30} )?(?:einzutragen|zu notieren|aufzuschreiben)|nicht eingetragen|dimentic\w* di (?:annotare|segnare|registrare)|non ho (?:annotato|segnato)) ?/;
 function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], question: boolean): Part {
   let x = ` ${text} `;
   const keys: string[] = [];
@@ -143,7 +145,7 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   if ((!question && GOING.test(x)) || c.family.test(x) || (!question && /(?<!n ai )(?<![a-z])plus mal(?![a-z])/.test(x))) return { found: [], nums: {}, test: '' }; // il s'agit d'une autre personne
   const x0 = x.replace(/[^a-z0-9]+/g, ' '), about = ABOUTP.test(x0) && !BLOODW.test(x0) && !COMEW.test(x0.replace(new RegExp(ABOUTP.source, 'g'), ' ')) && !CAMEW.test(whole); // lu avant que les mots reconnus ne soient retirés de la phrase
   const lots = !!take(c.notneg);
-  const over = !question && c.over.test(x), nose = c.nose.test(x), almost = c.almost.test(x);
+  const over = (!question && c.over.test(x)) || (FORGOTLOG.test(x0) && !dated), nose = c.nose.test(x), almost = c.almost.test(x);
   for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
   if (c.fever.test(x)) keys.push('sym:fever');
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
@@ -258,6 +260,7 @@ export function understand(text: string, lang: string, today: string, own: { sym
   // « Mon fils a de la fièvre et mal à la tête » : la suite parle encore de l'autre personne, jusqu'à « je ».
   let other = false;
   for (let i = 0; i < chunks.length; i++) { if (c.family.test(` ${chunks[i]} `)) other = !/(?<![a-z])(?:m (?:a|as|ont|avait) (?!dit|raconte|explique|appris|ecrit|demande|annonce|parle|montre)|avec (?:mon|ma|mes)|chez|(?:made|brought|gave|cooked) me|with my|at my|me (?:hizo|trajo|preparo|ha hecho|ha traido)|con (?:mi|mis) |en casa de|me (?:fez|trouxe|preparou)|com (?:meu|minha|meus|minhas)|na casa d|hat mir (?!gesagt|erzahlt|geschrieben)|mit mein|bei mein|mi ha (?!detto|raccontato|scritto)|con (?:mio|mia|i miei)|da (?:mio|mia))/.test(chunks[i] + ' '); else if (other) { if (ME.test(chunks[i])) other = false; else chunks[i] = chunks[i].replace(/[^§\d ]+/g, ' '); } }
+  dated = marks.length > 0; // une date lue dans la phrase
   const parts = chunks.map((s) => ({ dates: [...s.matchAll(/§(\d+)§/g)].flatMap((m) => marks[Number(m[1])]), ...readPart(c, s.replace(/§\d+§/g, ' '), custom, question) }));
   // « J'ai saigné mais ce ne sont pas mes règles » : des traces, si le saignement était léger. « J'aimerais ne plus avoir mes règles », « je déteste mes règles » : rien à noter. Morceau par morceau : « hier non, elles ont commencé ce matin » garde ce matin.
   chunks.forEach((s, i) => {

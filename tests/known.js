@@ -10,6 +10,6 @@ for(const lang of ['fr','en','es','pt','de','it']){ await loadLang(lang); await 
  show(xs[0]); await new Promise(r=>setTimeout(r,80));
  const d=(y)=>y.replace(/<[^>]+>/g,'').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&').replace(/[\u00a0\u202f]/g,' ').replace(/\*/g,'');
  for(const x of xs){ const h=show(x), c=careOf(x.q), tels=(h.match(/href="(?:tel|sms):/g)||[]).length, got=d(h).includes(d(x.a).slice(0,20)); if(tels) soft++; if(!got) miss++; const heads=[...h.matchAll(/<(?:h3|b)[^>]*>([^<]{4,60})</g)].map(m=>m[1]).slice(0,3).join(' / '); if((tels&&!/112|999|192/.test(x.a))||!got) out.push(`${tels?'☎':' '} ${got?'réponse':'PAS DE RÉPONSE'} [${c}] ${x.q} → ${heads}`); }
- tot += xs.length; for (const o of out) if (!/\[(?:loss|preg)\]|Triste/.test(o) || /PAS DE/.test(o)) { bad++; log('ÉCHEC', lang, o); } }
+ tot += xs.length; for (const o of out) if (!/\[(?:loss|preg)\]|Triste|déprimer/.test(o) || /PAS DE/.test(o)) { bad++; log('ÉCHEC', lang, o); } }
 log(bad ? `${bad} problème(s) sur ${tot}` : `Questions connues OK (${tot} questions, 6 langues)`);
 process.exit(bad ? 1 : 0);

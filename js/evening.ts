@@ -85,12 +85,17 @@ export function eveningAsk(q: string, question: boolean): string {
     const at = dayOf(q), full = !isEmptyDay(S.state.days[at]), past = at !== today();
     return card(t('Rien à signaler'), full ? t('Cette journée a déjà des notes : rien à ajouter.') : t('Un jour calme compte aussi.'), full ? '' : `<button class="btn soft" data-a="ev-fine" data-date="${at}" style="margin-top:10px">${icon('check', 18)} ${past ? t('Noter pour hier') : t('Noter ma journée')}</button>`);
   }
-  const d = dayOf(q), T = today(), at = d === T ? t('Aujourd\'hui') : t('Hier');
+  const d = dayOf(q), at = d === today() ? t('Aujourd\'hui') : t('Hier');
   // « Sans préservatif » a déjà ses cartes (contraception d'urgence, à noter) : on n'y touche pas.
-  if (!NOSHEATH.test(f) && S.state.profile.mode !== 'conception' && has(q, LOVE) && whole(q, LOVE, SHEATH)) {
-    const v = S.state.days[d]?.sex, yes = YESSHEATH.test(f), chip = (k: string, x: string) => `<button class="chip" data-a="ev-sex" data-v="${k}" data-date="${d}" aria-pressed="${v === k}">${v === k ? icon('check', 15) : ''}${x}</button>`;
+  if (!NOSHEATH.test(f) && S.state.profile.mode !== 'conception' && has(q, LOVE) && whole(q, LOVE, SHEATH)) return sexCard(q);
+  return drinkCard(q, d, at);
+}
+/** Un rapport à noter, avec ou sans préservatif : la personne choisit. */
+export function sexCard(q: string): string {
+    const f = plainQ(q).trim(), d = dayOf(q), at = d === today() ? t('Aujourd\'hui') : t('Hier'), v = S.state.days[d]?.sex, yes = YESSHEATH.test(f), chip = (k: string, x: string) => `<button class="chip" data-a="ev-sex" data-v="${k}" data-date="${d}" aria-pressed="${v === k}">${v === k ? icon('check', 15) : ''}${x}</button>`;
     return card(`${t('Un rapport à noter ?')} (${at.toLowerCase()})`, yes ? t('Touche pour le noter.') : t('Avec ou sans préservatif ? Touche pour le noter.'), `<div class="chips" style="margin-top:10px">${chip('protected', t('Protégé'))}${yes ? '' : chip('unprotected', t('Non protégé'))}</div>${v === 'unprotected' ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`);
-  }
+}
+function drinkCard(q: string, d: string, at: string): string {
   if (has(q, DRINK) && whole(q, DRINK)) {
     const tag = tagName(), on = !!S.state.days[d]?.tags?.includes(tag);
     return card(`${t('Alcool')} (${at.toLowerCase()})`, t('Ajoute l\'étiquette à ce jour : tu verras si elle revient avec tes douleurs ou ton sommeil.'), `<div class="chips" style="margin-top:10px"><button class="chip" data-a="ev-tag" data-date="${d}" aria-pressed="${on}">${on ? icon('check', 15) : ''}${esc(tag)}</button></div>`);
