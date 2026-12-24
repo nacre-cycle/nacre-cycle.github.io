@@ -1,6 +1,6 @@
 // « Dis-le à Nacre » (0.72), l'écran : on écrit une phrase, Nacre propose ce qu'elle a compris (rien n'est noté sans accord),
 // répond aux questions avec les données notées, et retrouve articles et réglages. Tout reste sur le téléphone.
-import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet, toast } from './app.ts';
+import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet, closeSheet, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { isTeen, teenTest, chanceWithin, getAge, stats } from './cycles.ts';
 import { nextText, odds, signalLine } from './chances.ts';
@@ -15,7 +15,7 @@ import { answerTo, known as knownQ, plainQ, smallWord, someone, type Rep } from 
 import { eveningAsk } from './evening.ts';
 import { sad } from './tone.ts';
 import { backAsk, newPack } from './pillsay.ts';
-import { dueOf, lateMiss } from './when.ts';
+import { dueOf, injNext, lateMiss } from './when.ts';
 import { lastRisk, testFrom, testRisk, urgentRisk } from './risk.ts';
 import { onlyPub } from './puberty.ts';
 import { conds } from './health.ts';
@@ -29,7 +29,9 @@ import { dropDetail, impactLabel, reliefLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 import { ready as hearReady, setWeights } from './hear.ts';
-import { SOS, careFix, faultNet, careHtml, careOf, helpLink, tidy, safety } from './care.ts';
+import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
+import { afraid, everyCalm, everySaid, injWord, type EveryId } from './everyday.ts';
+import { first } from './steps.ts';
 import { MYFAULT } from './signs.ts';
 import { iudAsk, threadsSaid } from './iud.ts';
 import { bornAsk, lateTaken } from './bornsay.ts';
@@ -482,6 +484,47 @@ export function planDate(q: string): { date?: string; title: string } {
 const tidyPlan = (q: string) => remLabel(q.replace(/^\s*(?:j['’]ai|i have|i['’]ve got|tengo|tenho|ich habe|ho)\s+(?:un |une |an? |una? |um |einen? )?/i, '').replace(/\s+([,.])/g, '$1').replace(/[,\s]+$/, '').replace(/\s+/g, ' ').trim());
 const planCard = (q: string) => ans(t('Un rendez-vous à venir ?'), t('Ajoute-le à tes rappels : il s\'affichera dans le calendrier et sur l\'accueil.'), `<button class="btn soft" data-a="say-plan" style="margin-top:10px">${icon('plus', 18)} ${t('Ajouter à mes rappels')}</button>`);
 
+/* ---------- Le quotidien (0.133) ---------- */
+/** Mots qui mènent à une réponse déjà écrite, dans chaque langue. */
+const STAINW: Record<string, string> = { fr: 'tache de sang pantalon', en: 'blood stain on my trousers clothes', es: 'mancha de sangre en la ropa pantalon', pt: 'mancha de sangue na roupa calca', de: 'blutfleck auf der hose kleidung', it: 'macchia di sangue sui vestiti pantaloni' };
+const written = (arts: string[], w: string): Rep | null => { const xs = ((content()?.answers || []) as Rep[]).filter((x) => arts.includes(x.art)); return answerTo(w, xs) || null; };
+const acts = (...xs: string[]) => `<div class="chips" style="margin-top:10px;align-items:center;gap:8px 14px">${xs.join('')}</div>`;
+const repCard = (r: Rep | null, extra = '') => (r ? ans(esc(r.q), mdLine(r.a), extra + acts(artChip(r.art))) : '');
+const artChip = (id: string) => (id && articleTitle(id) ? `<button class="chip wrapc" data-a="art-open" data-page="${id}">${icon('book', 18)} ${esc(articleTitle(id))}</button>` : '');
+/** Une phrase du quotidien, sa réponse. L'aide de la fiche reste avec elle : au-dessus si elle est sûre, en dessous si elle est seulement possible. */
+function everyCard(id: EveryId, q: string): string {
+  const p = S.state.profile, T = today(), y = getAge(S.state, T) ?? 99, next = injNext(p), mine = go(t('Ma contraception'), 'data-sheet="contra"');
+  if (id === 'method' && ['none', 'condom', 'other_nh'].includes(p.contra)) return ans(t('Commencer une contraception'), t('Une sage-femme, un ou une médecin ou un centre de santé sexuelle peut t\'aider à choisir et à la commencer. Préservatif en attendant. Une fois en place, choisis-la dans Nacre.'), acts(mine, artChip('contraception')));
+  if (id === 'method') return ans(t('Changer de contraception'), t('Garde celle d\'aujourd\'hui jusqu\'au rendez-vous : une sage-femme, un ou une médecin ou un centre de santé sexuelle t\'aide à passer de l\'une à l\'autre sans jour sans protection. Une fois la nouvelle en place, choisis-la dans Nacre.'), acts(mine, artChip('contraception')));
+  if (id === 'sti') return repCard(written(['sti'], STIW[getLang()] || STIW.fr));
+  if (id === 'med') return repCard(written(['painrelief'], MEDSW[getLang()] || MEDSW.fr), y < 16 ? `<p style="margin:8px 0 0">${t('Avant 16 ans, demande d\'abord à un adulte.')}</p>` : '');
+  if (id === 'stop') return repCard(written(['c_stop'], STOPSAY[getLang()] || STOPSAY.fr));
+  if (id === 'leak') return repCard(written(['protections'], STAINW[getLang()] || STAINW.fr));
+  if (id === 'injDone') return p.contraDate === T ? ans(t('C\'est déjà noté'), next ? t('La prochaine : le {d}.', { d: fmtDM(next) }) : t('Rien à ajouter.')) : ans(t('Noter cette injection ?'), t('Nacre compte la suivante à partir d\'aujourd\'hui.'), `<div class="chips" style="margin-top:10px"><button class="chip" data-a="inj-done">${icon('check', 16)} ${t('Faite aujourd\'hui')}</button><button class="link" data-a="open" data-sheet="contra">${t('Un autre jour')}</button></div>`);
+  if (id === 'injNext' || id === 'injLate') {
+    if (!next) return ans(t('Date de ta dernière injection ?'), t('Ajoute-la, et Nacre te dira quand est la prochaine.') + (id === 'injLate' ? ' ' + t('En attendant, utilise un préservatif et demande conseil en pharmacie ou à la personne qui te suit.') : ''), mine);
+    const late = diff(next, T);
+    if (late <= 0) return ans(late === 0 ? t('Prochaine injection : c\'est aujourd\'hui.') : t('Prochaine injection le {d}', { d: fmtDM(next) }), id === 'injLate' ? t('D\'après la date notée, tu n\'es pas en retard. Si cette date est fausse, corrige-la.') : t('Prends rendez-vous un peu avant : elle se fait à la date prévue, ou un peu plus tôt.'), mine);
+    if (late <= 7) return ans(t('Elle était prévue le {d}', { d: fmtDM(next) }), t('Fais-la dès que possible. Au-delà d\'une semaine de retard, la protection peut ne plus être assurée.'), mine);
+    return ans(t('Elle était prévue le {d}', { d: fmtDM(next) }), t('La protection peut ne plus être assurée : préservatif, et prends rendez-vous dès aujourd\'hui. Un rapport sans préservatif ces 5 derniers jours ? Une contraception d\'urgence est peut-être utile.'), acts(go(t('Voir quoi faire'), 'data-sheet="urgent" data-what="other"'), mine));
+  }
+  if (id === 'injBack') return ans(t('Après l\'arrêt de l\'injection'), t('Le retour des règles peut prendre un an, parfois plus. Une grossesse reste possible avant : si tu n\'en veux pas, prévois une autre contraception dès la date de l\'injection suivante.'), acts(artChip('c_injection')));
+  if (id === 'parent') return ans(t('En parler à un parent'), t('Une phrase courte suffit, et tu peux aussi l\'écrire dans un message. Si c\'est pour tes règles : « J\'ai eu mes règles, tu peux m\'aider ? » Une autre personne de confiance ou l\'infirmerie peut aussi t\'écouter.'), first() ? acts(`<button class="chip wrapc" data-a="open" data-sheet="first" data-tab="say">${icon('note', 18)} ${t('Des messages tout prêts')}</button>`) : '');
+  if (id === 'hide') return ans(t('Garder Nacre pour toi'), t('Il faut connaître le code pour ouvrir Nacre, même si ton téléphone est déverrouillé. Le mode discret change le nom affiché et les notifications.'), `<div class="chips" style="margin-top:10px"><button class="chip" data-a="open" data-sheet="pin">${icon('lock', 16)} ${t('Code de verrouillage')}</button><button class="chip" data-a="every-discreet">${icon('eye', 16)} ${t('Mode discret')}</button></div>`);
+  if (id === 'pairTest') return ans(t('Un bilan pour les deux'), t('Rien ne dit qu\'il y a un problème. Un bilan pour les deux partenaires permet de comprendre et de ne pas perdre de temps.'), /(?<![a-z])(?:femme|copine|conjointe|compagne|wife|girlfriend|esposa|parceira|partnerin|frau|moglie|compagna)(?![a-z])/.test(plainQ(q)) ? acts(artChip('fertilitycheck')) : acts(artChip('malefertility')));
+  return ans(t('En parler à deux'), t('Choisis un moment calme, et commence par ce que tu ressens plutôt que par le calendrier. Tu peux aussi lui envoyer ce que tu choisis de Nacre.'), acts(go(t('Partager avec un ou une partenaire'), 'data-sheet="partner"'), artChip('infertmind')));
+}
+const STOPSAY: Record<string, string> = { fr: 'arreter la pilule', en: 'stop taking the pill', es: 'dejar la pildora', pt: 'parar a pilula', de: 'pille absetzen', it: 'smettere la pillola' };
+const STIW: Record<string, string> = { fr: 'depistage ist', en: 'sti test', es: 'prueba its', pt: 'teste ist', de: 'sti test', it: 'test ist' };
+const MEDSW: Record<string, string> = { fr: 'medicament ibuprofene paracetamol regles', en: 'medicine ibuprofen paracetamol period pain', es: 'medicamento ibuprofeno paracetamol regla', pt: 'remedio ibuprofeno paracetamol menstruacao', de: 'medikament ibuprofen paracetamol periode', it: 'medicinale ibuprofene paracetamolo ciclo' };
+/** Arrêter une méthode : la réponse existe déjà, elle garde la place. */
+const STOPW = /(?<![a-z])(?:arreter|stop|dejar|quitar|quitarme|parar|tirar|absetzen|aufhoren|entfernen|smettere|togliere|retirer|enlever|removed|out)(?![a-z])/;
+function everyBody(id: EveryId, q: string, care: string): string {
+  const calm = everyCalm(q), card = everyCard(id, q); if (!card) return '';
+  return (calm ? care + card : card + care) + (id === 'sti' && afraid(q) && !/tel:/.test(care) ? netLine('v') : safety(q, care, ['parent', 'hide', 'leak'].includes(id), calm ? '-' : ''));
+}
+on('every-discreet', () => { closeSheet(); S.tab = 'settings'; render(); });
+
 /* ---------- La fiche ---------- */
 /** Exemples : ce sont de vraies phrases, comprises dans chaque langue (tests/say.js). */
 export const EXAMPLES = () => [t('Grosses crampes et mal de tête hier'), t('Règles abondantes depuis hier'), t('Quand arrivent mes prochaines règles ?'), t('Est-ce que j\'aurai mes règles à Noël ?'), t('Combien de fois ai-je eu mal à la tête ?')];
@@ -504,6 +547,7 @@ sheetView('say', (sh) => {
   else {
     // « Ma plaquette commencée en retard » ne parle pas du retard des règles.
     const said0 = read(q), said = said0.ask && ['late', 'next', 'last'].includes(said0.ask.k) && /(?<![a-z])(?:plaquettes?|blister|cartelas?|packung|pill pack|(?:my|the|new|next) pack)(?![a-z])/.test(plainQ(q)) && !/(?<![a-z])(?:regles?|period|periods|regla|menstrua\w*|periode|mestru\w*|ciclo)(?![a-z])/.test(plainQ(q)) ? { ...said0, ask: null } : said0, off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q) || backCard(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), iud = pq || pub || self ? null : iudAsk(q, said.question), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn);
+    const ev0 = pq || pub || self || iud || S.a.ptest || everySaid(q) === 'dry' ? null : everySaid(q), ends = ev0 === 'method' && STOPW.test(plainQ(q)), evBody = ev0 ? everyBody(ends ? (injWord(q) ? 'injBack' : 'stop') : ev0, q, care) : '';
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -538,7 +582,7 @@ sheetView('say', (sh) => {
     const mineRisk = said.question ? riskAsk(q) : '';
     // Un traitement noté dans la phrase : le cocher, ou quoi faire en cas d'oubli.
     const treated = !care && !pq && !rem && !self ? treatAsk(q, said.question) : '';
-    body = self ? self : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
+    body = self ? self : evBody ? evBody : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

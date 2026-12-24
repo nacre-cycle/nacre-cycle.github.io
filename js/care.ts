@@ -8,11 +8,13 @@ import { someone } from './answers.ts';
 import { IUD_FEVER, isIud } from './alerts.ts';
 import { IUDW } from './iud.ts';
 import { daySigns, tellSaid, tight } from './pregsay.ts';
+import { everyCalm, everySaid } from './everyday.ts';
+import { injNext } from './when.ts';
 import { S, on, render } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { getAge, isTeen } from './cycles.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn } from './i18n.ts';
+import { fmtDM, getLang, t, tn } from './i18n.ts';
 import { telBtns } from './tel.ts';
 import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
@@ -128,7 +130,7 @@ const named = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/
 const distressSure = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), x = noThreat(f); return NOLIFE.test(f) || RULES[0][1].test(x) || !!MORE.distress?.test(x) || !!MORE2.distress?.test(x) || distress(f); };
 const sure = (q: string) => { const e = ear(q); return named(q) || (!!harm(plain(q).replace(IDIOMS, ' ').replace(KIDPLAY, ' ').replace(NOTPERSON, ' ').replace(/ +/g, ' ').trim()) && (!e || e.v >= SURE)); };
 export function careOf(q: string): Care[] {
-  const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), own = noThreat(f), said = unharmed(q) ? '' : f, people = said.replace(KIDPLAY, ' ').replace(NOTPERSON, ' '), e = ear(q), loud = e && e[most(e)] >= (f.split(' ').length < 3 ? 0.85 : most(e) === 'd' ? 0.5 : LOUD) && !(most(e) === 'd' && stopPill(q)) && !(most(e) === 'u' && gutPill(q)) ? most(e) : '' /* un ou deux mots seuls (« poitrine sensible ») disent peu */, out = RULES.filter(([k, r]) => { const x = k === 'distress' ? own : k === 'violence' ? people : f; return r.test(x) || MORE[k]?.test(x) || MORE2[k]?.test(x) || (k === 'distress' && (distress(f) || loud === 'd')) || (k === 'violence' && (violence(said.replace(KIDPLAY, ' ')) || byPerson(YETHARM, f) || byPerson(THROWN, people) || loud === 'v' || (!!harm(people) && (!e || e.v >= SURE || harm(people) === 'custom')))); }).map(([k]) => k);
+  const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), own = noThreat(f), said = unharmed(q) ? '' : f, people = said.replace(KIDPLAY, ' ').replace(NOTPERSON, ' '), e = ear(q), loud = e && e[most(e)] >= (f.split(' ').length < 3 ? 0.85 : most(e) === 'd' ? 0.5 : LOUD) && !(most(e) === 'd' && stopPill(q)) && !(most(e) === 'u' && gutPill(q)) && !everyCalm(q) ? most(e) : '' /* un ou deux mots seuls (« poitrine sensible ») disent peu */, out = RULES.filter(([k, r]) => { const x = k === 'distress' ? own : k === 'violence' ? people : f; return r.test(x) || MORE[k]?.test(x) || MORE2[k]?.test(x) || (k === 'distress' && (distress(f) || loud === 'd')) || (k === 'violence' && (violence(said.replace(KIDPLAY, ' ')) || byPerson(YETHARM, f) || byPerson(THROWN, people) || loud === 'v' || (!!harm(people) && (!e || e.v >= SURE || harm(people) === 'custom')))); }).map(([k]) => k);
   // « Ça n'arrête pas de saigner », « jamais autant saigné » : une urgence, sans attendre l'avis du calcul (le nez et la prise de sang mis à part).
   { const b = f.replace(NOTBLEED, ' '), blood = BLEED.test(b) || /(?<![a-z])(?:blut|bled|geblutet)/.test(b) || (NEVERSO.test(b) && CLOTS.test(b));
     const strange = WONTSTOP.test(b.replace(OTHERSTOP, ' ')) || NONSTOP.test(b) || /(?<![a-z])(?:bleeding|blood|saigne|sang) (?:[a-z]+ ){0,2}(?:a ton|tons|loads|des tonnes)(?![a-z])/.test(b) || LIKETHIS.test(b) || moreBlood(q) || BEDBLOOD(b) || (NEVERSO.test(b) && !/(?<![a-z])(?:autant|tant[oa]) (?:que|de(?! (?:sang|caillots?|ma vie|toute ma vie))|como|quanto|di(?! (?:quel )?sangue))(?![a-z])/.test(b));
@@ -138,7 +140,7 @@ export function careOf(q: string): Care[] {
   // « Je ne suis plus enceinte » après une naissance, ou en question, n'annonce pas une perte ; le reste de la phrase, si.
   const notNow = /[?¿]/.test(q) || (S.state.profile.mode !== 'pregnancy' && (!!S.state.profile.birth || BORN.test(f)));
   if (!out.includes('loss') && LOSSWORDS.test(notNow ? f.replace(NOTPREGNOW, ' ') : f)) out.push('loss');
-  if (MORE.stopped!.test(f)) out.push('stopped');
+  if (MORE.stopped!.test(f) || everySaid(q) === 'dry') out.push('stopped');
   else if (MORE.ended!.test(f) || WENTOFF.test(f)) out.push('ended');
   if (ECTAKEN.test(f)) return out.filter((k) => k !== 'pill' && !(k === 'risk' && !/(?<![a-z])(?:capote|preservatif|condom|condon|camisinha|kondom|preservativo|unprotected|sans protection|non protege|sin proteccion|sem protecao|ungeschutzt|non protett\w*)(?![a-z])/.test(f)));
   return out.includes('loss') ? out.filter((k) => k !== 'preg') : out;
@@ -356,7 +358,7 @@ const IUDBELLY = /(?<![a-z])(?:ventre|abdom\w*|uterus|pelvi\w*|crampes?|ovaires?
 /** Les réponses, avant tout le reste. Ce qui peut être noté reste proposé dessous. */
 /** `calm` : la phrase est une question connue, mot pour mot. Ce que le calcul croit entendre sans en être sûr ne s'affiche pas ; tout le reste, oui. `noSos` : la question elle-même, et sa réponse ne parle d'aucune urgence (« peut-on aller aux toilettes avec un tampon ? »). */
 export function careHtml(q: string, said: Said, calm = false, noSos = false): string {
-  const tell = !sure(q) && tellSaid(q); // « quand annoncer ma grossesse à mon travail ? » : entendu par le calcul seulement ; la ligne discrète remplace la grande carte, les numéros restent
+  const tell = !sure(q) && (tellSaid(q) || everySaid(q) === 'pairTalk'); // « quand annoncer ma grossesse à mon travail ? » : entendu par le calcul seulement ; la ligne discrète remplace la grande carte, les numéros restent
   const c = careOf(q).filter((k) => !calm || (k === 'urgent' ? !noSos : true)).filter((k) => !calm || !((k === 'distress' && !distressSure(q)) || (k === 'violence' && !sure(q)))), mode = S.state.profile.mode, has = (k: Care) => c.includes(k);
   const wants = mode === 'conception' || mode === 'pregnancy';
   let out = '';
@@ -428,7 +430,10 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   if (has('preg') && mode !== 'pregnancy' && !pregBleed && !pregSign && !hoped && !asksPreg) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
   if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
-  if (has('stopped') && mode !== 'pregnancy' && !came && !AFTERYEAR(f)) {
+  if (has('stopped') && everySaid(q) === 'dry') {
+    const p = S.state.profile, nx = injNext(p), lateInj = !!nx && diff(nx, today()) > 7;
+    out += card('info', t('Pas de règles avec ta contraception'), t('C\'est fréquent, et sans danger : le sang ne s\'accumule pas. Après un oubli, un retard ou au moindre doute, fais un test de grossesse. S\'il est positif, ou si tu as mal au ventre, consulte sans attendre.') + (lateInj ? ' ' + t('Ton injection était prévue le {d} : si elle n\'est pas faite, le doute est permis.', { d: fmtDM(nx) }) : ''), (lateInj ? link(t('Voir quoi faire'), 'data-sheet="urgent" data-what="other"') : '') + art(t('Causes possibles'), 'late'));
+  } else if (has('stopped') && mode !== 'pregnancy' && !came && !AFTERYEAR(f)) {
     // Des règles sont déjà notées : dire depuis quand, au lieu de demander de les ajouter. Avant 18 ans, dire aussi que c'est courant (0.130).
     const since0 = S.a?.kind === 'normal' && S.a.lastStart ? S.a.daysSinceLast : null, teen = isTeen(S.state, today());
     out += since0 && since0 >= 21 ? card('info', tn(since0, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles'), teen ? t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.') : t('Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + (teen ? link(t('Mes premières règles'), 'data-sheet="first"') : '') + art(t('Causes possibles'), 'late'))
@@ -449,7 +454,7 @@ function softLine(q: string, reply = ''): string {
   if (reply && (k !== 'u' || reply === '-' || SOS.test(reply))) return '';
   return netLine(k);
 }
-function netLine(k: 'v' | 'd' | 'u'): string {
+export function netLine(k: 'v' | 'd' | 'u'): string {
   const nums = (k === 'u' ? [...telBtns().matchAll(/tel:(\d+)/g)].map((m) => [m[1], m[1]]) : (LINES[getLang()] || LINES.fr)[k].map(([n]) => [n, SHOWN[n] || n]));
   const text = k === 'v' ? t('Si quelqu\'un te force, te fait du mal ou te fait peur : des personnes formées t\'écoutent, de façon confidentielle.') : k === 'd' ? t('Si ça ne va vraiment pas, tu peux parler à quelqu\'un maintenant, sans avoir à te justifier.') : t('Si tu saignes beaucoup, si la douleur est très forte ou si tu te sens partir : appelle maintenant.');
   return `<section class="card glass say-net say-soft"><p class="muted" style="margin:0 0 10px">${text}</p><div class="chips">${nums.map(([n, l]) => `<a class="chip" href="tel:${n}" aria-label="${t('Appeler le {n}', { n: l })}">${icon('phone', 15)} ${l}</a>`).join('')}</div></section>`;

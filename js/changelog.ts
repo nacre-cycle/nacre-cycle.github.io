@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.133', [
+    t('« Dis-le » répond à des phrases de tous les jours : changer de contraception, dépistage, injection, une fuite, un médicament, en parler à un parent ou à deux, mettre un code.'),
+    t('Plus de règles sous contraception : « Dis-le » explique, au lieu d\'inquiéter.'),
+  ]],
   ['0.132', [
     t('Injection : l\'accueil demande la date si elle manque, « Faite aujourd\'hui » se note en un appui, et un retard est pris au sérieux.'),
     t('Rapport à risque avec un implant ou un stérilet en place : l\'app le dit, et le dépistage passe devant.'),

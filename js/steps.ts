@@ -54,7 +54,7 @@ on('ls-go', (el) => replaceSheet({ type: 'loss', i: Number(el.dataset.v) }));
 
 /* ---------- Mes premières règles ---------- */
 interface First { ok: [string, string][]; talk: [string, string, string][]; words: [string, string][]; say: Msg[]; how: [string, string][] }
-const first = (): First | null => content()?.first || null;
+export const first = (): First | null => content()?.first || null;
 /** Proposé d'office avant 15 ans ; ensuite, toujours trouvable par la recherche. */
 export const young = () => { const y = getAge(S.state, today()), p = S.state.profile; return y !== null && y < 16 && p.mode === 'standard' && !p.birth && !p.loss && !S.a?.lossAt && !S.a?.ptest; };
 export function firstCard(): string {

@@ -54,6 +54,8 @@ const IUDSAY: Record<string, string> = { fr: 'sterilet', en: 'coil', es: 'diu', 
 export const threadsSaid = (q: string): string => { const f = plainQ(q); return isIud(S.state.profile.contra) && !IUDW.test(f) && THREAD.test(f) && FEEL.test(f) && NONE.test(f) ? q.replace(/[?!.\s]+$/, '') + ' ' + IUDSAY[getLang()] : q; };
 const NOTHREAD: Record<string, string> = { fr: 'je ne sens plus les fils sterilet', en: 'can t feel the threads coil', es: 'no noto los hilos diu', pt: 'nao sinto os fios diu', de: 'spure nicht faden spirale', it: 'non sento i fili spirale' };
 const NOBLEED: Record<string, string> = { fr: 'pas de regles sterilet', en: 'no periods coil', es: 'no tengo la regla diu', pt: 'nao menstruo diu', de: 'keine periode ausgeblieben spirale', it: 'non ho le mestruazioni spirale' };
+/** Sous une contraception sans cycle, l'absence de règles est attendue (0.133). Une injection en retard, elle, laisse un doute. */
+export const noBleedNow = (): boolean => S.a?.kind === 'suppressed' && S.state.profile.mode !== 'hormone' && S.state.profile.contra !== 'copper';
 /** La question toute prête à chercher à la place, ou une réponse écrite avec les dates du profil. */
 export function iudAsk(q: string, question = false): { ask?: string; title?: string; text?: string; btn?: string; art?: string; /** Montrée seulement si aucune aide urgente ne l'est. */ calm?: boolean; /** Rien d'autre à craindre dans la phrase : pas de ligne de doute en dessous. */ sure?: boolean } | null {
   const p = S.state.profile, f = plainQ(q); if (p.mode === 'pregnancy' || S.a.ptest || !calm(f)) return null;
