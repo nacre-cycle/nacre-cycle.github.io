@@ -3917,5 +3917,11 @@ const d: Record<string, string> = {
   "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriose angegeben: Nacre erklärt die Anzeichen nicht mehr noch einmal, sondern hilft bei den nächsten Schritten.",
   "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Zeig sie der Person, die dich betreut: Sie helfen, deine Behandlung anzupassen.",
   "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Deine Schmerzen sind echt. Fakten helfen: an welchen Tagen, wie stark, was du nicht tun konntest. Du kannst auch eine zweite Meinung einholen.",
+  "Stérilet : enlever le sien, un retard, une grossesse possible, un rapport sans préservatif, chaque question a sa réponse.": "Spirale: entfernen lassen, eine Verspätung, eine mögliche Schwangerschaft, Sex ohne Kondom, jede Frage hat ihre Antwort.",
+  "Injection arrêtée : Nacre ne compte plus dessus une fois son intervalle passé.": "Spritze abgesetzt: Nacre rechnet nicht mehr mit ihr, sobald ihr Intervall vorbei ist.",
+  "Une personne formée peut le retirer à tout moment, si tu le souhaites. Ne le retire pas toi-même. Une grossesse est possible aussitôt après. Si tu n'en veux pas, utilise un préservatif dès 7 jours avant, ou commence une autre méthode.": "Eine geschulte Fachperson kann sie jederzeit entfernen, wenn du möchtest. Zieh sie nicht selbst heraus. Eine Schwangerschaft ist gleich danach möglich. Wenn du das nicht willst, nimm ab 7 Tage vorher Kondome oder beginne eine andere Methode.",
+  "Enceinte avec un stérilet ?": "Schwanger mit Spirale?",
+  "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "Mit einer Spirale ist eine Schwangerschaft selten, aber möglich: Mach einen Test. Ist er positiv oder hast du Bauchschmerzen, hol dir noch am selben Tag ärztlichen Rat.",
+  "Enlever un stérilet": "Eine Spirale entfernen lassen",
 };
 export default d;

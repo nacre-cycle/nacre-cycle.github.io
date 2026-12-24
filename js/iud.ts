@@ -3,7 +3,7 @@ import { S } from './app.ts';
 import { today, addDays } from './core.ts';
 import { t, getLang, fmtShort } from './i18n.ts';
 import { smallWord, plainQ } from './answers.ts';
-import { isIud } from './alerts.ts';
+import { isIud, IUD_LATE } from './alerts.ts';
 import type { State } from './model.ts';
 
 const DEVICE = (c?: string) => isIud(c) || c === 'implant';
@@ -27,6 +27,38 @@ const EVERYDAY = /(?<![a-z])(?:pas|aucune?|no|not|without|ni|ningun|nenhum|nem|k
 const TWO = /(?<![a-z])(?:aujourd hui|hier|avant|today|yesterday|before|earlier|hoy|ayer|antes|hoje|ontem|heute|gestern|vorher|oggi|ieri|prima|but|mais|pero|mas|aber|et|and|und|(?<!\d )(?:days?|jours?|dias?|tagen?|giorn[oi]))(?![a-z])/;
 const dry = (f: string) => NOBLD.test(f) && !TWO.test(f) && !(getLang() === 'es' && / y /.test(f)) && !(getLang() === 'it' && / (?:ma|e) /.test(f)) && !(getLang() === 'pt' && / e /.test(f)) && !WITHOUT.test(f) && !EVERYDAY.test(f) && !BLEEDW.test(f.replace(new RegExp(NOBLD.source, 'g'), ' '));
 const NONE = /(?<![a-z])(?:can t|cant|cannot|don t|dont|pas|plus|rien|aucune?|sans|jamais|no|not|none|nothing|without|haven|hasn|didn|never|sin|nada|ningun[a]?|nunca|sem|nenhum[a]?|nao|kein[a-z]*|nicht|nichts|ohne|nie|nessun[a]?|niente|senza|non|mai)(?![a-z])/;
+/* ---------- Enlever son stérilet (0.146) ---------- */
+const OUT: Record<string, string> = { fr: 'enlev\\w*|retir\\w*|oter', en: 'remov\\w*|taken out|take (?:out|it out|my (?:iud|coil) out)|pull (?:it|my (?:iud|coil)) out', es: 'quit\\w*|sac\\w*|retir\\w*', pt: 'tir\\w*|retir\\w*|remov\\w*', de: 'entfern\\w*|rausnehmen|herausnehmen|ziehen|rausziehen|gezogen', it: 'tog\\w*|rimuov\\w*|levar\\w*|rimozione' };
+const OUTW: Record<string, string> = {
+  fr: 'je j peux puis peut est ce que qu se passe possible de d me le l faire enlever enleve retirer retire oter retrait sterilet diu mirena kyleena jaydess mon ma la un du cuivre hormonal moi meme toute tout seule seul pense a veux voudrais aimerais envie songe penser y bientot comment ca quand t apres si mal douloureux chez une gyneco medecin dois faut avoir pour bebe enfant',
+  en: 'can i could do how should want would like to d m am thinking about of remove take out get getting have having my the it coil iud mirena kyleena copper hormonal myself removed removing removal taken pull by does hurt what happens when after if who painful is a baby for soon it s',
+  es: 'puedo puede se me lo quitar quitarme quitarmelo quitarse quito sacar sacarme sacarmelo sacarse retirar retiren diu el mi un de cobre hormonal mirena yo sola solo mismo misma estoy pensando en pienso quiero quisiera gustaria como duele que pasa cuando si al despues quien tengo para tener bebe hijo',
+  pt: 'posso pode se me o tirar tiro retirar retiro remover diu meu um de cobre hormonal mirena eu sozinha sozinho mesma mesmo estou pensando em penso quero queria gostaria como doi que acontece quando depois quem tenho para ter bebe filho a',
+  de: 'kann ich man die meine der meiner spirale kupferspirale hormonspirale diu mirena selbst selber allein alleine entfernen entfernt rausnehmen herausnehmen rausziehen ziehen gezogen lassen will mochte wurde gern denke daran zu tut weh es was passiert wenn nach wie wer mir das bald werden wird baby fur ein',
+  it: 'posso puo si me la togliere togliermi togliermela toglierla toglie tolgo rimuovere rimuovo rimozione levare levarla levarmela spirale iud diu mirena la mia il mio di rame ormonale da sola solo sto pensando penso voglio vorrei come male cosa succede quando se dopo chi devo per avere un bambino a',
+};
+/** « ¿Me lo quito? » : sans le mot stérilet, seulement avec un stérilet dans le profil, et ces phrases-là entières. */
+const OUTME: Record<string, string> = { fr: 'je (?:me|peux me|peux m|vais me|vais m) (?:l enleve|l enlever|le retire|le retirer)(?: moi meme)?', en: '(?:can|should|could) i (?:remove it|take it out|pull it out)(?: myself)?', es: '(?:puedo quitarmelo|me lo puedo quitar|me lo quito|me lo saco|puedo sacarmelo|me lo puedo sacar)(?: yo)?(?: sol[ao]| mism[ao])?', pt: '(?:posso tirar ele|posso tirar|eu tiro)(?: sozinh[ao]| eu mesm[ao])', de: 'kann ich sie (?:selbst|selber) (?:entfernen|rausziehen|herausziehen|ziehen)', it: '(?:posso togliermela|me la tolgo|posso togliermelo)(?: da sol[ao])?' };
+/** « Puis-je enlever mon stérilet ? », « je pense à l'enlever » : TOUTE la phrase est faite de ces mots. « Quitarme » seul ne suffit jamais (« quitarme la vida »), et une autre personne (« il veut que je l'enlève ») n'y est pas. */
+export function removeSaid(q: string): boolean {
+  const l = OUT[getLang()] ? getLang() : 'fr', f = plainQ(q).trim(); if (isIud(S.state.profile.contra) && new RegExp(`^(?:${OUTME[l]})$`).test(f)) return true;
+  if (!IUDW.test(f) || !new RegExp(`(?<![a-z])(?:${OUT[l]})(?![a-z])`).test(f)) return false;
+  // « On », « il », « fait » seulement dans « quand on enlève », « que se passe-t-il », « ça fait mal » : « il me fait enlever mon stérilet » est une contrainte.
+  if (/(?<![a-z])(?:man will|will man|wer will|wollen|he|they|ele|er|lui|el me)(?![a-z])/.test(f)) return false;
+  const g = f.replace(/(?<![a-z])(?:que se passe t il|qu est ce qui se passe|(?:quand|si|peut|qu) on|on (?:peut|enleve|retire)|(?:ca )?fait mal|fa male|(?:une |la )?sage femme)(?![a-z])/g, ' ').trim(), ok = new Set(OUTW[l].split(' ')); return g.split(/ +/).every((w) => ok.has(w));
+}
+/** Un stérilet ou un implant posé, dans ses dates, et assez tôt avant ce jour-là (une semaine s'il est hormonal). Cinq jours de plus : la date du rapport n'est pas toujours dite. */
+export const devicePlaced = (p: State['profile'], d: string): boolean => { const end = deviceEnd(p); return !!end && d < end && !!p.contraDate && addDays(p.contraDate, p.contra === 'copper' ? 6 : 12) <= d; };
+const HELD: Record<string, string> = {
+  fr: 'j ai eu un une des rapport rapports relation relations sexuel sexuels sexuelle sexuelles sexe couche fait l amour sans preservatif capote protection non protege proteges protegee pas de mis le la a craque casse dechire glisse avec quelqu inconnu inconnue nouveau mec gars homme garcon copain partenaire mon hier avant aujourd hui cette nuit ce matin soir week end dernier et samedi dimanche vendredi',
+  en: 'i had have we unprotected sex without a no condom the broke split slipped off with someone new guy man boy stranger my partner boyfriend yesterday today last night this morning weekend saturday sunday friday and on didn t use',
+  es: 'he tenido tuve tuvimos hemos relaciones relacion sexo sexual sexuales sin condon preservativo proteccion con un una chico hombre nuevo desconocido mi pareja novio ayer hoy anoche anteayer esta noche manana el se rompio ha roto y la fin de semana sabado domingo viernes',
+  pt: 'tive tivemos relacao relacoes sexo sexual sexuais sem camisinha preservativo protecao com um uma cara homem novo desconhecido meu parceiro namorado ontem hoje a noite anteontem esta manha estourou rasgou e o fim de semana sabado domingo sexta',
+  de: 'ich hatte wir hatten habe sex ungeschutzten ungeschutzter ohne kondom verhutung mit einem einer neuen mann fremden meinem partner freund gestern heute nacht letzte morgen vorgestern gerissen geplatzt das ist und am wochenende samstag sonntag freitag geschlafen',
+  it: 'ho avuto abbiamo rapporto rapporti sesso sessuale sessuali senza preservativo protezione non protetto protetti con un una ragazzo uomo nuovo sconosciuto il mio partner ieri oggi notte stanotte stamattina scorsa sera si e rotto la fine settimana sabato domenica venerdi',
+};
+/** « Rapport sans préservatif hier », et rien d'autre. Un mot de plus (une pilule oubliée, les fils, un médicament, une autre personne, une contrainte), et la contraception d'urgence garde sa place. */
+export const heldSaid = (q: string): boolean => { const ok = new Set((HELD[getLang()] || HELD.fr).split(' ')); return plainQ(q).trim().split(' ').every((w) => ok.has(w)); };
 const POSED = /(?<![a-z])(?:pose|posee|poser|mis|mettre|fitted|inserted|put in|puesto|pusieron|colocado|colocaron|colocaram|colocou|coloquei|eingesetzt|gesetzt|bekommen|gelegt|inserit[oa]|mess[oa])(?![a-z])/;
 /** Rien que des mots sans danger : au moindre autre mot, les réponses habituelles gardent la main. */
 const CALM = new Set(('sterilet sterilets diu mirena kyleena jaydess iud ius coil dispositivo intrauterino espiral t cobre spirale kupferspirale hormonspirale kupferkette rame implant implants limplant dimplant nexplanon implante implantat hormonstabchen impianto hormonal hormonale hormonell hormonelle ormonale cuivre copper kupfer '
@@ -58,9 +90,12 @@ const NOBLEED: Record<string, string> = { fr: 'pas de regles sterilet', en: 'no 
 export const noBleedNow = (): boolean => S.a?.kind === 'suppressed' && S.state.profile.mode !== 'hormone' && S.state.profile.contra !== 'copper';
 /** La question toute prête à chercher à la place, ou une réponse écrite avec les dates du profil. */
 export function iudAsk(q: string, question = false): { ask?: string; title?: string; text?: string; btn?: string; art?: string; /** Montrée seulement si aucune aide urgente ne l'est. */ calm?: boolean; /** Rien d'autre à craindre dans la phrase : pas de ligne de doute en dessous. */ sure?: boolean } | null {
-  const p = S.state.profile, f = plainQ(q); if (p.mode === 'pregnancy' || S.a.ptest || !calm(f)) return null;
+  const p = S.state.profile, f = plainQ(q); if (p.mode === 'pregnancy' || S.a.ptest) return null;
+  if (removeSaid(q) && !(WHENQ.test(f) && !/(?<![a-z])(?:passe|happens|pasa|acontece|passiert|succede)(?![a-z])/.test(f))) return { sure: true, title: t('Enlever un stérilet'), text: t('Une personne formée peut le retirer à tout moment, si tu le souhaites. Ne le retire pas toi-même. Une grossesse est possible aussitôt après. Si tu n\'en veux pas, utilise un préservatif dès 7 jours avant, ou commence une autre méthode.'), art: p.contra === 'hiud' ? 'c_hiud' : 'c_copper' };
+  if (!calm(f)) return null;
   const mine = p.contra === 'implant' ? IMPL.test(f) : isIud(p.contra) && IUDW.test(f);
   if (S.a.kind === 'suppressed' && p.mode !== 'hormone' && (question || /[?¿]/.test(q)) && PREGS.test(f) && dry(f)) return { ask: NOBLEED[getLang()], calm: true };
+  if (IUDW.test(f) && PREGS.test(f) && !BLEEDW.test(f) && (question || /[?¿]/.test(q)) && p.contra !== 'implant') return { calm: true, title: t('Enceinte avec un stérilet ?'), text: t(IUD_LATE), art: p.contra === 'hiud' ? 'c_hiud' : 'c_copper' };
   if (PREGS.test(f) || BLEEDW.test(f)) return null; // grossesse ou saignement : les réponses habituelles
   const sure = !NONE.test(f);
   if (p.contra === 'hiud' && /(?<![a-z])(?:ovul|eisprung)/.test(f)) return { sure, title: t('Ovulation et stérilet hormonal'), text: t('Souvent oui, surtout avec le temps : il agit d\'abord dans l\'utérus. Il reste efficace même si tu ovules. Nacre ne peut pas dire quand.'), art: 'c_hiud' };

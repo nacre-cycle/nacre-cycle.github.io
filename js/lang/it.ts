@@ -3917,5 +3917,11 @@ const d: Record<string, string> = {
   "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriosi indicata: Nacre non rispiega più i segni, aiuta a preparare il seguito.",
   "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Mostrali alla persona che ti segue: aiutano ad adattare la tua terapia.",
   "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Il tuo dolore è reale. I fatti aiutano: i giorni, la forza, ciò che non hai potuto fare. Puoi anche chiedere un altro parere.",
+  "Stérilet : enlever le sien, un retard, une grossesse possible, un rapport sans préservatif, chaque question a sa réponse.": "Spirale: toglierla, un ritardo, una possibile gravidanza, un rapporto senza preservativo, ogni domanda ha la sua risposta.",
+  "Injection arrêtée : Nacre ne compte plus dessus une fois son intervalle passé.": "Iniezione interrotta: Nacre non ci fa più affidamento una volta passato il suo intervallo.",
+  "Une personne formée peut le retirer à tout moment, si tu le souhaites. Ne le retire pas toi-même. Une grossesse est possible aussitôt après. Si tu n'en veux pas, utilise un préservatif dès 7 jours avant, ou commence une autre méthode.": "Una persona formata può toglierla in qualsiasi momento, se lo desideri. Non farlo per conto tuo. Una gravidanza è possibile subito dopo. Se non la vuoi, usa il preservativo da 7 giorni prima o inizia un altro metodo.",
+  "Enceinte avec un stérilet ?": "Gravidanza con una spirale?",
+  "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "Con una spirale una gravidanza è rara ma possibile: fai un test. Se è positivo, o se hai mal di pancia, chiedi un parere medico il giorno stesso.",
+  "Enlever un stérilet": "Togliere la spirale",
 };
 export default d;

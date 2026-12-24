@@ -3917,5 +3917,11 @@ const d: Record<string, string> = {
   "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriosis declared: Nacre no longer explains the signs again, it helps you prepare what comes next.",
   "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Show them to the person who follows your care: they help adjust your treatment.",
   "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Your pain is real. Facts help: the days, how strong it was, what you couldn't do. You can also ask for a second opinion.",
+  "Stérilet : enlever le sien, un retard, une grossesse possible, un rapport sans préservatif, chaque question a sa réponse.": "Coil: having yours removed, a late period, a possible pregnancy, sex without a condom, each question has its answer.",
+  "Injection arrêtée : Nacre ne compte plus dessus une fois son intervalle passé.": "Injection stopped: Nacre no longer relies on it once its interval has passed.",
+  "Une personne formée peut le retirer à tout moment, si tu le souhaites. Ne le retire pas toi-même. Une grossesse est possible aussitôt après. Si tu n'en veux pas, utilise un préservatif dès 7 jours avant, ou commence une autre méthode.": "A trained professional can remove it at any time, if you want. Don't remove it yourself. You can get pregnant straight afterwards. If you don't want to, use condoms from 7 days before, or start another method.",
+  "Enceinte avec un stérilet ?": "Pregnant with a coil?",
+  "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "With a coil, pregnancy is rare but possible: do a test. If it's positive, or if you have tummy pain, get medical advice the same day.",
+  "Enlever un stérilet": "Having a coil removed",
 };
 export default d;

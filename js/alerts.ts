@@ -50,6 +50,7 @@ const covered = (closed: string | undefined, key: string) => {
   const [a, f, p] = closed.split('|'), [b, g, q] = key.split('|');
   return p !== undefined && q !== undefined && a === b && +g <= +f && +q <= +p;
 };
+export const IUD_LATE = 'Avec un stérilet, une grossesse est rare mais possible : fais un test. S\'il est positif, ou si tu as mal au ventre, demande un avis le jour même.'; // NHS : « you think you might be pregnant » avec un stérilet demande un avis urgent
 export const isIud = (c?: string) => c === 'hiud' || c === 'copper';
 export const IUD_FEVER = 'Avec un stérilet, une fièvre et un mal de ventre, ou une fièvre peu après la pose, peuvent être le signe d\'une infection : demande un avis médical aujourd\'hui. Douleur très forte ou soudaine, malaise ou frissons : appelle le 15 ou le 112.';
 /** Fièvre et ventre douloureux (moyen ou fort) ces 3 derniers jours avec un stérilet, ou fièvre seule dans les 3 semaines après la pose : une infection est possible.
@@ -175,7 +176,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   // Retard : fin de la fourchette + 5 jours.
   // Avant 18 ans, les cycles varient beaucoup les premières années : l'accueil le dit déjà, l'alerte attend 3 mois (A7).
   if (a.kind === 'normal' && !pp && !peri && !teen && !horm && !afterBirth(s, a) && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
-    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: testedSince(s, a) ? 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.' : 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
+    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', ...(isIud(p.contra) && !testedSince(s, a) ? { more: IUD_LATE } : {}), text: testedSince(s, a) ? 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.' : 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 
   // Plus de règles depuis 90 jours.

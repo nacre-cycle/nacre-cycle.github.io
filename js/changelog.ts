@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.146', [
+    t('Stérilet : enlever le sien, un retard, une grossesse possible, un rapport sans préservatif, chaque question a sa réponse.'),
+    t('Injection arrêtée : Nacre ne compte plus dessus une fois son intervalle passé.'),
+  ]],
   ['0.145', [
     t('« Dis-le » : une journée de travail ou de cours manquée se note, et « mon médecin ne me croit pas » reçoit une réponse.'),
     t('Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.'),

@@ -3917,5 +3917,11 @@ const d: Record<string, string> = {
   "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriose informada: o Nacre não explica mais os sinais de novo, ajuda a preparar o que vem depois.",
   "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Mostre à pessoa que acompanha você: eles ajudam a ajustar seu tratamento.",
   "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Sua dor é real. Fatos ajudam: os dias, a força, o que você não conseguiu fazer. Você também pode pedir outra opinião.",
+  "Stérilet : enlever le sien, un retard, une grossesse possible, un rapport sans préservatif, chaque question a sa réponse.": "DIU: tirar o seu, um atraso, uma possível gravidez, uma relação sem camisinha, cada pergunta tem sua resposta.",
+  "Injection arrêtée : Nacre ne compte plus dessus une fois son intervalle passé.": "Injeção interrompida: o Nacre não conta mais com ela depois que o intervalo passou.",
+  "Une personne formée peut le retirer à tout moment, si tu le souhaites. Ne le retire pas toi-même. Une grossesse est possible aussitôt après. Si tu n'en veux pas, utilise un préservatif dès 7 jours avant, ou commence une autre méthode.": "Uma pessoa treinada pode retirá-lo a qualquer momento, se você quiser. Não tire por conta própria. Uma gravidez é possível logo depois. Se não quiser, use camisinha desde 7 dias antes ou comece outro método.",
+  "Enceinte avec un stérilet ?": "Gravidez com um DIU?",
+  "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "Com um DIU, uma gravidez é rara, mas possível: faça um teste. Se der positivo, ou se você estiver com dor na barriga, procure orientação médica no mesmo dia.",
+  "Enlever un stérilet": "Tirar o DIU",
 };
 export default d;
