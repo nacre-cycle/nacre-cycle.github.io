@@ -20,7 +20,7 @@ sheetView('urgent', (sh) => {
   const T = today(), missed = sh.day || (S.state.days[T]?.pill !== 'missed' && S.state.days[addDays(T, -1)]?.pill === 'missed' ? addDays(T, -1) : T), at = pk ? pk.day - diff(missed, T) : 0;
   if (a.what === 'pill' && !a.week && pk && at >= 1 && at <= pk.active) a.week = at <= 7 ? 'first' : at > pk.active - 7 ? 'last' : 'mid';
   // Ce que l'app sait déjà (0.125) : allaitement, pilule sans pause ou sans œstrogène, règles qu'on n'attend pas (après une naissance, contraception sans cycle).
-  const pr = S.state.profile, feeds = !!pr.breastfeeding && pr.mode !== 'pregnancy', mini = pr.contra === 'pill' && (pr.regimen === 'cont' || feeds), noPeriod = S.a?.kind === 'postpartum' || S.a?.kind === 'suppressed';
+  const pr = S.state.profile, feeds = !!pr.breastfeeding && pr.mode !== 'pregnancy', mini = pr.contra === 'pill' && (pr.regimen === 'cont' || feeds), horm = pr.mode === 'hormone', noPeriod = horm || S.a?.kind === 'postpartum' || S.a?.kind === 'suppressed';
   const milk = feeds ? ' <b>' + t('Tu allaites : après l\'ulipristal, l\'allaitement est déconseillé pendant une semaine (tire ton lait et jette-le). Dis-le en pharmacie avant de choisir.') + '</b>' : '';
   let q = ask(t('Que s\'est-il passé ?'), 'what', [['pill', t('J\'ai oublié ma pilule')], ['sex', t('Rapport sans protection, ou préservatif qui a craqué')], ['other', t('Patch, anneau ou injection en retard')]], a);
   if (a.what === 'pill') {
@@ -42,7 +42,7 @@ sheetView('urgent', (sh) => {
     now: t('Prends tout de suite le dernier comprimé oublié, même si ça fait deux le même jour. Les autres comprimés oubliés : laisse-les.'),
     continue: t('Continue ensuite la plaquette à l\'heure habituelle.'),
     placebo: t('Un comprimé inactif ne contient pas d\'hormones : jette-le et continue la plaquette à l\'heure habituelle.'),
-    condomEc: noPeriod ? t('Utilise des préservatifs, même après la pilule d\'urgence, jusqu\'à ce que la pharmacie te dise quand ta contraception protège à nouveau.') : t('Utilise des préservatifs jusqu\'à tes prochaines règles, même après la pilule d\'urgence.'),
+    condomEc: horm ? t('Utilise des préservatifs à chaque rapport : la testostérone n\'est pas une contraception. Elle n\'empêche pas de prendre une contraception d\'urgence.') : noPeriod ? t('Utilise des préservatifs, même après la pilule d\'urgence, jusqu\'à ce que la pharmacie te dise quand ta contraception protège à nouveau.') : t('Utilise des préservatifs jusqu\'à tes prochaines règles, même après la pilule d\'urgence.'),
     restart: t('Demande à la pharmacie quand reprendre ta pilule : après l\'ulipristal, il faut parfois attendre 5 jours.'),
     condom7: t('Utilise des préservatifs pendant les 7 jours qui suivent.'),
     nobreak: t('Enchaîne avec la plaquette suivante, sans pause ni comprimés inactifs.') + (pk && !pk.inBreak && S.state.profile.contra === 'pill' && S.state.settings.remind.pill ? ' ' + t('Le {d}, touche « Je la commence aujourd\'hui » sur l\'accueil.', { d: fmtDM(pk.breakStart) }) : ''),

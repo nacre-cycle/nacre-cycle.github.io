@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.141', [
+    t('Testostérone ou transition : plus d\'alerte quand les règles s\'arrêtent, mais une alerte si un saignement revient après trois mois.'),
+    t('Testostérone : des mots plus justes, un mode discret qui ne dit rien du traitement, et « Dis-le » connaît la date de ton injection.'),
+  ]],
   ['0.140', [
     t('Cycles déclarés variables ou SOPK : un long cycle compte comme un vrai cycle, sans faux retard ni fenêtre fertile affirmée trop tôt.'),
     t('Test négatif avec des cycles variables : Nacre dit ce qui compte, le temps depuis le dernier rapport.'),

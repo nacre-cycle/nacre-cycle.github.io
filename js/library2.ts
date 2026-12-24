@@ -254,7 +254,7 @@ export const libPages2: Record<string, () => string> = {
     ]) +
     H(t('Comment Nacre s\'adapte')) +
     UL([
-      t('Dans Réglages, « Ma situation », choisis « Traitement hormonal ».'),
+      t('Dans Réglages, « Ma situation », choisis « Testostérone ou transition ». Dans « Mes traitements », ajoute ton injection : Nacre te rappellera la date.'),
       t('Sans saignement depuis 3 mois, Nacre arrête les prévisions et n\'affiche aucune alerte de retard.'),
       t('Si des saignements reviennent, note-les : les prévisions repartent, avec des fourchettes larges. La fenêtre fertile n\'est jamais affichée.'),
       t('Tu peux noter tes symptômes, ton humeur et tes étiquettes comme d\'habitude, et les retrouver dans le rapport à montrer.'),

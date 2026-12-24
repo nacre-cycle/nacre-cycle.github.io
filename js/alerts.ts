@@ -2,19 +2,20 @@
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
 import { noCyc, noCycSince } from './bleeds.ts';
 import { addDays, diff, today } from './core.ts';
-import { controlTest, getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
+import { inLoss, controlTest, getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 import { testedSince } from './risk.ts';
 
-export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number>; more?: string }
+export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy' | 'hormone'; p?: Record<string, string | number>; more?: string }
 
-export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16'];
+export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17'];
 
 /** Libellés courts (réglages « alertes désactivables une par une »). Textes en français : la traduction se fait à l'affichage. */
 export const ALERT_LABELS: Record<string, string> = {
   A1: 'Cycles courts',
   A2: 'Cycles longs',
   A3: 'Cycles irréguliers',
+  A17: 'Saignement qui revient',
   A4: 'Règles longues',
   A5: 'Flux très abondant',
   A6: 'Retard',
@@ -183,7 +184,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const nursing = !!p.breastfeeding && !!p.birth && diff(p.birth, a.today) <= 365 && !(a.lastStart && a.lastStart > p.birth); // règles revenues, puis plus rien : ça se dit
   // Après l'arrêt d'une contraception ou une grossesse interrompue, on compte depuis ce jour-là.
   if (a.paused && a.kind === 'none' && !a.ptest && !pp && !nursing && diff(a.paused, a.today) >= (p.contraPrev === 'injection' && a.paused === p.contraStop ? 90 + 84 : 90)) out.push({ id: 'A7', key: a.paused, title: 'Pas de règles depuis 3 mois', text: 'Tes règles ne sont pas revenues depuis 3 mois. Ça peut prendre du temps, mais un avis médical est conseillé. Si une grossesse est possible, fais un test.' });
-  if (!a.ptest && !hormonalSupp && !pp && !nursing && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
+  if (!a.ptest && !horm && !hormonalSupp && !pp && !nursing && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
     if (peri) {
       if ((a.daysSinceLast ?? 0) < 365) {
         out.push({ id: 'A7', key: a.lastStart, title: 'Pas de règles depuis 3 mois', text: 'Ça fait plus de 3 mois sans règles. Pendant la périménopause, c\'est fréquent. On parle de ménopause après 12 mois sans règles. Si tu as un doute ou des symptômes gênants, tu peux en parler à un ou une professionnelle de santé.' });
@@ -221,6 +222,12 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   // Saignement après plus d'un an sans règles (périménopause déclarée).
   // Tout saignement compte, même léger ; l'écart se mesure depuis les dernières vraies règles (un spotting isolé ne remet pas
   // le compteur à zéro), ou depuis la date déclarée si rien d'autre n'est noté avant.
+  // Traitement hormonal : un saignement, traces comprises, après 90 jours ou plus sans aucun (0.141). Le seuil est un choix de Nacre.
+  if (horm && !a.ptest) {
+    const said = p.lastStart ? addDays(p.lastStart, 4) : '', seen = Object.keys(s.days).filter((k) => k <= a.today && s.days[k].flow).sort(), bl = said && (!seen.length || said < seen[0]) ? [said, ...seen] : seen; // dites à l'accueil : cinq jours de règles
+    const i = bl.findIndex((d, k) => k > 0 && diff(bl[k - 1], d) >= 90 && diff(d, a.today) <= 30 && !bl.slice(k + 1).some((x, j) => diff(bl[k + j], x) >= 90));
+    if (i > 0 && !inLoss(s, a, bl[i]) && !(p.birth && bl[i] >= addDays(p.birth, -7) && diff(p.birth, bl[i]) <= 60)) out.push({ id: 'A17', key: bl[i], title: 'Saignement qui revient', text: 'Tu saignes à nouveau après {n} jours sans saignement. Une dose oubliée ou un changement de dose peut l\'expliquer. Sinon, prends rendez-vous avec la personne qui te suit. Si une grossesse est possible, fais un test.', link: 'hormone', p: { n: diff(bl[i - 1], bl[i]) } });
+  }
   if (peri) {
     const bl = Object.keys(s.days).filter((k) => k <= a.today && s.days[k].flow).sort();
     let hit: string | null = null;

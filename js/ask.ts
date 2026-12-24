@@ -9,7 +9,7 @@ import { getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort, colon } fro
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { articleTitle, closeArticles } from './library.ts';
 import { featRow, findFeatures, useful } from './features.ts';
-import { isMeno, tickIron, treatChips } from './treat.ts';
+import { spacedLine, isMeno, tickIron, treatChips } from './treat.ts';
 import { nextGest } from './extras.ts';
 import { answerTo, known as knownQ, plainQ, smallWord, someone, type Rep } from './answers.ts';
 import { eveningAsk, sexCard } from './evening.ts';
@@ -32,7 +32,8 @@ import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 import { ready as hearReady, setWeights } from './hear.ts';
 import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
-import { afraid, everyCalm, everySaid, injWord, type EveryId } from './everyday.ts';
+import type { Treat } from './treat.ts';
+import { afraid, everyCalm, everySaid, injFor, injWord, type EveryId } from './everyday.ts';
 import { first } from './steps.ts';
 import { MYFAULT } from './signs.ts';
 import { iudAsk, threadsSaid } from './iud.ts';
@@ -495,7 +496,13 @@ const acts = (...xs: string[]) => `<div class="chips" style="margin-top:10px;ali
 const repCard = (r: Rep | null, extra = '') => (r ? ans(esc(r.q), mdLine(r.a), extra + acts(artChip(r.art))) : '');
 const artChip = (id: string) => (id && articleTitle(id) ? `<button class="chip wrapc" data-a="art-open" data-page="${id}">${icon('book', 18)} ${esc(articleTitle(id))}</button>` : '');
 /** Une phrase du quotidien, sa réponse. L'aide de la fiche reste avec elle : au-dessus si elle est sûre, en dessous si elle est seulement possible. */
+/** « C'est quand ma prochaine injection ? », avec une injection contraceptive et une autre dans « Mes traitements » : les deux réponses, entières (0.141). */
 function everyCard(id: EveryId, q: string): string {
+  const base = everyCard0(id, q); if (id !== 'injNext' && id !== 'injLate') return base;
+  const { own, contra } = injFor(q), T = today(); if (!own.length || !contra) return base;
+  return `<p class="section-title" role="heading" aria-level="3">${t('Contraception')}</p>${base}<p class="section-title" role="heading" aria-level="3">${t('Mes traitements')}</p>` + own.map((x, i) => ans(S.state.settings.discreet ? t('Traitement {n}', { n: i + 1 }) : esc(x.name), spacedLine(x, T), treatChips(x, T))).join('');
+}
+function everyCard0(id: EveryId, q: string): string {
   const p = S.state.profile, T = today(), y = getAge(S.state, T) ?? 99, next = injNext(p), mine = go(t('Ma contraception'), 'data-sheet="contra"');
   if (id === 'method' && ['none', 'condom', 'other_nh'].includes(p.contra)) return ans(t('Commencer une contraception'), t('Une sage-femme, un ou une médecin ou un centre de santé sexuelle peut t\'aider à choisir et à la commencer. Préservatif en attendant. Une fois en place, choisis-la dans Nacre.'), acts(mine, artChip('contraception')));
   if (id === 'method') return ans(t('Changer de contraception'), t('Garde celle d\'aujourd\'hui jusqu\'au rendez-vous : une sage-femme, un ou une médecin ou un centre de santé sexuelle t\'aide à passer de l\'une à l\'autre sans jour sans protection. Une fois la nouvelle en place, choisis-la dans Nacre.'), acts(mine, artChip('contraception')));
@@ -503,6 +510,15 @@ function everyCard(id: EveryId, q: string): string {
   if (id === 'med') return repCard(written(['painrelief'], MEDSW[getLang()] || MEDSW.fr), y < 16 ? `<p style="margin:8px 0 0">${t('Avant 16 ans, demande d\'abord à un adulte.')}</p>` : '');
   if (id === 'stop') return repCard(written(['c_stop'], STOPSAY[getLang()] || STOPSAY.fr));
   if (id === 'leak') return repCard(written(['protections'], STAINW[getLang()] || STAINW.fr));
+  if (id === 'injNext' || id === 'injLate' || id === 'injDone') {
+    const { own, contra, sure } = injFor(q), hid = S.state.settings.discreet, nm = (x: Treat, i: number) => hid ? (own.length > 1 ? t('Traitement {n}', { n: i + 1 }) : t('Mes traitements')) : esc(x.name);
+    if (!own.length && !contra) return ans(t('Mes traitements'), t('Ajoute ton injection dans « Mes traitements » : Nacre te rappellera la date.'), go(t('Mes traitements'), 'data-sheet="treat"'));
+    if (sure && !contra) return ans(nm(own[0], 0), spacedLine(own[0], T), treatChips(own[0], T));
+    if (own.length && !(contra && id !== 'injDone')) { // plusieurs injections, ou un nom qui ne dit rien : chacune son nom, chacune sa date
+      const line = (name: string, text: string, link: string) => `<p class="small" style="margin:10px 0 4px"><b>${name}</b>${text ? '<br>' + text : ''}</p>${link}`;
+      return ans(t('Quelle injection ?'), '', own.map((x, i) => line(nm(x, i), spacedLine(x, T), treatChips(x, T))).join('') + (contra ? line(t('Contraception'), next ? (next < T ? t('Elle était prévue le {d}', { d: fmtDM(next) }) : t('Prochaine injection le {d}', { d: fmtDM(next) })) : '', mine) : ''));
+    }
+  }
   if (id === 'injDone') return p.contraDate === T ? ans(t('C\'est déjà noté'), next ? t('La prochaine : le {d}.', { d: fmtDM(next) }) : t('Rien à ajouter.')) : ans(t('Noter cette injection ?'), t('Nacre compte la suivante à partir d\'aujourd\'hui.'), `<div class="chips" style="margin-top:10px"><button class="chip" data-a="inj-done">${icon('check', 16)} ${t('Faite aujourd\'hui')}</button><button class="link" data-a="open" data-sheet="contra">${t('Un autre jour')}</button></div>`);
   if (id === 'injNext' || id === 'injLate') {
     if (!next) return ans(t('Date de ta dernière injection ?'), t('Ajoute-la, et Nacre te dira quand est la prochaine.') + (id === 'injLate' ? ' ' + t('En attendant, utilise un préservatif et demande conseil en pharmacie ou à la personne qui te suit.') : ''), mine);

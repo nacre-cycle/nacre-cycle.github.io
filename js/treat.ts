@@ -69,10 +69,16 @@ function spacedText(x: Treat, T: string): string {
   if (!late) return t('Prévue aujourd\'hui.');
   return `${tn(late, 'Prévue le {d}, il y a {n} jour.', 'Prévue le {d}, il y a {n} jours.').replace('{d}', fmtDM(n))}${x.every === 12 || /depo|sayana|provera|noristerat|contracep|anticoncep|verhut/.test(plainQ(x.name)) ? ` ${t('Si c\'est ta contraception, la protection peut ne plus être assurée : demande en pharmacie ou à la personne qui te suit.')}` : ''}`;
 }
+/** « Dis-le » : le même texte, et quoi faire si la prise est en retard. */
+export const spacedLine = (x: Treat, T: string): string => spacedText(x, T) + (!took(T, x.id).length && diff(nextDue(x, T), T) > 0 ? ' ' + t('Si elle n\'est pas faite, demande à la personne qui te suit comment reprendre.') : '');
 /** Les moments à cocher d'un traitement, ce jour-là (« Dis-le »). */
 export const treatChips = (x: Treat, T: string): string => x.every ? `<div class="chips" style="margin-top:10px">${doneChip(x, T)}</div>` : `<div class="chips" style="margin-top:10px">${(planned(x, T).length ? planned(x, T) : x.times).map((k) => { const on = took(T, x.id).includes(k); return `<button class="chip" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-pressed="${on}">${on ? icon('check', 15) : ''}${timeName(k)}</button>`; }).join('')}</div>`;
 /** Carte de l'accueil : les prises du jour, à cocher (ou celles d'hier, depuis la fiche). */
 export function treatCard(T = today()): string {
+  const stop = T === today() && S.a?.ptest && S.state.profile.mode === 'hormone' ? `<section class="card glass alert"><b>${t('Avant ta prochaine dose')}</b><p class="small" style="margin:4px 0 0">${t('Ton test de grossesse est positif : appelle d\'abord la personne qui te suit.')}</p></section>` : '';
+  return stop + treatCard0(T);
+}
+function treatCard0(T: string): string {
   const sp = T === today() ? list().filter((x) => x.every && (took(T, x.id).length || spacedNow(x, T))) : [], xs = list().filter((x) => !x.every && (dueOn(x, T) || took(T, x.id).length));
   if (!xs.length && !sp.length) return '';
   const all = xs.reduce((n, x) => n + planned(x, T).length, 0), done = xs.reduce((n, x) => n + took(T, x.id).length, 0);

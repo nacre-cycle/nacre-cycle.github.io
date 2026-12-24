@@ -342,7 +342,7 @@ function compute(s: State, today: string): Analysis {
 
   // Traitement hormonal (testostérone par exemple) : sans saignement depuis 90 jours, pas de prévision ;
   // sinon prévisions larges, et jamais de fenêtre fertile (l'ovulation reste possible mais n'est pas estimable).
-  if (p.mode === 'hormone' && (!lastStart || diff(lastStart, today) > 90)) {
+  if (p.mode === 'hormone' && (!lastStart || diff(lastStart, today) >= 90)) {
     a.kind = 'suppressed';
     a.fertileReason = 'hormone';
     return a;

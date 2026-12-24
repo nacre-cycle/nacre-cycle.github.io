@@ -167,8 +167,10 @@ function nextCard() {
   if (a.ptest) {
     const bled = Object.keys(S.state.days).some((d) => d > a.ptest! && d <= T && !!S.state.days[d].flow); // un saignement depuis : le bouton pour dire qu'elle s'est arrêtée
     const c = S.state.profile.contra, age = getAge(S.state, T);
-    const extra = c === 'copper' || c === 'hiud' ? t('Tu as un stérilet : appelle aujourd\'hui une sage-femme ou un ou une médecin, même sans douleur. Il faut vérifier où se trouve la grossesse.')
+    const horm = S.state.profile.mode !== 'hormone' ? '' : S.state.settings.discreet ? t('Appelle aujourd\'hui la personne qui te suit, avant ta prochaine dose.') : t('Tu prends de la testostérone : appelle aujourd\'hui la personne qui te suit, avant ta prochaine dose. Elle peut nuire au développement du fœtus.');
+    const more = c === 'copper' || c === 'hiud' ? t('Tu as un stérilet : appelle aujourd\'hui une sage-femme ou un ou une médecin, même sans douleur. Il faut vérifier où se trouve la grossesse.')
       : HORMONAL.includes(c) ? t('Tu prends une contraception hormonale : demande vite à une sage-femme, à un ou une médecin ou en pharmacie s\'il faut l\'arrêter. L\'avoir prise en début de grossesse n\'est pas connu pour nuire.') : '';
+    const extra = [horm, more].filter(Boolean).join(' ');
     // Test de contrôle, encore positif dans les 6 semaines : on ne parle pas de poursuivre une grossesse perdue (0.138).
     if (controlTest(S.state, a, a.ptest) && diff(a.lossAt!, T) <= 42) return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est encore positif')}</h3><p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>${extra ? `<p>${extra}</p>` : ''}<button class="btn soft" data-a="m-set" data-v="pregnancy">${t('C\'est une nouvelle grossesse')}</button><div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button><button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${a.lossAt && diff(a.lossAt, T) <= 42 ? `<p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>` : ''}${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${S.state.profile.mode === 'conception' ? t('Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.') + ' <b>' + t('Saignement ou mal au ventre : demande un avis le jour même. S\'ils sont forts, appelle le 15 ou le 112.') + '</b>' : t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
@@ -177,7 +179,9 @@ function nextCard() {
   }
   // Périménopause : au-delà de 60 jours, un « retard de 160 jours » n'aurait aucun sens.
   if (periFirst()) return periCard();
-  if (a.kind === 'suppressed' && S.state.profile.mode === 'hormone') {
+  // Mode discret : rien à l'écran ne dit le traitement (0.141).
+  if (S.state.profile.mode === 'hormone' && S.state.settings.discreet && !a.inPeriod && (a.kind === 'suppressed' || a.lost || (a.late > 0 && a.kind === 'normal'))) return `<section class="card glass"><h3>${t('Pas de prévision pour l\'instant')}</h3><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
+  if ((a.kind === 'suppressed' || a.lost) && S.state.profile.mode === 'hormone') {
     return `<section class="card glass"><p class="eyebrow">${t('Traitement hormonal')}</p><h3>${t('Pas de prévision pour l\'instant')}</h3><p class="muted">${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${t('la testostérone n\'est pas une contraception. Une grossesse reste possible en cas de rapport pénis-vagin, même sans règles.')}</p><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
   }
   if (a.kind === 'suppressed') {
@@ -205,7 +209,7 @@ function nextCard() {
     const cur = (S.state.days[T]?.flow as Flow) || null;
     const chips = (['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('');
     const ask = !cur ? `<p class="muted" style="margin:4px 0 0">${t('Toujours tes règles aujourd\'hui ?')}</p>` : '';
-    const odd = visibleAlerts(S.state, a).some((x) => x.id === 'A10'); // plus d'un an sans règles : un saignement, pas « tes règles »
+    const odd = visibleAlerts(S.state, a).some((x) => x.id === 'A10' || x.id === 'A17'); // plus d'un an sans règles : un saignement, pas « tes règles »
     if (odd) return `<section class="card glass"><p class="eyebrow">${t('Saignement')}</p><h2>${t('Jour {n} de saignement', { n: a.periodDay! })}</h2><p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div>${a.upcoming[0] && a.kind === 'normal' && a.next && a.next.from > T ? `<p class="small" style="margin:12px 0 0">${t('Les suivantes : {r}.', { r: fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}</section>`;
   }
@@ -240,7 +244,7 @@ function nextCard() {
   }
   // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
   if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
-    const why = ({ wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.'), hormone: t('Fenêtre fertile masquée : avec un traitement hormonal, l\'ovulation n\'est pas estimable. Elle reste possible.') } as Record<string, string>)[a.fertileReason || ''];
+    const why = ({ wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.'), hormone: S.state.settings.discreet ? t('Fenêtre fertile masquée : Nacre ne peut pas l\'estimer dans ta situation. Une ovulation reste possible.') : t('Fenêtre fertile masquée : avec un traitement hormonal, l\'ovulation n\'est pas estimable. Elle reste possible.') } as Record<string, string>)[a.fertileReason || ''];
     if (why) fert = `<div class="sep small">${why}</div>`;
   }
   let modeInfo = '';
@@ -275,7 +279,7 @@ function alertsHtml() {
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
     <h3 aria-level="2">${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}${x.more ? ' ' + t(x.more) : ''}</p>${x.urgent && (x.link === 'emergency' || x.link === 'afterbirth') ? `<div style="margin-top:10px">${telBtns()}</div>` : ''}
-    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}${['A1', 'A2', 'A3', 'A5', 'A8', 'A9'].includes(x.id) ? `<button class="link" data-a="open" data-sheet="report">${t('Préparer le rapport')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
+    <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'hormone' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}${['A1', 'A2', 'A3', 'A5', 'A8', 'A9'].includes(x.id) ? `<button class="link" data-a="open" data-sheet="report">${t('Préparer le rapport')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }
 
@@ -367,7 +371,7 @@ screen('today', () => {
   const span = (x: string, y: string) => fmtSpan(x, y).replace(/ /g, '\u00a0'); // « 7 – 11 janv. » ne se coupe pas entre le jour et le mois
   const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles attendues : {d}', { d: span(a.next.from, a.next.to) }) : a.inPeriod && !a.lost && a.next && a.next.from > T ? t('Prochaines règles : {d}', { d: span(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: span(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
-  const bare = a.kind === 'suppressed' && s.profile.mode !== 'hormone'; // contraception sans cycle : un saignement, pas des règles
+  const bare = a.kind === 'suppressed' || s.profile.mode === 'hormone'; // contraception sans cycle : un saignement, pas des règles
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod && !a.ptest
       // Le premier jour, il y a surtout à noter ; la fin passe devant quand elle approche (0.107).
@@ -375,6 +379,7 @@ screen('today', () => {
       : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       // Loin des règles attendues : le geste du jour est de noter sa journée. Le début des règles reste juste dessous, avec une confirmation (0.95).
       : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${bare ? t('J\'ai un saignement') : t('Mes règles ont commencé')}</button>`
+      : s.profile.mode === 'hormone' && a.kind === 'suppressed' ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('J\'ai un saignement')}</button>`
       : `<button class="btn" data-a="go-start">${bare ? t('J\'ai un saignement') : t('Mes règles ont commencé')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
