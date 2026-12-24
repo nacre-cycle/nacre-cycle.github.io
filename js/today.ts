@@ -118,6 +118,7 @@ function mainVisual() {
   if (a.kind === 'suppressed' && a.lastStart) {
     if (a.inPeriod && a.periodDay) return ring(`<span class="k">${t('Jour')}</span><span class="n">${a.periodDay}</span><span class="k">${t('de saignement')}</span>`, '');
     const n = Math.max(0, diff(lastBleed(S.state, today()) || a.lastStart, today()));
+    if (S.state.days[today()]?.flow === 'spotting') return ring(`${word(t('Traces'))}<span class="k">${t('de sang aujourd\'hui')}</span>`, '');
     return ring(`<span class="n md">${n}</span><span class="k">${tn(n, 'jour sans saignement', 'jours sans saignement')}</span>`, '');
   }
   if (a.kind === 'suppressed' && !a.lastStart) {
@@ -454,11 +455,12 @@ on('q-copy', () => {
 /* ---------- Actions ---------- */
 const touch = (d: string) => { S.state.days[d] = { ...(S.state.days[d] || {}), u: Date.now() }; return S.state.days[d]; };
 
-function periodStart() {
+function periodStart(f?: Flow) {
   const T = today(), snap = JSON.stringify(S.state);
   commit((s) => {
     const d = touch(T);
-    if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
+    if (f === 'spotting') { d.flow = f; delete d.auto; return; } // des traces seules : pas un nouveau saignement
+    if (f) { d.flow = f; delete d.auto; } else if (!d.flow || d.flow === 'spotting') d.flow = 'medium';
     // Elles repartent : la fin déclarée juste avant ne vaut plus.
     for (let i = 0; i <= 3; i++) delete s.days[addDays(T, -i)]?.end;
     delete s.periodDone;
@@ -468,7 +470,8 @@ function periodStart() {
   offerUndo(snap, t('C\'est noté. Prends soin de toi.')); // un appui par erreur se reprend tout de suite
 }
 on('ptest-off', () => commit((s) => { s.settings.ptestOff = S.a.ptest || undefined; }));
-on('period-start', periodStart);
+on('period-start', () => periodStart());
+on('bleed-now', (el) => { S.sheets = []; periodStart(el.dataset.v as Flow); });
 on('flow-today', (el) => {
   const T = today();
   // Toucher le flux déjà choisi l'enlève, comme dans la fiche du jour.

@@ -3,6 +3,7 @@
 import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
 import { lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
+import { bleedDays, bleeds } from './bleeds.ts';
 import { fmtMY, fmtShort, t, tn, colon } from './i18n.ts';
 import { contraLabel, flowLabel, painLabel } from './labels.ts';
 import { HORMONAL, type State } from './model.ts';
@@ -40,9 +41,9 @@ export const flowCell = (s: State, p: Period) => (known(s, p) ? flowLabel(FL[max
 const trying = (s: State) => (s.profile.mode === 'conception' && s.settings.ttc ? [t('Essais de grossesse depuis {d}', { d: fmtMY(s.settings.ttc + '-01') })] : []);
 /** Contraception sans cycle depuis longtemps : le rapport liste des saignements, pas des cycles. */
 export const noCycle = (a: Analysis) => a.kind === 'suppressed';
-export function bleedList(s: State, b: Analysis): string {
-  const T = b.today, xs = b.periods.filter((x) => x.end > addDays(T, -365)).reverse().slice(0, 15), n = Object.keys(s.days).filter((d) => d > addDays(T, -91) && d <= T && s.days[d].flow).length;
-  return `<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `<ul>${xs.map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>` : ''}`;
+export function bleedList(s: State, b: Analysis, syms: (from: string, to: string) => string = () => ''): string {
+  const T = b.today, all = bleeds(s, addDays(T, -364), T), xs = all.slice(0, 20), n = bleedDays(s, T), about = (r: Period) => guessed(s, r), more = (r: Period) => { const a0 = addDays(r.start, -1), y = syms(a0, r.end); return (painTold(s.days, a0, r.end) ? ` · ${t('Douleur max')}${colon()} ${painLabel(maxPain(s, a0, r.end)).toLowerCase()}` : '') + (y ? ` · ${esc(y)}` : ''); }, often = syms(addDays(T, -90), T);
+  return `<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `<ul>${xs.map((r) => `<li>${about(r) ? '~ ' : ''}${fmtShort(r.start)}${r.len > 1 && !about(r) ? ' – ' + fmtShort(r.end) : ''}${about(r) ? '' : colon() + ' ' + flowLabel(FL[maxFlow(s, r)])}${more(r)}</li>`).join('')}</ul>${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
 }
 export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);

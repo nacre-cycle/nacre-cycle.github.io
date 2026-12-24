@@ -5,13 +5,14 @@ import { yearView } from './year.ts';
 import { S, on, onLock, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
+import { beforeOnly, bleedDays, bleeds, byMonth, natural, noCyc, noCycSince } from './bleeds.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
 import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
 import { fmtMon, colon } from './i18n.ts';
-import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
+import { t, tn, fmtMonth, fmtShort, fmtSpan, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel, medLabel, moodLabel, painLabel } from './labels.ts';
 import { pearl } from './glyphs.ts';
 import { changesCard } from './noticed.ts';
@@ -168,7 +169,7 @@ function dayPeek(d: string): string {
   const cls = dayClasses(d);
   const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
   const status: string[] = [];
-  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : noCyc(s, a) && d >= noCycSince(s.profile) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
@@ -243,8 +244,18 @@ document.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 /* ---------- Historique ---------- */
+/** Contraception sans cycle : les jours de saignement mois par mois, puis les derniers saignements (0.123). */
+function bleedCard(): string {
+  const s = S.state, T = today(), n = bleedDays(s, T), ms = byMonth(s, T), max = Math.max(10, ...ms.map((x) => x.n)), xs = bleeds(s, '', T) /* tous, y compris avant la pose */, open = !!S.histBl || xs.length <= 5;
+  const name = (d: string) => esc(fmtMon(d));
+  return `<section class="card glass rhythm"><p class="eyebrow">${t('Tes saignements')}</p>
+    <div class="rh-top"><b>${n}</b><span>${tn(n, 'jour de saignement ces 3 derniers mois', 'jours de saignement ces 3 derniers mois')}<em>${t('Pas de cycle à calculer avec ta contraception')}</em></span></div>
+    <h3 class="rh-h">${t('Jours de saignement par mois')}</h3><div class="bars lab" aria-hidden="true">${ms.map((x) => `<div class="bar"><span>${x.n}</span><i style="height:${Math.max(3, (x.n / max) * 100)}%">${x.n ? '<em style="height:100%"></em>' : ''}</i><small>${name(x.m)}</small></div>`).join('')}</div><ul class="sr">${ms.map((x) => `<li>${esc(fmtMonth(x.m))}${colon()} ${tn(x.n, '{n} jour', '{n} jours')}</li>`).join('')}</ul></section>
+  ${xs.length ? `<p class="section-title" role="heading" aria-level="2">${t('Mes saignements')}</p><section class="list glass">${xs.slice(0, open ? xs.length : 4).map((r) => { const pain = maxPain(s, r.start, r.end), fl = maxFlow(s, r); return `<div class="cyc"><div class="grow"><div class="row between"><b>${r.len > 1 ? (r.start.slice(0, 4) === T.slice(0, 4) ? fmtSpan(r.start, r.end) : `${fmtShort(r.start)} – ${fmtShort(r.end)}`) : fmtShort(r.start)}</b><span class="small">${tn(r.days.length, '{n} jour', '{n} jours')}</span></div><div class="small">${fl ? flowLabel(['spotting', 'light', 'medium', 'heavy', 'xheavy'][fl] as any) : t('Traces de sang')}${pain >= 3 ? ' · ' + t('Douleur forte') : ''}</div></div></div>`; }).join('')}${open ? '' : `<div class="center" style="padding:4px 0 12px"><button class="link" data-a="hist-bl">${t('Voir mes {n} saignements', { n: xs.length })}</button></div>`}</section>` : ''}`;
+}
+on('hist-bl', () => { S.histBl = true; render(); });
 screen('history', () => {
-  const s = S.state, a = S.a;
+  const s = S.state, nc = noCyc(S.state, S.a), a = nc ? beforeOnly(S.state, S.a) : S.a; // sans cycle : seuls ceux d'avant la contraception en restent
   const st = stats(s, a);
   const cs = a.cycles.slice(-12);
   // Enceinte ou après une naissance : il n'y a pas de cycles à montrer, mais il y a des notes.
@@ -252,7 +263,7 @@ screen('history', () => {
     const bpDays = Object.keys(s.days).filter((d) => s.days[d].bp?.length).sort().reverse().slice(0, 4), bpRows = bpDays.map((d) => { const b = s.days[d].bp!, x = b[b.length - 1]; return `<button class="li" data-a="open" data-sheet="bp"><span class="lt"><b>${x.s}/${x.d}</b><small>${fmtShort(d)}</small></span>${icon('chev', 18, 'chev')}</button>`; }).join('');
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>${bpRows ? `<p class="section-title" role="heading" aria-level="2">${t('Ma tension')}</p><section class="list glass">${bpRows}</section>` : ''}${histTools(s, a)}`;
   }
-  if (!a.periods.length) {
+  if (nc ? !Object.values(s.days).some((d) => d.flow) : !a.periods.length) {
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>${!s.demo && !Object.keys(s.days).length ? `<div class="center"><button class="link" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button></div>` : ''}</section>${Object.keys(s.days).length ? histTools(s, a) : ''}`;
   }
   const maxL = Math.max(40, ...cs.map((c) => c.length));
@@ -266,7 +277,7 @@ screen('history', () => {
   const spread = st.min !== null && st.max !== null ? st.max - st.min : null;
   const since = hormoSince(s.profile), mixed = a.kind === 'pack' && cs.some((c) => c.start < since) && cs.some((c) => c.start >= since), pack = a.kind === 'pack' && cs.every((c) => c.start >= since) /* des cycles d'avant la contraception : ils restent les siens */, verdict = pack ? t('Le rythme de ta contraception, pas celui de ton cycle') : mixed ? '' /* avant et depuis la contraception : pas de verdict */ : spread === null || st.n < 3 ? t('Encore quelques cycles pour juger ta régularité') : spread <= 7 ? t('Cycles réguliers') : spread <= 9 ? t('Cycles un peu variables') : t('Cycles variables');
   const statsHtml = `<section class="card glass rhythm">
-    <p class="eyebrow">${t('Ton rythme')}</p>
+    <p class="eyebrow">${nc ? t('Avant ta contraception') : t('Ton rythme')}</p>
     ${st.avgCycle ? `<div class="rh-top"><b>${st.avgCycle}</b><span>${pack ? t('jours en moyenne entre deux saignements') : st.n >= 12 ? t('jours en moyenne, sur tes 12 derniers cycles') : t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>` : a.cycleDay && a.kind !== 'suppressed' ? `<div class="rh-top"><b>${a.cycleDay}</b><span>${t('jours depuis le début du premier cycle suivi')}<em>${verdict}</em></span></div>` : ''}
     ${!pack && !mixed && st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${st.min === st.max ? t('Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, c: nlo, d: nhi }) : t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
       <i class="rh-norm" style="left:${pos(nlo)}%;width:${pos(nhi) - pos(nlo)}%"></i>
@@ -277,12 +288,12 @@ screen('history', () => {
     <div class="rh-mini">
       <div><b>${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'}</b><span>${t('jours de règles')}</span></div>
       <div><b>${a.cycles.length}</b><span>${tn(a.cycles.length, 'cycle complet', 'cycles complets')}</span></div>
-      <div><b>${a.periods.length}</b><span>${tn(a.periods.length, 'règles notées', 'règles notées')}</span></div>
+      ${nc ? '' : `<div><b>${a.periods.length}</b><span>${tn(a.periods.length, 'règles notées', 'règles notées')}</span></div>`}
     </div>
     ${cs.length ? `<h3 class="rh-h">${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne')}</span>` : ''}</p>` : ''}
   </section>`;
-  const tiles = histTools(s, a);
-  const current = a.lastStart ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
+  const tiles = histTools(s, S.a);
+  const current = a.lastStart && !nc ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
     const flag = c.excluded
       ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Remettre dans le calcul')}</button></div>`
@@ -323,20 +334,20 @@ screen('history', () => {
   return `<header class="top"><h1>${t('Historique')}</h1></header>
   ${changesCard(s, a)}
   ${now}
-  ${statsHtml}
-  ${habitsCard(s, a)}${linksCard(s)}${painTrend(s, a)}${tempChart}${hot}
+  ${nc ? bleedCard() : ''}${nc && !cs.length ? '' : statsHtml}
+  ${habitsCard(s, a)}${linksCard(s)}${painTrend(s, S.a)}${tempChart}${hot}
   ${tiles}
-  <p class="section-title" role="heading" aria-level="2">${t('Mes cycles')}</p>
-  <section class="list glass">${current}${list || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></div>`}${open ? '' : `<div class="center" style="padding:4px 0 12px"><button class="link" data-a="hist-all">${t('Voir mes {n} cycles', { n: all })}</button></div>`}</section>`;
+  ${nc && !all ? '' : `<p class="section-title" role="heading" aria-level="2">${nc ? t('Mes cycles d\'avant') : t('Mes cycles')}</p>
+  <section class="list glass">${current}${list || `<div class="cyc small">${t('Le premier cycle complet apparaîtra après tes prochaines règles.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></div>`}${open ? '' : `<div class="center" style="padding:4px 0 12px"><button class="link" data-a="hist-all">${t('Voir mes {n} cycles', { n: all })}</button></div>`}</section>`}`;
 });
 on('hist-all', () => { S.histAll = true; render(); });
 /** Tous les outils qui lisent les notes : les mêmes, que des règles soient notées ou non. */
 function histTools(s: typeof S.state, a: typeof S.a): string {
-  const n = consultFlags(s, a).length, preg = s.profile.mode === 'pregnancy', cyc = a.periods.length > 0 && !preg;
+  const n = consultFlags(s, a).length, preg = s.profile.mode === 'pregnancy', cyc = a.periods.length > 0 && !preg, old = noCyc(s, a) ? natural(s, a).length >= 2 : cyc;
   return tools(t('Regarder de plus près'), [
     ...(s.profile.mode === 'perimenopause' ? [tool('perilog', 'temp', 'red', t('Ma périménopause'))] : []),
     tool('painlog', 'pulse', 'rose', t('Ma douleur')), ...(cyc ? [tool('pms', 'moon', 'lilac', t('Avant mes règles'))] : []), tool('symstats', 'search', 'peach', t('Analyse par symptôme')), tool('trends', 'sun', 'gold', t('Courbes')),
-    ...(cyc ? [tool('compare', 'history', 'lilac', t('Comparer mes cycles')), tool('review', 'spark', 'mint', t('Bilan du cycle'), '', true)] : []), tool('links', 'heart', 'red', t('Ce qui va avec quoi'), '', true),
+    ...(cyc && old ? [tool('compare', 'history', 'lilac', t('Comparer mes cycles'))] : []), ...(cyc && !noCyc(s, a) ? [tool('review', 'spark', 'mint', t('Bilan du cycle'), '', true)] : []), tool('links', 'heart', 'red', t('Ce qui va avec quoi'), '', true),
   ]) + tools(t('Pour ma consultation'), [
     tool('consult', 'info', n ? 'red' : 'mint', t('Quand consulter ?'), n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler')), tool('report', 'print', 'blue', t('Rapport'), t('À montrer ou en PDF')),
     tool('visits', 'file', 'gold', t('Carnet de consultation'), '', true), ...(cyc && !preg ? [tool('beforeafter', 'pill', 'lilac', t('Avant / après'), '', true)] : []),

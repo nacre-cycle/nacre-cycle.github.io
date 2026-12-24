@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.123', [
+    t('Stérilet hormonal, implant, injection : l\'historique montre tes jours de saignement mois par mois, sans « cycle » inventé. Le rapport aussi.'),
+    t('« J\'ai un saignement » demande lequel, traces comprises.'),
+  ]],
   ['0.122', [
     t('Stérilet : fièvre et mal de ventre donnent une alerte, sur l\'accueil et dans « Dis-le ».'),
     t('« Dis-le » répond juste avec un stérilet ou un implant : fils, date de changement, ovulation, pas de saignement depuis un mois.'),

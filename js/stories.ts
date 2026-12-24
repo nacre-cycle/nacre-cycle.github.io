@@ -50,7 +50,9 @@ export function stories(s: State, a: Analysis): Story[] {
   const aside = (x: any) => (x[2] === 'smear' && y !== null && y < 25) || !trying && (x[2] === 'conceive' || (x[2] === 'ovtests' && !has('lh')) || (x[2] === 'bbt' && (!track.temp || !has('temp'))));
   // Un conseil sur les fils du stérilet ne dit rien à qui prend la pilule.
   const other = (x: any) => { const c = s.profile.contra; return (['strings', 'c_hiud'].includes(x[2]) && !['hiud', 'copper'].includes(c)) || (x[2] === 'c_implant' && c !== 'implant') || (x[2] === 'c_pill' && !['pill', 'implant', 'patch', 'ring'].includes(c)) || (['travel', 'missedpill'].includes(x[2]) && c !== 'pill'); };
-  const fits = (x: any, tip = false) => !(tip && (aside(x) || (m === 'hormonal' && other(x)))) && (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
+  // « Ton corps » : ces deux cartes nomment leurs méthodes. « Le saignement de la pause » : une pause ; « Une ovulation en pause » : pas les stérilets ni l'injection.
+  const wrong = (x: any) => (x[2] === 'contraception' && a.kind !== 'pack') || (x[2] === 'c_pill' && !['pill', 'implant', 'patch', 'ring'].includes(s.profile.contra));
+  const fits = (x: any, tip = false) => !(tip && aside(x)) && !(m === 'hormonal' && (tip ? other(x) : wrong(x))) && (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
   const no = s.profile.mode === 'conception' ? ['c_stop', 'postpill', 'contraception', 'ec', 'c_pill', 'missedpill', 'c_hiud', 'c_copper', 'c_implant', 'c_condoms', 'c_natural', 'pillmeds'] : [];
   const pick = (all: any[], shift = 0) => { const xs = no.length ? all?.filter((x) => !no.includes(x[2])) : all; return pick0(xs, shift); }, pick0 = (xs: any[], shift: number) => (xs?.length ? xs[(n + shift) % xs.length] : null);
   const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };

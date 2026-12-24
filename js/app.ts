@@ -21,7 +21,7 @@ export const S = {
   calEdit: false,
   calLayer: '' as string, // ce que montre le calendrier ('' = tout, 'pain', 's:crampes', 'm:humeur')
   unsaved: false, // le dernier enregistrement a échoué, Nacre réessaie
-  histAll: false, // historique : tous les cycles dépliés
+  histAll: false, histBl: false, // historique : tous les cycles dépliés
   calMood: false, // vue année : les humeurs au lieu des règles
   calSel: '' as string, // jour choisi dans le calendrier ('' = aujourd'hui)
   toast: '' as string,

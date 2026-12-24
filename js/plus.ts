@@ -1,6 +1,7 @@
 // Nacre+ (0.17.0, nuit du 2026-12-21) : l'offre payante, faite seulement de fonctions NOUVELLES.
 // Règle : une fonction gratuite aujourd'hui ne deviendra jamais payante.
 // Pas de paiement pour l'instant (l'app ne fait aucun appel réseau) : un réglage de test active Nacre+.
+import { beforeOnly, noCyc } from './bleeds.ts';
 import { S, on, sheetView, commit, openSheet, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -93,7 +94,7 @@ function flowTrend(cs: { start: string; period: Period }[]): string {
 on('cmp-span', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.span = Number(el.dataset.v); render(); });
 
 sheetView('compare', (sh) => {
-  const a = S.a;
+  const a = noCyc(S.state, S.a) ? { ...beforeOnly(S.state, S.a), lastStart: null } : S.a; // contraception sans cycle : seuls ceux d'avant se comparent
   // Gratuit : les 6 derniers cycles. Nacre+ : 8 cycles ou 2 ans, filtre par symptôme, courbe du score de flux.
   const plus = isPlus();
   const span = !plus ? 6 : sh.span === 24 ? 24 : 8; // 8 derniers cycles, ou la frise de 2 ans (environ 24 cycles)

@@ -12,6 +12,7 @@ import { tempShift, type Analysis } from './cycles.ts';
 import { LOW_MOODS, shownMood, type Day, type State } from './model.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { deviceEnd } from './iud.ts';
+import { bleeds, noCyc, noCycSince } from './bleeds.ts';
 
 /* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
 // Le jour en cours de saisie ne compte pas : sinon les boutons changeraient de place pendant qu'on touche.
@@ -234,15 +235,16 @@ on('year-hide', (el) => commit((s) => { (s.settings as any).yearSeen = el.datase
 sheetView('year', (sh) => {
   const y = Number(sh.y) || Number(today().slice(0, 4));
   const st = yearStats(S.state, S.a, y);
+  const since = noCycSince(S.state.profile), nc = noCyc(S.state, S.a) && `${y}-12-31` >= since, bl = nc ? bleeds(S.state, `${y}-01-01`, `${y}-12-31`) : []; // une année d'avant la contraception garde ses cycles
   const big = (n: string | number, l: string) => `<div class="stat glass"><b>${n}</b><span>${l}</span></div>`;
   return `<p class="eyebrow">${t('Ton année {y}', { y })}</p><h2>${t('Ton année en résumé')}</h2>
   <div class="stats" style="margin-top:12px">
-    ${big(st.periods, t(st.periods === 1 ? 'règles (1 fois)' : 'fois tes règles'))}
-    ${big(st.avg ?? '–', t('jours de cycle en moyenne'))}
-    ${big(st.periodDays, tn(st.periodDays, 'jour de règles au total', 'jours de règles au total'))}
+    ${nc ? big(bl.length, tn(bl.length, 'saignement', 'saignements')) : big(st.periods, t(st.periods === 1 ? 'règles (1 fois)' : 'fois tes règles'))}
+    ${nc ? '' : big(st.avg ?? '–', t('jours de cycle en moyenne'))}
+    ${nc ? big(bl.reduce((n, r) => n + r.days.length, 0), tn(bl.reduce((n, r) => n + r.days.length, 0), 'jour de saignement au total', 'jours de saignement au total')) : big(st.periodDays, tn(st.periodDays, 'jour de règles au total', 'jours de règles au total'))}
     ${big(st.logged, tn(st.logged, 'jour noté', 'jours notés'))}
   </div>
-  ${st.min !== null ? `<p class="muted" style="margin-top:12px">${t('Ton cycle le plus court a duré {a} jours, le plus long {b} jours.', { a: st.min, b: st.max! })}</p>` : ''}
+  ${st.min !== null && !nc ? `<p class="muted" style="margin-top:12px">${t('Ton cycle le plus court a duré {a} jours, le plus long {b} jours.', { a: st.min, b: st.max! })}</p>` : ''}
   ${st.sym.length ? `<h3>${t('Ce que tu as noté le plus')}</h3><div class="pgrid">${st.sym.map(([k, n]) => pearlTop(k, esc(symLabel(k)), n)).join('')}</div>` : ''}
   ${st.mood.length ? `<p class="muted" style="margin-top:12px">${t('Humeur la plus notée : {m}.', { m: esc(moodLabel(st.mood[0][0])) })}</p>` : ''}
   <p class="small" style="margin-top:14px">${t('Merci de prendre soin de toi. Ce résumé reste sur ton téléphone.')}</p>

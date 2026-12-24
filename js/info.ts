@@ -5,6 +5,7 @@ import { cover, tint } from './covers.ts';
 import { telBtns } from './tel.ts';
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
+import { beforeOnly, noCyc } from './bleeds.ts';
 import { guessed, beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore, bleedList, noCycle } from './reportfacts.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on, toast, commit } from './app.ts';
@@ -178,7 +179,7 @@ sheetView('alertlog', () => {
 
 /* ---------- Rapport pour un ou une professionnelle de santé ---------- */
 export function reportHtml() {
-  const s = S.state, a = S.a, b = beforePregnancy(s, a);
+  const s = S.state, a = S.a, nc = noCyc(s, a), b0 = beforePregnancy(s, a), b = nc ? beforeOnly(s, b0) : b0; // contraception sans cycle : le tableau ne garde que les cycles d'avant
   const st = stats(s, b);
   const p = s.profile;
   const cs = b.cycles.slice(-12).reverse(), total = b.cycles.filter((c) => !c.excluded && !c.flagged).length;
@@ -197,8 +198,8 @@ export function reportHtml() {
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>
   <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')}${colon()} ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)})` : ''} · ${t('Contraception')}${colon()} ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
-  ${contextFacts(s, a, b).map((x) => `<p>${esc(x)}</p>`).join('')}
-  ${noCycle(a) && !total ? bleedList(s, b) : `<h2>${t('En résumé')}</h2>
+  ${contextFacts(s, a, b0).map((x) => `<p>${esc(x)}</p>`).join('')}
+  ${noCycle(a) && !b.cycles.length ? bleedList(s, b0, symCount) : `${nc ? bleedList(s, b0, symCount) : ''}<h2>${nc ? t('Avant ta contraception') : t('En résumé')}</h2>
   ${a.kind === 'pack' ? `<p>${cs.some((c) => c.start < hormoSince(p)) ? t('Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.', { d: fmtShort(hormoSince(p)) }) : t('Contraception hormonale avec pause : les saignements suivent la plaquette, l\'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.')}</p>` : ''}
   <p>${t('Cycles complets notés')}${colon()} ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')}${colon()} ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')}${colon()} ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')}${colon()} ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   <h2>${t('Derniers cycles')}</h2>
@@ -207,7 +208,7 @@ export function reportHtml() {
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
+  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc ? '' : otherBleeding(s, b)}${reportScore(s, b0)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>

@@ -24,8 +24,8 @@ const WITHOUT = /(?<![a-z])(?:sans|jamais|without|never|sin|nunca|sem|ohne|nie|n
 /** « Pas un jour sans saignement », « kein Tag ohne Blutung » : tout le contraire. */
 const EVERYDAY = /(?<![a-z])(?:pas|aucune?|no|not|without|ni|ningun|nenhum|nem|kein[a-z]*|nicht|nessun[a]?|non)(?: une?| a| um| ein| single| seule?| solo)* (?:jours?|semaines?|days?|weeks?|dias?|semanas?|tag|tage|woche|giorn[oi]|settimana)(?![a-z])/;
 /** « Pas de saignement aujourd'hui, mais avant oui » : deux moments, deux idées. */
-const TWO = /(?<![a-z])(?:aujourd hui|hier|avant|today|yesterday|before|earlier|hoy|ayer|antes|hoje|ontem|heute|gestern|vorher|oggi|ieri|prima|but|mais|pero|mas|aber|ma|et|and|und|y|e|(?<!\d )(?:days?|jours?|dias?|tagen?|giorn[oi]))(?![a-z])/;
-const dry = (f: string) => NOBLD.test(f) && !TWO.test(f) && !WITHOUT.test(f) && !EVERYDAY.test(f) && !BLEEDW.test(f.replace(new RegExp(NOBLD.source, 'g'), ' '));
+const TWO = /(?<![a-z])(?:aujourd hui|hier|avant|today|yesterday|before|earlier|hoy|ayer|antes|hoje|ontem|heute|gestern|vorher|oggi|ieri|prima|but|mais|pero|mas|aber|et|and|und|(?<!\d )(?:days?|jours?|dias?|tagen?|giorn[oi]))(?![a-z])/;
+const dry = (f: string) => NOBLD.test(f) && !TWO.test(f) && !(getLang() === 'es' && / y /.test(f)) && !(getLang() === 'it' && / (?:ma|e) /.test(f)) && !(getLang() === 'pt' && / e /.test(f)) && !WITHOUT.test(f) && !EVERYDAY.test(f) && !BLEEDW.test(f.replace(new RegExp(NOBLD.source, 'g'), ' '));
 const NONE = /(?<![a-z])(?:can t|cant|cannot|don t|dont|pas|plus|rien|aucune?|sans|jamais|no|not|none|nothing|without|haven|hasn|didn|never|sin|nada|ningun[a]?|nunca|sem|nenhum[a]?|nao|kein[a-z]*|nicht|nichts|ohne|nie|nessun[a]?|niente|senza|non|mai)(?![a-z])/;
 const POSED = /(?<![a-z])(?:pose|posee|poser|mis|mettre|fitted|inserted|put in|puesto|pusieron|colocado|colocaron|colocaram|colocou|coloquei|eingesetzt|gesetzt|bekommen|gelegt|inserit[oa]|mess[oa])(?![a-z])/;
 /** Rien que des mots sans danger : au moindre autre mot, les réponses habituelles gardent la main. */

@@ -12,6 +12,8 @@ import { t, tn, fmtRange, fmtDM, colon } from './i18n.ts';
 import { inLochia, type Analysis } from './cycles.ts';
 import { quantile } from './predict.ts';
 import type { State } from './model.ts';
+import { noCyc } from './bleeds.ts';
+import { flowLabel } from './labels.ts';
 import { monthlyDates, phaseOf } from './more.ts';
 import { contraDates } from './extras.ts';
 import { treatDates } from './treat.ts';
@@ -126,7 +128,10 @@ on('go-start', () => {
   if (S.a.inPeriod || S.a.kind === 'pregnancy' || inLochia(S.state, today())) { openSheet({ type: 'day', date: today() }); return; }
   openSheet({ type: 'gostart' });
 });
-sheetView('gostart', () => `<h2>${t('Tes règles ont commencé aujourd\'hui ?')}</h2>
+const FLOWNOW = ['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const;
+sheetView('gostart', () => noCyc(S.state, S.a) ? `<h2>${t('Quel saignement aujourd\'hui ?')}</h2>
+  <div class="chips" style="margin:14px 0">${FLOWNOW.map((f) => `<button class="chip" data-a="bleed-now" data-v="${f}">${flowLabel(f)}</button>`).join('')}</div>
+  <button class="btn soft" data-a="open" data-sheet="startday">${t('Il a commencé un autre jour')}</button>` : `<h2>${t('Tes règles ont commencé aujourd\'hui ?')}</h2>
   <div class="btns" style="margin-top:14px"><button class="btn" data-a="period-start-close">${t('Oui, aujourd\'hui')}</button><button class="btn soft" data-a="open" data-sheet="startday">${t('Un autre jour')}</button></div>`);
 
 /* ---------- Export vers l'agenda (.ics) ---------- */

@@ -296,7 +296,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
 }
 sheetView('contra', () => {
   const p = S.state.profile;
-  return `<h2>${t('Contraception')}</h2><p class="muted">${t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
+  return `<h2>${t('Contraception')}</h2><p class="muted">${['hiud', 'implant', 'injection'].includes(p.contra) ? t('Avec cette contraception, les saignements peuvent être irréguliers ou s\'arrêter : Nacre n\'estime ni règles ni ovulation.') : t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
   ${healthCards(['contra', 'epi'])}${contraBody('ct', p.contra, p.regimen, p.regimen === 'cont' && p.contra !== 'pill' ? p.packStart : packNow(p, today()))}
   ${stockBlock()}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
