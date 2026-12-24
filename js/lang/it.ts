@@ -3703,5 +3703,10 @@ const d: Record<string, string> = {
   "Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.": "I primi anni: un ciclo lungo conta come un vero ciclo, e l'intervallo e la media ne tengono conto.",
   "« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l'adolescence reçoit une réponse calme.": "«Dillo a Nacre»: «brufoli prima delle mestruazioni» non annota più le mestruazioni, e un ritardo nell'adolescenza riceve una risposta calma.",
   "Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.": "Se le hai avute da allora, aggiungile. Dopo 3 mesi senza mestruazioni è consigliato un parere medico.",
+  "Périménopause : des règles abondantes restent signalées même quand elles s'espacent, et les bouffées de chaleur comptées sont retrouvées partout.": "Perimenopausa: le mestruazioni abbondanti restano segnalate anche quando si diradano, e le vampate contate si ritrovano ovunque.",
+  "Périménopause : plus de dates passées ni de « sans doute vers le… » quand la prévision est large. « Dis-le » répond sur la grossesse, le sommeil et le traitement.": "Perimenopausa: niente più date passate né «probabilmente verso il…» quando la previsione è ampia. «Dillo a Nacre» risponde su gravidanza, sonno e terapia.",
+  "Quand les cycles changent beaucoup, la fourchette peut rester large.": "Quando i cicli cambiano molto, l'intervallo può restare ampio.",
+  "Tes règles peuvent revenir n'importe quand dans les prochaines semaines : garde ton kit prêt.": "Le mestruazioni possono tornare in qualsiasi momento nelle prossime settimane: tieni pronto il tuo kit.",
+  "Les dernières abondantes ou longues ont commencé le {d}.": "Le ultime abbondanti o lunghe sono iniziate il {d}.",
 };
 export default d;

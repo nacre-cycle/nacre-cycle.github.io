@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.131', [
+    t('Périménopause : des règles abondantes restent signalées même quand elles s\'espacent, et les bouffées de chaleur comptées sont retrouvées partout.'),
+    t('Périménopause : plus de dates passées ni de « sans doute vers le… » quand la prévision est large. « Dis-le » répond sur la grossesse, le sommeil et le traitement.'),
+  ]],
   ['0.130', [
     t('Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.'),
     t('« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l\'adolescence reçoit une réponse calme.'),

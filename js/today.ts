@@ -222,7 +222,7 @@ function nextCard() {
   else if (a.late > 0) when = `<span style="color:var(--amber-tx);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
   else if (d1 <= 0) when = d2 >= 3 && a.dist && a.lastStart && (a.dist[diff(a.lastStart, T)] || 0) < 0.05 ? t('Elles peuvent arriver d\'ici le {d}', { d: fmtDM(a.next.to) }) : t('Elles peuvent arriver d\'un jour à l\'autre');
   else when = t('Dans {a} à {b} jours', { a: d1, b: d2 });
-  const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles');
+  const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles'), peri = a.late > 0 && a.kind === 'normal' && S.state.profile.mode === 'perimenopause' && a.daysSinceLast !== null; // des dates passées depuis des semaines se lisent comme une panne
   const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
   // Les premières années, un « retard » n'a pas le même sens : on le dit au lieu d'inquiéter.
   const young = a.late > 0 && isTeen(S.state, T) ? `<p class="small" style="margin-top:8px">${t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')}${(getAge(S.state, T) ?? 0) >= 15 ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : ''}</p>` : '';
@@ -259,7 +259,7 @@ function nextCard() {
   const recent = a.recentStop ? `<p class="small" style="margin-top:8px">${t('Ton cycle peut mettre quelques mois à se stabiliser après l\'arrêt d\'une contraception hormonale.')}</p>` : '';
   return `<section class="card glass">
     <p class="eyebrow">${title}</p>
-    <h2>${nextText(a)}</h2>
+    <h2>${peri ? tn(a.daysSinceLast!, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles') : nextText(a)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
     ${phase}${young}${test15}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${afterBirth(S.state, a) || S.state.profile.mode === 'hormone' ? '' : weekChances(a)}${fert}${modeInfo}
@@ -320,8 +320,10 @@ function remindersHtml() {
   // Projet bébé, règles attendues ou en retard : le test se fait maintenant, et se note ici. Reproposé deux jours après un négatif.
   if (s.profile.mode === 'conception' && a.kind === 'normal' && !a.inPeriod && !a.ptest && (a.late >= 1 || testNow) && a.late <= 30 && ![0, 1].some((n) => s.days[addDays(T, -n)]?.ptest)) out += `<section class="card glass alert info"><b>${t('Tu peux faire un test')}</b><p class="small" style="margin:4px 0 8px">${a.late >= 1 ? t('Tes règles étaient attendues : un test de grossesse est fiable maintenant. Un résultat négatif trop tôt peut se tromper.') : t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button></div></section>`;
   if (s.settings.remind.period && s.profile.mode !== 'conception' && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
-    const at = likely(a);
-    if (T >= addDays(at, -s.settings.remind.periodDays) && T <= (a.center && a.center > at ? a.center : at)) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles pourraient commencer ces jours-ci, sans doute vers le {d}.', { d: fmtDM(a.center || at) })}</p>${kitCard(a.next.from)}</section>`;
+    const at = likely(a), from = addDays(at, -s.settings.remind.periodDays);
+    // Prévision large : pas de date « sans doute vers le… », et trois jours seulement, pas deux semaines (0.131).
+    if (a.wide) { if (T >= from && T <= addDays(from, 2)) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles peuvent revenir n\'importe quand dans les prochaines semaines : garde ton kit prêt.')}</p>${kitCard(a.next.from)}</section>`; }
+    else if (T >= addDays(at, -s.settings.remind.periodDays) && T <= (a.center && a.center > at ? a.center : at)) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles pourraient commencer ces jours-ci, sans doute vers le {d}.', { d: fmtDM(a.center || at) })}</p>${kitCard(a.next.from)}</section>`;
   }
   // Test négatif noté ces 3 derniers jours, règles toujours pas là : quoi faire ensuite.
   const neg = negSaid(s, a);

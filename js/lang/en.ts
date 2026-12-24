@@ -3703,5 +3703,10 @@ const d: Record<string, string> = {
   "Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.": "The first years: a long cycle counts as a real cycle, and the range and the average take it into account.",
   "« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l'adolescence reçoit une réponse calme.": "“Tell Nacre”: “spots before my period” no longer logs a period, and a late period in the teenage years gets a calm answer.",
   "Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.": "If you've had a period since, add it. After 3 months without a period, medical advice is recommended.",
+  "Périménopause : des règles abondantes restent signalées même quand elles s'espacent, et les bouffées de chaleur comptées sont retrouvées partout.": "Perimenopause: heavy periods stay flagged even when they become less frequent, and the hot flushes you count are found everywhere.",
+  "Périménopause : plus de dates passées ni de « sans doute vers le… » quand la prévision est large. « Dis-le » répond sur la grossesse, le sommeil et le traitement.": "Perimenopause: no more past dates or “probably around…” when the prediction is wide. “Tell Nacre” answers about pregnancy, sleep and treatment.",
+  "Quand les cycles changent beaucoup, la fourchette peut rester large.": "When cycles vary a lot, the range can stay wide.",
+  "Tes règles peuvent revenir n'importe quand dans les prochaines semaines : garde ton kit prêt.": "Your period could come back at any time in the coming weeks: keep your kit ready.",
+  "Les dernières abondantes ou longues ont commencé le {d}.": "The most recent heavy or long one started on {d}.",
 };
 export default d;

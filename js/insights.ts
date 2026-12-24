@@ -251,13 +251,14 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   const at = a.lossAt ? null : afterTest(s, a);
   if (at) out.push({ title: t('Saignement après un test positif'), why: t('Tu as noté un test positif le {d}, puis un saignement. Si tu n\'en as pas encore parlé, un contrôle est conseillé.', { d: fmtDM(at.pos) }), page: 'earlypreg', id: 'afterTest' });
   // Seulement les 6 derniers mois, et depuis le début de la contraception hormonale en cours : avant, les règles ne disent plus rien d'aujourd'hui.
-  const pr = s.profile, since = [addDays(a.today, -183), HORMONAL.includes(pr.contra) ? (pr.contra !== 'injection' && pr.contraDate) || pr.contraSince || '' : ''].sort()[1];
-  const recent = beforePregnancy(s, a).periods.filter((p) => p.start >= since), ps = recent.filter((p) => diff(p.end, a.today) >= 2).slice(-3);
+  // En périménopause les règles s'espacent : 6 mois ne contiennent plus que 1 ou 2 règles, et le signal disparaissait juste avant la consultation (0.131).
+  const pr = s.profile, peri = pr.mode === 'perimenopause', since = [addDays(a.today, peri ? -365 : -183), HORMONAL.includes(pr.contra) ? (pr.contra !== 'injection' && pr.contraDate) || pr.contraSince || '' : ''].sort()[1];
+  const recent = beforePregnancy(s, a).periods.filter((p) => p.start >= since), ps = recent.filter((p) => diff(p.end, a.today) >= 2).slice(peri ? -6 : -3);
   if (ps.length >= 2) {
     const painful = ps.filter((p) => { for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) if ((s.days[d]?.pain || 0) >= 3) return true; return false; }).length;
     if (painful >= 2) out.push({ title: t('Douleurs fortes pendant les règles'), why: t('Notées pendant {n} de tes {m} dernières règles.', { n: painful, m: ps.length }), page: 'pain' });
-    const heavy = ps.filter((p) => p.run > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2).length;
-    if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }), page: 'heavy' });
+    const hs = ps.filter((p) => p.run > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2), heavy = hs.length;
+    if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }) + (peri ? ' ' + t('Les dernières abondantes ou longues ont commencé le {d}.', { d: fmtDM(hs[hs.length - 1].start) }) : ''), page: 'heavy' });
   }
   // Journal de la douleur (0.73) : signes notés sur 6 mois.
   if (!out.some((f) => f.page === 'pain')) {

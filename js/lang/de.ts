@@ -3703,5 +3703,10 @@ const d: Record<string, string> = {
   "Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.": "Die ersten Jahre: Ein langer Zyklus zählt als echter Zyklus, Zeitraum und Durchschnitt berücksichtigen ihn.",
   "« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l'adolescence reçoit une réponse calme.": "„Sag es Nacre“: „Pickel vor der Periode“ trägt keine Periode mehr ein, und eine Verspätung in der Jugend bekommt eine ruhige Antwort.",
   "Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.": "Wenn du seitdem eine Periode hattest, trag sie nach. Nach 3 Monaten ohne Periode wird ärztlicher Rat empfohlen.",
+  "Périménopause : des règles abondantes restent signalées même quand elles s'espacent, et les bouffées de chaleur comptées sont retrouvées partout.": "Perimenopause: Starke Perioden bleiben markiert, auch wenn sie seltener werden, und gezählte Hitzewallungen werden überall gefunden.",
+  "Périménopause : plus de dates passées ni de « sans doute vers le… » quand la prévision est large. « Dis-le » répond sur la grossesse, le sommeil et le traitement.": "Perimenopause: Keine vergangenen Daten und kein „wohl um den…“ mehr, wenn die Vorhersage breit ist. „Sag es Nacre“ antwortet zu Schwangerschaft, Schlaf und Behandlung.",
+  "Quand les cycles changent beaucoup, la fourchette peut rester large.": "Wenn sich die Zyklen stark ändern, kann der Zeitraum breit bleiben.",
+  "Tes règles peuvent revenir n'importe quand dans les prochaines semaines : garde ton kit prêt.": "Deine Periode kann in den nächsten Wochen jederzeit wiederkommen: Halte dein Set bereit.",
+  "Les dernières abondantes ou longues ont commencé le {d}.": "Die letzte starke oder lange begann am {d}.",
 };
 export default d;

@@ -3,7 +3,7 @@
 // sur toutes les dates possibles des prochaines règles (js/predict.ts). Calcul pur, testé.
 import { addDays, diff } from './core.ts';
 import type { Analysis, Cycle } from './cycles.ts';
-import { BLEED, shownMood, type State } from './model.ts';
+import { symsOf, BLEED, shownMood, type State } from './model.ts';
 
 export interface Row { k: string; p: number[]; max: number } // k : 's:crampes', 'm:humeur', 'pain' ou 'flow'
 export function weekAhead(s: State, a: Analysis, days = 7): Row[] {
@@ -11,7 +11,7 @@ export function weekAhead(s: State, a: Analysis, days = 7): Row[] {
   // Seulement les cycles où quelque chose a été noté en plus des règles : un cycle vide ne dit pas « aucun symptôme ».
   const cs = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm).slice(-8).filter((c) => { for (let d = c.start; d < c.next; d = addDays(d, 1)) { const x = s.days[d]; if (x?.sym?.length || x?.mood?.length || x?.pain) return true; } return false; });
   if (cs.length < 2) return [];
-  const has = (d: string): string[] => { const x = s.days[d]; if (!x) return []; return [...(x.sym || []).map((v) => 's:' + v), ...shownMood(x.mood).map((v) => 'm:' + v), ...((x.pain || 0) >= 2 ? ['pain'] : []), ...(x.flow && BLEED.includes(x.flow) ? ['flow'] : [])]; };
+  const has = (d: string): string[] => { const x = s.days[d]; if (!x) return []; return [...symsOf(x).map((v) => 's:' + v), ...shownMood(x.mood).map((v) => 'm:' + v), ...((x.pain || 0) >= 2 ? ['pain'] : []), ...(x.flow && BLEED.includes(x.flow) ? ['flow'] : [])]; };
   // Pour chaque cycle : ce qui est noté au jour i depuis le début, et au jour j avant les règles suivantes (± 1 jour, à moitié).
   const len = (c: Cycle) => c.length;
   const table = cs.map((c) => { const m: Record<string, Set<number>> = {}; for (let i = 0; i < len(c); i++) for (const k of has(addDays(c.start, i))) (m[k] ||= new Set()).add(i); return { L: len(c), m }; });

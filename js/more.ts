@@ -12,7 +12,7 @@ import { moodLabel, symLabel } from './labels.ts';
 import { isTeen, type Analysis } from './cycles.ts';
 import { yearStats } from './extras.ts';
 import { cycleDay, phaseKnown } from './when.ts';
-import { shownMood, type Day, type State } from './model.ts';
+import { shownMood, type Day, type State, symsOf } from './model.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '') =>
   `<button class="chip" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
@@ -106,9 +106,10 @@ export function phaseLine(s: State, a: Analysis): string {
 type F = 'sym' | 'mood' | 'tags';
 function allKeys(s: State): { f: F; k: string; n: number }[] {
   const c: Record<string, number> = {};
-  for (const d in s.days) for (const f of ['sym', 'mood', 'tags'] as F[]) for (const k of f === 'mood' ? shownMood(s.days[d].mood) : s.days[d][f] || []) c[f + ':' + k] = (c[f + ':' + k] || 0) + 1;
+  for (const d in s.days) for (const f of ['sym', 'mood', 'tags'] as F[]) for (const k of f === 'mood' ? shownMood(s.days[d].mood) : f === 'sym' ? symsOf(s.days[d]) : s.days[d][f] || []) c[f + ':' + k] = (c[f + ':' + k] || 0) + 1;
   return Object.entries(c).sort((x, y) => y[1] - x[1]).map(([fk, n]) => { const [f, ...k] = fk.split(':'); return { f: f as F, k: k.join(':'), n }; });
 }
+const hasOn = (d: Day | undefined, f: F, k: string): boolean => (f === 'sym' ? symsOf(d) : d?.[f] || []).includes(k);
 const lab = (f: F, k: string) => esc(f === 'sym' ? symLabel(k) : f === 'mood' ? moodLabel(k) : k);
 /** Pendant les règles ou la semaine d'avant ? Au moins la moitié des jours, et bien plus que le hasard. '' : rien de net. */
 export function whenOf(ds: string[]): '' | 'per' | 'pre' {
@@ -131,7 +132,7 @@ sheetView('symstats', (sh) => {
     let cells = '';
     for (let j = 0; j < maxLen; j++) {
       const d = addDays(st, j);
-      const on = j < len && !!s.days[d]?.[f]?.includes(k);
+      const on = j < len && !!hasOn(s.days[d], f, k);
       const hi = on && f === 'sym' && !!s.days[d]?.symHi?.includes(k);
       cells += `<i class="${j >= len ? 'off' : on ? (hi ? 'on hi' : 'on') : ''}${s.days[d]?.flow && j < len ? ' fl' : ''}"></i>`;
     }
@@ -140,7 +141,7 @@ sheetView('symstats', (sh) => {
   // Jour du cycle le plus fréquent.
   const byDay: number[] = [];
   let total = 0, strong = 0;
-  starts.forEach((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st, j = 1; x <= end; x = addDays(x, 1), j++) if (s.days[x]?.[f]?.includes(k)) { byDay[j] = (byDay[j] || 0) + 1; total++; if (f === 'sym' && s.days[x]?.symHi?.includes(k)) strong++; } });
+  starts.forEach((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st, j = 1; x <= end; x = addDays(x, 1), j++) if (hasOn(s.days[x], f, k)) { byDay[j] = (byDay[j] || 0) + 1; total++; if (f === 'sym' && s.days[x]?.symHi?.includes(k)) strong++; } });
   // Le moment où ça revient : les 5 jours de suite qui en rassemblent le plus. On ne l'affirme que si c'est au moins la moitié des notes,
   // sur au moins 2 cycles, et bien plus que ce que le hasard ferait.
   const len = Math.max(21, Math.round(a.len || 28));
@@ -149,10 +150,10 @@ sheetView('symstats', (sh) => {
   // Le jour affiché est le plus noté de ces 5 jours (pas forcément celui du milieu).
   const mid = peak;
   for (let x = mid - 2; x <= mid + 2; x++) if ((byDay[x] || 0) > (byDay[peak] || 0)) peak = x;
-  const inCycles = starts.filter((st) => { for (let x = -2; x <= 2; x++) { const d = addDays(st, mid - 1 + x); if (d <= today() && s.days[d]?.[f]?.includes(k)) return true; } return false; }).length;
-  const seenIn = starts.filter((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st; x <= end; x = addDays(x, 1)) if (s.days[x]?.[f]?.includes(k)) return true; return false; }).length;
+  const inCycles = starts.filter((st) => { for (let x = -2; x <= 2; x++) { const d = addDays(st, mid - 1 + x); if (d <= today() && hasOn(s.days[d], f, k)) return true; } return false; }).length;
+  const seenIn = starts.filter((st, i) => { const end = i + 1 < starts.length ? addDays(starts[i + 1], -1) : today(); for (let x = st; x <= end; x = addDays(x, 1)) if (hasOn(s.days[x], f, k)) return true; return false; }).length;
   const clear = total >= 4 && best >= total / 2 && inCycles >= 2 && inCycles >= seenIn * 0.6 && binomTail(best, total, 5 / len) < 0.01 / (len / 5);
-  const all = Object.keys(s.days).filter((d) => d >= addDays(today(), -365) && d <= today() && s.days[d][f]?.includes(k)).sort(), lastOnes = all.slice(-6).reverse();
+  const all = Object.keys(s.days).filter((d) => d >= addDays(today(), -365) && d <= today() && hasOn(s.days[d], f, k)).sort(), lastOnes = all.slice(-6).reverse();
   const toLate = a.periods.length && a.len ? Math.round(a.len) - peak + 1 : 0;
   const summary = total < 4 || seenIn < 2 ? t('Pas encore assez de jours notés pour voir un rythme.')
     : !clear ? whenText(whenOf(all)) || t('Pas de moment précis : c\'est noté à différents moments du cycle.')

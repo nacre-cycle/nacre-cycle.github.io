@@ -365,3 +365,6 @@ export const isEmptyDay = (d: Day | undefined) => !d || Object.keys(d).filter((k
   const v = (d as any)[k];
   return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
 });
+
+/** Symptômes d'un jour, bouffées de chaleur comptées comprises : en périménopause elles sont notées en nombre (`hot`), et la recherche disait « rien de noté » (0.131). « Aucune » (0) ne compte pas. */
+export const symsOf = (d: Day | undefined): string[] => (!d ? [] : (d.hot || 0) > 0 && !d.sym?.includes('hotflash') ? [...(d.sym || []), 'hotflash'] : d.sym || []);

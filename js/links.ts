@@ -7,7 +7,7 @@ import { addDays, diff, esc } from './core.ts';
 import { periods } from './cycles.ts';
 import { t, getLang } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
-import { shownMood, type Day, type State } from './model.ts';
+import { symsOf, shownMood, type Day, type State } from './model.ts';
 import { isPlus, plusLock } from './plus.ts';
 
 interface Factor { id: string; label: string; test: (d: Day) => boolean | null; lag: 0 | 1 }
@@ -28,16 +28,16 @@ function factors(s: State): Factor[] {
 }
 function outcomes(s: State): Outcome[] {
   const syms = new Set<string>(), moods = new Set<string>();
-  for (const k in s.days) { for (const x of s.days[k].sym || []) syms.add(x); for (const x of shownMood(s.days[k].mood)) moods.add(x); }
+  for (const k in s.days) { for (const x of symsOf(s.days[k])) syms.add(x); for (const x of shownMood(s.days[k].mood)) moods.add(x); }
   return [
     { id: 'pain', label: t('douleur moyenne ou forte'), test: (d) => (d.pain || 0) >= 2 },
-    ...[...syms].map((x) => ({ id: 's:' + x, label: symLabel(x).toLowerCase(), test: (d: Day) => !!d.sym?.includes(x) })),
+    ...[...syms].map((x) => ({ id: 's:' + x, label: symLabel(x).toLowerCase(), test: (d: Day) => symsOf(d).includes(x) })),
     ...[...moods].map((x) => ({ id: 'm:' + x, label: moodLabel(x).toLowerCase(), test: (d: Day) => !!d.mood?.includes(x) })),
   ];
 }
 
 /** Un jour où l'on a dit comment on allait : c'est seulement là que « rien noté » veut dire quelque chose. */
-const told = (d: Day | undefined) => !!d && (!!d.sym?.length || !!d.mood?.length || d.pain !== undefined);
+const told = (d: Day | undefined) => !!d && (!!symsOf(d).length || d.hot === 0 || !!d.mood?.length || d.pain !== undefined);
 /** Moment du cycle : règles, semaine d'avant, reste. Une nuit courte et des ballonnements peuvent tous deux venir avant les règles : ce n'est pas un lien entre eux. */
 function strata(s: State): (d: string) => number {
   const ps = periods(s.days), at = (d: string) => { for (const p of ps) { if (d >= p.start && d <= p.end) return 1; if (p.start > d) return diff(d, p.start) <= 7 ? 2 : 0; } return 0; };
