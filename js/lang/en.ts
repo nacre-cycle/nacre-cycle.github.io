@@ -3700,5 +3700,8 @@ const d: Record<string, string> = {
   "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Taken well after the expected date, it's usually right. If your period still doesn't come, talk to a midwife or a doctor: a late period has many other causes.",
   "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Taken after the expected date, it's fairly reliable. If your period doesn't come, take another one in a few days.",
   "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Your period is {n} days past the predicted range. Stress, travel, illness, exercise, weight changes: there are many possible causes.",
+  "Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.": "The first years: a long cycle counts as a real cycle, and the range and the average take it into account.",
+  "« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l'adolescence reçoit une réponse calme.": "“Tell Nacre”: “spots before my period” no longer logs a period, and a late period in the teenage years gets a calm answer.",
+  "Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.": "If you've had a period since, add it. After 3 months without a period, medical advice is recommended.",
 };
 export default d;

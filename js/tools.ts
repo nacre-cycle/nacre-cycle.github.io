@@ -1,6 +1,7 @@
 // Bloc 1 de la 0.12 (2026-12-19) : ce que les grosses apps ont et qu'on peut faire sans serveur.
 // Notifications (best effort, Android installé), raccourcis de l'icône, export vers l'agenda,
 // partage avec un ou une partenaire (envoyé par la personne elle-même), plaquette de pilule.
+import { phaseKnown } from './when.ts';
 import { likely } from './chances.ts';
 import { nextText } from './chances.ts';
 import { isDecoy } from './store.ts';
@@ -222,7 +223,7 @@ const SUPPORT = () => ({
 function partnerText(sh: any): string {
   const a = S.a, T = today();
   const lines = [t('Petit point sur mon cycle :')];
-  const ph = phaseOf(a);
+  const ph = a.inPeriod || phaseKnown(S.state, a) ? phaseOf(a) : null; // une phase devinée ne se partage pas
   if (sh.next !== '0' && a.next) lines.push('• ' + (a.inPeriod ? t('J\'ai mes règles en ce moment.') : a.late > 0 ? t('Mes règles sont un peu en retard.') : t('Prochaines règles : {r}.', { r: nextText(a).replace(/^./, (c) => c.toLowerCase()) })));
   // Confidentialité : sans le partage de la fenêtre fertile, rien ne doit la laisser deviner.
   const hideFert = sh.fert !== '1' && ph === 'fertile';

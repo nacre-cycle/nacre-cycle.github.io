@@ -1,6 +1,7 @@
 // Toucher le cercle de l'accueil (0.16.2, 2026-12-19) : même cercle qu'avant, mais on peut glisser le doigt dessus
 // pour voir un autre jour du cycle en cours. Le centre montre la date et la phase, une carte juste dessous en dit plus.
 // Aucun calcul nouveau : tout vient de l'analyse du cycle (cycles.ts).
+import { estPhase } from './more.ts';
 import { S, on, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { phaseKnown } from './when.ts';
@@ -33,7 +34,7 @@ function dayKind(s: State, a: Analysis, d: string): Kind {
   // (périménopause, testostérone, cycles très variables, retard).
   if (!phaseKnown(s, a)) return 'none';
   if (ovEnd) return d > ovEnd ? 'luteal' : 'follicular';
-  return diff(a.lastStart, d) + 1 <= Math.round(a.len / 2) ? 'follicular' : 'luteal';
+  return estPhase(diff(a.lastStart, d) + 1, a.len) || 'none'; // le même calcul que l'accueil
 }
 const KIND_NAME = (): Record<Kind, string> => ({
   period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Phase folliculaire'), fertile: t('Fenêtre fertile estimée'),

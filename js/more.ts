@@ -72,6 +72,8 @@ export function monthlyReminders(s: State, a: Analysis): string {
 on('rem-done', (el) => { commit((s) => { s.settings.remDone = { ...(s.settings.remDone || {}), [el.dataset.k!]: month() }; }); toast(t('Noté pour ce mois-ci.')); });
 
 /* ---------- Phase du jour ---------- */
+/** Fenêtre fertile masquée ou inconnue : la moitié du cycle n'est pas l'ovulation. Elle tombe vers 13 jours avant les règles suivantes ; tout près de ce jour, on ne nomme rien (0.130). */
+export const estPhase = (day: number, len: number): 'follicular' | 'luteal' | null => { const est = Math.round(len - 13); return day < est - 2 ? 'follicular' : day > est + 2 ? 'luteal' : null; };
 export function phaseOf(a: Analysis, date = a.today): 'period' | 'follicular' | 'fertile' | 'luteal' | null {
   if (a.kind !== 'normal' || !a.lastStart || a.cycleDay === null || a.ptest || a.lost) return null;
   if (a.inPeriod) return 'period';
@@ -79,7 +81,7 @@ export function phaseOf(a: Analysis, date = a.today): 'period' | 'follicular' | 
   if (a.fertile && date >= a.fertile.from && date <= a.fertile.to) return 'fertile';
   if (ov && date > ov) return 'luteal';
   if (a.fertile && date < a.fertile.from) return 'follicular';
-  return a.cycleDay <= Math.round(a.len / 2) ? 'follicular' : 'luteal';
+  return estPhase(a.cycleDay, a.len);
 }
 const PHASES = () => ({
   period: [t('Règles'), t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.')],

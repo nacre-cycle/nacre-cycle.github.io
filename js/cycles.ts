@@ -93,7 +93,7 @@ export function periods(days: Record<string, Day>, strict = false): Period[] {
 
 /** `skip` : cycles qui ne disent rien de ceux d'aujourd'hui (sous hormones, d'avant une naissance) : ils ne servent pas à juger les autres.
  *  `usual` : durée habituelle déclarée, ou false si les cycles sont connus pour varier (peu d'historique : on ne signale alors rien de plus). */
-export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false, skip: (c: Cycle) => boolean = () => false): Cycle[] {
+export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false, skip: (c: Cycle) => boolean = () => false, teen = false): Cycle[] {
   const cs: Cycle[] = [];
   // Un ou deux jours légers au milieu d'un cycle (28 jours coupés en 14 + 14) : un saignement entre les règles. Le cycle reste entier.
   // Des saignements plus longs ou plus forts toutes les deux semaines, eux, comptent : l'alerte « Cycles courts » doit les voir.
@@ -110,9 +110,12 @@ export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [
   const med = median(lens);
   // Avec un ou deux cycles, la médiane ne dit rien : on compare au plus court (28 puis 84 jours : deux règles oubliées), ou à la durée déclarée.
   const few = own.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...lens)) : 0;
+  // Les premières années, 22 puis 50 jours est courant : ce sont de vrais cycles, pas un oubli (0.130). De 46 à 60 jours, seulement tant que les autres ne sont pas déjà réguliers.
+  const usualTeen = (c: Cycle) => { if (!teen || c.length < 21 || c.length > 60) return false; if (c.length <= 45) return true; const o = own.filter((x) => x !== c && x.length >= 21 && x.length <= 45).map((x) => x.length); return !(o.length >= 4 && Math.max(...o) - Math.min(...o) <= 9); };
   for (const c of cs) {
     // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
     c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || (c.length > 1.7 * med && !(peri && c.length <= 180)) || (own.length < 3 && (c.length > (peri ? 180 : 120) || (few > 0 && c.length > 1.7 * few && !(peri && c.length <= 180)))));
+    if (c.flagged && usualTeen(c)) c.flagged = false;
     c.excluded = near(excluded, c.start); // le début a pu être corrigé d'un jour ou deux
   }
   return cs;
@@ -124,6 +127,8 @@ export const isTeen = (s: State, today: string) => {
   return a !== null && a < 18;
 };
 export const getAge = age;
+/** De 15 à 17 ans : les cycles longs comptent (0.130), la fourchette est donc plus large et le « retard » vient plus tard. Le conseil de faire un test, lui, ne doit pas attendre : dès que le plus long cycle ordinaire (45 jours au plus) est dépassé. */
+export const teenTest = (s: State, a: Analysis): boolean => { const y = age(s, a.today); if (y === null || y < 15 || y >= 18 || a.kind !== 'normal' || a.inPeriod || a.ptest || a.daysSinceLast === null) return false; const xs = a.cycles.filter((c) => !c.excluded && !c.flagged && c.length <= 45).map((c) => c.length); return a.daysSinceLast > Math.max(35, ...xs); };
 /** L'année qui suit une naissance, tant qu'on allaite ou avant trois cycles complets : les cycles se remettent en place, un « retard » n'y a pas le même sens. */
 export const afterBirth = (s: State, a: Analysis) => { const b = s.profile.birth, n = b ? diff(b, a.today) : -1; return n >= 0 && n <= 365 && a.kind === 'normal' && (!!s.profile.breastfeeding || a.cycles.filter((c) => c.start > b!).length < 3); };
 /** Le dernier jour où un saignement est noté, traces comprises. */
@@ -243,7 +248,7 @@ function compute(s: State, today: string): Analysis {
   // Contraception hormonale prise plus de deux mois : dès deux cycles naturels après l'arrêt, eux seuls comptent, et eux seuls servent de repère.
   const off0 = stopAt && horm0 && diff(horm0, stopAt) > 60 ? addDays(stopAt, -7) : null, off = off0 && ps.filter((x) => x.start >= off0).length >= 3 ? off0 : null;
   const hormC = (c: Cycle) => !!stopAt && !!horm0 && c.start < stopAt && c.next > horm0;
-  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause', (c) => hormC(c) || (!!birth && c.start <= birth) || (!!off && c.start < off))
+  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause', (c) => hormC(c) || (!!birth && c.start <= birth) || (!!off && c.start < off), isTeen(s, today))
     .filter((c) => !birth || !(c.start <= birth && c.next > birth))
     .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0));
   // Après un accouchement, seuls les cycles qui suivent comptent : tout de suite en post-partum, dès qu'il y en a deux ensuite.

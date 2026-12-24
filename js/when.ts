@@ -10,7 +10,9 @@ export const dueOf = (p: { dueBy?: string }, ref: string): string => p.dueBy || 
 /** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
  * avec des cycles très variables ou pendant un retard : l'ovulation n'y est pas estimable, la phase serait inventée.
  * Une montée de température confirmée reste une vraie information. */
-export const phaseKnown = (s: State, a: Analysis) => !a.ptest && (!!a.ovuConfirmed || !(s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5));
+/** Avant 18 ans, avec moins de quatre cycles notés, elle ne se devine pas non plus : « phase lutéale » au 15e jour d'un cycle de 50 jours est faux (0.130). */
+const tooSoon = (s: State, a: Analysis) => !!s.profile.birthYear && Number(a.today.slice(0, 4)) - s.profile.birthYear < 18 && (a.cycles.filter((c) => !c.flagged && !c.excluded && !c.horm && c.length <= 45).length < 4 || (a.cycleDay ?? 0) > a.len); // passé la durée habituelle, « phase lutéale » n'est plus qu'une supposition
+export const phaseKnown = (s: State, a: Analysis) => !a.ptest && (!!a.ovuConfirmed || !(tooSoon(s, a) || s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5));
 
 /** Fenêtres des 12 prochaines règles : l'incertitude s'accumule d'un cycle à l'autre (0.71). */
 export function forecast(a: Analysis, n = 12) {

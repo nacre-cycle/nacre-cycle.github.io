@@ -3700,5 +3700,8 @@ const d: Record<string, string> = {
   "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Deutlich nach dem erwarteten Datum gemacht, stimmt er meistens. Wenn deine Periode immer noch nicht kommt, sprich mit einer Hebamme oder in einer Arztpraxis darüber: Eine Verspätung hat viele andere Ursachen.",
   "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Nach dem erwarteten Datum gemacht, ist er recht zuverlässig. Wenn deine Periode nicht kommt, mach in ein paar Tagen noch einen.",
   "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Deine Periode ist {n} Tage über den vorhergesagten Zeitraum hinaus. Stress, Reisen, Krankheit, Sport, Gewichtsveränderung: Es gibt viele mögliche Ursachen.",
+  "Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.": "Die ersten Jahre: Ein langer Zyklus zählt als echter Zyklus, Zeitraum und Durchschnitt berücksichtigen ihn.",
+  "« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l'adolescence reçoit une réponse calme.": "„Sag es Nacre“: „Pickel vor der Periode“ trägt keine Periode mehr ein, und eine Verspätung in der Jugend bekommt eine ruhige Antwort.",
+  "Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.": "Wenn du seitdem eine Periode hattest, trag sie nach. Nach 3 Monaten ohne Periode wird ärztlicher Rat empfohlen.",
 };
 export default d;

@@ -10,9 +10,9 @@ import { IUDW } from './iud.ts';
 import { daySigns, tellSaid, tight } from './pregsay.ts';
 import { S, on, render } from './app.ts';
 import { diff, esc, today } from './core.ts';
-import { getAge } from './cycles.ts';
+import { getAge, isTeen } from './cycles.ts';
 import { icon } from './icons.ts';
-import { getLang, t } from './i18n.ts';
+import { getLang, t, tn } from './i18n.ts';
 import { telBtns } from './tel.ts';
 import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
@@ -428,7 +428,12 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   if (has('preg') && mode !== 'pregnancy' && !pregBleed && !pregSign && !hoped && !asksPreg) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
   if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
-  if (has('stopped') && mode !== 'pregnancy' && !came && !AFTERYEAR(f)) out += card('info', t('Pas de règles depuis un moment'), t('Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + art(t('Causes possibles'), 'late'));
+  if (has('stopped') && mode !== 'pregnancy' && !came && !AFTERYEAR(f)) {
+    // Des règles sont déjà notées : dire depuis quand, au lieu de demander de les ajouter. Avant 18 ans, dire aussi que c'est courant (0.130).
+    const since0 = S.a?.kind === 'normal' && S.a.lastStart ? S.a.daysSinceLast : null, teen = isTeen(S.state, today());
+    out += since0 && since0 >= 21 ? card('info', tn(since0, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles'), teen ? t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.') : t('Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + (teen ? link(t('Mes premières règles'), 'data-sheet="first"') : '') + art(t('Causes possibles'), 'late'))
+      : card('info', t('Pas de règles depuis un moment'), t('Si tes dernières règles ne sont pas notées ici, ajoute-les : Nacre répondra mieux. Après 3 mois sans règles, un avis médical est conseillé.'), link(t('Ajouter des règles passées'), 'data-sheet="pastp"') + art(t('Causes possibles'), 'late'));
+  }
   if (has('ended') && S.a?.periods.length && (S.a.inPeriod || diff(S.a.periods[S.a.periods.length - 1].end, today()) <= 3)) out += card('info', t('Fin de tes règles'), t('Choisis le dernier jour de saignement.'), link(t('Noter la fin'), 'data-sheet="endday"'));
   return out;
 }

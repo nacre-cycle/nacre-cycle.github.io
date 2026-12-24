@@ -3,7 +3,7 @@ import { dueOf, lateMiss } from './when.ts';
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
-import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth, afterBirth, settling, pillDue, lastBleed } from './cycles.ts';
+import { LOCHIA, getAge, inLochia, isTeen, teenTest, lastPositive, recentBirth, afterBirth, settling, pillDue, lastBleed } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
 import { whatsNewCard } from './changelog.ts';
@@ -226,6 +226,7 @@ function nextCard() {
   const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
   // Les premières années, un « retard » n'a pas le même sens : on le dit au lieu d'inquiéter.
   const young = a.late > 0 && isTeen(S.state, T) ? `<p class="small" style="margin-top:8px">${t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')}${(getAge(S.state, T) ?? 0) >= 15 ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : ''}</p>` : '';
+  const test15 = !young && teenTest(S.state, a) ? `<p class="small" style="margin-top:8px">${t('Si une grossesse est possible, un test peut te donner une réponse.')}</p>` : '';
   let fert = '';
   // 0.70.16 : en retard, une fenêtre déjà passée n'apporte rien (et le cycle a pu se décaler) : on ne la répète pas.
   if (a.fertile && a.kind === 'normal' && !(a.late > 0 && a.fertile.to < T && !a.ovuConfirmed)) {
@@ -261,7 +262,7 @@ function nextCard() {
     <h2>${nextText(a)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
-    ${phase}${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${afterBirth(S.state, a) || S.state.profile.mode === 'hormone' ? '' : weekChances(a)}${fert}${modeInfo}
+    ${phase}${young}${test15}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${afterBirth(S.state, a) || S.state.profile.mode === 'hormone' ? '' : weekChances(a)}${fert}${modeInfo}
   </section>`;
 }
 

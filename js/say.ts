@@ -97,6 +97,15 @@ function readDate(c: C, x: string, today: string, future: boolean, near?: string
   return null;
 }
 
+/** Les règles comme repère (« avant mes », « entre les », « j'attends mes ») ou celles de quelqu'un d'autre, dans les 6 langues. */
+const ABOUTP = /(?<![a-z])(?:(?:avant|apres) (?:mes|les|d avoir (?:mes|les)|l arrivee de mes|mes prochaines) regles|attend\w* (?:toujours |encore |que )?(?:mes|les) regles|entre (?:mes|les|deux|2|chaque|mes deux) regles|(?:leurs|ses) regles|(?:before|after|between) (?:my |the |two |each |getting my )?(?:next )?periods?|waiting (?:for|on) (?:my |the )?period|(?:their|her) periods?|(?:antes|despues) de (?:que me (?:baje|venga) )?(?:la |mi |tener la )?(?:regla|periodo|menstruacion)|entre (?:las |mis |dos )?(?:reglas|periodos|menstruaciones)|esper\w* (?:la |mi |a que me baje la )?(?:regla|menstruacion)|sus? reglas?|(?:antes|depois) d[ae] (?:minha )?menstruacao|antes de menstruar|entre (?:as |duas )?menstruacoes|esper\w* a (?:minha )?menstruacao|menstruacao del[ae]s?|(?:vor|nach) (?:der|meiner|den|meinen) (?:periode|regel|tagen|regelblutung)|zwischen (?:den |zwei )?(?:perioden|regelblutungen)|wart\w* auf (?:meine |die )?(?:periode|tage|regel)|(?:ihre|ihrer) (?:periode|tage|regel)|(?:prima|dopo) (?:delle |le |del |il )?(?:mie |mio )?(?:mestruazioni|ciclo)|tra (?:le |due )?mestruazioni|aspett\w* (?:le |il )?(?:mie |mio )?(?:mestruazioni|ciclo)|(?:loro|sue) mestruazioni)(?![a-z])/;
+/** La phrase entière, posée par la lecture : « j'attendais mes règles et elles sont arrivées » se lit en deux morceaux, et c'est le deuxième qui le dit. */
+let whole = '';
+const CAMEW = /(?<![a-z])(?:ca y est|c est arrive|elles? (?:sont|est|ont|a) (?:enfin |bien )?(?:arrivee?s?|venues?|la|debarquee?s?|commencee?)|(?:it|they) (?:finally |just )?(?:came|started|arrived|showed up)|(?:me )?(?:ha |han )?(?:venido|llegado|bajado)|me (?:vino|llego|bajo)|desceu|veio hoje|chegou|(?:sie )?(?:ist|sind) (?:endlich |jetzt )?(?:da|gekommen)|(?:sono|e) (?:finalmente )?(?:arrivat[aoei]|venut[aoei]))(?![a-z])/;
+/** Un autre mot de règles dans le reste de la phrase (« j'attendais mes règles et elles sont arrivées ») : là, on les note. */
+const COMEW = /(?<![a-z])(?:regles?|ragnagnas|periods?|reglas?|menstru\w*|periode|regel|tage|mestruazioni|ciclo)(?![a-z])/;
+const BLOODW = /(?<![a-z])(?:saign\w*|seign\w*|spottings?|caillots?|hemorr\w*|haemorr\w*|clots?|coagul\w*|goteo|escapes|\w*blutung(?:en)?|klumpen|grumi|coaguli|emorrag\w*|sang|pertes?|perds?|traces?|taches?|spotting|marrons?|bruns?|ros(?:e|ee|es|ees)|rosad[ao]s?|rosat[aeio]|blutig\w*|bloody|bleed\w*|bled|blood\w*|stain\w*|discharge|brown|pink|sangr\w*|manch\w*|flujo|marron|sangue|escape|corrimento|borra|blut(?:e|et|en|ete|ig)?|blutung(?:en)?|schmierblut\w*|ausfluss|braun\w*|sanguin\w*|perdite|macchi\w*|flux|flow|abondantes?|legeres?)(?![a-z])/;
+
 /** Une lettre de différence au plus (faute de frappe, lettres inversées). */
 function near1(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
@@ -132,13 +141,15 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   if (m && !c.drink.test(x)) { nums.water = Math.min(20, Number(m[1])); x = x.replace(m[0], ' '); }
   // Une autre personne, ou « j'ai plus mal » (davantage ? ou plus du tout ?) : on ne devine pas.
   if ((!question && GOING.test(x)) || c.family.test(x) || (!question && /(?<!n ai )(?<![a-z])plus mal(?![a-z])/.test(x))) return { found: [], nums: {}, test: '' }; // il s'agit d'une autre personne
+  const x0 = x.replace(/[^a-z0-9]+/g, ' '), about = ABOUTP.test(x0) && !BLOODW.test(x0) && !COMEW.test(x0.replace(new RegExp(ABOUTP.source, 'g'), ' ')) && !CAMEW.test(whole); // lu avant que les mots reconnus ne soient retirés de la phrase
   const lots = !!take(c.notneg);
   const over = !question && c.over.test(x), nose = c.nose.test(x), almost = c.almost.test(x);
   for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
   if (c.fever.test(x)) keys.push('sym:fever');
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
   const smell = /(?<![a-z])(?:sent(?:ent)? (?:tres |trop )?(?:fort|mauvais)|odeur|smell|odou?r|huele|olor|cheir|riech|geruch|puzza|odore)/.test(x);
-  const drop = (k: string) => nose || (k === 'flow' && smell) || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
+  // « Des boutons avant mes règles », « 50 jours entre les règles », « mes copines ont leurs règles » : on parle des règles, on ne les note pas. Sauf si la phrase dit un saignement (0.130).
+  const drop = (k: string) => nose || ((k === 'flow' || k === 'spot') && about) || (k === 'flow' && smell) || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
   if (keys.some(drop)) { const keep = keys.filter((k) => !drop(k)); keys.length = 0; keys.push(...keep); if (!keys.length) return { found: [], nums, test: '' }; }
   // Fautes de frappe : seulement si rien n'a été reconnu dans ce morceau.
   if (!keys.length) for (const w of x.split(/[^a-z]+/)) {
@@ -190,6 +201,7 @@ export function understand(text: string, lang: string, today: string, own: { sym
   const c = get(lang);
   const clean = (s: string) => fold(s).replace(/[’'\-–—_()"«»“”:¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   const flat = clean(text.slice(0, 600));
+  whole = flat.replace(/[^a-z0-9]+/g, ' ');
   const question = /[?¿]/.test(text) || c.qStart.test(flat) || /^(?:prepar|quoi (?:dire|demander|faire|prendre)|que (?:dire|demander)|what (?:to|should)|que preguntar|o que perguntar|was fragen|cosa chiedere|est ce qu|peut on|on peut|puis je|y a t il|faut il|dois je|ou (?:est|sont|trouver)|a quoi sert|can i|can you|is it|does|do i|should i|where is|se puede|es normal|donde|pode se|da para|e normal|onde|darf (?:ich|man)|kann (?:ich|man)|ist es|soll ich|muss ich|wo ist|si puo|dove)(?![a-z])/.test(flat);
   const custom = (['sym', 'mood', 'tags'] as const).flatMap((f) => (own[f] || []).filter((v) => clean(v).length >= 2)
     .map((v) => ({ k: `${f}:${v}`, r: new RegExp(`(?<![a-z0-9])${clean(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`) })));

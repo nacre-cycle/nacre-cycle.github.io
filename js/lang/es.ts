@@ -3700,5 +3700,8 @@ const d: Record<string, string> = {
   "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Hecha bastante después de la fecha esperada, casi siempre acierta. Si la regla sigue sin venir, coméntalo con una matrona o con un médico: un retraso tiene muchas otras causas.",
   "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Hecha después de la fecha esperada, es bastante fiable. Si la regla no viene, repítela en unos días.",
   "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Tu regla lleva {n} días de retraso sobre el margen previsto. Estrés, viajes, enfermedad, deporte, cambios de peso: hay muchas causas posibles.",
+  "Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.": "Los primeros años: un ciclo largo cuenta como un ciclo de verdad, y el margen y la media lo tienen en cuenta.",
+  "« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l'adolescence reçoit une réponse calme.": "«Díselo a Nacre»: «granos antes de la regla» ya no anota una regla, y un retraso en la adolescencia recibe una respuesta tranquila.",
+  "Si tu en as eu depuis, ajoute-les. Après 3 mois sans règles, un avis médical est conseillé.": "Si has tenido la regla desde entonces, añádela. Después de 3 meses sin regla, se recomienda una consulta médica.",
 };
 export default d;

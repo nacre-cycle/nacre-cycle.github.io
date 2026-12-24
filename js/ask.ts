@@ -2,7 +2,7 @@
 // répond aux questions avec les données notées, et retrouve articles et réglages. Tout reste sur le téléphone.
 import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
-import { chanceWithin, getAge, stats } from './cycles.ts';
+import { isTeen, teenTest, chanceWithin, getAge, stats } from './cycles.ts';
 import { nextText, odds, signalLine } from './chances.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort, colon } from './i18n.ts';
@@ -149,9 +149,11 @@ function answer(ask: Ask, q0 = ''): string {
     if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
     if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(nextText(a)) }) : ''), why);
     const w = chanceWithin(a, 7);
+    // Avant 18 ans : les mots de l'accueil, qui ne parle pas de « retard » les premières années ; pas de « Oui » à « c'est grave ? » (0.130).
+    if (a.late > 0 && a.kind === 'normal' && isTeen(s, T)) return ans(tn(a.daysSinceLast!, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles'), t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.') + ((getAge(s, T) ?? 0) >= 15 ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : ''), go(t('Mes premières règles'), 'data-sheet="first"') + ' ' + go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
     if (a.late > 0) return s.profile.mode === 'perimenopause' ? ans(t('Elles tardent : à cette période, les cycles s\'espacent souvent.'), t('Elles étaient attendues {r}.', { r: low(nextText(a)) }), go(t('Ma périménopause'), 'data-sheet="perilog"')) : ans(ask.k === 'late' ? tn(a.late, 'Oui, {n} jour de retard', 'Oui, {n} jours de retard') : tn(a.late, '{n} jour de retard', '{n} jours de retard'), t('Elles étaient attendues {r}.', { r: low(nextText(a)) }) + (w !== null ? ' ' + t('Si tu n\'es pas enceinte : {o} qu\'elles arrivent d\'ici une semaine.', { o: odds(w) }) : ''), go(t('Causes possibles'), 'data-sheet="info" data-page="late"'));
-    const d = diff(T, a.next.from);
-    return ans(ask.k === 'late' ? t('D\'après tes notes, pas encore de retard') : nextText(a), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(nextText(a)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : ''), why);
+    const d = diff(T, a.next.from), t15 = teenTest(s, a) ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : '';
+    return ans(ask.k === 'late' ? t('D\'après tes notes, pas encore de retard') : nextText(a), (a.kind === 'pack' ? t('Saignement de pause attendu') + '. ' : '') + (ask.k === 'late' ? t('Tes règles sont attendues {r}.', { r: low(nextText(a)) }) : d > 0 ? t('Dans {a} à {b} jours', { a: d, b: diff(T, a.next.to) }) + '.' : t('Elles peuvent arriver d\'un jour à l\'autre') + '.') + (a.signal ? ' ' + signalLine(a) : '') + t15, why);
   }
   if (ask.k === 'last') {
     const p = a.periods[a.periods.length - 1];

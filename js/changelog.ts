@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.130', [
+    t('Les premières années : un cycle long compte comme un vrai cycle, la fourchette et la moyenne en tiennent compte.'),
+    t('« Dis-le » : « des boutons avant mes règles » ne note plus de règles, et un retard à l\'adolescence reçoit une réponse calme.'),
+  ]],
   ['0.129', [
     t('Projet bébé : les jours où les chances sont les plus élevées sont mieux placés, juste avant l\'ovulation estimée.'),
     t('Test négatif : l\'app dit ce qu\'il vaut selon le jour où il est fait, et quand en parler.'),
