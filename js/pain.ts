@@ -9,6 +9,8 @@ import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtDMs, fmtLong, fmtMYs, fmtShort, colon } from './i18n.ts';
 import { areaLabel, contraLabel, medLabel, painLabel } from './labels.ts';
 import { methodSpans } from './when.ts';
+import { conds } from './health.ts';
+import { articleTitle } from './library.ts';
 import type { Analysis } from './cycles.ts';
 import { painSummary, type PainSum } from './painsum.ts';
 import type { Contra, Day, State } from './model.ts';
@@ -144,7 +146,7 @@ sheetView('painlog', (sh) => {
   const bars = p.byCycle.length >= 2 ? `<section class="card glass"><h3>${t('Jours douloureux par cycle')}</h3><div class="pl-bars" role="img" aria-label="${esc(p.byCycle.map((c) => `${fmtDM(c.start)}${colon()} ${c.days}`).join(', '))}">${p.byCycle.map((c) => { const mx = Math.max(...p.byCycle.map((x) => x.days), 1); return `<span><em>${c.days}</em><i style="height:${Math.round((c.days / mx) * 72) + 3}px"><u style="height:${c.days ? Math.round((c.strong / c.days) * 100) : 0}%"></u></i><b>${fmtDMs(c.start)}</b></span>`; }).join('')}</div><p class="small" style="margin:10px 0 0"><i class="lg pl-s"></i> ${t('douleur forte')} · <i class="lg pl-a"></i> ${t('légère ou moyenne')}</p></section>` : '';
   return `${head}
     <section class="card glass pl-top"><div class="pl-nums">${cell(p.days, tn(p.days, 'jour douloureux', 'jours douloureux'))}${cell(p.strong, tn(p.strong, 'jour de douleur forte', 'jours de douleur forte'))}${cell(p.told ? p.stopped : '–', tn(p.stopped, 'journée perturbée', 'journées perturbées'))}</div></section>
-    ${signs.length ? `<section class="card glass alert"><h3>${t('À signaler en consultation')}</h3><ul class="pl-signs">${signs.map((x) => `<li>${x}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">${t('Une douleur qui empêche de vivre normalement n\'est pas une fatalité. Ces signes peuvent avoir plusieurs causes, dont l\'endométriose : seul un examen permet de savoir.')} <button class="link" data-a="art-open" data-page="endometriosis">${t('L\'endométriose')}</button></p></section>` : ''}
+    ${signs.length ? `<section class="card glass alert"><h3>${t('À signaler en consultation')}</h3><ul class="pl-signs">${signs.map((x) => `<li>${x}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">${conds(S.state).includes('endo') ? `${t('Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.')} <button class="link" data-a="art-open" data-page="endolife">${esc(articleTitle('endolife') || t('L\'endométriose'))}</button>` : `${t('Une douleur qui empêche de vivre normalement n\'est pas une fatalité. Ces signes peuvent avoir plusieurs causes, dont l\'endométriose : seul un examen permet de savoir.')} <button class="link" data-a="art-open" data-page="endometriosis">${t('L\'endométriose')}</button>`}</p></section>` : ''}
     ${strongList(addDays(T, -Math.round(months * 30.4)), T, !!sh.all)}
     ${zones ? `<section class="card glass"><h3>${t('Où tu as mal')}</h3>${bodyMap(heat(p.zones))}<p class="small" style="margin:8px 0 0">${t('Plus c\'est foncé, plus c\'est fréquent : {l}.', { l: topN(p.zones, areaLabel) })}</p></section>` : ''}
     ${bars}

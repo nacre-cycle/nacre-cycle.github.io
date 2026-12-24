@@ -13,7 +13,7 @@ export type Ask =
   | { k: 'next' | 'last' | 'late' | 'fertile' | 'length' | 'day' }
   | { k: 'on'; date: string; to?: string }
   | { k: 'item'; field: 'sym' | 'mood' | 'pain' | 'sex' | 'meds' | 'act'; v: string };
-export interface Said { days: { date: string; patch: Patch }[]; ask: Ask | null; question: boolean; future: boolean; vague: boolean; words: string[] }
+export interface Said { /** Une journée perturbée, dite sans douleur : à demander, pas à deviner. */ hit?: { date: string; v: number }[]; days: { date: string; patch: Patch }[]; ask: Ask | null; question: boolean; future: boolean; vague: boolean; words: string[] }
 
 const TOMORROW = 'demain|apres demain|tomorrow|manana|pasado manana|amanha|depois de amanha|morgen|ubermorgen|domani|dopodomani';
 const src = (alts: string) => alts.split('|').filter(Boolean).sort((a, b) => b.length - a.length).map((x) => x.replace(/\*/g, '[a-z]*')).join('|');
@@ -116,6 +116,12 @@ function near1(a: string, b: string) {
 
 const OUTSIDE = /(?<![a-z])(?:dehors|exterieur|meteo|outside|weather|afuera|fuera|la fora|draussen|fuori)(?![a-z])/;
 const GOING = /(?<![a-z])(?:vais (?:prendre|faire|aller|essayer)|va falloir|i ll|i will|going to|gonna|voy a|vou (?:tomar|fazer)|werde|sto per)(?![a-z])/;
+/** « J'ai envie de rester au lit » : une envie, pas une journée perdue. */
+/** Des vacances, une autre personne, « quand j'étais ado » : pas une journée perdue aujourd'hui. */
+const NOTMYDAY = /(?<![a-z])(?:vacances|conges?|feries?|week ?end|dimanche|retraite|holidays?|vacation|day off|vacaciones|festivo|ferias|feriado|folga|urlaub|feiertag|wochenende|ferie|festivo|quand j etais|quand je travaillais|when i was|as a (?:kid|teen\w*|child)|cuando era|de adolescente|quando eu era|na adolescencia|als kind|als ich|als jugendliche|da piccol[ao]|quando ero|da adolescente|adolescente|chaque mois|tous les mois|every month|cada mes|todo mes|jeden monat|ogni mese|souvent|often|toujours|always|presque|failli|almost|nearly|casi|quase|fast|quasi|muss ich nicht|ich muss nicht|(?:don|didn) t have to|no tengo que|no tuve que|nao preciso|non devo)(?![a-z])/, THIRD: Record<string, RegExp> = { fr: /(?<![a-z])(?:elles?|ils?)(?![a-z])/, en: /(?<![a-z])(?:she|he|they)(?![a-z])/, es: /(?<![a-z])(?:ellas?|ellos|(?<!(?:en|por|a|para|con|de) )el (?:ha|falto|no))(?![a-z])/, pt: /(?<![a-z])(?:elas?|eles?)(?![a-z])/, de: /(?<![a-z])(?:er|sie)(?![a-z])/, it: /(?<![a-z])(?:lei|lui|loro)(?![a-z])/ };
+const KIDS = /(?<![a-z])(?:enfants?|gosses?|kids?|children|hijos|ninos|filhos|criancas|kinder|figli|bambini)(?![a-z])/;
+let ownDay = true; // la journée perdue est la sienne, et c'est aujourd'hui ou le jour dit
+const WISH = /(?<![a-z])(?:envie|voudrais|veux|aimerais|want|wish|would like|quiero|quisiera|ganas|quero|queria|vontade|will|mochte|voglio|vorrei|voglia)(?![a-z])/;
 const SLIGHT = /(?<![a-z])(?:pas (?:trop|tres|si)|not (?:too|very|so|that))(?![a-z])/;
 const ME = /(?<![a-z])(?:j|je|moi|i|im|me|yo|tengo|estoy|eu|tenho|estou|ich|habe|bin|io|ho|sono)(?![a-z])/;
 const WHENQ = /(?<![a-z])(?:quand|date|avant mes|il reste|prochain|prevu|attendu|jour du cycle|when|due|until|left|cuando|falta|proxim|quando|falta[m]?|wann|noch bis|nachst|mancano|prossim|en (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre))/;
@@ -146,7 +152,11 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   const x0 = x.replace(/[^a-z0-9]+/g, ' '), about = ABOUTP.test(x0) && !BLOODW.test(x0) && !COMEW.test(x0.replace(new RegExp(ABOUTP.source, 'g'), ' ')) && !CAMEW.test(whole); // lu avant que les mots reconnus ne soient retirés de la phrase
   const lots = !!take(c.notneg);
   const over = (!question && c.over.test(x)) || (FORGOTLOG.test(x0) && !dated), nose = c.nose.test(x), almost = c.almost.test(x);
-  for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
+  const denied = new Set<string>(); // « je n'ai pas raté le travail » : le « pas » juste devant ; « restée au lit sans bouger » reste une journée au lit (0.145)
+  for (const it of [...custom, ...c.items]) for (let m1 = take(it.r); m1; m1 = take(it.r)) { if (!keys.includes(it.k)) keys.push(it.k); if (it.k.startsWith('impact:') && (new RegExp(c.neg.source + '(?: (?:he|ha|has|ho|have|had|habe|hab|encore|vraiment|du tout|really|even|aun|d|de|un|eu d|eu un|eu de|sono|sono stat[ao]|been|tenido|tive))? *$').test(x.slice(0, m1.index)) || KIDS.test(x0))) denied.add(it.k); }
+  // « J'ai trop mal », « trop mal pour aller travailler » : une douleur. « Trop mal » tout seul peut parler du moral (0.145).
+  if (/^ ?(?:(?:beaucoup|tellement) )?(?:j (?:ai|avais) (?:(?:beaucoup|tellement) )?trop mal|trop mal pour (?:travailler|aller|marcher|bouger|me lever|sortir|manger)(?: [a-z]+){0,3}) ?$/.test(x0)) keys.push('pain:strong');
+  else if (/(?<!(?:sens|sentais) )(?<![a-z])trop mal ?$/.test(x0) && keys.some((k) => k.startsWith('impact:'))) keys.push('pain:strong');
   if (c.fever.test(x)) keys.push('sym:fever');
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
   const smell = /(?<![a-z])(?:sent(?:ent)? (?:tres |trop )?(?:fort|mauvais)|odeur|smell|odou?r|huele|olor|cheir|riech|geruch|puzza|odore)/.test(x);
@@ -162,7 +172,7 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   const neg = c.neg.test(x), hi = lots || c.hi.test(x), very = c.very.test(x), lo = c.lo.test(x);
   const lvl = very && !lo ? (hi ? 3 : 2) : hi && !lo ? 2 : lo ? 0 : 1; // « très léger » reste léger
   const slight = SLIGHT.test(text); // « pas trop mal » : un peu, pas rien
-  return { found: keys.map((k) => ({ k, neg, slight, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) && !neg ? 'pos' : '' };
+  return { found: keys.filter((k) => !denied.has(k)).map((k) => ({ k, neg: k.startsWith('impact:') ? false : neg, slight, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) && !neg ? 'pos' : '' };
 }
 
 const FLOW_LV: Flow[] = ['light', 'medium', 'heavy', 'xheavy'];
@@ -194,6 +204,7 @@ function toPatch(parts: Part[], test: string): Patch {
     }
   }
   if (p.pain) for (const v of near) add('painAreas', v); // « douleur dans le bas du ventre et le dos » : l'endroit ne compte qu'avec une douleur
+  if (p.painImpact && !p.pain && ownDay && (p.sym || []).includes('cramps')) p.pain = 2; // « pas pu travailler à cause des crampes » (0.145)
   if (!p.pain) { delete p.painRelief; delete p.painImpact; delete p.painAreas; delete p.painWhen; } // précisions sans douleur : invisibles ailleurs
   return p;
 }
@@ -261,7 +272,11 @@ export function understand(text: string, lang: string, today: string, own: { sym
   let other = false;
   for (let i = 0; i < chunks.length; i++) { if (c.family.test(` ${chunks[i]} `)) other = !/(?<![a-z])(?:m (?:a|as|ont|avait) (?!dit|raconte|explique|appris|ecrit|demande|annonce|parle|montre)|avec (?:mon|ma|mes)|chez|(?:made|brought|gave|cooked) me|with my|at my|me (?:hizo|trajo|preparo|ha hecho|ha traido)|con (?:mi|mis) |en casa de|me (?:fez|trouxe|preparou)|com (?:meu|minha|meus|minhas)|na casa d|hat mir (?!gesagt|erzahlt|geschrieben)|mit mein|bei mein|mi ha (?!detto|raccontato|scritto)|con (?:mio|mia|i miei)|da (?:mio|mia))/.test(chunks[i] + ' '); else if (other) { if (ME.test(chunks[i])) other = false; else chunks[i] = chunks[i].replace(/[^§\d ]+/g, ' '); } }
   dated = marks.length > 0; // une date lue dans la phrase
+  ownDay = !WISH.test(flat) && !NOTMYDAY.test(flat) && !(THIRD[lang]?.test(flat) && !ME.test(flat));
+  const BAD = /^(?:(?:beaucoup|tellement) )?trop mal$/;
   const parts = chunks.map((s) => ({ dates: [...s.matchAll(/§(\d+)§/g)].flatMap((m) => marks[Number(m[1])]), ...readPart(c, s.replace(/§\d+§/g, ' '), custom, question) }));
+  // « Trop mal, restée au lit » : la journée perdue dit que c'est une douleur.
+  if (parts.some((p) => p.found.some((f) => f.k.startsWith('impact:') && !f.neg))) chunks.forEach((s, i) => { if (BAD.test(s.replace(/§\d+§/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim())) parts[i].found.push({ k: 'pain:strong', neg: false, lvl: 1 }); });
   // « J'ai saigné mais ce ne sont pas mes règles » : des traces, si le saignement était léger. « J'aimerais ne plus avoir mes règles », « je déteste mes règles » : rien à noter. Morceau par morceau : « hier non, elles ont commencé ce matin » garde ce matin.
   chunks.forEach((s, i) => {
     const f = parts[i].found; if (UNWANTED.test(s)) { parts[i].found = f.filter((x) => x.k !== 'flow'); return; }
@@ -280,6 +295,7 @@ export function understand(text: string, lang: string, today: string, own: { sym
   }
   let days = question || vague ? [] : Object.entries(by).map(([date, ps]) => ({ date, patch: toPatch(ps, test) })).filter((d) => Object.keys(d.patch).length).sort((a, b) => (a.date < b.date ? -1 : 1));
 
+  let hit: Said['hit']; if (!question && !vague && ownDay) for (const [date, ps] of Object.entries(by)) { const v = Math.max(0, ...ps.flatMap((p) => p.found).filter((f) => !f.neg && f.k.startsWith('impact:')).map((f) => Number(f.k.slice(7)))); if (v && !days.find((d) => d.date === date)?.patch.pain) (hit ||= []).push({ date, v }); }
   // 3. La question, s'il y en a une (ou quelques mots seulement : « prochaines règles », « crampes »).
   let ask: Ask | null = null;
   if (question || words.length <= 3) {
@@ -304,5 +320,5 @@ export function understand(text: string, lang: string, today: string, own: { sym
     if (ask && (ask.k === 'last' || ask.k === 'next')) days = [];
     else if (ask && ask.k !== 'item' && days.length) ask = null;
   }
-  return { days, ask, question, future, vague: vague && !question, words };
+  return { ...(hit ? { hit } : {}), days, ask, question, future, vague: vague && !question, words };
 }

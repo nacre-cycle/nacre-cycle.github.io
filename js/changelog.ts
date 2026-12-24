@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.145', [
+    t('« Dis-le » : une journée de travail ou de cours manquée se note, et « mon médecin ne me croit pas » reçoit une réponse.'),
+    t('Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.'),
+  ]],
   ['0.144', [
     t('Rapport de consultation : la douleur mois par mois sur un an, et les saignements notés sous une contraception arrêtée.'),
   ]],

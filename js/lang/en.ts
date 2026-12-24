@@ -3908,5 +3908,14 @@ const d: Record<string, string> = {
   "… et {n} autre jour.": "… and {n} other day.",
   "… et {n} autres jours.": "… and {n} other days.",
   "Autres saignements sous contraception, 12 derniers mois": "Other bleeding on contraception, last 12 months",
+  "Te faire entendre": "Being heard",
+  "À cause de la douleur ?": "Because of pain?",
+  "Si c'est le cas, cette journée comptera dans « Ma douleur » et dans ton rapport.": "If so, this day will count in “My pain” and in your report.",
+  "Oui, moyenne": "Yes, medium",
+  "Oui, forte": "Yes, severe",
+  "« Dis-le » : une journée de travail ou de cours manquée se note, et « mon médecin ne me croit pas » reçoit une réponse.": "“Tell Nacre”: a missed day of work or school can be logged, and “my doctor doesn't believe me” gets an answer.",
+  "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriosis declared: Nacre no longer explains the signs again, it helps you prepare what comes next.",
+  "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Show them to the person who follows your care: they help adjust your treatment.",
+  "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Your pain is real. Facts help: the days, how strong it was, what you couldn't do. You can also ask for a second opinion.",
 };
 export default d;

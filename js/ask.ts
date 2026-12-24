@@ -33,6 +33,7 @@ import { momentRisk, phaseKnown } from './when.ts';
 import { ready as hearReady, setWeights } from './hear.ts';
 import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
 import type { Treat } from './treat.ts';
+import { notBelieved } from './believe.ts';
 import { afraid, everyCalm, everySaid, injFor, injWord, type EveryId } from './everyday.ts';
 import { first } from './steps.ts';
 import { MYFAULT } from './signs.ts';
@@ -550,6 +551,7 @@ function everyCard0(id: EveryId, q: string): string {
   return ans(t('En parler à deux'), t('Choisis un moment calme, et commence par ce que tu ressens plutôt que par le calendrier. Tu peux aussi lui envoyer ce que tu choisis de Nacre.'), acts(go(t('Partager avec un ou une partenaire'), 'data-sheet="partner"'), artChip('infertmind')));
 }
 const PBSAY: Record<string, string> = { fr: 'pourquoi je saigne entre mes regles', en: 'why am i bleeding between periods', es: 'por que sangro entre reglas', pt: 'por que eu sangro entre as menstruacoes', de: 'warum blute ich zwischen den perioden', it: 'perche perdo sangue tra una mestruazione e l altra' };
+const believeCard = () => ans(t('Te faire entendre'), t('Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n\'as pas pu faire. Tu peux aussi demander un autre avis.'), acts(artChip('endotalk'), go(t('Préparer le rapport'), 'data-sheet="report"')));
 const STOPSAY: Record<string, string> = { fr: 'arreter la pilule', en: 'stop taking the pill', es: 'dejar la pildora', pt: 'parar a pilula', de: 'pille absetzen', it: 'smettere la pillola' };
 /** « C'était quand ma dernière migraine ? », « combien de fois… » : une question sur ses propres notes. « Rien de noté » y répond (0.137). */
 const OWNQ = /(?<![a-z])(?:combien|quand|dernieres?|derniers?|ai je|j ai eu|how many|how often|how much|when|last|did i|have i|cuant[ao]s|cuando|ultim[ao]s?|quant[aeio]s?|quando|wie oft|wie viele|wann|letzte[nsr]?|hatte ich|ho avuto)(?![a-z])/;
@@ -603,12 +605,13 @@ sheetView('say', (sh) => {
       : '';
     const f1 = plainQ(q);
     // L'aide d'abord, puis ce que disent les notes, puis une réponse toute prête.
-    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', iudHtml = !iud || (iud.calm && grave) ? '' /* l'aide reste toujours ; cette réponse s'y ajoute (0.122) */ : iud.ask ? ready(iud.ask) : ans(iud.title!, iud.text!, iud.btn ? go(iud.btn, 'data-sheet="contra"') : iud.art && articleTitle(iud.art) ? `<button class="chip wrapc" data-a="art-open" data-page="${iud.art}">${icon('book', 18)} ${esc(articleTitle(iud.art))}</button>` : ''), born = pq || pub || self || iudHtml ? null : bornAsk(q, said.question), bornHtml = pq || pub || self ? '' : newMeno(q) && !said.question ? ans(t('Mes traitements'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), treatBtn('')) + (downSaid(q) ? ans(t('Ce que tu ressens compte'), t('Si les essais pèsent sur ton moral ou ton couple, tu peux en parler. Tu peux aussi faire une pause dans le suivi quand tu veux.')) : '') : downSaid(q) ? ans(t('Ce que tu ressens compte'), t('Si les essais pèsent sur ton moral ou ton couple, tu peux en parler. Tu peux aussi faire une pause dans le suivi quand tu veux.')) : birthSaid(q) ? ans(t('Ton bébé est là ?'), t('Nacre passe à l\'après-accouchement : les saignements attendus, les signes à connaître et le carnet du bébé. Tu pourras corriger la date.'), `<button class="btn soft" data-a="m-born" style="margin-top:10px">${t('J\'ai accouché')}</button>`) : tellSaid(q) ? ans(t('Quand l\'annoncer ?'), t('C\'est toi qui choisis, quand et à qui. Beaucoup attendent la fin du 3e mois, mais rien n\'y oblige.') + (getLang() === 'fr' ? ' ' + t('Au travail, en France, rien n\'oblige à le dire tout de suite : il faut seulement l\'avoir annoncé avant de partir en congé maternité. Le dire plus tôt ouvre des droits, comme des absences payées pour les examens obligatoires.') : '')) : !pq && !pub && !self && lateTaken(q) ? ans(t('Prise en retard'), t('Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.'), go(t('Vérifier'), 'data-sheet="urgent" data-what="pill"')) : !born ? '' : born.ask ? ready(born.ask) : ans(born.title!, born.text!, born.link ? go(born.label!, born.link) : ''), prep0 = iudHtml ? iudHtml : pillBleed(q) && !grave ? repCard(written(['spotting'], PBSAY[getLang()] || PBSAY.fr)) : !calm && ((grave && !(kn && kn.r.k.length >= 2 && SOS.test(kn.r.a))) || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care)) ? '' : afterLoss(ready(q, said.ask?.k === 'fertile' && S.state.profile.mode === 'conception' && !NOTWANT.test(plainQ(q))) || (threadsSaid(q) !== q ? ready(threadsSaid(q)) : ''), care), prep = bornHtml + (prep0 === bornHtml ? '' : prep0) /* la réponse habituelle reste toujours dessous */;
+    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', iudHtml = !iud || (iud.calm && grave) ? '' /* l'aide reste toujours ; cette réponse s'y ajoute (0.122) */ : iud.ask ? ready(iud.ask) : ans(iud.title!, iud.text!, iud.btn ? go(iud.btn, 'data-sheet="contra"') : iud.art && articleTitle(iud.art) ? `<button class="chip wrapc" data-a="art-open" data-page="${iud.art}">${icon('book', 18)} ${esc(articleTitle(iud.art))}</button>` : ''), born = pq || pub || self || iudHtml ? null : bornAsk(q, said.question), bornHtml = pq || pub || self ? '' : newMeno(q) && !said.question ? ans(t('Mes traitements'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), treatBtn('')) + (downSaid(q) ? ans(t('Ce que tu ressens compte'), t('Si les essais pèsent sur ton moral ou ton couple, tu peux en parler. Tu peux aussi faire une pause dans le suivi quand tu veux.')) : '') : downSaid(q) ? ans(t('Ce que tu ressens compte'), t('Si les essais pèsent sur ton moral ou ton couple, tu peux en parler. Tu peux aussi faire une pause dans le suivi quand tu veux.')) : birthSaid(q) ? ans(t('Ton bébé est là ?'), t('Nacre passe à l\'après-accouchement : les saignements attendus, les signes à connaître et le carnet du bébé. Tu pourras corriger la date.'), `<button class="btn soft" data-a="m-born" style="margin-top:10px">${t('J\'ai accouché')}</button>`) : tellSaid(q) ? ans(t('Quand l\'annoncer ?'), t('C\'est toi qui choisis, quand et à qui. Beaucoup attendent la fin du 3e mois, mais rien n\'y oblige.') + (getLang() === 'fr' ? ' ' + t('Au travail, en France, rien n\'oblige à le dire tout de suite : il faut seulement l\'avoir annoncé avant de partir en congé maternité. Le dire plus tôt ouvre des droits, comme des absences payées pour les examens obligatoires.') : '')) : !pq && !pub && !self && lateTaken(q) ? ans(t('Prise en retard'), t('Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.'), go(t('Vérifier'), 'data-sheet="urgent" data-what="pill"')) : !born ? '' : born.ask ? ready(born.ask) : ans(born.title!, born.text!, born.link ? go(born.label!, born.link) : ''), prep0 = iudHtml ? iudHtml : pillBleed(q) && !grave ? repCard(written(['spotting'], PBSAY[getLang()] || PBSAY.fr)) : !calm && ((grave && !(kn && kn.r.k.length >= 2 && SOS.test(kn.r.a))) || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care)) ? '' : afterLoss(ready(q, said.ask?.k === 'fertile' && S.state.profile.mode === 'conception' && !NOTWANT.test(plainQ(q))) || (threadsSaid(q) !== q ? ready(threadsSaid(q)) : ''), care), prep = bornHtml + (prep0 === bornHtml || (/data-page="endometriosis"/.test(prep0) && conds(S.state).includes('endo') && !said.question && PLAN.test(f1)) ? '' : prep0) /* la réponse habituelle reste toujours dessous */;
     const reply = said.ask && !(said.ask.k === 'fertile' && (checkSaid(q) || (periPreg(q) && !!prep))) && !care && !iudHtml && !(said.ask.k === 'item' && ((prep && !OWNQ.test(f1)) || (entry && !said.question)) && answer(said.ask, q).includes(t('Rien de noté à ce sujet sur les 12 derniers mois.'))) ? answer(said.ask, q) : '';
-    const more = !birthSaid(q) && !helped && !pub && (said.question || f1.trim().split(' ').length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
+    const more = !birthSaid(q) && !notBelieved(f1) && !helped && !pub && (said.question || f1.trim().split(' ').length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
     const already = known && !care && !reply && !prep && !more ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     const mine = !care && !entry && !reply ? inNotes(q) : '';
     const tells = !said.question && !said.future && !said.vague && said.words.length >= 2;
+    const hit = said.hit && !care && !pq && !self ? ans(t('À cause de la douleur ?'), t('Si c\'est le cas, cette journée comptera dans « Ma douleur » et dans ton rapport.'), `<div class="chips" style="margin-top:10px">${[2, 3].map((n) => `<button class="chip" data-a="say-hit" data-p="${n}">${n === 2 ? t('Oui, moyenne') : t('Oui, forte')}</button>`).join('')}</div>`) : '';
     const lost = !care && !already && !entry && !reply && !more && !prep && !mine ? `<section class="card glass" data-say><h3>${tells ? t('La garder en note ?') : t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${tells ? t('Rien à cocher dans cette phrase, mais elle peut rejoindre ta journée.') : said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
     const rem = !care && !pq && REMIND.test(f1) && (REMTO.test(f1) || MEDW.test(f1)) ? remCard(q) : '', remPure = !!rem && f1.trim().split(' ').every((w) => REMWORDS.has(w) || MEDW.test(' ' + w));
     // « Supprimer mon rendez-vous d'écho » : la liste des rappels, pas un rappel de plus.
@@ -622,7 +625,8 @@ sheetView('say', (sh) => {
     const mineRisk = said.question ? riskAsk(q) : '';
     // Un traitement noté dans la phrase : le cocher, ou quoi faire en cas d'oubli.
     const treated = !care && !pq && !rem && !self ? treatAsk(q, said.question) : '';
-    body = self ? self : evBody ? evBody : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
+    const heard = !self && !evBody && notBelieved(f1) ? believeCard() : ''; // une carte de plus : l'aide et les numéros ne bougent pas
+    body = self ? self : evBody ? evBody : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (care || prep || entry ? '' : heard) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + hit + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (care || prep || entry ? heard : '') + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (!care && /(?<![a-z])trop mal(?! (?:dormi|dors|au coeur))(?![a-z])/.test(f1)) || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });
@@ -636,16 +640,18 @@ on('say-note', () => { const sh = top(); sh.note = !sh.note; render(); });
 const addNote = (d: Day, q: string) => { d.note = (d.note ? d.note.trimEnd() + '\n' : '') + q.trim(); d.note = d.note.slice(0, 2000); };
 /** Catégories masquées par défaut : ce que l'on vient de noter doit rester visible dans la fiche du jour. */
 const SHOW: Record<string, keyof State['settings']['show']> = { stress: 'stress', libido: 'libido', weight: 'weight', sleepH: 'sleepH', water: 'water', act: 'act', prod: 'prod', sex: 'sex', dis: 'dis', temp: 'temp', lh: 'temp', mucus: 'temp', ptest: 'temp', meds: 'meds', energy: 'energy', sleep: 'energy' };
-on('say-save', () => {
+/** `lost` : la journée perdue, avec la douleur choisie. Tout le reste de la phrase s'enregistre aussi. */
+on('say-save', () => saveSay());
+function saveSay(lost = 0) {
   const sh = top(), q: string = sh.q || '';
   if (!q.trim() || !say) return;
   const said = read(q), off: string[] = sh.off || [];
   const bs = bits(said).filter((b) => !off.includes(b.id));
-  if (!bs.length) return;
+  const gone = (lost && said.hit) || []; if (!bs.length && !gone.length) return;
   const snap = JSON.stringify(S.state);
   S.sheets.pop();
   commit((s) => {
-    const dates = [...new Set(bs.map((b) => b.date))];
+    const dates = [...new Set([...bs.map((b) => b.date), ...gone.map((g) => g.date)])].sort();
     for (const date of dates) {
       const d: any = { ...(s.days[date] || {}) };
       for (const b of bs.filter((x) => x.date === date)) {
@@ -655,6 +661,7 @@ on('say-save', () => {
         } else { d[b.f] = b.v; if (b.f === 'pain' && !b.v) dropDetail(d); if (b.f === 'flow') delete d.auto; }
         if (SHOW[b.f]) s.settings.show[SHOW[b.f]] = true;
       }
+      const g = gone.find((x) => x.date === date); if (g) { d.pain = Math.max(d.pain || 0, lost); d.painImpact = Math.max(d.painImpact || 0, g.v); }
       if (!d.pain) dropDetail(d); // douleur décochée : ses précisions partent avec
       if (sh.note && date === dates[dates.length - 1]) addNote(d, q);
       d.u = Date.now();
@@ -665,8 +672,10 @@ on('say-save', () => {
     // De nouveaux saignements : les règles ne sont plus « finies ».
     if (bs.some((b) => b.f === 'flow' && b.v !== 'spotting' && b.date >= addDays(today(), -1))) delete s.periodDone;
   });
-  offerUndo(snap, tn(bs.length, 'C\'est noté : {n} élément.', 'C\'est noté : {n} éléments.'));
-});
+  offerUndo(snap, tn(bs.length + (gone.length ? 1 : 0), 'C\'est noté : {n} élément.', 'C\'est noté : {n} éléments.'));
+}
+/** « À cause de la douleur ? » : la journée perdue se note avec sa douleur (0.145). */
+on('say-hit', (el) => saveSay(Number(el.dataset.p)));
 on('say-asnote', () => {
   const q: string = top().q || '';
   const snap = JSON.stringify(S.state);

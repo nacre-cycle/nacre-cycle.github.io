@@ -3908,5 +3908,14 @@ const d: Record<string, string> = {
   "… et {n} autre jour.": "… e {n} altro giorno.",
   "… et {n} autres jours.": "… e altri {n} giorni.",
   "Autres saignements sous contraception, 12 derniers mois": "Altri sanguinamenti con contraccezione, ultimi 12 mesi",
+  "Te faire entendre": "Farti ascoltare",
+  "À cause de la douleur ?": "Per il dolore?",
+  "Si c'est le cas, cette journée comptera dans « Ma douleur » et dans ton rapport.": "Se è così, questa giornata conterà in «Il mio dolore» e nel tuo resoconto.",
+  "Oui, moyenne": "Sì, medio",
+  "Oui, forte": "Sì, forte",
+  "« Dis-le » : une journée de travail ou de cours manquée se note, et « mon médecin ne me croit pas » reçoit une réponse.": "«Dillo a Nacre»: una giornata di lavoro o di scuola persa si annota, e «il mio medico non mi crede» riceve una risposta.",
+  "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriosi indicata: Nacre non rispiega più i segni, aiuta a preparare il seguito.",
+  "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Mostrali alla persona che ti segue: aiutano ad adattare la tua terapia.",
+  "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Il tuo dolore è reale. I fatti aiutano: i giorni, la forza, ciò che non hai potuto fare. Puoi anche chiedere un altro parere.",
 };
 export default d;

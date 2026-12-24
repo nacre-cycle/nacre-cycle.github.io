@@ -3908,5 +3908,14 @@ const d: Record<string, string> = {
   "… et {n} autre jour.": "… y {n} día más.",
   "… et {n} autres jours.": "… y {n} días más.",
   "Autres saignements sous contraception, 12 derniers mois": "Otros sangrados con anticoncepción, últimos 12 meses",
+  "Te faire entendre": "Hacerte escuchar",
+  "À cause de la douleur ?": "¿Por el dolor?",
+  "Si c'est le cas, cette journée comptera dans « Ma douleur » et dans ton rapport.": "Si es así, este día contará en «Mi dolor» y en tu informe.",
+  "Oui, moyenne": "Sí, medio",
+  "Oui, forte": "Sí, fuerte",
+  "« Dis-le » : une journée de travail ou de cours manquée se note, et « mon médecin ne me croit pas » reçoit une réponse.": "«Díselo a Nacre»: un día de trabajo o de clase perdido se anota, y «mi médico no me cree» recibe una respuesta.",
+  "Endométriose déclarée : Nacre ne réexplique plus les signes, il aide à préparer la suite.": "Endometriosis indicada: Nacre ya no vuelve a explicar los signos, ayuda a preparar lo que sigue.",
+  "Montre-les à la personne qui te suit : ils aident à ajuster ton traitement.": "Enséñaselos a la persona que te atiende: ayudan a ajustar tu tratamiento.",
+  "Ta douleur est réelle. Des faits aident : les jours, la force, ce que tu n'as pas pu faire. Tu peux aussi demander un autre avis.": "Tu dolor es real. Los datos ayudan: los días, la intensidad, lo que no pudiste hacer. También puedes pedir otra opinión.",
 };
 export default d;
