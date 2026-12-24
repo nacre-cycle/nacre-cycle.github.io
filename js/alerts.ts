@@ -1,7 +1,7 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
 import { addDays, diff, today } from './core.ts';
-import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period } from './cycles.ts';
+import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
 export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number> }
@@ -78,14 +78,14 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
         : 'Tes deux derniers cycles ont duré moins de 21 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
     }
     if (!peri && last2.length === 2 && last2.every((c) => c.length > long)) {
-      out.push({ id: 'A2', key: keyLast, title: 'Cycles longs', text: teen
+      if (!afterBirth(s, a)) out.push({ id: 'A2', key: keyLast, title: 'Cycles longs', text: teen
         ? 'Tes deux derniers cycles ont duré plus de 45 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.'
         : 'Tes deux derniers cycles ont duré plus de 35 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
     }
     const six = cs.slice(-6).map((c) => c.length);
     const limit = age !== null && age >= 26 && age <= 41 ? 7 : 9;
     if (!teen && !peri && !p.irregular && six.length >= 4 && Math.max(...six) - Math.min(...six) > limit) {
-      out.push({ id: 'A3', key: keyLast, title: 'Cycles irréguliers', text: 'Tes cycles varient pas mal d\'un mois à l\'autre. C\'est fréquent, surtout à certaines périodes de la vie. Si ça te gêne ou si c\'est nouveau, tu peux en parler à un ou une professionnelle de santé.' });
+      if (!afterBirth(s, a)) out.push({ id: 'A3', key: keyLast, title: 'Cycles irréguliers', text: 'Tes cycles varient pas mal d\'un mois à l\'autre. C\'est fréquent, surtout à certaines périodes de la vie. Si ça te gêne ou si c\'est nouveau, tu peux en parler à un ou une professionnelle de santé.' });
     }
   }
 
@@ -143,14 +143,14 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Retard : fin de la fourchette + 5 jours.
   // Avant 18 ans, les cycles varient beaucoup les premières années : l'accueil le dit déjà, l'alerte attend 3 mois (A7).
-  if (a.kind === 'normal' && !pp && !peri && !teen && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
+  if (a.kind === 'normal' && !pp && !peri && !teen && !afterBirth(s, a) && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
     out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 
   // Plus de règles depuis 90 jours.
   const hormonalSupp = suppressed || (HORMONAL.includes(p.contra) && a.kind !== 'normal');
   // L'allaitement n'explique une absence de règles que dans l'année qui suit la naissance.
-  const nursing = !!p.breastfeeding && !!p.birth && diff(p.birth, a.today) <= 365;
+  const nursing = !!p.breastfeeding && !!p.birth && diff(p.birth, a.today) <= 365 && !(a.lastStart && a.lastStart > p.birth); // règles revenues, puis plus rien : ça se dit
   // Après l'arrêt d'une contraception ou une grossesse interrompue, on compte depuis ce jour-là.
   if (a.paused && a.kind === 'none' && !a.ptest && !pp && !nursing && diff(a.paused, a.today) >= (p.contraPrev === 'injection' && a.paused === p.contraStop ? 90 + 84 : 90)) out.push({ id: 'A7', key: a.paused, title: 'Pas de règles depuis 3 mois', text: 'Tes règles ne sont pas revenues depuis 3 mois. Ça peut prendre du temps, mais un avis médical est conseillé. Si une grossesse est possible, fais un test.' });
   if (!a.ptest && !hormonalSupp && !pp && !nursing && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {

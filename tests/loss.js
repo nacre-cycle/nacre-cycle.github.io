@@ -1,0 +1,35 @@
+// Fin de grossesse, après une naissance, premières années (0.111) : ce que la relecture a trouvé une fois ne doit pas revenir.
+const log = console.log, exit = process.exit; process.exit = () => {}; console.log = () => {};
+const ui = await import('./ui.js'); console.log = log; process.exit = exit;
+const { S, render } = await import('../js/app.ts'), { defaultState } = await import('../js/model.ts'), { addDays, setToday } = await import('../js/core.ts');
+const { loadLang } = await import('../js/i18n.ts'), { loadContent } = await import('../js/content.ts'), { pillDue } = await import('../js/cycles.ts'), { ttcFrom } = await import('../js/ttc.ts');
+const T = '2026-06-20'; let bad = 0, n = 0;
+const ok = (c, m) => { n++; if (!c) { bad++; console.error('ÉCHEC :', m); } };
+const page = () => document.getElementById('app').innerHTML, text = () => page().replace(/<[^>]+>/g, ' ').replace(/&#39;/g, '\'').replace(/\s+/g, ' ');
+const start = (prof = {}, starts = [], set = {}, sheets = []) => {
+  setToday(T); const s = defaultState('fr'); s.onboarded = true; s.settings.fertileAck = true; Object.assign(s.profile, { birthYear: 1994 }, prof); Object.assign(s.settings, set);
+  for (const d of starts) for (let i = 0; i < 4; i++) s.days[addDays(d, i)] = { flow: 'medium', u: 1 };
+  S.state = s; S.locked = false; S.tab = 'today'; S.sheets = sheets; S.toast = ''; render();
+};
+const say = (q, prof, starts, set) => { start(prof, starts, set, [{ type: 'say', q, started: true }]); const h = page(); return h.slice(h.indexOf('id="say-out"')); };
+await loadLang('fr'); await loadContent('fr'); say('x'); await new Promise((r) => setTimeout(r, 80));
+const LOSS = { pregStart: '2026-04-01', pregEnd: '2026-06-10' }, PREG = { mode: 'pregnancy', pregStart: '2026-04-01', pregIn: '2026-05-10' };
+for (const q of ['quels sont les signes d\'une fausse couche ?', 'comment avorter', 'mon test est encore positif après ma fausse couche']) ok(/say-ans"[^>]*><h3>/.test(say(q)), `« ${q} » garde sa réponse`);
+for (const q of ['c\'est ma faute', 'est-ce que c\'est ma faute', 'j\'ai mal, c\'est ma faute', 'c\'est ma faute s\'il me frappe']) ok(/href="tel:/.test(say(q, LOSS)), `après une perte, « ${q} » garde des numéros`);
+ok(/Douleur/.test(say('j\'ai mal, c\'est ma faute', LOSS)), 'la douleur se note encore');
+ok(!/embryon/.test(say('c\'est ma faute', { pregStart: '2026-01-01', pregEnd: '2026-06-10' })), 'après 14 semaines, on ne parle pas de l\'embryon');
+for (const q of ['quand ma grossesse est finie, je peux reprendre le sport ?', 'plus de nausées, je suis plus enceinte ?', 'j\'ai peur de faire une fausse couche']) ok(!/data-a="m-stop"/.test(say(q, PREG)), `« ${q} » ne propose pas « Ma grossesse s'est arrêtée »`);
+ok(/data-a="m-stop"/.test(say('ma grossesse s\'est arrêtée', PREG)), 'dit clairement, le bouton est là');
+for (const q of ['fausse couche hier, je fais quoi ?', 'j\'ai perdu le bébé, j\'ai peur']) ok(/data-a="m-stop"|data-sheet="mode"/.test(say(q, PREG)), `« ${q} » garde un chemin vers « Ma situation »`);
+for (const q of ['est-ce que l\'ivg fait mal ?', 'ivg médicamenteuse, combien de temps on saigne ?']) ok(/say-ans"[^>]*><h3>/.test(say(q)) && /href="tel:/.test(say(q)), `« ${q} » : la réponse et les numéros`);
+start({ birth: '2026-02-01', loss: true }, ['2026-04-25', '2026-05-20'].slice(1), {}); setToday(T);
+ok(!/allaitant|bébé|naissance/.test(text().slice(text().indexOf('Prochaines règles'), text().indexOf('Prochaines règles') + 420)), 'après un deuil, l\'accueil ne parle ni de bébé ni d\'allaitement');
+start({ mode: 'postpartum', birth: '2026-06-06', loss: true, contra: 'pill' }, [], {}, [{ type: 'contra' }]); ok(/attendent en général 6 semaines/.test(text()) && !/allaites/.test(text().slice(text().indexOf('Après un accouchement'), text().indexOf('Après un accouchement') + 220)), 'œstrogènes : dit aussi après un deuil, sans parler d\'allaitement');
+ok(pillDue({ packStart: '2026-06-01', regimen: '21_7' }, '2026-06-21') && !pillDue({ packStart: '2026-06-01', regimen: '21_7' }, '2026-06-25') && !pillDue({ packStart: '2026-06-25', regimen: '21_7' }, T) && pillDue({ packStart: '2026-05-01', regimen: 'cont' }, T), 'pilule du jour : ni pendant la pause, ni avant le premier jour');
+start({ birth: '2025-09-01', breastfeeding: true }, ['2026-02-10', '2026-03-12']); ok(/Pas de règles depuis 3 mois|3 mois sans règles/.test(text()), 'allaitement : règles revenues puis absentes 3 mois, c\'est dit');
+start({ birth: '2026-03-01', breastfeeding: true }, []); ok(!/Pas de règles depuis 3 mois/.test(text()), 'allaitement : pas encore revenues, rien à signaler');
+ok(ttcFrom({ settings: { ttc: '2026-06' }, profile: { pregEnd: '2026-06-10' } }) === '2026-06' && !ttcFrom({ settings: { ttc: '2025-10' }, profile: { pregEnd: '2026-06-10' } }), 'mois d\'essais : redemandé après une perte, puis gardé');
+start({ birthYear: 2009 }, ['2025-12-20', '2026-01-17', '2026-02-14', '2026-03-31', '2026-04-29', '2026-05-27']); ok(S.a.next && (new Date(S.a.next.to) - new Date(S.a.next.from)) / 864e5 < 14, '17 ans, un seul cycle long : la fourchette reste utile');
+start({ birthYear: 2013 }, ['2026-04-01', '2026-05-12']); ok(S.a.next && S.a.next.to >= addDays('2026-05-12', 41), '13 ans : la fourchette contient le cycle de 41 jours déjà vécu');
+console.log(bad ? `${bad} problème(s) sur ${n}` : `Fin de grossesse et passages OK (${n} contrôles)`);
+process.exit(bad ? 1 : 0);

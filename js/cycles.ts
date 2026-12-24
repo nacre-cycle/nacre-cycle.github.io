@@ -124,6 +124,12 @@ export const isTeen = (s: State, today: string) => {
   return a !== null && a < 18;
 };
 export const getAge = age;
+/** L'année qui suit une naissance, tant qu'on allaite ou avant trois cycles complets : les cycles se remettent en place, un « retard » n'y a pas le même sens. */
+export const afterBirth = (s: State, a: Analysis) => { const b = s.profile.birth, n = b ? diff(b, a.today) : -1; return n >= 0 && n <= 365 && a.kind === 'normal' && (!!s.profile.breastfeeding || a.cycles.filter((c) => c.start > b!).length < 3); };
+/** Un comprimé à prendre aujourd'hui : plaquette commencée, et pas dans sa pause. */
+export const pillDue = (p: State['profile'], T: string) => !!p.packStart && p.packStart <= T && (!p.regimen || p.regimen === 'cont' || (diff(p.packStart, T) % 28) + 1 <= (p.regimen === '24_4' ? 24 : 21));
+/** Premières années ou retour après une naissance. */
+export const settling = (s: State, a: Analysis) => isTeen(s, a.today) || afterBirth(s, a);
 
 /** Montée de température (règle des 3 au-dessus des 6) : premier jour haut, ou null. */
 export function tempShift(days: Record<string, Day>, from: string, to: string): string | null {
@@ -390,6 +396,8 @@ function compute(s: State, today: string): Analysis {
   // Un seul cycle, et très loin de 28 jours : peut-être des règles non notées. On élargit au lieu d'y croire au jour près.
   if (a.basis === 'default' && lengths.length === 1 && !a.signal && Math.abs(lengths[0] - 28) > 10 && width(w) < 14) w = { from: a.len - 7, to: a.len + 7, p: 1 };
   if (width(w) > 28) { const c = quantile(dist, 0.5); w = { from: c - 14, to: c + 14, p: COVER }; }
+  // Les premières années : la fourchette contient toujours les cycles déjà notés (jusqu'à 60 jours). Sinon, un cycle de 41 jours vécu une fois est annoncé « en retard » la fois d'après.
+  if (isTeen(s, today) && (lengths.length < 4 || (age(s, today) ?? 18) < 15)) { const seen = lengths.slice(-6).filter((x) => x <= 60); if (seen.length) w = { ...w, from: Math.min(w.from, ...seen), to: Math.max(w.to, ...seen) }; }
   // Au moins ± 2 jours : aucun cycle n'est réglé au jour près.
   while (width(w) < 4) w = dist[w.from - 1] > dist[w.to + 1] ? { ...w, from: w.from - 1 } : { ...w, to: w.to + 1 };
   a.half = Math.ceil(width(w) / 2);

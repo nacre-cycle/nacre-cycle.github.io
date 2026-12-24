@@ -20,7 +20,8 @@ import { dropDetail, impactLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 import { ready as hearReady, setWeights } from './hear.ts';
-import { careFix, careHtml, careOf, helpLink, tidy, safety } from './care.ts';
+import { careFix, faultNet, careHtml, careOf, helpLink, tidy, safety } from './care.ts';
+import { MYFAULT } from './signs.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
 const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
@@ -246,6 +247,16 @@ function pregAsk(q: string): { html: string; alone: boolean } | null {
       : babyWeek(a);
   return { html, alone };
 }
+/** À côté de la carte « Après la fin d'une grossesse », seules les réponses sur ce sujet ont leur place (pas une liste d'aliments). */
+const afterLoss = (h: string, care: string) => (!/data-page="miscarriage"/.test(care) || /data-page="(?:miscarriage|ivg|afterloss)"/.test(h) ? h : '');
+/** Après une perte, « est-ce que c'est ma faute ? » a une vraie réponse. Seulement si la phrase ne dit rien d'autre ; sinon, les cartes d'aide passent comme d'habitude. */
+const FAULTWORDS = new Set('s mon meu il bambino est ce que c a cause de moi ma faute si le la les un une j ai fait quelque chose perdu bebe grossesse fausse couche is it was my fault because of me did i do something wrong lost the baby pregnancy miscarriage es fue mi culpa por hice algo perdi el embarazo aborto foi minha eu fiz algo errado perdi o gravidez ist war das meine schuld wegen mir habe ich etwas falsch gemacht fehlgeburt e stata colpa mia per ho fatto qualcosa di sbagliato gravidanza perso il bambino'.split(' '));
+function faultAsk(q: string): string | null {
+  const at = S.a?.lossAt, f = plainQ(q).replace(/ (?:fait )?quelque chose de mal /, ' quelque chose ').trim(), from = S.state.profile.pregStart; if (!at || S.state.settings.lossKind === 'ab' || diff(at, today()) > 365 || !MYFAULT.test(f) || !f.split(' ').every((w) => FAULTWORDS.has(w))) return null;
+  // Après 14 semaines, les causes sont souvent autres : on ne parle pas de l'embryon.
+  const late = !!from && diff(from, at) > 98;
+  return ans(t('Non, ce n\'est pas ta faute'), late ? t('Dans presque tous les cas, rien de ce que tu as fait ou pas fait n\'en est la cause. L\'équipe qui te suit peut chercher une explication avec toi. Se poser la question est très courant.') : t('Le plus souvent, une grossesse s\'arrête parce que l\'embryon ne pouvait pas se développer. Le travail, les efforts, le sport, un rapport sexuel ou le stress n\'en sont pas la cause. Se poser la question est très courant.'), `${go(t('Prendre soin de toi, étape par étape'), 'data-sheet="loss"')}<br>${go(t('Trouver quelqu\'un à qui parler'), 'data-sheet="info" data-page="help"')}`) + faultNet(q);
+}
 /** « rdv sage-femme vendredi 8 janvier » : à venir, donc dans les rappels, pas dans les notes. */
 const PLAN = /(?<![a-z])(?:rdv|rendez vous|echographie prevue|appointment|cita(?! )|cita con|consulta marcada|consulta com|termin (?:bei|beim|am|um)|arzttermin|appuntamento|visita (?:con|dal|dalla))(?![a-z])/;
 const planCard = (q: string) => ans(t('Un rendez-vous à venir ?'), t('Ajoute-le à tes rappels : il s\'affichera dans le calendrier et sur l\'accueil.'), `<button class="btn soft" data-a="say-plan" style="margin-top:10px">${icon('plus', 18)} ${t('Ajouter à mes rappels')}</button>`);
@@ -270,7 +281,7 @@ sheetView('say', (sh) => {
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans connexion : ta phrase ne part nulle part. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
-    const said = read(q), off: string[] = sh.off || [], pq = pregAsk(q), care = pq?.alone ? '' : careHtml(q, said);
+    const said = read(q), off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), care = pq?.alone ? '' : careHtml(q, said);
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -287,14 +298,16 @@ sheetView('say', (sh) => {
       <button class="say-note" data-a="say-note" role="switch" aria-checked="${!!sh.note}"><span class="switch" aria-hidden="true" aria-checked="${!!sh.note}"></span><span>${t('Garder aussi ma phrase en note')}</span></button></section>`
       : '';
     // L'aide d'abord, puis ce que disent les notes, puis une réponse toute prête.
-    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care), late = said.ask?.k === 'late' || said.ask?.k === 'on', prep = grave || late || (/data-a="bp-say"/.test(care)) || (/data-page="preghealth"/.test(care)) ? '' : ready(q);
+    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', prep = grave || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care) ? '' : afterLoss(ready(q), care);
     const reply = said.ask && !care ? answer(said.ask) : '';
     const more = !helped && (said.question || said.words.length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
     const already = known && !care && !reply && !prep && !more ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     const mine = !care && !entry && !reply ? inNotes(q) : '';
     const lost = !care && !already && !entry && !reply && !more && !prep && !mine ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
     const plan = !entry && !pq && !care && !prep && !said.question && !/(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri|passe|eu mon|had my)(?![a-z])/.test(plainQ(q)) && PLAN.test(plainQ(q)) ? planCard(q) : '';
-    body = pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : care + (pq?.html || '') + plan + (plan ? '' : mine + reply + prep + already) + entry + (pq || plan ? '' : more + lost) + safety(q, care, !!lost && !pq && !plan);
+    // Une question sur la fausse couche ou l'IVG : sa réponse d'abord, « prends le temps qu'il te faut » ensuite.
+    const asksLoss = !!prep && said.question && !/tel:/.test(care) && /data-page="miscarriage"/.test(care);
+    body = pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + plan + (plan ? '' : mine + reply + (asksLoss ? '' : prep) + already) + entry + (pq || plan ? '' : more + lost) + safety(q, care, !!lost && !pq && !plan);
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

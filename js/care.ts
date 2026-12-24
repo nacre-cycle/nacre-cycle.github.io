@@ -12,7 +12,7 @@ import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
 import { NOAINS, articleTitle } from './library.ts';
 import { onlyPlain, onlyPlainBlood } from './quiet.ts';
-import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY } from './signs.ts';
+import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, DREAD, PAINW, NOTPREGNOW } from './signs.ts';
 import { CHOKE, harm, type Harm } from './consent.ts';
 import { hear, type Ear } from './hear.ts';
 
@@ -60,7 +60,7 @@ const RULES: [Care, RegExp][] = [
     + '|forced (?:to have |into )?sex|non ?consensual|sex (?:that )?i (?:didn ?t|did not) (?:want|consent)|against my will|(?:made|making) me have sex|(?:relacion(?:es)?|sexo) (?:sexual(?:es)? )?(?:forzad|no (?:consentid|desead)|sin (?:mi )?consentimiento)|contra mi voluntad|(?:relacao|relacoes|sexo) (?:sexua(?:l|is) )?(?:forcad|nao (?:consentid|desejad)|sem (?:meu )?consentimento)|contra (?:a )?minha vontade'
     + '|gegen meinen willen|sex.{0,30}gezwungen|gezwungen.{0,20}sex|erzwungen[a-z]* (?:sex|geschlechtsverkehr)|rapport[oi] (?:sessual[ei] )?(?:forzat|non (?:consensual|consenzient|volut))|sesso (?:forzato|non consensuale)|contro la mia volonta|costrett[aoi] a (?:fare (?:sesso|l amore)|avere (?:un )?rapport)'
     + '|viol(?:e|ee|er)?(?![a-z])|m a (?:force|agress|frapp|battu|tape)|(?:il|elle|on|copain|copine|mari|femme|ami|amie|ex|conjoint|pere|mere) me (?:frappe|bat|force|tape)(?![a-z])|violences?(?![a-z])|agress(?:ion|ee?) sexuel|sans mon (?:accord|consentement)'
-    + '|raped?(?![a-z])|forced me|(?:hits|hit|beats|beat) me|sexual(?:ly)? assault|abuses me|abusive|me (?:violo|violaron|obligo|forzo|pega|pego|maltrat)|violacion|violad[ao]|abusaron de mi|abuso sexual'
+    + '|raped?(?![a-z])|forced me|(?:hits|hit|beats|beat) me|sexual(?:ly)? assault|abuses me|abusive|me (?:violo|violaron|obligo|forzo|pega|pego|pegaba|maltrat)|(?:miedo (?:a |de )?|temo |culpa |deje de |evitar )que me pegue|violacion|violad[ao]|abusaron de mi|abuso sexual'
     + '|estupr|me (?:forcou|obrigou|bate|bateu|agredi)|abusou de mim|vergewaltig|(?:hat|haben) mich gezwungen|schlagt mich|misshandel|missbrauch|violentat|stupr|mi (?:ha costrett|ha forzat|picchia|ha picchiat|maltratta)|abusat')],
   ['risk', w('(?:capote|preservatif).{0,22}(?:craqu|cass|dechir|perc|gliss|romp)|(?:pas|sans|oublie).{0,14}(?:capote|preservatif)|rapports? (?:sexuels? )?(?:(?:non|pas|mal) proteg|sans (?:protec|capot|preserv|rien)|a risque)|pilule du lendemain|contraception d urgence'
     + '|condom.{0,16}(?:broke|split|slipp|tore|came off|ripped)|(?:no|without|not use|t use|forgot).{0,12}condom|unprotected|plan b(?![a-z])|morning after|emergency contracept'
@@ -127,6 +127,9 @@ export function careOf(q: string): Care[] {
   { const b = f.replace(NOTBLEED, ' '), blood = BLEED.test(b) || /(?<![a-z])(?:blut|bled|geblutet)/.test(b) || (NEVERSO.test(b) && CLOTS.test(b));
     const strange = WONTSTOP.test(b.replace(OTHERSTOP, ' ')) || NONSTOP.test(b) || /(?<![a-z])(?:bleeding|blood|saigne|sang) (?:[a-z]+ ){0,2}(?:a ton|tons|loads|des tonnes)(?![a-z])/.test(b) || LIKETHIS.test(b) || moreBlood(q) || BEDBLOOD(b) || (NEVERSO.test(b) && !/(?<![a-z])(?:autant|tant[oa]) (?:que|de(?! (?:sang|caillots?|ma vie|toute ma vie))|como|quanto|di(?! (?:quel )?sangue))(?![a-z])/.test(b));
     if (((loud === 'u' || (blood && strange)) && !calmBlood(b)) || soaked(b) || fastSoak(b) || (NOMOVE.test(b) && !/won t move from|(?<![a-z])(?:quand (?:il|elle) dort|when (?:he|she|it) sleeps|cuando duerme|quando dorme|wenn (?:er|sie|es) schlaft)(?![a-z])/.test(b)) || BIGCLOT.test(b) || FAINTED(b) || (WONTSTOP.test(b.replace(OTHERSTOP, ' ')) && (CHANGING.test(b) || (WEAR.test(b) && SOAKS.test(b))) && !/(?<![a-z])coupe (?:de cheveux|au carre)/.test(b))) out.push('urgent'); }
+  // « Je ne suis plus enceinte » après une naissance, ou en question, n'annonce pas une perte ; le reste de la phrase, si.
+  const notNow = /[?¿]/.test(q) || (S.state.profile.mode !== 'pregnancy' && (!!S.state.profile.birth || BORN.test(f)));
+  if (!out.includes('loss') && LOSSWORDS.test(notNow ? f.replace(NOTPREGNOW, ' ') : f)) out.push('loss');
   if (MORE.stopped!.test(f)) out.push('stopped');
   else if (MORE.ended!.test(f) || WENTOFF.test(f)) out.push('ended');
   if (ECTAKEN.test(f)) return out.filter((k) => k !== 'pill' && !(k === 'risk' && !/(?<![a-z])(?:capote|preservatif|condom|condon|camisinha|kondom|preservativo|unprotected|sans protection|non protege|sin proteccion|sem protecao|ungeschutzt|non protett\w*)(?![a-z])/.test(f)));
@@ -394,7 +397,8 @@ export function careHtml(q: string, said: Said): string {
   const risk = has('risk') || said.days.some((d) => d.patch.sex === 'unprotected'), pill = has('pill') || said.days.some((d) => d.patch.pill === 'missed');
   if (risk && !wants && !ECTAKEN.test(f)) out += card('info', t('Rapport à risque ?'), t('Une contraception d\'urgence est possible jusqu\'à 5 jours après. Plus elle est prise tôt, plus elle est efficace.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="sex"'));
   else if (pill && !wants) out += card('info', t('Pilule oubliée ?'), t('Ce qu\'il faut faire dépend du retard et du type de pilule. Quelques questions suffisent.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="pill"'));
-  if (has('loss')) out += card('info', t('Après la fin d\'une grossesse'), mode === 'pregnancy' ? t('Prends le temps qu\'il te faut. Dans « Ma situation », dis à Nacre que cette grossesse s\'est arrêtée. Et voici les signes à surveiller.') : t('Prends le temps qu\'il te faut. Voici les signes à surveiller.'), (mode === 'pregnancy' ? link(t('Ma situation'), 'data-sheet="mode"') : '') + art(t('Fausse couche'), 'miscarriage') + ' ' + art(t('IVG'), 'ivg'));
+  const callNow = has('loss') && (bleeds || PAINW.test(f)) && !/tel:/.test(out) ? `<div class="ls-call">${sos}</div>` : ''; // « plus de battements, je saigne » : les numéros, toujours
+  if (has('loss')) out += card('info', t('Après la fin d\'une grossesse'), mode === 'pregnancy' && !said.question && !/[?¿]/.test(q) && !DREAD.test(f) ? t('Prends le temps qu\'il te faut. Voici les signes à surveiller. Tu peux aussi le dire à Nacre ici : elle s\'adaptera, et ne parlera plus de bébé.') : t('Prends le temps qu\'il te faut. Voici les signes à surveiller.'), (mode === 'pregnancy' && !said.question && !/[?¿]/.test(q) && !DREAD.test(f) ? `<button class="btn soft" data-a="m-stop" style="margin:10px 0 4px">${t('Ma grossesse s\'est arrêtée')}</button>` : mode === 'pregnancy' ? link(t('Ma situation'), 'data-sheet="mode"') + ' ' : '') + art(t('Fausse couche'), 'miscarriage') + ' ' + art(t('IVG'), 'ivg') + callNow);
   if (has('preg') && mode !== 'pregnancy' && !pregBleed && !pregSign && !hoped && !asksPreg) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
   if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
@@ -406,10 +410,16 @@ export function careHtml(q: string, said: Said): string {
 /** Doute : une ligne discrète avec les bons numéros, sans rien affirmer. */
 function softLine(q: string): string {
   const e0 = ear(q), e = e0 && sum(e0) >= SOFT ? e0 : earPart(q); if (!e) return '';
-  const k = most(e), nums = (k === 'u' ? [...telBtns().matchAll(/tel:(\d+)/g)].map((m) => [m[1], m[1]]) : (LINES[getLang()] || LINES.fr)[k].map(([n]) => [n, SHOWN[n] || n]));
+  const k = most(e);
+  return netLine(k);
+}
+function netLine(k: 'v' | 'd' | 'u'): string {
+  const nums = (k === 'u' ? [...telBtns().matchAll(/tel:(\d+)/g)].map((m) => [m[1], m[1]]) : (LINES[getLang()] || LINES.fr)[k].map(([n]) => [n, SHOWN[n] || n]));
   const text = k === 'v' ? t('Si quelqu\'un te force, te fait du mal ou te fait peur : des personnes formées t\'écoutent, de façon confidentielle.') : k === 'd' ? t('Si ça ne va vraiment pas, tu peux parler à quelqu\'un maintenant, sans avoir à te justifier.') : t('Si tu saignes beaucoup, si la douleur est très forte ou si tu te sens partir : appelle maintenant.');
   return `<section class="card glass say-net say-soft"><p class="muted" style="margin:0 0 10px">${text}</p><div class="chips">${nums.map(([n, l]) => `<a class="chip" href="tel:${n}" aria-label="${t('Appeler le {n}', { n: l })}">${icon('phone', 15)} ${l}</a>`).join('')}</div></section>`;
 }
+/** Sous « Non, ce n'est pas ta faute » : la phrase peut aussi parler d'un mal-être ou de quelqu'un qui fait du mal. Les numéros restent là. */
+export const faultNet = (q: string): string => { const c = careOf(q); return (c.includes('violence') ? netLine('v') : '') + netLine('d') + (c.includes('urgent') || (!!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42) ? netLine('u') : ''); };
 export function safety(q: string, care: string, lost: boolean): string {
   if (/tel:|data-a="bp-say"|data-page="(?:emergency|afterbirth)"/.test(care)) return '';
   const p = S.state.profile, f = plain(q), preg = p.mode === 'pregnancy' || isPreg(f), born = !!p.birth && !preg && diff(p.birth, today()) <= 84, gone = !!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42;

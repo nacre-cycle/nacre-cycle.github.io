@@ -213,6 +213,7 @@ export function selfCareCard(s: State, a: Analysis): string {
 export function chancesLine(s: State, a: Analysis): string {
   if (s.profile.mode !== 'conception' || a.kind !== 'normal' || !a.fertile) return '';
   const T = today();
+  if (T > a.fertile.to || a.late > 0) return ''; // après la fenêtre, « chances faibles » se lit comme « pas enceinte »
   const d = s.days[T], y = s.days[addDays(T, -1)];
   let lvl = 0;
   if (T >= a.fertile.from && T <= a.fertile.to) lvl = diff(T, a.fertile.to) <= 3 ? 2 : 1;

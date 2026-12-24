@@ -1270,3 +1270,5 @@ button.ptop { padding: 2px 0; }
 .nk-k { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 0; font-size: 13px; color: var(--ink2); } .nk-k span { display: inline-flex; align-items: center; gap: 6px; } .nk-k i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
 /* Barre d'onglets : sa taille ne suit pas le texte agrandi, sinon « Aujourd'hui » se coupe. */
 .food-l { margin: 4px 0 10px; font-size: 14.5px; } .food-l dt { font-weight: 650; margin-top: 10px; } .food-l dd { margin: 3px 0 0; color: var(--ink2); hyphens: auto; } .fv-no { color: var(--danger); } .fv-care { color: var(--amber-tx); } .fv-yes { color: var(--mint-tx, var(--ink)); }
+/* 0.111 */
+.quick .row.between { flex-wrap: wrap; } .rh-mini { min-width: 0; } [data-z="3"] .rh-mini, [data-z="4"] .rh-mini { grid-template-columns: 1fr; } .ls-d summary { font-weight: 600; cursor: pointer; }

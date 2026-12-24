@@ -40,18 +40,28 @@ export function stories(s: State, a: Analysis): Story[] {
   const c = content()?.daily, m = moment(s, a);
   if (!c || !m) return [];
   const n = Math.floor(parse(today()).getTime() / 864e5), age = isTeen(s, today()), y = getAge(s, today());
+  // Après une naissance, chaque carte a son temps : le baby blues à 7 semaines ou « un ventre encore rond » à 5 mois inquiètent pour rien.
+  const born = s.profile.birth ? diff(s.profile.birth, today()) : -1;
+  const inTime = (xs: any[], win: [number, number][]) => (m === 'postpartum' && born >= 0 ? xs?.filter((_, i) => !win[i] || (born >= win[i][0] && born <= win[i][1])).filter((x) => x[2] !== 'breastfeeding' || s.profile.breastfeeding) : xs);
+  // Avant 16 ans : seulement des sujets de cet âge, d'office. Le reste se trouve par la recherche. « Aucune » contraception : pas de « continue ta contraception » ni d'« après l'arrêt ».
+  const young = y !== null && y < 16 && !['pregnancy', 'postpartum'].includes(s.profile.mode), noContra = s.profile.contra === 'none' && !(s.profile.contraStop && diff(s.profile.contraStop, today()) <= 180);
+  const fits = (x: any, tip = false) => (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
   const no = s.profile.mode === 'conception' ? ['c_stop', 'postpill', 'contraception', 'ec', 'c_pill', 'missedpill', 'c_hiud', 'c_copper', 'c_implant', 'c_condoms', 'c_natural', 'pillmeds'] : [];
   const pick = (all: any[], shift = 0) => { const xs = no.length ? all?.filter((x) => !no.includes(x[2])) : all; return pick0(xs, shift); }, pick0 = (xs: any[], shift: number) => (xs?.length ? xs[(n + shift) % xs.length] : null);
   const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };
   // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
   const f = age && m === 'fertile' ? 'follicular' : m;
-  add('body', pick(c.body[f] || c.body.other));
-  add('tip', pick(c.tips[f] || c.tips.other, 1));
-  if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(y !== null && y < 15 ? c.facts.filter((x: string[]) => !SEXUAL.includes(x[2])) : c.facts, 5));
+  const some = (xs: any[], back: any[], tip = false) => { const v = (xs || []).filter((x) => fits(x, tip)); return v.length ? v : (back || []).filter((x) => fits(x, tip)); };
+  add('body', pick(some(inTime(c.body[f] || c.body.other, BODY_WIN), c.body.other)));
+  add('tip', pick(some(inTime(c.tips[f] || c.tips.other, TIP_WIN), c.tips.other, true), 1));
+  if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(young ? c.facts.filter((x: string[]) => YOUNG_OK.has(x[2]) && !SEXUAL.includes(x[2])) : c.facts, 5));
   const q = pick(c.ask[f] || c.ask.other);
   if (q) out.push({ k: 'ask', t: q, b: t('Une minute suffit, et tes prévisions y gagnent.'), art: '' });
   return out;
 }
+/** Jours depuis la naissance où chaque carte a un sens (même ordre que le contenu, `daily.body.postpartum` et `daily.tips.postpartum`). */
+const BODY_WIN: [number, number][] = [[0, 56], [14, 365], [0, 30], [0, 14], [60, 270], [0, 60], [14, 365]], TIP_WIN: [number, number][] = [[0, 120], [0, 90], [0, 56], [0, 60], [0, 365], [0, 56], [14, 365]];
+const YOUNG_OK = new Set(['painrelief', 'heavy', 'phases', 'pain', 'hygiene', 'pms', 'discharge', 'mood', 'sport', 'iron', 'breastpain', 'acne', 'sleep', 'migraine', 'stress', 'food', 'tampon', 'swim', 'protections', 'pantypads', 'cup', 'firstperiod', 'hairs', '-']);
 /** Sujets gardés pour plus tard dans les cartes : les articles restent lisibles par qui les cherche. */
 const SEXUAL = ['pleasure', 'periodsex', 'painsex', 'c_hiud', 'c_copper', 'malefertility', 'ec', 'postpartum', 'menopause', 'bones', 'heart'];
 const seen = () => S.state.settings.storySeen === today();

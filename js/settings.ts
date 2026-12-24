@@ -4,7 +4,7 @@ import { condName, conds, healthCards } from './health.ts';
 import { stats } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
-import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender } from './app.ts';
+import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
@@ -200,16 +200,15 @@ export const modeHelp = (m: Mode) => ({
 sheetView('mode', () => {
   const p = S.state.profile;
   const extra = p.mode === 'pregnancy'
-    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change"><label class="lab" for="m-due">${dueLabel()}</label><input class="field" type="date" id="m-due" min="${today()}" value="${S.a.pregRef ? addDays(S.a.pregRef, dueDays()) : ''}" data-in="m-due" data-on="change"><button class="btn soft" data-a="m-set" data-v="standard" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
+    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change"><label class="lab" for="m-due">${dueLabel()}</label><input class="field" type="date" id="m-due" min="${today()}" value="${S.a.pregRef ? addDays(S.a.pregRef, dueDays()) : ''}" data-in="m-due" data-on="change"><button class="btn soft" data-a="m-stop" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
          ${p.loss ? '' : `<div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`}
          <div class="li" style="padding:12px 0">${icon('heart')}<span class="lt"><b>${t('J\'ai perdu mon bébé')}</b><small>${t('Nacre ne parlera plus de bébé, d\'allaitement ni de nouvelle grossesse')}</small></span>${sw('m-loss', !!p.loss)}</div>`
       : '';
   return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
-  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>`).join('')}
+  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>${p.mode === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
   <div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('Cycles irréguliers connus')}</b><br><span class="small">${t('SOPK ou autre : fourchettes plus larges, pas d\'alerte d\'irrégularité.')}</span></span>${sw('m-irr', !!p.irregular)}</div>
-  ${extra}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('m-set', (el) => commit((s) => {
@@ -246,9 +245,16 @@ on('m-set', (el) => commit((s) => {
   // Nouvel accouchement : la date du précédent ne doit pas servir. Mais un appui par erreur sur « grossesse » ne doit rien effacer :
   // il faut que le précédent date de plus de 200 jours.
   if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); p.birthAuto = true; }
+  if (m === 'pregnancy' && was !== m) { if (!back) delete s.settings.lossKind; delete s.settings.lossSaid; } // une autre grossesse : ce qui a été dit de la précédente ne vaut plus
   if (m === 'postpartum') delete p.pregEnd; // naissance : ce n'était pas une grossesse interrompue
   if (m === 'conception') { s.settings.fertile = true; if (was !== m) s.settings.show.sex = s.settings.show.temp = true; } // rapports et tests d'ovulation : la base de « Mes essais »
 }));
+/** « Ma grossesse s'est arrêtée » : toujours enregistrée, même le lendemain du passage en mode grossesse (une autre situation choisie aussitôt dans la liste reste une simple erreur).
+    La feuille se ferme et l'accompagnement s'ouvre ; « Annuler » reste possible. */
+on('m-stop', () => {
+  undoable(t('C\'est noté. Prends le temps qu\'il te faut.'), (s) => { const p = s.profile; p.mode = 'standard'; p.pregEnd = today(); s.settings.ptestOff = lastPositive(s, today(), 300) || undefined; delete s.settings.lossOff; delete s.settings.lossKind; delete s.settings.ttc; s.settings.lossSaid = p.pregEnd; });
+  S.sheets = [{ type: 'loss' }]; render();
+});
 /** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */
 on('m-born', () => { commit((s) => { const p = s.profile; p.mode = 'postpartum'; if (!p.birth || diff(p.birth, today()) > 200) { delete p.loss; p.birth = today(); p.birthAuto = true; } }); openSheet({ type: 'mode' }); });
 on('m-irr', () => commit((s) => { s.profile.irregular = !s.profile.irregular; }));
@@ -279,7 +285,10 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
     <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te préviendra avant la fin.')}</p>`;
   if (p && c === 'pill' && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Premier jour de ta plaquette actuelle')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change"><p class="small">${t('Facultatif : sert seulement à suivre ton stock de plaquettes.')}</p>`;
   if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">`;
-  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${reg}${dates}`;
+  // Œstrogènes après une naissance : 6 semaines, et 6 mois en allaitant (les mêmes repères que l'article et « Dis-le »).
+  const q: any = prefix === 'ob' ? (S.ob.draft.mode === 'postpartum' ? S.ob.draft : null) : S.state?.profile, age = q?.birth ? diff(q.birth, today()) : -1, gone = !!q?.loss;
+  const estro = !['pill', 'ring', 'patch'].includes(c) || age < 0 ? '' : gone ? (age < 42 ? `<section class="card glass alert info" style="margin-top:12px"><p class="small" style="margin:0">${t('Après un accouchement, les contraceptions avec œstrogènes (certaines pilules, l\'anneau, le patch) attendent en général 6 semaines. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.')}</p></section>` : '') : age < 42 || (q!.breastfeeding && age < 183) ? `<section class="card glass alert info" style="margin-top:12px"><b>${t('Après une naissance')}</b><p class="small" style="margin:4px 0 0">${c === 'pill' ? t('Les pilules avec œstrogènes attendent en général 6 semaines, et 6 mois si tu allaites. Celles sans œstrogènes conviennent souvent plus tôt. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.') : t('L\'anneau et le patch contiennent des œstrogènes : en général, ils attendent 6 semaines, et 6 mois si tu allaites. Vérifie avec ta sage-femme ou ton médecin.')}</p></section>` : '';
+  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${estro}${reg}${dates}`;
 }
 sheetView('contra', () => {
   const p = S.state.profile;

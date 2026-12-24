@@ -1,4 +1,5 @@
 // « Jour par jour » (0.71) : les chances que les règles commencent, mises à jour chaque matin.
+import { S } from './app.ts';
 // Toujours en ordre de grandeur (« 6 chances sur 10 ») : jamais une date affirmée.
 import { addDays, diff, today } from './core.ts';
 import { chanceWithin, type Analysis } from './cycles.ts';
@@ -30,7 +31,7 @@ export function weekChances(a: Analysis): string {
   return `<div class="sep chw" role="img" aria-label="${t('Chances que tes règles commencent, jour par jour.')} ${txt}">
     <p class="small" style="margin:0 0 8px" aria-hidden="true">${t('Chances que tes règles commencent')}</p>
     <div class="chw-bars" aria-hidden="true">${ps.map((p, i) => `<span class="${i === best ? 'best' : ''}"><em>${pct(p)}<small>%</small></em><i style="height:${Math.max(3, Math.round((p / top) * 44))}px"></i><b>${i ? fmtWd(addDays(T, i)) : t('Auj.')}</b></span>`).join('')}</div>
-    <p class="small" style="margin:8px 0 0" aria-hidden="true">${txt}${a.late > 0 ? ' ' + t('Calcul mis à jour chaque jour, valable hors grossesse.') : ''}</p></div>`;
+    <p class="small" style="margin:8px 0 0" aria-hidden="true">${txt}${a.late > 0 || S.state.profile.mode === 'conception' ? ' ' + t('Calcul mis à jour chaque jour, valable hors grossesse.') : ''}</p></div>`;
 }
 
 /** Phrase quand l'ovulation repérée ce cycle a servi à la prévision. */

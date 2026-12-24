@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.111', [
+    t('Quand une grossesse s\'arrête : à dire en un appui, avec des mots justes et un accompagnement qui suit ton rythme.'),
+    t('Après une naissance, à l\'adolescence ou en projet bébé : des conseils de ton moment, et plus de « retard » qui inquiète pour rien.'),
+  ]],
   ['0.110', [
     t('Enceinte, Nacre répond aussi sur ton terme et ton bébé. Tes rendez-vous se prévoient depuis le calendrier.'),
     t('Dans l\'Historique : tes cycles qui varient plus qu\'avant, les dates de chaque signe, et la couleur de chaque humeur.'),

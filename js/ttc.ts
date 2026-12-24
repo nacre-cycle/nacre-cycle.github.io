@@ -11,9 +11,11 @@ import type { State } from './model.ts';
 const had = (s: State, d: string) => s.days[d]?.sex === 'unprotected';
 const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
 /** Quand demander un bilan : 12 mois d'essais, 6 à partir de 35 ans (ameli) ; tout de suite avec des cycles très irréguliers. */
+/** Depuis quand, hors grossesse : après une grossesse terminée, le compte d'avant ne vaut plus, on redemande. */
+export const ttcFrom = (s: State): string | undefined => { const end = [s.profile.pregEnd, s.profile.birth].filter((x): x is string => !!x).sort().pop(); return s.settings.ttc && end && s.settings.ttc < end.slice(0, 7) ? undefined : s.settings.ttc; };
 export function whenToAsk(s: State, T: string): 'now' | 'soon' | null {
   const p = s.profile, age = getAge(s, T);
-  if (s.settings.ttc && monthsBetween(s.settings.ttc, T) >= (age === null || age < 35 ? 12 : age >= 40 ? 0 : 6)) return 'now';
+  if (ttcFrom(s) && monthsBetween(ttcFrom(s), T) >= (age === null || age < 35 ? 12 : age >= 40 ? 0 : 6)) return 'now';
   return p.irregular || S.a?.wide ? 'soon' : null;
 }
 /** Une ligne de jours : règles, fenêtre estimée, rapports, glaire fertile, test d'ovulation, montée de température. */
@@ -26,7 +28,7 @@ function strip(s: State, start: string, end: string, win: { from: string; to: st
   return out;
 }
 sheetView('ttc', () => {
-  const s = S.state, a: Analysis = S.a, T = today(), since = s.settings.ttc, w = a.kind === 'normal' ? a.fertile : null;
+  const s = S.state, a: Analysis = S.a, T = today(), since = ttcFrom(s), w = a.kind === 'normal' ? a.fertile : null;
   const ask = whenToAsk(s, T), m = since ? monthsBetween(since, T) : 0;
   const end = a.lastStart ? [addDays(a.lastStart, Math.max(a.len || 28, 21) - 1), T].sort()[1] : null, len = end && a.lastStart ? diff(a.lastStart, end) : 0;
   const inWin = w ? Array.from({ length: diff(w.from, w.to) + 1 }, (_, i) => addDays(w.from, i)).filter((d) => d <= T && had(s, d)).length : 0;
@@ -35,7 +37,7 @@ sheetView('ttc', () => {
   // Cycles passés où l'ovulation peut être située : ce qui a été noté, sans note ni score.
   const past = a.cycles.filter((c) => (!since || c.next > since + '-01') && ovuKnown(s, c)).slice(-6).reverse().map((c) => { let h = 0, l = ''; for (let d = c.start; d < c.next; d = addDays(d, 1)) { if (had(s, d)) h++; if (s.days[d]?.lh === 'pos' && !l) l = d; } return `<div class="li"><span class="lt"><b>${fmtDM(c.start)} · ${tn(c.length, '{n} jour', '{n} jours')}</b><small>${[h ? tn(h, '{n} jour avec rapport', '{n} jours avec rapport') : '', l ? t('test positif au jour {n}', { n: diff(c.start, l) + 1 }) : ''].filter(Boolean).join(' · ') || t('Rien de noté')}</small></span></div>`; }).join('');
   return `<h2>${t('Mes essais')}</h2>
-    ${since ? `<p class="muted">${m < 1 ? t('Depuis ce mois-ci.') : tn(m, 'Depuis {n} mois.', 'Depuis {n} mois.')} <button class="link" data-a="ttc-clear">${t('Changer')}</button></p>` : `<div class="card glass"><label class="lab" for="ttc-d" style="margin-top:0">${t('Depuis quel mois essaies-tu ?')}</label><input class="field" type="month" id="ttc-d" placeholder="2026-09" max="${T.slice(0, 7)}" data-in="ttc-d" data-on="change"><p class="small" style="margin:8px 0 0">${t('Facultatif : Nacre te dira quand demander un avis.')}</p></div>`}
+    ${since ? `<p class="muted">${m < 1 ? t('Depuis ce mois-ci.') : tn(m, 'Depuis {n} mois.', 'Depuis {n} mois.')} <button class="link" data-a="ttc-clear">${t('Changer')}</button></p>` : `<div class="card glass"><label class="lab" for="ttc-d" style="margin-top:0">${since === undefined && s.settings.ttc ? t('Depuis quel mois essaies-tu de nouveau ?') : t('Depuis quel mois essaies-tu ?')}</label><input class="field" type="month" id="ttc-d" placeholder="2026-09" max="${T.slice(0, 7)}" data-in="ttc-d" data-on="change"><p class="small" style="margin:8px 0 0">${t('Facultatif : Nacre te dira quand demander un avis.')}</p></div>`}
     ${a.ptest ? `<section class="card glass alert info"><b>${t('Ton test est positif')}</b><p class="small" style="margin:4px 0 8px">${t('Pour suivre ta grossesse semaine par semaine, choisis « Je suis enceinte » dans « Ma situation ».')}</p><button class="link" data-a="open" data-sheet="mode">${t('Ma situation')}</button></section>` : ask === 'now' ? `<section class="card glass alert info"><b>${t('C\'est le bon moment pour demander un bilan')}</b><p class="small" style="margin:4px 0 8px">${t('Rien ne dit qu\'il y a un problème. Un bilan pour les deux partenaires permet de comprendre et de ne pas perdre de temps.')}</p><button class="link" data-a="art-open" data-page="fertilitycheck">${t('Le bilan de fertilité')}</button></section>`
       : ask === 'soon' ? `<section class="card glass alert info"><b>${t('Avec des cycles irréguliers, n\'attends pas un an')}</b><p class="small" style="margin:4px 0 0">${t('L\'ovulation est plus difficile à repérer. Parles-en dès maintenant à une sage-femme ou à un ou une médecin.')}</p></section>` : ''}
     ${a.ptest ? '' : end && a.kind === 'normal' && a.lastStart ? `<section class="card glass"><p class="eyebrow">${t('Ce cycle')}</p><h3>${say || t('Jour {n} du cycle', { n: a.cycleDay! })}</h3>${w ? `<p class="small">${t('Fenêtre fertile estimée : {r}', { r: fmtRange(w.from, w.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}
@@ -53,7 +55,7 @@ onInput('ttc-d', (el) => { const v = (el as HTMLInputElement).value; if (/^\d{4}
 on('ttc-clear', () => commit((s) => { delete s.settings.ttc; }));
 /** Carte de l'accueil en mode conception. */
 export const ttcCard = (s: State, a: Analysis): string => (s.profile.mode === 'conception' && !a.ptest
-  ? `<button class="card glass selfcare" data-a="open" data-sheet="ttc"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes essais')}</b><small>${whenToAsk(s, a.today) === 'now' ? t('C\'est le bon moment pour demander un bilan') : s.settings.ttc ? t('Depuis {d}', { d: fmtMY(s.settings.ttc + '-01') }) : t('Ce cycle, en un coup d\'œil')}</small></span>${icon('chev', 18, 'chev')}</button>` : '');
+  ? `<button class="card glass selfcare" data-a="open" data-sheet="ttc"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes essais')}</b><small>${whenToAsk(s, a.today) === 'now' ? t('C\'est le bon moment pour demander un bilan') : ttcFrom(s) ? t('Depuis {d}', { d: fmtMY(s.settings.ttc + '-01') }) : t('Ce cycle, en un coup d\'œil')}</small></span>${icon('chev', 18, 'chev')}</button>` : '');
 
 /** Les rapports sexuels n'entrent dans le rapport de consultation que si la personne le demande. */
 let withSex = false;

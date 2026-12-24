@@ -2,7 +2,7 @@
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
-import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth } from './cycles.ts';
+import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth, afterBirth, settling, pillDue } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
 import { whatsNewCard } from './changelog.ts';
@@ -119,7 +119,9 @@ function mainVisual() {
   if (a.kind === 'suppressed' && !a.lastStart) {
     return ring(`${word(t('Nacre'))}<span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');
   }
-  if (a.paused) return ring(`<span class="n md">${diff(a.paused, today())}</span><span class="k">${tn(diff(a.paused, today()), 'jour', 'jours')}</span><span class="k">${a.lossAt === a.paused ? t('depuis la fin de la grossesse') : t('depuis l\'arrêt')}</span>`, '');
+  // Après la fin d'une grossesse, un compteur en grand chaque jour pèse plus qu'il n'aide : un mot neutre, dès le premier jour.
+  if (a.paused && a.lossAt === a.paused) return ring(`<span class="k">${t('Prévisions')}</span>${word(t('en pause'))}`, '');
+  if (a.paused) return ring(`<span class="n md">${diff(a.paused, today())}</span><span class="k">${tn(diff(a.paused, today()), 'jour', 'jours')}</span><span class="k">${t('depuis l\'arrêt')}</span>`, '');
   if (a.cycleDay === null) {
     return ring(`${word(t('Bienvenue'))}<span class="k">${t('Note tes règles pour commencer')}</span>`, '');
   }
@@ -184,7 +186,7 @@ function nextCard() {
   }
   // Très long retard : une fourchette passée depuis des semaines n'aide plus. On dit depuis quand, et que la date n'est plus prévisible.
   if (a.lost) {
-    return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas de date possible en ce moment')}</h3><p class="muted">${tn(a.daysSinceLast!, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')}</p><button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button></section>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Pas de date possible en ce moment')}</h3><p class="muted">${tn(a.daysSinceLast!, 'Dernières règles il y a {n} jour.', 'Dernières règles il y a {n} jours.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')}${S.state.profile.loss || S.state.profile.mode === 'perimenopause' || (getAge(S.state, T) ?? 99) < 15 ? '' : ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.')}</p><button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button></section>`;
   }
   if (a.paused && a.kind === 'none') return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${a.lossAt === a.paused ? t('Après la fin d\'une grossesse, les règles reviennent souvent en 4 à 8 semaines.') : S.state.profile.contraPrev === 'injection' ? t('Après une injection, le retour des règles peut prendre un an, parfois plus.') : t('Après l\'arrêt d\'une contraception hormonale, le retour des règles peut prendre quelques semaines, parfois quelques mois.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')} ${t('Une grossesse est possible avant leur retour.')}</p></section>`;
   if (a.kind === 'none' || !a.next) {
@@ -199,11 +201,16 @@ function nextCard() {
     if (odd) return `<section class="card glass"><p class="eyebrow">${t('Saignement')}</p><h2>${t('Jour {n} de saignement', { n: a.periodDay! })}</h2><p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div>${a.upcoming[0] && a.kind === 'normal' && a.next && a.next.from > T ? `<p class="small" style="margin:12px 0 0">${t('Les suivantes : {r}.', { r: fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}</section>`;
   }
+  // Premières années, ou retour après une naissance : pas de « retard » en orange ni de dates déjà passées, le nombre de jours et ce qu'il veut dire.
+  if (a.late > 0 && a.kind === 'normal' && settling(S.state, a)) {
+    const teen = isTeen(S.state, T), n = a.daysSinceLast!, gone = !!S.state.profile.loss && !teen; // « J'ai perdu mon bébé » : ni bébé, ni allaitement, ni nouvelle grossesse
+    return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h2>${tn(n, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles')}</h2><p class="muted" style="margin:4px 0 8px">${teen ? t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.') : gone ? t('Tes cycles peuvent mettre du temps à se remettre en place. Nacre retrouvera ton rythme au fil des mois.') : t('Les premiers cycles après une naissance sont souvent irréguliers, surtout en allaitant. Nacre retrouvera ton rythme au fil des mois.')}${gone ? '' : !teen || (getAge(S.state, T) ?? 0) >= 15 ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : ''}</p>${gone ? '' : `<button class="link" data-a="open" ${teen ? 'data-sheet="first"' : 'data-sheet="info" data-page="postpartum"'}>${t('En savoir plus')}</button>`}</section>`;
+  }
   let when: string;
   const d1 = diff(T, a.next.from), d2 = diff(T, a.next.to);
   if (a.late > 0 && S.state.profile.mode === 'perimenopause') when = t('Elles tardent : à cette période, les cycles s\'espacent souvent.');
   else if (a.late > 0) when = `<span style="color:var(--amber-tx);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
-  else if (d1 <= 0) when = t('Elles peuvent arriver d\'un jour à l\'autre');
+  else if (d1 <= 0) when = d2 >= 3 && a.dist && a.lastStart && (a.dist[diff(a.lastStart, T)] || 0) < 0.05 ? t('Elles peuvent arriver d\'ici le {d}', { d: fmtDM(a.next.to) }) : t('Elles peuvent arriver d\'un jour à l\'autre');
   else when = t('Dans {a} à {b} jours', { a: d1, b: d2 });
   const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles');
   const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
@@ -244,7 +251,7 @@ function nextCard() {
     <h2>${nextText(a)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
-    ${phase}${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${weekChances(a)}${fert}${modeInfo}
+    ${phase}${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${afterBirth(S.state, a) ? '' : weekChances(a)}${fert}${modeInfo}
   </section>`;
 }
 
@@ -268,7 +275,8 @@ function remindersHtml() {
   }
   out += healthHome();
   // Pilule du jour (plaquette en cours, hors pause).
-  if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && !a.pack.inBreak && s.profile.contra === 'pill') {
+  const bornPill = a.kind === 'postpartum' && s.profile.contra === 'pill' && pillDue(s.profile, T); // la pilule commence souvent avant le retour des règles
+  if (s.settings.remind.pill && !a.ptest && ((a.kind === 'pack' && a.pack && !a.pack.inBreak) || bornPill) && s.profile.contra === 'pill') {
     const v = s.days[T]?.pill;
     out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
     <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div>${pillPack(s, a)}</section>`;
@@ -276,7 +284,9 @@ function remindersHtml() {
   // Pilule d'hier pas notée : un geste, sans ouvrir la fiche.
   { const Y = addDays(T, -1), p0 = s.profile.packStart; if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && s.profile.contra === 'pill' && a.pack.day >= 2 && a.pack.day - 1 <= a.pack.active && p0 && p0 <= Y && !s.days[Y]?.pill && Object.keys(s.days).some((x) => x < Y && x >= addDays(T, -14) && s.days[x].pill)) out += `<section class="card glass alert info"><b>${t('Et la pilule d\'hier ?')}</b><div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-d="${Y}" data-v="taken">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-d="${Y}" data-v="missed">${t('Oubliée')}</button></div></section>`; }
   // Règles bientôt.
-  if (s.settings.remind.period && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
+  // Projet bébé, règles attendues ou en retard : le test se fait maintenant, et se note ici. Reproposé deux jours après un négatif.
+  if (s.profile.mode === 'conception' && a.kind === 'normal' && !a.inPeriod && !a.ptest && a.late >= 1 && a.late <= 30 && ![0, 1].some((n) => s.days[addDays(T, -n)]?.ptest)) out += `<section class="card glass alert info"><b>${t('Tu peux faire un test')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles étaient attendues : un test de grossesse est fiable maintenant. Un résultat négatif trop tôt peut se tromper.')}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button></div></section>`;
+  if (s.settings.remind.period && s.profile.mode !== 'conception' && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
     const d = diff(T, a.next.from);
     if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
   }
@@ -360,7 +370,7 @@ function modeChips(d: Day): string {
   if (m === 'perimenopause') return `<p class="qlab">${icon('temp', 15)}${t('Bouffées de chaleur')}</p><div class="chips">${([[0, t('Aucune')], [1, '1'], [3, t('2 à 4')], [5, t('5 ou plus')]] as [number, string][]).map(([n, l]) => c('hot', String(n), l, d.hot === n)).join('')}</div>`;
   return '';
 }
-on('q-one', (el) => editToday((d) => { const f = el.dataset.f as 'sex' | 'lh' | 'hot', v: any = f === 'hot' ? Number(el.dataset.v) : el.dataset.v; if (f === 'sex' && d.sex === 'protected') return; if (d[f] === v) delete d[f]; else (d as any)[f] = v; }));
+on('q-one', (el) => editToday((d) => { const f = el.dataset.f as 'sex' | 'lh' | 'hot' | 'ptest', v: any = f === 'hot' ? Number(el.dataset.v) : el.dataset.v; if (f === 'sex' && d.sex === 'protected') return; if (d[f] === v) delete d[f]; else (d as any)[f] = v; }));
 function quickCard() {
   const T = today();
   const d = S.state.days[T] || {};

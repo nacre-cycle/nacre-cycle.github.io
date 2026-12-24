@@ -142,6 +142,8 @@ export interface Settings {
   ex?: { pelvic?: string[]; stretch?: string[] }; // jours où un exercice a été fait
   sndVol?: number; // volume des sons apaisants
   health?: string[]; // santé déclarée (0.102), clés de js/health.ts
+  lossSaid?: string; // fin de grossesse dite par le bouton (sa date) : on ne demande pas « si ton bébé est né »
+  lossKind?: 'mis' | 'ab'; // fausse couche ou IVG, si la personne veut le dire : ne montre que les messages qui la concernent
   lossOff?: string; // accompagnement après une fin de grossesse masqué (sa date)
   healthOk?: string; // mise en garde vue sur l'accueil
   saved?: string[]; // articles gardés pour plus tard (0.99)

@@ -95,6 +95,7 @@ on('undo', () => {
   undoSnap = '';
   S.toast = '';
   clearTimeout(toastTimer);
+  S.sheets = S.sheets.filter((x) => x.type !== 'loss'); // ouvert par « Ma grossesse s'est arrêtée »
   commit((s) => { for (const k of Object.keys(s)) delete (s as any)[k]; Object.assign(s, JSON.parse(snap)); });
   toast(t('C\'est annulé.'));
 });

@@ -169,7 +169,7 @@ view('onboarding', () => {
   if (step === 'situation') {
     const modes: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone'];
     body = `<h1>${t('Ta situation en ce moment')}</h1><p class="muted">${t('Nacre s\'adapte. Choisis ce qui te correspond le mieux.')}</p>
-      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>${m === 'postpartum' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change"></div>` : ''}`).join('')}`;
+      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>${m === 'postpartum' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change"><div class="chips" style="margin-top:10px"><button class="chip" data-a="ob-bf" aria-pressed="${!!dr.breastfeeding}">${t('J\'allaite')}</button></div></div>` : ''}${m === 'conception' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-ttc">${t('Depuis quel mois essaies-tu ?')}</label><input class="field" type="month" id="ob-ttc" placeholder="2026-09" max="${T.slice(0, 7)}" value="${dr.ttc || ''}" data-in="ob-ttc" data-on="change"><p class="small" style="margin:8px 0 0">${t('Facultatif : Nacre te dira quand demander un avis.')}</p></div>` : ''}`).join('')}`;
   }
   if (step === 'age') {
     const y = Number(T.slice(0, 4));
@@ -252,6 +252,8 @@ on('ob-set', (el) => { dr().contra = el.dataset.v as Contra; if (['pill', 'ring'
 on('ob-reg', (el) => { dr().regimen = el.dataset.v; render(); });
 onInput('ob-pack', (el) => { dr().packStart = (el as HTMLInputElement).value || undefined; });
 on('ob-mode', (el) => { dr().mode = el.dataset.v as Mode; render(); });
+on('ob-bf', () => { dr().breastfeeding = !dr().breastfeeding; render(); });
+onInput('ob-ttc', (el) => { const v = (el as HTMLInputElement).value; dr().ttc = /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= '2000-01' && v <= today().slice(0, 7) ? v : undefined; });
 onInput('ob-birth', (el) => { dr().birth = (el as HTMLInputElement).value || undefined; });
 onInput('ob-age', (el) => { dr().birthYear = Number((el as HTMLSelectElement).value) || undefined; });
 on('ob-pin', async () => {
@@ -295,6 +297,9 @@ function fill(s: State, d: any) {
   if (d.packStart) p.packStart = d.packStart;
   if (d.mode) p.mode = d.mode;
   if (d.birth && d.mode === 'postpartum') p.birth = d.birth;
+  if (d.mode === 'postpartum' && d.breastfeeding) p.breastfeeding = true;
+  // Projet bébé : rapports et température sont la base de « Mes essais » (comme dans Réglages).
+  if (d.mode === 'conception') { s.settings.show.sex = s.settings.show.temp = true; if (d.ttc) s.settings.ttc = d.ttc; }
   if (d.mode === 'pregnancy') p.pregStart = d.lastStart || undefined;
   if (d.birthYear) p.birthYear = d.birthYear;
   // Avant 18 ans, la fenêtre fertile est éteinte au départ (Réglages permet de l'afficher).
