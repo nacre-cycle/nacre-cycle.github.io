@@ -4,7 +4,7 @@ import { isPlus, plusBadge } from './plus.ts';
 import { yearView } from './year.ts';
 import { S, on, onLock, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
-import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
+import { inLoss, stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { beforeOnly, bleedDays, bleeds, byMonth, natural, noCyc, noCycSince } from './bleeds.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { dueOf, hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
@@ -169,7 +169,7 @@ function dayPeek(d: string): string {
   const cls = dayClasses(d);
   const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
   const status: string[] = [];
-  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : noCyc(s, a) && d >= noCycSince(s.profile) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : inLoss(s, a, d) || (noCyc(s, a) && d >= noCycSince(s.profile)) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);

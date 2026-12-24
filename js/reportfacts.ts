@@ -2,7 +2,7 @@
 // Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
 import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
-import { lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
+import { controlTest, lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
 import { bleedDays, bleeds } from './bleeds.ts';
 import { methodSpans } from './when.ts';
 import { fmtMY, fmtShort, t, tn, colon } from './i18n.ts';
@@ -13,7 +13,7 @@ import { periodScore } from './flow.ts';
 const FL = ['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const;
 /** Règles notées après un test positif des 8 dernières semaines : sans doute la fin de cette grossesse, pas des règles. */
 export function afterTest(s: State, a: Analysis): { pos: string; from: string; to: string } | null {
-  const pos = a.kind === 'pregnancy' ? null : a.ptest || lastPositive(s, a.today, 56);
+  const last = a.kind === 'pregnancy' ? null : a.ptest || lastPositive(s, a.today, 56), pos = last && !a.ptest && (last === s.settings.ptestOff || controlTest(s, a, last)) ? null : last; // écarté, ou test de contrôle après une perte : les règles d'après sont bien des règles
   const first = pos && a.periods.find((p) => p.end >= pos);
   if (!pos || !first) return null;
   const run = a.periods.filter((p) => p.start >= first.start && diff(first.start, p.start) <= 21);
@@ -65,7 +65,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   if (pos) out.push(t('Test de grossesse positif le {d}.', { d: fmtShort(pos) }));
   if (a.kind === 'pregnancy' && a.pregRef && p.dueBy) out.push(t('Terme donné par le suivi : {d}.', { d: fmtShort(p.dueBy) }));
   else if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));
-  if (a.lossAt && p.pregEnd && diff(p.pregEnd, T) <= 365) out.push(t('Fin de grossesse notée le {d}.', { d: fmtShort(p.pregEnd) }));
+  for (const d of [...new Set([...(p.losses || []).map((x) => x.end), ...(a.lossAt && p.pregEnd ? [p.pregEnd] : [])])].sort().reverse()) if (d <= T && diff(d, T) <= (a.kind === 'pregnancy' ? 3650 : 365)) out.push(t('Fin de grossesse notée le {d}.', { d: fmtShort(d) })); // enceinte de nouveau : les grossesses d'avant comptent, même anciennes
   if (p.birth && p.birth <= T && p.mode !== 'postpartum' && diff(p.birth, T) <= 365) out.push(`${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)}.`);
   // Contraception : depuis quand, ou arrêtée quand.
   if (p.contra !== 'none') {

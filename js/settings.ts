@@ -5,7 +5,7 @@ import { keepRisk } from './risk.ts';
 import { installed } from './install.ts';
 import { condName, conds, healthCards } from './health.ts';
 import { stats, getAge } from './cycles.ts';
-import { lastPositive } from './cycles.ts';
+import { canStop, lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
@@ -203,6 +203,8 @@ export const modeHelp = (m: Mode) => ({
   perimenopause: t('Cycles qui changent, bouffées de chaleur, sommeil.'),
   hormone: t('Saignements qui s\'espacent ou s\'arrêtent, sans alerte de retard. Pour un traitement de la ménopause, choisis « Périménopause ».'),
 })[m];
+/** Les fins de grossesse notées, avec de quoi retirer une erreur. */
+const lostList = (p: State['profile']) => { const ds = [...(p.losses || []).map((x) => x.end), ...(p.pregEnd && p.mode !== 'pregnancy' ? [p.pregEnd] : [])].sort().reverse(); return ds.length ? `<details class="card glass" style="margin-top:12px"><summary>${t('Fins de grossesse notées')}</summary>${ds.map((d) => `<div class="row between" style="margin-top:8px"><span>${fmtShort(d)}</span><button class="link" data-a="loss-del" data-d="${d}">${t('Retirer')}</button></div>`).join('')}<p class="small" style="margin:8px 0 0">${t('Elles servent au rapport, et à ne pas compter ces saignements comme des règles.')}</p></details>` : ''; };
 sheetView('mode', () => {
   const p = S.state.profile;
   const extra = p.mode === 'pregnancy'
@@ -214,6 +216,8 @@ sheetView('mode', () => {
       : '';
   return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
   ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>${p.mode === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
+  ${p.mode !== 'pregnancy' && canStop(S.state, S.a) ? `<button class="btn soft" data-a="m-stop">${t('Ma grossesse s\'est arrêtée')}</button>` : ''}
+  ${lostList(p)}
   <div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('Cycles irréguliers connus')}</b><br><span class="small">${t('SOPK ou autre : fourchettes plus larges, pas d\'alerte d\'irrégularité.')}</span></span>${sw('m-irr', !!p.irregular)}</div>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
@@ -233,7 +237,7 @@ on('m-set', (el) => commit((s) => {
   if (m === 'pregnancy' && was !== m) {
     // La même grossesse, seulement après une erreur : accouchement tapé puis annulé, ou mode quitté depuis moins de 3 semaines sans nouveau test.
     back = (undone && wrong) || (!!p.pregEnd && diff(p.pregEnd, today()) <= 21 && !(S.a.ptest && S.a.ptest > p.pregEnd));
-    if (p.pregEnd && !back) { delete p.pregStart; delete p.dueBy; }
+    if (p.pregEnd && !back) { keepLoss(s); delete p.pregStart; delete p.dueBy; }
     if (!back) p.pregIn = today();
     delete p.pregEnd;
   }
@@ -245,20 +249,26 @@ on('m-set', (el) => commit((s) => {
     if (!p.pregStart || diff(p.pregStart, today()) > 300 || (p.birth && p.pregStart < p.birth) || (lmp && p.pregStart < addDays(lmp, -7))) { p.pregStart = lmp; delete p.dueBy; }
   }
   // Grossesse interrompue : les règles d'avant ne disent plus rien. (Mode choisi et quitté aussitôt : simple erreur.)
-  if (was === 'pregnancy' && m !== 'pregnancy' && m !== 'postpartum') { if (!p.pregIn || diff(p.pregIn, today()) > 1) p.pregEnd = today(); }
+  if (was === 'pregnancy' && m !== 'pregnancy' && m !== 'postpartum') { if (!p.pregIn || diff(p.pregIn, today()) > 1) p.pregEnd = today(); else { const l = p.losses?.[p.losses.length - 1]; if (l && !p.pregEnd && diff(l.end, today()) <= 90) { p.pregEnd = l.end; if (p.pregStart && p.pregStart >= l.a) delete p.pregStart; p.losses = p.losses!.slice(0, -1); if (!p.losses.length) delete p.losses; } /* choisi par erreur : la perte récente reprend sa place, avec ses alertes */ } }
   // Fin du mode grossesse (naissance, fausse couche, IVG…) : l'ancien test positif ne doit pas revenir.
   if (was === 'pregnancy' && m !== 'pregnancy') s.settings.ptestOff = lastPositive(s, today(), 300) || undefined;
   // Nouvel accouchement : la date du précédent ne doit pas servir. Mais un appui par erreur sur « grossesse » ne doit rien effacer :
   // il faut que le précédent date de plus de 200 jours.
   if (m === 'postpartum' && (!p.birth || (was === 'pregnancy' && diff(p.birth, today()) > 200))) { if (p.birth) delete p.loss; p.birth = today(); p.birthAuto = true; }
   if (m === 'pregnancy' && was !== m) { if (!back) delete s.settings.lossKind; delete s.settings.lossSaid; } // une autre grossesse : ce qui a été dit de la précédente ne vaut plus
+  if (m === 'postpartum' && p.pregEnd && diff(p.pregEnd, today()) > 60) keepLoss(s); // une perte d'avant, pas cette naissance
   if (m === 'postpartum') delete p.pregEnd; // naissance : ce n'était pas une grossesse interrompue
   if (m === 'conception') { s.settings.fertile = true; if (was !== m) s.settings.show.sex = s.settings.show.temp = true; } // rapports et tests d'ovulation : la base de « Mes essais »
 }));
 /** « Ma grossesse s'est arrêtée » : toujours enregistrée, même le lendemain du passage en mode grossesse (une autre situation choisie aussitôt dans la liste reste une simple erreur).
     La feuille se ferme et l'accompagnement s'ouvre ; « Annuler » reste possible. */
+/** Une autre grossesse commence, ou s'arrête : la perte d'avant garde ses dates. */
+function keepLoss(s: State) { const p = s.profile, a = S.a; if (!p.pregEnd || !a.lossAt || p.losses?.some((x) => x.end === p.pregEnd)) return; p.losses = [...(p.losses || []), { a: a.lossAt, b: a.lossTo || a.lossAt, end: p.pregEnd }].slice(-8); }
+/** Arrêt dit après un simple test positif, sans passer par le mode grossesse : elle part des dernières règles d'avant le test, jamais du saignement en cours. */
+function fromTest(s: State) { keepLoss(s); const p = s.profile, pos = lastPositive(s, today(), 84), lmp = pos && S.a.periods.filter((x) => x.start < pos && diff(x.start, pos) >= 14).pop()?.start; delete p.dueBy; if (lmp && diff(lmp, today()) <= 300) p.pregStart = lmp; else delete p.pregStart; p.pregIn = pos || today(); }
+on('loss-del', (el) => undoable(t('Retiré.'), (s) => { const p = s.profile, d = el.dataset.d; if (p.pregEnd === d) { delete p.pregEnd; if (s.settings.ptestOff && s.settings.ptestOff <= d! && diff(s.settings.ptestOff, today()) <= 84) delete s.settings.ptestOff; /* le test redevient d'actualité */ delete s.settings.lossKind; delete s.settings.lossSaid; } p.losses = (p.losses || []).filter((x) => x.end !== d); if (!p.losses.length) delete p.losses; }));
 on('m-stop', () => {
-  undoable(t('C\'est noté. Prends le temps qu\'il te faut.'), (s) => { const p = s.profile; p.mode = 'standard'; p.pregEnd = today(); s.settings.ptestOff = lastPositive(s, today(), 300) || undefined; delete s.settings.lossOff; delete s.settings.lossKind; delete s.settings.ttc; s.settings.lossSaid = p.pregEnd; });
+  undoable(t('C\'est noté. Prends le temps qu\'il te faut.'), (s) => { const p = s.profile; if (p.mode !== 'pregnancy') fromTest(s); p.mode = 'standard'; p.pregEnd = today(); s.settings.ptestOff = lastPositive(s, today(), 300) || undefined; delete s.settings.lossOff; delete s.settings.lossKind; delete s.settings.ttc; s.settings.lossSaid = p.pregEnd; });
   S.sheets = [{ type: 'loss' }]; render();
 });
 /** Depuis la carte de grossesse : change de mode, puis ouvre « Ma situation » pour corriger la date. */

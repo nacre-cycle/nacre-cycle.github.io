@@ -2,7 +2,7 @@
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
 import { noCyc, noCycSince } from './bleeds.ts';
 import { addDays, diff, today } from './core.ts';
-import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
+import { controlTest, getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 import { testedSince } from './risk.ts';
 
@@ -110,7 +110,9 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   // Test de grossesse positif, puis saignement ou douleur forte (fausse couche, grossesse extra-utérine). La surveillance dure 8 semaines
   // après le test, même si la carte a été retirée ou si un cycle semble reparti : alors, seulement en cas de douleur ou de flux très forts.
   const pos = lastPositive(s, a.today, 56), w = pos && trouble(s, a.today, addDays(pos, -1));
-  if (w && (a.ptest || w.f === 3 || w.p)) out.push({ id: 'A12', key: w.key, urgent: true, title: 'Test positif, saignement ou douleur', text: EARLY, link: 'emergency' });
+  const prior = !!pos && !!a.lossAt && pos <= (p.pregEnd || a.lossAt) && diff(p.pregEnd && p.pregEnd > a.lossAt ? p.pregEnd : a.lossAt, a.today) <= 42; // la grossesse de ce test est finie : A15 prend la suite (0.138)
+  if (w && controlTest(s, a, pos) && (a.ptest || w.f === 3 || w.p)) out.push({ id: 'A12', key: w.key, urgent: true, title: 'Test encore positif, saignement ou douleur', text: 'Appelle aujourd\'hui l\'équipe qui te suit : la fin de grossesse n\'est peut-être pas complète, ou une nouvelle grossesse commence. Fièvre, malaise, saignement abondant, douleur très forte ou d\'un seul côté : appelle le 15 ou le 112.', link: 'emergency' });
+  else if (w && !prior && (a.ptest || w.f === 3 || w.p)) out.push({ id: 'A12', key: w.key, urgent: true, title: 'Test positif, saignement ou douleur', text: EARLY, link: 'emergency' });
   const early = out.some((x) => x.id === 'A12');
 
   const recent = recentBirth(s, a.today);
@@ -129,7 +131,8 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   }
 
   // Dans les 6 semaines après une grossesse interrompue (fausse couche, IVG) : saignement très abondant ou douleur forte.
-  if (a.lossAt && !early && diff(a.lossAt, a.today) <= 42) {
+  const ended = a.lossAt ? (p.pregEnd && p.pregEnd > a.lossAt ? p.pregEnd : a.lossAt) : ''; // la fin dite, si elle vient après un premier saignement
+  if (a.lossAt && !early && diff(ended, a.today) <= 42) {
     const w2 = trouble(s, a.today, addDays(a.lossAt, -1));
     // Et un saignement qui n'en finit pas : plus de 14 jours s'il reste moyen ou abondant, plus de 21 jours même léger.
     const run = periods(s.days).filter((x) => x.start >= a.lossAt! && diff(x.end, a.today) <= 1 && x.start <= a.today).pop();

@@ -84,6 +84,7 @@ export interface Profile {
   birthAuto?: boolean; // date mise par défaut au choix du mode, jamais confirmée
   pregIn?: string; // jour où le mode grossesse a été choisi
   pregEnd?: string; // fin d'une grossesse sans naissance (fausse couche, IVG) : les règles d'avant ne disent plus rien
+  losses?: { a: string; b: string; end: string }[]; // grossesses arrêtées d'avant : premier et dernier saignement, date de fin (0.138). Leurs saignements ne redeviennent jamais des règles
   breastfeeding?: boolean;
   loss?: boolean; // bébé décédé : Nacre ne parle plus de bébé, d'allaitement ni de nouvelle grossesse
   pregStart?: string; // 1er jour des dernières règles avant la grossesse
@@ -283,6 +284,7 @@ export function normalize(s: any): State {
   const pr = profile as any;
   for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'contraFrom', 'hormoFrom', 'hormoStart', 'pregIn', 'pregEnd', 'dueBy']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
   if (st.lates !== undefined) { if (Array.isArray(st.lates)) st.lates = st.lates.filter((x: any) => isIso(x)).sort().slice(-8); else delete st.lates; }
+  if (pr.losses !== undefined) { if (Array.isArray(pr.losses)) pr.losses = pr.losses.filter((x: any) => obj(x) && isIso(x.a) && isIso(x.b) && isIso(x.end) && x.a <= x.b).map((x: any) => ({ a: x.a, b: x.b, end: x.end })).slice(-8); else delete pr.losses; }
   if (pr.before !== undefined) { if (Array.isArray(pr.before)) pr.before = pr.before.filter((x: any) => obj(x) && CONTRAS.includes(x.m) && isIso(x.to)).map((x: any) => ({ m: x.m, to: x.to, ...(isIso(x.from) ? { from: x.from } : {}), ...(isIso(x.last) ? { last: x.last } : {}), ...(isIso(x.cf) ? { cf: x.cf } : {}), ...(isIso(x.cs) ? { cs: x.cs } : {}) })).slice(-6); else delete pr.before; }
   if (pr.injs !== undefined) { if (Array.isArray(pr.injs)) pr.injs = pr.injs.filter((x: any) => obj(x) && isIso(x.d) && typeof x.w === 'number' && x.w >= 0 && x.w < 100).map((x: any) => ({ d: x.d, w: x.w })).sort((a: any, b: any) => (a.d < b.d ? -1 : 1)).slice(-8); else delete pr.injs; }
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';

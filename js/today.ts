@@ -3,14 +3,14 @@ import { dueOf, injNext, lateMiss } from './when.ts';
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
-import { LOCHIA, getAge, inLochia, isTeen, teenTest, lastPositive, recentBirth, afterBirth, settling, pillDue, lastBleed } from './cycles.ts';
+import { LOCHIA, controlTest, getAge, inLochia, isTeen, teenTest, lastPositive, recentBirth, afterBirth, settling, pillDue, lastBleed } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
 import { whatsNewCard } from './changelog.ts';
 import { periodRecap } from './recap.ts';
 import { momentSoon } from './moments.ts';
 import { myRemCards } from './myrem.ts';
-import { S, on, offerUndo, undoable, view, commit, openSheet, toast } from './app.ts';
+import { closeSheet, sheetView, S, on, offerUndo, undoable, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
 import { getLang, t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp, fmtSpan } from './i18n.ts';
@@ -165,11 +165,14 @@ function nextCard() {
   const a = S.a;
   const T = today();
   if (a.ptest) {
+    const bled = Object.keys(S.state.days).some((d) => d > a.ptest! && d <= T && !!S.state.days[d].flow); // un saignement depuis : le bouton pour dire qu'elle s'est arrêtée
     const c = S.state.profile.contra, age = getAge(S.state, T);
     const extra = c === 'copper' || c === 'hiud' ? t('Tu as un stérilet : appelle aujourd\'hui une sage-femme ou un ou une médecin, même sans douleur. Il faut vérifier où se trouve la grossesse.')
       : HORMONAL.includes(c) ? t('Tu prends une contraception hormonale : demande vite à une sage-femme, à un ou une médecin ou en pharmacie s\'il faut l\'arrêter. L\'avoir prise en début de grossesse n\'est pas connu pour nuire.') : '';
+    // Test de contrôle, encore positif dans les 6 semaines : on ne parle pas de poursuivre une grossesse perdue (0.138).
+    if (controlTest(S.state, a, a.ptest) && diff(a.lossAt!, T) <= 42) return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est encore positif')}</h3><p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>${extra ? `<p>${extra}</p>` : ''}<button class="btn soft" data-a="m-set" data-v="pregnancy">${t('C\'est une nouvelle grossesse')}</button><div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button><button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${a.lossAt && diff(a.lossAt, T) <= 42 ? `<p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>` : ''}${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${S.state.profile.mode === 'conception' ? t('Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.') + ' <b>' + t('Saignement ou mal au ventre : demande un avis le jour même. S\'ils sont forts, appelle le 15 ou le 112.') + '</b>' : t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
-      <button class="btn soft" data-a="m-set" data-v="pregnancy">${t('Passer en mode grossesse')}</button>
+      <button class="btn soft" data-a="m-set" data-v="pregnancy">${t('Passer en mode grossesse')}</button>${bled ? `<button class="btn soft" data-a="m-stop">${t('Ma grossesse s\'est arrêtée')}</button>` : ''}
       <div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="art-open" data-page="earlypreg">${t('Les premiers signes')}</button>${S.state.profile.mode === 'conception' ? `<button class="link" data-a="art-open" data-page="preghealth">${t('Petits maux de grossesse')}</button>` : `<button class="link" data-a="art-open" data-page="ivg">${t('L\'IVG en France')}</button>`}<button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
   }
   // Périménopause : au-delà de 60 jours, un « retard de 160 jours » n'aurait aucun sens.
@@ -477,7 +480,11 @@ function periodStart(f?: Flow) {
   });
   offerUndo(snap, t('C\'est noté. Prends soin de toi.')); // un appui par erreur se reprend tout de suite
 }
-on('ptest-off', () => commit((s) => { s.settings.ptestOff = S.a.ptest || undefined; }));
+/** Un saignement depuis le test : demander avant, sinon une fausse couche serait comptée comme des règles. */
+on('ptest-off', () => { const pos = S.a.ptest, T = today(); if (pos && !controlTest(S.state, S.a, pos) && Object.keys(S.state.days).some((d) => d > pos && d <= T && !!S.state.days[d].flow)) openSheet({ type: 'ptestoff' }); else ptestOff(); });
+const ptestOff = () => commit((s) => { s.settings.ptestOff = S.a.ptest || undefined; });
+on('ptest-off2', () => { closeSheet(); ptestOff(); });
+sheetView('ptestoff', () => `<h2>${t('Ta grossesse s\'est-elle arrêtée ?')}</h2><p class="muted">${t('Tu as noté un saignement depuis ce test. Si elle s\'est arrêtée, dis-le : il ne sera pas compté comme des règles, et Nacre t\'accompagnera.')}</p><button class="btn soft" data-a="m-stop">${t('Oui, elle s\'est arrêtée')}</button><button class="btn soft" data-a="ptest-off2">${t('Non, ce test ne compte pas')}</button><button class="link" data-a="open" data-sheet="info" data-page="emergency" style="margin-top:8px">${t('Signes d\'urgence')}</button>`);
 on('period-start', () => periodStart());
 on('bleed-now', (el) => { S.sheets = []; periodStart(el.dataset.v as Flow); });
 on('flow-today', (el) => {

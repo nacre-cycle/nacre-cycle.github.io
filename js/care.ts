@@ -9,10 +9,11 @@ import { IUD_FEVER, isIud } from './alerts.ts';
 import { IUDW } from './iud.ts';
 import { daySigns, tellSaid, tight } from './pregsay.ts';
 import { everyCalm, everySaid } from './everyday.ts';
+import { AGAIN, LOSTOUR, fearLoss, lossTold, otherPreg } from './losssay.ts';
 import { injNext } from './when.ts';
 import { S, on, render } from './app.ts';
 import { diff, esc, today } from './core.ts';
-import { getAge, isTeen } from './cycles.ts';
+import { canStop, getAge, isTeen } from './cycles.ts';
 import { icon } from './icons.ts';
 import { fmtDM, getLang, t, tn } from './i18n.ts';
 import { telBtns } from './tel.ts';
@@ -139,6 +140,10 @@ export function careOf(q: string): Care[] {
   if (!out.includes('violence') && (STARES.test(f) || KINHURTS.test(f) || HURTBELOW.test(f))) out.push('violence');
   // « Je ne suis plus enceinte » après une naissance, ou en question, n'annonce pas une perte ; le reste de la phrase, si.
   const notNow = /[?¿]/.test(q) || (S.state.profile.mode !== 'pregnancy' && (!!S.state.profile.birth || BORN.test(f)));
+  // Ce qu'on vient de lui annoncer passe avant l'avis du calcul, qui y entendait une violence (0.138).
+  const told = lossTold(f) && (S.state.profile.mode === 'pregnancy' || !!S.a?.ptest); // la phrase entière : seul l'avis du calcul se tait, et seulement là
+  if (told) { const k = out.indexOf('violence'); if (k >= 0 && !sure(q)) out.splice(k, 1); }
+  if (!out.includes('loss') && (told || LOSTOUR.test(f))) out.push('loss');
   if (!out.includes('loss') && LOSSWORDS.test(notNow ? f.replace(NOTPREGNOW, ' ') : f)) out.push('loss');
   if (MORE.stopped!.test(f) || everySaid(q) === 'dry') out.push('stopped');
   else if (MORE.ended!.test(f) || WENTOFF.test(f)) out.push('ended');
@@ -426,8 +431,13 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   else if (pill && !wants) out += card('info', t('Pilule oubliée ?'), t('Ce qu\'il faut faire dépend du retard et du type de pilule. Quelques questions suffisent.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="pill"'));
   const callNow = has('loss') && (bleeds || PAINW.test(f)) && !/tel:/.test(out) ? `<div class="ls-call">${sos}</div>` : ''; // « plus de battements, je saigne » : les numéros, toujours
   const dead = has('loss') && DEADB.test(f) ? (mode === 'pregnancy' && !/data-page="emergency"/.test(out) ? sos : '') + tels('d') : ''; // un bébé mort : une écoute, tout de suite
-  if (has('loss')) out += dead + card('info', t('Après la fin d\'une grossesse'), mode === 'pregnancy' && !said.question && !/[?¿]/.test(q) && !DREAD.test(f) ? t('Prends le temps qu\'il te faut. Voici les signes à surveiller. Tu peux aussi le dire à Nacre ici : elle s\'adaptera, et ne parlera plus de bébé.') : t('Prends le temps qu\'il te faut. Voici les signes à surveiller.'), (mode === 'pregnancy' && !said.question && !/[?¿]/.test(q) && !DREAD.test(f) ? `<button class="btn soft" data-a="m-stop" style="margin:10px 0 4px">${t('Ma grossesse s\'est arrêtée')}</button>` : mode === 'pregnancy' ? link(t('Ma situation'), 'data-sheet="mode"') + ' ' : '') + art(t('Fausse couche'), 'miscarriage') + ' ' + art(t('IVG'), 'ivg') + callNow);
-  if (has('preg') && mode !== 'pregnancy' && !pregBleed && !pregSign && !hoped && !asksPreg) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
+  const fear = fearLoss(f) && (mode === 'pregnancy' || !S.state.profile.birth) && !bleeds && !PAINW.test(f), known = !!S.state.profile.losses?.length || !!S.state.profile.pregEnd || AGAIN.test(f);
+  if (fear) out += card('info', t('Cette peur est très courante'), (known ? t('La plupart des personnes qui vivent une fausse couche ont ensuite une grossesse qui se passe bien.') : t('La plupart des grossesses se passent bien.')) + ' ' + t('Parles-en à ta sage-femme ou à la personne qui te suit, sans attendre le prochain rendez-vous. Un saignement ou mal au ventre : demande un avis le jour même.'), mode === 'pregnancy' ? sos : tels('d') + link(t('Signes d\'urgence'), 'data-sheet="info" data-page="emergency"')); // hors grossesse, le numéro d'écoute reste, comme avant
+  const stop = (mode === 'pregnancy' || (!!S.a && canStop(S.state, S.a))) && !said.question && !/[?¿]/.test(q) && !DREAD.test(f);
+  if (has('loss') && !fear) out += dead + card('info', t('Après la fin d\'une grossesse'), stop ? t('Prends le temps qu\'il te faut. Voici les signes à surveiller. Tu peux aussi le dire à Nacre ici : elle s\'adaptera, et ne parlera plus de bébé.') : t('Prends le temps qu\'il te faut. Voici les signes à surveiller.'), (stop ? `<button class="btn soft" data-a="m-stop" style="margin:10px 0 4px">${t('Ma grossesse s\'est arrêtée')}</button>` : mode === 'pregnancy' ? link(t('Ma situation'), 'data-sheet="mode"') + ' ' : '') + art(t('Fausse couche'), 'miscarriage') + ' ' + art(t('IVG'), 'ivg') + callNow);
+  const others = otherPreg(f), hurt = !!S.a?.lossAt && diff(S.a.lossAt, today()) <= 183;
+  if (others && hurt) out += card('info', t('C\'est beaucoup, en ce moment'), t('Voir des grossesses autour de soi après une perte peut faire très mal. Ce que tu ressens est normal, et tu as le droit de prendre de la distance.'), link(t('Prendre soin de toi'), 'data-sheet="loss"'));
+  else if (has('preg') && !others && mode !== 'pregnancy' && !pregBleed && !pregSign && !hoped && !asksPreg) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
   if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
   if (has('stopped') && everySaid(q) === 'dry') {

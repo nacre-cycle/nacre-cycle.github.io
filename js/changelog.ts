@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.138', [
+    t('Après une grossesse arrêtée : Nacre le comprend même sans le mode grossesse, garde cette date pour la suite, et ne compte plus ces saignements comme des règles.'),
+    t('Un test de contrôle encore positif, une écho prévue, une peur à la grossesse suivante : des messages plus justes.'),
+  ]],
   ['0.137', [
     t('« Dis-le » : plus de réponses (rapport à noter, règles oubliées, mot de passe, premiers mouvements du bébé, acide folique…) et moins de cartes vides.'),
   ]],

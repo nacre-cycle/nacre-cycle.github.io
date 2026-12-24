@@ -56,6 +56,7 @@ export interface Analysis {
   sdMean: number; // incertitude sur la durée moyenne (jours)
   signal: { kind: 'temp' | 'lh'; date: string } | null; // ovulation repérée ce cycle : la prévision s'appuie dessus
   paused: string | null; // fin de grossesse ou arrêt de contraception hormonale, sans saignement depuis : pas de prévision
+  lossTo: string | null; // dernier saignement de cette grossesse interrompue
   lossAt: string | null; // début d'une grossesse interrompue (premier saignement, ou jour du changement de mode)
   lost: boolean; // trop longtemps après la date prévue : plus de prévision
   ptest: string | null; // test de grossesse positif encore d'actualité : plus de prévision, plus de « retard »
@@ -212,6 +213,16 @@ export function lastPositive(s: State, today: string, n: number): string | null 
   const b = s.profile.birth;
   return last && s.days[last].ptest === 'pos' && !(b && b >= last && b <= today) ? last : null;
 }
+/** Ce jour fait-il partie des saignements d'une grossesse arrêtée ? Ils ne s'appellent pas « règles ». */
+export function inLoss(s: State, a: Analysis, day: string): boolean {
+  let d = day; for (let i = 0; i < 60 && (s.days[addDays(d, -1)]?.flow || s.days[addDays(d, -2)]?.flow); i++) d = addDays(d, -1); // le début de ce saignement : un seul, même long, reste celui de la perte
+  const between = (x: string, y: string) => d >= x && d <= addDays(y, 21) && !a.periods.some((p) => p.start > x && p.start <= day);
+  return (!!a.lossAt && between(a.lossAt, a.lossTo || a.lossAt)) || (s.profile.losses || []).some((l) => between(l.a, l.b));
+}
+/** Un test positif fait après la fin d'une grossesse, dans les 6 semaines : souvent le même, encore positif. */
+export const controlTest = (s: State, a: Analysis, pos: string | null): boolean => !!pos && !!a.lossAt && pos > (s.profile.pregEnd || a.lossAt) && diff(a.lossAt, pos) <= 42;
+/** Un test positif récent, pas suivi d'une fin déjà dite : « Ma grossesse s'est arrêtée » a sa place, même après « Ne plus tenir compte de ce test ». */
+export const canStop = (s: State, a: Analysis): boolean => { const p = s.profile, pos = lastPositive(s, a.today, 84); return p.mode === 'pregnancy' || (!!pos && p.mode !== 'postpartum' && !(p.pregEnd && p.pregEnd >= pos) && !controlTest(s, a, pos)); };
 function positiveTest(s: State, a: Analysis) {
   if (s.profile.mode === 'pregnancy') return;
   const last = lastPositive(s, a.today, 280);
@@ -232,15 +243,18 @@ function compute(s: State, today: string): Analysis {
   // Grossesse interrompue : le mode a pu être changé quelques jours après le début des saignements ; on part de ce début.
   // Les saignements commencés dans les 3 semaines ne sont pas des règles : ils ne relancent aucune prévision.
   const lossEnd = p.pregEnd && p.pregEnd <= today && p.mode !== 'pregnancy' && !(birth && birth >= p.pregEnd) ? p.pregEnd : null;
-  const runs = periods(past, !!birth || !!lossEnd);
+  const olds = (p.losses || []).filter((x) => x.end <= today);
+  const runs = periods(past, !!birth || !!lossEnd || olds.length > 0);
   let lost0: string | null = lossEnd, lost1: string | null = lossEnd; // premier et dernier saignement de cette perte
   if (lossEnd) {
     // Le mode a pu être changé des semaines après : on remonte à 8 semaines, jamais avant 3 semaines de grossesse.
-    const low = max(addDays(lossEnd, -56), p.pregStart && p.pregStart < lossEnd ? addDays(p.pregStart, 21) : '');
+    const low = [addDays(lossEnd, -56), p.pregStart && p.pregStart < lossEnd ? addDays(p.pregStart, 21) : '', ...olds.map((l) => addDays(l.b, 22))].sort().pop()!; // jamais dans les saignements de la perte d'avant
     const before = runs.filter((x) => x.start >= low && x.start < lossEnd);
-    if (before.length) { lost0 = lost1 = before[0].start; for (const x of before) if (diff(lost1, x.start) <= 21) lost1 = x.start; }
+    if (before.length) { lost0 = lost1 = before[0].start; for (const x of before) if (diff(lost1, x.start) <= 21) lost1 = x.start;
+      // Seulement de petites pertes, bien avant la fin dite : la perte elle-même est à cette date, et les saignements qui la suivent en font partie.
+      if (diff(lost1, lossEnd) > 21 && before.every((x) => x.days.every((d) => ['light', 'spotting'].includes(past[d].flow || '')))) lost1 = lossEnd; }
   }
-  const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21));
+  const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21)).filter((x) => !olds.some((l) => x.start >= l.a && x.start <= addDays(l.b, 21)));
   // Sous pilule, patch, anneau…, les saignements suivent la plaquette : après l'arrêt, ces intervalles ne disent rien des cycles à venir.
   // Début inconnu : la première pilule notée, sinon les 6 mois d'avant l'arrêt. Un stérilet hormonal laisse souvent les cycles naturels.
   const stopAt = p.contraStop && p.contraStop <= today && !HORMONAL.includes(p.contra) && p.contraPrev !== 'hiud' ? p.contraStop : null;
@@ -250,7 +264,7 @@ function compute(s: State, today: string): Analysis {
   const hormC = (c: Cycle) => !!stopAt && !!horm0 && c.start < stopAt && c.next > horm0;
   const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause', (c) => hormC(c) || (!!birth && c.start <= birth) || (!!off && c.start < off), isTeen(s, today))
     .filter((c) => !birth || !(c.start <= birth && c.next > birth))
-    .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0));
+    .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0)).filter((c) => !olds.some((l) => c.start < l.a && c.next > l.a));
   // Après un accouchement, seuls les cycles qui suivent comptent : tout de suite en post-partum, dès qu'il y en a deux ensuite.
   const after = birth && (p.mode === 'postpartum' || all.filter((c) => c.start > birth && !c.flagged && !c.excluded).length >= 2) ? birth : null;
   const since = off && all.filter((c) => c.start >= off && !c.flagged && !c.excluded && !c.horm).length >= 2 ? off : null;
@@ -279,7 +293,7 @@ function compute(s: State, today: string): Analysis {
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null, pregRef: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
-    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false, paused, lossAt: lost0,
+    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false, paused, lossAt: lost0, lossTo: lost1,
   };
 
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.

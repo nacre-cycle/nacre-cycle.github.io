@@ -3,7 +3,7 @@ import { S, on, onInput, onRender, render, sheetView, commit, replaceSheet, toas
 import * as store from './store.ts';
 import { addDays, diff, esc, isIso, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, colon } from './i18n.ts';
+import { fmtLong, t, colon } from './i18n.ts';
 import { content, md, mdLine, srcHtml } from './content.ts';
 import { getAge } from './cycles.ts';
 
@@ -26,6 +26,12 @@ export function lossCard(): string {
   if (late()) return `<section class="card glass alert info"><b>${t('Ta grossesse est terminée')}</b><p class="small" style="margin:4px 0 8px">${t('Si ton bébé est né, dis-le dans « Ma situation » : Nacre s\'adaptera. Sinon, un accompagnement étape par étape est là si tu en as envie.')}</p><div class="row"><button class="link" data-a="open" data-sheet="mode">${t('Ma situation')}</button><button class="link" data-a="open" data-sheet="loss">${t('Prendre soin de toi')}</button>${hide}</div></section>`;
   return `<section class="card glass alert info"><p class="eyebrow">${t('Prendre soin de toi, étape par étape')}</p><b>${esc(x.t)}</b><div class="row"><button class="link" data-a="open" data-sheet="loss">${t('Ouvrir')}</button>${hide}</div></section>`;
 }
+/** Rappels et rendez-vous datés à venir : une écho prévue ne doit pas revenir sur l'accueil. Rien ne s'efface tout seul, un contrôle peut rester utile. */
+function upcoming(): string {
+  const T = today(), st = S.state.settings, xs = [...(st.myRem || []).filter((r) => r.rep === 'none' && r.date >= T).map((r) => ({ id: r.id, date: r.date, l: r.label })), ...(st.visits || []).filter((v) => v.date >= T).map((v) => ({ id: v.id, date: v.date, l: v.who }))].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 8);
+  return xs.length ? `<h3>${icon('bell', 18)}${t('Encore prévus')}</h3><p class="small">${t('Garde ceux qui servent encore, retire les autres.')}</p><section class="list glass">${xs.map((x) => `<div class="li"><span class="lt"><b>${esc(x.l)}</b><small>${fmtLong(x.date)}</small></span><button class="link" data-a="ls-rem" data-id="${esc(x.id)}">${t('Retirer')}</button></div>`).join('')}</section>` : '';
+}
+on('ls-rem', (el) => undoable(t('Retiré.'), (s) => { const id = el.dataset.id; s.settings.myRem = (s.settings.myRem || []).filter((r) => r.id !== id); s.settings.visits = (s.settings.visits || []).filter((v) => v.id !== id); }));
 on('ls-off', () => undoable(t('Carte masquée. Elle reste dans Explorer.'), (s) => { s.settings.lossOff = S.a?.lossAt || undefined; }));
 export const hasLoss = () => since() >= 0 && since() <= 366;
 const msgs = (xs: Msg[]) => (xs.length ? `<p class="section-title" role="heading" aria-level="3">${t('Des mots tout prêts')}</p>${xs.map((x) => `<section class="card glass msg"><small>${esc(x.to)}</small><p>${esc(x.m)}</p><button class="chip sm" data-a="msg-send" data-m="${esc(x.m)}" aria-label="${t('Envoyer ou copier')}${colon()} ${esc(x.to)}">${icon('share', 15)} ${t('Envoyer ou copier')}</button></section>`).join('')}` : '');
@@ -43,6 +49,8 @@ sheetView('loss', (sh) => {
   return `<div class="shead"><button class="iconbtn" data-a="ls-go" data-v="${i - 1}" ${i ? '' : 'disabled style="opacity:.3"'} aria-label="${t('Étape précédente')}">${icon('left')}</button><h2 class="center" style="font-size:18px">${esc(x.t)}<small class="pw-d">${i === now ? t('En ce moment') : when}</small></h2><button class="iconbtn" data-a="ls-go" data-v="${i + 1}" ${i < xs.length - 1 ? '' : 'disabled style="opacity:.3"'} aria-label="${t('Étape suivante')}">${icon('right')}</button></div>
     ${row('heart', t('Ton corps'), x.body)}${row('smile', t('Ton moral'), x.mood)}${row('check', t('Ce qui peut aider'), x.do)}
     <div class="prose"><p class="call urg">${mdLine(x.watch)}</p></div>
+    ${n >= 0 && n <= 42 ? upcoming() : ''}
+    ${n >= 0 && S.state.settings.lossSaid && S.state.profile.mode === 'standard' ? `<p class="small">${t('Si tu veux réessayer un jour, choisis « Je souhaite une grossesse » dans « Ma situation ». Rien ne presse.')}</p>` : ''}
     ${msgs(say.filter((_, k) => (kind === 'ab' ? k !== 0 : kind === 'mis' ? k !== 1 : true)))}
     <button class="btn soft" data-a="open" data-sheet="info" data-page="help">${t('Trouver quelqu\'un à qui parler')}</button>
     ${S.state.profile.pregEnd && n >= 0 ? `<details class="card glass ls-d"><summary>${t('Préciser, si tu veux')}</summary><div class="chips" style="margin:10px 0">${([['mis', t('Fausse couche')], ['ab', t('IVG')], ['', t('Je préfère ne pas dire')]] as const).map(([k, l]) => `<button class="chip" data-a="ls-kind" data-v="${k}" aria-pressed="${(kind || '') === k}">${l}</button>`).join('')}</div><label class="lab" for="ls-date">${t('Date')}</label><input class="field" type="date" id="ls-date" min="${firstEnd()}" max="${today()}" value="${S.state.profile.pregEnd}" data-in="ls-date" data-on="change"><p class="small">${t('Ça sert seulement à adapter les textes et les prévisions. Rien n\'est obligatoire.')}</p></details>` : ''}
