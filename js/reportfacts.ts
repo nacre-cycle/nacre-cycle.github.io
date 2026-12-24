@@ -2,8 +2,8 @@
 // Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
 import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
-import { lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period } from './cycles.ts';
-import { fmtMY, fmtShort, t, tn } from './i18n.ts';
+import { lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
+import { fmtMY, fmtShort, t, tn, colon } from './i18n.ts';
 import { contraLabel, flowLabel, painLabel } from './labels.ts';
 import { HORMONAL, type State } from './model.ts';
 import { periodScore } from './flow.ts';
@@ -38,16 +38,22 @@ export const flowCell = (s: State, p: Period) => (known(s, p) ? flowLabel(FL[max
 /** Lignes du contexte, chacune avec sa date. `b` : analyse sans les saignements de grossesse. */
 /** Début des essais, si la personne l'a donné. */
 const trying = (s: State) => (s.profile.mode === 'conception' && s.settings.ttc ? [t('Essais de grossesse depuis {d}', { d: fmtMY(s.settings.ttc + '-01') })] : []);
+/** Contraception sans cycle depuis longtemps : le rapport liste des saignements, pas des cycles. */
+export const noCycle = (a: Analysis) => a.kind === 'suppressed';
+export function bleedList(s: State, b: Analysis): string {
+  const T = b.today, xs = b.periods.filter((x) => x.end > addDays(T, -365)).reverse().slice(0, 15), n = Object.keys(s.days).filter((d) => d > addDays(T, -91) && d <= T && s.days[d].flow).length;
+  return `<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `<ul>${xs.map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>` : ''}`;
+}
 export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);
   const pos = a.ptest || (a.kind === 'pregnancy' ? null : lastPositive(s, T, 56));
   if (pos) out.push(t('Test de grossesse positif le {d}.', { d: fmtShort(pos) }));
   if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));
   if (a.lossAt && p.pregEnd && diff(p.pregEnd, T) <= 365) out.push(t('Fin de grossesse notée le {d}.', { d: fmtShort(p.pregEnd) }));
-  if (p.birth && p.birth <= T && p.mode !== 'postpartum' && diff(p.birth, T) <= 365) out.push(`${t('Date de l\'accouchement')} : ${fmtShort(p.birth)}.`);
+  if (p.birth && p.birth <= T && p.mode !== 'postpartum' && diff(p.birth, T) <= 365) out.push(`${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)}.`);
   // Contraception : depuis quand, ou arrêtée quand.
   if (p.contra !== 'none') {
-    if (p.contraDate) out.push(`${p.contra === 'injection' ? t('Date de la dernière injection') : t('Date de la pose')} : ${fmtShort(p.contraDate)}.`);
+    if (p.contraDate) out.push(`${p.contra === 'injection' ? t('Date de la dernière injection') : t('Date de la pose')}${colon()} ${fmtShort(p.contraDate)}.`);
     else if (p.contraFrom || p.contraSince) out.push(t('Contraception notée dans Nacre depuis le {d}.', { d: fmtShort((p.contraFrom || p.contraSince)!) }));
   }
   if (p.contraStop && !HORMONAL.includes(p.contra)) out.push(t('Contraception hormonale arrêtée le {d}', { d: fmtShort(p.contraStop) }) + (p.contraPrev ? ` (${contraLabel(p.contraPrev)})` : '') + '.');
@@ -58,7 +64,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   // Dernières règles : avant la grossesse s'il y en a une ; après une perte ou un arrêt, les dernières notées.
   const lp = b.periods[b.periods.length - 1];
   const last = a.kind === 'pregnancy' ? a.pregRef : p.mode === 'postpartum' ? a.lastStart : lp?.start || a.lastStart;
-  if (last) out.push(t('Dernières règles le {d}.', { d: fmtShort(last) }));
+  if (last) out.push(noCycle(a) ? t('Dernier saignement noté le {d}.', { d: fmtShort(lastBleed(s, T) || last) }) : t('Dernières règles le {d}.', { d: fmtShort(last) }));
   return out;
 }
 
@@ -69,7 +75,7 @@ export function otherBleeding(s: State, b: Analysis): string {
   const runs = periods(days).reverse();
   if (!runs.length) return '';
   const n = Object.keys(days).length;
-  return `<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''} : ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}`;
+  return `<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}`;
 }
 
 /** Des règles sans cycle complet (les plus récentes, ou les dernières avant une grossesse) : la durée du cycle n'est pas connue. */
@@ -82,5 +88,5 @@ export function periodRow(s: State, a: Analysis, b: Analysis, p: Period, sym: (f
 export function reportScore(s: State, b: Analysis): string {
   const rows = b.periods.slice(-6).reverse().map((p) => ({ p, n: periodScore(s, p), c: p.days.reduce((x, d) => x + (s.days[d]?.pbac?.cl || 0), 0) })).filter((x) => x.n !== null);
   if (!rows.length) return '';
-  return `<h2>${t('Score de flux (PBAC) par règles')}</h2><ul>${rows.map((x) => `<li>${fmtShort(x.p.start)} : ${x.n}${x.c ? ` (${t('gros caillots : {n}', { n: x.c })})` : ''}</li>`).join('')}</ul><p style="font-size:9pt">${t('Méthode de Higham (1990) : 100 ou plus est un repère de règles abondantes.')}</p>`;
+  return `<h2>${t('Score de flux (PBAC) par règles')}</h2><ul>${rows.map((x) => `<li>${fmtShort(x.p.start)}${colon()} ${x.n}${x.c ? ` (${t('gros caillots : {n}', { n: x.c })})` : ''}</li>`).join('')}</ul><p style="font-size:9pt">${t('Méthode de Higham (1990) : 100 ou plus est un repère de règles abondantes.')}</p>`;
 }

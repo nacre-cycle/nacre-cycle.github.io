@@ -4,7 +4,7 @@ import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, 
 import { addDays, esc, today } from './core.ts';
 import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtLong, fmtShort } from './i18n.ts';
+import { t, tn, fmtLong, fmtShort, colon } from './i18n.ts';
 import { decodeText, mergeDays, orderDay, parseImport, parseMany, summary, unzipTexts, type ImportResult } from './importers.ts';
 import { readAppleStream, zipEntryStream } from './apple.ts';
 import { normalize, isEmptyDay, cleanDays, type Day, type Flow, type State } from './model.ts';
@@ -93,7 +93,7 @@ sheetView('import', (sh) => {
     const r: ImportResult = sh.result;
     const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', apple: t('Apple Santé'), nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
     return `<h2>${t('Import depuis {app}', { app: name })}</h2>
-    <p class="muted">${t('Trouvé : {p} et {o}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles'), o: tn(r.otherDays, '{n} autre jour avec des informations', '{n} autres jours avec des informations') })}</p>
+    <p class="muted">${t('Trouvé : {p} et {o}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles'), o: tn(r.otherDays, '{n} autre jour avec des informations', '{n} autres jours avec des informations') })}</p>${r.unread?.length ? `<p class="small" style="color:var(--amber-tx)">${t('Pas compris, donc pas importé : {l}.', { l: esc(r.unread.join(', ')) })}</p>` : ''}
     ${r.alt && r.sample ? `<section class="card glass"><b>${t('Dans ce fichier, « {d} » veut dire :', { d: esc(r.sample) })}</b><div class="chips" style="margin-top:10px">${[r, r.alt].map((x, i) => ({ x, i, d: orderDay(r.sample!, !!x.mf) })).sort((p, q) => (p.d < q.d ? -1 : 1)).map((o) => `<button class="chip" data-a="im-order" data-v="${o.i}" aria-pressed="${!o.i}">${fmtLong(o.d)}</button>`).join('')}</div></section>` : ''}
     <p class="small">${t('du {a} au {b}', { a: fmtShort(Object.keys(r.days).sort()[0]), b: fmtShort(Object.keys(r.days).sort().pop()!) })}</p>
     <p class="small">${t('Les jours déjà notés dans Nacre sont gardés ; l\'import complète seulement ce qui manque. Vérifie ensuite ton calendrier.')}</p>
@@ -105,11 +105,11 @@ sheetView('import', (sh) => {
   ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <h3>${t('Où trouver ces fichiers ?')}</h3>
   <div class="prose small"><ul>
-  <li><b>Clue</b> : ${t('Réglages, puis « Télécharger mes données ». Tu reçois un lien par email.')}</li>
-  <li><b>Flo</b> : ${t('demande l\'export de tes données au support depuis l\'app.')}</li>
-  <li><b>drip</b> : ${t('Réglages, puis « Données », puis « Exporter ».')}</li>
-  <li><b>${t('Apple Santé')}</b> : ${t('touche ta photo en haut à droite, puis « Exporter toutes les données de santé ». Choisis ensuite le fichier export.zip.')}</li>
-  <li><b>Nacre</b> : ${t('un tableau CSV exporté par Nacre se réimporte tel quel, même retouché dans un tableur.')}</li>
+  <li><b>Clue</b>${colon()} ${t('Réglages, puis « Télécharger mes données ». Tu reçois un lien par email.')}</li>
+  <li><b>Flo</b>${colon()} ${t('demande l\'export de tes données au support depuis l\'app.')}</li>
+  <li><b>drip</b>${colon()} ${t('Réglages, puis « Données », puis « Exporter ».')}</li>
+  <li><b>${t('Apple Santé')}</b>${colon()} ${t('touche ta photo en haut à droite, puis « Exporter toutes les données de santé ». Choisis ensuite le fichier export.zip.')}</li>
+  <li><b>Nacre</b>${colon()} ${t('un tableau CSV exporté par Nacre se réimporte tel quel, même retouché dans un tableur.')}</li>
   </ul><p>${t('Si ton fichier est un ZIP protégé par un mot de passe, ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone, puis choisis le fichier .json qu\'il contient.')}</p></div>
   <section class="card glass" style="margin-top:14px"><b>${t('Pas encore de fichier ?')}</b><p class="small" style="margin:4px 0 10px">${t('L\'export d\'une autre app peut prendre quelques jours. En attendant, note tes dernières règles de mémoire : 3 ou 4 dates suffisent pour de premières prévisions.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></section>`;
 });

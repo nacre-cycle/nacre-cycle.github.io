@@ -4,7 +4,7 @@
 import { S, on, sheetView, commit, openSheet, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDMs } from './i18n.ts';
+import { t, tn, fmtDMs, colon } from './i18n.ts';
 import { symLabel } from './labels.ts';
 import { BLEED } from './model.ts';
 import { ovuKnown } from './when.ts';
@@ -113,7 +113,7 @@ sheetView('compare', (sh) => {
       const ov = r.ovu && !c && i === r.length - 14; // ovulation estimée : environ 14 jours avant les règles suivantes
       return `<i class="cc ${c}${ov ? ' o' : ''}${hit ? ' hit' : ''}${r.cur && i === r.length - 1 ? ' now' : ''}"></i>`;
     }).join('');
-    return `<div class="cmprow${r.excluded ? ' ex' : ''}" role="img" aria-label="${esc(`${fmtDMs(r.start)} : ${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}, ${t('Durée des règles')} ${tn(cells.filter((c) => c === 'p').length, '{n} jour', '{n} jours')}`)}"><span class="cml"><b>${esc(fmtDMs(r.start))}</b><small>${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}</small></span>
+    return `<div class="cmprow${r.excluded ? ' ex' : ''}" role="img" aria-label="${esc(`${fmtDMs(r.start)}${colon()} ${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}, ${t('Durée des règles')} ${tn(cells.filter((c) => c === 'p').length, '{n} jour', '{n} jours')}`)}"><span class="cml"><b>${esc(fmtDMs(r.start))}</b><small>${r.cur ? t('en cours') : tn(r.length, '{n} jour', '{n} jours')}</small></span>
       <span class="cmcells" style="grid-template-columns:repeat(${maxL},1fr)">${dots}</span></div>`;
   }).join('');
   const lens = cs.filter((c) => !c.excluded && !c.flagged).map((c) => c.length);

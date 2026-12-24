@@ -1,5 +1,6 @@
 // Démarrage de Nacre : chargement chiffré, verrouillage automatique, fonctionnement hors ligne.
 import '../styles.css';
+import { cover } from './cover.ts';
 import { S, dropUndo, listen, render, lockApp, onLock, toast } from './app.ts';
 import { getLang, guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
 import { OLD_HOST, NEW_HOME, today } from './core.ts';
@@ -95,6 +96,7 @@ async function boot() {
   if (S.state) await loadLang(S.state.settings.lang);
   await langReady;
   render();
+  cover(); // sans code : la page de garde d'abord ; avec un code, l'écran du code suffit
 }
 
 // Verrouillage automatique après un passage en arrière-plan.
@@ -103,6 +105,7 @@ document.addEventListener('visibilitychange', async () => {
   if (document.hidden) {
     hiddenAt = Date.now();
     const at = S.sheets[S.sheets.length - 1]?.type;
+    if (at !== 'import' && at !== 'export') cover();
     if (S.state && !S.locked && store.isProtected()) {
       // Contenu masqué tout de suite : l'aperçu des applications récentes ne montre rien.
       document.body.classList.add('veiled');

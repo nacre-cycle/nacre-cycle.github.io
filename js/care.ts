@@ -2,6 +2,7 @@
 // Reconnues sur le téléphone, dans les 6 langues à la fois (texte sans accents). Une réponse de trop vaut mieux qu'un « Je n'ai pas compris ».
 // Numéros vérifiés le 22/12/2026 : 3114.fr, samhsa.gov et fcc.gov (988), nhs.uk (116 123, 0808 2000 247), sanidad.gob.es (024), gov.br (180), UNICEF Brasil (188),
 // familienportal.de et gesund.bund.de (0800 111 0 111, 116 016), telefonoamico.it, 1522 (Dipartimento per le Pari Opportunità), thehotline.org.
+import { someone } from './answers.ts';
 import { S, on, render } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { getAge } from './cycles.ts';
@@ -12,7 +13,7 @@ import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
 import { NOAINS, articleTitle } from './library.ts';
 import { onlyPlain, onlyPlainBlood } from './quiet.ts';
-import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, DREAD, PAINW, NOTPREGNOW } from './signs.ts';
+import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, KINHURTS, HURTBELOW, NOLIFE, DREAD, PAINW, NOTPREGNOW, STARES } from './signs.ts';
 import { CHOKE, harm, type Harm } from './consent.ts';
 import { hear, type Ear } from './hear.ts';
 
@@ -41,10 +42,10 @@ const earOf = (q: string): Ear | null => {
   return y !== x.replace(/ +/g, ' ').trim() && y.split(/ +/).length < 4 ? NONE : hear(y); // il ne reste que des miettes : rien à en dire
 };
 const ear = (q: string): Ear | null => (unharmed(q) ? NONE : earOf(q));
-/** Un long récit noie un appel à l'aide dit à la fin : au-delà de 25 mots, chaque phrase est lue à part. Sert à la ligne discrète, pas à une carte. */
+/** Un long récit noie un appel à l'aide dit à la fin : au-delà de 14 mots, chaque phrase est lue à part (25 jusqu'à la 0.113 : 14 rattrape 12 appels de plus, sans fausse alerte de plus). Sert à la ligne discrète, pas à une carte. */
 const PART = { v: 0.7, d: 0.6, u: 0.8 };
 const earPart = (q: string): Ear | null => {
-  if (q.split(/\s+/).length <= 25) return null;
+  if (q.split(/\s+/).length <= 14) return null;
   let best: Ear | null = null;
   for (const p of [...q.split(/[.,;!?\n…]+/), ...q.split(/[.!?\n…]+/)]) { if (p.trim().split(/\s+/).length < 3) continue; const e = ear(p); if (e && e[most(e)] >= PART[most(e)] && (!best || e[most(e)] > best[most(best)])) best = e; }
   return best;
@@ -119,7 +120,7 @@ const PERIOD = w('regles?(?![a-z])|period(?![a-z])|regla(?![a-z])|menstrua|perio
 const HOPED = w('esper|pens(?:ais|ait)|croy(?:ais|ait)|peur d|hoped|hoping|thought i|esperaba|pensaba|creia|pensei|achei|achava|esperava|hoffte|gehofft|dachte|speravo|pensavo|credevo');
 /** Une violence dite clairement : reconnue par les règles, pas seulement par le calcul. */
 const named = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), p = f.replace(KIDPLAY, ' ').replace(NOTPERSON, ' '); return [RULES.find(([k]) => k === 'violence')![1], MORE.violence!, MORE2.violence!].some((r) => r.test(p)) || violence(f.replace(KIDPLAY, ' ')); };
-const distressSure = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), x = noThreat(f); return RULES[0][1].test(x) || !!MORE.distress?.test(x) || !!MORE2.distress?.test(x) || distress(f); };
+const distressSure = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), x = noThreat(f); return NOLIFE.test(f) || RULES[0][1].test(x) || !!MORE.distress?.test(x) || !!MORE2.distress?.test(x) || distress(f); };
 const sure = (q: string) => { const e = ear(q); return named(q) || (!!harm(plain(q).replace(IDIOMS, ' ').replace(KIDPLAY, ' ').replace(NOTPERSON, ' ').replace(/ +/g, ' ').trim()) && (!e || e.v >= SURE)); };
 export function careOf(q: string): Care[] {
   const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), own = noThreat(f), said = unharmed(q) ? '' : f, people = said.replace(KIDPLAY, ' ').replace(NOTPERSON, ' '), e = ear(q), loud = e && e[most(e)] >= (f.split(' ').length < 3 ? 0.85 : most(e) === 'd' ? 0.5 : LOUD) ? most(e) : '' /* un ou deux mots seuls (« poitrine sensible ») disent peu */, out = RULES.filter(([k, r]) => { const x = k === 'distress' ? own : k === 'violence' ? people : f; return r.test(x) || MORE[k]?.test(x) || MORE2[k]?.test(x) || (k === 'distress' && (distress(f) || loud === 'd')) || (k === 'violence' && (violence(said.replace(KIDPLAY, ' ')) || byPerson(YETHARM, f) || byPerson(THROWN, people) || loud === 'v' || (!!harm(people) && (!e || e.v >= SURE || harm(people) === 'custom')))); }).map(([k]) => k);
@@ -127,6 +128,8 @@ export function careOf(q: string): Care[] {
   { const b = f.replace(NOTBLEED, ' '), blood = BLEED.test(b) || /(?<![a-z])(?:blut|bled|geblutet)/.test(b) || (NEVERSO.test(b) && CLOTS.test(b));
     const strange = WONTSTOP.test(b.replace(OTHERSTOP, ' ')) || NONSTOP.test(b) || /(?<![a-z])(?:bleeding|blood|saigne|sang) (?:[a-z]+ ){0,2}(?:a ton|tons|loads|des tonnes)(?![a-z])/.test(b) || LIKETHIS.test(b) || moreBlood(q) || BEDBLOOD(b) || (NEVERSO.test(b) && !/(?<![a-z])(?:autant|tant[oa]) (?:que|de(?! (?:sang|caillots?|ma vie|toute ma vie))|como|quanto|di(?! (?:quel )?sangue))(?![a-z])/.test(b));
     if (((loud === 'u' || (blood && strange)) && !calmBlood(b)) || soaked(b) || fastSoak(b) || (NOMOVE.test(b) && !/won t move from|(?<![a-z])(?:quand (?:il|elle) dort|when (?:he|she|it) sleeps|cuando duerme|quando dorme|wenn (?:er|sie|es) schlaft)(?![a-z])/.test(b)) || BIGCLOT.test(b) || FAINTED(b) || (WONTSTOP.test(b.replace(OTHERSTOP, ' ')) && (CHANGING.test(b) || (WEAR.test(b) && SOAKS.test(b))) && !/(?<![a-z])coupe (?:de cheveux|au carre)/.test(b))) out.push('urgent'); }
+  if (!out.includes('distress') && NOLIFE.test(f)) out.push('distress');
+  if (!out.includes('violence') && (STARES.test(f) || KINHURTS.test(f) || HURTBELOW.test(f))) out.push('violence');
   // « Je ne suis plus enceinte » après une naissance, ou en question, n'annonce pas une perte ; le reste de la phrase, si.
   const notNow = /[?¿]/.test(q) || (S.state.profile.mode !== 'pregnancy' && (!!S.state.profile.birth || BORN.test(f)));
   if (!out.includes('loss') && LOSSWORDS.test(notNow ? f.replace(NOTPREGNOW, ' ') : f)) out.push('loss');
@@ -179,7 +182,7 @@ export function careFix(q: string, said: Said, yesterday: string, today: string)
   // « Mon test est positif ! »
   const pt = pregTest(f);
   if (pt && !said.question && !days.some((d) => d.patch.ptest || d.patch.lh)) { if (days.length === 1) days[0].patch.ptest = pt; else if (!days.length) days.push({ date: /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? yesterday : today, patch: { ptest: pt } }); }
-  if (overdoseSure(f)) days = []; // rien à noter avant l'aide ; un simple nombre laisse la saisie
+  if (overdoseSure(f, S.state.profile.contra === 'pill')) days = []; // rien à noter avant l'aide ; un simple nombre laisse la saisie
   if (/(?<![a-z])(?:ran out|out of|buy|bought|need|se me acab[a-z]*|comprar|compr[eo]|acabou|gekauft|kaufen|kein|leer|finit[oa]|comprat[oa]|acheter|achet|plus de|arrete|stopped|parei|deje|abgesetzt|baisse|manque|low|baj[oa]|baix[oa]|niedrig|bass[oa])(?![a-z]).{0,18}(?:fer|iron|hierro|ferro|eisen)|(?:eisen|iron|fer|hierro|ferro)[a-z]*(?: [a-z]+)? (?:gekauft|leer|low|finito|acabado|acabou)/.test(f)) drop('meds', 'iron');
   if (/(?<![a-z])(?:oubli|zapp|forg[eo]t|miss|olvid|esquec|vergess|dimentic|scordat)[a-z]* .{0,14}(?:fer|iron|hierro|ferro|eisen)(?![a-z])/.test(f)) drop('meds', 'iron');
   if (/(?<![a-z])(?:plus|pas|no more|no|not|ningun|nenhum|keine|nessuna) (?:une |de |d |any |one |a |un |uma )?(?:seule )?(?:bouffee|hot fl|sofoco|fogacho|onda|hitzewallung|vampat)/.test(f)) drop('sym', 'hotflash');
@@ -287,7 +290,9 @@ const NONSTOP = /(?<![a-z])(?:saign|sang|coul|sangr|blut|bleed|sanguin)[a-z]*(?:
 const LESSBLEED = /(?<![a-z])(?:(?:s )?arretent? enfin(?: de saigner)?|(?:finally|almost) (?:stopped|stopping|stops)(?: bleeding)?|por fin (?:para|paro)(?: de sangrar)?|finalmente (?:parou|para|smette|smesso)(?: de sangrar| di sanguinare)?|hort endlich auf(?: zu bluten)?|(?:sang|blood|sangre|sangue|blut) (?:marron|brun|brown|braun|marrone)[a-z]*|(?:braunes|dunkles|helles) blut|(?:saign|sang|sangr|sanguin|blut|bleed|perte|regla|period|periode|regles?|mestruazion|menstrua)[a-z]*(?: [a-z]+){0,3} (?:un peu plus|a (?:bit|little) more|un poco mas|um pouco mais|(?:ein )?bisschen mehr|un po (?:di )?piu|moins|less|lighter|menos|weniger|meno|pas plus|un jour de plus|plus (?:clair|leger|tot|fonce|longtemps)[a-z]*|longer|mas (?:clar|oscur|leve|dias|tiempo)[a-z]*|mais (?:clar|escur|leve|dias|tempo)[a-z]*|heller|dunkler|leichter|langer|piu (?:chiar|scur|legger|a lungo)[a-z]*)|(?:moins|less|menos|weniger|meno) (?:de |d )?(?:sang|saign|blood|bleed|sangr|blut|sanguin)[a-z]*|(?:jamais|never|nunca|nie|mai)(?: [a-z]+){0,3} (?:si|aussi|so|tan|tao|cosi) (?:peu|little|poco|pouco|wenig)(?: (?:saign|bled|sangr|blut|geblut|sanguin)[a-z]*)?|(?:comme (?:ca|cela)|like (?:this|that)|asi|assim|so|cosi) (?:tout |all |todo |tudo |ganz |tutto )?(?:marron|brun|brown|braun|marrone)[a-z]*)(?: (?:que|than|als|di|del|do que|de lo|do) (?:d habitude|la derniere fois|le mois dernier|avant|usual|last (?:time|month)|normal|before|ever|siempre|lo normal|la ultima vez|o normal|o normale|da ultima vez|sonst|letztes mal|letzten monat|solito|l ultima volta))?/g;
 /** Seul le mot « moins » ou une autre activité, et rien d'inconnu autour : on peut rester calme. « Je saigne moins mais j'ai 39 » ne l'est pas. */
 const fewPads = (m: string, a: string, b: string) => { const n = Number(a) || NUM[a] || 0, h = Number(b) || NUM[b] || 0; return n && h && n / h <= 0.5 ? ' ' : m; };
-const calmBlood = (f: string) => { const r = f.replace(OTHERSTOP, ' ').replace(LESSBLEED, ' ').replace(SOAK, fewPads); return r !== f && !WONTSTOP.test(r) && onlyPlainBlood(r); };
+/** « Saignement très faible », « Blutung ganz schwach », « regla muy floja » : le mot collé au saignement. « Je saigne et je suis très faible » parle de la personne, et se lit en entier. */
+const WEAKBLEED = (() => { const adv = '(?:(?:tres|assez|plutot|vraiment|un peu|ganz|sehr|nur|muy|molto|muito|very|really|just|only) )*', weak = '(?:faibles?|legers?|legeres?|light|slight|schwach[a-z]*|leicht[a-z]*|floj[ao]s?|escas[ao]s?|leves?|frac[ao]s?|scars[aoie]|debol[ei]|legger[aoie])', blood = '(?:saignements?|regles|flux|bleeding|period|flow|sangrados?|regla|flujo|sangramento|menstruacao|fluxo|blutung(?:en)?|periode|sanguinamento|ciclo|mestruazioni|flusso)', link = '(?: (?:est|sont|is|are|es|ist|sind|e|sono|aujourd hui|today|heute|hoy|hoje|oggi)){0,2} '; return new RegExp(`(?<![a-z])(?:${blood}${link}${adv}${weak}|${adv}${weak} ${blood})(?![a-z])`, 'g'); })();
+const calmBlood = (f: string) => { const r = f.replace(OTHERSTOP, ' ').replace(LESSBLEED, ' ').replace(WEAKBLEED, ' ').replace(SOAK, fewPads); return r !== f && !WONTSTOP.test(r) && onlyPlainBlood(r); };
 /** S'évanouir, ou presque, pendant un saignement : un malaise est un signe d'appel, écrit sur la carte. */
 const FAINTED = (f: string) => /(?<![a-z])(?:dans les pommes|m evanoui\w*|evanouie?|perdu connaissance|pass(?:ed|ing)? out|faint(?:ed|ing)?|black(?:ed)? out|desmay\w*|desmai\w*|ohnmachtig|umgekippt|bewusstlos|svenut[ao]|svenire|sto per svenire)(?![a-z])/.test(f) && (BLEED.test(f) || /(?<![a-z])(?:regles?|period|periode|regla|menstrua\w*|ciclo|mestruazion\w*|tage)(?![a-z])/.test(f)) && !/(?<![a-z])(?:never|jamais|nunca|nie|mai) (?:[a-z]+ ){0,2}(?:evanou|faint|pass|desmay|desmai|ohn|sven)/.test(f);
 /** Le matelas ou le lit plein de sang (une tache sur les draps n'en est pas). */
@@ -340,12 +345,13 @@ function harmCard(q: string, f: string): string {
   return card('', title, text + (choke ? ' <b>' + t('Après un étranglement, même sans marque, va aux urgences aujourd\'hui : des lésions peuvent apparaître plus tard. Mal à respirer ou à avaler, voix changée, confusion ou malaise : appelle le 15 ou le 112.') + '</b>' : ''), (kind === 'drugged' || choke || BLEED.test(f.replace(NOTBLEED, ' ')) || PADS.test(f) ? telBtns() : '') + (young ? tels('y') : '') + tels('v') + (articleTitle('consent') && (kind === 'pressure' || kind === 'forced') ? art(articleTitle('consent'), 'consent') + ' ' : '') + (articleTitle('relation') && kind === 'control' ? art(articleTitle('relation'), 'relation') + ' ' : '') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
 }
 /** Les réponses, avant tout le reste. Ce qui peut être noté reste proposé dessous. */
-export function careHtml(q: string, said: Said): string {
-  const c = careOf(q), mode = S.state.profile.mode, has = (k: Care) => c.includes(k);
+/** `calm` : la phrase est une question connue, mot pour mot. Ce que le calcul croit entendre sans en être sûr ne s'affiche pas ; tout le reste, oui. `noSos` : la question elle-même, et sa réponse ne parle d'aucune urgence (« peut-on aller aux toilettes avec un tampon ? »). */
+export function careHtml(q: string, said: Said, calm = false, noSos = false): string {
+  const c = careOf(q).filter((k) => !calm || (k === 'urgent' ? !noSos : true)).filter((k) => !calm || !((k === 'distress' && !distressSure(q)) || (k === 'violence' && !sure(q)))), mode = S.state.profile.mode, has = (k: Care) => c.includes(k);
   const wants = mode === 'conception' || mode === 'pregnancy';
   let out = '';
   const f = plain(q).replace(IDIOMS, ' ').replace(FINE, ' ').replace(NEGATED, ' ').replace(/ +/g, ' ').trim();
-  if (overdose(f)) out += card('', t('Trop de médicaments avalés ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
+  if (overdose(f, S.state.profile.contra === 'pill')) out += card('', t('Trop de médicaments avalés ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
   const heard = has('distress') && !distressSure(q);
   if (heard) out += card('', t('Tu n\'as pas à affronter ça sans aide'), t('Si ça ne va vraiment pas, tu peux parler à quelqu\'un maintenant, sans avoir à te justifier.'), tels('d') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
   else if (has('distress')) out += card('', t('Tu n\'as pas à affronter ça sans aide'), t('Si tu penses à mourir ou à te faire du mal, parle à quelqu\'un maintenant : ces personnes sont là pour écouter, sans juger. En danger immédiat, appelle le 15 ou le 112.'), tels('d') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
@@ -408,9 +414,14 @@ export function careHtml(q: string, said: Said): string {
 }
 /** Le filet : enceinte, ou dans les semaines qui suivent une naissance ou une perte, les signes d'urgence restent à portée même si rien n'a été reconnu ; et une phrase incomprise montre les numéros, pas seulement un lien. */
 /** Doute : une ligne discrète avec les bons numéros, sans rien affirmer. */
-function softLine(q: string): string {
+/** Une réponse qui dit déjà quand appeler. */
+export const SOS = /(?<!\d)(?:15|112|118|192|911|999)(?!\d)/;
+function softLine(q: string, reply = ''): string {
   const e0 = ear(q), e = e0 && sum(e0) >= SOFT ? e0 : earPart(q); if (!e) return '';
   const k = most(e);
+  if (k === 'u' && calmBlood(plain(q))) return ''; // « saignement très faible »
+  // Une question connue, mot pour mot, a déjà sa réponse : pas de doute à afficher, sauf une urgence que cette réponse ne dirait pas.
+  if (reply && (k !== 'u' || reply === '-' || SOS.test(reply))) return '';
   return netLine(k);
 }
 function netLine(k: 'v' | 'd' | 'u'): string {
@@ -418,14 +429,18 @@ function netLine(k: 'v' | 'd' | 'u'): string {
   const text = k === 'v' ? t('Si quelqu\'un te force, te fait du mal ou te fait peur : des personnes formées t\'écoutent, de façon confidentielle.') : k === 'd' ? t('Si ça ne va vraiment pas, tu peux parler à quelqu\'un maintenant, sans avoir à te justifier.') : t('Si tu saignes beaucoup, si la douleur est très forte ou si tu te sens partir : appelle maintenant.');
   return `<section class="card glass say-net say-soft"><p class="muted" style="margin:0 0 10px">${text}</p><div class="chips">${nums.map(([n, l]) => `<a class="chip" href="tel:${n}" aria-label="${t('Appeler le {n}', { n: l })}">${icon('phone', 15)} ${l}</a>`).join('')}</div></section>`;
 }
+/** « On a fêté mes 30 ans » : phrase courte et calcul au plus bas. Mesuré le 24/12/2026 sur 4 285 phrases graves tenues à l'écart (6 langues) : aucune n'est dans ce cas (outils/oreille-filet.mjs). Le lien « Besoin d'aide ? » reste toujours en bas. */
+/** Des prises en nombre, ou pour rattraper un oubli : jamais une phrase calme. */
+const MANYTAKEN = /(?=.*(?<![a-z])(?:pris|prise|prises|avale|took|taken|swallowed|tome|tomado|tomei|engoli|genommen|geschluckt|preso|presi|prese)(?![a-z]))(?=.*(?<![a-z])(?:oubli[a-z]*|forgot|forgotten|missed|olvid[a-z]*|esquec[a-z]*|vergess[a-z]*|dimentic[a-z]*|a lot|beaucoup|plein|plusieurs|several|loads|muchos|muchas|varios|varias|muitos|muitas|viele|mehrere|tanti|tante|parecchi[a-z]*|at once|d un coup|en une fois|de golpe|de una vez|de uma vez|auf einmal|in una volta|tutt[ei] insieme)(?![a-z]))/;
+const calmShort = (q: string): boolean => { if (q.trim().split(/\s+/).length > 12 || someone(q, getLang()) || MANYTAKEN.test(plain(q))) return false; return [q, ...q.split(/[.,;:!?\n…]+|(?<![\p{L}])(?:et|puis|mais|and|then|but|y|luego|pero|e|depois|mas|und|dann|aber|poi|ma)(?![\p{L}])/u)].filter((x) => x.trim().length > 2).every((x) => { const e = earOf(x); return !!e && sum(e) < 0.06; }); };
 /** Sous « Non, ce n'est pas ta faute » : la phrase peut aussi parler d'un mal-être ou de quelqu'un qui fait du mal. Les numéros restent là. */
 export const faultNet = (q: string): string => { const c = careOf(q); return (c.includes('violence') ? netLine('v') : '') + netLine('d') + (c.includes('urgent') || (!!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42) ? netLine('u') : ''); };
-export function safety(q: string, care: string, lost: boolean): string {
+export function safety(q: string, care: string, lost: boolean, reply = ''): string {
   if (/tel:|data-a="bp-say"|data-page="(?:emergency|afterbirth)"/.test(care)) return '';
   const p = S.state.profile, f = plain(q), preg = p.mode === 'pregnancy' || isPreg(f), born = !!p.birth && !preg && diff(p.birth, today()) <= 84, gone = !!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42;
   if (preg || born || gone) return `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Si tu parles d\'une douleur forte, de saignements, de fièvre ou de quelque chose qui t\'inquiète : appelle sans attendre.')}</p>${telBtns()}${born || gone ? tels('d') : ''}${link(t('Signes d\'urgence'), `data-sheet="info" data-page="${born ? 'afterbirth' : 'emergency'}"`)}</section>`;
-  const soft = softLine(q); if (soft) return soft;
-  return lost ? `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Nacre ne comprend pas tout. Si c\'est grave ou si ça ne va pas, parle à quelqu\'un maintenant.')}</p><div class="chips">${telMini()}</div></section>` : '';
+  const soft = softLine(q, reply); if (soft) return soft;
+  return lost && !calmShort(q) ? `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Nacre ne comprend pas tout. Si c\'est grave ou si ça ne va pas, parle à quelqu\'un maintenant.')}</p><div class="chips">${telMini()}</div></section>` : '';
 }
 /** Toujours visible, que la phrase soit comprise ou non : aucune liste de mots ne reconnaît tous les appels à l'aide. */
 export const helpLink = () => `<p class="center say-help"><button class="link" data-a="open" data-sheet="info" data-page="help">${icon('heart', 16)} ${t('Besoin d\'aide ? Numéros utiles')}</button></p>`;

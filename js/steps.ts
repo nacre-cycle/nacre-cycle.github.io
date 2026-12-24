@@ -3,7 +3,7 @@ import { S, on, onInput, onRender, render, sheetView, commit, replaceSheet, toas
 import * as store from './store.ts';
 import { addDays, diff, esc, isIso, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t } from './i18n.ts';
+import { t, colon } from './i18n.ts';
 import { content, md, mdLine, srcHtml } from './content.ts';
 import { getAge } from './cycles.ts';
 
@@ -28,7 +28,7 @@ export function lossCard(): string {
 }
 on('ls-off', () => undoable(t('Carte masquée. Elle reste dans Explorer.'), (s) => { s.settings.lossOff = S.a?.lossAt || undefined; }));
 export const hasLoss = () => since() >= 0 && since() <= 366;
-const msgs = (xs: Msg[]) => (xs.length ? `<p class="section-title" role="heading" aria-level="3">${t('Des mots tout prêts')}</p>${xs.map((x) => `<section class="card glass msg"><small>${esc(x.to)}</small><p>${esc(x.m)}</p><button class="chip sm" data-a="msg-send" data-m="${esc(x.m)}" aria-label="${t('Envoyer ou copier')} : ${esc(x.to)}">${icon('share', 15)} ${t('Envoyer ou copier')}</button></section>`).join('')}` : '');
+const msgs = (xs: Msg[]) => (xs.length ? `<p class="section-title" role="heading" aria-level="3">${t('Des mots tout prêts')}</p>${xs.map((x) => `<section class="card glass msg"><small>${esc(x.to)}</small><p>${esc(x.m)}</p><button class="chip sm" data-a="msg-send" data-m="${esc(x.m)}" aria-label="${t('Envoyer ou copier')}${colon()} ${esc(x.to)}">${icon('share', 15)} ${t('Envoyer ou copier')}</button></section>`).join('')}` : '');
 on('msg-send', async (el) => {
   const text = el.dataset.m!;
   if (text.includes('[')) { try { await navigator.clipboard.writeText(text); toast(t('Message copié : complète ce qui est entre crochets.')); } catch { toast(t('Copie impossible sur ce navigateur.')); } return; }

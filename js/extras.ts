@@ -43,11 +43,40 @@ export function contraDates(s: State, a: Analysis): string[] {
   return out.filter((d) => d >= T && d <= addDays(T, 20));
 }
 
+const gestBtn = (d: string) => `</p><p style="margin:8px 0 0"><button class="chip sm" data-a="gest-done" data-d="${d}">${icon('check', 15)} ${t('C\'est fait')}</button>`;
+on('gest-done', (el) => commit((s) => { s.settings.gest = el.dataset.d; }));
+/** Le prochain geste (anneau, patch) et sa date, pour « Dis-le ». */
+export function nextGest(s: State, a: Analysis): { what: string; d: string; late?: boolean } | null {
+  const p = s.profile, T = today(); if (!['ring', 'patch'].includes(p.contra)) return null;
+  const late = lateGest(s, a); if (late) return { ...late, late: true };
+  for (let i = 0; i < 28; i++) { const d = addDays(T, i), what = gestOn(s, a, d); if (what && !(i === 0 && s.settings.gest === T)) return { what, d }; }
+  return null;
+}
+/** Le geste prévu ce jour-là : pose, changement ou retrait. Vide si rien. */
+function gestOn(s: State, a: Analysis, d: string): string {
+  const p = s.profile, ring = p.contra === 'ring'; if (!['ring', 'patch'].includes(p.contra) || !p.packStart) return '';
+  if (p.regimen === 'cont') { const n = diff(p.packStart, d); return n > 0 && n % (ring ? 21 : 7) === 0 ? (ring ? t('Change ton anneau') : t('Change ton patch')) : ''; }
+  if (a.kind !== 'pack' || !a.pack) return '';
+  const n = ((((a.pack.day - 1 + diff(today(), d)) % 28) + 28) % 28) + 1, act = a.pack.active;
+  return n === 1 ? (d > p.packStart ? (ring ? t('Pose ton nouvel anneau') : t('Pose un nouveau patch')) : '') : !ring && (n === 8 || n === 15) ? t('Change ton patch') : n === act + 1 ? (ring ? t('Retire ton anneau') : t('Retire ton patch')) : '';
+}
+/** Un geste des six derniers jours, pas encore confirmé (et après le début de la plaquette). */
+function lateGest(s: State, a: Analysis): { what: string; d: string } | null {
+  const T = today(), done = s.settings.gest || ''; if (gestOn(s, a, T)) return null;
+  for (let k = 1; k <= 6; k++) { const d = addDays(T, -k); if (done >= d || (s.profile.packStart && d <= s.profile.packStart)) return null; const what = gestOn(s, a, d); if (what) return { what, d }; }
+  return null;
+}
+const lateCard = (g: { what: string; d: string }) => { const out = g.what === t('Retire ton anneau') || g.what === t('Retire ton patch'); return card(t('Depuis le {d}', { d: fmtDM(g.d) }), `${g.what}. ${t('Si ce n\'est pas fait, fais-le maintenant et vérifie ta protection.')}</p><div class="chips" style="margin-top:8px"><button class="chip sm" data-a="gest-done" data-d="${g.d}">${icon('check', 15)} ${t('Fait à temps')}</button><button class="chip sm" data-a="${out ? 'gest-done' : 'gest-late'}" data-d="${g.d}">${t('Fait aujourd\'hui')}</button></div><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button>`); };
+// Posé ou changé en retard : ce jour devient le premier d'un nouveau rythme (nouveau patch = nouveau jour 1 ; anneau : trois semaines à partir de maintenant).
+on('gest-late', () => { commit((s) => { const p = s.profile; if (p.packStart) p.packPrev = p.packStart; p.packStart = today(); s.settings.gest = s.settings.gestLate = today(); }); toast(t('Noté. Préservatif pendant 7 jours, le temps que la protection revienne.')); });
 const card = (title: string, text: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 0">${text}</p></section>`;
 export function contraReminders(s: State, a: Analysis): string {
   if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return ''; // enceinte : aucun rappel de contraception
   const p = s.profile, T = today();
   let out = '';
+  // Posé en retard : la protection revient au bout de 7 jours. La consigne reste jusque-là.
+  const gl = s.settings.gestLate;
+  if (gl && diff(gl, T) >= 0 && diff(gl, T) < 7 && ['ring', 'patch'].includes(p.contra)) out += card(t('Préservatif jusqu\'au {d}', { d: fmtDM(addDays(gl, 6)) }), t('Le temps que ta protection revienne. Un rapport sans préservatif ces 5 derniers jours ? Une contraception d\'urgence est peut-être possible.') + `</p><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button>`);
   // Anneau et patch avec semaine de pause : suit le cycle de 28 jours.
   if ((p.contra === 'ring' || p.contra === 'patch') && a.kind === 'pack' && a.pack) {
     const d = a.pack.day, act = a.pack.active;
@@ -56,8 +85,11 @@ export function contraReminders(s: State, a: Analysis): string {
       return n === 1 ? t('Pose un nouveau patch') : n === 8 || n === 15 ? t('Change ton patch') : n === act + 1 ? t('Retire ton patch') : '';
     };
     const now = say(d), next = say((d % 28) + 1);
-    if (now) out += card(t('Aujourd\'hui'), now + '.');
-    else if (next) out += card(t('Demain'), next + '.');
+    // Le geste d'hier ou d'avant-hier n'a pas été confirmé : la carte reste, jusqu'au geste suivant.
+    const late = lateGest(s, a);
+    if (now && (s.settings.gest || '') !== T) out += card(t('Aujourd\'hui'), now + '.' + gestBtn(T));
+    else if (late) out += lateCard(late);
+    if (!now && next) out += card(t('Demain'), next + '.');
   }
   // Anneau et patch en continu : changement toutes les 3 semaines (anneau, notice : au-delà de 4 la protection peut baisser) ou chaque semaine (patch).
   if ((p.contra === 'ring' || p.contra === 'patch') && p.regimen === 'cont' && p.packStart) {
@@ -66,7 +98,9 @@ export function contraReminders(s: State, a: Analysis): string {
     if (n >= 0) {
       const left = (every - (n % every)) % every;
       const what = p.contra === 'ring' ? t('Change ton anneau') : t('Change ton patch');
-      if (left === 0 && n > 0) out += card(t('Aujourd\'hui'), what + '.');
+      const lg = lateGest(s, a);
+      if (left === 0 && n > 0) { if ((s.settings.gest || '') !== T) out += card(t('Aujourd\'hui'), what + '.' + gestBtn(T)); }
+      else if (lg) out += lateCard(lg);
       else if (left === 1) out += card(t('Demain'), what + '.');
     }
   }
@@ -328,6 +362,7 @@ export const healthPages: Record<string, () => string> = {
   heavy: () => `<h2>${t('Règles abondantes')}</h2><div class="prose">
     <p>${t('Tes règles sont peut-être trop abondantes si tu dois changer de protection toutes les 1 à 2 heures, te lever la nuit pour en changer, si tu as des caillots plus gros qu\'une pièce de 2 €, ou si elles durent plus de 7 jours. Si tu traverses une protection toutes les heures pendant plusieurs heures, consulte en urgence.')}</p>
     <p>${t('Elles peuvent fatiguer et causer un manque de fer (anémie) : essoufflement, vertiges, grande fatigue. Des solutions existent : parles-en à un ou une professionnelle de santé.')}</p>
+    <p>${t('Le stérilet au cuivre peut rendre les règles plus longues et plus abondantes, surtout les premiers mois. Si ça te gêne ou te fatigue, parles-en : il existe d\'autres solutions. Ne le retire pas toi-même.')}</p>
     <p>${t('Saignement très abondant avec malaise, vertiges forts ou pâleur : consulte en urgence.')}</p>
     <p><button class="link" data-a="open" data-sheet="info" data-page="iron">${t('Fer et règles abondantes')}</button></p></div>`,
   pms: () => `<h2>${t('Syndrome prémenstruel')}</h2><div class="prose">

@@ -66,12 +66,15 @@ export function closeSheet() {
 export function closeAll() { S.sheets = []; render(); }
 
 let toastTimer: any = 0;
+/** Dernier appui fait au clavier ou par un lecteur d'écran (un clic sans pression) : « Annuler » reste alors plus longtemps. */
+let byKey = false;
+if (typeof document !== 'undefined') document.addEventListener('click', (e) => { byKey = (e as MouseEvent).detail === 0; }, true);
 export function toast(msg: string, undo = false) {
   S.toast = msg;
   if (!undo) undoSnap = '';
   clearTimeout(toastTimer);
   // On retire seulement le message : redessiner la page ferait perdre sa place à un lecteur d'écran. « Annuler » reste 12 s, le temps de l'atteindre.
-  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; prev.toast = ''; document.querySelector('.toast')?.remove(); }, undo ? 12000 : 2600);
+  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; prev.toast = ''; document.querySelector('.toast')?.remove(); }, undo ? (byKey ? 45000 : 12000) : 2600);
   render();
 }
 
@@ -170,6 +173,8 @@ const tapSig = (el: HTMLElement) => {
 /** Signature d'un bouton (ses data-*) : le retrouver après un nouveau rendu, pour ne pas perdre le focus (lecteur d'écran, clavier). */
 const sig = (x: Element | null) => (x instanceof HTMLElement && x.dataset.a ? JSON.stringify(Object.entries(x.dataset).filter(([k]) => !/^(reveal|hold|on)$/.test(k)).sort()) : '');
 const findSig = (el: HTMLElement, s: string) => (s ? [...el.querySelectorAll<HTMLElement>('[data-a]')].find((x) => sig(x) === s) || null : null);
+/** Dans la fiche du dessus d'abord : l'accueil, inerte derrière, a souvent un bouton jumeau (essai au lecteur d'écran, 0.116). */
+const findTop = (el: HTMLElement, s: string) => { const sh = [...el.querySelectorAll<HTMLElement>('.sheet')].pop(); return (sh && findSig(sh, s)) || (S.sheets.length ? null : findSig(el, s)); };
 const openers: string[] = []; // bouton qui a ouvert chaque feuille, pour y revenir à la fermeture
 
 export function render() {
@@ -213,7 +218,7 @@ export function render() {
     const key = top.type + (top.key || '');
     html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><button class="sheet-grip" data-a="sheet-close" aria-label="${t('Fermer')}"><i aria-hidden="true"></i></button><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
-  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
+  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}${S.state && !S.state.onboarded ? ' up' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   // « Lire la suite » ouvert : un nouveau rendu de la même vue ne doit pas le refermer.
@@ -298,10 +303,10 @@ export function render() {
     } else if (depth < depthBefore) {
       let s = '';
       while (openers.length > depth) s = openers.pop() || '';
-      target = findSig(el, s) || el.querySelector(top ? '.sheet-body h2' : '#main h1');
+      target = findTop(el, s) || el.querySelector(top ? '.sheet-body h2' : '#main h1');
     } else if (animKey && animKey !== sheetBefore) target = el.querySelector('.sheet-body h2'); // feuille remplacée
     else if (onSummary && sameDetails) target = [...el.querySelectorAll<HTMLElement>('summary')].find((x) => x.textContent === onSummary) || null;
-    else target = findSig(el, focusSig) || (focusSig || onTitle ? el.querySelector(top ? '.sheet-body h2' : '#main h1') : null); // le bouton touché a disparu : on repart du titre
+    else target = findTop(el, focusSig) || (focusSig || onTitle ? el.querySelector(top ? '.sheet-body h2' : '#main h1') : null); // le bouton touché a disparu : on repart du titre
     if (target) {
       if (/^H[12]$/.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
@@ -400,7 +405,7 @@ let skipPop = 0;
 /** Sortie rapide en cours : on ne touche plus à l'historique, sinon le départ est annulé. */
 let leaving = false; export const setLeaving = () => { leaving = true; };
 export const hasGuard = () => { try { return !!history.state?.nacre; } catch { return false; } };
-function syncBack() {
+export function syncBack() {
   if (leaving) return;
   try {
     const need = !!backTarget();

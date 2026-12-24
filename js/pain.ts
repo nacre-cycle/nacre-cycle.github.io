@@ -6,8 +6,8 @@ import { S, on, sheetView, commit, render } from './app.ts';
 import { addDays, esc, today } from './core.ts';
 import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtDMs, fmtLong } from './i18n.ts';
-import { areaLabel, painLabel } from './labels.ts';
+import { t, tn, fmtDM, fmtDMs, fmtLong, fmtShort, colon } from './i18n.ts';
+import { areaLabel, medLabel, painLabel } from './labels.ts';
 import type { Analysis } from './cycles.ts';
 import { painSummary, type PainSum } from './painsum.ts';
 import type { Day, State } from './model.ts';
@@ -36,7 +36,7 @@ function figure(side: 'f' | 'b', w: Record<string, number>, tap: boolean, label:
 }
 export function bodyMap(w: Record<string, number>, tap = false): string {
   const list = ZONES.filter((k) => w[k]).map(areaLabel).join(', ') || t('aucune zone');
-  return `<div class="bodies"><figure>${figure('f', w, tap, `${t('Devant')} : ${list}`)}<figcaption>${t('Devant')}</figcaption></figure><figure>${figure('b', w, tap, `${t('Derrière')} : ${list}`)}<figcaption>${t('Derrière')}</figcaption></figure></div>`;
+  return `<div class="bodies"><figure>${figure('f', w, tap, `${t('Devant')}${colon()} ${list}`)}<figcaption>${t('Devant')}</figcaption></figure><figure>${figure('b', w, tap, `${t('Derrière')}${colon()} ${list}`)}<figcaption>${t('Derrière')}</figcaption></figure></div>`;
 }
 
 /* ---------- Libellés ---------- */
@@ -121,10 +121,18 @@ export function painSigns(p: PainSum): string[] {
   return out;
 }
 
+/** Les jours de douleur forte, un par un : c'est ce qu'on demande en consultation (« quand, où, qu'avez-vous pris ? »). */
+export const strongDays = (s: State, from: string, to: string) => Object.keys(s.days).filter((d) => d >= from && d <= to && (s.days[d].pain || 0) >= 3).sort().reverse();
+const strongLine = (d: Day) => [(d.painAreas || []).map(areaLabel).join(', '), (d.meds || []).filter((m) => m !== 'iron').map(medLabel).join(', ') + (d.painRelief ? ` (${t('Soulagement').toLowerCase()}${colon()} ${reliefLabel(d.painRelief).toLowerCase()})` : ''), (d.painImpact || 0) >= 2 ? impactLabel(d.painImpact!) : ''].filter(Boolean).join(' · ');
+function strongList(from: string, to: string, all: boolean): string {
+  const xs = strongDays(S.state, from, to); if (!xs.length) return '';
+  const show = all ? xs : xs.slice(0, 5);
+  return `<p class="section-title" role="heading" aria-level="3">${t('Jours de douleur forte')}</p><section class="list glass">${show.map((d) => `<button class="li" data-a="open" data-sheet="pain" data-date="${d}">${icon('pulse')}<span class="lt"><b>${fmtShort(d)}</b><small>${esc(strongLine(S.state.days[d])) || t('Toucher pour préciser')}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>${xs.length > show.length ? `<div class="center"><button class="link" data-a="pl-all">${t('Voir les {n} jours', { n: xs.length })}</button></div>` : ''}`;
+}
 sheetView('painlog', (sh) => {
   const months = Number(sh.m) || 3, T = today();
   const p = painSummary(S.state, S.a, addDays(T, -Math.round(months * 30.4)), T);
-  const seg = `<div class="seg" role="group" aria-label="${t('Période')}">${[3, 6, 12].map((n) => `<button data-a="pl-m" data-v="${n}" aria-pressed="${months === n}">${t('{n} mois', { n })}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" role="group" aria-label="${t('Période')}">${[1, 3, 6, 12].map((n) => `<button data-a="pl-m" data-v="${n}" aria-pressed="${months === n}">${t('{n} mois', { n })}</button>`).join('')}</div>`;
   const add = `<button class="btn soft" data-a="open" data-sheet="pain" data-date="${T}">${icon('plus', 18)} ${t('Noter une douleur aujourd\'hui')}</button>`;
   const head = `<h2>${t('Ma douleur')}</h2><p class="muted">${t('Ce que tu notes, mis en forme pour comprendre et pour en parler en consultation.')}</p>${seg}`;
   if (!p.days) return `${head}${emptyState('pain', t('Aucune douleur notée sur cette période'), t('Quand tu as mal, note où, comment et ce que ça t\'empêche de faire : quelques jours suffisent pour donner une image claire.'))}${add}`;
@@ -132,16 +140,18 @@ sheetView('painlog', (sh) => {
   const cell = (n: number | string, l: string) => `<div><b>${n}</b><span>${l}</span></div>`;
   const zones = Object.keys(p.zones).length;
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
-  const bars = p.byCycle.length >= 2 ? `<section class="card glass"><h3>${t('Jours douloureux par cycle')}</h3><div class="pl-bars" role="img" aria-label="${esc(p.byCycle.map((c) => `${fmtDM(c.start)} : ${c.days}`).join(', '))}">${p.byCycle.map((c) => { const mx = Math.max(...p.byCycle.map((x) => x.days), 1); return `<span><em>${c.days}</em><i style="height:${Math.round((c.days / mx) * 72) + 3}px"><u style="height:${c.days ? Math.round((c.strong / c.days) * 100) : 0}%"></u></i><b>${fmtDMs(c.start)}</b></span>`; }).join('')}</div><p class="small" style="margin:10px 0 0"><i class="lg pl-s"></i> ${t('douleur forte')} · <i class="lg pl-a"></i> ${t('légère ou moyenne')}</p></section>` : '';
+  const bars = p.byCycle.length >= 2 ? `<section class="card glass"><h3>${t('Jours douloureux par cycle')}</h3><div class="pl-bars" role="img" aria-label="${esc(p.byCycle.map((c) => `${fmtDM(c.start)}${colon()} ${c.days}`).join(', '))}">${p.byCycle.map((c) => { const mx = Math.max(...p.byCycle.map((x) => x.days), 1); return `<span><em>${c.days}</em><i style="height:${Math.round((c.days / mx) * 72) + 3}px"><u style="height:${c.days ? Math.round((c.strong / c.days) * 100) : 0}%"></u></i><b>${fmtDMs(c.start)}</b></span>`; }).join('')}</div><p class="small" style="margin:10px 0 0"><i class="lg pl-s"></i> ${t('douleur forte')} · <i class="lg pl-a"></i> ${t('légère ou moyenne')}</p></section>` : '';
   return `${head}
     <section class="card glass pl-top"><div class="pl-nums">${cell(p.days, tn(p.days, 'jour douloureux', 'jours douloureux'))}${cell(p.strong, tn(p.strong, 'jour de douleur forte', 'jours de douleur forte'))}${cell(p.told ? p.stopped : '–', tn(p.stopped, 'journée perturbée', 'journées perturbées'))}</div></section>
     ${signs.length ? `<section class="card glass alert"><h3>${t('À signaler en consultation')}</h3><ul class="pl-signs">${signs.map((x) => `<li>${x}</li>`).join('')}</ul><p class="small" style="margin:8px 0 0">${t('Une douleur qui empêche de vivre normalement n\'est pas une fatalité. Ces signes peuvent avoir plusieurs causes, dont l\'endométriose : seul un examen permet de savoir.')} <button class="link" data-a="art-open" data-page="endometriosis">${t('L\'endométriose')}</button></p></section>` : ''}
+    ${strongList(addDays(T, -Math.round(months * 30.4)), T, !!sh.all)}
     ${zones ? `<section class="card glass"><h3>${t('Où tu as mal')}</h3>${bodyMap(heat(p.zones))}<p class="small" style="margin:8px 0 0">${t('Plus c\'est foncé, plus c\'est fréquent : {l}.', { l: topN(p.zones, areaLabel) })}</p></section>` : ''}
     ${bars}
     ${Object.keys(p.kind).length || Object.keys(p.when).length ? `<section class="card glass"><h3>${t('Comment et quand')}</h3>${Object.keys(p.kind).length ? `<p class="small" style="margin:4px 0"><b>${t('Type :')}</b> ${topN(p.kind, kindLabel)}</p>` : ''}${Object.keys(p.when).length ? `<p class="small" style="margin:4px 0"><b>${t('Moments :')}</b> ${topN(p.when, whenLabel, 5)}</p>` : ''}</section>` : ''}
     ${rel ? `<section class="card glass"><h3>${t('Médicaments')}</h3><p class="muted" style="margin:0">${t('Soulagement : oui {a} fois, un peu {b} fois, non {c} fois.', { a: p.relief[3], b: p.relief[2], c: p.relief[1] })}</p></section>` : ''}
     <button class="btn" data-a="open" data-sheet="report">${icon('print', 20)} ${t('Préparer le rapport')}</button>${add}`;
 });
+on('pl-all', () => { S.sheets[S.sheets.length - 1].all = true; render(); });
 on('pl-m', (el) => { S.sheets[S.sheets.length - 1].m = el.dataset.v; render(); });
 
 /** Partie « Douleur » du rapport imprimable (gratuite). */
@@ -151,9 +161,10 @@ export function reportPain(s: State, a: Analysis): string {
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
   return `<h2>${t('Douleur, 6 derniers mois')}</h2>
   <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${p.told ? tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)') : t('gêne au quotidien non précisée')} · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}</p>
+  ${strongDays(s, addDays(T, -183), T).length ? `<p><b>${t('Jours de douleur forte')}</b></p><ul>${strongDays(s, addDays(T, -183), T).slice(0, 15).map((d) => `<li>${fmtShort(d)}${strongLine(s.days[d]) ? colon() + ' ' + esc(strongLine(s.days[d])) : ''}</li>`).join('')}</ul>` : ''}
   ${p.meds ? `<p>${tn(p.meds, '{n} jour avec un antidouleur ou un anti-inflammatoire', '{n} jours avec un antidouleur ou un anti-inflammatoire')}</p>` : ''}
-  ${Object.keys(p.zones).length ? `${bodyMap(heat(p.zones))}<p>${t('Zones (nombre de jours)')} : ${topN(p.zones, areaLabel, 6)}</p>` : ''}
-  ${Object.keys(p.kind).length ? `<p>${t('Type')} : ${topN(p.kind, kindLabel, 6)}</p>` : ''}
-  ${Object.keys(p.when).length ? `<p>${t('Moments')} : ${topN(p.when, whenLabel, 5)}</p>` : ''}
+  ${Object.keys(p.zones).length ? `${bodyMap(heat(p.zones))}<p>${t('Zones (nombre de jours)')}${colon()} ${topN(p.zones, areaLabel, 6)}</p>` : ''}
+  ${Object.keys(p.kind).length ? `<p>${t('Type')}${colon()} ${topN(p.kind, kindLabel, 6)}</p>` : ''}
+  ${Object.keys(p.when).length ? `<p>${t('Moments')}${colon()} ${topN(p.when, whenLabel, 5)}</p>` : ''}
   ${rel ? `<p>${t('Soulagement : oui {a} fois, un peu {b} fois, non {c} fois.', { a: p.relief[3], b: p.relief[2], c: p.relief[1] })}</p>` : ''}`;
 }

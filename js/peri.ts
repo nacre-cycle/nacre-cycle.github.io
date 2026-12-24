@@ -2,7 +2,7 @@
 // Pas de « stade » ni de score : seul un ou une professionnelle peut situer la transition. Repères : NHS, OMS (ménopause = 12 mois sans règles).
 import { S, sheetView } from './app.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtMon, fmtMY, fmtShort } from './i18n.ts';
+import { t, tn, fmtMon, fmtMY, fmtShort, colon } from './i18n.ts';
 import { esc } from './core.ts';
 import type { State } from './model.ts';
 import type { Analysis } from './cycles.ts';
@@ -30,7 +30,7 @@ sheetView('perilog', () => {
   const p = periSummary(S.state, S.a);
   const rows = SIGNS().map(([k, label]) => {
     const v = p.rows.map((r) => r[k] as number), mx = Math.max(...v);
-    return mx ? `<div class="pe-s"><b>${label}</b><div class="pe-b" role="img" aria-label="${label} : ${p.rows.map((r, i) => `${fmtMon(r.m + '-01')} ${v[i]}`).join(', ')}">${v.map((n, i) => `<span><em>${n || ''}</em><i style="height:${n ? Math.round((n / Math.max(mx, 5)) * 40) + 3 : 2}px"></i><small>${fmtMon(p.rows[i].m + '-01')}</small></span>`).join('')}</div></div>` : '';
+    return mx ? `<div class="pe-s"><b>${label}</b><div class="pe-b" role="img" aria-label="${label}${colon()} ${p.rows.map((r, i) => `${fmtMon(r.m + '-01')} ${v[i]}`).join(', ')}">${v.map((n, i) => `<span><em>${n || ''}</em><i style="height:${n ? Math.round((n / Math.max(mx, 5)) * 40) + 3 : 2}px"></i><small>${fmtMon(p.rows[i].m + '-01')}</small></span>`).join('')}</div></div>` : '';
   }).join('');
   const g = p.gaps, spread = Math.max(p.jump, g.length && Math.max(...g) - Math.min(...g) >= 14 ? 14 : 0); // écart entre deux cycles qui se suivent
   return `<h2>${t('Ma périménopause')}</h2>

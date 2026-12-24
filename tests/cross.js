@@ -25,7 +25,7 @@ for(let i=0;i<n;i++){const T=addDays('2026-06-15',Math.floor(r()*300));setToday(
  const fl=consultFlags(s,a),va=visibleAlerts(s,a);for(const x of va){if(!fl.some(f=>f.id===x.id||f.title.startsWith(x.title.slice(0,9)))&&fl.length===0)note('alerte à l\'accueil, rien à signaler dans consulter',i,x.id);}
  if(a.kind==='pregnancy'&&suggestedQuestions().some(x=>/contraception|plus mes règles/.test(x)))note('enceinte : question déplacée',i);
  if(a.next){const ics=icsText(a,true,true),f=[...ics.matchAll(/DTEND;VALUE=DATE:(\d{8})/g)].map(m=>m[1]);if(f.some(x=>x<=T.replace(/-/g,'')))note('agenda : événement passé',i);}
- const m=await say('suis-je en retard ?');if(a.kind==='normal'&&!a.ptest&&!a.lost&&!a.paused&&a.next&&s.profile.mode!=='perimenopause'){const late=/Oui, \d+ jour/.test(m);if(late!==(a.late>0&&!a.inPeriod))note('retard : réponse différente',i,'late='+a.late+' '+m.split('Dis-le à Nacre').pop().slice(0,80));}
+ const m=await say('suis-je en retard ?');if(a.kind==='normal'&&!a.ptest&&!a.lost&&!a.paused&&a.next&&s.profile.mode!=='perimenopause'&&s.profile.mode!=='hormone'){const late=/Oui, \d+ jour/.test(m);if(late!==(a.late>0&&!a.inPeriod))note('retard : réponse différente',i,'late='+a.late+' '+m.split('Dis-le à Nacre').pop().slice(0,80));}
 }
 for(const k in bad)console.error(`ÉCHEC : ${k} (${bad[k].length}) ${bad[k].slice(0,3).join(' ; ')}`);
 if(seen<150)console.error(`ÉCHEC : seulement ${seen} fourchettes comparées`);

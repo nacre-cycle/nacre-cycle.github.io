@@ -4,7 +4,7 @@ import { pearlTop } from './glyphs.ts';
 import { S, on, sheetView, commit } from './app.ts';
 import { addDays, diff, esc } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDMs, fmtShort, fmtNum } from './i18n.ts';
+import { t, tn, fmtDMs, fmtShort, fmtNum, colon } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { painTold, type Cycle } from './cycles.ts';
 import { BLEED, shownMood, type State } from './model.ts';
@@ -162,6 +162,6 @@ export function reportPlus(): string {
   <p style="font-size:9pt">${t('Nombre de cycles où le symptôme a été noté au moins une fois.')}</p>
   <table><thead><tr><th>${t('Symptôme')}</th><th>${t('Pendant les règles')}</th><th>${t('7 jours avant')}</th><th>${t('Reste du cycle')}</th></tr></thead><tbody>${rows || `<tr><td colspan="4">–</td></tr>`}</tbody></table>
   <h2>${t('Sur ces {n} cycles', { n: cs.length })}</h2>
-  <p>${t('Jours de saignement')} : ${bleed} · ${t('Jours de flux abondant')} : ${heavyDays} · ${t('Jours avec douleur')} : ${told ? `${painDays} (${t('dont forte')} : ${strong})` : '–'}</p>
+  <p>${t('Jours de saignement')}${colon()} ${bleed} · ${t('Jours de flux abondant')}${colon()} ${heavyDays} · ${t('Jours avec douleur')}${colon()} ${told ? `${painDays} (${t('dont forte')}${colon()} ${strong})` : '–'}</p>
   <p style="font-size:9pt">${t('Période couverte : du {a} au {b}.', { a: fmtShort(cs[0].start), b: fmtShort(addDays(cs[cs.length - 1].next, -1)) })}</p>`;
 }

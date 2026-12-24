@@ -7,7 +7,7 @@ import { myRemDates } from './myrem.ts';
 import { S, on, sheetView, commit, openSheet, replaceSheet, toast, onRender } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtRange, fmtDM } from './i18n.ts';
+import { t, tn, fmtRange, fmtDM, colon } from './i18n.ts';
 import { inLochia, type Analysis } from './cycles.ts';
 import { quantile } from './predict.ts';
 import type { State } from './model.ts';
@@ -269,7 +269,7 @@ export function pillPack(s: State, a: Analysis): string {
     const cls = i > a.pack.active ? 'brk' : v === 'taken' ? 'ok' : v === 'missed' ? 'miss' : d < T ? 'gap' : '';
     cells += `<i class="${cls}${d === T ? ' now' : ''}" title="${fmtDM(d)}">${i > a.pack.active ? '' : i}</i>`;
   }
-  return `<div class="pack" role="img" aria-label="${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })}. ${t('Prise')} : ${took}, ${t('Oubliée')} : ${lost}">${cells}</div>
+  return `<div class="pack" role="img" aria-label="${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })}. ${t('Prise')}${colon()} ${took}, ${t('Oubliée')}${colon()} ${lost}">${cells}</div>
   <p class="small" style="margin:8px 0 0">${t('Comprimé {n} sur {m}', { n: Math.min(a.pack.day, a.pack.active), m: a.pack.active })} · <button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button></p>`;
 }
 

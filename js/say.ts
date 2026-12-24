@@ -77,7 +77,7 @@ function readDate(c: C, x: string, today: string, future: boolean, near?: string
     if (future) return a && a >= today ? a : mkDate(y + 1, mm, dd);
     return a && a <= today ? a : mkDate(y - 1, mm, dd);
   };
-  for (const [md, w] of Object.entries(c.L.feast)) if (re(w).test(x)) { const [a, b] = md.split('-').map(Number); return pick(a, b); }
+  for (const [md, w] of Object.entries(c.L.feast)) if (re(w).test(x)) { const [a, b] = md.split('-').map(Number), soon = mkDate(y, a, b); if (!future && soon && soon > today && diff(today, soon) <= 21) return soon; /* « juste pour Noël », la veille */ return pick(a, b); }
   const yr = /(?<!\d)(\d{4})(?!\d)/.exec(x)?.[1];
   const mon = byLen(c.months).find((k) => new RegExp(`(?<![a-z])${k}(?![a-z])`).test(x));
   const dn = /(?<!\d)(\d{1,2})(?!\d)/.exec(x)?.[1];
@@ -109,6 +109,10 @@ const OUTSIDE = /(?<![a-z])(?:dehors|exterieur|meteo|outside|weather|afuera|fuer
 const GOING = /(?<![a-z])(?:vais (?:prendre|faire|aller|essayer)|va falloir|i ll|i will|going to|gonna|voy a|vou (?:tomar|fazer)|werde|sto per)(?![a-z])/;
 const SLIGHT = /(?<![a-z])(?:pas (?:trop|tres|si)|not (?:too|very|so|that))(?![a-z])/;
 const ME = /(?<![a-z])(?:j|je|moi|i|im|me|yo|tengo|estoy|eu|tenho|estou|ich|habe|bin|io|ho|sono)(?![a-z])/;
+const WHENQ = /(?<![a-z])(?:quand|date|avant mes|il reste|prochain|prevu|attendu|jour du cycle|when|due|until|left|cuando|falta|proxim|quando|falta[m]?|wann|noch bis|nachst|mancano|prossim|en (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre))/;
+const DENIED = /(?<![a-z])(?:pas (?:mes|les|des|de vraies|vraiment (?:mes|des)) (?:vraies )?(?:regles|ragnagnas)|not (?:my |a |really my )?(?:real )?period|no (?:es|son|era|eran) (?:la |mi |mis )?reglas?|nao (?:e|era|sao) (?:a |minha )?menstruacao|nicht (?:meine |die )?(?:periode|regel|tage)|non (?:e|sono|era|erano) (?:il |le |il mio )?(?:ciclo|mestruazioni))(?![a-z])(?! (?:normales?|comme|habituel|normal|wie|como|come))/;
+const UNWANTED = /(?<![a-z])(?:(?:ne )?plus (?:jamais )?avoir (?:mes |de |des |les )?regles|veux (?:plus|pas) (?:avoir |de |mes |d avoir )*(?:mes |de |des )?regles|(?:deteste|hais|marre de|arreter|stopper|supprimer|sauter|decaler|eviter) (?:d avoir )?(?:mes|les|des) regles|(?:hate|(?<!non )stop|skip|delay|sick of|don t want|never want) (?:having |getting |to have |to get )?(?:my |any )?periods?|(?:odio|quitar|parar|evitar|no quiero) (?:tener )?(?:la |mi )?regla|(?:odeio|parar|nao quero) (?:de )?(?:menstruar|a menstruacao|minha menstruacao)|(?:hasse|will keine|nie wieder) (?:meine )?(?:periode|tage|regel)|(?:odio|non voglio|fermare|saltare) (?:avere )?(?:il |il mio |le )?(?:ciclo|mestruazioni))(?![a-z])/;
+const PERIODW = /(?<![a-z])(?:regle|ragnagna|menstru|period|regla|ciclo|periode|tage(?![a-z])|mestruaz)/, BLEEDW = /(?<![a-z])(?:saign|bleed|sangr|blut|sanguin)/;
 interface Found { k: string; neg: boolean; slight?: boolean; lvl: number } // lvl : 0 légère · 1 normale · 2 forte · 3 très forte
 interface Part { found: Found[]; nums: Partial<Record<'temp' | 'weight' | 'sleepH' | 'water', number>>; test: '' | 'pos' | 'neg' }
 
@@ -133,7 +137,8 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   for (const it of [...custom, ...c.items]) while (take(it.r)) if (!keys.includes(it.k)) keys.push(it.k);
   if (c.fever.test(x)) keys.push('sym:fever');
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
-  const drop = (k: string) => nose || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
+  const smell = /(?<![a-z])(?:sent(?:ent)? (?:tres |trop )?(?:fort|mauvais)|odeur|smell|odou?r|huele|olor|cheir|riech|geruch|puzza|odore)/.test(x);
+  const drop = (k: string) => nose || (k === 'flow' && smell) || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
   if (keys.some(drop)) { const keep = keys.filter((k) => !drop(k)); keys.length = 0; keys.push(...keep); if (!keys.length) return { found: [], nums, test: '' }; }
   // Fautes de frappe : seulement si rien n'a été reconnu dans ce morceau.
   if (!keys.length) for (const w of x.split(/[^a-z]+/)) {
@@ -142,20 +147,23 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
     if (h) { keys.push(h.k); x = x.replace(w, ' '); break; }
   }
   const neg = c.neg.test(x), hi = lots || c.hi.test(x), very = c.very.test(x), lo = c.lo.test(x);
-  const lvl = very && !lo ? (hi ? 3 : 2) : hi && !lo ? 2 : lo ? 0 : 1;
+  const lvl = very && !lo ? (hi ? 3 : 2) : hi && !lo ? 2 : lo ? 0 : 1; // « très léger » reste léger
   const slight = SLIGHT.test(text); // « pas trop mal » : un peu, pas rien
   return { found: keys.map((k) => ({ k, neg, slight, lvl })), nums, test: c.negat.test(x) ? 'neg' : c.pos.test(x) && !neg ? 'pos' : '' };
 }
 
 const FLOW_LV: Flow[] = ['light', 'medium', 'heavy', 'xheavy'];
 function toPatch(parts: Part[], test: string): Patch {
-  const p: any = {};
+  const p: any = {}, near: string[] = [];
   const add = (f: string, v: string) => { p[f] = p[f] || []; if (!p[f].includes(v)) p[f].push(v); };
   for (const part of parts) {
     Object.assign(p, part.nums);
     for (const { k, neg, slight, lvl } of part.found) {
       const i = k.indexOf(':'), f = i < 0 ? k : k.slice(0, i), v = i < 0 ? '' : k.slice(i + 1);
       if (k === 'nopain') p.pain ??= 0;
+      else if (k === 'pain:strong') { if (!neg) p.pain = Math.max(p.pain || 0, lvl === 0 ? 2 : 3); }
+      else if (f === 'area') near.push(v);
+      else if (f === 'relief') p.painRelief = Number(v);
       else if (f === 'when') { p.pain ??= 2; add('painWhen', v); }
       else if (f === 'impact') p.painImpact = Math.max(p.painImpact || 0, Number(v));
       else if (f === 'pain') {
@@ -172,18 +180,24 @@ function toPatch(parts: Part[], test: string): Patch {
       else { add(f, v); if (f === 'sym' && lvl >= 2) add('symHi', v); }
     }
   }
-  if (!p.pain) { delete p.painImpact; delete p.painAreas; delete p.painWhen; } // précisions sans douleur : invisibles ailleurs
+  if (p.pain) for (const v of near) add('painAreas', v); // « douleur dans le bas du ventre et le dos » : l'endroit ne compte qu'avec une douleur
+  if (!p.pain) { delete p.painRelief; delete p.painImpact; delete p.painAreas; delete p.painWhen; } // précisions sans douleur : invisibles ailleurs
   return p;
 }
 
 /** Comprend `text`. `own` : symptômes, humeurs et étiquettes créés par la personne. */
-export function understand(text: string, lang: string, today: string, own: { sym?: string[]; mood?: string[]; tags?: string[] } = {}): Said {
+export function understand(text: string, lang: string, today: string, own: { sym?: string[]; mood?: string[]; tags?: string[]; flare?: boolean; trying?: boolean } = {}): Said {
   const c = get(lang);
   const clean = (s: string) => fold(s).replace(/[’'\-–—_()"«»“”:¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   const flat = clean(text.slice(0, 600));
-  const question = /[?¿]/.test(text) || c.qStart.test(flat);
+  const question = /[?¿]/.test(text) || c.qStart.test(flat) || /^(?:prepar|quoi (?:dire|demander|faire|prendre)|que (?:dire|demander)|what (?:to|should)|que preguntar|o que perguntar|was fragen|cosa chiedere|est ce qu|peut on|on peut|puis je|y a t il|faut il|dois je|ou (?:est|sont|trouver)|a quoi sert|can i|can you|is it|does|do i|should i|where is|se puede|es normal|donde|pode se|da para|e normal|onde|darf (?:ich|man)|kann (?:ich|man)|ist es|soll ich|muss ich|wo ist|si puo|dove)(?![a-z])/.test(flat);
   const custom = (['sym', 'mood', 'tags'] as const).flatMap((f) => (own[f] || []).filter((v) => clean(v).length >= 2)
     .map((v) => ({ k: `${f}:${v}`, r: new RegExp(`(?<![a-z0-9])${clean(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`) })));
+  // Endométriose déclarée : « crise » tout court parle de douleur. Projet bébé : « on a fait l'amour » est un rapport à noter, pour « Mes essais ».
+  if (!/(?<![a-z])(?:peur (?:d|de) (?:une |la |faire une )?crise|crises? (?:avec|finie|passee|terminee|de couple)|scared of a flare|miedo a (?:una |la )?crisis|medo de (?:uma )?crise|angst vor|paura di)/.test(flat) && (own.flare || /(?<![a-z])(?:douleurs?|pain|dolor|dor(?![a-z])|schmerz[a-z]*|dolore)/.test(flat))) custom.push({ k: 'pain:strong', r: /(?<![a-z])(?:grosse |petite )?(?:crises?|flares?|crisis|brotes?|schub|schube|crisi)(?! (?:d|de|du|des|of|di|da) )(?![a-z])/ });
+  const covered = /(?<![a-z])(?:preserv|capote|proteg|condom|protect|condon|camisinha|kondom|verhut|geschutzt|protett)/.test(flat);
+  if (own.trying) custom.push({ k: covered ? 'sex:protected' : 'sex:unprotected', r: /(?<![a-z])(?:fait l amour|rapports? sexuels?|couche ensemble|made love|had sex|hicimos el amor|hecho el amor|tuvimos relaciones|fizemos amor|tivemos relacao|sex gehabt|miteinander geschlafen|fatto l amore|avuto rapporti)(?! (?:proteg|avec preserv|avec capote|protected|with a condom|con condon|con preserv|com camisinha|mit kondom|protett))(?![a-z])/ });
+  if (!/(?<![a-z])(?:soir|night|noche|noite|abend|nacht|sera|notte|a \d{1,2} ?h|h\d{2})(?![a-z])/.test(flat) && /(?<![a-z])(?:crises?|flares?|brotes?|crisis|schub|crisi|attack|forte|horrible|atroce|insupportable|severe|awful|terrible|fuerte|stark|schlimm)/.test(flat)) custom.push({ k: 'impact:3', r: /(?<![a-z])(?:au lit|in bed|en (?:la )?cama|na cama|im bett|a letto)(?![a-z])/ });
   const words = [...new Set(flat.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !c.stop.has(w)))];
 
   // « Moins de crampes qu'hier » : hier sert à comparer, la phrase parle d'aujourd'hui.
@@ -224,17 +238,25 @@ export function understand(text: string, lang: string, today: string, own: { sym
   // 2. Les idées : la phrase est découpée, chaque morceau garde sa date, sinon celle d'avant, sinon la première d'après.
   const chunks = x.replace(c.split, '\u0001').split('\u0001').map((s) => s.trim()).filter(Boolean);
   // Un morceau qui ne dit que l'intensité (« règles depuis samedi, très abondantes ») complète le précédent.
-  const bare = (s: string) => { const p = readPart(c, s, custom, question); return !p.found.length && !Object.keys(p.nums).length && !/§/.test(s) && (c.hi.test(` ${s} `) || c.very.test(` ${s} `) || c.lo.test(` ${s} `)); };
+  const bare = (s: string) => { const p = readPart(c, s, custom, question); return !/(?<![a-z])(?:suis|sens|am|feel|estoy|siento|estou|sinto|bin|fuhle|sono|sento)(?![a-z])/.test(s) && !p.found.length && !Object.keys(p.nums).length && !/§/.test(s) && (c.hi.test(` ${s} `) || c.very.test(` ${s} `) || c.lo.test(` ${s} `)); };
   for (let i = chunks.length - 1; i > 0; i--) if (bare(chunks[i])) chunks.splice(i - 1, 2, chunks[i - 1] + ' ' + chunks[i]);
   // « Mon fils a de la fièvre et mal à la tête » : la suite parle encore de l'autre personne, jusqu'à « je ».
   let other = false;
-  for (let i = 0; i < chunks.length; i++) { if (c.family.test(` ${chunks[i]} `)) other = true; else if (other) { if (ME.test(chunks[i])) other = false; else chunks[i] = chunks[i].replace(/[^§\d ]+/g, ' '); } }
+  for (let i = 0; i < chunks.length; i++) { if (c.family.test(` ${chunks[i]} `)) other = !/(?<![a-z])(?:m (?:a|as|ont|avait) (?!dit|raconte|explique|appris|ecrit|demande|annonce|parle|montre)|avec (?:mon|ma|mes)|chez|(?:made|brought|gave|cooked) me|with my|at my|me (?:hizo|trajo|preparo|ha hecho|ha traido)|con (?:mi|mis) |en casa de|me (?:fez|trouxe|preparou)|com (?:meu|minha|meus|minhas)|na casa d|hat mir (?!gesagt|erzahlt|geschrieben)|mit mein|bei mein|mi ha (?!detto|raccontato|scritto)|con (?:mio|mia|i miei)|da (?:mio|mia))/.test(chunks[i] + ' '); else if (other) { if (ME.test(chunks[i])) other = false; else chunks[i] = chunks[i].replace(/[^§\d ]+/g, ' '); } }
   const parts = chunks.map((s) => ({ dates: [...s.matchAll(/§(\d+)§/g)].flatMap((m) => marks[Number(m[1])]), ...readPart(c, s.replace(/§\d+§/g, ' '), custom, question) }));
-  const first = parts.find((p) => p.dates.length)?.dates || [today];
+  // « J'ai saigné mais ce ne sont pas mes règles » : des traces, si le saignement était léger. « J'aimerais ne plus avoir mes règles », « je déteste mes règles » : rien à noter. Morceau par morceau : « hier non, elles ont commencé ce matin » garde ce matin.
+  chunks.forEach((s, i) => {
+    const f = parts[i].found; if (UNWANTED.test(s)) { parts[i].found = f.filter((x) => x.k !== 'flow'); return; }
+    if (!DENIED.test(s)) return;
+    const before = parts[i - 1]?.found.some((x) => x.k === 'flow' && !x.neg) ? parts[i - 1] : null;
+    for (const p of [parts[i], before]) for (const x of p?.found || []) if (x.k === 'flow' && x.lvl < 2 && !(p === parts[i] && x.neg)) { x.k = 'spot'; x.neg = false; }
+  });
+  const first = parts.find((p) => p.dates.some((d) => d <= today))?.dates || [today];
   const test = parts.map((p) => p.test).find(Boolean) || '';
   const by: Record<string, Part[]> = {};
   let last: string[] = first, future = false;
   for (const p of parts) {
+    if (p.dates.length && p.dates.every((d) => d > today)) { future = true; continue; }
     if (p.dates.length) last = p.dates;
     for (const d of last) if (d > today) future = true; else (by[d] ||= []).push(p);
   }
@@ -248,14 +270,17 @@ export function understand(text: string, lang: string, today: string, own: { sym
     const items = all.filter((f) => !f.neg && /^(sym|mood|sex|meds|act|pain)(:|$)/.test(f.k));
     const item = question || (words.length <= 2 && all.length === 1 && !marks.length) ? items[0] : undefined;
     const when = marks.flat().find((d) => d > today);
-    if (item) { const [f, ...v] = item.k.split(':'); ask = { k: 'item', field: f as any, v: v.join(':') }; }
+    // « Combien de jours de douleur forte » : la force demandée compte.
+    const strong = !!item && item.k.startsWith('pain') && (item.lvl >= 2 || item.k === 'pain:strong');
+    if (item) { const [f, ...v] = item.k.split(':'); ask = { k: 'item', field: f as any, v: strong ? 'strong' : v.join(':') }; }
     else if (flow && when) ask = { k: 'on', date: when };
     else if (c.fertile.test(flat)) ask = { k: 'fertile' };
     else if (c.late.test(flat)) ask = { k: 'late' };
     else if (flow && c.last.test(flat)) ask = { k: 'last' };
     else if (c.where.test(flat)) ask = { k: 'day' };
-    else if (c.cycle.test(flat) && (c.length.test(flat) || question)) ask = { k: 'length' };
-    else if (flow && (question || c.next.test(flat))) ask = { k: 'next' };
+    else if (c.cycle.test(flat) && c.length.test(flat)) ask = { k: 'length' };
+    // « Je saigne encore, c'est normal ? » parle d'un saignement en cours, pas des prochaines règles.
+    else if (flow && (c.next.test(flat) || (question && (WHENQ.test(flat) || words.length <= 1))) && (PERIODW.test(flat) || !BLEEDW.test(flat))) ask = { k: 'next' };
     // « Dernières règles », « prochaines règles » : une question, pas une saisie. « Test d'ovulation positif » : une saisie.
     if (ask && (ask.k === 'last' || ask.k === 'next')) days = [];
     else if (ask && ask.k !== 'item' && days.length) ask = null;

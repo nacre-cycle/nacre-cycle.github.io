@@ -4,14 +4,14 @@ import { cover, tint } from './covers.ts';
 import { telBtns } from './tel.ts';
 import { libPages2, SOURCES2, REVIEWED } from './library2.ts';
 import { reportPlus, reportQuestions } from './review.ts';
-import { guessed, beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore } from './reportfacts.ts';
+import { guessed, beforePregnancy, contextFacts, flowCell, lenCell, otherBleeding, periodRow, reportScore, bleedList, noCycle } from './reportfacts.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { S, sheetView, on, toast, commit } from './app.ts';
 import { APP_VERSION, addDays, diff, esc, today } from './core.ts';
 import { ALERT_LABELS } from './alerts.ts';
 import { maxPain, stats, painTold } from './cycles.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, fmtShort, fmtNum, fmtMY, fmtDM } from './i18n.ts';
+import { getLang, t, tn, fmtShort, fmtNum, fmtMY, fmtDM, colon } from './i18n.ts';
 import { nextText, fullChances, signalLine } from './chances.ts';
 import { backtest, type Check } from './backtest.ts';
 import { healthPages } from './extras.ts';
@@ -55,7 +55,7 @@ sheetView('why', () => {
     ${a.wide ? `<p>${t('Tes cycles varient beaucoup : plutôt que d\'afficher de fausses dates précises, Nacre montre une fourchette large. C\'est normal à certaines périodes de la vie, et ça n\'a rien d\'inquiétant en soi.')}</p>` : ''}
     ${a.recentStop ? `<p>${t('Tu as arrêté une contraception hormonale récemment : le cycle peut mettre quelques mois à se stabiliser. Les prévisions restent moins sûres pendant 3 cycles.')}</p>` : ''}
     ${flagged ? `<p>${t('Un cycle de durée inhabituelle est signalé dans l\'historique. Il ne compte pas dans le calcul, sauf si tu choisis de le garder.')}</p>` : ''}
-    ${a.late > 0 ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la fourchette en silence : elle affiche le retard, et les chances jour par jour tiennent compte du temps déjà passé.')}</p>` : ''}
+    ${a.late > 0 && S.state.profile.mode !== 'hormone' ? `<p>${t('Quand tes règles sont en retard, Nacre ne décale pas la fourchette en silence : elle affiche le retard, et les chances jour par jour tiennent compte du temps déjà passé.')}</p>` : ''}
     ${list}
     ${pastChecks()}
     ${a.fertile ? `<h3>${t('Fenêtre fertile')}</h3><p>${t('L\'ovulation a lieu en général 12 à 16 jours avant les règles suivantes. La fenêtre fertile comprend les 5 jours qui précèdent l\'ovulation et le jour de l\'ovulation. C\'est une estimation : elle ne protège pas d\'une grossesse.')}</p>` : ''}
@@ -107,11 +107,11 @@ const pages: Record<string, () => string> = {
   sources: () => `<h2>${t('Repères et sources')}</h2><div class="prose">
     <p>${t('Les seuils utilisés par Nacre viennent de références médicales reconnues :')}</p>
     <ul>
-    <li><b>FIGO 2018</b> (Munro et al., Int J Gynecol Obstet) : ${t('un cycle adulte dure en général de 24 à 38 jours, avec au plus 8 jours de règles, et varie de 7 à 9 jours au plus d\'un cycle à l\'autre selon l\'âge.')} ${t('Nacre prévient un peu plus tôt, comme le NHS : cycles de moins de 21 ou plus de 35 jours, règles de plus de 7 jours.')}</li>
-    <li><b>ACOG</b>, Committee Opinion 651 : ${t('à l\'adolescence, les cycles durent souvent de 21 à 45 jours, et l\'irrégularité est fréquente les premières années.')}</li>
-    <li><b>Bull et al. 2019</b>, npj Digital Medicine (612 613 cycles) : ${t('la phase après l\'ovulation dure en moyenne 12 à 13 jours, et la durée des cycles varie beaucoup d\'une personne à l\'autre.')}</li>
-    <li><b>Wilcox et al. 1995</b>, NEJM : ${t('la fenêtre fertile compte 6 jours : les 5 jours avant l\'ovulation et le jour de l\'ovulation.')}</li>
-    <li><b>Mayo Clinic, StatPearls (NCBI)</b> : ${t('signes de règles abondantes, absence de règles (Nacre conseille de consulter après 3 mois).')}</li>
+    <li><b>FIGO 2018</b> (Munro et al., Int J Gynecol Obstet)${colon()} ${t('un cycle adulte dure en général de 24 à 38 jours, avec au plus 8 jours de règles, et varie de 7 à 9 jours au plus d\'un cycle à l\'autre selon l\'âge.')} ${t('Nacre prévient un peu plus tôt, comme le NHS : cycles de moins de 21 ou plus de 35 jours, règles de plus de 7 jours.')}</li>
+    <li><b>ACOG</b>, Committee Opinion 651${colon()} ${t('à l\'adolescence, les cycles durent souvent de 21 à 45 jours, et l\'irrégularité est fréquente les premières années.')}</li>
+    <li><b>Bull et al. 2019</b>, npj Digital Medicine (612 613 cycles)${colon()} ${t('la phase après l\'ovulation dure en moyenne 12 à 13 jours, et la durée des cycles varie beaucoup d\'une personne à l\'autre.')}</li>
+    <li><b>Wilcox et al. 1995</b>, NEJM${colon()} ${t('la fenêtre fertile compte 6 jours : les 5 jours avant l\'ovulation et le jour de l\'ovulation.')}</li>
+    <li><b>Mayo Clinic, StatPearls (NCBI)</b>${colon()} ${t('signes de règles abondantes, absence de règles (Nacre conseille de consulter après 3 mois).')}</li>
     </ul>
     <p class="small">${t('Ces repères servent à t\'informer, pas à poser un diagnostic. Les textes de santé de Nacre n\'ont pas encore été relus par un ou une professionnelle de santé.')}</p></div>`,
   privacy: () => `<h2>${icon('shield', 22)} ${t('Ce que Nacre voit et ne voit pas')}</h2><div class="prose">
@@ -191,19 +191,19 @@ export function reportHtml() {
     if (!c) return periodRow(s, a, b, x, symCount);
     return `<tr><td>${guessed(s, c.period) ? '~ ' : ''}${fmtShort(c.start)}</td><td>${guessed(s, c.period) ? '~ ' : ''}${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${lenCell(s, c.period)}</td><td>${flowCell(s, c.period)}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
-  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)} : ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
+  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)}${colon()} ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
   return `<h1>${t('Résumé du cycle menstruel')}</h1>
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>
-  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')} : ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')} : ${fmtShort(p.birth)})` : ''} · ${t('Contraception')} : ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
+  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')}${colon()} ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)})` : ''} · ${t('Contraception')}${colon()} ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
   ${contextFacts(s, a, b).map((x) => `<p>${esc(x)}</p>`).join('')}
-  <h2>${t('En résumé')}</h2>
-  <p>${t('Cycles complets notés')} : ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')} : ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')} : ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')} : ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
+  ${noCycle(a) && !total ? bleedList(s, b) : `<h2>${t('En résumé')}</h2>
+  <p>${t('Cycles complets notés')}${colon()} ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')}${colon()} ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')}${colon()} ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')}${colon()} ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
   <h2>${t('Derniers cycles')}</h2>
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${b.periods.some((x) => guessed(s, x)) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
-  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}
+  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
   ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
   ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${otherBleeding(s, b)}${reportScore(s, b)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;

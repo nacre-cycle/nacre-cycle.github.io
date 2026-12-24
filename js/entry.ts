@@ -1,6 +1,6 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
 import { inLochia } from './cycles.ts';
-import { pbacBlock } from './flow.ts';
+import { pbacBlock, pbacTotal } from './flow.ts';
 import { dropUndo, offerUndo, S, on, onInput, onRender, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -117,7 +117,7 @@ sheetView('day', (sh) => {
     <nav class="jumps" aria-label="${t('Aller à')}">${jump}</nav>
     ${sugHtml}
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
-    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen) : ''}
+    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen, pbacTotal(date)) : ''}
     ${lochia}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
     <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${date}"`)}</div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
@@ -144,7 +144,7 @@ const edit = (fn: (d: Day) => void, date = cur()) => {
   });
 };
 
-on('d-jump', (el) => scrollToId('sec-' + el.dataset.v));
+on('d-jump', (el) => { const id = 'sec-' + el.dataset.v; scrollToId(id); setTimeout(() => { const x = document.getElementById(id), h = (x?.matches('h2, h3') ? x : x?.querySelector('h2, h3') || x) as HTMLElement | null; if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 60); });
 on('d-go', (el) => {
   const to = el.dataset.to!;
   if (to > today()) return;

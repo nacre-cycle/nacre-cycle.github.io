@@ -197,8 +197,10 @@ export function closeArticles(words: string[]): string[][] {
   if (!ws.length) return searchArticles(words).filter((x) => !TENDER.includes(x[0]));
   const has = (h: string, w: string) => h.includes(' ' + w);
   const head = searchArticles(words).filter((x) => { const o = all.find((y) => y.x[0] === x[0])!; return TENDER.includes(x[0]) ? ws.some((w) => has(o.key, w)) : ws.some((w) => has(o.key, w) || (has(o.head, w) && !DULL.includes(w))); });
-  if (head.length) return head;
-  // Aucun titre ne le dit : un mot rare, lu dans le texte de peu d'articles.
+  const near = (x: string[]) => { const o = all.find((y) => y.x[0] === x[0])!; return ws.filter((w) => has(o.key, w) || has(o.head, w)).length >= Math.ceil(ws.length / 2); };
+  if (head.length) return head.filter(near);
+  // Aucun titre ne le dit : un mot rare, lu dans le texte de peu d'articles. Seulement pour un mot ou deux cherchés, jamais pour une phrase qui raconte sa journée.
+  if (ws.length > 2) return [];
   const text = all.map((o) => ({ x: o.x, t: flat(textOf(o.x[0]).replace(/<[^>]+>/g, ' ')) })), rare = ws.filter((w) => { const n = w.length >= 5 ? text.filter((o) => has(o.t, w)).length : 0; return n > 0 && n <= 7; });
   return text.filter((o) => !TENDER.includes(o.x[0]) && (fits(o.x[0]) || words.length <= 2) && rare.some((w) => has(o.t, w))).map((o) => ({ x: o.x, n: rare.reduce((n, w) => n + o.t.split(' ' + w).length - 1, 0) })).sort((p, q) => q.n - p.n).slice(0, 3).map((o) => o.x);
 }

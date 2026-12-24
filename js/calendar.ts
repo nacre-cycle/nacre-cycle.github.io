@@ -10,7 +10,7 @@ import { bleedChance, cycleDay } from './when.ts';
 import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
-import { fmtMon } from './i18n.ts';
+import { fmtMon, colon } from './i18n.ts';
 import { t, tn, fmtMonth, fmtShort, fmtRange, fmtNum, weekdaysShort } from './i18n.ts';
 import { symLabel, flowLabel, medLabel, moodLabel, painLabel } from './labels.ts';
 import { pearl } from './glyphs.ts';
@@ -70,12 +70,12 @@ screen('calendar', () => {
     const p = out || S.calEdit || layer ? 0 : bleedChance(S.a, d);
     const on = !!layer && !out && layerHas(d, layer);
     const pk = on ? layerPearl(d, layer) : '';
-    const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? (pk ? 'per ' : 'lay ') : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
+    const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? (pk ? 'per ' : layer === 'pain' && (S.state.days[d].pain || 0) >= 3 ? 'lay full ' : 'lay ') : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
     const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtLong(d) : fmtLong(d),
       has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
-      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : '', has('mom') ? plansOn(d).join(', ') : ''].filter(Boolean).join(', '));
+      on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layer === 'pain' ? `${t('Douleur')}, ${painLabel(S.state.days[d].pain || 0)}` : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : '', has('mom') ? plansOn(d).join(', ') : ''].filter(Boolean).join(', '));
     cells += out
       ? `<span class="cd out"></span>`
       : S.calEdit
@@ -84,9 +84,9 @@ screen('calendar', () => {
   }
   const a = S.a;
   const info: string[] = [];
-  if (a.next && a.kind === 'normal') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Prochaines règles')} : ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
-  if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')} : ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
-  if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')} : ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.next && a.kind === 'normal' && !(a.late > 0 && S.state.profile.mode === 'hormone')) info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Prochaines règles')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')}${colon()} ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   const prev = addDays(first, -1).slice(0, 7);
   const next = addDays(first, 32).slice(0, 7);
   const seg = `<div class="seg calseg"><button data-a="cal-view" data-v="month" aria-pressed="${S.calView === 'month'}">${t('Mois')}</button><button data-a="cal-view" data-v="year" aria-pressed="${S.calView === 'year'}">${t('Année')}</button></div>`;
@@ -173,8 +173,8 @@ function dayPeek(d: string): string {
     ...(day.mood || []).map((k) => pearl(k, 22) + esc(moodLabel(k))),
     day.pain ? esc(t('Douleur {p}', { p: painLabel(day.pain).toLowerCase() })) : '',
     ...(day.tags || []).map(esc),
-    day.hot ? esc(`${t('Bouffées de chaleur')} : ${day.hot}`) : '', day.night ? esc(t('Sueurs nocturnes')) : '', day.sleep ? pearl('lv-s' + day.sleep, 22) + esc(`${t('Sommeil')} : ${[t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][day.sleep - 1].toLowerCase()}`) : '', day.sleepH ? esc(t('{n} h de sommeil', { n: fmtNum(day.sleepH) })) : '', day.bp?.length ? esc(`${t('Tension')} : ${day.bp[day.bp.length - 1].s}/${day.bp[day.bp.length - 1].d}`) : '', day.energy ? esc(`${t('Énergie')} : ${[t('Basse'), t('Moyenne'), t('Haute')][day.energy - 1].toLowerCase()}`) : '',
-    day.temp ? esc(`${fmtNum(day.temp)} °C`) : '', day.lh ? esc(`${t('Test d\'ovulation')} : ${(day.lh === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '', day.ptest ? esc(`${t('Test de grossesse')} : ${(day.ptest === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '',
+    day.hot ? esc(`${t('Bouffées de chaleur')}${colon()} ${day.hot}`) : '', day.night ? esc(t('Sueurs nocturnes')) : '', day.sleep ? pearl('lv-s' + day.sleep, 22) + esc(`${t('Sommeil')}${colon()} ${[t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][day.sleep - 1].toLowerCase()}`) : '', day.sleepH ? esc(t('{n} h de sommeil', { n: fmtNum(day.sleepH) })) : '', day.bp?.length ? esc(`${t('Tension')}${colon()} ${day.bp[day.bp.length - 1].s}/${day.bp[day.bp.length - 1].d}`) : '', day.energy ? esc(`${t('Énergie')}${colon()} ${[t('Basse'), t('Moyenne'), t('Haute')][day.energy - 1].toLowerCase()}`) : '',
+    day.temp ? esc(`${fmtNum(day.temp)} °C`) : '', day.lh ? esc(`${t('Test d\'ovulation')}${colon()} ${(day.lh === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '', day.ptest ? esc(`${t('Test de grossesse')}${colon()} ${(day.ptest === 'pos' ? t('Positif') : t('Négatif')).toLowerCase()}`) : '',
     ...(day.meds || []).map((k) => esc(medLabel(k))), day.sex && day.sex !== 'none' ? esc(t('Rapport|sexe')) : '',
   ].filter(Boolean);
   const more = logged.length > 6 ? `<span class="chip sm ghost">+${logged.length - 6}</span>` : '';
@@ -261,7 +261,7 @@ screen('history', () => {
   const verdict = spread === null || st.n < 3 ? t('Encore quelques cycles pour juger ta régularité') : spread <= 7 ? t('Cycles réguliers') : spread <= 9 ? t('Cycles un peu variables') : t('Cycles variables');
   const statsHtml = `<section class="card glass rhythm">
     <p class="eyebrow">${t('Ton rythme')}</p>
-    ${st.avgCycle ? `<div class="rh-top"><b>${st.avgCycle}</b><span>${st.n >= 12 ? t('jours en moyenne, sur tes 12 derniers cycles') : t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>` : a.cycleDay ? `<div class="rh-top"><b>${a.cycleDay}</b><span>${t('jours depuis le début du premier cycle suivi')}<em>${verdict}</em></span></div>` : ''}
+    ${st.avgCycle ? `<div class="rh-top"><b>${st.avgCycle}</b><span>${st.n >= 12 ? t('jours en moyenne, sur tes 12 derniers cycles') : t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>` : a.cycleDay && a.kind !== 'suppressed' ? `<div class="rh-top"><b>${a.cycleDay}</b><span>${t('jours depuis le début du premier cycle suivi')}<em>${verdict}</em></span></div>` : ''}
     ${st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${st.min === st.max ? t('Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, c: nlo, d: nhi }) : t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
       <i class="rh-norm" style="left:${pos(nlo)}%;width:${pos(nhi) - pos(nlo)}%"></i>
       <i class="rh-you" style="left:${pos(st.min)}%;width:${Math.max(2, pos(st.max) - pos(st.min))}%"></i>

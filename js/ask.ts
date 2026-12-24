@@ -2,25 +2,29 @@
 // répond aux questions avec les données notées, et retrouve articles et réglages. Tout reste sur le téléphone.
 import { S, on, onInput, sheetView, render, commit, offerUndo, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
-import { chanceWithin, stats } from './cycles.ts';
+import { chanceWithin, getAge, stats } from './cycles.ts';
 import { nextText, odds, signalLine } from './chances.ts';
 import { icon } from './icons.ts';
-import { dueDays, getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort } from './i18n.ts';
+import { dueDays, getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort, colon } from './i18n.ts';
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { articleTitle, closeArticles } from './library.ts';
 import { featRow, findFeatures, useful } from './features.ts';
-import { tickIron } from './treat.ts';
-import { answerTo, plainQ, type Rep } from './answers.ts';
+import { tickIron, treatChips } from './treat.ts';
+import { nextGest } from './extras.ts';
+import { answerTo, known as knownQ, plainQ, smallWord, someone, type Rep } from './answers.ts';
+import { onlyPub } from './puberty.ts';
+import { conds } from './health.ts';
+import { periodScore } from './flow.ts';
 import { content, mdLine } from './content.ts';
 import { eatsFood, foodsFor } from './foods.ts';
 import { isEmptyDay, type Day, type Flow, type State } from './model.ts';
 import { actLabel, prodLabel, whenOf, whenText } from './more.ts';
 import { babyWeek } from './pregnancy.ts';
-import { dropDetail, impactLabel, whenLabel } from './pain.ts';
+import { dropDetail, impactLabel, reliefLabel, whenLabel } from './pain.ts';
 import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 import { ready as hearReady, setWeights } from './hear.ts';
-import { careFix, faultNet, careHtml, careOf, helpLink, tidy, safety } from './care.ts';
+import { SOS, careFix, faultNet, careHtml, careOf, helpLink, tidy, safety } from './care.ts';
 import { MYFAULT } from './signs.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
@@ -33,6 +37,7 @@ function scalar(f: string, v: any): string {
   switch (f) {
     case 'flow': return nv(t('Flux'), flowLabel(v as Flow));
     case 'pain': return nv(t('Douleur'), painLabel(v));
+    case 'painRelief': return nv(t('Soulagement'), reliefLabel(v));
     case 'painImpact': return nv(t('Journée'), impactLabel(v));
     case 'sleep': return nv(t('Sommeil'), three(t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil'))(v));
     case 'energy': return nv(t('Énergie'), three(t('Basse'), t('Moyenne'), t('Haute'))(v));
@@ -78,7 +83,7 @@ function bits(said: Said): Bit[] {
   return out;
 }
 
-const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customMood, tags: s.settings.tags });
+const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customMood, tags: s.settings.tags, flare: conds(s).includes('endo'), trying: s.profile.mode === 'conception' });
 // L'analyseur et son vocabulaire (6 langues) ne sont chargés qu'à l'ouverture de la fiche : l'app démarre plus vite.
 let say: typeof import('./say.ts') | null = null;
 const loadSay = () => { if (!say) Promise.all([import('./say.ts'), hearReady() ? null : import('./hearw.ts').then((w) => setWeights(w.default.w, w.default.k, w.default.b)).catch(() => {})]).then(([m]) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => toast(t('Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.'))); };
@@ -86,6 +91,8 @@ const read = (q: string): Said => {
   const r = careFix(q, say!.understand(tidy(q), getLang(), today(), own(S.state)), addDays(today(), -1), today());
   // « J'ai plus mes règles depuis 3 mois » : une question sur le retard, même sans point d'interrogation.
   if (!r.ask && !r.days.length && getLang() === 'fr' && /(?<![a-z])(?:pas|plus|jamais) (?:eu )?(?:mes|de) r[eèé]gles?(?![a-z])/i.test(tidy(q))) r.ask = { k: 'late' };
+  // « Je saigne encore, c'est normal ? » pendant ses règles : où on en est.
+  if (!r.ask && r.question && S.a?.inPeriod && /(?<![a-z])(?:saign|bleed|sangr|blut|sanguin)/.test(plainQ(q))) r.ask = { k: 'next' };
   return r;
 };
 
@@ -107,6 +114,7 @@ function occurrences(s: State, f: string, v: string): string[] {
   return Object.keys(s.days).filter((d) => {
     if (d < since || d > today()) return false;
     const x: any = s.days[d];
+    if (f === 'pain' && v === 'strong') return (x.pain || 0) >= 3;
     if (f === 'pain') return v ? (x.pain || 0) > 0 && x.painAreas?.includes(v) : (x.pain || 0) > 0;
     if (f === 'sex') return x.sex === 'protected' || x.sex === 'unprotected';
     return !!x[f]?.includes(v);
@@ -127,6 +135,7 @@ function answer(ask: Ask): string {
     if (!bled && (a.pack.inBreak || a.pack.follows) && !(a.pack.inBreak && a.pack.day - a.pack.active < 5)) return ans(t('Pas de saignement noté pendant ta pause'), t('Ça arrive sous contraception hormonale. Mais si tu as oublié des comprimés, vomi ou pris un nouveau médicament, fais un test de grossesse : il est fiable 3 semaines après le dernier rapport à risque.'), go(t('Oubli ou rapport à risque ?'), 'data-sheet="urgent"'));
   }
   if (ask.k === 'next' || ask.k === 'late') {
+    if (s.profile.mode === 'hormone' && !a.inPeriod && a.lastStart && (ask.k === 'late' || a.late > 0 || !a.next)) return ans(tn(a.daysSinceLast!, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles'), t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.') + ' ' + t('Ce n\'est pas une contraception : si une grossesse est possible, fais un test.'), go(t('En savoir plus'), 'data-sheet="info" data-page="hormone"'));
     if (!a.next) return none;
     if (s.profile.mode === 'perimenopause' && !a.inPeriod && (a.daysSinceLast ?? 0) >= 60) return ans(t('Pas de date possible en ce moment'), t('En périménopause, les règles s\'espacent sans prévenir. Les dernières datent d\'il y a {n} jours.', { n: a.daysSinceLast! }), go(t('Mes signes'), 'data-sheet="perilog"'));
     if (a.inPeriod) return ans(t('Tu as tes règles en ce moment'), t('Jour {n} de tes règles', { n: a.periodDay! }) + '. ' + (a.upcoming[0] && a.kind === 'normal' ? t('Les suivantes : {r}.', { r: low(nextText(a)) }) : ''), why);
@@ -174,7 +183,7 @@ function answer(ask: Ask): string {
   // « Mal au ventre » : le ventre et le bas du ventre sont la même plainte.
   const twin = ask.field === 'pain' && ({ belly: 'lowbelly', lowbelly: 'belly' } as Record<string, string>)[ask.v];
   const ds = twin ? [...new Set([...occurrences(s, ask.field, ask.v), ...occurrences(s, ask.field, twin)])].sort() : occurrences(s, ask.field, ask.v);
-  const name = esc(ask.field === 'pain' ? (ask.v ? `${t('Douleur')} (${areaLabel(ask.v)})` : t('Douleur')) : ask.field === 'sex' ? t('Rapports') : itemLabel(ask.field, ask.v));
+  const name = esc(ask.field === 'pain' ? (ask.v === 'strong' ? nv(t('Douleur'), painLabel(3)) : ask.v ? `${t('Douleur')} (${areaLabel(ask.v)})` : t('Douleur')) : ask.field === 'sex' ? t('Rapports') : itemLabel(ask.field, ask.v));
   if (!ds.length) return ans(name, t('Rien de noté à ce sujet sur les 12 derniers mois.'));
   const last = ds[ds.length - 1], ago = diff(last, T);
   let when = '';
@@ -182,7 +191,7 @@ function answer(ask: Ask): string {
     // À quel moment du cycle ? Le même calcul que l'analyse par symptôme.
     when = whenText(whenOf(ds));
   }
-  const link = ['sym', 'mood'].includes(ask.field) ? go(t('Voir l\'analyse'), `data-sheet="symstats" data-f="${ask.field}" data-k="${esc(ask.v)}"`) : go(t('Voir ce jour'), `data-sheet="day" data-date="${last}"`);
+  const link = ask.field === 'pain' ? go(t('Ma douleur'), 'data-sheet="painlog"') : ['sym', 'mood'].includes(ask.field) ? go(t('Voir l\'analyse'), `data-sheet="symstats" data-f="${ask.field}" data-k="${esc(ask.v)}"`) : go(t('Voir ce jour'), `data-sheet="day" data-date="${last}"`);
   return ans(name, `${tn(ds.length, 'Noté {n} jour sur les 12 derniers mois.', 'Noté {n} jours sur les 12 derniers mois.')} ${ago === 0 ? t('La dernière fois : aujourd\'hui.') : t('La dernière fois : le {d}.', { d: fmtDM(last) })} ${when}`, link);
 }
 const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
@@ -195,11 +204,26 @@ function found(words: string[]): string {
     + (arts.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${arts.map(([k, a, b]) => `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>` : '');
 }
 
+/** Les questions de puberté ne se posent plus après 20 ans, ni pendant une grossesse ou après une naissance (« du liquide dans ma culotte » y a un tout autre sens). */
+const fitsW = (w: Rep['w'], s: State, y: number | null): boolean => { const b = s.profile.birth ? diff(s.profile.birth, today()) : 9999, preg = s.profile.mode === 'pregnancy' || !!S.a?.ptest; return !w || (w === 'hiud' ? s.profile.contra !== 'copper' : w === 'give' ? (y === null || y >= 18) && !preg && b > 183 : w === 'inside' ? b > 42 : (y === null || y < 45) && s.profile.mode !== 'perimenopause'); };
+const reps = (): Rep[] => {
+  const s = S.state, y = getAge(s, today()), teen = ['standard', 'hormone'].includes(s.profile.mode) && !s.profile.birth && !s.profile.loss && !S.a?.ptest && !S.a?.lossAt && (y === null || y < 20);
+  // Projet bébé ou grossesse : pas de contraception d'urgence en réponse à « rapport non protégé ».
+  const wants = s.profile.mode === 'conception' || s.profile.mode === 'pregnancy';
+  return ((content()?.answers || []) as Rep[]).filter((x) => fitsW(x.w, s, y) && (x.p !== 1 || (teen && !(y === null && x.art === 'hygiene'))) && !(wants && x.art === 'ec' && !/pil[lu]|p[ií]ldora|p[ií]lula|morning/i.test(x.q)));
+};
+/** Une question de puberté, et pas un mot de plus : la réponse suffit. Le lien « Besoin d'aide ? » reste en bas. */
+const pubAsk = (q: string): Rep | null => (!guarded() && onlyPub(q) && !careOf(q).includes('urgent') ? answerTo(q, reps().filter((x) => x.p)) : null);
+/** Enceinte, test positif, naissance ou perte récente : une tache de sang, du liquide, une douleur n'y ont pas le même sens. Rien ne se tait. */
+const guarded = (): boolean => { const p = S.state.profile, since = (d?: string | null) => (d ? diff(d, today()) : 999); return p.mode === 'pregnancy' || !!S.a?.ptest || (since(p.birth) >= 0 && since(p.birth) <= 84) || since(S.a?.lossAt) <= 42; };
+
 /* ---------- Réponses toutes prêtes : questions fréquentes, aliments, mots du lexique ---------- */
 function ready(q: string): string {
   const c = content(), f = plainQ(q);
   if (!c || f.trim().length < 3) return '';
-  const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans"><h3>${esc(title)}</h3><p>${mdLine(txt)}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
+  const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans" data-say><h3>${esc(title)}</h3><p>${mdLine(txt)}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
+  // Une question connue, mot pour mot : sa réponse, avant tout le reste.
+  const own1 = knownQ(q, reps(), getLang()); if (own1?.title) return card(own1.r.q, own1.r.a, own1.r.art);
   // « Puis-je manger des sushis ? » : la liste des aliments, si l'on parle de grossesse.
   const preg = S.state.profile.mode === 'pregnancy' || /(?: enceinte| grossesse| pregnan| embaraz| gravid| schwanger| incinta)/.test(f);
   // Un aliment, seulement si la phrase parle de manger ou se réduit à lui : « douleur vive » n'est pas une question sur les lentilles.
@@ -214,15 +238,18 @@ function ready(q: string): string {
     const ks = ['no', 'care', 'yes'].filter((k) => xs.some((y) => y.ok === k)), lone = ks.length === 1;
     return `<section class="card glass say-ans"><h3>${lone ? verdict(ks[0]) : t('Ça dépend lequel')}</h3><dl class="food-l">${ks.map((k) => `${lone ? '' : `<dt class="fv-${k}">${verdict(k)}</dt>`}${xs.filter((y) => y.ok === k).map((y) => `<dd>${esc(y.n)}${xs.length <= 3 ? `<br><span class="small">${esc(y.why)}</span>` : ''}</dd>`).join('')}`).join('')}</dl>${food.cook ? note : ''}${all}</section>`;
   }
-  const xs = (c.answers || []) as Rep[], a = S.a, days0 = a?.lossAt ? diff(a.lossAt, today()) : 999, hurts = /(?<![a-z])(?:saign|sang|bleed|blood|sangr|blut|sangui|mal(?![a-z])|douleur|pain|cramp|dolor|dor(?![a-z])|colic|schmerz|krampf)/.test(f);
+  const xs = reps(), a = S.a, days0 = a?.lossAt ? diff(a.lossAt, today()) : 999, hurts = /(?<![a-z])(?:saign|sang|bleed|blood|sangr|blut|sangui|mal(?![a-z])|douleur|pain|cramp|dolor|dor(?![a-z])|colic|schmerz|krampf)/.test(f);
   // Après une perte déclarée, « quand réessayer ? » (6 mois) ou « test encore positif » (6 semaines, règles pas revenues) se comprennent sans redire le mot.
   const near = days0 <= 183 && !hurts ? answerTo(q + ' ' + ({ fr: 'fausse couche', en: 'miscarriage', de: 'fehlgeburt', it: 'aborto', es: 'aborto', pt: 'aborto' } as Record<string, string>)[getLang()], xs) : null;
   const fits = near && near.k.length >= 3 && (near.art === 'afterloss' || (near.art === 'miscarriage' && days0 <= 42 && !a!.lastStart));
-  const r = fits ? near : answerTo(q, xs);
+  // Dans les 12 semaines après une naissance, « je saigne encore, c'est normal ? » se comprend sans redire « accouchement ».
+  const bornN = S.state.profile.birth && S.state.profile.mode !== 'pregnancy' ? diff(S.state.profile.birth, today()) : 999;
+  if (bornN <= 84 && /(?<![a-z])(?:saign|bleed|sangr|blut|sanguin|perte)/.test(f)) { const b = answerTo(q + ' ' + ({ fr: 'combien de temps saigne apres accouchement', en: 'how long bleed after giving birth', es: 'cuanto tiempo sangra despues del parto', pt: 'quanto tempo sangra depois do parto', de: 'wie lange blutet nach der geburt', it: 'quanto tempo sanguina dopo il parto' } as Record<string, string>)[getLang()], xs); if (b && /afterbirth|postpartum|postbody|lochia/.test(b.art)) return card(b.q, b.a, b.art); }
+  const r = pubAsk(q) || (fits ? near : knownQ(q, xs, getLang())?.r);
   if (r) return card(r.q, r.a, r.art);
   // « C'est quoi la progestérone ? » : le mot tout seul, ou une demande de définition.
-  const rest = f.replace(/ (?:c est quoi|qu est ce qu?e?|que veut dire|definition|what is|what s|que es|o que e|was ist|cos e|che cos e) /, ' '), asked = rest !== f;
-  const w = ((c.words || []) as { w: string; d: string; art: string }[]).find((x) => { const k = plainQ(x.w.replace(/\(.*?\)/g, '')).trim(); return k.length > 2 && (rest.trim() === k || (asked && rest.replace(/ (?:le|la|les|un|une|l|du|de|des|the|a|an|el|los|o|os|as|der|die|das|il|lo|gli) /g, ' ').trim() === k)); });
+  const rest = f.replace(/ (?:c est quoi|qu est ce qu?e?|que veut dire|definition|what is|what s|que es|o que e|was ist|cos e|che cos e) /, ' '), asked = rest !== f, bareAsk = rest.replace(/ (?:le|la|les|un|une|l|du|de|des|the|a|an|el|los|o|os|as|der|die|das|ein|eine|il|lo|gli) /g, ' ').trim().replace(/s$/, '');
+  const w = ((c.words || []) as { w: string; d: string; art: string }[]).find((x) => { const k = plainQ(x.w.replace(/\(.*?\)/g, '')).trim(); return k.length > 2 && (rest.trim() === k || (asked && k.split(' ')[0].length > 4 && bareAsk === k.split(' ')[0]) || (asked && rest.replace(/ (?:le|la|les|un|une|l|du|de|des|the|a|an|el|los|o|os|as|der|die|das|il|lo|gli) /g, ' ').trim() === k)); });
   return w ? card(w.w, w.d, w.art) : '';
 }
 
@@ -257,6 +284,86 @@ function faultAsk(q: string): string | null {
   const late = !!from && diff(from, at) > 98;
   return ans(t('Non, ce n\'est pas ta faute'), late ? t('Dans presque tous les cas, rien de ce que tu as fait ou pas fait n\'en est la cause. L\'équipe qui te suit peut chercher une explication avec toi. Se poser la question est très courant.') : t('Le plus souvent, une grossesse s\'arrête parce que l\'embryon ne pouvait pas se développer. Le travail, les efforts, le sport, un rapport sexuel ou le stress n\'en sont pas la cause. Se poser la question est très courant.'), `${go(t('Prendre soin de toi, étape par étape'), 'data-sheet="loss"')}<br>${go(t('Trouver quelqu\'un à qui parler'), 'data-sheet="info" data-page="help"')}`) + faultNet(q);
 }
+/** « Est-ce que je suis en retard », « combien de jours avant mes règles » : rien que des mots de calendrier. */
+const WHENWORDS = new Set('regles regle cycle cycles retard ovulation ovule fertile fenetre periode prochaines prochaine dernieres derniere arrivent arriver viennent venir jours jour semaine semaines mois il reste encore serai aurai aura mon mes ma en ce cette janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre noel demain late period periods next last ovulating ovulate fertile window days left until when will my start due week weeks month regla ciclo retraso atrasada ventana fertil proxima ultima llega llegan faltan dias semana semanas mes menstruacao atrasada atraso janela proxima chega faltam periode zyklus verspatet uberfallig nachste letzte kommt tage bis eisprung fruchtbar woche monat ciclo mestruazioni ritardo prossime ultime arrivano mancano giorni settimana mese ovulazione'.split(' '));
+const plainWhen = (q: string) => plainQ(q).trim().split(' ').every((w) => WHENWORDS.has(w) || smallWord(w, getLang()) || /^\d+$/.test(w));
+/** Un traitement noté, dit avec ses mots : « metformine prise ce matin », « g oublié ma metformine ». */
+const FORGOT = /(?<![a-z])(?:oubli[a-z]*|pas pris|saute|sauter|rate|forgot|forgotten|missed|skipped|olvid[a-z]*|esquec[a-z]*|vergess[a-z]*|dimentic[a-z]*|saltat[a-z]*)(?![a-z])/;
+const MENO = /(?<![a-z])(?:estradiol|oestrodose|estreva|estraderm|vivelle|climara|dermestril|utrogestan|progesterone|progesteron|thm|hrt|ths|trh|tos|femoston|evorel|oestrogel|gynokadin|lenzetto)(?![a-z])/;
+const myTreat = (q: string) => { const ws = plainQ(q).trim().split(' '); return (S.state.settings.treat || []).filter((x) => (!x.to || x.to >= today()) && plainQ(x.name).trim().split(' ').some((w) => w.length >= 4 && !/^(?:patch|gel|creme|mg|comprime|gouttes?|injection|tablet|pastilla)$/.test(w) && ws.some((y) => y === w || (w.length >= 7 && y.length >= 7 && y.slice(0, 7) === w.slice(0, 7))))); };
+const TOOK = /(?<![a-z])(?:pris|prise|prises|mis|mise|pose|posee|applique[a-z]*|took|taken|put on|applied|tome|tomado|tomada|puesto|tomei|tomada|coloquei|genommen|aufgeklebt|aufgetragen|preso|presa|messo|messa)(?![a-z])/;
+/** « J'ai pris ma metformine hier soir », et pas un mot de plus : « … une dernière fois », « … avec du vin », « mon mari m'a pris… » se lisent en entier. */
+const DOSEWORDS: Record<string, string> = {
+  fr: 'j ai je pris prise mis mise pose posee applique ok fait bien ma mon mes la le l les du de d un une ce cet cette ca y est matin midi soir hier aujourd hui nuit coucher comprime gelule dose patch gel creme piqure injection petit dejeuner repas diner dejeuner apres avant au a',
+  en: 'i ve have took taken take put on applied done my the a this morning last night yesterday today evening noon breakfast lunch dinner after before at tablet capsule dose patch gel cream shot injection',
+  es: 'he me tomado tome tomada puesto puse aplicado mi mis el la una un esta este manana ayer hoy noche tarde por en de desayuno comida cena despues antes pastilla capsula dosis parche gel crema inyeccion',
+  pt: 'tomei tomado coloquei apliquei meu minha o a um uma hoje ontem manha noite tarde de da na cafe almoco jantar depois antes comprimido capsula dose adesivo gel creme injecao',
+  de: 'hab habe ich genommen aufgeklebt aufgetragen gespritzt mein meine meinen das die den eine ein heute morgen gestern abend mittag nacht am nach vor dem fruhstuck essen tablette kapsel dosis pflaster gel creme spritze',
+  it: 'ho preso presa messo messa applicato il lo la l mio mia una un stamattina questa mattina ieri oggi sera notte pranzo cena colazione dopo prima di a compressa capsula dose cerotto gel crema iniezione',
+};
+/** « J'ai oublié mon patch hier » : rien d'autre à entendre. */
+const forgotPure = (q: string): boolean => { const x = myTreat(q)[0] || { name: '' }; return dosePure(plainQ(q).replace(new RegExp(FORGOT.source, 'g'), ' ').replace(/(?<![a-z])(?:changer|change|prendre|take|mettre|tomar|poner|colocar|zu|nehmen|di|prendere|que|estradiol|progesterone|progesteron|utrogestan)(?![a-z])/g, ' '), x); };
+const dosePure = (q: string, x: { name: string }): boolean => {
+  const ok = new Set((DOSEWORDS[getLang()] || '').split(' ')), nm = plainQ(x.name).trim().split(' '), ws = plainQ(q).trim().split(' ').filter(Boolean), isDose = (w: string) => /^\d+$/.test(w);
+  const named = (w: string) => nm.some((y) => !isDose(y) && y.length >= 3 && (y === w || (w.length >= 5 && y.startsWith(w)) || (y.length >= 7 && w.length >= 7 && y.slice(0, 7) === w.slice(0, 7))));
+  // Le nom une seule fois, avec sa dose juste derrière (« metformine 500 mg ») : « 500 metformine » ou un nom répété se lit en entier.
+  const i = ws.findIndex(named), left = [...nm, 'mg']; let k = i + 1;
+  if (i >= 0) { while (k < ws.length && left.includes(ws[k]) && !named(ws[k])) { left.splice(left.indexOf(ws[k]), 1); k++; } ws.splice(i, k - i); }
+  return ws.every((w) => ok.has(w) || (nm.length > 1 && nm.includes(w) && !isDose(w) && ws.filter((y) => y === w).length === 1 && w !== nm.find((y) => y.length >= 3)));
+};
+function treatAsk(q: string, question: boolean): string {
+  if (question) return '';
+  const x = myTreat(q)[0], f = plainQ(q), mode = S.state.profile.mode, wants = mode === 'pregnancy' || mode === 'conception', hrt = !wants && FORGOT.test(f) && !/(?<![a-z])(?:douche|nicotine|nicotina|nikotin|intime|chauffant|arnica|shower|duschgel)(?![a-z])/.test(f) && /(?<![a-z])(?:patch|gel|estradiol|progest[a-z]*)(?![a-z])/.test(f) && !['pill', 'ring', 'patch'].includes(S.state.profile.contra) && (mode === 'perimenopause' || (S.state.settings.treat || []).some((y) => MENO.test(plainQ(y.name))));
+  if (!x && !hrt) return '';
+  const name = x ? esc(x.name) : t('Traitement de la ménopause');
+  // Enceinte ou en projet bébé, un traitement oublié se demande à la personne qui suit la grossesse.
+  if (FORGOT.test(f) && wants) return ans(t('Un oubli : {n}', { n: name }), t('Ne double pas la dose. Appelle la personne qui te suit ou ta pharmacie : elle te dira quoi faire.'), go(t('Mes traitements'), 'data-sheet="treat"'));
+  if (FORGOT.test(f)) return ans(t('Un oubli : {n}', { n: name }), hrt || (x && mode === 'perimenopause' && MENO.test(plainQ(x.name))) ? t('Pose-le ou prends-le dès que tu y penses, sauf si la prise suivante est proche : dans ce cas, saute l\'oubli. Ne double jamais la dose. Un petit saignement est possible. En cas de doute, demande en pharmacie.') : t('Ne double jamais la dose pour rattraper. La notice dit quoi faire selon le retard ; en cas de doute, demande en pharmacie.'), go(t('Mes traitements'), 'data-sheet="treat"'));
+  if (!x || !TOOK.test(f) || !dosePure(q, x)) return '';
+  const day = /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? addDays(today(), -1) : today();
+  return ans(`${t('Une prise de {n} ?', { n: name })} ${day === today() ? '' : `(${t('Hier').toLowerCase()})`}`, t('Coche-la ici : elle rejoint ton suivi et ton rapport.'), treatChips(x, day));
+}
+/** « Je suis trans », « je suis un mec » : rien à soigner, rien à signaler. */
+const IDENT = /^(?:(?:je|j) (?:suis|me sens) |i m |i am |(?:yo )?soy |(?:eu )?sou |ich bin |(?:io )?sono )(?:un |une |a |an |ein |eine |um |uma |uno )?(?:trans|mec|homme|garcon|homme trans|mec trans|non binaire|enby|genderqueer|agenre|man|guy|trans man|trans guy|non binary|hombre|chico|hombre trans|chico trans|no binarie|no binario|homem|cara|homem trans|nao binario|nao binarie|mann|typ|transmann|trans mann|nicht binar|uomo|ragazzo|uomo trans|ragazzo trans|non binario)$/;
+const NONAME = /^(?:je (?:ne )?veux pas qu on m appelle (?:madame|mademoiselle)|don t call me (?:miss|ms|mrs|ma am|lady)|no me llames? senora|nao me chame de senhora|nenn mich nicht frau|non chiamarmi signora)$/;
+const identAsk = (q: string) => (IDENT.test(plainQ(q).trim()) || NONAME.test(plainQ(q).trim()) ? ans(t('Nacre est aussi pour toi'), t('Nacre te parle sans te genrer. Si tu prends de la testostérone, dis-le dans « Ma situation » : les prévisions et les textes s\'adaptent.'), go(t('Ma situation'), 'data-sheet="mode"') + '<br>' + go(t('En savoir plus'), 'data-sheet="info" data-page="hormone"')) : '');
+/** « Quand est-ce que je retire mon anneau ? » : la date, que l'app connaît déjà. Seulement si toute la phrase est faite de ces mots : « mon copain me frappe quand je remets mon anneau » se lit en entier. */
+const GESTWORDS: Record<string, string> = {
+  fr: 'quand quel jour est ce que je j dois vais devrai retirer retire enlever enleve remettre remets mettre mets poser pose changer change changement nouveau nouvel nouvelle prochain prochaine mon ma le la l un une de du anneau patch jusqu a garder garde date',
+  en: 'when what day do i should need to take out remove put in on change new next my the a ring patch until keep must',
+  es: 'cuando que dia tengo debo quitar quitarme ponerme poner cambiar mi el la un nuevo nueva anillo parche hasta',
+  pt: 'quando que dia devo tenho tirar colocar trocar por meu o a um novo nova anel adesivo ate',
+  de: 'wann muss soll ich den das ein neuen neues ring patch pflaster entfernen wechseln einsetzen herausnehmen raus rein aufkleben meinen mein bis welchem tag an',
+  it: 'quando che giorno devo togliere mettere cambiare il lo la un nuovo mio anello cerotto fino a',
+};
+const GEST = /(?=.*(?<![a-z])(?:anneau|patch|ring|anillo|parche|anel|adesivo|pflaster|anello|cerotto)(?![a-z]))(?=.*(?<![a-z])(?:quand|quel jour|jusqu a quand|when|what day|cuando|que dia|quando|wann|welchem tag|che giorno)(?![a-z]))/;
+function gestAsk(q: string): string {
+  const f = plainQ(q); if (!GEST.test(f) || !f.replace(/ (?:il (?:faut|faudra)|me toca) /g, ' ').trim().split(' ').every((w) => (GESTWORDS[getLang()] || '').split(' ').includes(w))) return '';
+  const g = nextGest(S.state, S.a); if (!g) return '';
+  return ans(g.late ? t('Depuis le {d}', { d: fmtDM(g.d) }) : g.d === today() ? t('Aujourd\'hui') : fmtLong(g.d), g.what + '.' + (g.late ? ' ' + t('Si ce n\'est pas fait, fais-le maintenant et vérifie ta protection.') : ''), go(t('Ma contraception'), 'data-sheet="contra"'));
+}
+/** « Je voudrais arrêter les rappels » : un réglage. */
+const REMOFF = /^(?:je (?:veux|voudrais) |j aimerais |comment |i want to |how do i |quiero |como |quero |ich will |ich mochte |wie |voglio |vorrei |come )?(?:arreter|enlever|couper|supprimer|desactiver|changer|stop|turn off|remove|disable|change|quitar|desactivar|parar|cambiar|desligar|tirar|desativar|mudar|ausschalten|abschalten|disattivare|togliere|cambiare)? ?(?:les |mes |des |the |my |las |los |mis |os |as |meus |minhas |die |meine |le |i |miei |mie )*(?:rappels?|notifications?|alarmes?|reminders?|recordatorios?|notificaciones|lembretes?|notificacoes|benachrichtigungen|promemoria|notifiche)(?: ausschalten| abschalten| aus)?$/;
+const remOff = (q: string) => (REMOFF.test(plainQ(q).trim()) ? ans(t('Rappels'), t('Dans l\'app et en notification'), go(t('Ouvrir'), 'data-sheet="reminders"')) : '');
+/** « Rappelle-moi de prendre mon fer » : un rappel à créer. Rien n'est noté comme pris. */
+const REMIND = /(?<![a-z])(?:rappelle[sz]? moi|fais moi penser|remind me|recuerdame|me lembr[ae]|lembre me|erinnere? mich|ricordami)(?![a-z])/, REMRAW = /^\s*(?:s'il te pla[iî]t,?\s*)?(?:rappelle[sz]?[ -]moi|fais[ -]moi penser|please\s+remind me|remind me|recu[eé]rdame|me lembr[ae]|lembre[ -]me|erinnere? mich|ricordami)\s*(?:de |d['’]|à |a |to |que |di |daran,?\s*)?/i;
+const REMTO = /(?<![a-z])(?:moi (?:de|d|a) |me to |recuerdame (?:que |tomar|pedir|comprar|llamar|cambiar|hacer)|lembr[ae] (?:de|me de) |me lembr[ae] de |mich (?:an|daran)|ricordami (?:di|che) )/, REMWORDS = new Set('rendez vous rdv chez gyneco gynecologue medecin docteur sage femme pharmacie appeler call appointment with doctor gp midwife book pedir cita con medico medica matrona llamar marcar consulta com medica ligar para termin beim arzt zum machen anrufen appuntamento con medico ginecologo ginecologa ostetrica chiamare fissare rappelle rappelles rappellez moi fais penser de d a au aux mon ma mes le la les l du un une prendre tous matins matin soir soirs jours jour demain ce chaque remind me to take my the every day morning evening tomorrow recuerdame tomar mi mis el los las cada dia manana noche que tome me lembra lembre tomar o os meu meus minha todo dia manha noite amanha erinnere erinner mich an daran mein meine meinen das die den zu nehmen morgen abend jeden tag ricordami di prendere il lo i mio mia ogni giorno mattina sera domani'.split(' '));
+const MEDW = /(?<![a-z])(?:fer|iron|hierro|ferro|eisen|tardyferon|medicament|comprime|traitement|vitamin[a-z]*|tablet|medicin[a-z]*|medikament[a-z]*|tablette|pastill[a-z]*|comprimid[a-z]*|compress[a-z]*|farmac[a-z]*|pills?|acide folique|folic|folico|folsaure)(?![a-z])/;
+const treatBtn = (name: string) => `<button class="btn soft" data-a="open" data-sheet="treatedit" data-name="${esc(name)}" style="margin-top:10px">${icon('pill', 18)} ${t('Ajouter à mes traitements')}</button>`;
+const remLabel = (q: string) => { const x = q.replace(REMRAW, '').trim(); return x ? x[0].toUpperCase() + x.slice(1) : ''; };
+const remCard = (q: string) => ans(t('Un rappel à créer ?'), (MEDW.test(plainQ(q)) ? t('Rien n\'est noté comme pris.') + ' ' : '') + t('Choisis quand Nacre doit te le rappeler.'), `<button class="btn soft" data-a="say-plan" style="margin-top:10px">${icon('plus', 18)} ${t('Ajouter à mes rappels')}</button>${MEDW.test(plainQ(q)) ? treatBtn(ironSaid(q) ? t('Fer') : '') : ''}`);
+const ironSaid = (q: string) => /(?<![a-z])(?:fer|iron|hierro|ferro|eisen|tardyferon)(?![a-z])/.test(plainQ(q));
+/** « Je prends du fer tous les matins » : une habitude, pas une seule prise. */
+const DAILY = /(?<![a-z])(?:tous les (?:jours|matins|soirs)|chaque (?:jour|matin|soir)|every (?:day|morning|evening|night)|daily|todos los dias|todas las (?:mananas|noches)|cada (?:dia|manana|noche)|todos os dias|todo dia|toda (?:manha|noite)|jeden (?:tag|morgen|abend)|taglich|ogni (?:giorno|mattina|sera)|tutti i giorni|tutte le (?:mattine|sere))(?![a-z])/;
+/** « 155 points, c'est trop ? », « mes règles sont-elles trop abondantes ? » : avec ses chiffres à soi, s'il y en a. */
+const HEAVYQ = /(?<![a-z])(?:\d+ (?:points|puntos|pontos|punkte|punti)|pbac|score (?:de flux|pbac)|(?:trop|anormalement|tres) abondant[a-z]*|period[a-z]* (?:are |is |be )?(?:too|so|very) heavy|heavy period[a-z]*|(?:muy|demasiado) abundante[a-z]*|(?:muito|demais) (?:intens|abundante)[a-z]*|zu stark[a-z]*|sehr stark[a-z]*|(?:troppo|molto) abbondant[a-z]*)(?![a-z])/;
+const PERIODS = /(?<![a-z])(?:regle|flux|saign|menstru|period|flow|bleed|regla|flujo|sangr|fluxo|periode|blut|ciclo|mestrua|flusso)/;
+function flowAsk(q: string): string {
+  if (!HEAVYQ.test(plainQ(q)) || !(/\d|pbac|score/.test(q) || PERIODS.test(plainQ(q)))) return '';
+  const s = S.state, ps = (S.a?.periods || []).filter((p) => diff(p.start, today()) <= 186), xs = ps.map((p) => ({ p, n: periodScore(s, p) })).filter((x) => x.n !== null).slice(-3).reverse(); if (!xs.length) return '';
+  const hi = xs.some((x) => x.n! >= 100);
+  return `<section class="card glass say-ans" data-say><h3>${t('Tes règles, en chiffres')}</h3><p class="muted" style="margin:0">${xs.map((x) => `${fmtDM(x.p.start)}${colon()} <b>${t('{n} points', { n: x.n! })}</b>`).join('<br>')}</p><p style="margin:6px 0 0">${hi ? t('À partir de 100, on parle souvent de règles abondantes. Parles-en en consultation : il existe des solutions, et un manque de fer se vérifie par une prise de sang.') : t('À partir de 100 sur des règles entières, on parle souvent de règles abondantes. Ton ressenti compte aussi.')}</p>${go(t('Préparer le rapport'), 'data-sheet="report"')}</section>`;
+}
 /** « rdv sage-femme vendredi 8 janvier » : à venir, donc dans les rappels, pas dans les notes. */
 const PLAN = /(?<![a-z])(?:rdv|rendez vous|echographie prevue|appointment|cita(?! )|cita con|consulta marcada|consulta com|termin (?:bei|beim|am|um)|arzttermin|appuntamento|visita (?:con|dal|dalla))(?![a-z])/;
 const planCard = (q: string) => ans(t('Un rendez-vous à venir ?'), t('Ajoute-le à tes rappels : il s\'affichera dans le calendrier et sur l\'accueil.'), `<button class="btn soft" data-a="say-plan" style="margin-top:10px">${icon('plus', 18)} ${t('Ajouter à mes rappels')}</button>`);
@@ -267,7 +374,7 @@ export const EXAMPLES = () => [t('Grosses crampes et mal de tête hier'), t('Rè
 /** Enceinte : les mêmes gestes, d'autres questions. */
 export const PREG_EXAMPLES = () => [t('Quand est mon terme ?'), t('Quelle est la taille de mon bébé ?'), t('Est-ce que je peux manger du fromage ?'), t('Nausées et fatigue aujourd\'hui')];
 
-on('say-plan', () => { const sh = S.sheets[S.sheets.length - 1]; openSheet({ type: 'myrem', l: String(sh.q || '').trim().slice(0, 60), pick: true }); });
+on('say-plan', () => { const sh = S.sheets[S.sheets.length - 1]; openSheet({ type: 'myrem', l: remLabel(String(sh.q || '')).slice(0, 60), pick: true }); });
 on('go-say', () => openSheet({ type: 'say' })); // raccourci de l'icône (0.78.1)
 sheetView('say', (sh) => {
   const q: string = sh.q || '';
@@ -281,7 +388,7 @@ sheetView('say', (sh) => {
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans connexion : ta phrase ne part nulle part. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
-    const said = read(q), off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), care = pq?.alone ? '' : careHtml(q, said);
+    const said = read(q), off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || gestAsk(q), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn);
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -294,20 +401,28 @@ sheetView('say', (sh) => {
       ? group(t('Du {a} au {b}', { a: fmtDM(r[0]), b: fmtDM(r[r.length - 1]) }), bs.filter((b) => b.date === r[0]), (b) => bs.filter((x) => r.includes(x.date) && x.f === b.f && x.v === b.v).map((x) => x.id).join('§'))
       : group(name(r[0]), bs.filter((b) => b.date === r[0]), (b) => b.id))).join('');
     const known = said.days.length && !bs.length;
-    const entry = bs.length ? `<section class="card glass say-card"><p class="eyebrow">${t('Compris. À noter ?')}</p>${groups}<button class="btn" data-a="say-save" ${keep.length ? '' : 'disabled'}>${t('Noter')}</button>
+    const entry = bs.length ? `<section class="card glass say-card"><p class="sr" data-say>${t('Compris. À noter ?')} ${keep.map((b) => esc(b.label)).join(', ')}</p><p class="eyebrow" aria-hidden="true">${t('Compris. À noter ?')}</p>${groups}<button class="btn" data-a="say-save" ${keep.length ? '' : 'disabled'}>${t('Noter')}</button>
       <button class="say-note" data-a="say-note" role="switch" aria-checked="${!!sh.note}"><span class="switch" aria-hidden="true" aria-checked="${!!sh.note}"></span><span>${t('Garder aussi ma phrase en note')}</span></button></section>`
       : '';
+    const f1 = plainQ(q);
     // L'aide d'abord, puis ce que disent les notes, puis une réponse toute prête.
-    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', prep = grave || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care) ? '' : afterLoss(ready(q), care);
+    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', prep = !calm && ((grave && !(kn && kn.r.k.length >= 2 && SOS.test(kn.r.a))) || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care)) ? '' : afterLoss(ready(q), care);
     const reply = said.ask && !care ? answer(said.ask) : '';
-    const more = !helped && (said.question || said.words.length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
+    const more = !helped && !pub && (said.question || f1.trim().split(' ').length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
     const already = known && !care && !reply && !prep && !more ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     const mine = !care && !entry && !reply ? inNotes(q) : '';
-    const lost = !care && !already && !entry && !reply && !more && !prep && !mine ? `<section class="card glass"><h3>${t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
-    const plan = !entry && !pq && !care && !prep && !said.question && !/(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri|passe|eu mon|had my)(?![a-z])/.test(plainQ(q)) && PLAN.test(plainQ(q)) ? planCard(q) : '';
-    // Une question sur la fausse couche ou l'IVG : sa réponse d'abord, « prends le temps qu'il te faut » ensuite.
-    const asksLoss = !!prep && said.question && !/tel:/.test(care) && /data-page="miscarriage"/.test(care);
-    body = pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + plan + (plan ? '' : mine + reply + (asksLoss ? '' : prep) + already) + entry + (pq || plan ? '' : more + lost) + safety(q, care, !!lost && !pq && !plan);
+    const tells = !said.question && !said.future && !said.vague && said.words.length >= 2;
+    const lost = !care && !already && !entry && !reply && !more && !prep && !mine ? `<section class="card glass" data-say><h3>${tells ? t('La garder en note ?') : t('Je n\'ai pas compris')}</h3><p class="muted" style="margin:0 0 4px">${tells ? t('Rien à cocher dans cette phrase, mais elle peut rejoindre ta journée.') : said.future ? t('On ne peut noter que des jours passés.') : said.vague ? t('Donne une date précise (« lundi », « le 12 », « il y a 3 jours »).') : t('Essaie avec d\'autres mots, ou garde ta phrase telle quelle.')}</p>${said.question ? '' : `<button class="btn soft" data-a="say-asnote">${icon('note', 18)} ${t('Garder en note du jour')}</button>`}</section>` : '';
+    const rem = !care && !pq && REMIND.test(f1) && (REMTO.test(f1) || MEDW.test(f1)) ? remCard(q) : '', remPure = !!rem && f1.trim().split(' ').every((w) => REMWORDS.has(w) || MEDW.test(' ' + w));
+    const plan = !entry && !rem && !pq && !care && !prep && !said.question && !/(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri|passe|eu mon|had my)(?![a-z])/.test(plainQ(q)) && PLAN.test(plainQ(q)) && !/^ (?:prepar|vorbereit)/.test(plainQ(q)) ? planCard(q) : '';
+    // Une question qui a sa réponse, et des cartes qui n'appellent personne : la réponse d'abord (« prendre l'avion enceinte », « signes d'une fausse couche »), le reste ensuite.
+    const noteIt = !rem && !!entry && !said.question, daily = noteIt && DAILY.test(plainQ(q)) && said.days.some((d) => d.patch.meds?.length) ? ans(t('Tu en prends chaque jour ?'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), treatBtn(ironSaid(q) ? t('Fer') : '')) : '';
+    // Quelque chose à noter : d'abord noter, la lecture ensuite. Et on n'explique pas les signes de l'endométriose à qui l'a déclarée.
+    const known1 = noteIt && conds(S.state).includes('endo') && /data-page="endometriosis"/.test(prep), prep1 = known1 ? '' : prep, figures = rem ? '' : flowAsk(q), heavyQ = said.question && HEAVYQ.test(f1);
+    const asksLoss = !!prep && !!care && (said.question || calm) && !/tel:/.test(care);
+    // Un traitement noté dans la phrase : le cocher, ou quoi faire en cas d'oubli.
+    const treated = !care && !pq && !rem && !self ? treatAsk(q, said.question) : '';
+    body = self ? self : pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && (remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : TOOK.test(f1))), calm ? (plainQn ? '-' : kn!.r.a) : ''));
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

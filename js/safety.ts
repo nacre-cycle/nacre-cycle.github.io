@@ -18,7 +18,7 @@ function decoyState(): State {
   s.onboarded = true;
   s.days = demoDays(1 + Math.floor(Math.random() * 1e6));
   s.created = Object.keys(s.days).sort()[0] || s.created;
-  if (me) for (const k of ['theme', 'lang', 'discreet', 'textSize', 'quickExit', 'autolock', 'palette', 'plus'] as const) if (me[k] !== undefined) (s.settings as any)[k] = me[k];
+  if (me) for (const k of ['theme', 'lang', 'discreet', 'cover', 'textSize', 'quickExit', 'autolock', 'palette', 'plus'] as const) if (me[k] !== undefined) (s.settings as any)[k] = me[k];
   Object.assign(s.settings, { ringHint: true, fertileAck: true, seenLog: currentMinor(), lastExport: Date.now() - 9 * 864e5 });
   return s;
 }

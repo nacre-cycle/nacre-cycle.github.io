@@ -2,7 +2,7 @@
 import { S, on, onInput, sheetView, commit, render, toast, undoable, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, fmtDM, fmtDMs, fmtShort, fmtTime } from './i18n.ts';
+import { getLang, t, tn, fmtDM, fmtDMs, fmtShort, fmtTime, colon } from './i18n.ts';
 import { telBtns } from './tel.ts';
 import { srcHtml } from './content.ts';
 import type { Day, State } from './model.ts';
@@ -59,7 +59,7 @@ function chart(xs: (Bp & { day: string })[], nb: boolean): string {
   const X = (ms: number) => 12 + ((ms - from) / span) * (W - 24), Y = (v: number) => 12 + ((hi - v) / (hi - lo)) * (H - 34), lim: number[] = nb ? [140, 90] : home();
   const x1 = 18 + 6 * Math.max(t('Haut').length, t('Bas').length); // la ligne de repère commence après l'étiquette
   const row = (k: 's' | 'd', c: string) => `<path d="${ys.map((x, i) => `${i ? 'L' : 'M'}${X(x.t).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2"${k === 'd' ? ' stroke-dasharray="5 3"' : ''}/><text x="12" y="${(Y(ys[0][k]) - 7).toFixed(1)}" font-size="10" fill="var(--ink2)">${k === 's' ? t('Haut') : t('Bas')}</text>${ys.map((x) => `<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x[k]).toFixed(1)}" r="2.6" fill="${c}"/>`).join('')}`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de tension')} : ${tn(ys.length, '{n} mesure', '{n} mesures')}, ${fmtDM(ys[0].day)} – ${fmtDM(ys[ys.length - 1].day)}. ${t('Dernière : {v}. La plus haute : {w}.', { v: val(ys[ys.length - 1]), w: val(ys.reduce((a, x) => (x.s > a.s ? x : a))) })}">${lim.map((v) => `<line x1="${x1}" x2="${W - 12}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 4" opacity=".6"/><text x="${W - 12}" y="${(Y(v) - 3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${v}</text>`).join('')}${row('s', 'var(--rose)')}${row('d', 'var(--lilac)')}<text x="12" y="${H - 4}" font-size="10" fill="var(--ink3)">${fmtDM(ys[0].day)}</text><text x="${W - 12}" y="${H - 4}" font-size="10" text-anchor="end" fill="var(--ink3)">${fmtDM(ys[ys.length - 1].day)}</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de tension')}${colon()} ${tn(ys.length, '{n} mesure', '{n} mesures')}, ${fmtDM(ys[0].day)} – ${fmtDM(ys[ys.length - 1].day)}. ${t('Dernière : {v}. La plus haute : {w}.', { v: val(ys[ys.length - 1]), w: val(ys.reduce((a, x) => (x.s > a.s ? x : a))) })}">${lim.map((v) => `<line x1="${x1}" x2="${W - 12}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--ink3)" stroke-dasharray="3 4" opacity=".6"/><text x="${W - 12}" y="${(Y(v) - 3).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--ink3)">${v}</text>`).join('')}${row('s', 'var(--rose)')}${row('d', 'var(--lilac)')}<text x="12" y="${H - 4}" font-size="10" fill="var(--ink3)">${fmtDM(ys[0].day)}</text><text x="${W - 12}" y="${H - 4}" font-size="10" text-anchor="end" fill="var(--ink3)">${fmtDM(ys[ys.length - 1].day)}</text></svg>`;
 }
 /** Une mesure haute saisie après coup : dite tout de suite, même si une mesure plus récente est bonne. */
 function pastHigh(s: State, x: (Bp & { day: string }) | undefined, all: (Bp & { day: string })[]): string {
@@ -131,5 +131,5 @@ export function reportBp(): string {
   const all = bpAll(S.state, 183), m = bpMean(all);
   if (!all.length) return '';
   const top = all.reduce((a, x) => (x.s > a.s ? x : a));
-  return `<h2>${t('Tension mesurée à la maison')}</h2><p>${tn(all.length, '{n} mesure sur 6 mois', '{n} mesures sur 6 mois')}${m ? ` · ${t('moyenne {v}', { v: val(m) })}` : ''} · ${t('la plus haute : {v}, le {d}', { v: val(top), d: fmtShort(top.day) })}</p><p>${all.slice(0, 12).map((x) => `${fmtDM(x.day)} ${fmtTime(x.t)} : ${val(x)}${x.p ? ` (${x.p})` : ''}`).join(' · ')}</p>`;
+  return `<h2>${t('Tension mesurée à la maison')}</h2><p>${tn(all.length, '{n} mesure sur 6 mois', '{n} mesures sur 6 mois')}${m ? ` · ${t('moyenne {v}', { v: val(m) })}` : ''} · ${t('la plus haute : {v}, le {d}', { v: val(top), d: fmtShort(top.day) })}</p><p>${all.slice(0, 12).map((x) => `${fmtDM(x.day)} ${fmtTime(x.t)}${colon()} ${val(x)}${x.p ? ` (${x.p})` : ''}`).join(' · ')}</p>`;
 }

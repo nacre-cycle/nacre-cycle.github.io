@@ -2,7 +2,7 @@
 import { S, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable, openSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtDM, fmtShort, getLang } from './i18n.ts';
+import { t, fmtDM, fmtShort, getLang, colon } from './i18n.ts';
 import type { Day, State } from './model.ts';
 
 export interface Treat { id: string; name: string; dose?: string; times: string[]; from: string; to?: string; days?: number[]; md?: [number, number]; past?: { to: string; times: string[]; days?: number[]; md?: [number, number] }[] }
@@ -39,6 +39,8 @@ export function tickIron(s: State, date: string, q = '') {
   if (next) { d.tx = { ...(d.tx || {}), [x.id]: [...had, next] }; d.u = Date.now(); s.days[date] = d; }
 }
 const dosesText = (n: { ok: number; due: number }) => (n.ok === 1 ? t('1 prise notée sur {b}', { b: n.due }) : t('{a} prises notées sur {b}', { a: n.ok, b: n.due }));
+/** Les moments à cocher d'un traitement, ce jour-là (« Dis-le »). */
+export const treatChips = (x: Treat, T: string): string => `<div class="chips" style="margin-top:10px">${(planned(x, T).length ? planned(x, T) : x.times).map((k) => { const on = took(T, x.id).includes(k); return `<button class="chip" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-pressed="${on}">${on ? icon('check', 15) : ''}${timeName(k)}</button>`; }).join('')}</div>`;
 /** Carte de l'accueil : les prises du jour, à cocher (ou celles d'hier, depuis la fiche). */
 export function treatCard(T = today()): string {
   const xs = list().filter((x) => dueOn(x, T) || took(T, x.id).length);
@@ -46,7 +48,7 @@ export function treatCard(T = today()): string {
   const all = xs.reduce((n, x) => n + planned(x, T).length, 0), done = xs.reduce((n, x) => n + took(T, x.id).length, 0);
   const hidden = S.state.settings.discreet;
   return `<section class="card glass alert info trc"><div class="row between"><b>${T !== today() ? t('Hier') : done === all ? t('Traitements : tout est pris') : t('Mes traitements')}</b>${top_()?.type === 'treat' ? '' : `<button class="link" data-a="open" data-sheet="treat">${t('Voir')}</button>`}</div>
-    ${done === all && top_()?.type !== 'treat' ? '' : xs.map((x) => `<p class="small" style="margin:8px 0 4px">${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name) + (x.dose ? ` · ${esc(x.dose)}` : '')}</p><div class="chips">${planned(x, T).map((k) => `<button class="chip sm" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-label="${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name)} : ${timeName(k)}${T !== today() ? `, ${t('Hier')}` : ''}" aria-pressed="${took(T, x.id).includes(k)}">${took(T, x.id).includes(k) ? icon('check', 14) + ' ' : ''}${timeName(k)}</button>`).join('')}</div>`).join('')}</section>`;
+    ${done === all && top_()?.type !== 'treat' ? '' : xs.map((x) => `<p class="small" style="margin:8px 0 4px">${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name) + (x.dose ? ` · ${esc(x.dose)}` : '')}</p><div class="chips">${planned(x, T).map((k) => `<button class="chip sm" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-label="${hidden ? t('Traitement {n}', { n: xs.indexOf(x) + 1 }) : esc(x.name)}${colon()} ${timeName(k)}${T !== today() ? `, ${t('Hier')}` : ''}" aria-pressed="${took(T, x.id).includes(k)}">${took(T, x.id).includes(k) ? icon('check', 14) + ' ' : ''}${timeName(k)}</button>`).join('')}</div>`).join('')}</section>`;
 }
 on('tr-take', (el) => commit((s) => {
   const T = el.dataset.d || today(), id = el.dataset.id!, k = el.dataset.k!, d: Day = { ...(s.days[T] || {}) }, tx = { ...(d.tx || {}) }, xs = tx[id] || [];
@@ -72,7 +74,7 @@ sheetView('treat', () => {
     <p class="small">${t('La pilule contraceptive a son propre suivi, dans « Contraception ». Nacre ne vérifie ni les doses ni les interactions : pour ça, demande en pharmacie.')}</p>`;
 });
 sheetView('treatedit', (sh) => {
-  const x = list().find((y) => y.id === sh.id), d = (sh.d ||= x ? structuredClone(x) : { name: '', dose: '', times: ['am'], from: today() }) as Treat;
+  const x = list().find((y) => y.id === sh.id), d = (sh.d ||= x ? structuredClone(x) : { name: sh.name || '', dose: '', times: ['am'], from: today() }) as Treat;
   return `<h2>${x ? t('Modifier le traitement') : t('Nouveau traitement')}</h2>
     <label class="lab" for="tr-n">${t('Nom')}</label><input class="field" id="tr-n" maxlength="40" autocomplete="off" value="${esc(d.name)}" data-in="tr-f" data-f="name" placeholder="${t('Ex. : fer')}">
     <label class="lab" for="tr-d">${t('Dose, si tu veux la noter')}</label><input class="field" id="tr-d" maxlength="30" autocomplete="off" value="${esc(d.dose || '')}" data-in="tr-f" data-f="dose" placeholder="${t('Ex. : 1 comprimé')}">
@@ -121,5 +123,5 @@ on('tr-del', (el) => { S.sheets.pop(); if (cur()?.type !== 'treat') replaceSheet
 export function reportTreat(): string {
   const T = today(), xs = list().filter((x) => !x.to || diff(x.to, T) < 183);
   if (!xs.length) return '';
-  return `<h2>${t('Traitements notés')}</h2><ul>${xs.map((x) => { const n = taken(S.state, x, x.to && x.to < T ? x.to : T); return `<li>${esc(x.name)}${x.dose ? ` (${esc(x.dose)})` : ''} : ${x.times.map(timeName).join(', ').toLowerCase()}${rhythm(x)}, ${x.to ? t('du {a} au {b}', { a: fmtDM(x.from), b: fmtDM(x.to) }) : t('depuis le {d}', { d: fmtShort(x.from) })}${n.ok ? ` · ${dosesText(n)}` : ''}</li>`; }).join('')}</ul>`;
+  return `<h2>${t('Traitements notés')}</h2><ul>${xs.map((x) => { const n = taken(S.state, x, x.to && x.to < T ? x.to : T); return `<li>${esc(x.name)}${x.dose ? ` (${esc(x.dose)})` : ''}${colon()} ${x.times.map(timeName).join(', ').toLowerCase()}${rhythm(x)}, ${x.to ? t('du {a} au {b}', { a: fmtDM(x.from), b: fmtDM(x.to) }) : t('depuis le {d}', { d: fmtShort(x.from) })}${n.ok ? ` · ${dosesText(n)}` : ''}</li>`; }).join('')}</ul>`;
 }

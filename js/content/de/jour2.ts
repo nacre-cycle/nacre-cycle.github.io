@@ -57,7 +57,7 @@ export default {
       [`Verdauung im Schongang`, `Die Hormone verlangsamen die Verdauung. Blähungen und Verstopfung sind deshalb sehr häufig. Ballaststoffe, Wasser und Gehen können helfen.`, 'preghealth'],
       [`Übelkeit zu jeder Stunde`, `Man spricht von Morgenübelkeit, aber sie kommt auch abends oder nachts. Wenn du seit 24 Stunden nichts bei dir behältst, ruf noch am selben Tag an.`, 'nausea'],
       [`Es zieht an den Seiten`, `Der Bauch wächst und seine Bänder dehnen sich, manchmal mit kurzen, stechenden Schmerzen. Bei starken Schmerzen oder einer Blutung hol dir sofort Rat.`, 'preghealth'],
-      [`Ein Bauch, der hart wird`, `Übungswehen sind unregelmäßig und vergehen oft in Ruhe. Wenn sie vor der 37. Woche regelmäßig oder schmerzhaft sind, ruf sofort in der Geburtsklinik an.`, 'birthsigns'],
+      [`Ein Bauch, der hart wird`, `Übungswehen sind unregelmäßig und vergehen oft in Ruhe. Wenn sie vor 37 vollendeten Wochen regelmäßig oder schmerzhaft sind, ruf sofort in der Geburtsklinik an.`, 'birthsigns'],
       [`Alles dreht sich`, `Schnelles Aufstehen kann schwindlig machen. Setz dich erst auf, steh dann auf. Wenn es oft vorkommt, sag es in deiner Praxis oder deiner Hebamme.`, 'preghealth'],
     ],
     postpartum: [

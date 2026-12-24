@@ -107,3 +107,5 @@ export const fmtTime = (ms: number) => fmt({ hour: '2-digit', minute: '2-digit' 
 export const fmtStamp = (ms: number) => er(fmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(ms)));
 export const fmtTemp = (n: number) => num(2).format(n);
 export const fmtNum = (n: number) => num(1).format(n);
+/** Les deux-points, avec l'espace d'avant en français seulement (« Contraception : pilule », « Contraception: pill »). */
+export const colon = () => (getLang() === 'fr' ? '\u00a0:' : ':');

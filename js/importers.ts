@@ -6,14 +6,14 @@ import { FLOW_RANK, type Day, type Flow } from './model.ts';
 import { DRIP, floText, knownFormat, toDay } from './formats.ts';
 import { csvRecords, isNacreCsv, readNacreCsv } from './csv.ts';
 
-export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number; /** Dates lues dans l'autre ordre (jour/mois), quand le fichier ne permet pas de trancher. */ alt?: ImportResult; sample?: string; mf?: boolean; /** Jours écartés (dates futures ou impossibles). */ lost?: number }
+export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number; /** Dates lues dans l'autre ordre (jour/mois), quand le fichier ne permet pas de trancher. */ alt?: ImportResult; sample?: string; mf?: boolean; /** Jours écartés (dates futures ou impossibles). */ lost?: number; /** Valeurs de flux que Nacre ne comprend pas : montrées avant d'importer. */ unread?: string[] }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /** Lit une date ; toujours vérifiée (une date qui n'existe pas est ignorée). Les heures UTC sont ramenées à l'heure locale. */
 export const toDate = (v: unknown): string | null => {
   if (typeof v !== 'string' && typeof v !== 'number') return null;
-  const s = String(v).trim();
+  const s = String(v).trim().replace(/^(\d{1,2}[./]\d{1,2}[./])(\d{2})(?=$|[ T,])/, (m, a, b) => (yearFirst ? m : a + '20' + b)); // « 8/12/26 » ; avec des tirets, l'année peut être devant : on n'invente pas
   let out: string | null = null;
   // 0.70.38 : « 2026-04-01T00:00:00Z » (Flo, Apple…) = une date de calendrier écrite à minuit UTC, pas un instant :
   // la convertir à l'heure locale la ferait tomber la veille dans les Amériques.
@@ -40,7 +40,13 @@ export const toDate = (v: unknown): string | null => {
 /** L'ordre jour/mois se décide une fois pour tout le fichier (0.90) : ligne par ligne, « 03/10, 03/11, 03/13 » donnait trois mois différents.
  * Un nombre au-dessus de 12 tranche ; sinon on propose l'ordre où les dates se suivent de plus près, et l'app demande (`sure: false`). */
 let monthFirst = false;
-const SLASH = /^\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?!\d)/;
+/** « 26/12/08, 26/12/09, 26/12/10 » : l'année est devant. On ne lit pas plutôt que d'inventer des règles de 2008. */
+let yearFirst = false;
+const yearsFront = (v: string[]): boolean => {
+  const two = v.map((x) => /^\s*(\d{2})[./]\d{1,2}[./](\d{2})(?=$|[ T,])/.exec(x)).filter((m): m is RegExpExecArray => !!m), yy = new Date().getFullYear() % 100;
+  return two.length > 1 && two.every((m) => +m[1] <= yy + 1 && +m[1] > yy - 15) && new Set(two.map((m) => m[2])).size > new Set(two.map((m) => m[1])).size && two.some((m) => +m[2] < yy - 15 || +m[2] > yy);
+};
+const SLASH = /^\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/;
 export function dateOrder(values: string[]): { monthFirst: boolean; sure: boolean; sample: string } {
   const all = values.map((v) => SLASH.exec(v)).filter((m): m is RegExpExecArray => !!m).slice(0, 5000);
   const nums = all.map((m) => [+m[1], +m[2], +m[3]]);
@@ -74,7 +80,9 @@ export function toFlow(v: unknown, dripScale = false): Flow | null {
   if (/^(none|no|non|aucun|false|0)$|\bno flow\b|\bnone\b|pas de|\b(no|not|without|kein\w*|sin|sem|senza|sans)\s+([^\s,.;]+\s+)?(bleed|period|flow|menstru|blut|sangr|règle|regla)/.test(s)) return null;
   if (/spot|traces?|manchad|escape|schmier|macchi/.test(s)) return 'spotting';
   if (/(very|super|très|tres|muy|muito|sehr|molto)[ _-]?(light|léger|leger|faible|ligero|escaso|leve|leicht|schwach|scarso|leggero|légère|legere|leggera|ligera|escasa|scarsa)/.test(s) || /^(?:peu|poco|pouco|wenig|little|not very|nicht sehr|pas très|non molto|no muy)\b/.test(s)) return 'light';
+  if (/^(?:very|muy|très|tres|sehr|molto|muito|ganz|un)?[ _-]*(?:little|peu|poc[oa]s?|pouc[oa]s?|wenig|floj[oa]|escas[oa]|frac[oa]|debole|scars[oa]|quite light)(?![a-zà-ÿ])/.test(s)) return 'light';
   if (/very|super|xheavy|très|^tres |^muy |^muito |^sehr |^molto |h[eé]morrag/.test(s)) return 'xheavy';
+  if (/^(?:mucha?s?|much[oa]|a lot|lots|beaucoup|viel|muit[oa]|molt[oa]|tant[oa]|fort)$/.test(s)) return 'heavy';
   if (/heavy|abond|strong|^forte?s?$|\bforte?s?\b|abundant|intens|fuerte|stark|abbondant/.test(s)) return 'heavy';
   if (/medium|moder|moyen|normal|\bm[eé]di[oa]\b|mittel|\bregular\b/.test(s)) return 'medium';
   if (/light|léger|leger|\blow\b|weak|faible|liger|escas|\bleve\b|fraco|leicht|schwach|scars/.test(s)) return 'light';
@@ -127,7 +135,16 @@ function parseCsv(text: string): ImportResult {
   const iPain = head.findIndex((h) => /^pain/.test(h));
   const iSym = head.findIndex((h) => /^(?:symptom|sympt[oô]m|s[ií]ntoma|sintom)/.test(h));
   const drip = head.some((h) => h.startsWith('bleeding.'));
-  const days: Record<string, Day> = {};
+  const days: Record<string, Day> = {}, unread = new Set<string>();
+  // Un tableau de débuts et de fins (« Inicio regla ; Fin regla ») : une ligne par règles.
+  const iFrom = col(/^(?:date (?:de |du |d'))?(?:d[eé]but|start|inicio|in[ií]cio|beginn|inizio|from|de)\b|^(?:date )?(?:de |du |d')?(?:period|periode|r[eè]gles|regla|menstrua|menstru|mestrua|blutung|bleeding|sangrado|saignement|cycle|ciclo|zyklus)[a-zà-ÿ]*[ _-]?(?:start|beginn|d[eé]but|in[ií]cio|inizio)/), iTo = col(/^(?:date (?:de |du |d'))?(?:fin|end|ende|fine|fim|to|bis)\b|^(?:date )?(?:de |du |d')?(?:period|periode|r[eè]gles|regla|menstrua|menstru|mestrua|blutung|bleeding|sangrado|saignement|cycle|ciclo|zyklus)[a-zà-ÿ]*[ _-]?(?:end|fin|fim)/);
+  const says = head.join(' '), ends = [iFrom, iTo].map((k) => head[k] || '').join(' '), other = /billing|invoice|pay|class|school|sleep|trial|trip|holiday|factur|rechnung|fattur|sommeil|sue[nñ]o|schlaf|sonno|sono|cours|clase|aula/.test(ends) || head.some((x) => /^(?:invoice|billing|amount|price|factur|montant|importe|rechnung|betrag|fattur|importo|fatura)/.test(x));
+  const perCols = /(?<![a-zà-ÿ])(?:r[eè]gles?|menstru|regla|blutung|mestrua|sangrad|saignement|bleed)/.test(says) || (!other && /(?<![a-zà-ÿ])(?:period|periode)/.test(ends)), cycCols = !other && /(?<![a-zà-ÿ])(?:cycles?|ciclos?|zyklus|cicli)(?![a-zà-ÿ])/.test(ends);
+  // Un agenda, un traitement, un sommeil ont aussi un début et une fin : il faut un mot de règles ou de cycle dans les titres.
+  if (iFrom >= 0 && (perCols || cycCols) && (iFlow < 0 || iFlow === iFrom || iFlow === iTo) && (iDate < 0 || iDate === iFrom || iDate === iTo)) {
+    for (const c of rows.slice(1)) { const a = toDate(c[iFrom]), b = iTo >= 0 ? toDate(c[iTo]) : null; if (!a) continue; const gap = b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : 0, n = gap > 0 && gap <= (perCols ? 14 : 10) ? gap : 0 /* du début à la fin d'un cycle entier : seul le premier jour est un jour de règles ; dix jours ou moins, ce sont les règles */; for (let i = 0; i <= n; i++) put(days, new Date(Date.parse(a) + i * 864e5).toISOString().slice(0, 10), { flow: 'medium' }); }
+    if (Object.keys(days).length) return summary('csv', days);
+  }
   for (const c of rows.slice(1)) {
     const d = toDate(c[iDate]);
     if (!d) continue;
@@ -135,6 +152,7 @@ function parseCsv(text: string): ImportResult {
     const yes = (i: number) => i >= 0 && /^(true|vrai|wahr|1)$/i.test(c[i] || ''); // un tableur réécrit parfois « TRUE »
     if (iFlow >= 0 && c[iFlow] !== '') {
       const f = toFlow(c[iFlow], drip);
+      if (!f && !/^(?:0|-|–|none|no|non|aucun|false|nada|ning|kein|nessun|nenhum)/i.test(c[iFlow])) unread.add(c[iFlow].slice(0, 20));
       if (f) patch.flow = yes(iNoFlow) ? 'spotting' : f; // drip : saignement exclu du cycle = traces de sang
     }
     if (iTemp >= 0 && c[iTemp]) {
@@ -156,7 +174,8 @@ function parseCsv(text: string): ImportResult {
       if (s.length) put(days, d, { sym: s });
     }
   }
-  return summary(drip ? 'drip' : 'csv', days);
+  const res = summary(drip ? 'drip' : 'csv', days); if (unread.size) res.unread = [...unread].slice(0, 6);
+  return res;
 }
 
 /* ---------- JSON (Clue, Flo et générique) ---------- */
@@ -233,13 +252,13 @@ export function summary(source: ImportResult['source'], days: Record<string, Day
 export const parseImport = (text: string, name = ''): ImportResult => parseMany([{ name, text }]);
 /** Un ou plusieurs fichiers (ZIP) lus avec le MÊME ordre jour/mois. Lève l'erreur du fichier s'il est seul. */
 export function parseMany(files: { name: string; text: string }[]): ImportResult {
-  const fs = files.map((f) => ({ name: f.name, t: f.text.replace(/^\uFEFF/, '').trim() })), o = dateOrder(fs.flatMap((f) => dateValues(f.t)));
+  const fs = files.map((f) => ({ name: f.name, t: f.text.replace(/^\uFEFF/, '').trim() })), vals = fs.flatMap((f) => dateValues(f.t)), o = dateOrder(vals), front = yearsFront(vals);
   const read = (mf: boolean): ImportResult => {
-    monthFirst = mf;
+    monthFirst = mf; yearFirst = front;
     try {
       if (fs.length === 1) return parseText(fs[0].t, fs[0].name);
       return joinResults(fs.flatMap((f) => { try { return [parseText(f.t, f.name)]; } catch { return []; } })) || summary('unknown', {});
-    } finally { monthFirst = false; }
+    } finally { monthFirst = yearFirst = false; }
   };
   const r = read(o.monthFirst);
   if (o.sure) return r;
@@ -250,13 +269,15 @@ export function parseMany(files: { name: string; text: string }[]): ImportResult
   return { ...r, mf: o.monthFirst, alt: { ...alt, mf: !o.monthFirst }, sample: o.sample };
 }
 /** Ce que veut dire une date ambiguë, dans un ordre ou dans l'autre. */
-export const orderDay = (sample: string, mf: boolean) => { const m = SLASH.exec(sample)!; return `${m[3]}-${pad(+m[mf ? 1 : 2])}-${pad(+m[mf ? 2 : 1])}`; };
+export const orderDay = (sample: string, mf: boolean) => { const m = SLASH.exec(sample)!; return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${pad(+m[mf ? 1 : 2])}-${pad(+m[mf ? 2 : 1])}`; };
 /** Les dates du fichier (jamais les notes) : colonne de date d'un tableau, ou valeurs entières d'un JSON. */
 function dateValues(t: string): string[] {
   if (t.startsWith('{') || t.startsWith('[')) return [...t.matchAll(/"(\d{1,2}[./-]\d{1,2}[./-]\d{4}[^"]{0,16})"/g)].map((m) => m[1]);
   const first = t.split(/\r?\n/, 1)[0], n = (c: string) => first.split(c).length, sep = n('\t') > Math.max(n(';'), n(',')) ? '\t' : n(';') > n(',') ? ';' : ',';
   const rows = csvRecords(t, sep), h = (rows[0] || []).map((x) => x.trim().toLowerCase());
-  const k = h.findIndex((x) => /^(date|day|jour)$/.test(x)) >= 0 ? h.findIndex((x) => /^(date|day|jour)$/.test(x)) : h.findIndex((x) => /date|day/.test(x));
+  let k = h.findIndex((x) => /^(date|day|jour)$/.test(x)) >= 0 ? h.findIndex((x) => /^(date|day|jour)$/.test(x)) : h.findIndex((x) => /date|day/.test(x));
+  if (k < 0) k = h.findIndex((x) => /^(?:fecha|datum|data|giorno|tag|dia|día|d[eé]but|start|inicio|in[ií]cio|beginn|inizio)(?![a-z])/.test(x));
+  if (k < 0) k = h.findIndex((x) => /start|beginn|d[eé]but|in[ií]cio|inizio/.test(x));
   return k < 0 ? [] : rows.slice(1).map((r) => r[k] || '');
 }
 function parseText(t: string, name: string): ImportResult {
@@ -330,5 +351,5 @@ export function joinResults(rs: ImportResult[]): ImportResult | null {
   if (!ok.length) return null;
   const days: Record<string, Day> = {};
   for (const r of ok) for (const d in r.days) put(days, d, { ...r.days[d] });
-  return { ...summary(ok[0].source, days), lost: ok.reduce((n, r) => n + (r.lost || 0), 0) };
+  return { ...summary(ok[0].source, days), lost: ok.reduce((n, r) => n + (r.lost || 0), 0), ...(ok.some((r) => r.unread) ? { unread: ok.flatMap((r) => r.unread || []).slice(0, 6) } : {}) };
 }

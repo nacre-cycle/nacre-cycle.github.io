@@ -98,7 +98,7 @@ ok(/^\d+\.\d+\.\d+$/.test(APP_VERSION), 'version x.y.z');
 {
   const { s, last } = make([22, 45, 30, 60, 25, 50]);
   const a = analyze(s, addDays(last, 3));
-  ok(a.half >= 10 && a.half <= 14, 'cycles très variables : fourchette large, plafonnée à ± 14');
+  ok(a.half >= 10 && a.half <= 22, 'cycles très variables : fourchette large, plafonnée à ± 22 (0.115)');
   ok(a.wide, 'cycles très variables signalés');
   eq(a.confidence, 'low', 'confiance faible');
   eq(a.fertile, null, 'fenêtre fertile masquée si cycles très variables');

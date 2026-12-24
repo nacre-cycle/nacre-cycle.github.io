@@ -4,7 +4,7 @@ import { addDays, diff, today } from './core.ts';
 import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 
-export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number> }
+export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number>; more?: string }
 
 export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15'];
 
@@ -78,7 +78,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
         : 'Tes deux derniers cycles ont duré moins de 21 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
     }
     if (!peri && last2.length === 2 && last2.every((c) => c.length > long)) {
-      if (!afterBirth(s, a)) out.push({ id: 'A2', key: keyLast, title: 'Cycles longs', text: teen
+      if (!afterBirth(s, a) && !p.irregular && !(Array.isArray(s.settings.health) && s.settings.health.includes('pcos'))) out.push({ id: 'A2', key: keyLast, title: 'Cycles longs', text: teen
         ? 'Tes deux derniers cycles ont duré plus de 45 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.'
         : 'Tes deux derniers cycles ont duré plus de 35 jours. Ça arrive, mais si ça continue, parles-en à un ou une professionnelle de santé.' });
     }
@@ -121,6 +121,8 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     if (long || (w2 && (w2.f === 3 || w2.p))) out.push({ id: 'A15', key: w2 && (w2.f === 3 || w2.p) ? w2.key : run!.start + ':long', urgent: true, title: 'Saignement ou douleur après la grossesse', text: 'Appelle le 15 ou le 112 si tu remplis une serviette en moins d\'une heure, si la douleur est forte, si tu as mal au bout de l\'épaule, un malaise, de la fièvre ou des pertes qui sentent mauvais. Après une IVG, suis d\'abord les consignes écrites qu\'on t\'a remises. Sinon, contacte aujourd\'hui l\'équipe qui te suit.', link: 'emergency' });
   }
 
+  // Le stérilet au cuivre rend souvent les règles plus longues et plus abondantes : la première chose à dire, et à ne pas régler sans aide.
+  const cu = p.contra === 'copper' ? 'Ton stérilet au cuivre peut rendre les règles plus longues et plus abondantes. Dis-le en consultation, et ne le retire pas toi-même.' : undefined;
   // Règles longues : les dernières règles terminées.
   const done = a.periods.filter((x) => diff(x.end, a.today) >= 2);
   const lastDone = done[done.length - 1];
@@ -130,20 +132,22 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.run > (suppressed ? 14 : maxLen);
   if (going && !early && a.kind !== 'postpartum') out.unshift({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.run, m: maxLen } });
   if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.run > maxLen && diff(lastDone.end, a.today) <= 40) {
-    out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', text: teen
-      ? 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.'
-      : 'Tes règles ont duré plus de 7 jours. Si ça se répète, c\'est une bonne idée d\'en parler à un ou une professionnelle de santé.' });
+    // Combien de fois de suite ? « Si ça se répète » n'a plus de sens quand ça s'est déjà répété.
+    let n = 0; for (let k = done.length - 1; k >= 0 && done[k].run > maxLen && k >= done.length - 6; k--) n++;
+    out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', link: 'heavy', p: { n: n >= 2 ? n : lastDone.run }, more: cu, text: n >= 2
+      ? 'Tes {n} dernières règles terminées ont duré plus de 7 jours. Prends rendez-vous : on cherche la cause, et il existe des solutions.'
+      : 'Tes dernières règles terminées ont duré {n} jours. Au-delà de 7 jours, et si ça se répète, parles-en à un ou une professionnelle de santé.' });
   }
 
   // Flux très abondant : 2 jours ou plus dans les mêmes règles (les plus récentes).
   const lastP = a.periods[a.periods.length - 1];
   if (!early && a.kind !== 'postpartum' && !out.some((x) => x.id === 'A11') && lastP && diff(lastP.end, a.today) <= 40 && lastP.days.filter((d) => s.days[d]?.flow === 'xheavy').length >= 2) {
-    out.push({ id: 'A5', key: lastP.start, title: 'Flux très abondant', text: 'Tes règles ont l\'air très abondantes. Un flux abondant peut fatiguer (manque de fer). Ça vaut le coup d\'en parler à un ou une professionnelle de santé.', link: 'heavy' });
+    out.push({ id: 'A5', key: lastP.start, title: 'Flux très abondant', more: cu, text: 'Tes règles ont l\'air très abondantes. Un flux abondant peut fatiguer (manque de fer). Ça vaut le coup d\'en parler à un ou une professionnelle de santé.', link: 'heavy' });
   }
 
   // Retard : fin de la fourchette + 5 jours.
   // Avant 18 ans, les cycles varient beaucoup les premières années : l'accueil le dit déjà, l'alerte attend 3 mois (A7).
-  if (a.kind === 'normal' && !pp && !peri && !teen && !afterBirth(s, a) && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
+  if (a.kind === 'normal' && !pp && !peri && !teen && !horm && !afterBirth(s, a) && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
     out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 

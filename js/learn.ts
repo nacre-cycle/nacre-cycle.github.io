@@ -2,7 +2,7 @@
 import { S, on, onInput, sheetView, commit, render, replaceSheet, toast } from './app.ts';
 import { esc, parse, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtShort } from './i18n.ts';
+import { t, tn, fmtShort, colon } from './i18n.ts';
 import { content, mdLine, srcHtml as srcs } from './content.ts';
 import { articleTitle } from './library.ts';
 
@@ -45,7 +45,7 @@ sheetView('words', (sh) => {
   let last = '';
   return `<h2>${t('Lexique')}</h2><p class="muted">${t('Les mots du cycle et de la consultation, expliqués simplement.')}</p>
     <input class="field" type="search" id="wd-q" autocomplete="off" aria-label="${t('Chercher un mot')}" placeholder="${t('Chercher un mot')}" value="${esc(sh.q || '')}" data-in="wd-q">
-    ${n ? `<p class="sr" data-say>${tn(xs.length, '{n} résultat', '{n} résultats')}</p>` : ''}${xs.length ? `<dl class="wds">${xs.map((x) => { const l = flat(x.w)[0].toUpperCase(), h = l !== last ? `<div class="wd-l" aria-hidden="true">${l}</div>` : ''; last = l; return `${h}<div><dt>${esc(x.w)}</dt><dd>${mdLine(x.d)}${x.art && articleTitle(x.art) ? ` <button class="link" data-a="art-open" data-page="${x.art}" aria-label="${t('En savoir plus')} : ${esc(x.w)}">${t('En savoir plus')}</button>` : ''}</dd></div>`; }).join('')}</dl>` : `<p class="muted">${t('Aucun mot ne correspond.')}</p>`}${srcs('lexique')}`;
+    ${n ? `<p class="sr" data-say>${tn(xs.length, '{n} résultat', '{n} résultats')}</p>` : ''}${xs.length ? `<dl class="wds">${xs.map((x) => { const l = flat(x.w)[0].toUpperCase(), h = l !== last ? `<div class="wd-l" aria-hidden="true">${l}</div>` : ''; last = l; return `${h}<div><dt>${esc(x.w)}</dt><dd>${mdLine(x.d)}${x.art && articleTitle(x.art) ? ` <button class="link" data-a="art-open" data-page="${x.art}" aria-label="${t('En savoir plus')}${colon()} ${esc(x.w)}">${t('En savoir plus')}</button>` : ''}</dd></div>`; }).join('')}</dl>` : `<p class="muted">${t('Aucun mot ne correspond.')}</p>`}${srcs('lexique')}`;
 });
 onInput('wd-q', (el) => { top().q = (el as HTMLInputElement).value; render(); });
 

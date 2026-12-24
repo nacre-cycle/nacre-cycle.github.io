@@ -1,7 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { installed } from './install.ts';
 import { condName, conds, healthCards } from './health.ts';
-import { stats } from './cycles.ts';
+import { stats, getAge } from './cycles.ts';
 import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
@@ -9,7 +9,7 @@ import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtStamp } from './i18n.ts';
+import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtStamp, colon } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -131,7 +131,8 @@ screen('settings', () => {
     ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
     ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
     ${prot ? li('key', t('Faux code'), store.hasDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
-    ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas de logo, textes neutres'), 'set-discreet', st.discreet)}
+    ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'set-discreet', st.discreet)}
+    ${st.discreet ? liSw('note', t('Page de garde'), t('À l\'ouverture, rien que « Carnet » : un appui montre la suite'), 'set-cover', !!st.cover) : ''}
     ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
     ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}
   </section>
@@ -183,7 +184,8 @@ on('check-update', async (el) => {
   toast(r === 'offline' ? t('Pas de connexion : réessaie plus tard.') : t('Nacre est à jour (version {v}).', { v: APP_VERSION }));
 });
 on('set-fertile', () => commit((s) => { s.settings.fertile = !s.settings.fertile; }));
-on('set-discreet', () => commit((s) => { s.settings.discreet = !s.settings.discreet; }));
+on('set-discreet', () => commit((s) => { s.settings.discreet = !s.settings.discreet; if (s.settings.discreet && s.settings.cover === undefined) s.settings.cover = true; }));
+on('set-cover', () => commit((s) => { s.settings.cover = !s.settings.cover; }));
 on('set-theme', (el) => commit((s) => { s.settings.theme = el.dataset.v as any; }));
 onInput('set-lang', (el) => commit((s) => { s.settings.lang = (el as HTMLSelectElement).value; }));
 
@@ -273,7 +275,7 @@ onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputEle
 export const CONTRAS: Contra[] = ['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'];
 export function contraBody(prefix: string, c: Contra, regimen?: string, packStart?: string) {
   const reg = ['pill', 'ring', 'patch'].includes(c)
-    ? `<h3>${t('Comment tu la prends')}</h3><div class="chips">${(c === 'pill' ? ['21_7', '24_4', 'cont'] : ['21_7', 'cont']).map((r) => `<button class="chip" data-a="${prefix}-reg" data-v="${r}" aria-pressed="${(regimen || '21_7') === r}">${regimenLabel(r)}</button>`).join('')}</div>
+    ? `<h3>${c === 'pill' ? t('Comment tu la prends') : t('Comment tu l\'utilises')}</h3><div class="chips">${(c === 'pill' ? ['21_7', '24_4', 'cont'] : ['21_7', 'cont']).map((r) => `<button class="chip" data-a="${prefix}-reg" data-v="${r}" aria-pressed="${(regimen || '21_7') === r}">${regimenLabel(r)}</button>`).join('')}</div>
        ${(regimen || '21_7') !== 'cont' ? `<label class="lab" for="${prefix}-pack">${c === 'pill' ? t('Premier jour de ta plaquette actuelle') : t('Premier jour du cycle actuel (pose)')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">` : ''}`
     : '';
   // Dates de rappel : seulement dans les réglages (pas pendant le premier lancement).
@@ -288,7 +290,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   // Œstrogènes après une naissance : 6 semaines, et 6 mois en allaitant (les mêmes repères que l'article et « Dis-le »).
   const q: any = prefix === 'ob' ? (S.ob.draft.mode === 'postpartum' ? S.ob.draft : null) : S.state?.profile, age = q?.birth ? diff(q.birth, today()) : -1, gone = !!q?.loss;
   const estro = !['pill', 'ring', 'patch'].includes(c) || age < 0 ? '' : gone ? (age < 42 ? `<section class="card glass alert info" style="margin-top:12px"><p class="small" style="margin:0">${t('Après un accouchement, les contraceptions avec œstrogènes (certaines pilules, l\'anneau, le patch) attendent en général 6 semaines. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.')}</p></section>` : '') : age < 42 || (q!.breastfeeding && age < 183) ? `<section class="card glass alert info" style="margin-top:12px"><b>${t('Après une naissance')}</b><p class="small" style="margin:4px 0 0">${c === 'pill' ? t('Les pilules avec œstrogènes attendent en général 6 semaines, et 6 mois si tu allaites. Celles sans œstrogènes conviennent souvent plus tôt. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.') : t('L\'anneau et le patch contiennent des œstrogènes : en général, ils attendent 6 semaines, et 6 mois si tu allaites. Vérifie avec ta sage-femme ou ton médecin.')}</p></section>` : '';
-  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${estro}${reg}${dates}`;
+  return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${c === 'patch' && ((getAge(S.state, today()) ?? (S.ob.draft.birthYear ? Number(today().slice(0, 4)) - Number(S.ob.draft.birthYear) : 0)) >= 40 || S.state?.profile.mode === 'perimenopause' || S.ob.draft.mode === 'perimenopause') ? `<section class="card glass alert info" style="margin-top:12px"><p class="small" style="margin:0">${t('Patch de la ménopause ? Ce n\'est pas une contraception : choisis « Aucune », et ajoute-le dans « Mes traitements ».')}</p></section>` : ''}${estro}${reg}${dates}`;
 }
 sheetView('contra', () => {
   const p = S.state.profile;
@@ -349,10 +351,11 @@ sheetView('durations', () => {
   const p = S.state.profile;
   return `<h2>${t('Durées habituelles')}</h2><p class="muted">${t('Utilisées tant que Nacre n\'a pas assez de cycles notés. Ensuite, ce sont tes vrais cycles qui comptent.')}</p>
   <h3>${t('Durée du cycle')}</h3>
-  <div class="stepper"><button class="glass" data-a="du" data-f="cycleLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${p.cycleLen || '–'}</output><button class="glass" data-a="du" data-f="cycleLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+  <div class="stepper"><button class="glass" data-a="du" data-f="cycleLen" data-d="-1" aria-label="${t('Durée du cycle')}${colon()} ${t('Moins')}">−</button><output>${p.cycleLen || '–'}</output><button class="glass" data-a="du" data-f="cycleLen" data-d="1" aria-label="${t('Durée du cycle')}${colon()} ${t('Plus')}">+</button></div>
   <div class="chips" style="justify-content:center"><button class="chip" data-a="du-unknown" aria-pressed="${!p.cycleLen && !p.variable}">${t('Je ne sais pas')}</button><button class="chip" data-a="du-var" aria-pressed="${!!p.variable}">${t('Très variable')}</button></div>
   <h3>${t('Durée des règles')}</h3>
-  <div class="stepper"><button class="glass" data-a="du" data-f="periodLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${p.periodLen || '–'}</output><button class="glass" data-a="du" data-f="periodLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+  <div class="stepper"><button class="glass" data-a="du" data-f="periodLen" data-d="-1" aria-label="${t('Durée des règles')}${colon()} ${t('Moins')}">−</button><output>${p.periodLen || '–'}</output><button class="glass" data-a="du" data-f="periodLen" data-d="1" aria-label="${t('Durée des règles')}${colon()} ${t('Plus')}">+</button></div>
+  <p class="sr" data-say>${p.cycleLen ? `${t('Durée du cycle')}${colon()} ${tn(p.cycleLen, '{n} jour', '{n} jours')}.` : ''} ${p.periodLen ? `${t('Durée des règles')}${colon()} ${tn(p.periodLen, '{n} jour', '{n} jours')}.` : ''}</p>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('du', (el) => commit((s) => {

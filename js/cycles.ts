@@ -112,7 +112,7 @@ export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [
   const few = own.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...lens)) : 0;
   for (const c of cs) {
     // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
-    c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || c.length > 1.7 * med || (own.length < 3 && (c.length > 120 || (few > 0 && c.length > 1.7 * few))));
+    c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || (c.length > 1.7 * med && !(peri && c.length <= 180)) || (own.length < 3 && (c.length > (peri ? 180 : 120) || (few > 0 && c.length > 1.7 * few && !(peri && c.length <= 180)))));
     c.excluded = near(excluded, c.start); // le début a pu être corrigé d'un jour ou deux
   }
   return cs;
@@ -126,6 +126,10 @@ export const isTeen = (s: State, today: string) => {
 export const getAge = age;
 /** L'année qui suit une naissance, tant qu'on allaite ou avant trois cycles complets : les cycles se remettent en place, un « retard » n'y a pas le même sens. */
 export const afterBirth = (s: State, a: Analysis) => { const b = s.profile.birth, n = b ? diff(b, a.today) : -1; return n >= 0 && n <= 365 && a.kind === 'normal' && (!!s.profile.breastfeeding || a.cycles.filter((c) => c.start > b!).length < 3); };
+/** Le dernier jour où un saignement est noté, traces comprises. */
+export const lastBleed = (s: State, T: string): string | null => Object.keys(s.days).filter((d) => d <= T && s.days[d].flow).sort().pop() || null;
+/** Écart entre les cycles, sans se laisser impressionner par un seul long cycle quand il y en a cinq ou plus. */
+const spreadOf = (xs: number[]) => { if (xs.length < 3) return 0; const o = [...xs].sort((x, y) => x - y); if (o.length >= 5) o.pop(); return o[o.length - 1] - o[0]; };
 /** Un comprimé à prendre aujourd'hui : plaquette commencée, et pas dans sa pause. */
 export const pillDue = (p: State['profile'], T: string) => !!p.packStart && p.packStart <= T && (!p.regimen || p.regimen === 'cont' || (diff(p.packStart, T) % 28) + 1 <= (p.regimen === '24_4' ? 24 : 21));
 /** Premières années ou retour après une naissance. */
@@ -355,11 +359,14 @@ function compute(s: State, today: string): Analysis {
   // Durée retenue et fourchette (0.71, js/predict.ts) : une probabilité par jour, la plus petite fourchette qui en contient 75 %.
   const lengths = used.map((c) => c.length);
   const loose = p.variable || p.irregular;
+  // Cycles vraiment irréguliers, déclarés ou vécus (deux semaines d'écart ou plus sur les derniers) : le repère de 29 jours pèse peu, et la fourchette va jusqu'au plus long cycle récent.
+  // Sinon, une personne qui a des cycles de 35 à 75 jours est « en retard » à presque chacun (essai d'usage, 0.115).
+  const recent = lengths.slice(-6), pcos = !!p.irregular || (Array.isArray(s.settings.health) && s.settings.health.includes('pcos') && !p.cycleLen && recent.length < 3), uneven = !!loose || pcos || spreadOf(recent) >= 14 || (recent.length > 0 && recent.length < 3 && !p.cycleLen && Math.min(...recent) >= 38);
   a.basis = lengths.length >= 2 ? 'history' : p.cycleLen ? 'declared' : 'default';
-  const prior: Prior = { mean: p.cycleLen || 29, tau: p.cycleLen ? 2.5 : 3.5, sd: p.mode === 'hormone' ? 7 : loose || (lengths.length < 3 && (p.mode === 'perimenopause' || isTeen(s, today))) ? 5 : 2.8 }; // premières années et périménopause : peu de cycles notés, la fourchette reste large
+  const prior: Prior = { mean: p.cycleLen || (pcos ? 36 : 29) /* SOPK ou autre : des cycles souvent plus longs que la moyenne */, tau: uneven ? 10 : p.cycleLen ? 2.5 : 3.5, sd: p.mode === 'hormone' ? 7 : pcos ? 9 : loose || (lengths.length < 3 && (p.mode === 'perimenopause' || isTeen(s, today))) ? 5 : 2.8 }; // premières années et périménopause : peu de cycles notés, la fourchette reste large
   const f0 = fit(lengths, prior);
   a.mean = lengths.length || p.cycleLen ? f0.mean : 28;
-  if (a.basis === 'default' && !lengths.length) prior.mean = 28;
+  if (a.basis === 'default' && !lengths.length && !pcos) prior.mean = 28;
   a.sd1 = f0.sd;
   a.sdMean = Math.sqrt(Math.max(0, f0.pred ** 2 - f0.sd ** 2));
   const base = lengthDist(lengths, prior);
@@ -395,7 +402,11 @@ function compute(s: State, today: string): Analysis {
   if (p.mode === 'hormone' && width(w) < 14) w = { from: a.len - 7, to: a.len + 7, p: 1 };
   // Un seul cycle, et très loin de 28 jours : peut-être des règles non notées. On élargit au lieu d'y croire au jour près.
   if (a.basis === 'default' && lengths.length === 1 && !a.signal && Math.abs(lengths[0] - 28) > 10 && width(w) < 14) w = { from: a.len - 7, to: a.len + 7, p: 1 };
-  if (width(w) > 28) { const c = quantile(dist, 0.5); w = { from: c - 14, to: c + 14, p: COVER }; }
+  const half = uneven ? 22 : 14;
+  if (width(w) > 2 * half) { const c = quantile(dist, 0.5); w = { from: c - half, to: c + half, p: COVER }; }
+  const far = recent.length ? Math.max(...recent) + 14 : 200;
+  if (uneven && !a.signal) w = { ...w, to: Math.min(Math.max(w.from + 56, w.to), Math.max(w.to, lengths.length < 3 ? (pcos ? 60 : 45) : 0, ...recent.map((x) => Math.min(x, 90)))) };
+  if (uneven && !a.signal && w.to > far) w = { ...w, to: Math.max(far, w.from + 10) };
   // Les premières années : la fourchette contient toujours les cycles déjà notés (jusqu'à 60 jours). Sinon, un cycle de 41 jours vécu une fois est annoncé « en retard » la fois d'après.
   if (isTeen(s, today) && (lengths.length < 4 || (age(s, today) ?? 18) < 15)) { const seen = lengths.slice(-6).filter((x) => x <= 60); if (seen.length) w = { ...w, from: Math.min(w.from, ...seen), to: Math.max(w.to, ...seen) }; }
   // Au moins ± 2 jours : aucun cycle n'est réglé au jour près.

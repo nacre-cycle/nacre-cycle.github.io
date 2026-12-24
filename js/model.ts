@@ -105,10 +105,13 @@ export interface Settings {
   ptestOff?: string; // test positif (date) que l'on a dit ne plus être d'actualité
   autolock: number; // secondes (0 = immédiat)
   discreet: boolean;
+  cover?: boolean; // page de garde neutre à l'ouverture (mode discret)
   remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean; strings: boolean; breast: boolean };
   visits?: import('./visits.ts').Visit[]; // Nacre+ : carnet de consultation
   moments?: import('./moments.ts').Moment[]; // Nacre+ : événements à venir
   myRem?: import('./myrem.ts').MyRem[]; // mes rappels personnalisés
+  gest?: string; // dernier geste d'anneau ou de patch confirmé (sa date prévue)
+  gestLate?: string; // anneau ou patch posé en retard (ce jour-là) : préservatif 7 jours
   remDone?: Record<string, string>; // rappels mensuels déjà faits (clé → AAAA-MM)
   yearSeen?: string;
   noticeSeen?: Record<string, string>; // « Nacre a remarqué » : phrase → premier jour où elle a été montrée

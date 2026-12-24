@@ -5,6 +5,26 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.116', [
+    t('Texte agrandi : l\'accueil et les réglages tiennent à l\'écran, même à 175 %. Au lecteur d\'écran, « Dis-le » lit ses réponses et le retour se fait au bon endroit.'),
+    t('L\'import d\'un tableau comprend plus de mots et de dates, et montre ce qu\'il n\'a pas compris avant d\'importer.'),
+  ]],
+  ['0.115', [
+    t('Cycles irréguliers, SOPK, périménopause, testostérone : des prévisions à ton rythme, et bien moins de « retards » annoncés à tort.'),
+    t('« Dis-le » connaît tes traitements, ton anneau et ton stérilet, et ne note plus des règles que tu viens de nier.'),
+  ]],
+  ['0.114', [
+    t('« Dis-le » a 23 réponses de plus : avion ou teinture enceinte, pilule et alcool, frottis, taille de cup, aide du ou de la partenaire…'),
+    t('Une phrase qui raconte ta journée peut simplement rejoindre tes notes, et les lectures proposées parlent vraiment de ton sujet.'),
+  ]],
+  ['0.113', [
+    t('« Dis-le » répond aux questions que tu poses, sans numéros d\'urgence quand rien ne presse. Il comprend « crise », « ça n\'a rien fait », « rappelle-moi ».'),
+    t('Ma douleur liste tes jours forts, le score de flux dit ce qu\'il veut dire, et sous pilule continue on parle de saignements, plus de cycles.'),
+  ]],
+  ['0.112', [
+    t('« Dis-le » répond aux questions de la puberté : poils, seins qui poussent, taille, odeur, tache au collège, piscine.'),
+    t('Mode discret : une page de garde « Carnet » s\'ouvre d\'abord. Un appui montre la suite.'),
+  ]],
   ['0.111', [
     t('Quand une grossesse s\'arrête : à dire en un appui, avec des mots justes et un accompagnement qui suit ton rythme.'),
     t('Après une naissance, à l\'adolescence ou en projet bébé : des conseils de ton moment, et plus de « retard » qui inquiète pour rien.'),

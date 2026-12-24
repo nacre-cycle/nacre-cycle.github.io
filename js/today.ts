@@ -2,7 +2,7 @@
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
-import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth, afterBirth, settling, pillDue } from './cycles.ts';
+import { LOCHIA, getAge, inLochia, isTeen, lastPositive, recentBirth, afterBirth, settling, pillDue, lastBleed } from './cycles.ts';
 import { visitSoon } from './visits.ts';
 import { kitCard } from './kit.ts';
 import { whatsNewCard } from './changelog.ts';
@@ -112,9 +112,10 @@ function mainVisual() {
     return ring(k.inBreak ? `<span class="k">${t('Semaine')}</span>${word(t('de pause'))}<span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${p.contra === 'pill' ? t('Comprimé') : t('Jour')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
   }
   // Sans cycle (contraception continue, traitement hormonal) : jours depuis le dernier saignement, plutôt qu'un « jour 153 du cycle ».
-  if (a.kind === 'suppressed' && a.lastStart && a.cycleDay !== null && a.cycleDay > 60) {
-    const n = diff(a.lastStart, today());
-    return ring(`<span class="n md">${n}</span><span class="k">${tn(n, 'jour sans règles', 'jours sans règles')}</span>`, '');
+  if (a.kind === 'suppressed' && a.lastStart) {
+    if (a.inPeriod && a.periodDay) return ring(`<span class="k">${t('Jour')}</span><span class="n">${a.periodDay}</span><span class="k">${t('de saignement')}</span>`, '');
+    const n = Math.max(0, diff(lastBleed(S.state, today()) || a.lastStart, today()));
+    return ring(`<span class="n md">${n}</span><span class="k">${tn(n, 'jour sans saignement', 'jours sans saignement')}</span>`, '');
   }
   if (a.kind === 'suppressed' && !a.lastStart) {
     return ring(`${word(t('Nacre'))}<span class="k">${t('Note un saignement s\'il arrive')}</span>`, '');
@@ -190,7 +191,7 @@ function nextCard() {
   }
   if (a.paused && a.kind === 'none') return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${a.lossAt === a.paused ? t('Après la fin d\'une grossesse, les règles reviennent souvent en 4 à 8 semaines.') : S.state.profile.contraPrev === 'injection' ? t('Après une injection, le retour des règles peut prendre un an, parfois plus.') : t('Après l\'arrêt d\'une contraception hormonale, le retour des règles peut prendre quelques semaines, parfois quelques mois.')} ${t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.')} ${t('Une grossesse est possible avant leur retour.')}</p></section>`;
   if (a.kind === 'none' || !a.next) {
-    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${t('Ta plaquette')}</p><h3>${t('Quand as-tu commencé ta plaquette actuelle ?')}</h3><input class="field" type="date" id="packStart" aria-label="${t('Quand as-tu commencé ta plaquette actuelle ?')}" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p>${S.state.profile.contra === 'pill' ? `<button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button>` : ''}</section>`;
+    if (a.kind === 'pack') return `<section class="card glass"><p class="eyebrow">${S.state.profile.contra === 'pill' ? t('Ta plaquette') : S.state.profile.contra === 'ring' ? t('Ton anneau') : t('Ton patch')}</p><h3>${S.state.profile.contra === 'pill' ? t('Quand as-tu commencé ta plaquette actuelle ?') : t('Quand l\'as-tu posé ?')}</h3><input class="field" type="date" id="packStart" aria-label="${t('Quand as-tu commencé ta plaquette actuelle ?')}" max="${T}" data-in="pack-start" data-on="change"><p class="small">${t('Ça permet de prévoir ta semaine de pause.')}</p>${S.state.profile.contra === 'pill' ? `<button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('J\'ai oublié ma pilule')}</button>` : ''}</section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p>${emptyState('cycle', t('Pas encore de prévision'), t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.'), false)}</section>`;
   }
   if (a.inPeriod) {
@@ -200,6 +201,11 @@ function nextCard() {
     const odd = visibleAlerts(S.state, a).some((x) => x.id === 'A10'); // plus d'un an sans règles : un saignement, pas « tes règles »
     if (odd) return `<section class="card glass"><p class="eyebrow">${t('Saignement')}</p><h2>${t('Jour {n} de saignement', { n: a.periodDay! })}</h2><p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div></section>`;
     return `<section class="card glass"><p class="eyebrow">${t('Tes règles')}</p><h2>${t('Jour {n} de tes règles', { n: a.periodDay! })}</h2>${ask}<p class="small" style="margin:8px 0">${t('Flux aujourd\'hui')}</p><div class="chips">${chips}</div>${a.upcoming[0] && a.kind === 'normal' && a.next && a.next.from > T ? `<p class="small" style="margin:12px 0 0">${t('Les suivantes : {r}.', { r: fmtRange(a.next.from, a.next.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}</section>`;
+  }
+  // Testostérone : des règles qui s'espacent sont attendues. Ni retard, ni pourcentages.
+  if (a.late > 0 && a.kind === 'normal' && S.state.profile.mode === 'hormone') {
+    const n = a.daysSinceLast!;
+    return `<section class="card glass"><p class="eyebrow">${t('Traitement hormonal')}</p><h2>${tn(n, '{n} jour depuis tes dernières règles', '{n} jours depuis tes dernières règles')}</h2><p class="muted" style="margin:4px 0 8px">${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</p><p class="small" style="margin:0 0 8px">${t('Ce n\'est pas une contraception : si une grossesse est possible, fais un test.')}</p><button class="link" data-a="open" data-sheet="info" data-page="hormone">${t('En savoir plus')}</button></section>`;
   }
   // Premières années, ou retour après une naissance : pas de « retard » en orange ni de dates déjà passées, le nombre de jours et ce qu'il veut dire.
   if (a.late > 0 && a.kind === 'normal' && settling(S.state, a)) {
@@ -251,7 +257,7 @@ function nextCard() {
     <h2>${nextText(a)}</h2>
     <p class="muted" style="margin:2px 0 10px">${when}</p>
     <div class="row between"><span class="small" style="color:var(--ink2);font-weight:550">${confBars(a.confidence)}${confLabel(a.confidence)}</span><button class="link" data-a="open" data-sheet="why">${t('Pourquoi ?')}</button></div>
-    ${phase}${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${afterBirth(S.state, a) ? '' : weekChances(a)}${fert}${modeInfo}
+    ${phase}${young}${wide}${recent}${a.signal ? `<p class="small" style="margin-top:8px">${signalLine(a)}</p>` : ''}${afterBirth(S.state, a) || S.state.profile.mode === 'hormone' ? '' : weekChances(a)}${fert}${modeInfo}
   </section>`;
 }
 
@@ -260,7 +266,7 @@ function alertsHtml() {
   const list = visibleAlerts(S.state, S.a).filter((x) => !(x.id === 'A7' && !x.urgent && periFirst()));
   if (logAlerts(S.state, list)) store.save(S.state);
   return list.map((x) => `<section class="card glass alert ${x.urgent ? 'urgent' : ''}" role="note">
-    <h3 aria-level="2">${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}</p>${x.urgent && (x.link === 'emergency' || x.link === 'afterbirth') ? `<div style="margin-top:10px">${telBtns()}</div>` : ''}
+    <h3 aria-level="2">${t(x.title)}</h3><p class="muted" style="margin:0">${t(x.text, x.p)}${x.more ? ' ' + t(x.more) : ''}</p>${x.urgent && (x.link === 'emergency' || x.link === 'afterbirth') ? `<div style="margin-top:10px">${telBtns()}</div>` : ''}
     <div class="row">${x.link ? `<button class="link" data-a="open" data-sheet="info" data-page="${x.link}">${x.link === 'late' ? t('Causes possibles') : x.link === 'heavy' ? t('En savoir plus') : x.link === 'afterbirth' ? t('Quand appeler ?') : t('Signes d\'urgence')}</button>` : ''}${['A1', 'A2', 'A3', 'A5', 'A8', 'A9'].includes(x.id) ? `<button class="link" data-a="open" data-sheet="report">${t('Préparer le rapport')}</button>` : ''}<button class="link" data-a="alert-close" data-id="${x.id}" data-key="${x.key}" style="color:var(--ink2)">${t('Fermer')}</button></div>
   </section>`).join('');
 }
@@ -284,8 +290,10 @@ function remindersHtml() {
   // Pilule d'hier pas notée : un geste, sans ouvrir la fiche.
   { const Y = addDays(T, -1), p0 = s.profile.packStart; if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && s.profile.contra === 'pill' && a.pack.day >= 2 && a.pack.day - 1 <= a.pack.active && p0 && p0 <= Y && !s.days[Y]?.pill && Object.keys(s.days).some((x) => x < Y && x >= addDays(T, -14) && s.days[x].pill)) out += `<section class="card glass alert info"><b>${t('Et la pilule d\'hier ?')}</b><div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-d="${Y}" data-v="taken">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-d="${Y}" data-v="missed">${t('Oubliée')}</button></div></section>`; }
   // Règles bientôt.
+  // Cycles irréguliers : trois semaines après un rapport noté, un test est fiable, sans attendre la fin d'une fourchette large.
+  const testNow = !!a.lastStart && (a.daysSinceLast ?? 0) >= 30 && Object.keys(s.days).some((d) => d > a.lastStart! && diff(d, T) >= 21 && diff(d, T) <= 45 && s.days[d].sex === 'unprotected') && !Object.keys(s.days).some((d) => diff(d, T) <= 5 && d <= T && s.days[d].ptest);
   // Projet bébé, règles attendues ou en retard : le test se fait maintenant, et se note ici. Reproposé deux jours après un négatif.
-  if (s.profile.mode === 'conception' && a.kind === 'normal' && !a.inPeriod && !a.ptest && a.late >= 1 && a.late <= 30 && ![0, 1].some((n) => s.days[addDays(T, -n)]?.ptest)) out += `<section class="card glass alert info"><b>${t('Tu peux faire un test')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles étaient attendues : un test de grossesse est fiable maintenant. Un résultat négatif trop tôt peut se tromper.')}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button></div></section>`;
+  if (s.profile.mode === 'conception' && a.kind === 'normal' && !a.inPeriod && !a.ptest && (a.late >= 1 || testNow) && a.late <= 30 && ![0, 1].some((n) => s.days[addDays(T, -n)]?.ptest)) out += `<section class="card glass alert info"><b>${t('Tu peux faire un test')}</b><p class="small" style="margin:4px 0 8px">${a.late >= 1 ? t('Tes règles étaient attendues : un test de grossesse est fiable maintenant. Un résultat négatif trop tôt peut se tromper.') : t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button></div></section>`;
   if (s.settings.remind.period && s.profile.mode !== 'conception' && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
     const d = diff(T, a.next.from);
     if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
@@ -323,14 +331,15 @@ screen('today', () => {
   const head = `<header class="top"><h1 class="sr">${t('Aujourd\'hui')}</h1>${s.settings.discreet ? '' : '<span class="pearl" aria-hidden="true"></span>'}<span class="date">${fmtLong(T)}</span><button class="iconbtn glass" data-a="open" data-sheet="say" aria-label="${t('Dis-le à Nacre')}">${icon('search', 20)}</button>${protectedApp ? `<button class="iconbtn glass" data-a="lock-now" aria-label="${t('Verrouiller maintenant')}">${icon('lock', 20)}</button>` : ''}</header>`;
   const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles attendues : {d}', { d: fmtSpan(a.next.from, a.next.to) }) : a.inPeriod && !a.lost && a.next && a.next.from > T ? t('Prochaines règles : {d}', { d: fmtSpan(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: fmtSpan(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
+  const bare = a.kind === 'suppressed' && s.profile.mode !== 'hormone'; // contraception sans cycle : un saignement, pas des règles
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod && !a.ptest
       // Le premier jour, il y a surtout à noter ; la fin passe devant quand elle approche (0.107).
-      ? (a.periodDay! >= Math.max(3, a.periodLen - 1) ? `<button class="btn" data-a="period-end">${t('Mes règles sont finies')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>` : `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="period-end">${t('Mes règles sont finies')}</button>`)
+      ? (a.periodDay! >= Math.max(3, a.periodLen - 1) ? `<button class="btn" data-a="period-end">${bare ? t('Mon saignement est fini') : t('Mes règles sont finies')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>` : `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="period-end">${bare ? t('Mon saignement est fini') : t('Mes règles sont finies')}</button>`)
       : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       // Loin des règles attendues : le geste du jour est de noter sa journée. Le début des règles reste juste dessous, avec une confirmation (0.95).
-      : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('Mes règles ont commencé')}</button>`
-      : `<button class="btn" data-a="go-start">${t('Mes règles ont commencé')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`;
+      : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${bare ? t('J\'ai un saignement') : t('Mes règles ont commencé')}</button>`
+      : `<button class="btn" data-a="go-start">${bare ? t('J\'ai un saignement') : t('Mes règles ont commencé')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
   // Ordre : le cercle, puis l'action principale tout de suite (sans faire défiler), puis l'essentiel, puis le reste.

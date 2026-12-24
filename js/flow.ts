@@ -4,7 +4,7 @@
 // est souvent utilisé comme repère de règles abondantes (NICE NG88 rappelle que c'est le vécu qui compte d'abord).
 import { S, on, commit } from './app.ts';
 import { esc, today } from './core.ts';
-import { t } from './i18n.ts';
+import { t, colon } from './i18n.ts';
 import type { Period } from './cycles.ts';
 import type { Day, State } from './model.ts';
 
@@ -18,9 +18,11 @@ export function periodScore(s: State, p: Period): number | null {
   return any ? n : null;
 }
 
-const cell = (k: keyof Pbac, v: number, label: string) => `<div class="pbc"><small>${label}</small><span class="stepper"><button data-a="pb-step" data-k="${k}" data-v="-1" aria-label="${esc(t('Moins'))} : ${esc(label)}" ${v ? '' : 'disabled'}>−</button><b>${v}</b><button data-a="pb-step" data-k="${k}" data-v="1" aria-label="${esc(t('Plus'))} : ${esc(label)}">+</button></span></div>`;
+/** Total des règles dont ce jour fait partie. */
+export const pbacTotal = (date: string): number | null => { const p = (S.a?.periods || []).find((x: Period) => x.days.includes(date) || (date >= x.start && date <= x.end)); return p ? periodScore(S.state, p) : null; };
+const cell = (k: keyof Pbac, v: number, label: string) => `<div class="pbc"><small>${label}</small><span class="stepper"><button data-a="pb-step" data-k="${k}" data-v="-1" aria-label="${esc(t('Moins'))}${colon()} ${esc(label)}" ${v ? '' : 'disabled'}>−</button><b>${v}</b><button data-a="pb-step" data-k="${k}" data-v="1" aria-label="${esc(t('Plus'))}${colon()} ${esc(label)}">+</button></span></div>`;
 /** Bloc de la fiche du jour (repliable), affiché les jours de règles. */
-export function pbacBlock(d: Day, open: boolean): string {
+export function pbacBlock(d: Day, open: boolean, total: number | null = null): string {
   const p = (d.pbac || {}) as Pbac;
   const sc = dayScore(p);
   const L = [t('Peu'), t('Moyen'), t('Très')];
@@ -29,7 +31,8 @@ export function pbacBlock(d: Day, open: boolean): string {
     <p class="small muted" style="margin:6px 0 4px">${t('Pour mesurer ton flux (score PBAC) : note chaque protection changée, selon à quel point elle était imbibée. Une culotte menstruelle compte comme une serviette.')}</p>
     ${row(t('Serviettes ou culottes imbibées'), ['pl', 'pm', 'ph'], L)}
     ${row(t('Tampons imbibés'), ['tl', 'tm', 'th'], L)}
-    ${row(t('Caillots et débordements'), ['cs', 'cl', 'fl'], [t('Petits'), t('Gros (> 1 €)'), t('Débordés')])}
+    ${row(t('Caillots et débordements'), ['cs', 'cl', 'fl'], [t('Petits'), t('Gros (2 € ou plus)'), t('Débordés')])}
+    ${total ? `<p class="pb-t${total >= 100 ? ' hi' : ''}" data-say><b>${t('{n} points pour ces règles', { n: total })}</b> ${total >= 100 ? t('À partir de 100, on parle souvent de règles abondantes. Parles-en en consultation : il existe des solutions, et un manque de fer se vérifie par une prise de sang.') : t('À partir de 100 sur des règles entières, on parle souvent de règles abondantes. Ton ressenti compte aussi.')}</p>` : ''}
   </details>`;
 }
 on('pb-step', (el) => {

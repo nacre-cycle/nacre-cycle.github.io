@@ -7,7 +7,7 @@ import { content } from './content.ts';
 
 const fold = (x: string) => ' ' + x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 /** Trop courants pour chercher quoi que ce soit : « je pleure tout le temps » ne doit pas proposer « Tout supprimer ». */
-const VAGUE = new Set(fold('tout tous toute toutes temps fois jour jours chose faire fait avoir suis nacre app appli trop tres beaucoup toujours encore depuis all time day days thing always everything really todo todos toda tiempo tempo dia dias siempre sempre muito muy alles immer zeit tag tage sehr tutto tutti giorno giorni sempre molto').trim().split(' '));
+const VAGUE = new Set(fold('mode tout tous toute toutes temps fois jour jours chose faire fait avoir suis nacre app appli trop tres beaucoup toujours encore depuis all time day days thing always everything really todo todos toda tiempo tempo dia dias siempre sempre muito muy alles immer zeit tag tage sehr tutto tutti giorno giorni sempre molto').trim().split(' '));
 export const useful = (words: string[]) => words.filter((w) => !VAGUE.has(w));
 
 type Feat = [ic: string, title: string, sub: string, attrs: string, words?: string, modes?: string];
@@ -25,13 +25,14 @@ const FEATURES = (): Feat[] => [
   ['temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"', 'mes signes menopause bouffees'],
   ['sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-sheet="urgent"', 'pilule oubliee capote preservatif lendemain'],
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
+  ['eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'data-a2="tab"', 'cacher masquer discret secret parents hide discreet ocultar esconder discreto verstecken diskret nascondere discreta'],
   ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
   ['note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-sheet="categories"'],
-  ['print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"', 'consultation medecin gyneco docteur pdf doctor report medico arzt'],
+  ['print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"', 'consultation medecin gyneco gynecologue sage femme docteur rendez vous rdv preparer demander questions pdf exporter export imprimer print appointment prepare cita preparar termin vorbereiten appuntamento doctor report medico imprimir arzt drucken stampare'],
   ['note', t('Faire le point'), t('Un résumé pour ta consultation'), 'data-sheet="point"', 'test endometriose sopk questionnaire consultation bilan symptom checker check'],
-  ['file', t('Exporter en tableau (CSV)'), t('Excel, tableur'), 'data-sheet="csv"'],
+  ['file', t('Exporter en tableau (CSV)'), t('Excel, tableur'), 'data-sheet="csv"', 'exporter export tableur excel csv exportar exportieren esportare'],
   ['calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-sheet="ics"'],
-  ['heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-sheet="partner"'],
+  ['heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-sheet="partner"', 'copain copine mari femme mec conjoint partager share boyfriend girlfriend husband wife compartir novio novia pareja compartilhar namorado parceiro teilen freund partner condividere ragazzo'],
   ['pulse', t('Ma douleur'), t('Où, comment, ce qui soulage'), 'data-sheet="painlog"', 'crampes mal cramps pain dolor dor schmerz dolore'],
   ['today', t('Le cycle, jour par jour'), t('Schéma animé, hormones, ovulation'), 'data-sheet="cyclelab"', 'hormones oestrogene progesterone'],
   ['history', t('Comparer mes cycles'), t('Cycles côte à côte'), 'data-sheet="compare"', 'comparer compare comparar vergleichen confrontare cycles'],

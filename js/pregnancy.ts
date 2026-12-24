@@ -2,7 +2,7 @@
 import { S, dropUndo, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable } from './app.ts';
 import { addDays, diff, esc, iso, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtNum, fmtDM, fmtTime } from './i18n.ts';
+import { t, tn, fmtNum, fmtDM, fmtTime, colon } from './i18n.ts';
 import { content, mdLine, srcHtml } from './content.ts';
 import type { Analysis } from './cycles.ts';
 import type { Day } from './model.ts';
@@ -157,7 +157,7 @@ sheetView('baby', (sh) => {
     ${d === T ? `<div class="tiles bbt">${btn('l', 'left')}${btn('r', 'right')}${btn('bo', 'drop')}${btn('sleep', 'moon')}${btn('wet', 'drop')}${btn('dirty', 'leaf')}</div>` : ''}
     ${sh.bo ? `<div class="card glass" data-reveal="bo"><b>${t('Quelle quantité ?')}</b><div class="chips" style="margin-top:10px">${[30, 60, 90, 120, 150, 180, 210].map((n) => `<button class="chip" data-a="bb-ml" data-v="${n}">${n} ml</button>`).join('')}<button class="chip" data-a="bb-ml" data-v="0">${t('Sans préciser')}</button></div></div>` : ''}
     <div class="rh-mini bbs"><div><b>${feeds}</b><span>${tn(feeds, 'repas', 'repas')}${ml ? ` · ${ml} ml` : ''}</span></div><div><b>${wet} · ${dirty}</b><span>${t('mouillées · selles')}</span></div><div><b>${slept ? dur(slept) : '–'}</b><span>${t('de sommeil')}</span></div></div>
-    ${xs.length ? `<section class="list glass">${[...xs].reverse().map((x) => `<div class="li"><span class="lt"><b>${bLabel(x.k)}${x.ml ? ` · ${x.ml} ml` : ''}</b><small>${fmtTime(x.t)}${x.e ? ` · ${dur(x.e - x.t)}` : ''}</small></span><button class="iconbtn sm" data-a="bb-del" data-d="${d}" data-t="${x.t}" aria-label="${t('Effacer')} : ${bLabel(x.k)}, ${fmtTime(x.t)}">${icon('close', 16)}</button></div>`).join('')}</section>` : slept ? '' : `<p class="muted center">${t('Rien de noté ce jour-là.')}</p>`}
+    ${xs.length ? `<section class="list glass">${[...xs].reverse().map((x) => `<div class="li"><span class="lt"><b>${bLabel(x.k)}${x.ml ? ` · ${x.ml} ml` : ''}</b><small>${fmtTime(x.t)}${x.e ? ` · ${dur(x.e - x.t)}` : ''}</small></span><button class="iconbtn sm" data-a="bb-del" data-d="${d}" data-t="${x.t}" aria-label="${t('Effacer')}${colon()} ${bLabel(x.k)}, ${fmtTime(x.t)}">${icon('close', 16)}</button></div>`).join('')}</section>` : slept ? '' : `<p class="muted center">${t('Rien de noté ce jour-là.')}</p>`}
     <p class="small">${age !== null && age < 28 ? t('Les premières semaines, un nouveau-né mange souvent 8 à 12 fois par jour. Moins de couches mouillées que d\'habitude, un bébé qui mange moins bien ou qui a la peau jaune : demande un avis médical le jour même.') : t('Ce carnet t\'aide à te souvenir. Il ne dit pas si ton bébé mange assez : son poids et l\'avis de la personne qui le suit, si.')}</p>
     <p class="small" style="color:var(--danger)">${t('Bébé difficile à réveiller, tout mou, qui respire mal, devient bleu ou gris, ne mange plus ou n\'urine plus depuis 12 heures : appelle le 15 ou le 112. Avant 3 mois, fais de même s\'il a 38 °C ou plus, ou moins de 36 °C.')}</p>`;
 });

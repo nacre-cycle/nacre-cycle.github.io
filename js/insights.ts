@@ -9,7 +9,7 @@ import { periodScore } from './flow.ts';
 import { S, on, sheetView, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtNum, fmtWd } from './i18n.ts';
+import { t, tn, fmtDM, fmtNum, fmtWd, colon } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
@@ -29,7 +29,7 @@ export function weekCard(s: State, a: Analysis): string {
   if (!rows.length) return '';
   const T = today(), ds = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(T, i));
   const name = (k: string) => (k === 'pain' ? t('Douleur') : k === 'flow' ? t('Règles') : k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)));
-  const say = rows.map((r) => { const d = ds.filter((_, i) => level(r.p[i]) >= 2); const d1 = d.length ? d : ds.filter((_, i) => level(r.p[i]) === 1); return `${name(r.k)} : ${d.length ? t('probable') : t('possible')} ${d1.map(fmtDM).join(', ')}`; }).join('. ');
+  const say = rows.map((r) => { const d = ds.filter((_, i) => level(r.p[i]) >= 2); const d1 = d.length ? d : ds.filter((_, i) => level(r.p[i]) === 1); return `${name(r.k)}${colon()} ${d.length ? t('probable') : t('possible')} ${d1.map(fmtDM).join(', ')}`; }).join('. ');
   return `<section class="card glass wk7"><h3>${t('Ta semaine à venir')}</h3>
     <div class="wk7-g" role="img" aria-label="${esc(say)}">${ds.map((d, i) => `<b class="${i ? '' : 'now'}">${i ? fmtWd(d) : t('Auj.')}</b>`).join('')}
     ${rows.map((r) => `<span class="wk7-n">${/^[sm]:/.test(r.k) ? pearl(r.k.slice(2), 22) : ''}${esc(name(r.k))}</span>${r.p.map((p) => `<i class="l${level(p)}${r.k === 'flow' ? ' fl' : ''}"></i>`).join('')}`).join('')}</div>
@@ -132,7 +132,7 @@ sheetView('trends', () => {
     const max = f === 'pain' ? 3 : 3;
     const cells = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => { const v = r[p]; return `<span class="pc">${v === null ? '–' : `<i style="width:${Math.max(8, (v / max) * 100)}%"></i>`}</span>`; }).join('');
     const said = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).map((p) => `${PH_NAMES()[p]} ${fmtNum(r[p]!)}`).join(', ');
-    rows.push(`<div class="prow" role="img" aria-label="${esc(`${name} : ${said} (${t('sur {n}', { n: max })})`)}"><b>${name}</b>${cells}</div>`);
+    rows.push(`<div class="prow" role="img" aria-label="${esc(`${name}${colon()} ${said} (${t('sur {n}', { n: max })})`)}"><b>${name}</b>${cells}</div>`);
     const vals = (['period', 'follicular', 'fertile', 'luteal'] as Ph[]).filter((p) => r[p] !== null).map((p) => [p, r[p]!] as [Ph, number]);
     if (vals.length >= 3) {
       const hi = vals.reduce((x, y) => (y[1] > x[1] ? y : x)), lo = vals.reduce((x, y) => (y[1] < x[1] ? y : x));
@@ -229,7 +229,7 @@ export function chancesLine(s: State, a: Analysis): string {
 interface Flag { title: string; why: string; page: string; id?: string; urgent?: boolean }
 function consultFlags0(s: State, a: Analysis): Flag[] {
   // D'abord ce qui presse : une alerte urgente du jour, même fermée sur l'accueil, reste écrite ici.
-  const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p), page: x.link || 'emergency', id: x.id, urgent: x.id !== 'A10' }));
+  const al = computeAlerts(s, a), out: Flag[] = al.filter((x) => x.urgent).map((x) => ({ title: t(x.title), why: t(x.text, x.p) + (x.more ? ' ' + t(x.more) : ''), page: x.link || 'emergency', id: x.id, urgent: x.id !== 'A10' }));
   // « Idées noires » notées ces 30 derniers jours : jamais oublié ici, quel que soit le mode.
   for (let i = 0; i < 30; i++) if (s.days[addDays(a.today, -i)]?.mood?.includes('dark')) { out.push({ title: t('Idées noires notées'), why: t('Tu n\'as pas à affronter ça sans aide. Des personnes formées répondent, sans juger.'), page: 'help', id: 'dark', urgent: true }); break; }
   // Essais qui durent : dit ici comme dans « Mes essais ».
@@ -240,7 +240,7 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
     for (const [id, page] of [['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {
       const x = al.find((y) => y.id === id);
       if (!x || out.some((f) => f.id === id || f.page === page || f.title === t(x.title)) || (!['A4', 'A5', 'A7', 'A14'].includes(id) && s.settings.disabledAlerts.includes(id))) continue;
-      out.push({ title: t(x.title), why: t(x.text, x.p), page, id });
+      out.push({ title: t(x.title), why: t(x.text, x.p) + (x.more ? ' ' + t(x.more) : ''), page, id });
     }
     return out;
   };

@@ -5,7 +5,7 @@
 import { S, on, onInput, sheetView, commit, render, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t, fmtDM, fmtRange } from './i18n.ts';
+import { t, fmtDM, fmtRange, colon } from './i18n.ts';
 import type { Analysis } from './cycles.ts';
 import { momentRisk, type Moment, type Level } from './when.ts';
 export type { Moment } from './when.ts';
@@ -66,7 +66,7 @@ export function momentSoon(a: Analysis): string {
     if (n < 0 || n > 10) continue;
     const lv = level(momentRisk(m, a).p);
     if (lv !== 'high' && lv !== 'mid') continue;
-    return `<button class="card glass alert info moment-soon" data-a="open" data-sheet="moments"><b>${esc(m.label)} · ${n === 0 ? t('aujourd\'hui') : n === 1 ? t('demain') : t('dans {n} jours', { n })}</b><span class="small">${LEVEL_TXT()[lv]} : ${lv === 'high' ? t('pense à tes protections.') : t('glisse des protections dans ton sac.')}</span></button>`;
+    return `<button class="card glass alert info moment-soon" data-a="open" data-sheet="moments"><b>${esc(m.label)} · ${n === 0 ? t('aujourd\'hui') : n === 1 ? t('demain') : t('dans {n} jours', { n })}</b><span class="small">${LEVEL_TXT()[lv]}${colon()} ${lv === 'high' ? t('pense à tes protections.') : t('glisse des protections dans ton sac.')}</span></button>`;
   }
   return '';
 }
