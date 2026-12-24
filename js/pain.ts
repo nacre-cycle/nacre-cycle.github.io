@@ -6,11 +6,12 @@ import { S, on, sheetView, commit, render } from './app.ts';
 import { addDays, esc, today } from './core.ts';
 import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtDMs, fmtLong, fmtShort, colon } from './i18n.ts';
-import { areaLabel, medLabel, painLabel } from './labels.ts';
+import { t, tn, fmtDM, fmtDMs, fmtLong, fmtMYs, fmtShort, colon } from './i18n.ts';
+import { areaLabel, contraLabel, medLabel, painLabel } from './labels.ts';
+import { methodSpans } from './when.ts';
 import type { Analysis } from './cycles.ts';
 import { painSummary, type PainSum } from './painsum.ts';
-import type { Day, State } from './model.ts';
+import type { Contra, Day, State } from './model.ts';
 
 /* ---------- La silhouette ---------- */
 interface Zone { k: string; x: number; y: number; rx: number; ry: number }
@@ -155,13 +156,27 @@ on('pl-all', () => { S.sheets[S.sheets.length - 1].all = true; render(); });
 on('pl-m', (el) => { S.sheets[S.sheets.length - 1].m = el.dataset.v; render(); });
 
 /** Partie « Douleur » du rapport imprimable (gratuite). */
+/** Mois par mois, sur un an : « est-ce pire depuis l'arrêt ? » (0.144). Les jours remplis se disent : un mois peu noté n'est pas un bon mois. */
+function painMonths(s: State, T: string): string {
+  const y0 = Number(T.slice(0, 4)), m0 = Number(T.slice(5, 7)) - 1, first = new Date(y0, m0 - 11, 1, 12), low = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`;
+  const ends = methodSpans(s.profile).filter((x) => x.to && x.to <= T && x.to.slice(0, 7) >= low), OWN = ['u', 'pill', 'tx', 'auto', 'feAuto']; // une prise cochée ne dit rien de la douleur
+  const ms: { m: string; n: number; p: number; hi: number; told: number; stop: number }[] = [];
+  for (let i = 11; i >= 0; i--) {
+    const d0 = new Date(y0, m0 - i, 1, 12), m = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}`, ds = Object.keys(s.days).filter((d) => d.slice(0, 7) === m && d <= T && Object.keys(s.days[d]).some((k) => !OWN.includes(k) && !(k === 'meds' && s.days[d].feAuto && s.days[d].meds!.length === 1))).map((d) => s.days[d]);
+    if (ds.length || (ms.length && ends.some((e) => e.to!.slice(0, 7) === m))) ms.push({ m, n: ds.length, p: ds.filter((d) => (d.pain || 0) > 0).length, hi: ds.filter((d) => (d.pain || 0) >= 3).length, told: ds.filter((d) => d.painImpact !== undefined).length, stop: ds.filter((d) => (d.painImpact || 0) >= 2).length });
+  }
+  if (ms.filter((x) => x.p).length < 2 || ms.length < 3) return '';
+  const told = ms.some((x) => x.told), marks = ends.filter((e) => ms.some((x) => x.m === e.to!.slice(0, 7)));
+  return `<p><b>${t('Mois par mois')}</b></p><table><thead><tr><th>${t('Mois')}</th><th>${t('Jours remplis')}</th><th>${t('Jours douloureux')}</th><th>${t('Dont forts')}</th>${told ? `<th>${t('Journées perturbées')}</th>` : ''}</tr></thead><tbody>${ms.map((x) => `<tr><td>${fmtMYs(x.m + '-01')}${marks.some((e) => e.to!.slice(0, 7) === x.m) ? ' *' : ''}</td><td>${x.n}</td><td>${x.p}</td><td>${x.hi}</td>${told ? `<td>${x.told ? x.stop : '–'}</td>` : ''}</tr>`).join('')}</tbody></table>${marks.map((e) => `<p class="small">* ${t('Date d\'arrêt : {m}', { m: contraLabel(e.m as Contra) })}, ${fmtShort(e.to!)}</p>`).join('')}`;
+}
 export function reportPain(s: State, a: Analysis): string {
   const T = today(), p = painSummary(s, a, addDays(T, -183), T);
   if (!p.days) return '';
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
   return `<h2>${t('Douleur, 6 derniers mois')}</h2>
   <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${p.told ? tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)') : t('gêne au quotidien non précisée')} · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}</p>
-  ${strongDays(s, addDays(T, -183), T).length ? `<p><b>${t('Jours de douleur forte')}</b></p><ul>${strongDays(s, addDays(T, -183), T).slice(0, 15).map((d) => `<li>${fmtShort(d)}${strongLine(s.days[d]) ? colon() + ' ' + esc(strongLine(s.days[d])) : ''}</li>`).join('')}</ul>` : ''}
+  ${strongDays(s, addDays(T, -183), T).length ? `<p><b>${t('Jours de douleur forte')}</b></p><ul>${strongDays(s, addDays(T, -183), T).slice(0, 15).map((d) => `<li>${fmtShort(d)}${strongLine(s.days[d]) ? colon() + ' ' + esc(strongLine(s.days[d])) : ''}</li>`).join('')}</ul>${p.strong > 15 ? `<p>${tn(p.strong - 15, '… et {n} autre jour.', '… et {n} autres jours.')}</p>` : ''}` : ''}
+  ${painMonths(s, T)}
   ${p.meds ? `<p>${tn(p.meds, '{n} jour avec un antidouleur ou un anti-inflammatoire', '{n} jours avec un antidouleur ou un anti-inflammatoire')}</p>` : ''}
   ${Object.keys(p.zones).length ? `${bodyMap(heat(p.zones))}<p>${t('Zones (nombre de jours)')}${colon()} ${topN(p.zones, areaLabel, 6)}</p>` : ''}
   ${Object.keys(p.kind).length ? `<p>${t('Type')}${colon()} ${topN(p.kind, kindLabel, 6)}</p>` : ''}

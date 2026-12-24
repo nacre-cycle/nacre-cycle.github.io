@@ -2,7 +2,7 @@
 // Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
 import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
-import { controlTest, lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
+import { controlTest, inLoss, lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
 import { bleedDays, bleeds } from './bleeds.ts';
 import { methodSpans } from './when.ts';
 import { fmtMY, fmtShort, t, tn, colon } from './i18n.ts';
@@ -48,9 +48,9 @@ function lochia(s: State, T: string): { rest: State; line: string } {
   return { rest: { ...s, days }, line: `<h2>${t('Après l\'accouchement')}</h2><p>${t('Saignements notés du {a} au {b}.', { a: fmtShort(ds[0]), b: fmtShort(ds[ds.length - 1]) })} ${tn(ds.length, '{n} jour.', '{n} jours.')} ${t('Ils ne sont pas comptés ci-dessous.')}</p><ul>${bleeds(s, b, ds[ds.length - 1]).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>` }; // chaque épisode et son flux le plus fort : une reprise abondante doit se voir
 }
 /** Les saignements, coupés aux jours où la méthode a changé. Sans changement : une seule liste, sans titre. */
-function byMethod(s: State, xs: Period[]): { name: string; xs: Period[] }[] {
+function byMethod(s: State, xs: Period[], day: (r: Period) => string = (r) => r.start): { name: string; xs: Period[] }[] {
   const sp = methodSpans(s.profile), who = (d: string) => { for (let i = sp.length - 1; i >= 0; i--) { const x = sp[i]; if (x.to && d >= x.to) return t('Avant'); /* entre deux méthodes */ if (!x.from ? !(sp[i - 1]?.to && d < sp[i - 1].to!) : d >= x.from) return contraLabel(x.m as Contra); } return t('Avant'); };
-  const out: { name: string; xs: Period[] }[] = []; for (const r of xs) { const name = who(r.start), g = out[out.length - 1]; if (g && g.name === name) g.xs.push(r); else out.push({ name, xs: [r] }); }
+  const out: { name: string; xs: Period[] }[] = []; for (const r of xs) { const name = who(day(r)), g = out[out.length - 1]; if (g && g.name === name) g.xs.push(r); else out.push({ name, xs: [r] }); }
   return out.length > 1 || (out[0] && out[0].name !== contraLabel(s.profile.contra)) ? out : out.map((g) => ({ ...g, name: '' }));
 }
 /** Contraception sans cycle depuis longtemps : le rapport liste des saignements, pas des cycles. */
@@ -87,14 +87,22 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
 }
 
 /** Saignements des 3 derniers mois qui ne sont pas dans les règles du rapport (traces, grossesse, après une naissance ou une perte). */
-export function otherBleeding(s: State, b: Analysis): string {
-  const T = b.today, inP = new Set(b.periods.flatMap((p) => p.days)), days: State['days'] = {};
+export function otherBleeding(s: State, b: Analysis, preg: string | null = null): string {
+  const T = b.today, inP = new Set(b.periods.slice(-13).flatMap((p) => p.days)) /* celles du tableau */, days: State['days'] = {};
   const lo = lochia(s, T), sd = lo.rest.days;
-  for (const d in sd) if (d > addDays(T, -91) && d <= T && sd[d].flow && !inP.has(d)) days[d] = { flow: s.days[d].flow === 'spotting' ? 'light' : s.days[d].flow };
-  const runs = periods(days).reverse();
-  if (!runs.length) return lo.line;
+  // Sous une méthode hormonale quittée dans l'année : dits à part, sur un an, rangés d'après leur premier jour. Avant, ceux de plus de 3 mois ne se voyaient nulle part (0.144).
+  const hs = methodSpans(s.profile).filter((x) => x.to && HORMONAL.includes(x.m as Contra) && diff(x.to, T) <= 365), under = (d: string) => hs.some((x) => (!x.from || d >= x.from) && d < x.to!) && !(preg && d >= preg) && !inLoss(s, b, d), all: State['days'] = {};
+  for (const d in sd) if (d > addDays(T, -365) && d <= T && sd[d].flow && !inP.has(d)) all[d] = { flow: s.days[d].flow === 'spotting' ? 'light' : s.days[d].flow };
+  const was = hs.length ? periods(all, true).filter((r) => r.days.some(under) && !(preg && r.end >= preg)) : [], mine = new Set(was.flatMap((r) => r.days));
+  for (const d in all) if (d > addDays(T, -91) && !mine.has(d)) days[d] = all[d];
+  const runs = periods(days, true).reverse(), more = bleedRuns(s, was.reverse(), (r) => r.days.find(under) || r.start);
+  if (!runs.length) return lo.line + more;
   const n = Object.keys(days).length;
-  return `${lo.line}<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}`;
+  return `${lo.line}<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}${more}`;
+}
+function bleedRuns(s: State, rs: Period[], day: (r: Period) => string): string {
+  if (!rs.length) return '';
+  return `<h2>${t('Autres saignements sous contraception, 12 derniers mois')}</h2>${byMethod(s, rs.slice(0, 15), day).map((g) => `${g.name ? `<p>${esc(g.name)}${colon()}</p>` : ''}<ul>${g.xs.map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>`).join('')}${rs.length > 15 ? '<p>…</p>' : ''}`;
 }
 
 /** Des règles sans cycle complet (les plus récentes, ou les dernières avant une grossesse) : la durée du cycle n'est pas connue. */

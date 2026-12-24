@@ -78,6 +78,7 @@ export const fmtDM = (s: string) => er(fmt({ day: 'numeric', month: 'long' }).fo
 /** « 17 sept. » */
 export const fmtDMs = (s: string) => er(fmt({ day: 'numeric', month: 'short' }).format(parse(s)));
 /** « décembre 2026 » (minuscule) */
+export const fmtMYs = (s: string) => fmt({ month: 'short', year: 'numeric' }).format(parse(s));
 export const fmtMY = (s: string) => fmt({ month: 'long', year: 'numeric' }).format(parse(s));
 /** « janv » */
 export const fmtMon = (s: string) => fmt({ month: 'short' }).format(parse(s)).replace('.', '');

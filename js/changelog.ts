@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.144', [
+    t('Rapport de consultation : la douleur mois par mois sur un an, et les saignements notés sous une contraception arrêtée.'),
+  ]],
   ['0.143', [
     t('Contraception arrêtée : la date d\'arrêt se corrige, dans « Contraception ».'),
     t('« Dis-le » : un saignement sous pilule, une pilule arrêtée ou un nouveau traitement reçoivent une réponse utile.'),

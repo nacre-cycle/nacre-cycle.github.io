@@ -3900,5 +3900,13 @@ const d: Record<string, string> = {
   "Contraception arrêtée : la date d'arrêt se corrige, dans « Contraception ».": "Contraccezione interrotta: la data di fine si può correggere, in «Contraccezione».",
   "« Dis-le » : un saignement sous pilule, une pilule arrêtée ou un nouveau traitement reçoivent une réponse utile.": "«Dillo a Nacre»: un sanguinamento con la pillola, una pillola interrotta o una nuova terapia ricevono una risposta utile.",
   "Date d'arrêt : {m}": "Data di fine: {m}",
+  "Rapport de consultation : la douleur mois par mois sur un an, et les saignements notés sous une contraception arrêtée.": "Rapporto per la visita: il dolore mese per mese in un anno e i sanguinamenti annotati con una contraccezione interrotta.",
+  "Mois par mois": "Mese per mese",
+  "Jours remplis": "Giorni compilati",
+  "Dont forts": "Di cui forti",
+  "Journées perturbées": "Giornate compromesse",
+  "… et {n} autre jour.": "… e {n} altro giorno.",
+  "… et {n} autres jours.": "… e altri {n} giorni.",
+  "Autres saignements sous contraception, 12 derniers mois": "Altri sanguinamenti con contraccezione, ultimi 12 mesi",
 };
 export default d;

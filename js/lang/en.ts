@@ -3900,5 +3900,13 @@ const d: Record<string, string> = {
   "Contraception arrêtée : la date d'arrêt se corrige, dans « Contraception ».": "Contraception stopped: the stop date can be corrected, in “Contraception”.",
   "« Dis-le » : un saignement sous pilule, une pilule arrêtée ou un nouveau traitement reçoivent une réponse utile.": "“Tell Nacre”: bleeding on the pill, a stopped pill or a new treatment now get a useful answer.",
   "Date d'arrêt : {m}": "Stop date: {m}",
+  "Rapport de consultation : la douleur mois par mois sur un an, et les saignements notés sous une contraception arrêtée.": "Appointment report: pain month by month over a year, and the bleeding logged on a contraception you have stopped.",
+  "Mois par mois": "Month by month",
+  "Jours remplis": "Days logged",
+  "Dont forts": "Of which severe",
+  "Journées perturbées": "Disrupted days",
+  "… et {n} autre jour.": "… and {n} other day.",
+  "… et {n} autres jours.": "… and {n} other days.",
+  "Autres saignements sous contraception, 12 derniers mois": "Other bleeding on contraception, last 12 months",
 };
 export default d;

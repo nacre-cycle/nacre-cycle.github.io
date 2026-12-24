@@ -214,7 +214,7 @@ export function reportHtml() {
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${p.mode === 'hormone' ? t('intervalle long entre deux saignements, fréquent avec un traitement hormonal : non compté dans les moyennes.') : t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
   ${a.kind === 'pregnancy' ? reportBaby(s) : ''}${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc ? '' : otherBleeding(s, b)}${reportScore(s, b0)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
+  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc || (noCycle(a) && !b.cycles.length) ? '' : otherBleeding(s, b, a.kind === 'pregnancy' ? a.pregRef || a.ptest || addDays(today(), -21) : a.ptest)}${reportScore(s, b0)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
 sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>
