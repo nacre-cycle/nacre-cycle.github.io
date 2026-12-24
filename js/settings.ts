@@ -10,7 +10,8 @@ import { APP_VERSION, addDays, diff, today } from './core.ts';
 import { packInfo, packNow, startPack, hormoSince, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
-import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtStamp, colon } from './i18n.ts';
+import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtShort, fmtStamp, colon } from './i18n.ts';
+import { deviceEnd } from './iud.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { State, Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -285,7 +286,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   if (p && c === 'injection') dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
     <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${(getLang() === 'pt' ? [4, 8, 10, 12, 13] : [8, 10, 12, 13]).map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || (getLang() === 'pt' ? 0 : 12)) === w}">${w === 4 ? t('1 mois (injection mensuelle)') : t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
   if (p && (c === 'hiud' || c === 'copper' || c === 'implant')) dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la pose')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
-    <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te préviendra avant la fin.')}</p>`;
+    <h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="c-years" data-v="${y}" aria-pressed="${p.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te préviendra avant la fin.')}</p>${deviceEnd(p) ? `<p class="small"><b>${t('À changer vers le {d}.', { d: fmtShort(deviceEnd(p)) })}</b></p>` : ''}`;
   if (p && c === 'pill' && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Premier jour de ta plaquette actuelle')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change"><p class="small">${t('Facultatif : sert seulement à suivre ton stock de plaquettes.')}</p>`;
   if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">`;
   // Œstrogènes après une naissance : 6 semaines, et 6 mois en allaitant (les mêmes repères que l'article et « Dis-le »).

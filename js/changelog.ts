@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.122', [
+    t('Stérilet : fièvre et mal de ventre donnent une alerte, sur l\'accueil et dans « Dis-le ».'),
+    t('« Dis-le » répond juste avec un stérilet ou un implant : fils, date de changement, ovulation, pas de saignement depuis un mois.'),
+  ]],
   ['0.121', [
     t('Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l\'historique ne parle plus de « cycle » à tort.'),
     t('Les conseils du jour correspondent à ta contraception.'),

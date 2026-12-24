@@ -3604,5 +3604,17 @@ const d: Record<string, string> = {
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "After more than 7 days without a pill, it counts as missed: condoms for 7 days, and ask a pharmacist if you've had sex.",
   "Le rythme de ta contraception, pas celui de ton cycle": "The rhythm of your contraception, not of your cycle",
   "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Hormonal contraception since {d}: from that date, bleeding doesn't describe a natural cycle.",
+  "Fièvre et douleur avec un stérilet": "Fever and pain with a coil",
+  "Avec un stérilet, une fièvre et un mal de ventre, ou une fièvre peu après la pose, peuvent être le signe d'une infection : demande un avis médical aujourd'hui. Douleur très forte ou soudaine, malaise ou frissons : appelle le 15 ou le 112.": "With a coil, a fever and tummy pain, or a fever soon after it was fitted, can be a sign of infection: get medical advice today. Very strong or sudden pain, feeling faint or shivering: call 999 (911 in the US, 112 in the EU).",
+  "À changer vers le {d}.": "Change it around {d}.",
+  "Quand le changer ?": "When should it be changed?",
+  "D'après tes dates, vers le {d}. Si la personne qui l'a posé t'a donné une autre date, suis-la.": "Going by your dates, around {d}. If the person who fitted it gave you another date, follow that one.",
+  "Cela dépend du modèle. La date est souvent sur la carte remise à la pose ; sinon, demande à la personne qui l'a posé. Note ensuite la date de pose et la durée : Nacre te préviendra avant la fin.": "It depends on the model. The date is often on the card you got when it was fitted; if not, ask the person who fitted it. Then add the fitting date and how long it lasts: Nacre will tell you before it ends.",
+  "Noter la date de pose": "Add the fitting date",
+  "Note-la avec la durée prévue : Nacre te préviendra avant la date de changement.": "Add it with how long it lasts: Nacre will tell you before it needs changing.",
+  "Ovulation et stérilet hormonal": "Ovulation and the hormonal coil",
+  "Souvent oui, surtout avec le temps : il agit d'abord dans l'utérus. Il reste efficace même si tu ovules. Nacre ne peut pas dire quand.": "Often yes, especially over time: it works mainly in the womb. It still works even if you ovulate. Nacre can't tell when.",
+  "Stérilet : fièvre et mal de ventre donnent une alerte, sur l'accueil et dans « Dis-le ».": "Coil: a fever with tummy pain now shows an alert, on the home screen and in “Tell Nacre”.",
+  "« Dis-le » répond juste avec un stérilet ou un implant : fils, date de changement, ovulation, pas de saignement depuis un mois.": "“Tell Nacre” gives the right answer with a coil or an implant: threads, when to change it, ovulation, no bleeding for a month.",
 };
 export default d;

@@ -3604,5 +3604,17 @@ const d: Record<string, string> = {
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Dopo più di 7 giorni senza compressa conta come dimenticanza: preservativo per 7 giorni, e chiedi in farmacia se c'è stato un rapporto.",
   "Le rythme de ta contraception, pas celui de ton cycle": "Il ritmo della tua contraccezione, non del tuo ciclo",
   "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Contraccezione ormonale dal {d}: da quella data i sanguinamenti non descrivono un ciclo naturale.",
+  "Fièvre et douleur avec un stérilet": "Febbre e dolore con la spirale",
+  "Avec un stérilet, une fièvre et un mal de ventre, ou une fièvre peu après la pose, peuvent être le signe d'une infection : demande un avis médical aujourd'hui. Douleur très forte ou soudaine, malaise ou frissons : appelle le 15 ou le 112.": "Con la spirale, febbre e mal di pancia, o febbre poco dopo l'inserimento, possono essere il segno di un'infezione: chiedi un parere medico oggi. Dolore molto forte o improvviso, malessere o brividi: chiama il 112.",
+  "À changer vers le {d}.": "Da cambiare verso il {d}.",
+  "Quand le changer ?": "Quando cambiarlo?",
+  "D'après tes dates, vers le {d}. Si la personne qui l'a posé t'a donné une autre date, suis-la.": "In base alle tue date, verso il {d}. Se chi l'ha inserito ti ha dato un'altra data, segui quella.",
+  "Cela dépend du modèle. La date est souvent sur la carte remise à la pose ; sinon, demande à la personne qui l'a posé. Note ensuite la date de pose et la durée : Nacre te préviendra avant la fin.": "Dipende dal modello. La data è spesso sulla tessera consegnata all'inserimento; altrimenti chiedi a chi l'ha inserito. Poi annota la data di inserimento e la durata: Nacre ti avviserà prima della fine.",
+  "Noter la date de pose": "Annota la data di inserimento",
+  "Note-la avec la durée prévue : Nacre te préviendra avant la date de changement.": "Annotala con la durata prevista: Nacre ti avviserà prima della data del cambio.",
+  "Ovulation et stérilet hormonal": "Ovulazione e spirale ormonale",
+  "Souvent oui, surtout avec le temps : il agit d'abord dans l'utérus. Il reste efficace même si tu ovules. Nacre ne peut pas dire quand.": "Spesso sì, soprattutto col tempo: agisce soprattutto nell'utero. Resta efficace anche se ovuli. Nacre non può dire quando.",
+  "Stérilet : fièvre et mal de ventre donnent une alerte, sur l'accueil et dans « Dis-le ».": "Spirale: febbre e mal di pancia mostrano un avviso, nella schermata iniziale e in «Dillo a Nacre».",
+  "« Dis-le » répond juste avec un stérilet ou un implant : fils, date de changement, ovulation, pas de saignement depuis un mois.": "«Dillo a Nacre» risponde bene con la spirale o l'impianto: fili, data del cambio, ovulazione, nessun sanguinamento da un mese.",
 };
 export default d;

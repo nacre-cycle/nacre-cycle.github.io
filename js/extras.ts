@@ -11,6 +11,7 @@ import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
 import { LOW_MOODS, shownMood, type Day, type State } from './model.ts';
 import { packInfo, pillLeft } from './when.ts';
+import { deviceEnd } from './iud.ts';
 
 /* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
 // Le jour en cours de saisie ne compte pas : sinon les boutons changeraient de place pendant qu'on touche.
@@ -39,7 +40,7 @@ export function contraDates(s: State, a: Analysis): string[] {
     } else if (rp && p.regimen === 'cont' && p.packStart) { const n = diff(p.packStart, d); if (n > 0 && n % (p.contra === 'ring' ? 21 : 7) === 0) out.push(d); }
   }
   if (p.contra === 'injection' && p.contraDate && injGap(p)) { const next = addDays(p.contraDate, injGap(p) * 7); out.push(...[-14, -7, -1, 0].map((k) => addDays(next, k))); }
-  if (['hiud', 'copper', 'implant'].includes(p.contra) && p.contraDate && p.contraYears) { const end = addDays(p.contraDate, Math.round(p.contraYears * 365.25)); out.push(...[-90, -30, 0].map((k) => addDays(end, k))); }
+  if (['hiud', 'copper', 'implant'].includes(p.contra) && p.contraDate && p.contraYears) { const end = deviceEnd(p); out.push(...[-90, -30, 0].map((k) => addDays(end, k))); }
   return out.filter((d) => d >= T && d <= addDays(T, 20));
 }
 
@@ -122,7 +123,7 @@ export function contraReminders(s: State, a: Analysis): string {
   }
   // Stérilet, implant : date de fin.
   if ((p.contra === 'hiud' || p.contra === 'copper' || p.contra === 'implant') && p.contraDate && p.contraYears) {
-    const end = addDays(p.contraDate, Math.round(p.contraYears * 365.25));
+    const end = deviceEnd(p);
     const left = diff(T, end);
     if (left <= 90) out += card(contraLabel(p.contra), left < 0
       ? t('La durée prévue de ta contraception est dépassée depuis le {d}. Prends rendez-vous pour la faire vérifier ou changer.', { d: fmtDM(end) })

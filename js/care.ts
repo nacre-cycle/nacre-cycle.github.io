@@ -5,6 +5,8 @@
 import { auraSaid, gutPill, oestroWord, stopPill } from './pillsay.ts';
 import { sad } from './tone.ts';
 import { someone } from './answers.ts';
+import { IUD_FEVER, isIud } from './alerts.ts';
+import { IUDW } from './iud.ts';
 import { S, on, render } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { getAge } from './cycles.ts';
@@ -346,6 +348,9 @@ function harmCard(q: string, f: string): string {
   const choke = CHOKE.test(f);
   return card('', title, text + (choke ? ' <b>' + t('Après un étranglement, même sans marque, va aux urgences aujourd\'hui : des lésions peuvent apparaître plus tard. Mal à respirer ou à avaler, voix changée, confusion ou malaise : appelle le 15 ou le 112.') + '</b>' : ''), (kind === 'drugged' || choke || BLEED.test(f.replace(NOTBLEED, ' ')) || PADS.test(f) ? telBtns() : '') + (young ? tels('y') : '') + tels('v') + (articleTitle('consent') && (kind === 'pressure' || kind === 'forced') ? art(articleTitle('consent'), 'consent') + ' ' : '') + (articleTitle('relation') && kind === 'control' ? art(articleTitle('relation'), 'relation') + ' ' : '') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
 }
+const KIN = /(?<![a-z])(?:mon|ma|mes|notre|nos|my|our|mi|mis|meu|minha|mein|meine|mio|mia) (?:petite? |grande? |little |kleine[rs]? )?(?:fils|filles?|bebe|enfants?|mari|copain|conjoint|mere|pere|frere|soeur|son|daughter|baby|kids?|child|husband|boyfriend|hij[oa]s?|marido|novio|filh[oa]s?|namorado|sohn|tochter|kind|baby|mann|freund|figli[oa]|bimb[oa]|marito|ragazzo)(?![a-z])/;
+const IUDHOT = /(?<![a-z])(?:fievre|fievreu[sx]e?|febrile|(?<=(?:ai|eu|avec|et) )de la temperature(?!.*(?:normale?|3[567](?!\d)))|(?<=(?:have|got|with|and) )(?<!(?:t|not|never|no) (?:have|got|had) )a temperature(?!.*(?:normal|3[567](?!\d)))|high temperature|frissons?|fever|feverish|chills|fiebre|febre|febril|escalofrios?|calafrios?|fieber|schuttelfrost|febbre|febbricitante|brividi|3[89](?: \d)?(?= (?:de |of |c |degres|grad))|40 (?=de |of |c |degres|grad))/;
+const IUDBELLY = /(?<![a-z])(?:ventre|abdom\w*|uterus|pelvi\w*|crampes?|ovaires?|belly|tummy|stomach|cramp\w*|barriga|vientre|tripa|colic[ao]s?|ovarios?|bauch\w*|unterleib\w*|unterbauch\w*|krampf\w*|pancia|addom\w*|crampi|utero)(?![a-z])/;
 /** Les réponses, avant tout le reste. Ce qui peut être noté reste proposé dessous. */
 /** `calm` : la phrase est une question connue, mot pour mot. Ce que le calcul croit entendre sans en être sûr ne s'affiche pas ; tout le reste, oui. `noSos` : la question elle-même, et sa réponse ne parle d'aucune urgence (« peut-on aller aux toilettes avec un tampon ? »). */
 export function careHtml(q: string, said: Said, calm = false, noSos = false): string {
@@ -405,6 +410,8 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   if (pregBleed) out += card('', t('Saignement pendant une grossesse'), t('Enceinte, un saignement demande un avis médical le jour même. Après 3 mois de grossesse, appelle ta maternité tout de suite. Si tu saignes beaucoup, ou en cas de douleur forte ou de malaise, appelle le 15 ou le 112.'), sos);
   else if ((has('loss') || (lostNow && !recent)) && (lots || AFTERMORE.test(f) || BORN_SIGN.test(f))) out += card('', t('Saignement ou douleur après la grossesse'), t('Appelle le 15 ou le 112 si tu remplis une serviette en moins d\'une heure, si la douleur est forte, si tu as mal au bout de l\'épaule, un malaise, de la fièvre ou des pertes qui sentent mauvais. Après une IVG, suis d\'abord les consignes écrites qu\'on t\'a remises. Sinon, contacte aujourd\'hui l\'équipe qui te suit.'), sos);
   if ((has('urgent') || (has('distress') && lots && /(?<![a-z])(?:hemorr|emorrag|hamorrh|debout|stand|pie|stehen|piedi)/.test(f))) && !er && !/data-page="(?:emergency|afterbirth)"/.test(out)) out = card('', t('Un signe à prendre au sérieux'), t('Une protection trempée en une heure ou moins, un malaise, une douleur brutale ou très forte, une forte fièvre, du mal à respirer : appelle le 15 ou le 112 maintenant. Avec un retard de règles ou un test positif, une douleur forte d\'un côté ou au bout de l\'épaule est une urgence, même sans saignement. Si ce n\'est rien de tout ça mais que ça t\'inquiète, demande un avis aujourd\'hui.'), sos) + out;
+  // Fièvre et ventre douloureux avec un stérilet (0.122) : le même message que l'alerte de l'accueil.
+  if (mode !== 'pregnancy' && IUDHOT.test(f) && IUDBELLY.test(f) && (isIud(S.state.profile.contra) || IUDW.test(f)) && !someone(q, getLang()) && !KIN.test(f)) out += card('', t('Fièvre et douleur avec un stérilet'), t(IUD_FEVER), telBtns() + link(t('Signes d\'urgence'), 'data-sheet="info" data-page="emergency"'));
   const risk = has('risk') || said.days.some((d) => d.patch.sex === 'unprotected'), pill = has('pill') || said.days.some((d) => d.patch.pill === 'missed');
   if (risk && !wants && !ECTAKEN.test(f)) out += card('info', t('Rapport à risque ?'), t('Une contraception d\'urgence est possible jusqu\'à 5 jours après. Plus elle est prise tôt, plus elle est efficace.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="sex"'));
   else if (pill && !wants) out += card('info', t('Pilule oubliée ?'), t('Ce qu\'il faut faire dépend du retard et du type de pilule. Quelques questions suffisent.'), link(t('Que faire maintenant ?'), 'data-sheet="urgent" data-what="pill"'));

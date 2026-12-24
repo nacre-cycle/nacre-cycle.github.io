@@ -6,7 +6,7 @@ import { HORMONAL, type State } from './model.ts';
 
 export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number>; more?: string }
 
-export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15'];
+export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16'];
 
 /** Libellés courts (réglages « alertes désactivables une par une »). Textes en français : la traduction se fait à l'affichage. */
 export const ALERT_LABELS: Record<string, string> = {
@@ -21,6 +21,7 @@ export const ALERT_LABELS: Record<string, string> = {
   A9: 'Douleurs fortes répétées',
   A10: 'Saignement après la ménopause',
   A15: 'Saignement ou douleur après la grossesse',
+  A16: 'Fièvre et douleur avec un stérilet',
   A14: 'Pas de saignement pendant la pause',
   A13: 'Saignement ou douleur pendant la grossesse',
   A12: 'Test positif, saignement ou douleur',
@@ -46,6 +47,19 @@ const covered = (closed: string | undefined, key: string) => {
   const [a, f, p] = closed.split('|'), [b, g, q] = key.split('|');
   return p !== undefined && q !== undefined && a === b && +g <= +f && +q <= +p;
 };
+export const isIud = (c?: string) => c === 'hiud' || c === 'copper';
+export const IUD_FEVER = 'Avec un stérilet, une fièvre et un mal de ventre, ou une fièvre peu après la pose, peuvent être le signe d\'une infection : demande un avis médical aujourd\'hui. Douleur très forte ou soudaine, malaise ou frissons : appelle le 15 ou le 112.';
+/** Fièvre et ventre douloureux (moyen ou fort) ces 3 derniers jours avec un stérilet, ou fièvre seule dans les 3 semaines après la pose : une infection est possible.
+ * NHS (IUS) : consulter en cas de douleur du bas-ventre ou de fièvre. La clé suit celle des autres alertes (début|flux|douleur). */
+export function iudFever(s: State, T: string): string {
+  if (!isIud(s.profile.contra)) return '';
+  const hot = (d: string) => !!s.days[d]?.sym?.includes('fever') || (s.days[d]?.temp || 0) >= 38, pain = (d: string) => s.days[d]?.pain || 0;
+  const last = [T, addDays(T, -1), addDays(T, -2)], p = Math.max(...last.map(pain)), put = s.profile.contraDate, fresh = !!put && put <= T && diff(put, T) <= 21;
+  if (!last.some(hot) || (p < 2 && !fresh)) return '';
+  let start = T;
+  for (let d = T, gap = 0; gap < 3 && diff(d, T) < 60; d = addDays(d, -1)) if (hot(d) || pain(d) >= 2) { start = d; gap = 0; } else gap++;
+  return `${start}|1|${p >= 3 ? 1 : 0}`;
+}
 /** Calcule les alertes valables aujourd'hui (avant filtrage des alertes fermées ou désactivées). */
 export function computeAlerts(s: State, a: Analysis): Alert[] {
   const out: Alert[] = [];
@@ -120,6 +134,9 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     const long = !!run && (run.len > 21 || (run.len > 14 && s.days[run.end]?.flow !== 'light'));
     if (long || (w2 && (w2.f === 3 || w2.p))) out.push({ id: 'A15', key: w2 && (w2.f === 3 || w2.p) ? w2.key : run!.start + ':long', urgent: true, title: 'Saignement ou douleur après la grossesse', text: 'Appelle le 15 ou le 112 si tu remplis une serviette en moins d\'une heure, si la douleur est forte, si tu as mal au bout de l\'épaule, un malaise, de la fièvre ou des pertes qui sentent mauvais. Après une IVG, suis d\'abord les consignes écrites qu\'on t\'a remises. Sinon, contacte aujourd\'hui l\'équipe qui te suit.', link: 'emergency' });
   }
+
+  const hot = iudFever(s, a.today);
+  if (hot) out.push({ id: 'A16', key: hot, urgent: true, title: 'Fièvre et douleur avec un stérilet', text: IUD_FEVER, link: 'emergency' });
 
   // Le stérilet au cuivre rend souvent les règles plus longues et plus abondantes : la première chose à dire, et à ne pas régler sans aide.
   const cu = p.contra === 'copper' ? 'Ton stérilet au cuivre peut rendre les règles plus longues et plus abondantes. Dis-le en consultation, et ne le retire pas toi-même.' : undefined;
