@@ -9,6 +9,7 @@ import { IUD_FEVER, isIud } from './alerts.ts';
 import { IUDW } from './iud.ts';
 import { daySigns, tellSaid, tight } from './pregsay.ts';
 import { everyCalm, everySaid } from './everyday.ts';
+import { monthSaid } from './months.ts';
 import { AGAIN, LOSTOUR, fearLoss, lossTold, otherPreg } from './losssay.ts';
 import { injNext } from './when.ts';
 import { S, on, render } from './app.ts';
@@ -81,6 +82,7 @@ const RULES: [Care, RegExp][] = [
   ['preg', w('enceinte|pregnant|embarazad|gravida(?![a-z])|schwanger(?![a-z])|incinta')],
   ['uti', w('brul.{0,24}(?:pipi|urin)|(?:pipi|urin).{0,16}brul|burn.{0,18}(?:pee|urin)|(?:pee|urinat).{0,16}burn|(?:arde|ardor|escuece|ardencia).{0,18}(?:orin|urin|pis|xixi)|brenn.{0,20}(?:pinkel|wasserlassen|urin)|(?:pinkeln|wasserlassen).{0,14}brenn|bruci.{0,20}(?:pipi|urin)')],
   ['undo', w('(?:supprim|effac|enlev|annul|retir)[a-z]* .{0,14}(?:regle|saignement)|(?:delete|remove|cancel|erase|undo).{0,14}period|(?:borr|elimin|quit|cancel)[a-z]* .{0,14}(?:regla|periodo)'
+    + '|corriger (?:mes |les |ces )?(?:regles|saignements)|(?:supprimer|effacer|enlever|annuler|retirer|corriger) (?:un |le |ce |mon |les |mes |des )?(?:faux |dernier )?cycles?(?! (?:de |d )?(?:fiv|pma|iac|stim|insem|traitement))|(?:correct|fix) (?:my|the|a) (?:wrong )?periods?|(?:delete|remove|erase|undo|correct|fix) (?:a|the|this|my|that) (?:wrong |last )?cycle(?! of)|corregir (?:la |mi |las |mis )?(?:regla|reglas|periodo)|(?:borrar|eliminar|quitar|corregir) (?:un |el |este |mi )?ciclo(?! de)|corrigir (?:a |minha )?menstruacao|(?:apagar|excluir|remover|corrigir) (?:um |o |este |esse |meu )?ciclo(?! de)|zyklus (?:loschen|entfernen|korrigieren)|(?:periode|blutung) korrigieren|correggere (?:il |un |questo |mio |le |mie )*(?:ciclo|mestruazioni)(?! di)'
     + '|(?:apag|exclu|remov|cancel)[a-z]* .{0,16}menstruacao|(?:periode|blutung).{0,14}(?:losch|entfern)|(?:losch|entfern)[a-z]* .{0,14}(?:periode|blutung)|(?:cancell|elimin|togli)[a-z]* .{0,16}(?:mestruazion|ciclo)')],
   ['between', w('(?:entre|en dehors de) (?:mes |les |deux |2 )regles?|between (?:my |two )?periods|entre (?:mis |las |dos |mi )?(?:reglas?|periodos)|(?:entre|fora d)[a-z]* (?:as |a |minhas |duas )?menstruac|zwischen (?:den |meinen |zwei )?(?:perioden|blutungen|tagen)|tra (?:le |due |una |un )?(?:mestruazion|ciclo)')],
 ];
@@ -439,7 +441,7 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   if (others && hurt) out += card('info', t('C\'est beaucoup, en ce moment'), t('Voir des grossesses autour de soi après une perte peut faire très mal. Ce que tu ressens est normal, et tu as le droit de prendre de la distance.'), link(t('Prendre soin de toi'), 'data-sheet="loss"'));
   else if (has('preg') && !others && mode !== 'pregnancy' && !pregBleed && !pregSign && !hoped && !asksPreg) out += card('info', t('Grossesse'), t('Si tu n\'as pas encore fait de test : il est fiable à partir du premier jour de retard, ou 3 semaines après le dernier rapport à risque. Si c\'est confirmé, choisis « Je suis enceinte » dans « Ma situation ».'), link(t('Ma situation'), 'data-sheet="mode"') + art(t('Début de grossesse'), 'earlypreg'));
   if (has('uti')) out += card('info', t('Brûlure en urinant'), t('Ça peut être une infection urinaire : demande un avis médical, le jour même si tu as de la fièvre, mal au dos ou si une grossesse est possible.'), '');
-  if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix">${t('Modifier mes règles')}</button>`);
+  if (has('undo')) out += card('info', t('Corriger mes règles'), t('Dans le calendrier, touche chaque jour pour ajouter ou enlever un saignement.'), `<button class="btn soft" data-a="cal-fix"${monthSaid(f) ? ` data-m="${monthSaid(f)}"` : ''}>${t('Modifier mes règles')}</button>`);
   if (has('stopped') && everySaid(q) === 'dry') {
     const p = S.state.profile, nx = injNext(p), lateInj = !!nx && diff(nx, today()) > 7;
     out += card('info', t('Pas de règles avec ta contraception'), t('C\'est fréquent, et sans danger : le sang ne s\'accumule pas. Après un oubli, un retard ou au moindre doute, fais un test de grossesse. S\'il est positif, ou si tu as mal au ventre, consulte sans attendre.') + (lateInj ? ' ' + t('Ton injection était prévue le {d} : si elle n\'est pas faite, le doute est permis.', { d: fmtDM(nx) }) : ''), (lateInj ? link(t('Voir quoi faire'), 'data-sheet="urgent" data-what="other"') : '') + art(t('Causes possibles'), 'late'));
@@ -485,4 +487,4 @@ export function safety(q: string, care: string, lost: boolean, reply = ''): stri
 /** Toujours visible, que la phrase soit comprise ou non : aucune liste de mots ne reconnaît tous les appels à l'aide. */
 export const helpLink = () => `<p class="center say-help"><button class="link" data-a="open" data-sheet="info" data-page="help">${icon('heart', 16)} ${t('Besoin d\'aide ? Numéros utiles')}</button></p>`;
 /** Ouvre le calendrier, prêt à corriger. */
-on('cal-fix', () => { S.sheets = []; S.tab = 'calendar'; S.calEdit = true; render(); window.scrollTo(0, 0); });
+on('cal-fix', (el) => { const m = el.dataset.m || ''; if (/^\d{4}-\d{2}$/.test(m) && m <= today().slice(0, 7)) { S.month = m; S.calSel = ''; } /* le mois de l'erreur, pas celui d'aujourd'hui */ S.sheets = []; S.tab = 'calendar'; S.calEdit = true; render(); window.scrollTo(0, 0); });

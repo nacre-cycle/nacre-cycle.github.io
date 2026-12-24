@@ -1317,3 +1317,6 @@ html:lang(en) .tabbar { --tw: 20; } html:lang(es) .tabbar { --tw: 20.6; } html:l
 /* L'en-tête tient sur une ligne en grand texte : la date perd son jour de semaine, écrit juste dessous dans la bande des jours. */
 html:is([data-z="2"], [data-z="3"], [data-z="4"]) .top .date { flex: 1 1 0; min-width: 0; line-height: 1.15; }
 input, textarea { text-overflow: ellipsis; }
+/* 0.139 : corriger un cycle depuis sa ligne, sans l'imposer. */
+.cycfix { width: 40px; height: 40px; margin: -9px -8px -9px 6px; flex: none; color: var(--ink3); background: none; box-shadow: none; border: 0; }
+.cyc .row.between > b { flex: 1; }

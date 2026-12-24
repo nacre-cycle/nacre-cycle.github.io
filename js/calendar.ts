@@ -304,7 +304,7 @@ screen('history', () => {
     const pain = maxPain(s, c.period.start, c.period.end);
     const extra = [fl >= 3 ? flowLabel(fl === 4 ? 'xheavy' : 'heavy') : '', pain >= 3 ? t('Douleur forte') : ''].filter(Boolean).join(' · ');
     return `<div class="cyc"><div class="grow">
-      <div class="row between"><b>${fmtShort(c.start)}</b><span class="small">${tn(c.length, '{n} jour', '{n} jours')}</span></div>
+      <div class="row between"><b>${fmtShort(c.start)}</b><span class="small">${tn(c.length, '{n} jour', '{n} jours')}</span><button class="iconbtn cycfix" data-a="cal-fix" data-m="${(c.length < 21 ? c.next : c.start).slice(0, 7)}" aria-label="${t('Corriger dans le calendrier')}${colon()} ${fmtShort(c.start)}">${icon('calendar', 18)}</button></div>
       <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>${scoreLine(s, c.period)}
       <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}</div></div>`;
   });

@@ -471,6 +471,25 @@ on('rm', (el) => commit((s) => { const k = el.dataset.k as 'period' | 'pill' | '
 on('rm-days', (el) => commit((s) => { s.settings.remind.periodDays = Number(el.dataset.v); }));
 
 /* ---------- Code, verrou du téléphone, verrouillage automatique ---------- */
+/** Code oublié alors que l'app est ouverte : le verrou du téléphone s'il est activé, sinon la sauvegarde, tant qu'elle est encore possible (0.139). */
+const forgotHtml = (bioFail = false) => (store.hasBio() ? `<button class="btn soft" data-a="pin-bio" style="margin-top:12px">${icon('finger', 20)} ${t('Code oublié : confirmer avec le téléphone')}</button>` : '') + (store.hasBio() && !bioFail ? ''
+  : `<details class="card glass" style="margin-top:14px"><summary>${t('Code oublié ?')}</summary><p class="small" style="margin:8px 0">${t('Tant que Nacre est ouverte, fais une sauvegarde : elle a son propre mot de passe. Ensuite, sur l\'écran verrouillé, « Code oublié ? » permet de tout effacer, puis de la restaurer.')}</p><button class="btn soft" data-a="open" data-sheet="export">${t('Sauvegarder (fichier chiffré)')}</button></details>`);
+on('pin-bio', async () => {
+  const sh = S.sheets[S.sheets.length - 1], step = sh.step;
+  const confirmed = await store.confirmBio();
+  if (S.locked || !S.sheets.includes(sh)) return; // verrouillée ou fermée pendant la demande
+  if (!confirmed) return replaceSheet({ ...sh, err: t('Le téléphone n\'a pas confirmé. Réessaie.'), bioFail: true });
+  if (step === 'old-change') return replaceSheet({ type: 'pin', step: 'new' });
+  await dropPin(sh);
+});
+/** Retire le code, une fois la personne confirmée. */
+async function dropPin(sh: any) {
+  if (S.locked || !S.state) return;
+  if (store.isDecoy()) return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') });
+  try { await store.removePin(S.state); } catch { return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
+  closeSheet();
+  toast(t('Code désactivé.'));
+}
 sheetView('pin', (sh) => {
   const prot = store.isProtected();
   const step = sh.step || (prot ? 'menu' : 'new');
@@ -489,6 +508,7 @@ sheetView('pin', (sh) => {
   <div style="margin-top:14px">${codeInput('pin-in', titles[step], ph, 'data-enter="pin-next" data-autofocus')}</div>
   ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <button class="btn" data-a="pin-next">${t('Continuer')}</button>
+  ${step.startsWith('old') ? forgotHtml(!!sh.bioFail) : ''}
   ${step === 'new' ? `<button class="link" style="margin-top:12px" data-a="pin-kind">${ph ? t('Plutôt un code à chiffres') : t('Plutôt une phrase de passe (bien plus sûre)')}</button><p class="small" style="margin:8px 0 0">${t('Si tu l\'oublies, personne ne pourra le retrouver, même nous : tes données seront perdues, sauf si tu as une sauvegarde ou le déverrouillage avec le téléphone.')}</p>` : ''}`;
 });
 on('pin-step', (el) => replaceSheet({ type: 'pin', step: el.dataset.step }));
@@ -519,12 +539,11 @@ on('pin-next', async () => {
     return;
   }
   if (step === 'old-change' || step === 'old-remove') {
-    if (!(await store.checkPin(v))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
+    const right = await store.checkPin(v);
+    if (S.locked || !S.sheets.includes(sh)) return; // verrouillée pendant la vérification
+    if (!right) { const w = store.lockedFor(); return replaceSheet({ ...sh, err: w > 0 ? t('Trop d\'essais. Réessaie dans {n} s.', { n: w }) : t('Code incorrect.') }); }
     if (step === 'old-change') return replaceSheet({ type: 'pin', step: 'new' });
-    if (store.isDecoy()) return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') });
-    try { await store.removePin(S.state); } catch { return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
-    closeSheet();
-    toast(t('Code désactivé.'));
+    await dropPin(sh);
   }
 });
 

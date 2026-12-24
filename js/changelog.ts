@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.139', [
+    t('Code oublié alors que Nacre est ouverte : le verrou du téléphone permet d\'en choisir un nouveau ; sinon, Nacre dit comment garder tes notes.'),
+    t('Après une sauvegarde, Nacre dit où est le fichier. Et un cycle faux se corrige depuis sa ligne, dans l\'historique.'),
+  ]],
   ['0.138', [
     t('Après une grossesse arrêtée : Nacre le comprend même sans le mode grossesse, garde cette date pour la suite, et ne compte plus ces saignements comme des règles.'),
     t('Un test de contrôle encore positif, une écho prévue, une peur à la grossesse suivante : des messages plus justes.'),

@@ -3845,5 +3845,17 @@ const d: Record<string, string> = {
   "Non, ce test ne compte pas": "No, ignore this test",
   "Test encore positif, saignement ou douleur": "Test still positive, bleeding or pain",
   "Appelle aujourd'hui l'équipe qui te suit : la fin de grossesse n'est peut-être pas complète, ou une nouvelle grossesse commence. Fièvre, malaise, saignement abondant, douleur très forte ou d'un seul côté : appelle le 15 ou le 112.": "Call the team looking after you today: the end of the pregnancy may not be complete, or a new pregnancy may be starting. Fever, feeling faint, heavy bleeding, very strong pain or pain on one side: call 999 (911 in the US, 112 in the EU).",
+  "Dans « Code de verrouillage », touche « Changer le code », puis confirme avec le verrou de ton téléphone.": "In “Lock passcode”, tap “Change passcode”, then confirm with your phone's lock.",
+  "Tant que Nacre est ouverte, fais une sauvegarde : elle a son propre mot de passe. Ensuite, sur l'écran verrouillé, « Code oublié ? » permet de tout effacer, puis de la restaurer.": "While Nacre is open, make a backup: it has its own password. Then, on the locked screen, “Forgot your passcode?” lets you erase everything and restore it.",
+  "Aucun code n'est activé.": "No passcode is set.",
+  "Corriger dans le calendrier": "Correct in the calendar",
+  "Code oublié alors que Nacre est ouverte : le verrou du téléphone permet d'en choisir un nouveau ; sinon, Nacre dit comment garder tes notes.": "Forgot your passcode while Nacre is open: your phone's lock lets you choose a new one; otherwise, Nacre tells you how to keep your notes.",
+  "Après une sauvegarde, Nacre dit où est le fichier. Et un cycle faux se corrige depuis sa ligne, dans l'historique.": "After a backup, Nacre tells you where the file is. And a wrong cycle can be corrected from its line, in History.",
+  "Ton fichier est dans les téléchargements de ce téléphone :": "Your file is in this phone's downloads:",
+  "Envoie-le-toi par email ou mets-le dans ton cloud. S'il reste seulement ici, il sera perdu avec le téléphone.": "Email it to yourself or put it in your cloud. If it stays only here, it will be lost with the phone.",
+  "C'est compris": "Got it",
+  "Ton code n'est pas dans la sauvegarde : choisis-en un ensuite.": "Your passcode isn't in the backup: choose one afterwards.",
+  "Code oublié : confirmer avec le téléphone": "Forgot the code: confirm with the phone",
+  "Le téléphone n'a pas confirmé. Réessaie.": "The phone didn't confirm. Try again.",
 };
 export default d;

@@ -49,7 +49,8 @@ export const onRender = (f: () => void) => afterRender.push(f);
 
 export const sheet = () => S.sheets[S.sheets.length - 1] || null;
 export function openSheet(sh: Sheet) { S.sheets.push(sh); render(); }
-export function replaceSheet(sh: Sheet) { S.sheets[S.sheets.length - 1] = sh; render(); }
+/** Rien si l'app s'est verrouillée ou si la fiche a été fermée pendant une attente : sinon, une fiche impossible à fermer resterait à l'écran. */
+export function replaceSheet(sh: Sheet) { if (S.locked || !S.sheets.length) return; S.sheets[S.sheets.length - 1] = sh; render(); }
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let closing = false;
 /** Ferme la fiche du dessus, avec une petite animation de sortie. */

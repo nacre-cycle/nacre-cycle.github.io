@@ -3845,5 +3845,17 @@ const d: Record<string, string> = {
   "Non, ce test ne compte pas": "No, esta prueba no cuenta",
   "Test encore positif, saignement ou douleur": "Prueba aún positiva, sangrado o dolor",
   "Appelle aujourd'hui l'équipe qui te suit : la fin de grossesse n'est peut-être pas complète, ou une nouvelle grossesse commence. Fièvre, malaise, saignement abondant, douleur très forte ou d'un seul côté : appelle le 15 ou le 112.": "Llama hoy al equipo que te atiende: el final del embarazo quizá no esté completo, o empieza un embarazo nuevo. Fiebre, mareo, sangrado abundante, dolor muy fuerte o de un solo lado: llama al 112.",
+  "Dans « Code de verrouillage », touche « Changer le code », puis confirme avec le verrou de ton téléphone.": "En «Código de bloqueo», toca «Cambiar el código» y confirma con el bloqueo de tu teléfono.",
+  "Tant que Nacre est ouverte, fais une sauvegarde : elle a son propre mot de passe. Ensuite, sur l'écran verrouillé, « Code oublié ? » permet de tout effacer, puis de la restaurer.": "Mientras Nacre esté abierta, haz una copia: tiene su propia contraseña. Después, en la pantalla bloqueada, «¿Has olvidado el código?» permite borrarlo todo y restaurarla.",
+  "Aucun code n'est activé.": "No hay ningún código activado.",
+  "Corriger dans le calendrier": "Corregir en el calendario",
+  "Code oublié alors que Nacre est ouverte : le verrou du téléphone permet d'en choisir un nouveau ; sinon, Nacre dit comment garder tes notes.": "Código olvidado con Nacre abierta: el bloqueo del teléfono permite elegir uno nuevo; si no, Nacre explica cómo conservar tus notas.",
+  "Après une sauvegarde, Nacre dit où est le fichier. Et un cycle faux se corrige depuis sa ligne, dans l'historique.": "Después de una copia, Nacre dice dónde está el archivo. Y un ciclo erróneo se corrige desde su línea, en el historial.",
+  "Ton fichier est dans les téléchargements de ce téléphone :": "Tu archivo está en las descargas de este teléfono:",
+  "Envoie-le-toi par email ou mets-le dans ton cloud. S'il reste seulement ici, il sera perdu avec le téléphone.": "Envíatelo por correo o súbelo a tu nube. Si se queda solo aquí, se perderá con el teléfono.",
+  "C'est compris": "Entendido",
+  "Ton code n'est pas dans la sauvegarde : choisis-en un ensuite.": "Tu código no está en la copia: elige uno después.",
+  "Code oublié : confirmer avec le téléphone": "Código olvidado: confirmar con el teléfono",
+  "Le téléphone n'a pas confirmé. Réessaie.": "El teléfono no lo ha confirmado. Inténtalo de nuevo.",
 };
 export default d;

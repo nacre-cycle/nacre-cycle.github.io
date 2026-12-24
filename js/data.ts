@@ -1,6 +1,6 @@
 // Données : sauvegarde chiffrée .nacre, restauration et fusion, import Flo/Clue/drip, export CSV,
 // suppression totale, données de démonstration (cahier des charges §10).
-import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, toast, render, offerUndo, undoable, type Sheet } from './app.ts';
+import { S, on, onInput, sheetView, commit, closeAll, closeSheet, openSheet, replaceSheet, toast, render, offerUndo, undoable, type Sheet } from './app.ts';
 import { addDays, esc, today } from './core.ts';
 import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
@@ -11,13 +11,13 @@ import { normalize, isEmptyDay, cleanDays, type Day, type Flow, type State } fro
 import * as store from './store.ts';
 import { csvText } from './csv.ts';
 
-/** Propose le fichier : partage natif du téléphone si possible, sinon téléchargement. */
-async function deliver(name: string, content: string, type: string) {
+/** Propose le fichier : partage natif du téléphone si possible, sinon téléchargement. Dit lequel des deux a eu lieu ; faux si la personne a renoncé. */
+async function deliver(name: string, content: string, type: string): Promise<'shared' | 'saved' | false> {
   const blob = new Blob([content], { type });
   const file = new File([blob], name, { type });
   const nav: any = navigator;
   if (nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: name }); return true; } catch (e: any) { if (e?.name === 'AbortError') return false; }
+    try { await nav.share({ files: [file], title: name }); return 'shared'; } catch (e: any) { if (e?.name === 'AbortError') return false; }
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -27,7 +27,7 @@ async function deliver(name: string, content: string, type: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  return true;
+  return 'saved';
 }
 
 const strength = (pw: string) => {
@@ -64,14 +64,19 @@ on('ex-go', async () => {
   if (pw.length < 8) return replaceSheet({ ...sh, pw, err: t('Le mot de passe doit faire au moins 8 caractères.') });
   if (pw !== pw2) return replaceSheet({ ...sh, pw, err: t('Les deux mots de passe ne correspondent pas.') });
   toast(t('Chiffrement…'));
-  const content = await sealFile(JSON.stringify({ ...S.state, decoyOn: undefined }), pw);
+  // La date de cette sauvegarde est aussi dans le fichier : une fois restauré, l'app ne dira pas « jamais sauvegardé ».
+  const content = await sealFile(JSON.stringify({ ...S.state, decoyOn: undefined, settings: { ...S.state.settings, lastExport: Date.now() } }), pw);
   const name = `${S.state.settings.discreet ? 'carnet' : 'nacre'}-${today()}.nacre`;
-  if (await deliver(name, content, 'application/octet-stream')) {
-    commit((s) => { s.settings.lastExport = Date.now(); });
-    closeSheet();
-    toast(t('Sauvegarde créée.'));
-  }
+  const how = await deliver(name, content, 'application/octet-stream');
+  if (!how) return;
+  commit((s) => { s.settings.lastExport = Date.now(); });
+  if (how === 'saved') { if (!S.locked) { if (S.sheets.length) replaceSheet({ type: 'exportdone', name }); else openSheet({ type: 'exportdone', name }); } return; }
+  closeSheet();
+  toast(t('Sauvegarde créée.'));
 });
+
+/** Fichier téléchargé, pas partagé : il est encore dans ce téléphone, et se perdrait avec lui (0.139). */
+sheetView('exportdone', (sh) => `<h2>${t('Sauvegarde créée.')}</h2><p>${t('Ton fichier est dans les téléchargements de ce téléphone :')}<br><b style="overflow-wrap:anywhere">${esc(String(sh.name || ''))}</b></p><p class="muted">${t('Envoie-le-toi par email ou mets-le dans ton cloud. S\'il reste seulement ici, il sera perdu avec le téléphone.')}</p><button class="btn" data-a="sheet-close">${t('C\'est compris')}</button>`);
 
 /* ---------- Import ---------- */
 /** Catégories de l'écran de résultat. Un titre de colonne inconnu reste tel quel. */
@@ -133,7 +138,7 @@ sheetView('import', (sh) => {
     const st: State = sh.state;
     const n = Object.keys(st.days).length;
     return `<h2>${t('Sauvegarde ouverte')}</h2><p class="muted">${tn(n, '{n} jour noté', '{n} jours notés')}${n ? ' · ' + t('du {a} au {b}', { a: fmtShort(Object.keys(st.days).sort()[0]), b: fmtShort(Object.keys(st.days).sort().pop()!) }) : ''}</p>
-    <button class="choice glass" data-a="im-restore" data-v="replace"><span class="grow">${t('Remplacer')}<small>${t('Nouveau téléphone : tout reprendre depuis la sauvegarde (réglages compris).')}</small></span></button>
+    <button class="choice glass" data-a="im-restore" data-v="replace"><span class="grow">${t('Remplacer')}<small>${t('Nouveau téléphone : tout reprendre depuis la sauvegarde (réglages compris).') + ' ' + t('Ton code n\'est pas dans la sauvegarde : choisis-en un ensuite.')}</small></span></button>
     <button class="choice glass" data-a="im-restore" data-v="merge"><span class="grow">${t('Fusionner')}<small>${t('Ajouter les jours de la sauvegarde à ceux de ce téléphone. En cas de doublon, la saisie la plus récente gagne.')}</small></span></button>`;
   }
   if (sh.step === 'other') {

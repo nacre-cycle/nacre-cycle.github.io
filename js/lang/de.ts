@@ -3845,5 +3845,17 @@ const d: Record<string, string> = {
   "Non, ce test ne compte pas": "Nein, dieser Test zählt nicht",
   "Test encore positif, saignement ou douleur": "Test noch positiv, Blutung oder Schmerzen",
   "Appelle aujourd'hui l'équipe qui te suit : la fin de grossesse n'est peut-être pas complète, ou une nouvelle grossesse commence. Fièvre, malaise, saignement abondant, douleur très forte ou d'un seul côté : appelle le 15 ou le 112.": "Ruf heute das Team an, das dich betreut: Vielleicht ist das Schwangerschaftsende nicht vollständig, oder eine neue Schwangerschaft beginnt. Fieber, Schwächeanfall, starke Blutung, sehr starke oder einseitige Schmerzen: Ruf die 112 an.",
+  "Dans « Code de verrouillage », touche « Changer le code », puis confirme avec le verrou de ton téléphone.": "Tippe unter „Sperrcode“ auf „Code ändern“ und bestätige mit der Sperre deines Handys.",
+  "Tant que Nacre est ouverte, fais une sauvegarde : elle a son propre mot de passe. Ensuite, sur l'écran verrouillé, « Code oublié ? » permet de tout effacer, puis de la restaurer.": "Solange Nacre geöffnet ist, erstelle eine Sicherung: Sie hat ein eigenes Passwort. Danach kannst du auf dem Sperrbildschirm über „Code vergessen?“ alles löschen und sie wiederherstellen.",
+  "Aucun code n'est activé.": "Es ist kein Code aktiviert.",
+  "Corriger dans le calendrier": "Im Kalender korrigieren",
+  "Code oublié alors que Nacre est ouverte : le verrou du téléphone permet d'en choisir un nouveau ; sinon, Nacre dit comment garder tes notes.": "Code vergessen, während Nacre geöffnet ist: Mit der Handysperre kannst du einen neuen wählen; sonst sagt dir Nacre, wie du deine Notizen behältst.",
+  "Après une sauvegarde, Nacre dit où est le fichier. Et un cycle faux se corrige depuis sa ligne, dans l'historique.": "Nach einer Sicherung sagt Nacre, wo die Datei liegt. Und ein falscher Zyklus lässt sich direkt in seiner Zeile im Verlauf korrigieren.",
+  "Ton fichier est dans les téléchargements de ce téléphone :": "Deine Datei liegt in den Downloads dieses Handys:",
+  "Envoie-le-toi par email ou mets-le dans ton cloud. S'il reste seulement ici, il sera perdu avec le téléphone.": "Schick sie dir per E-Mail oder leg sie in deine Cloud. Bleibt sie nur hier, geht sie mit dem Handy verloren.",
+  "C'est compris": "Verstanden",
+  "Ton code n'est pas dans la sauvegarde : choisis-en un ensuite.": "Dein Code ist nicht in der Sicherung: Wähle danach einen.",
+  "Code oublié : confirmer avec le téléphone": "Code vergessen: mit dem Handy bestätigen",
+  "Le téléphone n'a pas confirmé. Réessaie.": "Das Handy hat nicht bestätigt. Versuch es noch einmal.",
 };
 export default d;

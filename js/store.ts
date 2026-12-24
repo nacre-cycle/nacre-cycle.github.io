@@ -318,11 +318,13 @@ export async function unlockPin(pin: string): Promise<State | null> {
 /** Change la protection : nouvelle clé de données, emballée par le code (et le verrou du téléphone si demandé). */
 // Passe après tout enregistrement en attente. Vérifie, dans la transaction, que l'autre copie n'a rien changé ; sinon fusionne et recommence.
 async function rekey(state: State, make: () => Promise<{ m: (old: Meta) => Meta; k: CryptoKey; text: string; put?: Record<string, any>; del?: string[]; done?: () => void }>) {
+  if (!key || !state) throw new Error('verrouillé'); // verrouillée entre-temps : jamais un carnet vide à la place du vrai (0.139)
   clearTimeout(timer);
-  const left = pending; pending = null;
+  const left = pending, d0 = decoy; pending = null;
   const job = chain.catch(() => {}).then(async () => {
     for (let i = 0; i < 4; i++) {
       const x = await make(), slot = BLOB(), blob = await C.seal(x.k, x.text);
+      if (!key || decoy !== d0) throw new Error('verrouillé'); // verrouillée, ou autre carnet ouvert, pendant le chiffrement : on n'écrit rien
       let err: unknown = null, next: Meta | null = null;
       await transact(['meta', slot], (now) => {
         try { next = x.m(same(now, true)); } catch (e) { err = e; return null; }
@@ -436,6 +438,7 @@ async function prfKek(id: Uint8Array, salt: Uint8Array): Promise<CryptoKey | nul
 
 /** Active le secours par le verrou du téléphone. Demande le code actuel (pour ré-emballer la clé). */
 export async function enableBio(state: State, pin: string): Promise<'ok' | 'unsupported' | 'cancel' | 'badpin'> {
+  const k0 = key;
   if (!(await checkPin(pin))) return 'badpin';
   if (decoy) return 'unsupported'; // l'autre carnet ne doit pas remplacer le secours du vrai
   try {
@@ -455,6 +458,7 @@ export async function enableBio(state: State, pin: string): Promise<'ok' | 'unsu
     const salt = C.randomBytes(32);
     const kek = await prfKek(id, salt);
     if (!kek) return 'unsupported';
+    if (key !== k0) return 'cancel'; // verrouillée, ou autre carnet ouvert, pendant la demande du téléphone
     await rekeyReal(state, pin, { id: C.b64(id), salt: C.b64(salt), kek });
     return 'ok';
   } catch (e: any) {
@@ -475,6 +479,21 @@ export async function unlockBio(): Promise<State | null> {
   } catch {
     return null;
   }
+}
+
+/** « Code oublié », l'app étant ouverte : le verrou du téléphone confirme à la place du code. Rien n'est ouvert ni rechargé, et la clé du téléphone reste prête pour que setPin la garde.
+ * Avec le faux code, la réponse est la même, sans toucher à celle du vrai carnet. */
+export async function confirmBio(): Promise<boolean> {
+  const k0 = key;
+  if (!k0 || !(await refresh()) || !meta?.bio) return false;
+  try {
+    const kek = await prfKek(C.unb64(meta.bio.id), C.unb64(meta.bio.salt));
+    if (!kek) return false;
+    const raw = await C.openBytes(kek, meta.bio.wrap); raw.fill(0);
+    if (key !== k0) return false; // verrouillée, ou autre carnet ouvert, pendant la demande
+    await succeeded(); if (!decoy) bioKek = kek; // la même attente remise à zéro dans les deux carnets
+    return true;
+  } catch { return false; }
 }
 
 export async function disableBio(state: State, pin: string) {
