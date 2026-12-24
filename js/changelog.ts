@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.134', [
+    t('Import : Nacre ouvre directement les ZIP protégés par un mot de passe, comme ceux de Clue, et l\'export d\'Apple Santé en français.'),
+    t('Import : Nacre dit ce qu\'elle reprend, ce qu\'elle laisse de côté et ce qu\'elle a dû supposer.'),
+  ]],
   ['0.133', [
     t('« Dis-le » répond à des phrases de tous les jours : changer de contraception, dépistage, injection, une fuite, un médicament, en parler à un parent ou à deux, mettre un code.'),
     t('Plus de règles sous contraception : « Dis-le » explique, au lieu d\'inquiéter.'),

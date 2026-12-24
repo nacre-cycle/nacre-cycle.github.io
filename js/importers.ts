@@ -3,10 +3,12 @@
 // (on cherche des dates et des indications de saignement), et un résumé est montré avant de valider.
 import { addDays, diff, isIso, today } from './core.ts';
 import { isCalmDay, isEmptyDay, overCalm, FLOW_RANK, type Day, type Flow } from './model.ts';
-import { DRIP, floText, knownFormat, toDay } from './formats.ts';
+import { DRIP, floText, knownFormat, leave, toDay, type Left } from './formats.ts';
 import { csvRecords, isNacreCsv, readNacreCsv } from './csv.ts';
 
-export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number; /** Dates lues dans l'autre ordre (jour/mois), quand le fichier ne permet pas de trancher. */ alt?: ImportResult; sample?: string; mf?: boolean; /** Jours écartés (dates futures ou impossibles). */ lost?: number; /** Valeurs de flux que Nacre ne comprend pas : montrées avant d'importer. */ unread?: string[] }
+export interface ImportResult { source: 'drip' | 'clue' | 'flo' | 'apple' | 'samsung' | 'nacre' | 'csv' | 'json' | 'unknown'; days: Record<string, Day>; periodDays: number; otherDays: number; /** Dates lues dans l'autre ordre (jour/mois), quand le fichier ne permet pas de trancher. */ alt?: ImportResult; sample?: string; mf?: boolean; /** Jours écartés (dates futures ou impossibles). */ lost?: number; /** Valeurs de flux que Nacre ne comprend pas : montrées avant d'importer. */ unread?: string[];
+  /** Ce que le fichier contient et que Nacre laisse de côté : catégorie (ou titre de colonne) → jours. */ left?: Left; /** Format deviné : d'autres informations ont pu échapper à la lecture. */ guess?: boolean;
+  /** Jours de règles dont le fichier ne donne pas la quantité (notés « moyen »). */ vague?: Set<string>; /** Fichiers du ZIP illisibles ou trop gros. */ skipped?: number }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const localIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -90,14 +92,24 @@ export function toFlow(v: unknown, dripScale = false): Flow | null {
   return null;
 }
 
+/** « oui », « x », « règles », un nombre d'une échelle inconnue : lu « moyen » par toFlow, mais le fichier ne dit pas la quantité. */
+const noAmount = (f: Flow | null, v: unknown) => f === 'medium' && !/medium|moder|moyen|normal|m[eé]di[oa]|mittel|regular/i.test(String(v));
+
 const put = (days: Record<string, Day>, d: string, patch: Day) => {
   const cur = days[d] || {};
   if (patch.flow && cur.flow && FLOW_RANK[cur.flow] >= FLOW_RANK[patch.flow]) delete patch.flow;
   const out: Day = { ...cur, ...patch };
-  for (const k of ['sym', 'mood', 'painAreas', 'prod', 'tags'] as const) { const l = [...new Set([...(cur[k] || []), ...(patch[k] || [])])].filter(Boolean); if (l.length) out[k] = l; else delete out[k]; }
+  for (const k of ['sym', 'symHi', 'mood', 'painAreas', 'prod', 'meds', 'sexy', 'tags'] as const) { const l = [...new Set([...(cur[k] || []), ...(patch[k] || [])])].filter(Boolean); if (l.length) out[k] = l; else delete out[k]; }
   if (cur.note && patch.note && cur.note !== patch.note) out.note = `${cur.note}\n${patch.note}`; // plusieurs notes le même jour
   days[d] = out;
 };
+
+/** Règles sans quantité : « moyen », sauf si autre chose dit combien ce jour-là. À appeler quand tous les jours sont lus, avant `summary`. */
+function fill(days: Record<string, Day>, vague: Set<string>) {
+  for (const d of [...vague]) if (days[d]?.flow && days[d].flow !== 'spotting') vague.delete(d); else put(days, d, { flow: 'medium' });
+}
+/** Seuls les jours gardés comptent (un jour futur a été retiré par `summary`). */
+export const withVague = (r: ImportResult, vague: Set<string>): ImportResult => ({ ...r, vague: new Set([...vague].filter((d) => r.days[d])) });
 
 const SYM_MAP: [RegExp, string][] = [
   [/fever|fi[eè]vre|fiebre|febre|fieber|febbre/, 'fever'], [/cramp|kr[aä]mpf|c[oó]lic/, 'cramps'], [/head|mal de t[eê]te|maux de t[eê]te|dolor de cabeza|dor de cabe[cç]a|kopfschmerz|mal di testa/, 'headache'], [/bloat/, 'bloating'], [/breast|tender/, 'breasts'], [/acne/, 'acne'],
@@ -124,6 +136,7 @@ function parseCsv(text: string): ImportResult {
   // Les guillemets peuvent contenir des retours à la ligne (notes sur plusieurs lignes).
   const rows = csvRecords(body.trimStart(), sep).map((r) => r.map((x) => x.trim()));
   if (!rows.length) return summary('unknown', {}); // fichier vide (0.70.43)
+  if (rows[0].length > 500) throw new Error('format'); // aucun suivi n'a 500 colonnes, et les parcourir toutes à chaque ligne bloquerait le téléphone
   const head = rows[0].map((h) => h.toLowerCase());
   if (isNacreCsv(head)) return summary('nacre', readNacreCsv(sep === '\t' ? rows.map((r) => r.map((x) => `"${x.replace(/"/g, '""')}"`).join(',')).join('\n') : body, toDate));
   const col = (re: RegExp) => head.findIndex((h) => re.test(h));
@@ -135,29 +148,39 @@ function parseCsv(text: string): ImportResult {
   const iPain = head.findIndex((h) => /^pain/.test(h));
   const iSym = head.findIndex((h) => /^(?:symptom|sympt[oô]m|s[ií]ntoma|sintom)/.test(h));
   const drip = head.some((h) => h.startsWith('bleeding.'));
-  const days: Record<string, Day> = {}, unread = new Set<string>();
+  const days: Record<string, Day> = {}, unread = new Set<string>(), left: Left = new Map(), unsaid = new Set<string>();
+  // Les colonnes que Nacre ne lit pas, nommées par leur titre (jamais leur contenu) ; les colonnes techniques ne disent rien à personne.
+  const spare = (used: number[]) => rows[0].map((h, k) => ({ h: h.slice(0, 30), k })).filter(({ h, k }) => h && !used.includes(k) && !/^(?:#|n°|id|uuid|time|hora|heure|uhrzeit|ora|(?:created|updated|modified)\b.*|.*_(?:at|id|time|offset))$/i.test(h));
+  const drop = (c: string[], d: string, cols: { h: string; k: number }[]) => { for (const { h, k } of cols) if (c[k] && !/^(?:0|-|–|no|non|none|false|faux|falsch|falso|nein|não)$/i.test(c[k])) leave(left, h, d); };
+  const undated = (v = '') => { if (/\d/.test(v)) leave(left, 'date', v.slice(0, 30)); };
   // Un tableau de débuts et de fins (« Inicio regla ; Fin regla ») : une ligne par règles.
   const iFrom = col(/^(?:date (?:de |du |d'))?(?:d[eé]but|start|inicio|in[ií]cio|beginn|inizio|from|de)\b|^(?:date )?(?:de |du |d')?(?:period|periode|r[eè]gles|regla|menstrua|menstru|mestrua|blutung|bleeding|sangrado|saignement|cycle|ciclo|zyklus)[a-zà-ÿ]*[ _-]?(?:start|beginn|d[eé]but|in[ií]cio|inizio)/), iTo = col(/^(?:date (?:de |du |d'))?(?:fin|end|ende|fine|fim|to|bis)\b|^(?:date )?(?:de |du |d')?(?:period|periode|r[eè]gles|regla|menstrua|menstru|mestrua|blutung|bleeding|sangrado|saignement|cycle|ciclo|zyklus)[a-zà-ÿ]*[ _-]?(?:end|fin|fim)/);
   const says = head.join(' '), ends = [iFrom, iTo].map((k) => head[k] || '').join(' '), other = /billing|invoice|pay|class|school|sleep|trial|trip|holiday|factur|rechnung|fattur|sommeil|sue[nñ]o|schlaf|sonno|sono|cours|clase|aula/.test(ends) || head.some((x) => /^(?:invoice|billing|amount|price|factur|montant|importe|rechnung|betrag|fattur|importo|fatura)/.test(x));
   const perCols = /(?<![a-zà-ÿ])(?:r[eè]gles?|menstru|regla|blutung|mestrua|sangrad|saignement|bleed)/.test(says) || (!other && /(?<![a-zà-ÿ])(?:period|periode)/.test(ends)), cycCols = !other && /(?<![a-zà-ÿ])(?:cycles?|ciclos?|zyklus|cicli)(?![a-zà-ÿ])/.test(ends);
   // Un agenda, un traitement, un sommeil ont aussi un début et une fin : il faut un mot de règles ou de cycle dans les titres.
   if (iFrom >= 0 && (perCols || cycCols) && (iFlow < 0 || iFlow === iFrom || iFlow === iTo) && (iDate < 0 || iDate === iFrom || iDate === iTo)) {
-    for (const c of rows.slice(1)) { const a = toDate(c[iFrom]), b = iTo >= 0 ? toDate(c[iTo]) : null; if (!a) continue; const gap = b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : 0, n = gap > 0 && gap <= (perCols ? 14 : 10) ? gap : 0 /* du début à la fin d'un cycle entier : seul le premier jour est un jour de règles ; dix jours ou moins, ce sont les règles */; for (let i = 0; i <= n; i++) put(days, new Date(Date.parse(a) + i * 864e5).toISOString().slice(0, 10), { flow: 'medium' }); }
-    if (Object.keys(days).length) return summary('csv', days);
+    const cols = spare([iFrom, iTo]), vague = new Set<string>();
+    for (const c of rows.slice(1)) { const a = toDate(c[iFrom]), b = iTo >= 0 ? toDate(c[iTo]) : null; if (!a) { undated(c[iFrom]); continue; } drop(c, a, cols); const gap = b ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : 0, n = gap > 0 && gap <= (perCols ? 14 : 10) ? gap : 0 /* du début à la fin d'un cycle entier : seul le premier jour est un jour de règles ; dix jours ou moins, ce sont les règles */; for (let i = 0; i <= n; i++) vague.add(new Date(Date.parse(a) + i * 864e5).toISOString().slice(0, 10)); }
+    fill(days, vague);
+    if (Object.keys(days).length) return { ...withVague(summary('csv', days), vague), left };
+    left.clear();
   }
+  const cols = drip ? [] : spare([iDate, iFlow, iTemp, iNote, iSym, iNoTemp, ...(iSym < 0 ? head.flatMap((h, k) => (/^pain\./.test(h) ? [k] : [])) : [])]);
   for (const c of rows.slice(1)) {
     const d = toDate(c[iDate]);
-    if (!d) continue;
+    if (!d) { undated(c[iDate]); continue; }
+    drop(c, d, cols);
     const patch: Day = {};
     const yes = (i: number) => i >= 0 && /^(true|vrai|wahr|1)$/i.test(c[i] || ''); // un tableur réécrit parfois « TRUE »
     if (iFlow >= 0 && c[iFlow] !== '') {
       const f = toFlow(c[iFlow], drip);
       if (!f && !/^(?:0|-|–|none|no|non|aucun|false|nada|ning|kein|nessun|nenhum)/i.test(c[iFlow])) unread.add(c[iFlow].slice(0, 20));
-      if (f) patch.flow = yes(iNoFlow) ? 'spotting' : f; // drip : saignement exclu du cycle = traces de sang
+      if (!drip && noAmount(f, c[iFlow])) unsaid.add(d);
+      else if (f) patch.flow = yes(iNoFlow) ? 'spotting' : f; // drip : saignement exclu du cycle = traces de sang
     }
     if (iTemp >= 0 && c[iTemp]) {
       const t = toC(parseFloat(c[iTemp].replace(',', '.')));
-      if (okTemp(t)) { patch.temp = t; if (yes(iNoTemp)) patch.tempOut = true; }
+      if (okTemp(t)) { patch.temp = t; if (yes(iNoTemp)) patch.tempOut = true; } else leave(left, 'temp', d);
     }
     if (iNote >= 0 && c[iNote]) patch.note = c[iNote];
     if (Object.keys(patch).length) put(days, d, patch);
@@ -166,6 +189,9 @@ function parseCsv(text: string): ImportResult {
       head.forEach((h, k) => { const p = /\.(value|feeling|texture)$/.test(h) ? (h.startsWith('bleeding') ? null : DRIP_COL[h]?.[c[k]]) : yes(k) ? DRIP_COL.true[h] : null; if (p) put(days, d, toDay(p)); });
       head.forEach((h, k) => { if (/\.note$/.test(h) && c[k]) put(days, d, { note: c[k] }); }); // notes de température, d'humeur… après la note du jour
       if (on('sex.condom')) put(days, d, { sex: 'protected' }); else if (on('sex.partner') && on('sex.none')) put(days, d, { sex: 'unprotected' });
+      else if (head.some((h, k) => h.startsWith('sex.') && yes(k))) leave(left, 'sex', d);
+      if (head.some((h, k) => /^cervix\.(?:opening|firmness|position)$/.test(h) && c[k])) leave(left, 'cervix', d);
+      for (const [k, cat] of [['pain', 'pain'], ['mood', 'mood']]) if (on(k + '.other') && !c[head.indexOf(k + '.note')]) leave(left, cat, d);
     } else if (iSym >= 0 && c[iSym]) {
       // Tableau simple : « crampes, fièvre ». Un mot inconnu devient une étiquette, plutôt que d'être perdu ; « aucun » n'est rien.
       for (const x of c[iSym].split(/[,;|/+]/).map((v) => v.trim()).filter((v) => v && !/^(?:-|0|no|none|non|aucun|aucune|rien|ninguno|nada|nenhum|keine|nessuno)(?![a-z])/i.test(v))) { const k = symOf(x); put(days, d, k.length ? { sym: k } : { tags: [x.slice(0, 30)] }); }
@@ -174,15 +200,45 @@ function parseCsv(text: string): ImportResult {
       if (s.length) put(days, d, { sym: s });
     }
   }
-  const res = summary(drip ? 'drip' : 'csv', days); if (unread.size) res.unread = [...unread].slice(0, 6);
+  fill(days, unsaid);
+  const res: ImportResult = { ...withVague(summary(drip ? 'drip' : 'csv', days), unsaid), left }; if (unread.size) res.unread = [...unread].slice(0, 6);
   return res;
+}
+
+/* ---------- Samsung Health : le fichier « com.samsung.health.cycle.flow… .csv » ---------- */
+/** Une première ligne avec le nom de la table, puis les titres. Vrai aussi si la première ligne a été retirée. */
+const isSamsung = (t: string) => /^com\.samsung\.[\w.]*cycle\.flow\b/.test(t) || (/^[^\n]*\bstart_time\b/.test(t) && /^[^\n]*\bspotting\b/.test(t) && /^[^\n]*\bamount\b/.test(t));
+/** Le jour noté : minuit, heure de la personne, écrit en heure universelle avec le décalage à côté (« 2026-11-02 23:00:00.000 », « UTC+0100 » = le 3 novembre).
+ * Garder les dix premiers caractères décalerait toutes les règles d'un jour en Europe. */
+export function samsungDay(v: string, offset = ''): string | null {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(v), ms = m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:00Z`) : /^\d{12,13}$/.test(v) ? Number(v) : NaN;
+  if (isNaN(ms)) return toDate(v);
+  if (m && m[2] + m[3] === '0000') return toDate(m[1]); // déjà minuit : c'est le jour lui-même
+  const o = /([+-])(\d{2}):?(\d{2})$/.exec(offset.trim()), add = o ? (Number(o[2]) * 60 + Number(o[3])) * (o[1] === '-' ? -1 : 1) : -new Date(ms).getTimezoneOffset();
+  const loc = ms + add * 6e4, late = loc % 864e5 === 23 * 36e5; // 23 h pile : minuit, vu de l'autre côté d'un changement d'heure
+  return toDate(new Date(loc + (late ? 36e5 : 0)).toISOString().slice(0, 10));
+}
+function parseSamsung(t: string): ImportResult {
+  const rows = csvRecords(t, ',').map((r) => r.map((x) => x.trim())), at = rows.findIndex((r) => r.some((h) => /(^|\.)start_time$/.test(h)));
+  const days: Record<string, Day> = {}, left: Left = new Map(), unread = new Set<string>(), vague = new Set<string>();
+  const head = (rows[at] || []).map((h) => h.replace(/^.*\./, '')), col = (h: string) => head.indexOf(h), iDay = col('start_time'), iAmount = col('amount'), iSpot = col('spotting'), iOff = col('time_offset');
+  if (at >= 0) for (const c of rows.slice(at + 1)) {
+    const d = samsungDay(c[iDay] || '', c[iOff]), a = c[iAmount] || '';
+    if (!d) { if (c[iDay]) leave(left, 'date', c[iDay].slice(0, 30)); continue; }
+    const flow: Flow | undefined = Number(c[iSpot]) === 1 ? 'spotting' : ({ 2: 'light', 3: 'medium', 4: 'heavy' } as Record<number, Flow>)[Number(a)];
+    if (flow) put(days, d, { flow }); else if (Number(a) === 1 || a === '') vague.add(d); else if (Number(a) !== 0) unread.add(a.slice(0, 20));
+  }
+  // 1 = « non précisé » : des règles, sans dire combien. Noté « moyen » (et dit à l'écran), sauf si une autre ligne du même jour donne la quantité.
+  fill(days, vague);
+  return { ...withVague(summary('samsung', days), vague), left, ...(unread.size ? { unread: [...unread].slice(0, 6) } : {}) };
 }
 
 /* ---------- JSON (Clue, Flo et générique) ---------- */
 function parseJson(data: any): ImportResult {
   const days: Record<string, Day> = {};
   let source: ImportResult['source'] = 'json';
-  const ranges: [string, string][] = [];
+  const ranges: [string, string][] = [], vague = new Set<string>();
+  const setFlow = (patch: Day, d: string, v: unknown) => { const f = toFlow(v); if (noAmount(f, v)) vague.add(d); else if (f) patch.flow = f; };
 
   // « start / end » tout court n'est une période de règles que sous une clé qui le dit (sinon : abonnement, essai, événement…).
   const about = (x: string) => /period|cycle|menstr|bleed|regla|règle/i.test(x) && !/remind|notif|predict|forecast|subscri|trial|fertil|ovulat/i.test(x);
@@ -213,15 +269,15 @@ function parseJson(data: any): ImportResult {
     const d = kd ? toDate(node[kd]) : null;
     if (d) {
       const patch: Day = {};
-      if ('period' in node) { const f = toFlow(node.period); if (f) patch.flow = f; source = 'clue'; }
-      if ('flow' in node || 'bleeding' in node) { const f = toFlow(node.flow ?? node.bleeding); if (f) patch.flow = f; }
+      if ('period' in node) { setFlow(patch, d, node.period); source = 'clue'; }
+      if ('flow' in node || 'bleeding' in node) setFlow(patch, d, node.flow ?? node.bleeding);
       // Clue nouveau format : { date, type: 'period', value: { option: 'heavy' } }
       // Variantes (Flo et autres) : { date, category: 'Period', subcategory: 'Heavy' }, { name, intensity }…
       const tyRaw = [node.type, node.category, node.kind, node.event, node.name].find((x) => typeof x === 'string');
       if (tyRaw) {
         const ty = tyRaw.toLowerCase();
         const val = node.subcategory ?? node.intensity ?? node.value?.option ?? node.value;
-        if (/period|bleed|flow|spotting|^menstruation|^menses|^menstruaci|^mestruazion|^règles|^regla/.test(ty) && !/remind|notif|predict|forecast|subscri|trial/.test(ty)) { const f = toFlow(ty === 'spotting' ? 'spotting' : val ?? 'medium'); if (f) patch.flow = f; if (typeof node.type === 'string') source = 'clue'; }
+        if (/period|bleed|flow|spotting|^menstruation|^menses|^menstruaci|^mestruazion|^règles|^regla/.test(ty) && !/remind|notif|predict|forecast|subscri|trial/.test(ty)) { setFlow(patch, d, ty === 'spotting' ? 'spotting' : val ?? 'yes'); if (typeof node.type === 'string') source = 'clue'; }
         if (/pain|symptom|digestion|energy|skin|mind|body/.test(ty)) { const s = symOf(node.subcategory ?? node.value); if (s.length) patch.sym = s; }
         else { const s = symOf(ty); if (s.length && !/period|bleed|flow|^menstruation|^menses|^règles|^regla/.test(ty)) patch.sym = s; } // { name: 'cramps' }
         if (/temperature|bbt/.test(ty)) { const t = toC(parseFloat(node.value?.value ?? node.value)); if (okTemp(t)) patch.temp = t; }
@@ -235,10 +291,11 @@ function parseJson(data: any): ImportResult {
     void lk;
   };
   const known = knownFormat(data, toDate, symOf);
-  if (known) { for (const [d, x] of known.days) put(days, d, x); return summary(known.source, days); }
+  if (known) { for (const [d, x] of known.days) put(days, d, x); fill(days, known.vague); return { ...withVague(summary(known.source, days), known.vague), left: known.left }; }
   visit(data, 0);
-  for (const [s, e] of ranges) for (let d = s; d <= e; d = addDays(d, 1)) put(days, d, { flow: 'medium' });
-  return summary(Object.keys(days).length ? source : 'unknown', days);
+  for (const [s, e] of ranges) for (let d = s; d <= e; d = addDays(d, 1)) vague.add(d);
+  fill(days, vague);
+  return { ...withVague(summary(Object.keys(days).length ? source : 'unknown', days), vague), guess: true };
 }
 
 export function summary(source: ImportResult['source'], days: Record<string, Day>): ImportResult {
@@ -286,8 +343,10 @@ function parseText(t: string, name: string): ImportResult {
     try { data = JSON.parse(t); } catch { ok = false; } // JSON abîmé : on tente encore le tableau CSV
     if (ok) return parseJson(data);
   }
+  if (isSamsung(t)) return parseSamsung(t);
+  if (/^com\.(?:samsung|sec)\./.test(t)) throw new Error('format'); // les autres tableaux de Samsung Health (pas, cœur…) : rien à y chercher
   const txt = floText(t, toDate);
-  if (txt) { const days: Record<string, Day> = {}; for (const [d, x] of txt.days) put(days, d, x); return summary(days && Object.keys(days).length ? 'flo' : 'unknown', days); }
+  if (txt) { const days: Record<string, Day> = {}; for (const [d, x] of txt.days) put(days, d, x); fill(days, txt.vague); return { ...withVague(summary(Object.keys(days).length ? 'flo' : 'unknown', days), txt.vague), left: txt.left }; }
   if (/\.(csv|txt)$/i.test(name) || /[,;\t]/.test(t.split('\n')[0])) return parseCsv(t);
   throw new Error('format');
 }
@@ -307,50 +366,24 @@ export function mergeDays(mine: Record<string, Day>, incoming: Record<string, Da
     if (a && (isCalmDay(a) || (isCalmDay(b) && !isEmptyDay(a)))) { out[d] = { ...(isCalmDay(a) ? overCalm(a, b) : overCalm(b, a)) }; continue; }
     if (!a) out[d] = { ...b };
     else if ((b.u || 0) > (a.u || 0) && b.u) out[d] = { ...a, ...b };
-    else out[d] = { ...b, ...a };
+    else {
+      out[d] = { ...b, ...a };
+      // Ce qui précise une saisie va avec elle : « fort » et « mesure exclue » d'un fichier ne changent pas un symptôme ou une température déjà notés ici.
+      if (a.sym && !a.symHi) delete out[d].symHi;
+      if (a.temp !== undefined && !a.tempOut) delete out[d].tempOut;
+    }
     joinDay(out[d], a, b);
   }
   return out;
 }
-
-/* ---------- ZIP (non protégé) : lecture minimale avec l'outil de décompression du navigateur ---------- */
-export async function unzipTexts(buf: ArrayBuffer): Promise<{ name: string; text: string }[]> {
-  const v = new DataView(buf);
-  const u8 = new Uint8Array(buf);
-  const out: { name: string; text: string }[] = [];
-  let eocd = -1;
-  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error('zip');
-  const count = v.getUint16(eocd + 10, true);
-  let p = v.getUint32(eocd + 16, true);
-  for (let n = 0; n < count; n++) {
-    if (v.getUint32(p, true) !== 0x02014b50) break;
-    const flags = v.getUint16(p + 8, true);
-    const method = v.getUint16(p + 10, true);
-    const csize = v.getUint32(p + 20, true);
-    const nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true);
-    const off = v.getUint32(p + 42, true);
-    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
-    p += 46 + nlen + xlen + clen;
-    if (flags & 1) throw new Error('zip-protected');
-    if (!/\.(json|csv|cluedata|txt)$/i.test(name)) continue;
-    const lnl = v.getUint16(off + 26, true), lxl = v.getUint16(off + 28, true);
-    const data = u8.subarray(off + 30 + lnl + lxl, off + 30 + lnl + lxl + csize);
-    let bytes: Uint8Array;
-    if (method === 0) bytes = data;
-    else if (method === 8) bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
-    else continue;
-    out.push({ name, text: decodeText(bytes.slice().buffer as ArrayBuffer) });
-  }
-  return out;
-}
-
 
 /** Plusieurs fichiers dans un même ZIP (règles d'un côté, symptômes de l'autre) : on les réunit. */
 export function joinResults(rs: ImportResult[]): ImportResult | null {
   const ok = rs.filter((r) => r.source !== 'unknown' && Object.keys(r.days).length);
   if (!ok.length) return null;
   const days: Record<string, Day> = {};
-  for (const r of ok) for (const d in r.days) put(days, d, { ...r.days[d] });
-  return { ...summary(ok[0].source, days), lost: ok.reduce((n, r) => n + (r.lost || 0), 0), ...(ok.some((r) => r.unread) ? { unread: ok.flatMap((r) => r.unread || []).slice(0, 6) } : {}) };
+  const left: Left = new Map(), vague = new Set<string>();
+  for (const r of ok) { for (const d in r.days) { const x = { ...r.days[d] }; if (r.vague?.has(d)) { delete x.flow; vague.add(d); } put(days, d, x); } r.left?.forEach((x, cat) => x.forEach((d) => leave(left, cat, d))); }
+  fill(days, vague);
+  return { left, guess: ok.some((r) => r.guess), ...withVague(summary(ok[0].source, days), vague), lost: ok.reduce((n, r) => n + (r.lost || 0), 0), ...(ok.some((r) => r.unread) ? { unread: ok.flatMap((r) => r.unread || []).slice(0, 6) } : {}) };
 }

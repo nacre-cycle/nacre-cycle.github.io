@@ -1,12 +1,12 @@
 // Données : sauvegarde chiffrée .nacre, restauration et fusion, import Flo/Clue/drip, export CSV,
 // suppression totale, données de démonstration (cahier des charges §10).
-import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, toast, render, offerUndo, undoable } from './app.ts';
+import { S, on, onInput, sheetView, commit, closeAll, closeSheet, replaceSheet, toast, render, offerUndo, undoable, type Sheet } from './app.ts';
 import { addDays, esc, today } from './core.ts';
 import { openFile, sealFile } from './crypto.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtShort, colon } from './i18n.ts';
-import { decodeText, mergeDays, orderDay, parseImport, parseMany, summary, unzipTexts, type ImportResult } from './importers.ts';
-import { readAppleStream, zipEntryStream } from './apple.ts';
+import { mergeDays, orderDay, type ImportResult } from './importers.ts';
+import { openImport } from './importfile.ts';
 import { normalize, isEmptyDay, cleanDays, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
 import { csvText } from './csv.ts';
@@ -74,6 +74,42 @@ on('ex-go', async () => {
 });
 
 /* ---------- Import ---------- */
+/** Catégories de l'écran de résultat. Un titre de colonne inconnu reste tel quel. */
+const catLabel = (k: string) => { const l: Record<string, string> = {
+  spotting: t('Traces de sang'), flow: t('Flux'), pain: t('Douleur'), sym: t('Symptômes'), mood: t('Humeur'), energy: t('Énergie'), stress: t('Stress'), sleep: t('Sommeil'), temp: t('Température'), mucus: t('Pertes'), cervix: t('Col de l\'utérus'),
+  tests: t('Tests d\'ovulation ou de grossesse'), sex: t('Vie intime'), contra: t('Contraception'), meds: t('Médicaments'), prod: t('Protections'), weight: t('Poids'), act: t('Activité physique'), tags: t('Étiquettes'), note: t('Notes'), visits: t('Rendez-vous'), other: t('Autres informations'), date: t('Dates illisibles'),
+}; return Object.hasOwn(l, k) ? l[k] : k; };
+const FIELD: Record<string, string> = { flow: 'flow', pain: 'pain', painAreas: 'pain', sym: 'sym', hot: 'sym', night: 'sym', mood: 'mood', energy: 'energy', stress: 'stress', sleep: 'sleep', sleepH: 'sleep', temp: 'temp', dis: 'mucus', mucus: 'mucus', lh: 'tests', ptest: 'tests', sex: 'sex', sexy: 'sex', libido: 'sex', pill: 'contra', meds: 'meds', prod: 'prod', pbac: 'prod', weight: 'weight', act: 'act', tags: 'tags', note: 'note', water: 'other', bp: 'other', baby: 'other', kicks: 'other', contr: 'other', tx: 'other', lochia: 'other' };
+/** Ce qui sera repris en plus des règles : catégorie → nombre de jours. */
+function taken(days: Record<string, Day>): [string, number][] {
+  const n: Record<string, number> = {};
+  for (const x of Object.values(days)) for (const k of new Set(Object.keys(x).map((f) => (f === 'flow' ? (x.flow === 'spotting' ? 'spotting' : '') : FIELD[f] || '')))) if (k) n[k] = (n[k] || 0) + 1;
+  return Object.entries(n);
+}
+const catList = (l: [string, number][]) => l.sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, n]) => `${esc(catLabel(k))}${colon()} ${k === 'date' ? n : tn(n, '{n} jour', '{n} jours')}`).join(' · ') + (l.length > 14 ? '…' : '');
+/** Résumé avant d'importer : ce que Nacre reprend, puis ce qu'il laisse de côté. */
+function importSummary(r: ImportResult): string {
+  const p = (x: string) => `<p class="small" style="margin:6px 0 0">${x}</p>`, more = taken(r.days), left = [...(r.left || [])].map(([k, x]) => [k, x.size] as [string, number]);
+  const out = [
+    left.length ? catList(left) : '',
+    r.unread?.length ? t('Pas compris, donc pas importé : {l}.', { l: esc(r.unread.join(', ')) }) : '',
+    r.lost ? tn(r.lost, '{n} jour daté dans le futur : c\'est souvent une prévision, pas une saisie.', '{n} jours datés dans le futur : ce sont souvent des prévisions, pas des saisies.') : '',
+    r.skipped ? tn(r.skipped, '{n} fichier du ZIP n\'a pas été lu.', '{n} fichiers du ZIP n\'ont pas été lus.') : '',
+    r.guess ? t('Nacre connaît mal ce type de fichier : d\'autres informations ont pu lui échapper.') : '',
+  ].filter(Boolean);
+  return (r.vague?.size ? `<p class="small">${tn(r.vague.size, 'Pour {n} jour de règles, le fichier ne dit pas la quantité : Nacre note un flux moyen. Tu pourras le corriger.', 'Pour {n} jours de règles, le fichier ne dit pas la quantité : Nacre note un flux moyen. Tu pourras le corriger.')}</p>` : '')
+    + (more.length ? `<section class="card glass" style="margin-top:12px"><b>${t('Nacre reprend aussi')}</b>${p(catList(more))}</section>` : '')
+    + (out.length ? `<section class="card glass" style="margin-top:12px" data-left><b>${t('Nacre laisse de côté')}</b>${out.map(p).join('')}${p(t('Garde ton fichier d\'origine : c\'est lui qui contient encore ces informations.'))}</section>` : '');
+}
+/** Le bouton qui ouvre le sélecteur de fichiers. */
+const picker = (label: string, soft = false) => `<label class="btn${soft ? ' soft' : ''}" style="margin-top:16px">${icon('up', 20)} ${label}<input type="file" class="sr" data-in="im-file" accept=".nacre,.json,.csv,.cluedata,.zip,.txt,.xml,application/json,text/csv,application/zip"></label>`;
+const importError = (code?: string) => ({
+  'apple-empty': t('Cet export Apple Santé ne contient pas de données de cycle (règles, température, tests, symptômes).'),
+  damaged: t('Ce fichier est abîmé ou incomplet. Télécharge-le à nouveau, puis réessaie.'),
+  'too-big': t('Ce fichier est trop gros pour un suivi de règles. Vérifie que c\'est le bon.'),
+  'zip-other': t('Nacre ne peut pas ouvrir ce ZIP sur ce téléphone. Ouvre-le sur un ordinateur, puis choisis ici le fichier .json, .csv ou .xml qu\'il contient.'),
+} as Record<string, string>)[code || ''] || t('Ce fichier n\'a pas été reconnu. Si c\'est un export d\'une autre app, envoie-nous un exemple anonymisé pour qu\'on l\'ajoute.');
+
 sheetView('import', (sh) => {
   if (sh.step === 'nacre') {
     return `<h2>${t('Ouvrir la sauvegarde')}</h2><p class="muted">${esc(sh.name)}</p>
@@ -81,6 +117,17 @@ sheetView('import', (sh) => {
     <input class="field" id="im-pw" type="password" autocomplete="current-password" data-enter="im-open" data-autofocus>
     ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
     <button class="btn" data-a="im-open">${t('Ouvrir')}</button>`;
+  }
+  if (sh.step === 'zip') {
+    return `<h2>${t('Fichier protégé')}</h2><p class="muted">${esc(sh.name)}</p>
+    <p>${t('Ce ZIP est protégé par un mot de passe. Nacre l\'ouvre sur ton téléphone, rien n\'est envoyé.')}</p>
+    <div class="prose small"><ul><li><b>Clue</b>${colon()} ${t('le mot de passe s\'affiche dans Clue, sur l\'écran où tu demandes tes données. Si tu ne l\'as plus, refais la demande et copie-le.')}</li><li>${t('Autre app : regarde sur l\'écran d\'export, ou dans l\'email reçu.')}</li></ul></div>
+    <label class="lab" for="im-zpw">${t('Mot de passe du fichier')}</label>
+    <input class="field" id="im-zpw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-enter="im-unzip" value="${esc(sh.pw || '')}">
+    ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
+    <button class="btn" data-a="im-unzip">${t('Ouvrir')}</button>
+    <p class="small" style="margin-top:16px">${t('Ça ne marche pas ? Ouvre le ZIP sur un ordinateur, puis choisis ici le fichier .json ou .csv qu\'il contient.')}</p>
+    ${picker(t('Choisir un autre fichier'), true)}`;
   }
   if (sh.step === 'restore') {
     const st: State = sh.state;
@@ -91,55 +138,57 @@ sheetView('import', (sh) => {
   }
   if (sh.step === 'other') {
     const r: ImportResult = sh.result;
-    const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', apple: t('Apple Santé'), nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
+    const name = ({ drip: 'drip', clue: 'Clue', flo: 'Flo', apple: t('Apple Santé'), samsung: 'Samsung Health', nacre: t('un tableau Nacre (CSV)'), csv: t('tableau CSV'), json: t('fichier JSON'), unknown: '?' } as any)[r.source];
     return `<h2>${t('Import depuis {app}', { app: name })}</h2>
-    <p class="muted">${t('Trouvé : {p} et {o}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles'), o: tn(r.otherDays, '{n} autre jour avec des informations', '{n} autres jours avec des informations') })}</p>${r.unread?.length ? `<p class="small" style="color:var(--amber-tx)">${t('Pas compris, donc pas importé : {l}.', { l: esc(r.unread.join(', ')) })}</p>` : ''}
+    <p class="muted">${!r.otherDays ? t('Trouvé : {p}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles') }) : t('Trouvé : {p} et {o}.', { p: tn(r.periodDays, '{n} jour de règles', '{n} jours de règles'), o: tn(r.otherDays, '{n} autre jour avec des informations', '{n} autres jours avec des informations') })}</p>
     ${r.alt && r.sample ? `<section class="card glass"><b>${t('Dans ce fichier, « {d} » veut dire :', { d: esc(r.sample) })}</b><div class="chips" style="margin-top:10px">${[r, r.alt].map((x, i) => ({ x, i, d: orderDay(r.sample!, !!x.mf) })).sort((p, q) => (p.d < q.d ? -1 : 1)).map((o) => `<button class="chip" data-a="im-order" data-v="${o.i}" aria-pressed="${!o.i}">${fmtLong(o.d)}</button>`).join('')}</div></section>` : ''}
     <p class="small">${t('du {a} au {b}', { a: fmtShort(Object.keys(r.days).sort()[0]), b: fmtShort(Object.keys(r.days).sort().pop()!) })}</p>
-    <p class="small">${t('Les jours déjà notés dans Nacre sont gardés ; l\'import complète seulement ce qui manque. Vérifie ensuite ton calendrier.')}</p>
+    ${importSummary(r)}
+    <p class="small" style="margin-top:12px">${t('Les jours déjà notés dans Nacre sont gardés ; l\'import complète seulement ce qui manque. Vérifie ensuite ton calendrier.')}</p>
     <button class="btn" data-a="im-other">${t('Importer')}</button>`;
   }
   return `<h2>${t('Restaurer ou importer')}</h2>
   <p class="muted">${t('Choisis un fichier : une sauvegarde .nacre, ou un export de Flo, Clue, drip ou Apple Santé. Tout se passe sur ton téléphone, rien n\'est envoyé.')}</p>
-  <label class="btn" style="margin-top:16px">${icon('up', 20)} ${t('Choisir un fichier')}<input type="file" class="sr" data-in="im-file" accept=".nacre,.json,.csv,.cluedata,.zip,.txt,.xml,application/json,text/csv,application/zip"></label>
+  ${picker(t('Choisir un fichier'))}
   ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
   <h3>${t('Où trouver ces fichiers ?')}</h3>
   <div class="prose small"><ul>
-  <li><b>Clue</b>${colon()} ${t('Réglages, puis « Télécharger mes données ». Tu reçois un lien par email.')}</li>
+  <li><b>Clue</b>${colon()} ${t('menu, Réglages, puis « Télécharger mes données ». Copie le mot de passe affiché à l\'écran : Nacre te le demandera. Le lien reçu par email expire au bout de 72 heures.')}</li>
   <li><b>Flo</b>${colon()} ${t('demande l\'export de tes données au support depuis l\'app.')}</li>
   <li><b>drip</b>${colon()} ${t('Réglages, puis « Données », puis « Exporter ».')}</li>
-  <li><b>${t('Apple Santé')}</b>${colon()} ${t('touche ta photo en haut à droite, puis « Exporter toutes les données de santé ». Choisis ensuite le fichier export.zip.')}</li>
+  <li><b>${t('Apple Santé')}</b>${colon()} ${t('touche ta photo en haut à droite, puis « Exporter toutes les données de santé ». Choisis ensuite le fichier ZIP créé : export.zip, ou un nom proche comme exportation.zip.')}</li>
   <li><b>Nacre</b>${colon()} ${t('un tableau CSV exporté par Nacre se réimporte tel quel, même retouché dans un tableur.')}</li>
-  </ul><p>${t('Si ton fichier est un ZIP protégé par un mot de passe, ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone, puis choisis le fichier .json qu\'il contient.')}</p></div>
+  </ul><p>${t('Choisis le ZIP tel quel, sans l\'ouvrir. S\'il a un mot de passe, Nacre te le demande.')}</p></div>
   <section class="card glass" style="margin-top:14px"><b>${t('Pas encore de fichier ?')}</b><p class="small" style="margin:4px 0 10px">${t('L\'export d\'une autre app peut prendre quelques jours. En attendant, note tes dernières règles de mémoire : 3 ou 4 dates suffisent pour de premières prévisions.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button></section>`;
 });
+/** Ouvre le fichier choisi et passe à l'écran suivant. Si la personne ferme la fiche, choisit un autre fichier ou si Nacre se verrouille pendant la lecture, on ne fait plus rien. */
+let reading: File | null = null; // choisir un fichier envoie deux signaux (« input » puis « change ») : une seule lecture
+async function readChosen(f: File, sh: Sheet, pw?: string) {
+  const alive = () => reading === f && S.sheets[S.sheets.length - 1] === sh; // ni fiche fermée, ni autre fichier choisi entre-temps
+  if (reading === f) return;
+  reading = f;
+  try {
+    const r = await openImport(f, { pw, alive, onApple: () => { if (alive()) toast(t('Lecture de l\'export Apple Santé… cela peut prendre un moment.')); } });
+    if (!alive()) return;
+    if (r.locked) replaceSheet({ type: 'import', step: 'zip', name: f.name, file: f });
+    else if (r.nacre !== undefined) replaceSheet({ type: 'import', step: 'nacre', name: f.name, text: r.nacre });
+    else replaceSheet({ type: 'import', step: 'other', result: r.result });
+  } catch (e: any) {
+    if (!alive()) return;
+    const code = e?.message;
+    if (pw !== undefined && /^(?:zip-password|damaged)$/.test(code)) replaceSheet({ ...sh, pw, err: t('Mot de passe incorrect, ou fichier abîmé.') });
+    else replaceSheet({ type: 'import', err: importError(code) });
+  } finally { if (reading === f) reading = null; }
+}
 onInput('im-file', async (el) => {
   const f = (el as HTMLInputElement).files?.[0];
-  if (!f) return;
-  const sh = S.sheets[S.sheets.length - 1];
-  try {
-    // Apple Santé (0.69) : export.zip ou export.xml, lu en flux (fichier souvent très gros).
-    const appleStream = /\.xml$/i.test(f.name) ? (f.stream() as ReadableStream<Uint8Array>) : /\.zip$/i.test(f.name) ? await zipEntryStream(f, /(^|\/)export\.xml$/i) : null;
-    if (appleStream) {
-      toast(t('Lecture de l\'export Apple Santé… cela peut prendre un moment.'));
-      const r = await readAppleStream(appleStream);
-      if (!r.apple || !Object.keys(r.days).length) throw new Error(r.apple ? 'apple-empty' : 'format');
-      return replaceSheet({ type: 'import', step: 'other', result: summary('apple', r.days) });
-    }
-    if (/\.zip$/i.test(f.name)) {
-      const files = await unzipTexts(await f.arrayBuffer());
-      const all = parseMany(files);
-      if (all.source !== 'unknown' && Object.keys(all.days).length) return replaceSheet({ type: 'import', step: 'other', result: all });
-      throw new Error('format');
-    }
-    const text = decodeText(await f.arrayBuffer());
-    if (/\.nacre$/i.test(f.name) || text.trim().startsWith('{"nacre"')) return replaceSheet({ type: 'import', step: 'nacre', name: f.name, text });
-    const r = parseImport(text, f.name);
-    if (r.source === 'unknown' || !Object.keys(r.days).length) throw new Error('format');
-    replaceSheet({ type: 'import', step: 'other', result: r });
-  } catch (e: any) {
-    replaceSheet({ ...sh, err: e?.message === 'apple-empty' ? t('Cet export Apple Santé ne contient pas de données de cycle (règles, température, tests, symptômes).') : e?.message === 'zip-protected' ? t('Ce ZIP est protégé par un mot de passe : ouvre-le d\'abord avec le gestionnaire de fichiers de ton téléphone.') : t('Ce fichier n\'a pas été reconnu. Si c\'est un export d\'une autre app, envoie-nous un exemple anonymisé pour qu\'on l\'ajoute.') });
-  }
+  if (f) await readChosen(f, S.sheets[S.sheets.length - 1]);
+});
+on('im-unzip', async () => {
+  const sh = S.sheets[S.sheets.length - 1], pw = (document.getElementById('im-zpw') as HTMLInputElement).value.trim(); // un copier-coller emporte souvent une espace
+  if (!pw) return;
+  sh.pw = pw;
+  await readChosen(sh.file, sh, pw);
 });
 on('im-open', async () => {
   const sh = S.sheets[S.sheets.length - 1];

@@ -644,7 +644,7 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
   }
   {
     // Import Apple Santé (0.69)
-    const { appleLine, readAppleStream, zipEntryStream } = await import('../js/apple.ts');
+    const { appleLine, readAppleStream } = await import('../js/apple.ts'), { crc32, zipList, zipStream } = await import('../js/zip.ts');
     const R = (type, value, date, extra = '') => ` <Record type="${type}" sourceName="Santé" sourceVersion="17.2" ${extra}creationDate="${date} 09:00:00 +0100" startDate="${date} 08:00:00 +0100" endDate="${date} 08:00:00 +0100" value="${value}"/>`;
     const days = {};
     appleLine(R('HKCategoryTypeIdentifierMenstrualFlow', 'HKCategoryValueMenstrualFlowLight', '2024-03-02'), days);
@@ -673,15 +673,15 @@ const ids = (s, d) => computeAlerts(s, analyze(s, d)).map((x) => x.id);
     const parts = [], cds = []; let off = 0;
     for (const e of es) {
       const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(8, 8); lh.writeUInt32LE(e.comp.length, 18); lh.writeUInt32LE(e.raw.length, 22); lh.writeUInt16LE(e.nb.length, 26);
-      const cd = Buffer.alloc(46); cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(20, 6); cd.writeUInt16LE(8, 10); cd.writeUInt32LE(e.comp.length, 20); cd.writeUInt32LE(e.raw.length, 24); cd.writeUInt16LE(e.nb.length, 28); cd.writeUInt32LE(off, 42);
+      const cd = Buffer.alloc(46); cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(20, 6); cd.writeUInt16LE(8, 10); cd.writeUInt32LE(crc32(e.raw), 16); cd.writeUInt32LE(e.comp.length, 20); cd.writeUInt32LE(e.raw.length, 24); cd.writeUInt16LE(e.nb.length, 28); cd.writeUInt32LE(off, 42);
       parts.push(lh, e.nb, e.comp); cds.push(cd, e.nb); off += 30 + e.nb.length + e.comp.length;
     }
     const cdBuf = Buffer.concat(cds), eocd = Buffer.alloc(22); eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(es.length, 8); eocd.writeUInt16LE(es.length, 10); eocd.writeUInt32LE(cdBuf.length, 12); eocd.writeUInt32LE(off, 16);
     const zip = new Blob([Buffer.concat([...parts, cdBuf, eocd])]);
-    const st = await zipEntryStream(zip, /(^|\/)export\.xml$/i);
+    const list = await zipList(zip), st = await zipStream(zip, list.find((e) => e.name.endsWith('/export.xml')));
     const r2 = await readAppleStream(st);
     eq([r2.records, r2.days['2024-04-01'].flow], [2, 'medium'], 'Apple : export.zip décompressé en flux');
-    eq(await zipEntryStream(zip, /absent\.xml$/), null, 'Apple : fichier absent du ZIP → rien');
+    eq(list.map((e) => e.name), ['apple_health_export/export_cda.xml', 'apple_health_export/export.xml'], 'Apple : sommaire du ZIP');
   }
   {
     const { t } = await import('../js/i18n.ts');
