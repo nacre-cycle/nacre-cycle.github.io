@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.142', [
+    t('Traitements : un autre nom ou une autre dose ne réécrit plus le passé, Nacre demande si c\'est une correction ou un nouveau traitement.'),
+    t('« Dis-le » : une jambe gonflée ou un mollet douloureux reçoit le bon conseil.'),
+  ]],
   ['0.141', [
     t('Testostérone ou transition : plus d\'alerte quand les règles s\'arrêtent, mais une alerte si un saignement revient après trois mois.'),
     t('Testostérone : des mots plus justes, un mode discret qui ne dit rien du traitement, et « Dis-le » connaît la date de ton injection.'),

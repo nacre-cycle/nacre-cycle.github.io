@@ -182,23 +182,43 @@ on('tr-w', (el) => {
 });
 const newId = () => 't' + Date.now().toString(36);
 /** L'ancien rythme s'arrête hier s'il a des prises notées ; sinon il disparaît. */
+const fixed = (sh: any, o: Treat, d: Treat): Treat => (sh.kind === 'fix' ? { ...o, name: d.name, dose: d.dose } : o);
 function closeOld(s: State, o: Treat) { const xs = s.settings.treat!, i = xs.findIndex((x) => x.id === o.id); if (i < 0) return; if (Object.values(s.days).some((d) => d.tx?.[o.id]?.length)) { const y = o.to && o.to < today() ? o.to : addDays(today(), -1); xs[i] = { ...o, from: o.from > y ? y : o.from, to: y }; } else xs.splice(i, 1); }
 function saveSpaced(sh: any, d: Treat) {
   const T = today(), o = list().find((x) => x.id === sh.id), same = o?.every === d.every, next = sh.next || defNext(sh, d);
   S.sheets.pop();
   commit((s) => {
     s.settings.treat ||= [];
-    if (o && !same) closeOld(s, o);
+    if (o && !same) closeOld(s, fixed(sh, o, d));
     const id = o && same ? o.id : newId(), l = o && same ? lastTake(o, T, s, true) : undefined, said = { at: T, ...(l ? { l } : {}) }; // dite aujourd'hui : elle compte jusqu'à la prochaine prise notée
-    const x: Treat = { ...d, id, from: o && same ? o.from : T, times: d.times.slice(0, 1) }; delete x.days; delete x.md; delete x.past;
-    if (sh.know === 'last') { delete x.nx; if (!o || !same || sh.last < x.from) x.from = sh.last; setTake(s, id, sh.last, x.times[0]); } // la prise notée suffit : retirée ou corrigée, la date suit
+    const x: Treat = { ...d, id, from: o && same ? o.from : sh.moved?.v || T, times: d.times.slice(0, 1) }; delete x.days; delete x.md; delete x.past;
+    if (sh.know === 'last' && sh.moved && sh.last < sh.moved.v) { x.nx = { d: addDays(sh.last, d.every! * 7), at: T }; const was = s.settings.treat.find((y) => y.id === sh.moved.o); if (was && !s.days[sh.last]?.tx?.[was.id]?.length && sh.last >= was.from) setTake(s, was.id, sh.last, was.times[0]); }
+    else if (sh.know === 'last') { delete x.nx; if (!sh.moved && (!o || !same || sh.last < x.from)) x.from = sh.last; setTake(s, id, sh.last, x.times[0]); } // la prise notée suffit : retirée ou corrigée, la date suit
     else if (sh.next || !same || reopened(o, d)) x.nx = { d: next || d.to || T, ...said };
     const i = s.settings.treat.findIndex((y) => y.id === id); if (i >= 0) s.settings.treat[i] = x; else s.settings.treat.push(x);
+    moveTakes(s, sh, id);
   });
   if (cur()?.type !== 'treat') openSheet({ type: 'treat' });
   toast(t('C\'est noté.'));
 }
-on('tr-save', () => {
+/** Prises déjà cochées, et un autre nom ou une autre dose : l'historique dirait « ce médicament depuis avril » alors qu'il commence aujourd'hui (0.142). */
+sheetView('treatkind', (sh) => { const o = list().find((x) => x.id === sh.id); if (!o) return ''; const was = `${esc(o.name)}${o.dose ? ' · ' + esc(o.dose) : ''}`;
+  return `<h2>${t('Une correction, ou un changement ?')}</h2><p class="muted">${t('Tu as déjà coché des prises de « {x} ». Le rapport garde l\'historique.', { x: was })}</p>
+  <button class="choice glass" data-a="tk-fix"><span class="grow">${t('C\'est une correction')}<small>${t('Le nom ou la dose était mal noté : tout l\'historique suit.')}</small></span></button>
+  <section class="card glass" style="margin-top:12px"><b>${t('C\'est un nouveau traitement')}</b><label class="lab" for="tk-from">${t('Depuis le')}</label><input class="field" type="date" id="tk-from" min="${addDays(o.from, 1)}" max="${today()}" value="${sh.at || today()}" data-in="tk-d" data-on="change"><button class="btn" data-a="tk-new" style="margin-top:12px">${t('Enregistrer le changement')}</button></section>`; });
+onInput('tk-d', (el) => { cur().at = (el as HTMLInputElement).value; });
+on('tk-fix', () => { S.sheets.pop(); const sh = cur(); if (sh?.type !== 'treatedit') return render(); sh.kind = 'fix'; saveTreat(); });
+on('tk-new', () => {
+  const v = cur().at || today(), id = cur().id, o = list().find((x) => x.id === id); S.sheets.pop(); const sh = cur(); if (!o || sh?.type !== 'treatedit') return render();
+  if (v > today() || v <= o.from) { openSheet({ type: 'treatkind', id }); return toast(t('Choisis une date après le début de l\'ancien.')); }
+  if (sh.d.every && !sh.next && sh.know !== 'last') sh.next = o.every === sh.d.every ? nextDue(o, today()) : defNext(sh, sh.d); // la date prévue ne bouge pas
+  sh.kind = 'new'; sh.id = undefined; sh.d.from = v; delete sh.d.past; if (sh.d.to && sh.d.to < v) delete sh.d.to; sh.moved = { o: o.id, v };
+  saveTreat();
+});
+/** L'ancien s'arrête la veille ; les prises cochées depuis cette date passent au nouveau. */
+function moveTakes(s: State, sh: any, id: string) { const m = sh.moved; if (!m) return; const o = s.settings.treat!.find((x) => x.id === m.o); if (!o) return; { const end = addDays(m.v, -1); if (!o.to || o.to > end) o.to = end; } for (const k in s.days) if (k >= m.v) { const was = s.days[k].tx; if (was?.[m.o]) { const tx = { ...was, [id]: was[m.o] }; delete tx[m.o]; s.days[k] = { ...s.days[k], tx, u: Date.now() }; } } }
+on('tr-save', () => saveTreat());
+function saveTreat() {
   const sh = cur(), d = sh.d as Treat;
   d.name = d.name.trim(); d.dose = d.dose?.trim() || undefined; if (d.every && !d.times.length) d.times = ['am'];
   sh.err = !d.name ? t('Donne un nom à ce traitement.') : !d.times.length ? t('Choisis au moins un moment de la journée.') : sh.m && !d.md && sh.m.some((v: string | number) => v !== '') ? t('Remplis les deux jours du mois, de 1 à 31, ou laisse-les vides.') : d.to && d.to < d.from ? t('La fin doit venir après le début.') : '';
@@ -208,18 +228,19 @@ on('tr-save', () => {
     if (sh.know === 'last' ? !v : (o?.every !== d.every || reopened(o, d)) && !over && (!v || diff(v, today()) > 28)) sh.err = t('Choisis la date.');
   }
   if (sh.err) { render(); document.querySelector('[data-err]')?.scrollIntoView({ block: 'center' }); return; } // le bouton est fixe en bas : le message doit se voir
+  { const o = list().find((x) => x.id === sh.id); if (o && !sh.kind && (!(o.to && o.to < today()) || reopened(o, d)) && (plainQ(o.name) !== plainQ(d.name) || (!!o.dose && plainQ(o.dose) !== plainQ(d.dose || ''))) && Object.values(S.state.days).some((x) => x.tx?.[o.id]?.length) && diff(o.from, today()) > 0) return openSheet({ type: 'treatkind', id: o.id, ...(d.from !== o.from && d.from > o.from && d.from <= today() ? { at: d.from } : {}) }); }
   if (d.every) { saveSpaced(sh, d); return; }
   delete d.nx;
   {
     // D'espacé à quotidien : l'ancien se termine, un nouveau commence. L'historique n'est pas réécrit.
     const o = list().find((x) => x.id === sh.id);
-    if (o?.every) { S.sheets.pop(); commit((s) => { closeOld(s, o); s.settings.treat!.push({ ...d, id: newId(), from: today() }); }); if (cur()?.type !== 'treat') openSheet({ type: 'treat' }); toast(t('C\'est noté.')); return; }
+    if (o?.every) { S.sheets.pop(); commit((s) => { closeOld(s, fixed(sh, o, d)); s.settings.treat!.push({ ...d, id: newId(), from: today() }); }); if (cur()?.type !== 'treat') openSheet({ type: 'treat' }); toast(t('C\'est noté.')); return; }
   }
   S.sheets.pop();
-  commit((s) => { const xs = (s.settings.treat ||= []), i = xs.findIndex((x) => x.id === sh.id); if (i >= 0) { const o = xs[i], y = addDays(today(), -1); xs[i] = { ...d, id: sh.id, ...((o.times.join() !== d.times.join() || (o.days || []).join() !== (d.days || []).join() || (o.md || []).join() !== (d.md || []).join()) && o.from <= y && !(o.past || []).some((p) => p.to === y) ? { past: [...(o.past || []), { to: y, times: o.times, days: o.days, md: o.md }] } : {}) }; } else xs.push({ ...d, id: 't' + Date.now().toString(36) }); });
+  commit((s) => { const xs = (s.settings.treat ||= []), i = xs.findIndex((x) => x.id === sh.id); if (i >= 0) { const o = xs[i], y = addDays(today(), -1); xs[i] = { ...d, id: sh.id, ...((o.times.join() !== d.times.join() || (o.days || []).join() !== (d.days || []).join() || (o.md || []).join() !== (d.md || []).join()) && o.from <= y && !(o.past || []).some((p) => p.to === y) ? { past: [...(o.past || []), { to: y, times: o.times, days: o.days, md: o.md }] } : {}) }; } else { const id = 't' + Date.now().toString(36); xs.push({ ...d, id }); moveTakes(s, sh, id); } });
   if (cur()?.type !== 'treat') openSheet({ type: 'treat' });
   toast(t('C\'est noté.'));
-});
+}
 on('tr-del', (el) => { S.sheets.pop(); if (cur()?.type !== 'treat') replaceSheet({ type: 'treat' }); undoable(t('Traitement supprimé.'), (s) => { const gone = list(s).find((x) => x.id === el.dataset.id)?.name || ''; s.settings.treat = list(s).filter((x) => x.id !== el.dataset.id); for (const d in s.days) if (s.days[d].tx?.[el.dataset.id!]) { const { [el.dataset.id!]: _, ...rest } = s.days[d].tx!; if (Object.keys(rest).length) s.days[d].tx = rest; else delete s.days[d].tx; if (IRON.test(gone) && s.days[d].feAuto && !Object.keys(rest).some((k) => IRON.test(list(s).find((x) => x.id === k)?.name || ''))) { s.days[d].meds = (s.days[d].meds || []).filter((m) => m !== 'iron'); if (!s.days[d].meds!.length) delete s.days[d].meds; delete s.days[d].feAuto; } } }); });
 
 /** Pour le rapport : traitements en cours, ou finis depuis moins de 6 mois. */
