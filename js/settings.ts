@@ -283,8 +283,11 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   // Dates de rappel : seulement dans les réglages (pas pendant le premier lancement).
   const p = prefix === 'ct' ? S.state?.profile : null;
   let dates = '';
-  if (p && c === 'injection') dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${p.contraDate || ''}" data-in="c-date" data-on="change">
-    <h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${(getLang() === 'pt' ? [4, 8, 10, 12, 13] : [8, 10, 12, 13]).map((w) => `<button class="chip" data-a="c-inj" data-v="${w}" aria-pressed="${(p.injWeeks || (getLang() === 'pt' ? 0 : 12)) === w}">${w === 4 ? t('1 mois (injection mensuelle)') : t('{n} semaines', { n: w })}</button>`).join('')}</div>`;
+  if (c === 'injection') {
+    const own = prefix === 'ct', dv: any = own ? p || {} : S.ob.draft, usual = getLang() === 'pt' ? 0 : 12;
+    dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${dv.contraDate || ''}" data-in="${own ? 'c-date' : 'ob-cdate'}" data-on="change">
+    ${own ? '' : `<p class="small">${t('Facultatif : Nacre te préviendra avant la prochaine.')}</p>`}${own || dv.contraDate ? `<h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${(getLang() === 'pt' ? [4, 8, 10, 12, 13] : [8, 10, 12, 13]).map((w) => `<button class="chip" data-a="${own ? 'c-inj' : 'ob-inj'}" data-v="${w}" aria-pressed="${(dv.injWeeks || usual) === w}">${w === 4 ? t('1 mois (injection mensuelle)') : t('{n} semaines', { n: w })}</button>`).join('')}</div>` : ''}`;
+  }
   // Stérilet, implant : dès la première ouverture (0.124), sinon aucun rappel de changement ne partirait. La durée se demande une fois la date donnée.
   if (c === 'hiud' || c === 'copper' || c === 'implant') {
     const own = prefix === 'ct', dv: any = { ...(own ? p : S.ob.draft), contra: c }, end = deviceEnd(dv);
@@ -334,7 +337,7 @@ on('ct-set', (el) => commit((s) => {
   // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
   const q = s.profile as any, open = lastRisk(s, S.a) || urgentRisk(s, S.a); if (open) s.settings.riskOpen = open;
   if (q.contraSince && HORMONAL.includes(prev) && HORMONAL.includes(next)) q.contraSince = hormoSince(q); // même période : son vrai début reste connu
-  kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, on: today() };
+  kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, regimen: q.regimen, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
   if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; if (q.contraSince) q.hormoStart = q.contraSince; else delete q.hormoStart; } } // choisie hier ou aujourd'hui : simple erreur
   // Première méthode hormonale : sert à savoir dans quels cycles l'ovulation a un sens. Choisie puis retirée aussitôt : simple erreur.
@@ -345,7 +348,8 @@ on('ct-set', (el) => commit((s) => {
   q.contraFrom = today();
   if (!(HORMONAL.includes(prev) && HORMONAL.includes(next))) q.contraSince = today(); // d'une méthode hormonale à une autre : la même période
   if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
-  if (['pill', 'ring', 'patch'].includes(next) && !s.profile.regimen) s.profile.regimen = '21_7';
+  if (kept[next]?.on === today() && kept[next].regimen) q.regimen = kept[next].regimen;
+  if (['pill', 'ring', 'patch'].includes(next) && (!s.profile.regimen || (next !== 'pill' && s.profile.regimen === '24_4'))) s.profile.regimen = '21_7'; // l'anneau et le patch n'ont pas de rythme 24/4
 }));
 onInput('c-date', (el) => commit((s) => { s.profile.contraDate = (el as HTMLInputElement).value || undefined; }));
 on('c-inj', (el) => commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }));

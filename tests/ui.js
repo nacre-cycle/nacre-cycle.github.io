@@ -109,7 +109,7 @@ export async function testUi(ok, { langs = ['fr', 'en', 'es', 'pt', 'de', 'it'] 
   }
   for (const [k, w] of [...seen].slice(0, 25)) ok(false, `écran — ${k} (${w.length} cas, ex. ${w[0]})`);
   // Première ouverture : chaque écran s'affiche, dans chaque langue et chaque situation ; on ne demande que ce qui a un sens.
-  for (const lang of langs) for (const [mode, n] of [['standard', 6], ['conception', 5], ['pregnancy', 4], ['postpartum', 4], ['perimenopause', 6], ['hormone', 6]]) {
+  for (const lang of langs) for (const [mode, n] of [['standard', 5], ['conception', 5], ['pregnancy', 4], ['postpartum', 4], ['perimenopause', 5], ['hormone', 6]]) {
     await loadLang(lang); const s = defaultState(lang); s.settings.lang = lang; S.state = s; S.sheets = []; const seen = new Set();
     for (let i = 0; i <= n + 1; i++) { S.ob = { step: i, draft: { mode, lastStart: addDays(T, -10), contra: 'pill', regimen: '21_7' } }; render(); count++; const p = problem(page); ok(!p, `première ouverture ${mode}/${lang}, étape ${i} : ${p}`); seen.add(page); }
     ok(seen.size === n + 2 && page.includes('ob-finish'), `première ouverture ${mode} : ${n} questions`);

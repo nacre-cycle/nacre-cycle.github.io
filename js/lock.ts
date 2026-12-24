@@ -5,7 +5,7 @@ import { analyze } from './cycles.ts';
 import { dropUndo, S, on, onBack, onInput, onRender, view, commit, render, toast } from './app.ts';
 import { addDays, today, isIso } from './core.ts';
 import { icon } from './icons.ts';
-import { t, tn, getLang } from './i18n.ts';
+import { t, tn, getLang, fmtDM } from './i18n.ts';
 import { modeLabel } from './labels.ts';
 import { HORMONAL, type Contra, type Mode, type State } from './model.ts';
 import { CONTRAS, contraBody, modeHelp, dueDays, dueLabel, fromDue } from './settings.ts';
@@ -119,12 +119,17 @@ document.addEventListener('keydown', (e) => {
 /* ---------- Premier lancement ---------- */
 /** La situation d'abord : on ne demande ensuite que ce qui a un sens (pas de durée de cycle ni de contraception à une personne enceinte,
  * pas de dernières règles juste après un accouchement). */
-const stepsFor = (m?: Mode) => ['welcome', 'situation', 'age', 'last', 'durations', 'contra', 'lock', 'done'].filter((x) =>
-  !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')
-    || (m !== 'pregnancy' && (x === 'last' || x === 'durations') && Object.values(S.state.days).some((d) => d.flow)))); // historique importé : déjà connu
+/** La contraception avant les règles (0.127) : sans cycle, ni dernières règles ni durées ; avec une plaquette dont le début est connu, elle suffit ; sous hormones, pas de durée de cycle. */
+const PACKS = ['pill', 'ring', 'patch'];
+const noCycleYet = (d: any) => ['hiud', 'implant', 'injection', 'other_h'].includes(d.contra) || (PACKS.includes(d.contra) && d.regimen === 'cont');
+const stepsFor = (d: any = {}) => { const m = d.mode as Mode | undefined, asks = m !== 'pregnancy' && m !== 'conception', nc = asks && m !== 'hormone' && noCycleYet(d), pack = asks && m !== 'hormone' && PACKS.includes(d.contra) && !nc;
+  return ['welcome', 'situation', 'age', 'contra', 'last', 'durations', 'lock', 'done'].filter((x) =>
+    !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')
+      || (nc && (x === 'last' || x === 'durations')) || (pack && (x === 'durations' || (x === 'last' && !!d.packStart)))
+      || (m !== 'pregnancy' && (x === 'last' || x === 'durations') && Object.values(S.state.days).some((y) => y.flow)))); }; // historique importé : déjà connu
 
 view('onboarding', () => {
-  const dr = S.ob.draft, STEPS = stepsFor(dr.mode);
+  const dr = S.ob.draft, STEPS = stepsFor(dr);
   const step = STEPS[S.ob.step];
   const T = today();
   const nSteps = STEPS.length - 2;
@@ -191,6 +196,9 @@ view('onboarding', () => {
       ${(() => {
         // La même prévision que l'accueil, calculée de la même façon : jamais deux dates différentes à une touche d'écart.
         let a; try { const c = JSON.parse(JSON.stringify(S.state)) as State; fill(c, { ...dr }); a = analyze(c, T); } catch { return ''; }
+        // Une plaquette connue : la place d'aujourd'hui, comme sur l'accueil. Sans cycle : le dire tout de suite, au lieu de rien.
+        if (a.kind === 'pack' && a.pack) { const k = a.pack; return `<section class="card glass center obfirst"><p class="eyebrow">${t('Aujourd\'hui')}</p><b>${k.inBreak ? t('Pause, jour {n}', { n: k.day - k.active }) : dr.contra === 'pill' ? t('Comprimé {n} sur {m}', { n: k.day, m: k.active }) : t('Jour {n} sur {m}', { n: k.day, m: k.active })}</b>${dr.contra === 'pill' ? `<small>${t('Nouvelle plaquette le {d}', { d: fmtDM(addDays(k.breakEnd, 1)) })}</small>` : ''}</section>`; }
+        if (a.kind === 'suppressed' && dr.mode !== 'hormone') return `<section class="card glass center obfirst"><p class="eyebrow">${t('Prévisions')}</p><b>${t('Pas de prévision avec ta contraception')}</b><small>${t('Avec ta contraception, les saignements peuvent être imprévisibles. Tu peux quand même les noter, pour toi ou pour une consultation.')}</small></section>`;
         if (!a.next || a.kind !== 'normal' || a.inPeriod) return '';
         return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p>${a.late > 0 || a.next.from <= T ? `<b>${t('Tes règles peuvent arriver d\'un jour à l\'autre, ou plus tard.')}</b>` : `<b>${t('Prochaines règles : {r}', { r: nextText(a).replace(/^./, (x) => (getLang() === 'de' ? x : x.toLowerCase())) })}</b><small>${t('La fourchette se resserre à chaque cycle noté.')}</small>`}</section>`;
       })()}
@@ -203,18 +211,18 @@ view('onboarding', () => {
 const dr = () => S.ob.draft;
 /** Page rechargée ou app fermée au milieu : on reprend à la même question. Le code n'est jamais gardé. */
 const keep = () => {
-  const { pin, pinErr, ...draft } = dr(), at = stepsFor(dr().mode).indexOf('lock');
+  const { pin, pinErr, ...draft } = dr(), at = stepsFor(dr()).indexOf('lock');
   // Code choisi mais pas encore posé : si l'app se ferme ici, on le redemande. Sans ça, elle s'ouvrirait sans code alors qu'on se croit protégé.
-  S.state.obDraft = { step: pin ? Math.min(S.ob.step, at) : S.ob.step, draft }; store.save(S.state);
+  S.state.obDraft = { v: 2, step: pin ? Math.min(S.ob.step, at) : S.ob.step, draft }; store.save(S.state);
 };
 on('ob-zoom', () => { S.state.settings.textSize = ((S.state.settings.textSize || 0) + 1) % 4; store.save(S.state); render(); });
-onRender(() => { const x = S.state?.obDraft; if (!x || S.locked || S.state.onboarded || S.ob.step || Object.keys(S.ob.draft).length || S.ob.back) return; S.ob.step = Math.min(x.step, stepsFor(x.draft.mode as Mode).length - 1); S.ob.draft = { ...x.draft }; if (S.ob.step) setTimeout(render, 0); });
-const next = () => { S.ob.step = Math.min(stepsFor(dr().mode).length - 1, S.ob.step + 1); keep(); render(); window.scrollTo(0, 0); toTitle(); };
+onRender(() => { const x = S.state?.obDraft; if (!x || S.locked || S.state.onboarded || S.ob.step || Object.keys(S.ob.draft).length || S.ob.back) return; S.ob.step = Math.min(x.v === 2 ? x.step : Math.min(x.step, 3) /* brouillon d'avant la 0.127 : l'ordre des questions a changé, on reprend à la contraception, et le code se redemande */, stepsFor(x.draft).length - 1); S.ob.draft = { ...x.draft }; if (S.ob.step) setTimeout(render, 0); });
+const next = () => { S.ob.step = Math.min(stepsFor(dr()).length - 1, S.ob.step + 1); keep(); render(); window.scrollTo(0, 0); toTitle(); };
 /** Question suivante : le titre reçoit le focus, donc il est lu. */
 const toTitle = () => { const h = document.querySelector<HTMLElement>('.ob h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 on('ob-next', next);
 // « Plus tard » après être revenu sur ses pas : le code choisi juste avant ne doit pas être posé quand même.
-on('ob-skip', () => { if (stepsFor(dr().mode)[S.ob.step] === 'lock') { delete dr().pin; delete dr().pinErr; } next(); });
+on('ob-skip', () => { if (stepsFor(dr())[S.ob.step] === 'lock') { delete dr().pin; delete dr().pinErr; } next(); });
 // Première ouverture : seule une sauvegarde de Nacre contient déjà les réponses. Fiche fermée, ou historique venu d'une autre app :
 // on revient aux questions, sinon contraception et grossesse ne seraient jamais demandées.
 // « obPending » est enregistré avec l'état : app fermée au milieu, ou restauration annulée, les questions reviennent quand même.
@@ -248,11 +256,12 @@ on('ob-du', (el) => {
   render();
 });
 on('ob-cyc', (el) => { dr().cyc = dr().cyc === el.dataset.v ? 'known' : el.dataset.v; render(); });
-on('ob-set', (el) => { if (dr().contra !== el.dataset.v) { delete dr().contraDate; delete dr().contraYears; } dr().contra = el.dataset.v as Contra; if (['pill', 'ring', 'patch'].includes(dr().contra) && !dr().regimen) dr().regimen = '21_7'; render(); });
+on('ob-set', (el) => { if (dr().contra !== el.dataset.v) { delete dr().contraDate; delete dr().contraYears; delete dr().injWeeks; delete dr().packStart; } dr().contra = el.dataset.v as Contra; if (['pill', 'ring', 'patch'].includes(dr().contra) && (!dr().regimen || (dr().contra !== 'pill' && dr().regimen === '24_4'))) dr().regimen = '21_7'; render(); });
 on('ob-reg', (el) => { dr().regimen = el.dataset.v; render(); });
 onInput('ob-cdate', (el) => { const v = (el as HTMLInputElement).value; if (v && v <= today() && v >= '1990') dr().contraDate = v; else { delete dr().contraDate; delete dr().contraYears; if (v && v < '1990') return; /* année en cours de frappe (« 0002 ») : ne pas vider le champ */ } render(); });
 on('ob-years', (el) => { const y = Number(el.dataset.v); if (dr().contraYears === y) delete dr().contraYears; else dr().contraYears = y; render(); });
-onInput('ob-pack', (el) => { dr().packStart = (el as HTMLInputElement).value || undefined; });
+onInput('ob-pack', (el) => { const v = (el as HTMLInputElement).value; if (v && v <= today() && v >= '1990') dr().packStart = v; else { delete dr().packStart; if (v && v < '1990') return; } render(); });
+on('ob-inj', (el) => { dr().injWeeks = Number(el.dataset.v); render(); });
 on('ob-mode', (el) => { dr().mode = el.dataset.v as Mode; render(); });
 on('ob-bf', () => { dr().breastfeeding = !dr().breastfeeding; render(); });
 onInput('ob-ttc', (el) => { const v = (el as HTMLInputElement).value; dr().ttc = /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= '2000-01' && v <= today().slice(0, 7) ? v : undefined; });
@@ -276,10 +285,10 @@ on('ob-finish', async () => {
 function fill(s: State, d: any) {
   const p = s.profile;
   // Une réponse donnée avant de changer de situation ne compte que si la question se pose encore.
-  const asked = stepsFor(d.mode);
+  const asked = stepsFor(d);
   if (!asked.includes('last')) delete d.lastStart;
   if (!asked.includes('durations')) { delete d.cyc; delete d.cycleLen; delete d.periodLen; }
-  if (!asked.includes('contra')) { delete d.contra; delete d.regimen; delete d.packStart; delete d.contraDate; delete d.contraYears; }
+  if (!asked.includes('contra')) { delete d.contra; delete d.regimen; delete d.packStart; delete d.contraDate; delete d.contraYears; delete d.injWeeks; }
   if (d.lastStart) {
     p.lastStart = d.lastStart;
     // On note aussi ces règles dans le calendrier (flux moyen, modifiable), sur la durée habituelle.
@@ -295,9 +304,10 @@ function fill(s: State, d: any) {
   if (d.cyc === 'var') p.variable = true;
   if (d.periodLen) p.periodLen = d.periodLen;
   if (d.contra) p.contra = d.contra;
-  if (d.regimen) p.regimen = d.regimen;
+  if (d.regimen) p.regimen = d.regimen === '24_4' && p.contra !== 'pill' ? '21_7' : d.regimen;
   if (d.packStart) p.packStart = d.packStart;
   if (d.contraDate && ['hiud', 'copper', 'implant'].includes(p.contra)) { p.contraDate = d.contraDate; if (d.contraYears) p.contraYears = d.contraYears; }
+  if (d.contraDate && p.contra === 'injection') { p.contraDate = d.contraDate; if (d.injWeeks) p.injWeeks = d.injWeeks; }
   if (d.mode) p.mode = d.mode;
   if (d.birth && d.mode === 'postpartum') p.birth = d.birth;
   if (d.mode === 'postpartum' && d.breastfeeding) p.breastfeeding = true;

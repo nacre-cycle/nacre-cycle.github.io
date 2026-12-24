@@ -5,6 +5,8 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.127', [t('Première ouverture : la contraception se demande avant les règles. Moins de questions, et l\'écran final dit où tu en es dans ta plaquette.'),
+    t('Anneau ou patch choisi après une pilule 24/4 : le jour du retrait est juste.')]],
   ['0.126', [
     t('« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.'),
     t('« J\'ai pris ma pilule avec 5 h de retard » : l\'app aide à savoir si ça compte.'),

@@ -3669,5 +3669,8 @@ const d: Record<string, string> = {
   "Si elle n'a pas eu lieu, il est encore temps de prendre rendez-vous.": "If you haven't had it, it's not too late to book it.",
   "« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.": "“Tell Nacre” after a birth: periods coming back, having sex again and the postnatal check now get an answer.",
   "« J'ai pris ma pilule avec 5 h de retard » : l'app aide à savoir si ça compte.": "“I took my pill 5 hours late”: the app helps you find out whether it matters.",
+  "Facultatif : Nacre te préviendra avant la prochaine.": "Optional: Nacre will tell you before the next one.",
+  "Première ouverture : la contraception se demande avant les règles. Moins de questions, et l'écran final dit où tu en es dans ta plaquette.": "First launch: contraception is asked before periods. Fewer questions, and the last screen says where you are in your pack.",
+  "Anneau ou patch choisi après une pilule 24/4 : le jour du retrait est juste.": "Ring or patch chosen after a 24/4 pill: the removal day is right.",
 };
 export default d;

@@ -173,7 +173,7 @@ export interface State {
   settings: Settings;
   cycles: { excluded: string[]; kept: string[] };
   alerts: { dismissed: Record<string, string>; log: { id: string; at: string; key: string }[] };
-  obDraft?: { step: number; draft: Record<string, unknown> }; // premières questions en cours (jamais le code)
+  obDraft?: { v?: number; step: number; draft: Record<string, unknown> }; // premières questions en cours (jamais le code)
   obPending?: boolean; // première ouverture interrompue par un import : les questions restent à poser
   periodDone?: string; // début des règles déclarées « finies »
   demo?: boolean;
@@ -278,6 +278,7 @@ export function normalize(s: any): State {
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
+  if (pr.regimen === '24_4' && (pr.contra === 'ring' || pr.contra === 'patch')) pr.regimen = '21_7'; // rythme d'une pilule d'avant : ni l'anneau ni le patch n'en ont un de 24 jours (0.127)
   if (pr.birthYear !== undefined && !(Number.isInteger(pr.birthYear) && pr.birthYear >= 1900 && pr.birthYear <= 2100)) delete pr.birthYear;
   for (const k of ['loss', 'birthAuto', 'breastfeeding', 'variable', 'irregular']) if (pr[k] !== undefined && typeof pr[k] !== 'boolean') delete pr[k];
   if (pr.contraPrev !== undefined && typeof pr.contraPrev !== 'string') delete pr.contraPrev;
