@@ -11,7 +11,7 @@ const LOCALE: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', 
 export type Patch = Partial<Pick<Day, 'hot' | 'flow' | 'pain' | 'sleep' | 'sleepH' | 'energy' | 'stress' | 'libido' | 'temp' | 'weight' | 'water' | 'sex' | 'pill' | 'painWhen' | 'painImpact' | 'lh' | 'ptest' | 'mucus' | 'dis' | 'night' | 'painAreas' | 'sym' | 'symHi' | 'mood' | 'act' | 'meds' | 'prod' | 'tags'>>;
 export type Ask =
   | { k: 'next' | 'last' | 'late' | 'fertile' | 'length' | 'day' }
-  | { k: 'on'; date: string }
+  | { k: 'on'; date: string; to?: string }
   | { k: 'item'; field: 'sym' | 'mood' | 'pain' | 'sex' | 'meds' | 'act'; v: string };
 export interface Said { days: { date: string; patch: Patch }[]; ask: Ask | null; question: boolean; future: boolean; vague: boolean; words: string[] }
 
@@ -204,16 +204,17 @@ export function understand(text: string, lang: string, today: string, own: { sym
   const plain = flat.replace(/(?<![a-z])(?:qu hier|than yesterday|que ayer|(?:do )?que ontem|als gestern|di ieri)(?![a-z])/g, ' ');
 
   // 1. Les dates : chacune est remplacée par une balise, pour garder sa place dans la phrase.
-  const marks: string[][] = [];
+  const marks: string[][] = [], spans = new Map<string[], string>();
   let x = plain;
   const mark = (m: RegExpExecArray, ds: (string | null)[]) => {
     const ok = ds.filter((d): d is string => !!d);
-    if (ok.length) marks.push(ok);
+    if (ok.length) { marks.push(ok); const e = spans.get(ds as string[]); if (e) spans.set(ok, e); }
     x = x.slice(0, m.index) + (ok.length ? ` §${marks.length - 1}§ ` : ' ') + x.slice(m.index + m[0].length);
   };
   const span = (a: string | null, b: string | null) => {
     if (!a || !b) return [a || b];
     const n = diff(a, b);
+    if (n > 14 && n <= 60 && a > today) { const r = [a, b]; spans.set(r, b); return r; } // des vacances de trois semaines
     return n < 0 || n > 14 ? [b] : Array.from({ length: n + 1 }, (_, i) => addDays(a, i));
   };
   const first1 = (rs: RegExp[], f: (m: RegExpExecArray) => (string | null)[]) => { for (const r of rs) { const m = r.exec(x); if (m) { mark(m, f(m)); return; } } };
@@ -269,11 +270,12 @@ export function understand(text: string, lang: string, today: string, own: { sym
     const flow = all.some((f) => f.k === 'flow');
     const items = all.filter((f) => !f.neg && /^(sym|mood|sex|meds|act|pain)(:|$)/.test(f.k));
     const item = question || (words.length <= 2 && all.length === 1 && !marks.length) ? items[0] : undefined;
-    const when = marks.flat().find((d) => d > today);
+    // « du 19 au 26 décembre » : toute la période, pas seulement son premier jour (0.118).
+    const mk = marks.find((x) => x.some((d) => d > today)), when = mk?.find((d) => d >= today), till = spans.get(mk!) || (mk && mk.length > 1 && diff(mk[0], mk[mk.length - 1]) === mk.length - 1 ? mk[mk.length - 1] : undefined);
     // « Combien de jours de douleur forte » : la force demandée compte.
     const strong = !!item && item.k.startsWith('pain') && (item.lvl >= 2 || item.k === 'pain:strong');
     if (item) { const [f, ...v] = item.k.split(':'); ask = { k: 'item', field: f as any, v: strong ? 'strong' : v.join(':') }; }
-    else if (flow && when) ask = { k: 'on', date: when };
+    else if (flow && when) ask = { k: 'on', date: when, ...(till && till > when ? { to: till } : {}) };
     else if (c.fertile.test(flat)) ask = { k: 'fertile' };
     else if (c.late.test(flat)) ask = { k: 'late' };
     else if (flow && c.last.test(flat)) ask = { k: 'last' };

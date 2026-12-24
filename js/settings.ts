@@ -1,4 +1,5 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
+import { lastRisk, urgentRisk } from './risk.ts';
 import { installed } from './install.ts';
 import { condName, conds, healthCards } from './health.ts';
 import { stats, getAge } from './cycles.ts';
@@ -326,7 +327,7 @@ on('ct-set', (el) => commit((s) => {
   const next = el.dataset.v as Contra;
   if (prev === next) return;
   // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
-  const q = s.profile as any;
+  const q = s.profile as any, open = lastRisk(s, S.a) || urgentRisk(s, S.a); if (open) s.settings.riskOpen = open;
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
   if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; if (q.contraSince) q.hormoStart = q.contraSince; else delete q.hormoStart; } } // choisie hier ou aujourd'hui : simple erreur
@@ -418,7 +419,7 @@ sheetView('reminders', () => {
   ${notifSection()}
   <section class="list glass" style="margin-top:12px"><button class="li" data-a="open" data-sheet="myrem">${icon('bell')}<span class="lt"><b>${t('Mes rappels')}</b><small>${mine ? tn(mine, '{n} rappel personnalisé', '{n} rappels personnalisés') : t('Rendez-vous, médicament, test… à toi de choisir')}</small></span>${icon('chev', 18, 'chev')}</button></section>
   <section class="list glass" style="margin-top:12px">
-    ${preg ? '' : `<div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant le début de la fourchette')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
+    ${preg ? '' : `<div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant qu\'elles deviennent probables')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
     ${r.period ? `<div data-reveal="pdays" style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
     <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Pour une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
     <div class="li"><span class="lt"><b>${t('Contraception')}</b><small>${t('Anneau, patch, injection, stérilet, implant')}</small></span>${sw('rm', r.contra, 'data-k="contra"')}</div>

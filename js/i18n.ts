@@ -34,7 +34,7 @@ export const dueDays = () => (getLang() === 'fr' ? 287 : 280);
 export const setLang = (l: string) => {
   lang = LANGS[l] ? l : 'fr';
   document.documentElement.lang = lang;
-  if (LOADERS[lang] && !LANGS[lang].dict) { const want = lang; loadLang(want).then(() => { if (lang === want) onLoaded?.(); }); }
+  if (LOADERS[lang] && !LANGS[lang].dict) { const want = lang; loadLang(want).then(() => { if (lang === want && LANGS[want].dict) onLoaded?.(); /* introuvable : on reste en français, sans redessiner en boucle */ }); }
 };
 /** Langue du téléphone si elle est disponible, sinon français. */
 export const guessLang = () => {

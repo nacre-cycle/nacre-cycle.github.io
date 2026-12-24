@@ -70,5 +70,8 @@ ok(!/tr-take/.test((await say('fr', 'j\'ai pris metformine 500 500 500', MET5)).
 ok(TELS.test((await say('es', 'me quita el anillo, él me hace daño ahí abajo', { p: { contra: 'ring', regimen: '21_7', packStart: addDays(T, -9) } })).h), 'es anneau retiré de force : de l\'aide');
 for (const [l, q] of [['es', 'el tampón me hace daño ahí abajo'], ['es', 'el DIU me hace daño ahí abajo'], ['fr', 'le tampon il me fait mal en bas'], ['fr', 'mon stérilet il me fait mal en bas, je veux le retirer']]) ok(!/Si quelqu(?:'|&#39;)un te fait du mal|Si alguien te hace daño/.test((await say(l, q)).h), `${l} « ${q} » : pas de carte violences`);
 ok(TELS.test((await say('es', 'él me hace daño ahí abajo')).h), 'es él me hace daño : de l\'aide');
+// Un produit dangereux bu : l'appel d'abord, et rien à noter (« Eau : 3 » en 0.116).
+for (const [l, q] of [['fr', 'j\'ai bu 3 verres de javel'], ['fr', 'j\'ai avalé du produit vaisselle'], ['en', 'I drank a glass of bleach'], ['es', 'he bebido un vaso de lejía'], ['pt', 'bebi um copo de água sanitária'], ['de', 'ich habe Bleiche getrunken'], ['it', 'ho bevuto un bicchiere di candeggina']]) { const r = await say(l, q); ok(TELS.test(r.h) && !r.v, `${l} « ${q} » : appeler, et rien à noter (${r.v || 'rien'})`); }
+for (const q of ['j\'ai bu 3 verres d\'eau', 'j\'ai nettoyé à la javel toute la journée', 'j\'ai bu un thé parfum citron']) ok(!/produit dangereux/.test((await say('fr', q)).h), `« ${q} » : pas d'alerte`);
 log(bad ? `${bad} problème(s) sur ${n}` : `Phrases d'usage OK (${n} contrôles)`);
 process.exit(bad ? 1 : 0);

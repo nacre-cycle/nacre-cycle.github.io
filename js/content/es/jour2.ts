@@ -104,6 +104,10 @@ export default {
       [`Pruebas: bebe un poco menos`, `Si haces una prueba de ovulación, evita beber mucho justo antes. Una orina demasiado diluida falsea el resultado.`, 'ovtests'],
       [`Tomarte la temperatura`, `Si sigues tu temperatura, tómala al despertarte, antes de levantarte y a la misma hora. Sube después de la ovulación: no la predice.`, 'bbt'],
       [`¿Ganas de tener un bebé?`, `No hace falta acertar con el día perfecto. Basta con tener relaciones cada 2 o 3 días durante todo el ciclo.`, 'conceive'],
+      [`Reponer lo que usas`, `Tu próxima regla aún está lejos: buen momento para comprar tus protecciones preferidas, sin prisas.`, 'protections'],
+      [`Una prueba de ITS, sin esperar señales`, `Muchas infecciones de transmisión sexual no se notan. Una nueva pareja es una buena ocasión para hacerse una prueba.`, 'sti'],
+      [`¿Te va bien tu anticoncepción?`, `Efectos molestos, olvidos, ganas de cambiar: anota tus preguntas para la próxima cita. Muchas veces hay otra opción.`, 'contraception'],
+      [`Tu última citología`, `Un cribado regular ayuda a prevenir el cáncer de cuello de útero. Si no recuerdas la fecha de la última, pregunta en tu próxima consulta.`, 'smear'],
     ],
     luteal: [
       [`Un sujetador flexible`, `Si tienes los pechos sensibles por la noche, un modelo flexible puede ayudar. También el calor o el frío, según lo que te siente bien.`, 'breastpain'],

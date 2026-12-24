@@ -104,6 +104,10 @@ export default {
       [`Tests: drink a little less`, `If you do an ovulation test, avoid drinking a lot just before. Urine that is too diluted throws off the result.`, 'ovtests'],
       [`Taking your temperature`, `If you track your temperature, take it when you wake up, before getting out of bed and at the same time each day. It rises after ovulation: it doesn't predict it.`, 'bbt'],
       [`Trying for a baby?`, `No need to aim for the perfect day. Sex every 2 to 3 days throughout the cycle is enough.`, 'conceive'],
+      [`Stock up`, `Your next period is still a way off: a good time to buy your favourite period products, with no rush.`, 'protections'],
+      [`An STI test, without waiting for signs`, `Many sexually transmitted infections don't show. A new partner is a good reason to get tested.`, 'sti'],
+      [`Does your contraception suit you?`, `Bothersome effects, missed pills, fancy a change: write down your questions for your next appointment. There is often another option.`, 'contraception'],
+      [`Your last cervical screening`, `Regular screening helps prevent cervical cancer. If you can't remember the date of the last one, ask your doctor or nurse.`, 'smear'],
     ],
     luteal: [
       [`A soft bra`, `If your breasts are tender at night, a soft bra can help. So can heat or cold, whichever feels better.`, 'breastpain'],

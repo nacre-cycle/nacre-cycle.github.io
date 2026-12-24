@@ -38,7 +38,7 @@ function dayClasses(d: string) {
   const c: string[] = [];
   if (day?.flow && day.flow !== 'spotting') c.push('bleed');
   else if (day?.flow === 'spotting') c.push('spot');
-  else if (d >= T && (a.kind === 'pack' ? inWin(d, a.next) : bleedChance(a, d) >= 0.2)) c.push('pred');
+  else if (d >= T && (a.kind === 'pack' ? inWin(d, a.next) : bleedChance(a, d) >= 0.2 || (a.kind === 'normal' && !!a.next && inWin(d, a.next) && diff(a.next.from, a.next.to) <= 14))) c.push('pred');
   if (!c.includes('bleed') && a.kind === 'normal') {
     if (inWin(d, a.fertile)) c.push('fert');
     if (inWin(d, a.ovulation)) c.push('ovu');
@@ -84,7 +84,7 @@ screen('calendar', () => {
   }
   const a = S.a;
   const info: string[] = [];
-  if (a.next && a.kind === 'normal' && !(a.late > 0 && S.state.profile.mode === 'hormone')) info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Prochaines règles')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.next && a.kind === 'normal' && !(a.late > 0 && S.state.profile.mode === 'hormone')) info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Début des prochaines règles')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')}${colon()} ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   const prev = addDays(first, -1).slice(0, 7);

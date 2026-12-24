@@ -9,9 +9,12 @@ import { dueDays, getLang, t, tn, fmtDM, fmtLong, fmtNum, fmtRange, fmtShort, co
 import { areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { articleTitle, closeArticles } from './library.ts';
 import { featRow, findFeatures, useful } from './features.ts';
-import { tickIron, treatChips } from './treat.ts';
+import { isMeno, tickIron, treatChips } from './treat.ts';
 import { nextGest } from './extras.ts';
 import { answerTo, known as knownQ, plainQ, smallWord, someone, type Rep } from './answers.ts';
+import { eveningAsk } from './evening.ts';
+import { sad } from './tone.ts';
+import { lastRisk, testFrom, testRisk, urgentRisk } from './risk.ts';
 import { onlyPub } from './puberty.ts';
 import { conds } from './health.ts';
 import { periodScore } from './flow.ts';
@@ -158,7 +161,7 @@ function answer(ask: Ask): string {
   if (ask.k === 'length') {
     const st = stats(s, a);
     if (!st.avgCycle) return ans(t('Pas encore assez de cycles'), t('Il faut au moins 2 règles notées pour connaître la durée d\'un cycle.'), go(t('Ajouter des règles passées'), 'data-sheet="pastp"'));
-    return ans(tn(st.avgCycle, '{n} jour en moyenne', '{n} jours en moyenne'), t('Sur {n} cycles, de {a} à {b} jours.', { n: st.n, a: st.min!, b: st.max! }) + (st.avgPeriod !== null ? ' ' + t('Tes règles durent environ {n} jours.', { n: fmtNum(st.avgPeriod) }) : ''));
+    return ans(tn(st.avgCycle, '{n} jour en moyenne', '{n} jours en moyenne'), (st.n < 2 ? t('Sur un seul cycle : attends-en un ou deux de plus pour savoir s\'il est régulier.') : st.min === st.max ? t('Sur {n} cycles, tous de {a} jours.', { n: st.n, a: st.min! }) : t('Sur {n} cycles, de {a} à {b} jours.', { n: st.n, a: st.min!, b: st.max! })) + (st.avgPeriod !== null ? ' ' + t('Tes règles durent environ {n} jours.', { n: fmtNum(st.avgPeriod) }) : ''));
   }
   if (ask.k === 'day') {
     if (a.kind === 'pregnancy' && a.pregnancyWeek !== null) return ans(`${t('Semaine')} ${a.pregnancyWeek}`, t('de grossesse'));
@@ -171,13 +174,15 @@ function answer(ask: Ask): string {
   if (ask.k === 'on') {
     if (a.kind === 'pack' && a.next) {
       // Pilule avec pause : le saignement revient tous les 28 jours, pendant la pause.
-      const k = Math.max(0, Math.round(diff(a.next.from, ask.date) / 28)), from = addDays(a.next.from, k * 28), to = addDays(a.next.to, k * 28 + 3);
+      // Pour une période : la première pause qui finit après son début, puis on regarde si elle commence avant sa fin.
+      const k = Math.max(0, ask.to ? Math.ceil(diff(addDays(a.next.to, 3), ask.date) / 28) : Math.round(diff(a.next.from, ask.date) / 28)), from = addDays(a.next.from, k * 28), to = addDays(a.next.to, k * 28 + 3);
+      if (ask.to) return ans(fmtRange(ask.date, ask.to), ask.date <= to && ask.to >= from ? t('Oui, sans doute : ta semaine de pause tombe pendant cette période.') : t('Sans doute pas : le saignement de pause le plus proche est attendu {r}.', { r: low(fmtRange(from, addDays(to, -3))) }), why);
       return ans(fmtLong(ask.date), ask.date >= from && ask.date <= to ? t('Oui, sans doute : c\'est au moment de ta semaine de pause.') : t('Sans doute pas : le saignement de pause le plus proche est attendu {r}.', { r: low(fmtRange(from, addDays(to, -3))) }), why);
     }
-    const r = a.kind === 'normal' ? momentRisk({ id: '', label: '', from: ask.date, to: ask.date }, a) : { p: -1, win: null };
+    const end = ask.to || ask.date, r = a.kind === 'normal' ? momentRisk({ id: '', label: '', from: ask.date, to: end }, a) : { p: -1, win: null };
     if (r.p < 0) return none;
     const far = diff(T, ask.date) > a.len * 4;
-    return ans(fmtLong(ask.date), t('Avoir tes règles ce jour-là : {o}.', { o: odds(r.p) }) + (far ? ' ' + t('C\'est loin : l\'estimation est large et se précisera.') : ''), why);
+    return ans(ask.to ? fmtRange(ask.date, ask.to) : fmtLong(ask.date), (ask.to ? t('Avoir tes règles à un moment de cette période : {o}.', { o: odds(r.p) }) : t('Avoir tes règles ce jour-là : {o}.', { o: odds(r.p) })) + (far ? ' ' + t('C\'est loin : l\'estimation est large et se précisera.') : ''), why);
   }
   if (ask.k !== 'item') return none;
   // « Mal au ventre » : le ventre et le bas du ventre sont la même plainte.
@@ -284,28 +289,42 @@ function faultAsk(q: string): string | null {
   const late = !!from && diff(from, at) > 98;
   return ans(t('Non, ce n\'est pas ta faute'), late ? t('Dans presque tous les cas, rien de ce que tu as fait ou pas fait n\'en est la cause. L\'équipe qui te suit peut chercher une explication avec toi. Se poser la question est très courant.') : t('Le plus souvent, une grossesse s\'arrête parce que l\'embryon ne pouvait pas se développer. Le travail, les efforts, le sport, un rapport sexuel ou le stress n\'en sont pas la cause. Se poser la question est très courant.'), `${go(t('Prendre soin de toi, étape par étape'), 'data-sheet="loss"')}<br>${go(t('Trouver quelqu\'un à qui parler'), 'data-sheet="info" data-page="help"')}`) + faultNet(q);
 }
+/** « Suis-je enceinte ? » : le rapport noté, et la date où un test est fiable. S'ajoute à la réponse, ne la remplace pas. */
+const PREGQ = /(?<![a-z])(?:enceinte|grossesse|pregnant|pregnancy|embarazada|embarazo|gravida|gravidez|schwanger|schwangerschaft|incinta|gravidanza)(?![a-z])/;
+function riskAsk(q: string): string {
+  const f = plainQ(q); if (!PREGQ.test(f) || someone(q, getLang())) return '';
+  const u = urgentRisk(S.state, S.a), now = testRisk(S.state, S.a), d = now?.d || lastRisk(S.state, S.a) || u; if (!d) return '';
+  const at = testFrom(d), quiet = !now && d !== lastRisk(S.state, S.a); // peu après une naissance ou une perte : pas de date de test, il peut rester positif
+  return ans(t('Rapport non protégé noté le {d}', { d: fmtDM(d) }), now ? t('Un test de grossesse est fiable maintenant.') + (now.more ? ' ' + t('Il ne dit rien des rapports plus récents.') : '') : quiet ? t('Une contraception d\'urgence est peut-être possible.') : t('Un test est fiable à partir du {d}. Avant cette date, un résultat négatif peut se tromper.', { d: fmtDM(at) }), u ? go(t('Voir quoi faire'), 'data-sheet="urgent" data-what="sex"') : '');
+}
 /** « Est-ce que je suis en retard », « combien de jours avant mes règles » : rien que des mots de calendrier. */
 const WHENWORDS = new Set('regles regle cycle cycles retard ovulation ovule fertile fenetre periode prochaines prochaine dernieres derniere arrivent arriver viennent venir jours jour semaine semaines mois il reste encore serai aurai aura mon mes ma en ce cette janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre noel demain late period periods next last ovulating ovulate fertile window days left until when will my start due week weeks month regla ciclo retraso atrasada ventana fertil proxima ultima llega llegan faltan dias semana semanas mes menstruacao atrasada atraso janela proxima chega faltam periode zyklus verspatet uberfallig nachste letzte kommt tage bis eisprung fruchtbar woche monat ciclo mestruazioni ritardo prossime ultime arrivano mancano giorni settimana mese ovulazione'.split(' '));
 const plainWhen = (q: string) => plainQ(q).trim().split(' ').every((w) => WHENWORDS.has(w) || smallWord(w, getLang()) || /^\d+$/.test(w));
 /** Un traitement noté, dit avec ses mots : « metformine prise ce matin », « g oublié ma metformine ». */
 const FORGOT = /(?<![a-z])(?:oubli[a-z]*|pas pris|saute|sauter|rate|forgot|forgotten|missed|skipped|olvid[a-z]*|esquec[a-z]*|vergess[a-z]*|dimentic[a-z]*|saltat[a-z]*)(?![a-z])/;
-const MENO = /(?<![a-z])(?:estradiol|oestrodose|estreva|estraderm|vivelle|climara|dermestril|utrogestan|progesterone|progesteron|thm|hrt|ths|trh|tos|femoston|evorel|oestrogel|gynokadin|lenzetto)(?![a-z])/;
 const myTreat = (q: string) => { const ws = plainQ(q).trim().split(' '); return (S.state.settings.treat || []).filter((x) => (!x.to || x.to >= today()) && plainQ(x.name).trim().split(' ').some((w) => w.length >= 4 && !/^(?:patch|gel|creme|mg|comprime|gouttes?|injection|tablet|pastilla)$/.test(w) && ws.some((y) => y === w || (w.length >= 7 && y.length >= 7 && y.slice(0, 7) === w.slice(0, 7))))); };
+/** Verbes qui parlent autant d'une crise que d'une prise (« j'ai fait », « I had ») : il faut aussi le geste (piqûre, dose…), et pas un nom de maladie. */
+const TOOKV = /(?<![a-z])(?:fait|faite|eu|recu|recue|done|had|got|hecho|hecha|puse|puesta|recibido|fiz|feita|recebi|gemacht|bekommen|fatto|fatta|ricevuto|ricevuta)(?![a-z])/, GESTURE = /(?<![a-z])(?:piqures?|injections?|doses?|prises?|patchs?|shots?|jabs?|inyeccion|pinchazo|dosis|injecao|spritze|iniezione|puntura)(?![a-z])/;
+const ILL = /(?<![a-z])(?:crises?|epilep\w*|migraines?|tension|douleurs?|angoisses?|anxi\w*|panique|depress\w*|asthme?|allergi\w*|seizures?|attacks?|panic|pain|pressure|asthma|ataques?|dolor|dor|ansiedad\w*|anfall|migrane|schmerz\w*|angst|attacc\w*|dolore|ansia|emicrani\w*|enxaqueca|migrana)(?![a-z])/;
+const took = (f: string) => TOOK.test(f) || (TOOKV.test(f) && GESTURE.test(f) && !ILL.test(f));
 const TOOK = /(?<![a-z])(?:pris|prise|prises|mis|mise|pose|posee|applique[a-z]*|took|taken|put on|applied|tome|tomado|tomada|puesto|tomei|tomada|coloquei|genommen|aufgeklebt|aufgetragen|preso|presa|messo|messa)(?![a-z])/;
 /** « J'ai pris ma metformine hier soir », et pas un mot de plus : « … une dernière fois », « … avec du vin », « mon mari m'a pris… » se lisent en entier. */
 const DOSEWORDS: Record<string, string> = {
-  fr: 'j ai je pris prise mis mise pose posee applique ok fait bien ma mon mes la le l les du de d un une ce cet cette ca y est matin midi soir hier aujourd hui nuit coucher comprime gelule dose patch gel creme piqure injection petit dejeuner repas diner dejeuner apres avant au a',
-  en: 'i ve have took taken take put on applied done my the a this morning last night yesterday today evening noon breakfast lunch dinner after before at tablet capsule dose patch gel cream shot injection',
-  es: 'he me tomado tome tomada puesto puse aplicado mi mis el la una un esta este manana ayer hoy noche tarde por en de desayuno comida cena despues antes pastilla capsula dosis parche gel crema inyeccion',
-  pt: 'tomei tomado coloquei apliquei meu minha o a um uma hoje ontem manha noite tarde de da na cafe almoco jantar depois antes comprimido capsula dose adesivo gel creme injecao',
-  de: 'hab habe ich genommen aufgeklebt aufgetragen gespritzt mein meine meinen das die den eine ein heute morgen gestern abend mittag nacht am nach vor dem fruhstuck essen tablette kapsel dosis pflaster gel creme spritze',
-  it: 'ho preso presa messo messa applicato il lo la l mio mia una un stamattina questa mattina ieri oggi sera notte pranzo cena colazione dopo prima di a compressa capsula dose cerotto gel crema iniezione',
+  fr: 'faite eu recu recue j ai je pris prise mis mise pose posee applique ok fait bien ma mon mes la le l les du de d un une ce cet cette ca y est matin midi soir hier aujourd hui nuit coucher comprime gelule dose patch gel creme piqure injection petit dejeuner repas diner dejeuner apres avant au a',
+  en: 'had got jab i ve have took taken take put on applied done my the a this morning last night yesterday today evening noon breakfast lunch dinner after before at tablet capsule dose patch gel cream shot injection',
+  es: 'hecho hecha puesta recibido pinchazo he me tomado tome tomada puesto puse aplicado mi mis el la una un esta este manana ayer hoy noche tarde por en de desayuno comida cena despues antes pastilla capsula dosis parche gel crema inyeccion',
+  pt: 'fiz feita recebi tomei tomado coloquei apliquei meu minha o a um uma hoje ontem manha noite tarde de da na cafe almoco jantar depois antes comprimido capsula dose adesivo gel creme injecao',
+  de: 'gemacht bekommen hab habe ich genommen aufgeklebt aufgetragen gespritzt mein meine meinen das die den eine ein heute morgen gestern abend mittag nacht am nach vor dem fruhstuck essen tablette kapsel dosis pflaster gel creme spritze',
+  it: 'fatto fatta ricevuto ricevuta ho preso presa messo messa applicato il lo la l mio mia una un stamattina questa mattina ieri oggi sera notte pranzo cena colazione dopo prima di a compressa capsula dose cerotto gel crema iniezione',
 };
+const MOMENTS = new Set('matin midi soir nuit coucher morning noon evening night manana tarde noche manha noite morgen mittag abend nacht stamattina mattina sera notte pranzo'.split(' '));
 /** « J'ai oublié mon patch hier » : rien d'autre à entendre. */
-const forgotPure = (q: string): boolean => { const x = myTreat(q)[0] || { name: '' }; return dosePure(plainQ(q).replace(new RegExp(FORGOT.source, 'g'), ' ').replace(/(?<![a-z])(?:changer|change|prendre|take|mettre|tomar|poner|colocar|zu|nehmen|di|prendere|que|estradiol|progesterone|progesteron|utrogestan)(?![a-z])/g, ' '), x); };
+const forgotPure = (q: string): boolean => { const g = plainQ(q); if (TOOK.test(g) || TOOKV.test(g) || sad(q)) return false; /* « j'ai oublié que je l'avais prise » : peut-être deux doses */ const x = myTreat(q)[0] || { name: '' }; return dosePure(plainQ(q).replace(new RegExp(FORGOT.source, 'g'), ' ').replace(/(?<![a-z])(?:changer|change|prendre|take|mettre|tomar|poner|colocar|zu|nehmen|di|prendere|que|estradiol|progesterone|progesteron|utrogestan)(?![a-z])/g, ' '), x); };
 const dosePure = (q: string, x: { name: string }): boolean => {
   const ok = new Set((DOSEWORDS[getLang()] || '').split(' ')), nm = plainQ(x.name).trim().split(' '), ws = plainQ(q).trim().split(' ').filter(Boolean), isDose = (w: string) => /^\d+$/.test(w);
   const named = (w: string) => nm.some((y) => !isDose(y) && y.length >= 3 && (y === w || (w.length >= 5 && y.startsWith(w)) || (y.length >= 7 && w.length >= 7 && y.slice(0, 7) === w.slice(0, 7))));
+  // « une dose ce matin, une dose ce soir » : plusieurs prises, à lire en entier.
+  if (ws.some((w, i) => w.length >= 4 && ws.indexOf(w) < i) || ws.filter((w) => MOMENTS.has(w)).length > 1) return false;
   // Le nom une seule fois, avec sa dose juste derrière (« metformine 500 mg ») : « 500 metformine » ou un nom répété se lit en entier.
   const i = ws.findIndex(named), left = [...nm, 'mg']; let k = i + 1;
   if (i >= 0) { while (k < ws.length && left.includes(ws[k]) && !named(ws[k])) { left.splice(left.indexOf(ws[k]), 1); k++; } ws.splice(i, k - i); }
@@ -313,13 +332,13 @@ const dosePure = (q: string, x: { name: string }): boolean => {
 };
 function treatAsk(q: string, question: boolean): string {
   if (question) return '';
-  const x = myTreat(q)[0], f = plainQ(q), mode = S.state.profile.mode, wants = mode === 'pregnancy' || mode === 'conception', hrt = !wants && FORGOT.test(f) && !/(?<![a-z])(?:douche|nicotine|nicotina|nikotin|intime|chauffant|arnica|shower|duschgel)(?![a-z])/.test(f) && /(?<![a-z])(?:patch|gel|estradiol|progest[a-z]*)(?![a-z])/.test(f) && !['pill', 'ring', 'patch'].includes(S.state.profile.contra) && (mode === 'perimenopause' || (S.state.settings.treat || []).some((y) => MENO.test(plainQ(y.name))));
+  const x = myTreat(q)[0], f = plainQ(q), mode = S.state.profile.mode, wants = mode === 'pregnancy' || mode === 'conception', hrt = !wants && FORGOT.test(f) && !/(?<![a-z])(?:douche|nicotine|nicotina|nikotin|intime|chauffant|arnica|shower|duschgel)(?![a-z])/.test(f) && /(?<![a-z])(?:patch|gel|estradiol|progest[a-z]*)(?![a-z])/.test(f) && !['pill', 'ring', 'patch'].includes(S.state.profile.contra) && mode !== 'hormone' && (mode === 'perimenopause' || ((getAge(S.state, today()) ?? 0) >= 45 && (S.state.settings.treat || []).some((y) => isMeno(y.name))));
   if (!x && !hrt) return '';
   const name = x ? esc(x.name) : t('Traitement de la ménopause');
   // Enceinte ou en projet bébé, un traitement oublié se demande à la personne qui suit la grossesse.
   if (FORGOT.test(f) && wants) return ans(t('Un oubli : {n}', { n: name }), t('Ne double pas la dose. Appelle la personne qui te suit ou ta pharmacie : elle te dira quoi faire.'), go(t('Mes traitements'), 'data-sheet="treat"'));
-  if (FORGOT.test(f)) return ans(t('Un oubli : {n}', { n: name }), hrt || (x && mode === 'perimenopause' && MENO.test(plainQ(x.name))) ? t('Pose-le ou prends-le dès que tu y penses, sauf si la prise suivante est proche : dans ce cas, saute l\'oubli. Ne double jamais la dose. Un petit saignement est possible. En cas de doute, demande en pharmacie.') : t('Ne double jamais la dose pour rattraper. La notice dit quoi faire selon le retard ; en cas de doute, demande en pharmacie.'), go(t('Mes traitements'), 'data-sheet="treat"'));
-  if (!x || !TOOK.test(f) || !dosePure(q, x)) return '';
+  if (FORGOT.test(f)) return ans(t('Un oubli : {n}', { n: name }), hrt || (x && mode === 'perimenopause' && isMeno(x.name)) ? t('Pose-le ou prends-le dès que tu y penses, sauf si la prise suivante est proche : dans ce cas, saute l\'oubli. Ne double jamais la dose. Un petit saignement est possible. En cas de doute, demande en pharmacie.') : t('Ne double jamais la dose pour rattraper. La notice dit quoi faire selon le retard ; en cas de doute, demande en pharmacie.'), go(t('Mes traitements'), 'data-sheet="treat"'));
+  if (!x || !took(f) || sad(q) || !dosePure(q, x)) return '';
   const day = /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? addDays(today(), -1) : today();
   return ans(`${t('Une prise de {n} ?', { n: name })} ${day === today() ? '' : `(${t('Hier').toLowerCase()})`}`, t('Coche-la ici : elle rejoint ton suivi et ton rapport.'), treatChips(x, day));
 }
@@ -366,6 +385,42 @@ function flowAsk(q: string): string {
 }
 /** « rdv sage-femme vendredi 8 janvier » : à venir, donc dans les rappels, pas dans les notes. */
 const PLAN = /(?<![a-z])(?:rdv|rendez vous|echographie prevue|appointment|cita(?! )|cita con|consulta marcada|consulta com|termin (?:bei|beim|am|um)|arzttermin|appuntamento|visita (?:con|dal|dalla))(?![a-z])/;
+/** La date d'un rendez-vous dicté, seulement si la phrase n'en dit qu'une, sans ambiguïté (« le 8 janvier », « 8/1 », « demain », « dans 3 jours »). Sinon le champ reste vide et la personne choisit : un rendez-vous au mauvais jour est pire qu'une date à saisir. */
+const MONTHS: Record<string, number> = Object.fromEntries('janvier january enero janeiro januar gennaio|fevrier february febrero fevereiro februar febbraio|mars march marzo marco marz|avril april abril aprile|mai may mayo maio maggio|juin june junio junho juni giugno|juillet july julio julho juli luglio|aout august agosto|septembre september septiembre setembro settembre|octobre october octubre outubro oktober ottobre|novembre november noviembre novembro|decembre december diciembre dezembro dezember dicembre'.split('|').flatMap((ms, i) => ms.split(' ').map((m) => [m, i + 1])));
+const COUNT: Record<string, number> = { un: 1, une: 1, a: 1, one: 1, una: 1, um: 1, uma: 1, einem: 1, einer: 1, deux: 2, two: 2, dos: 2, dois: 2, duas: 2, zwei: 2, due: 2, trois: 3, three: 3, tres: 3, drei: 3, tre: 3, quatre: 4, four: 4, cuatro: 4, quatro: 4, vier: 4, quattro: 4 };
+const WEEK = ['lundi|monday|lunes|segunda[- ]feira|montag|lunedi', 'mardi|tuesday|martes|terca[- ]feira|dienstag|martedi', 'mercredi|wednesday|miercoles|quarta[- ]feira|mittwoch|mercoledi', 'jeudi|thursday|jueves|quinta[- ]feira|donnerstag|giovedi', 'vendredi|friday|viernes|sexta[- ]feira|freitag|venerdi', 'samedi|saturday|sabado|samstag|sonnabend|sabato', 'dimanche|sunday|domingo|sonntag|domenica'], WDAY = `(?:${WEEK.join('|')})`;
+const PLACE = "(?:(?:le|la|l['’]?|du|on|the|el|em|no|na|am|den|dem|dal|il|dia)\\s*)*", MON = `(?:${Object.keys(MONTHS).join('|')})`, DAYPART = '(?:\\s+(?:matin|soir|midi|apres[- ]midi|morning|afternoon|evening|night|por la (?:manana|tarde|noche)|de manha|a tarde|a noite|fruh|vormittag|nachmittag|abend|mattina|pomeriggio|sera))?';
+/** Plusieurs dates, un changement, un passé, une négation : on ne choisit pas à la place de la personne. */
+const UNSURE = /(?<![a-z])(?:avais|avait|etait|suis alle\w*|etais|had|was|went|missed|tenia|tuve|fui|tinha|tive|hatte|war|avevo|ero|sono andat\w*|ieri|hier|yesterday|ayer|ontem|gestern|reporte\w*|decale\w*|deplace\w*|annule\w*|moved|cancell?ed|postponed|rescheduled|cambiad\w*|cancelad\w*|aplazad\w*|adiad\w*|remarcad\w*|verschoben|abgesagt|spostat\w*|annullat\w*|rimandat\w*|pas|not|no es|nao e|nicht|non e|entre|avant|before|antes|between|zwischen|vor dem|prima|entro|ou|or|oder|week from|weeks from|week tomorrow|week today|tomorrow week|week on|en huit|en quinze)(?![a-z])/;
+/** Jours écrits en court : ils servent seulement à refuser une date qui ne tombe pas ce jour-là. */
+const SHORT: Record<string, string[]> = { fr: ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'], en: ['mon|mondays?', 'tue|tues', 'wed', 'thu|thur|thurs', 'fri', 'sat', 'sun'], es: ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], pt: ['seg|segunda', 'terca', 'qua|quarta', 'quinta', 'sexta', 'sab', 'dom'], de: ['mo', 'di', 'mi', 'do', 'fr', 'sa'], it: ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'] };
+export function planDate(q: string): { date?: string; title: string } {
+  // Même longueur que la phrase : ce qui est lu se retire au même endroit.
+  const f = [...q].map((c) => { const x = c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return x.length === c.length ? x : c; }).join(''), T = today(), Y = Number(T.slice(0, 4)), whole = { title: tidyPlan(q) };
+  if (UNSURE.test(f)) return whole;
+  const iso = (d: number, m: number, y?: number): string | undefined => {
+    const mk = (yy: number) => { const x = `${yy}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; return m >= 1 && m <= 12 && new Date(x + 'T12:00').getDate() === d ? x : undefined; };
+    if (y) return mk(y < 100 ? 2000 + y : y);
+    const a = mk(Y); return !a || a >= T ? a : diff(a, T) > 60 ? mk(Y + 1) : undefined; // passée depuis peu : sans doute un rendez-vous déjà eu
+  };
+  const DAYMON = `${PLACE}(\\d{1,2})(?:er|st|nd|rd|th|\\.|º|°)?\\s+(?:de\\s+|of\\s+)?(${MON})(?![a-z])(?:,?\\s+(?:de\\s+)?(\\d{4}))?`, MONDAY = `${PLACE}(${MON})\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\s*(?:am|pm|h|uhr|:|\\d))(?:,?\\s+(\\d{4}))?`, NUM = `${PLACE}(\\d{1,2})(?:/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?|\\.(\\d{1,2})\\.(\\d{4}|\\d{2})?)(?![0-9])`;
+  const lead = `(?<![a-z0-9:])(?:${PLACE}${WDAY},?\\s*)?`;
+  const tries: [string, (m: RegExpExecArray) => string | undefined][] = [
+    [lead + DAYMON, (m) => iso(+m[1], MONTHS[m[2]], m[3] ? +m[3] : undefined)],
+    [lead + MONDAY, (m) => iso(+m[2], MONTHS[m[1]], m[3] ? +m[3] : undefined)],
+    [lead + NUM, (m) => { const mo = +(m[2] || m[4]); return getLang() === 'en' && +m[1] <= 12 && mo <= 12 ? undefined : iso(+m[1], mo, m[3] || m[5] ? +(m[3] || m[5]) : undefined); }],
+    [`(?<![a-z])(?:apres[- ]demain|(?:the )?day after tomorrow|pasado manana|depois d(?:e |['’])amanha|uber ?morgen|dopo ?domani)${DAYPART}(?![a-z])`, () => addDays(T, 2)],
+    [`(?<![a-z])(?:dans|in|en|dentro de|em|daqui a|tra|fra)\\s+(\\d{1,2}|[a-z]+)\\s+(jours?|days?|dias?|tagen?|giorn[oi]|semaines?|weeks?|semanas?|wochen?|settiman[ae])(?![a-z])`, (m) => { const k = /^\d/.test(m[1]) ? +m[1] : COUNT[m[1]]; return k ? addDays(T, k * (/^(?:sem|week|woch|sett)/.test(m[2]) ? 7 : 1)) : undefined; }],
+    [`(?<![a-z])(?:demain|tomorrow|(?<!(?<![a-z])(?:la|esta|de|a) )manana|amanha|(?<!(?<![a-z])(?:heute|am|jeden) )morgen|domani)${DAYPART}(?![a-z])`, () => addDays(T, 1)],
+  ];
+  const all = tries.map(([re, fn], k) => { const ms = [...f.matchAll(new RegExp(re, 'g'))] as RegExpExecArray[]; return ms.map((m) => ({ m, date: fn(m), rel: k > 2 })); }).flat().filter((x, _, xs) => !xs.some((y) => y !== x && y.m.index <= x.m.index && y.m.index + y.m[0].length >= x.m.index + x.m[0].length && y.m[0].length > x.m[0].length));
+  if (all.length !== 1 || !all[0].date || all[0].date < T) return whole;
+  const { m, date, rel } = all[0], said = WEEK.findIndex((w, i) => new RegExp(`(?<![a-z])(?:${[w, rel ? SHORT[getLang()]?.[i] : ''].filter(Boolean).join('|')})(?![a-z])`).test(f)), real = (new Date(date + 'T12:00').getDay() + 6) % 7;
+  if (said >= 0 && said !== real) return whole; // « lundi, dans deux semaines », « Montag Morgen » : le jour dit n'est pas celui calculé
+  const title = tidyPlan(q.slice(0, m.index) + ' ' + q.slice(m.index + m[0].length));
+  return { date, title: title || whole.title };
+}
+const tidyPlan = (q: string) => remLabel(q.replace(/^\s*(?:j['’]ai|i have|i['’]ve got|tengo|tenho|ich habe|ho)\s+(?:un |une |an? |una? |um |einen? )?/i, '').replace(/\s+([,.])/g, '$1').replace(/[,\s]+$/, '').replace(/\s+/g, ' ').trim());
 const planCard = (q: string) => ans(t('Un rendez-vous à venir ?'), t('Ajoute-le à tes rappels : il s\'affichera dans le calendrier et sur l\'accueil.'), `<button class="btn soft" data-a="say-plan" style="margin-top:10px">${icon('plus', 18)} ${t('Ajouter à mes rappels')}</button>`);
 
 /* ---------- La fiche ---------- */
@@ -374,7 +429,7 @@ export const EXAMPLES = () => [t('Grosses crampes et mal de tête hier'), t('Rè
 /** Enceinte : les mêmes gestes, d'autres questions. */
 export const PREG_EXAMPLES = () => [t('Quand est mon terme ?'), t('Quelle est la taille de mon bébé ?'), t('Est-ce que je peux manger du fromage ?'), t('Nausées et fatigue aujourd\'hui')];
 
-on('say-plan', () => { const sh = S.sheets[S.sheets.length - 1]; openSheet({ type: 'myrem', l: remLabel(String(sh.q || '')).slice(0, 60), pick: true }); });
+on('say-plan', () => { const sh = S.sheets[S.sheets.length - 1], p = planDate(String(sh.q || '')); openSheet({ type: 'myrem', l: p.title.slice(0, 60), pick: true, ...(p.date ? { date: p.date } : {}) }); });
 on('go-say', () => openSheet({ type: 'say' })); // raccourci de l'icône (0.78.1)
 sheetView('say', (sh) => {
   const q: string = sh.q || '';
@@ -388,7 +443,7 @@ sheetView('say', (sh) => {
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans connexion : ta phrase ne part nulle part. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
-    const said = read(q), off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || gestAsk(q), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn);
+    const said = read(q), off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn);
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -420,9 +475,10 @@ sheetView('say', (sh) => {
     // Quelque chose à noter : d'abord noter, la lecture ensuite. Et on n'explique pas les signes de l'endométriose à qui l'a déclarée.
     const known1 = noteIt && conds(S.state).includes('endo') && /data-page="endometriosis"/.test(prep), prep1 = known1 ? '' : prep, figures = rem ? '' : flowAsk(q), heavyQ = said.question && HEAVYQ.test(f1);
     const asksLoss = !!prep && !!care && (said.question || calm) && !/tel:/.test(care);
+    const mineRisk = said.question ? riskAsk(q) : '';
     // Un traitement noté dans la phrase : le cocher, ou quoi faire en cas d'oubli.
     const treated = !care && !pq && !rem && !self ? treatAsk(q, said.question) : '';
-    body = self ? self : pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && (remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : TOOK.test(f1))), calm ? (plainQn ? '-' : kn!.r.a) : ''));
+    body = self ? self : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && (remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

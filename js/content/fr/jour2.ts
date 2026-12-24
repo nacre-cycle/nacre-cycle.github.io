@@ -104,6 +104,10 @@ export default {
       [`Tests : boire un peu moins`, `Si tu fais un test d'ovulation, évite de boire beaucoup juste avant. Une urine trop diluée fausse le résultat.`, 'ovtests'],
       [`Prendre sa température`, `Si tu suis ta température, prends-la au réveil, avant de te lever et à la même heure. Elle monte après l'ovulation : elle ne la prédit pas.`, 'bbt'],
       [`Envie d'un bébé ?`, `Pas besoin de viser le jour parfait. Des rapports tous les 2 à 3 jours tout au long du cycle suffisent.`, 'conceive'],
+      [`Refaire son stock`, `Tes prochaines règles sont encore loin : c'est le bon moment pour racheter tes protections préférées, sans urgence.`, 'protections'],
+      [`Un test d'IST, sans attendre de signes`, `Beaucoup d'infections sexuellement transmissibles ne se voient pas. Un nouveau ou une nouvelle partenaire est une bonne occasion de faire un test.`, 'sti'],
+      [`Ta contraception te convient-elle ?`, `Effets gênants, oublis, envie d'autre chose : note tes questions pour ton prochain rendez-vous. Il existe souvent une autre solution.`, 'contraception'],
+      [`Ton dernier dépistage du col`, `Un dépistage régulier aide à prévenir le cancer du col de l'utérus. Si la date du dernier t'échappe, demande à la personne qui te suit.`, 'smear'],
     ],
     luteal: [
       [`Un soutien-gorge souple`, `Si tes seins sont sensibles la nuit, un modèle souple peut aider. Du chaud ou du froid aussi, selon ce qui te fait du bien.`, 'breastpain'],

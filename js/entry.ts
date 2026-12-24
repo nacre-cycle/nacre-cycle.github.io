@@ -6,7 +6,7 @@ import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
 import { SEXY, sexyLabel, areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
-import { shownMood, DISCHARGE, FLOWS, MEDS, MOODS, MOODS_MORE, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type Day } from './model.ts';
+import { shownMood, DISCHARGE, FLOWS, MEDS, MOODS, MOODS_MORE, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type State, type Day } from './model.ts';
 import { darkCard, readMore } from './catalog.ts';
 import { levelBtn, pearl, pearlBtn, pearlMore } from './glyphs.ts';
 import { content } from './content.ts';
@@ -272,7 +272,9 @@ on('c-hide', (el) => commit((s) => {
   i >= 0 ? arr.splice(i, 1) : arr.push(v);
 }));
 on('c-extra', (el) => commit((s) => { const v = el.dataset.v!; const a = el.dataset.kind === 'mood' ? s.settings.customMood : s.settings.customSym; const i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); }));
-on('c-quick', (el) => commit((s) => { if (!s.settings.tags.includes(el.dataset.v!)) s.settings.tags.push(el.dataset.v!); }));
+/** Ajoutée depuis la fiche d'un jour, l'étiquette (ou le symptôme) se coche aussi sur ce jour-là. */
+const tickOpen = (s: State, f: 'tags' | 'sym' | 'mood', v: string) => { const d = [...S.sheets].reverse().find((x) => x.type === 'day')?.date; if (!d) return; const x: Day = { ...(s.days[d] || {}), u: Date.now() }; if (!x[f]?.includes(v)) { x[f] = [...(x[f] || []), v]; s.days[d] = x; } };
+on('c-quick', (el) => commit((s) => { if (!s.settings.tags.includes(el.dataset.v!)) s.settings.tags.push(el.dataset.v!); tickOpen(s, 'tags', el.dataset.v!); }));
 on('c-del', (el) => undoable(t('Retiré de la liste.'), (s) => {
   const k = el.dataset.kind === 'tags' ? 'tags' : el.dataset.kind === 'sym' ? 'customSym' : 'customMood';
   s.settings[k] = s.settings[k].filter((x) => x !== el.dataset.v);
@@ -291,6 +293,7 @@ on('c-add', () => {
   commit((s) => {
     if (base) { const h = kind === 'sym' ? 'hiddenSym' : 'hiddenMood'; s.settings[h] = s.settings[h].filter((x) => x !== base); }
     else if (!had) s.settings[k].push(more || v);
+    tickOpen(s, kind === 'tags' ? 'tags' : kind === 'sym' ? 'sym' : 'mood', String(had || more || v));
   });
   if (had) toast(t('Déjà dans la liste.'));
   const n = document.getElementById('c-new') as HTMLInputElement;

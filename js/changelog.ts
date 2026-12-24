@@ -5,6 +5,16 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.118', [
+    t('« Rien à signaler » : un jour calme se note en un appui, et les jours oubliés se rattrapent depuis l\'accueil.'),
+    t('Rapport non protégé noté : l\'accueil dit quoi faire, puis quand un test est fiable. « Suis-je enceinte ? » en tient compte.'),
+    t('« Dis-le » comprend « RAS », « on a fait l\'amour hier », « un résumé pour ma gynéco », tes vacances du 19 au 26 et la date de ton rendez-vous.'),
+    t('Au quotidien : le bouton du soir reste à sa place, le rappel des règles arrive au bon moment, l\'accueil et le calendrier donnent les mêmes dates.'),
+  ]],
+  ['0.117', [
+    t('Traitements toutes les 2, 3, 4 ou 12 semaines : la prochaine date suit ta dernière prise, et un retard se dit.'),
+    t('Périménopause : le rapport propose les questions à poser sur ton traitement et tes migraines.'),
+  ]],
   ['0.116', [
     t('Texte agrandi : l\'accueil et les réglages tiennent à l\'écran, même à 175 %. Au lecteur d\'écran, « Dis-le » lit ses réponses et le retour se fait au bon endroit.'),
     t('L\'import d\'un tableau comprend plus de mots et de dates, et montre ce qu\'il n\'a pas compris avant d\'importer.'),

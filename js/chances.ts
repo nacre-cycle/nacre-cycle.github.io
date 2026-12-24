@@ -1,4 +1,5 @@
 // « Jour par jour » (0.71) : les chances que les règles commencent, mises à jour chaque matin.
+import { lastRisk } from './risk.ts';
 import { S } from './app.ts';
 // Toujours en ordre de grandeur (« 6 chances sur 10 ») : jamais une date affirmée.
 import { addDays, diff, today } from './core.ts';
@@ -8,6 +9,8 @@ import { getLang, t, fmtDM, fmtLong, fmtRange, fmtWd } from './i18n.ts';
 /** Fourchette des prochaines règles, la même partout : « Entre le 3 et le 7 », ou « D'ici le 7 » quand son début est déjà passé. */
 export const nextText = (a: Analysis) => (a.late === 0 && !a.inPeriod && a.next!.from <= a.today && a.next!.to > a.today ? t('D\'ici le {d}', { d: fmtDM(a.next!.to) }) : fmtRange(a.next!.from, a.next!.to));
 
+/** Le moment où les règles deviennent vraisemblables : un quart de la fourchette, pas son tout premier jour (0.118). Le rappel et la notification partent de là. */
+export const likely = (a: Analysis) => addDays(a.next!.from, a.center ? Math.max(0, Math.round(diff(a.next!.from, a.center) / 2)) : 0);
 /** « environ 6 chances sur 10 », sans fausse précision aux extrêmes. */
 export const odds = (p: number) => {
   const n = Math.round(p * 10);
@@ -31,7 +34,7 @@ export function weekChances(a: Analysis): string {
   return `<div class="sep chw" role="img" aria-label="${t('Chances que tes règles commencent, jour par jour.')} ${txt}">
     <p class="small" style="margin:0 0 8px" aria-hidden="true">${t('Chances que tes règles commencent')}</p>
     <div class="chw-bars" aria-hidden="true">${ps.map((p, i) => `<span class="${i === best ? 'best' : ''}"><em>${pct(p)}<small>%</small></em><i style="height:${Math.max(3, Math.round((p / top) * 44))}px"></i><b>${i ? fmtWd(addDays(T, i)) : t('Auj.')}</b></span>`).join('')}</div>
-    <p class="small" style="margin:8px 0 0" aria-hidden="true">${txt}${a.late > 0 || S.state.profile.mode === 'conception' ? ' ' + t('Calcul mis à jour chaque jour, valable hors grossesse.') : ''}</p></div>`;
+    <p class="small" style="margin:8px 0 0" aria-hidden="true">${txt}${a.late > 0 || S.state.profile.mode === 'conception' || !!lastRisk(S.state, a) ? ' ' + t('Calcul mis à jour chaque jour, valable hors grossesse.') : ''}</p></div>`;
 }
 
 /** Phrase quand l'ovulation repérée ce cycle a servi à la prévision. */

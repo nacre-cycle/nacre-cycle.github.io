@@ -1,7 +1,7 @@
 // Fusion de deux copies de l'app ouvertes en même temps (0.85). Pure, testée.
 // À partir de la dernière version commune : ce qu'une seule copie a changé est gardé, y compris un effacement ;
 // si les deux ont changé la même chose, la saisie la plus récente gagne pour un jour, la copie en cours pour un réglage.
-import type { State } from './model.ts';
+import { isCalmDay, overCalm, type State } from './model.ts';
 
 const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -30,7 +30,7 @@ function fields(base: any, disk: any, mine: any, deep: number, pick: (d: any, m:
 export function merge3(base: any, disk: State, mine: State): State {
   const { days: bd = {}, ...b } = base || {}, { days: dd, ...d } = disk as any, { days: md, ...m } = mine as any;
   const rest = fields(b, d, m, 4, (_d, x) => (x === undefined ? _d : x));
-  const days = fields(bd, dd || {}, md || {}, -1, (x, y) => (x === undefined ? y : y === undefined ? x : (x.u || 0) > (y.u || 0) ? x : y));
+  const days = fields(bd, dd || {}, md || {}, -1, (x, y) => (x === undefined ? y : y === undefined ? x : isCalmDay(x) && !isCalmDay(y) ? overCalm(x, y) : isCalmDay(y) && !isCalmDay(x) ? overCalm(y, x) : (x.u || 0) > (y.u || 0) ? x : y));
   // Carnet du bébé et traitements : on y ajoute sans cesse ; deux copies le même jour gardent chacune leurs ajouts et leurs retraits.
   for (const k in days) {
     const x = dd?.[k], y = md?.[k], o = bd[k];

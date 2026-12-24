@@ -130,6 +130,10 @@ export interface Settings {
   ba?: { date: string; label: string }; // comparaison « avant / après »
   kit?: { items: string[]; done: string[]; for: string }; // kit des règles (cases cochées pour le cycle « for »)
   recapSeen?: string; // résumé de fin de règles déjà masqué (début des règles)
+  gapSeen?: string; // carte « rien à signaler ? » masquée, jusqu'à ce jour
+  testSeen?: string; // carte « un test est fiable » masquée, jusqu'à ce rapport compris
+  riskOpen?: string; // rapport non protégé déjà signalé quand une contraception a été choisie : elle ne le couvre pas
+  riskSeen?: string; // carte « rapport non protégé » masquée, jusqu'à ce rapport compris
   reviewSeen?: string; // bilan du cycle déjà vu (début du cycle)
   read?: string[]; // articles de la bibliothèque déjà lus
   treat?: import('./treat.ts').Treat[]; // mes traitements (0.102)
@@ -233,7 +237,7 @@ export function normalize(s: any): State {
   if (st.noticeSeen !== undefined && !obj(st.noticeSeen)) delete st.noticeSeen;
   if (st.noticeSeen) for (const k in st.noticeSeen) if (!/^\d{4}-\d\d-\d\d$/.test(String(st.noticeSeen[k]))) delete st.noticeSeen[k];
   for (const k of ['read', 'health', 'saved', 'home', 'homeOff', 'noticeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
-  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
+  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen', 'riskSeen', 'riskOpen', 'testSeen', 'gapSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
   if (st.ex !== undefined) { const e = st.ex; st.ex = {}; if (obj(e)) for (const k of ['pelvic', 'stretch']) if (Array.isArray(e[k])) st.ex[k] = e[k].filter(isIso); }
@@ -248,7 +252,7 @@ export function normalize(s: any): State {
   if (st.prodT !== undefined && !(obj(st.prodT) && ['pad', 'tampon', 'cup', 'underwear', 'disc', 'liner'].includes(st.prodT.k) && okMs(st.prodT.at) && st.prodT.h > 0 && st.prodT.h <= 24)) delete st.prodT;
   if (st.babyRun !== undefined && !(obj(st.babyRun) && ['l', 'r', 'sleep'].includes(st.babyRun.k) && okMs(st.babyRun.t))) delete st.babyRun;
   if (st.ttc !== undefined && !(str(st.ttc) && /^\d{4}-(0[1-9]|1[0-2])$/.test(st.ttc))) delete st.ttc;
-  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, md: okMd(x.md) ? x.md : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(okMd(p.md) ? { md: p.md } : {}), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
+  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, every: [2, 3, 4, 12].includes(x.every) ? x.every : undefined, nx: obj(x.nx) && isIso(x.nx.d) && isIso(x.nx.at) ? { d: x.nx.d, at: x.nx.at, ...(isIso(x.nx.l) ? { l: x.nx.l } : {}) } : undefined, md: okMd(x.md) ? x.md : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(okMd(p.md) ? { md: p.md } : {}), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
   if (st.examOff !== undefined && !str(st.examOff)) delete st.examOff;
   if (st.exams !== undefined) st.exams = obj(st.exams) ? Object.fromEntries(Object.entries(st.exams).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && str(v) && /^\d{4}-(0[1-9]|1[0-2])$/.test(v as string))) : {};
   if (st.points !== undefined) st.points = obj(st.points) ? Object.fromEntries(Object.entries(st.points).filter(([k, v]: any) => /^[\w-]{1,40}$/.test(k) && obj(v) && isIso(v.at)).map(([k, v]: any) => [k, { at: v.at, yes: nums(v.yes), ...(v.un > 0 && v.un < 100 ? { un: v.un } : {}) }])) : {};
@@ -349,6 +353,10 @@ export function cleanDays(days: any): Record<string, Day> {
 }
 
 /** Un jour est-il vide (rien de noté) ? */
+/** Un jour rempli d'un appui par « Rien à signaler » (rattrapage) : il s'efface devant toute vraie saisie, même importée. */
+export const isCalmDay = (d: Day | undefined) => !!d && d.u === 1 && d.pain === 0 && Object.keys(d).every((k) => ['u', 'pain', 'end', 'auto', 'feAuto'].includes(k));
+/** Ce qui reste d'un jour calme face à une vraie saisie : la saisie, et la fin des règles si elle était dite. */
+export const overCalm = (calm: Day, real: Day): Day => (calm.end && !real.end ? { ...real, end: true } : real);
 export const isEmptyDay = (d: Day | undefined) => !d || Object.keys(d).filter((k) => k !== 'u' && k !== 'auto' && k !== 'end' && k !== 'feAuto').every((k) => {
   const v = (d as any)[k];
   return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);

@@ -1307,3 +1307,5 @@ html:is([data-z="3"], [data-z="4"]) .li:has(> .pose) { flex-wrap: wrap; } html:i
 html:is([data-z="3"], [data-z="4"]) .wday .wn { top: 1px; right: 3px; width: 4px; height: 4px; }
 html[data-z="3"]:is(:lang(de), :lang(en), :lang(pt), :lang(it)) .wday.today small { font-size: 7.6px; } html[data-z="4"]:is(:lang(de), :lang(en), :lang(pt)) .wday.today small { font-size: 6.6px; } html:is([data-z="3"], [data-z="4"]) .wday { grid-template-columns: minmax(0, 1fr); text-align: center; }
 html:is([data-z="3"], [data-z="4"]) .wday small { line-height: 14px; }
+.quick .fine { margin: 10px 0 2px; }
+@media (max-width: 340px) { .pgrid .pl { font-size: 10.5px; letter-spacing: -.03em; } }

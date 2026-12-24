@@ -104,6 +104,10 @@ export default {
       [`Testes: beber um pouco menos`, `Se você faz um teste de ovulação, evite beber muito logo antes. Uma urina diluída demais altera o resultado.`, 'ovtests'],
       [`Medir a temperatura`, `Se você acompanha sua temperatura, meça ao acordar, antes de levantar e na mesma hora. Ela sobe depois da ovulação: não a prevê.`, 'bbt'],
       [`Vontade de ter um bebê?`, `Não precisa mirar no dia perfeito. Relações a cada 2 ou 3 dias ao longo de todo o ciclo bastam.`, 'conceive'],
+      [`Repor o estoque`, `Sua próxima menstruação ainda está longe: é uma boa hora para comprar seus absorventes preferidos, sem pressa.`, 'protections'],
+      [`Um teste de IST, sem esperar sinais`, `Muitas infecções sexualmente transmissíveis não dão sinais. Uma nova parceria é uma boa ocasião para fazer um teste.`, 'sti'],
+      [`Sua contracepção combina com você?`, `Efeitos incômodos, esquecimentos, vontade de mudar: anote suas perguntas para a próxima consulta. Muitas vezes existe outra opção.`, 'contraception'],
+      [`Seu último preventivo`, `O exame regular ajuda a prevenir o câncer do colo do útero. Se você não lembra a data do último, pergunte na próxima consulta.`, 'smear'],
     ],
     luteal: [
       [`Um sutiã macio`, `Se seus seios ficam sensíveis à noite, um modelo macio pode ajudar. Calor ou frio também, conforme o que faz bem a você.`, 'breastpain'],

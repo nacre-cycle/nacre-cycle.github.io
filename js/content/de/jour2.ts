@@ -104,6 +104,10 @@ export default {
       [`Vor dem Test weniger trinken`, `Wenn du einen Ovulationstest machst, trink kurz vorher nicht viel. Zu verdünnter Urin verfälscht das Ergebnis.`, 'ovtests'],
       [`Temperatur messen`, `Wenn du deine Temperatur verfolgst, miss sie nach dem Aufwachen, vor dem Aufstehen und immer zur gleichen Zeit. Sie steigt nach dem Eisprung: Vorhersagen kann sie ihn nicht.`, 'bbt'],
       [`Du wünschst dir ein Baby?`, `Du musst nicht den perfekten Tag treffen. Sex alle 2 bis 3 Tage während des ganzen Zyklus genügt.`, 'conceive'],
+      [`Vorrat auffüllen`, `Deine nächste Periode ist noch weit weg: ein guter Moment, um in Ruhe deine liebsten Produkte nachzukaufen.`, 'protections'],
+      [`Ein STI-Test, auch ohne Anzeichen`, `Viele sexuell übertragbare Infektionen bemerkt man nicht. Eine neue Partnerschaft ist ein guter Anlass für einen Test.`, 'sti'],
+      [`Passt deine Verhütung noch zu dir?`, `Störende Wirkungen, vergessene Pillen, Lust auf etwas anderes: Notier deine Fragen für den nächsten Termin. Oft gibt es eine andere Lösung.`, 'contraception'],
+      [`Deine letzte Krebsfrüherkennung`, `Regelmäßige Früherkennung hilft, Gebärmutterhalskrebs zu verhindern. Wenn du das letzte Datum nicht mehr weißt, frag in der Praxis nach.`, 'smear'],
     ],
     luteal: [
       [`Ein weicher BH`, `Wenn deine Brüste nachts empfindlich sind, kann ein weiches Modell helfen. Wärme oder Kälte auch, je nachdem, was dir guttut.`, 'breastpain'],

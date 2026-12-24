@@ -1,8 +1,9 @@
 // Bilan du cycle (Nacre+) et compléments du rapport santé (0.20.0, nuit du 2026-12-21).
 // Tout est calculé sur le téléphone à partir des saisies ; rien n'est envoyé.
+import { isMeno } from './treat.ts';
 import { pearlTop } from './glyphs.ts';
 import { S, on, sheetView, commit } from './app.ts';
-import { addDays, diff, esc } from './core.ts';
+import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDMs, fmtShort, fmtNum, colon } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
@@ -98,7 +99,7 @@ on('rv-hide', (el) => commit((s) => { s.settings.reviewSeen = el.dataset.v; }));
 
 /* ---------- Rapport santé : questions à poser (gratuit) et compléments Nacre+ ---------- */
 export function reportQuestions(): string {
-  return !suggestedQuestions().length ? '' : `<h2>${t('Questions que je souhaite poser')}</h2><ul>${suggestedQuestions().map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return !suggestedQuestions().length ? '' : `<h2>${t('Questions possibles')}</h2><ul>${suggestedQuestions().map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 }
 /** Questions proposées d'après ce qui est noté (utilisées par le rapport et le carnet de consultation). */
 export function suggestedQuestions(): string[] {
@@ -124,6 +125,13 @@ export function suggestedQuestions(): string[] {
       default: return f.title;
     }
   });
+  // Traitement de la ménopause : la question du rendez-vous, et celle des migraines avec aura si elles sont dites.
+  const hrt = (S.state.settings.treat || []).some((x) => (!x.to || x.to >= today()) && isMeno(x.name));
+  if (S.state.profile.mode === 'perimenopause' && !S.a.ptest && S.a.kind !== 'pregnancy') {
+    if (hrt && hasCond('aura')) q.push(t('J\'ai des migraines avec aura : mon traitement de la ménopause (type, dose, patch ou comprimé) me convient-il ?'));
+    else if (hrt) q.push(t('Mon traitement de la ménopause : est-il toujours adapté, à quelle dose, et jusqu\'à quand ?'));
+    else q.push(t('Périménopause : que peut-on faire si des signes me gênent, avec ou sans hormones ?'));
+  }
   if (S.state.profile.contra !== 'none' && S.a.kind !== 'pregnancy' && !S.a.ptest) q.push(t('Ma contraception actuelle est-elle toujours la plus adaptée pour moi ?'));
   return [...new Set(q.filter(Boolean))];
 }

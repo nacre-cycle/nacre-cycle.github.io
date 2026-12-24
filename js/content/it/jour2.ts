@@ -104,6 +104,10 @@ export default {
       [`Test: bere un po' meno`, `Se fai un test di ovulazione, evita di bere molto subito prima. Un'urina troppo diluita falsa il risultato.`, 'ovtests'],
       [`Misurare la temperatura`, `Se segui la temperatura, misurala al risveglio, prima di alzarti e alla stessa ora. Sale dopo l'ovulazione: non la prevede.`, 'bbt'],
       [`Voglia di un bebè?`, `Non serve puntare al giorno perfetto. Bastano rapporti ogni 2-3 giorni durante tutto il ciclo.`, 'conceive'],
+      [`Fare scorta`, `Le prossime mestruazioni sono ancora lontane: è il momento giusto per ricomprare con calma i tuoi assorbenti preferiti.`, 'protections'],
+      [`Un test per le IST, senza aspettare i segni`, `Molte infezioni sessualmente trasmissibili non si vedono. Una nuova relazione è una buona occasione per fare un test.`, 'sti'],
+      [`La tua contraccezione fa per te?`, `Effetti fastidiosi, dimenticanze, voglia di cambiare: annota le tue domande per la prossima visita. Spesso esiste un'altra soluzione.`, 'contraception'],
+      [`Il tuo ultimo screening del collo dell'utero`, `Uno screening regolare aiuta a prevenire il tumore del collo dell'utero. Se non ricordi la data dell'ultimo, chiedi alla prossima visita.`, 'smear'],
     ],
     luteal: [
       [`Un reggiseno morbido`, `Se il tuo seno è sensibile di notte, un modello morbido può aiutare. Anche il caldo o il freddo, secondo ciò che ti fa bene.`, 'breastpain'],

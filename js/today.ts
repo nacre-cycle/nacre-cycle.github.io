@@ -17,7 +17,9 @@ import { detailBtn, dropDetail } from './pain.ts';
 import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
 import { sayBar } from './ask.ts';
-import { nextText, signalLine, weekChances } from './chances.ts';
+import { likely, nextText, signalLine, weekChances } from './chances.ts';
+import { fineBtn, quietCard } from './fineday.ts';
+import { newerRisk, testLate, testRisk, urgentRisk } from './risk.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
@@ -289,17 +291,24 @@ function remindersHtml() {
   }
   // Pilule d'hier pas notée : un geste, sans ouvrir la fiche.
   { const Y = addDays(T, -1), p0 = s.profile.packStart; if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && s.profile.contra === 'pill' && a.pack.day >= 2 && a.pack.day - 1 <= a.pack.active && p0 && p0 <= Y && !s.days[Y]?.pill && Object.keys(s.days).some((x) => x < Y && x >= addDays(T, -14) && s.days[x].pill)) out += `<section class="card glass alert info"><b>${t('Et la pilule d\'hier ?')}</b><div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-d="${Y}" data-v="taken">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-d="${Y}" data-v="missed">${t('Oubliée')}</button></div></section>`; }
+  out += quietCard(s, a);
   // Règles bientôt.
   // Cycles irréguliers : trois semaines après un rapport noté, un test est fiable, sans attendre la fin d'une fourchette large.
   const testNow = !!a.lastStart && (a.daysSinceLast ?? 0) >= 30 && Object.keys(s.days).some((d) => d > a.lastStart! && diff(d, T) >= 21 && diff(d, T) <= 45 && s.days[d].sex === 'unprotected') && !Object.keys(s.days).some((d) => diff(d, T) <= 5 && d <= T && s.days[d].ptest);
+  // Rapport non protégé noté : les 5 premiers jours, quoi faire ; trois semaines après, un test est fiable (0.118). Deux cartes, deux « Masquer ».
+  {
+    const u = urgentRisk(s, a), r = testRisk(s, a), head = (d: string) => (s.settings.discreet ? '' : `<b>${t('Rapport non protégé noté le {d}', { d: fmtDM(d) })}</b>`), hide = (k: string, d: string) => `<button class="link" data-a="risk-hide" data-k="${k}" data-v="${d}">${t('Masquer')}</button>`;
+    if (u && (s.settings.riskSeen || '') < u) out += `<section class="card glass alert info">${head(u)}<p class="small" style="margin:4px 0 8px">${t('Si tu ne souhaites pas de grossesse : une contraception d\'urgence est possible jusqu\'à 5 jours après. Plus elle est prise tôt, plus elle est efficace.')}</p><div class="row between"><button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Voir quoi faire')}</button>${hide('u', u)}</div></section>`;
+    if (r && !a.inPeriod && (s.settings.testSeen || '') < r.d && !visibleAlerts(s, a).some((x) => x.id === 'A6')) out += `<section class="card glass alert info">${head(r.d)}<p class="small" style="margin:4px 0 8px">${t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}${r.more ? ` ${t('Il ne dit rien des rapports plus récents.')}` : ''}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button>${hide('t', r.d)}</div></section>`;
+  }
   // Projet bébé, règles attendues ou en retard : le test se fait maintenant, et se note ici. Reproposé deux jours après un négatif.
   if (s.profile.mode === 'conception' && a.kind === 'normal' && !a.inPeriod && !a.ptest && (a.late >= 1 || testNow) && a.late <= 30 && ![0, 1].some((n) => s.days[addDays(T, -n)]?.ptest)) out += `<section class="card glass alert info"><b>${t('Tu peux faire un test')}</b><p class="small" style="margin:4px 0 8px">${a.late >= 1 ? t('Tes règles étaient attendues : un test de grossesse est fiable maintenant. Un résultat négatif trop tôt peut se tromper.') : t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button></div></section>`;
   if (s.settings.remind.period && s.profile.mode !== 'conception' && a.kind === 'normal' && a.next && !a.inPeriod && a.late === 0) {
-    const d = diff(T, a.next.from);
-    if (d > 0 && d <= s.settings.remind.periodDays) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${tn(d, 'Tes règles pourraient commencer dans {n} jour, ou un peu plus tard.', 'Tes règles pourraient commencer dans {n} jours, ou un peu plus tard.')}</p>${kitCard(a.next.from)}</section>`;
+    const at = likely(a);
+    if (T >= addDays(at, -s.settings.remind.periodDays) && T <= (a.center && a.center > at ? a.center : at)) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles pourraient commencer ces jours-ci, sans doute vers le {d}.', { d: fmtDM(a.center || at) })}</p>${kitCard(a.next.from)}</section>`;
   }
   // Test négatif noté ces 3 derniers jours, règles toujours pas là : quoi faire ensuite.
-  if (a.kind === 'normal' && !a.inPeriod && [0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg') && !a.ptest) out += `<section class="card glass alert info"><b>${t('Test négatif noté')}</b><p class="small" style="margin:4px 0 0">${t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}</p></section>`;
+  if (a.kind === 'normal' && !a.inPeriod && [0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg') && !a.ptest) out += `<section class="card glass alert info"><b>${t('Test négatif noté')}</b><p class="small" style="margin:4px 0 0">${[0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg' && testLate(s, a, addDays(T, -n))) ? t('Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.') + (newerRisk(s, a) ? ' ' + t('Il ne dit rien des rapports plus récents.') : '') : t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}</p></section>`;
   out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
@@ -322,9 +331,9 @@ function upkeepHtml() {
   return out + yearCard(s, a);
 }
 
-/** Les règles sont-elles encore loin ? (plus de 4 jours avant le début de la fourchette, ou milieu de plaquette) Sans prévision : non. */
+/** Les règles sont-elles encore loin ? (avant la veille de la fourchette, ou milieu de plaquette) Sans prévision : non. Le bouton du soir garde ainsi sa place presque tout le cycle. */
 const startFar = (a: Analysis) => a.kind === 'pack' ? !!a.pack && !a.pack.inBreak && a.pack.day > 7 && a.pack.active - a.pack.day > 4
-  : a.kind === 'normal' && !!a.next && !a.late && !a.lost && !a.ptest && diff(a.today, a.next.from) > 4;
+  : a.kind === 'normal' && !!a.next && !a.late && !a.lost && !a.ptest && diff(a.today, a.next.from) > 1;
 screen('today', () => {
   const s = S.state, a = S.a, T = today();
   const protectedApp = store.isProtected();
@@ -379,6 +388,7 @@ function modeChips(d: Day): string {
   if (m === 'perimenopause') return `<p class="qlab">${icon('temp', 15)}${t('Bouffées de chaleur')}</p><div class="chips">${([[0, t('Aucune')], [1, '1'], [3, t('2 à 4')], [5, t('5 ou plus')]] as [number, string][]).map(([n, l]) => c('hot', String(n), l, d.hot === n)).join('')}</div>`;
   return '';
 }
+on('risk-hide', (el) => commit((s) => { s.settings[el.dataset.k === 't' ? 'testSeen' : 'riskSeen'] = el.dataset.v; }));
 on('q-one', (el) => editToday((d) => { const f = el.dataset.f as 'sex' | 'lh' | 'hot' | 'ptest', v: any = f === 'hot' ? Number(el.dataset.v) : el.dataset.v; if (f === 'sex' && d.sex === 'protected') return; if (d[f] === v) delete d[f]; else (d as any)[f] = v; }));
 function quickCard() {
   const T = today();
@@ -390,7 +400,7 @@ function quickCard() {
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
   return `${darkCard(d)}<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
-    ${sayBar()}${modeChips(d)}
+    ${sayBar()}${fineBtn(S.state.days[T])}${modeChips(d)}
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${detailBtn(T, d)}
     <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${T}"`)}</div>
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${T}"`)}</div>

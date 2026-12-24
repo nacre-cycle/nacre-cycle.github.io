@@ -45,7 +45,10 @@ export function stories(s: State, a: Analysis): Story[] {
   const inTime = (xs: any[], win: [number, number][]) => (m === 'postpartum' && born >= 0 ? xs?.filter((_, i) => !win[i] || (born >= win[i][0] && born <= win[i][1])).filter((x) => x[2] !== 'breastfeeding' || s.profile.breastfeeding) : xs);
   // Avant 16 ans : seulement des sujets de cet âge, d'office. Le reste se trouve par la recherche. « Aucune » contraception : pas de « continue ta contraception » ni d'« après l'arrêt ».
   const young = y !== null && y < 16 && !['pregnancy', 'postpartum'].includes(s.profile.mode), noContra = s.profile.contra === 'none' && !(s.profile.contraStop && diff(s.profile.contraStop, today()) <= 180);
-  const fits = (x: any, tip = false) => (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
+  const track = s.settings.show as any, trying = s.profile.mode === 'conception', has = (f: 'lh' | 'temp') => Object.values(s.days).some((d) => d[f] !== undefined);
+  // Hors projet bébé : pas de conseils pour en avoir un, ni pour des mesures que la personne ne fait pas (0.118).
+  const aside = (x: any) => (x[2] === 'smear' && y !== null && y < 25) || !trying && (x[2] === 'conceive' || (x[2] === 'ovtests' && !has('lh')) || (x[2] === 'bbt' && (!track.temp || !has('temp'))));
+  const fits = (x: any, tip = false) => !(tip && aside(x)) && (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
   const no = s.profile.mode === 'conception' ? ['c_stop', 'postpill', 'contraception', 'ec', 'c_pill', 'missedpill', 'c_hiud', 'c_copper', 'c_implant', 'c_condoms', 'c_natural', 'pillmeds'] : [];
   const pick = (all: any[], shift = 0) => { const xs = no.length ? all?.filter((x) => !no.includes(x[2])) : all; return pick0(xs, shift); }, pick0 = (xs: any[], shift: number) => (xs?.length ? xs[(n + shift) % xs.length] : null);
   const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };

@@ -2,7 +2,7 @@
 // Les formats de ces apps ne sont pas tous documentés : la lecture est volontairement tolérante
 // (on cherche des dates et des indications de saignement), et un résumé est montré avant de valider.
 import { addDays, diff, isIso, today } from './core.ts';
-import { FLOW_RANK, type Day, type Flow } from './model.ts';
+import { isCalmDay, isEmptyDay, overCalm, FLOW_RANK, type Day, type Flow } from './model.ts';
 import { DRIP, floText, knownFormat, toDay } from './formats.ts';
 import { csvRecords, isNacreCsv, readNacreCsv } from './csv.ts';
 
@@ -304,6 +304,7 @@ export function mergeDays(mine: Record<string, Day>, incoming: Record<string, Da
   for (const d in incoming) {
     const a = mine[d];
     const b = incoming[d];
+    if (a && (isCalmDay(a) || (isCalmDay(b) && !isEmptyDay(a)))) { out[d] = { ...(isCalmDay(a) ? overCalm(a, b) : overCalm(b, a)) }; continue; }
     if (!a) out[d] = { ...b };
     else if ((b.u || 0) > (a.u || 0) && b.u) out[d] = { ...a, ...b };
     else out[d] = { ...b, ...a };

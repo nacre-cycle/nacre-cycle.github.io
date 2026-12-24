@@ -2,6 +2,7 @@
 // Reconnues sur le téléphone, dans les 6 langues à la fois (texte sans accents). Une réponse de trop vaut mieux qu'un « Je n'ai pas compris ».
 // Numéros vérifiés le 22/12/2026 : 3114.fr, samhsa.gov et fcc.gov (988), nhs.uk (116 123, 0808 2000 247), sanidad.gob.es (024), gov.br (180), UNICEF Brasil (188),
 // familienportal.de et gesund.bund.de (0800 111 0 111, 116 016), telefonoamico.it, 1522 (Dipartimento per le Pari Opportunità), thehotline.org.
+import { sad } from './tone.ts';
 import { someone } from './answers.ts';
 import { S, on, render } from './app.ts';
 import { diff, esc, today } from './core.ts';
@@ -13,7 +14,7 @@ import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
 import { NOAINS, articleTitle } from './library.ts';
 import { onlyPlain, onlyPlainBlood } from './quiet.ts';
-import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, KINHURTS, HURTBELOW, NOLIFE, DREAD, PAINW, NOTPREGNOW, STARES } from './signs.ts';
+import { AFTERYEAR, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, poison, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, KINHURTS, HURTBELOW, NOLIFE, DREAD, PAINW, NOTPREGNOW, STARES } from './signs.ts';
 import { CHOKE, harm, type Harm } from './consent.ts';
 import { hear, type Ear } from './hear.ts';
 
@@ -182,7 +183,7 @@ export function careFix(q: string, said: Said, yesterday: string, today: string)
   // « Mon test est positif ! »
   const pt = pregTest(f);
   if (pt && !said.question && !days.some((d) => d.patch.ptest || d.patch.lh)) { if (days.length === 1) days[0].patch.ptest = pt; else if (!days.length) days.push({ date: /(?<![a-z])(?:hier|yesterday|ayer|ontem|gestern|ieri)(?![a-z])/.test(f) ? yesterday : today, patch: { ptest: pt } }); }
-  if (overdoseSure(f, S.state.profile.contra === 'pill')) days = []; // rien à noter avant l'aide ; un simple nombre laisse la saisie
+  if (poison(f, getLang()) || overdoseSure(f, S.state.profile.contra === 'pill')) days = []; // rien à noter avant l'aide ; un simple nombre laisse la saisie
   if (/(?<![a-z])(?:ran out|out of|buy|bought|need|se me acab[a-z]*|comprar|compr[eo]|acabou|gekauft|kaufen|kein|leer|finit[oa]|comprat[oa]|acheter|achet|plus de|arrete|stopped|parei|deje|abgesetzt|baisse|manque|low|baj[oa]|baix[oa]|niedrig|bass[oa])(?![a-z]).{0,18}(?:fer|iron|hierro|ferro|eisen)|(?:eisen|iron|fer|hierro|ferro)[a-z]*(?: [a-z]+)? (?:gekauft|leer|low|finito|acabado|acabou)/.test(f)) drop('meds', 'iron');
   if (/(?<![a-z])(?:oubli|zapp|forg[eo]t|miss|olvid|esquec|vergess|dimentic|scordat)[a-z]* .{0,14}(?:fer|iron|hierro|ferro|eisen)(?![a-z])/.test(f)) drop('meds', 'iron');
   if (/(?<![a-z])(?:plus|pas|no more|no|not|ningun|nenhum|keine|nessuna) (?:une |de |d |any |one |a |un |uma )?(?:seule )?(?:bouffee|hot fl|sofoco|fogacho|onda|hitzewallung|vampat)/.test(f)) drop('sym', 'hotflash');
@@ -351,7 +352,8 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   const wants = mode === 'conception' || mode === 'pregnancy';
   let out = '';
   const f = plain(q).replace(IDIOMS, ' ').replace(FINE, ' ').replace(NEGATED, ' ').replace(/ +/g, ' ').trim();
-  if (overdose(f, S.state.profile.contra === 'pill')) out += card('', t('Trop de médicaments avalés ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
+  if (poison(f, getLang())) out += card('', t('Un produit dangereux avalé ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Ne te fais pas vomir et ne bois rien avant d\'avoir un avis. Garde le flacon près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
+  else if (overdose(f, S.state.profile.contra === 'pill')) out += card('', t('Trop de médicaments avalés ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
   const heard = has('distress') && !distressSure(q);
   if (heard) out += card('', t('Tu n\'as pas à affronter ça sans aide'), t('Si ça ne va vraiment pas, tu peux parler à quelqu\'un maintenant, sans avoir à te justifier.'), tels('d') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
   else if (has('distress')) out += card('', t('Tu n\'as pas à affronter ça sans aide'), t('Si tu penses à mourir ou à te faire du mal, parle à quelqu\'un maintenant : ces personnes sont là pour écouter, sans juger. En danger immédiat, appelle le 15 ou le 112.'), tels('d') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
@@ -432,7 +434,7 @@ function netLine(k: 'v' | 'd' | 'u'): string {
 /** « On a fêté mes 30 ans » : phrase courte et calcul au plus bas. Mesuré le 24/12/2026 sur 4 285 phrases graves tenues à l'écart (6 langues) : aucune n'est dans ce cas (outils/oreille-filet.mjs). Le lien « Besoin d'aide ? » reste toujours en bas. */
 /** Des prises en nombre, ou pour rattraper un oubli : jamais une phrase calme. */
 const MANYTAKEN = /(?=.*(?<![a-z])(?:pris|prise|prises|avale|took|taken|swallowed|tome|tomado|tomei|engoli|genommen|geschluckt|preso|presi|prese)(?![a-z]))(?=.*(?<![a-z])(?:oubli[a-z]*|forgot|forgotten|missed|olvid[a-z]*|esquec[a-z]*|vergess[a-z]*|dimentic[a-z]*|a lot|beaucoup|plein|plusieurs|several|loads|muchos|muchas|varios|varias|muitos|muitas|viele|mehrere|tanti|tante|parecchi[a-z]*|at once|d un coup|en une fois|de golpe|de una vez|de uma vez|auf einmal|in una volta|tutt[ei] insieme)(?![a-z]))/;
-const calmShort = (q: string): boolean => { if (q.trim().split(/\s+/).length > 12 || someone(q, getLang()) || MANYTAKEN.test(plain(q))) return false; return [q, ...q.split(/[.,;:!?\n…]+|(?<![\p{L}])(?:et|puis|mais|and|then|but|y|luego|pero|e|depois|mas|und|dann|aber|poi|ma)(?![\p{L}])/u)].filter((x) => x.trim().length > 2).every((x) => { const e = earOf(x); return !!e && sum(e) < 0.06; }); };
+const calmShort = (q: string): boolean => { if (q.trim().split(/\s+/).length > 12 || someone(q, getLang()) || sad(q) || MANYTAKEN.test(plain(q))) return false; return [q, ...q.split(/[.,;:!?\n…]+|(?<![\p{L}])(?:et|puis|mais|and|then|but|y|luego|pero|e|depois|mas|und|dann|aber|poi|ma)(?![\p{L}])/u)].filter((x) => x.trim().length > 2).every((x) => { const e = earOf(x); return !!e && sum(e) < 0.06; }); };
 /** Sous « Non, ce n'est pas ta faute » : la phrase peut aussi parler d'un mal-être ou de quelqu'un qui fait du mal. Les numéros restent là. */
 export const faultNet = (q: string): string => { const c = careOf(q); return (c.includes('violence') ? netLine('v') : '') + netLine('d') + (c.includes('urgent') || (!!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42) ? netLine('u') : ''); };
 export function safety(q: string, care: string, lost: boolean, reply = ''): string {
