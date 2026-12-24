@@ -3656,5 +3656,18 @@ const d: Record<string, string> = {
   "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Fai un test di gravidanza 3 settimane dopo il rapporto, senza aspettare le mestruazioni.",
   "{n} jour.": "{n} giorno.",
   "{n} jours.": "{n} giorni.",
+  "Prise en retard": "Presa in ritardo",
+  "Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.": "Meno di 3 ore di ritardo: nessuna pillola perde la protezione. Oltre, dipende dalla pillola. Bastano poche domande per saperlo.",
+  "Vérifier": "Verifica",
+  "Le retour des règles ?": "Il ritorno delle mestruazioni?",
+  "C'est possible : après une naissance, elles reviennent souvent vers 6 à 8 semaines, et bien plus tard en allaitant.": "È possibile: dopo una nascita tornano spesso verso le 6-8 settimane, e molto più tardi se allatti.",
+  "Si ça n'a jamais vraiment cessé depuis la naissance, dis-le à ta sage-femme.": "Se non si è mai fermato davvero dalla nascita, dillo alla tua ostetrica.",
+  "Avec ta contraception, de petits saignements qui ne sont pas des règles sont aussi fréquents.": "Con la tua contraccezione sono frequenti anche piccoli sanguinamenti che non sono mestruazioni.",
+  "Un rapport non protégé il y a plus de 3 semaines ? Fais un test.": "Un rapporto non protetto più di 3 settimane fa? Fai un test.",
+  "Saignement qui augmente, gros caillots, fièvre ou pertes qui sentent mauvais : appelle le jour même. Malaise, ou plusieurs grandes serviettes trempées en deux heures : appelle le 15 ou le 112.": "Sanguinamento che aumenta, grossi coaguli, febbre o perdite maleodoranti: chiama il giorno stesso. Malore, o più assorbenti grandi zuppi in due ore: chiama il 112.",
+  "La visite d'après l'accouchement": "La visita dopo il parto",
+  "Si elle n'a pas eu lieu, il est encore temps de prendre rendez-vous.": "Se non c'è stata, sei ancora in tempo per prenotarla.",
+  "« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.": "«Dillo a Nacre» dopo una nascita: il ritorno delle mestruazioni, la ripresa dei rapporti e la visita di controllo hanno la loro risposta.",
+  "« J'ai pris ma pilule avec 5 h de retard » : l'app aide à savoir si ça compte.": "«Ho preso la pillola con 5 ore di ritardo»: l'app aiuta a capire se conta.",
 };
 export default d;

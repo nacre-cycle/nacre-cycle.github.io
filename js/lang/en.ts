@@ -3656,5 +3656,18 @@ const d: Record<string, string> = {
   "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Take a pregnancy test 3 weeks after the sex, without waiting for a period.",
   "{n} jour.": "{n} day.",
   "{n} jours.": "{n} days.",
+  "Prise en retard": "Taken late",
+  "Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.": "Less than 3 hours late: no pill loses its protection. After that, it depends on the pill. A few questions are enough to find out.",
+  "Vérifier": "Check",
+  "Le retour des règles ?": "Is it your period coming back?",
+  "C'est possible : après une naissance, elles reviennent souvent vers 6 à 8 semaines, et bien plus tard en allaitant.": "It's possible: after a birth, periods often come back at around 6 to 8 weeks, and much later when breastfeeding.",
+  "Si ça n'a jamais vraiment cessé depuis la naissance, dis-le à ta sage-femme.": "If it has never really stopped since the birth, tell your midwife.",
+  "Avec ta contraception, de petits saignements qui ne sont pas des règles sont aussi fréquents.": "With your contraception, light bleeding that isn't a period is also common.",
+  "Un rapport non protégé il y a plus de 3 semaines ? Fais un test.": "Unprotected sex more than 3 weeks ago? Take a test.",
+  "Saignement qui augmente, gros caillots, fièvre ou pertes qui sentent mauvais : appelle le jour même. Malaise, ou plusieurs grandes serviettes trempées en deux heures : appelle le 15 ou le 112.": "Bleeding that gets heavier, large clots, a fever or discharge that smells bad: call the same day. Feeling faint, or several large pads soaked in two hours: call 999 (911 in the US, 112 in the EU).",
+  "La visite d'après l'accouchement": "The postnatal check",
+  "Si elle n'a pas eu lieu, il est encore temps de prendre rendez-vous.": "If you haven't had it, it's not too late to book it.",
+  "« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.": "“Tell Nacre” after a birth: periods coming back, having sex again and the postnatal check now get an answer.",
+  "« J'ai pris ma pilule avec 5 h de retard » : l'app aide à savoir si ça compte.": "“I took my pill 5 hours late”: the app helps you find out whether it matters.",
 };
 export default d;

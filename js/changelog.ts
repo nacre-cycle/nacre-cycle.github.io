@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.126', [
+    t('« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.'),
+    t('« J\'ai pris ma pilule avec 5 h de retard » : l\'app aide à savoir si ça compte.'),
+  ]],
   ['0.125', [
     t('Après une naissance : « Oubli ou rapport à risque ? » tient compte de l\'allaitement et d\'une pilule sans pause.'),
     t('Après une naissance : la carte « Pilule du jour » reste, l\'historique se remplit au retour des saignements, et le rapport sépare les pertes des premières semaines.'),

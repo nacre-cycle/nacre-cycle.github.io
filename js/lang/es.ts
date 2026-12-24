@@ -3656,5 +3656,18 @@ const d: Record<string, string> = {
   "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Hazte una prueba de embarazo 3 semanas después de la relación, sin esperar una regla.",
   "{n} jour.": "{n} día.",
   "{n} jours.": "{n} días.",
+  "Prise en retard": "Tomada con retraso",
+  "Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.": "Menos de 3 horas de retraso: ninguna píldora pierde su protección. Más allá, depende de la píldora. Bastan unas preguntas para saberlo.",
+  "Vérifier": "Comprobar",
+  "Le retour des règles ?": "¿Vuelve la regla?",
+  "C'est possible : après une naissance, elles reviennent souvent vers 6 à 8 semaines, et bien plus tard en allaitant.": "Es posible: después de un nacimiento, suele volver hacia las 6 a 8 semanas, y mucho más tarde si das el pecho.",
+  "Si ça n'a jamais vraiment cessé depuis la naissance, dis-le à ta sage-femme.": "Si nunca ha parado del todo desde el nacimiento, díselo a tu matrona.",
+  "Avec ta contraception, de petits saignements qui ne sont pas des règles sont aussi fréquents.": "Con tu anticonceptivo, también son frecuentes pequeños sangrados que no son la regla.",
+  "Un rapport non protégé il y a plus de 3 semaines ? Fais un test.": "¿Una relación sin protección hace más de 3 semanas? Hazte una prueba.",
+  "Saignement qui augmente, gros caillots, fièvre ou pertes qui sentent mauvais : appelle le jour même. Malaise, ou plusieurs grandes serviettes trempées en deux heures : appelle le 15 ou le 112.": "Sangrado que aumenta, coágulos grandes, fiebre o flujo que huele mal: llama el mismo día. Mareo o varias compresas grandes empapadas en dos horas: llama al 112.",
+  "La visite d'après l'accouchement": "La revisión después del parto",
+  "Si elle n'a pas eu lieu, il est encore temps de prendre rendez-vous.": "Si no la has tenido, todavía estás a tiempo de pedir cita.",
+  "« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.": "«Díselo a Nacre» después de un nacimiento: la vuelta de la regla, retomar las relaciones y la revisión tienen su respuesta.",
+  "« J'ai pris ma pilule avec 5 h de retard » : l'app aide à savoir si ça compte.": "«Tomé la píldora con 5 h de retraso»: la app ayuda a saber si cuenta.",
 };
 export default d;

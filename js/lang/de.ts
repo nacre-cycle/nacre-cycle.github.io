@@ -3656,5 +3656,18 @@ const d: Record<string, string> = {
   "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Mach 3 Wochen nach dem Sex einen Schwangerschaftstest, ohne auf eine Periode zu warten.",
   "{n} jour.": "{n} Tag.",
   "{n} jours.": "{n} Tage.",
+  "Prise en retard": "Verspätet genommen",
+  "Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.": "Weniger als 3 Stunden zu spät: Keine Pille verliert ihren Schutz. Danach kommt es auf die Pille an. Ein paar Fragen reichen, um es herauszufinden.",
+  "Vérifier": "Prüfen",
+  "Le retour des règles ?": "Kommt die Periode zurück?",
+  "C'est possible : après une naissance, elles reviennent souvent vers 6 à 8 semaines, et bien plus tard en allaitant.": "Das ist möglich: Nach einer Geburt kommt sie oft nach etwa 6 bis 8 Wochen zurück, beim Stillen deutlich später.",
+  "Si ça n'a jamais vraiment cessé depuis la naissance, dis-le à ta sage-femme.": "Wenn es seit der Geburt nie richtig aufgehört hat, sag es deiner Hebamme.",
+  "Avec ta contraception, de petits saignements qui ne sont pas des règles sont aussi fréquents.": "Mit deiner Verhütung sind leichte Blutungen, die keine Periode sind, ebenfalls häufig.",
+  "Un rapport non protégé il y a plus de 3 semaines ? Fais un test.": "Ungeschützter Sex vor mehr als 3 Wochen? Mach einen Test.",
+  "Saignement qui augmente, gros caillots, fièvre ou pertes qui sentent mauvais : appelle le jour même. Malaise, ou plusieurs grandes serviettes trempées en deux heures : appelle le 15 ou le 112.": "Stärker werdende Blutung, große Klumpen, Fieber oder übel riechender Ausfluss: Ruf noch am selben Tag an. Schwächegefühl oder mehrere große Binden in zwei Stunden durchtränkt: Ruf die 112 an.",
+  "La visite d'après l'accouchement": "Die Nachuntersuchung nach der Geburt",
+  "Si elle n'a pas eu lieu, il est encore temps de prendre rendez-vous.": "Wenn sie noch nicht war, kannst du immer noch einen Termin machen.",
+  "« Dis-le » après une naissance : retour des règles, reprise des rapports et visite de contrôle ont leur réponse.": "„Sag es Nacre“ nach einer Geburt: Rückkehr der Periode, wieder Sex haben und die Nachuntersuchung haben jetzt eine Antwort.",
+  "« J'ai pris ma pilule avec 5 h de retard » : l'app aide à savoir si ça compte.": "„Ich habe die Pille 5 Stunden zu spät genommen“: Die App hilft herauszufinden, ob das zählt.",
 };
 export default d;
