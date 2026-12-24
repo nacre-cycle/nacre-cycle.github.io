@@ -285,7 +285,7 @@ function remindersHtml() {
   }
   out += healthHome();
   // Pilule du jour (plaquette en cours, hors pause).
-  const bornPill = a.kind === 'postpartum' && s.profile.contra === 'pill' && pillDue(s.profile, T); // la pilule commence souvent avant le retour des règles
+  const bornPill = s.profile.contra === 'pill' && (a.kind === 'postpartum' ? pillDue(s.profile, T) || (s.profile.regimen === 'cont' && !s.profile.packStart) : a.kind === 'suppressed' && s.profile.regimen === 'cont' && !!s.profile.birth && diff(s.profile.birth, T) <= 365 && (!s.profile.packStart || pillDue(s.profile, T))) /* sans pause : la carte ne s'arrête plus au premier saignement (0.125) */; // la pilule commence souvent avant le retour des règles
   if (s.settings.remind.pill && !a.ptest && ((a.kind === 'pack' && a.pack && !a.pack.inBreak) || bornPill) && s.profile.contra === 'pill') {
     const v = s.days[T]?.pill;
     out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${a.pack?.day === 1 && s.profile.packStart !== T ? t('Nouvelle plaquette aujourd\'hui') : t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>

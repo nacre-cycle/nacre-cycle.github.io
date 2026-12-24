@@ -3643,5 +3643,18 @@ const d: Record<string, string> = {
   "jours de saignement au total": "days of bleeding in total",
   "Facultatif, même approximative : Nacre te préviendra avant la date de changement.": "Optional, even if approximate: Nacre will tell you before it needs changing.",
   "Première ouverture : la date de pose d'un stérilet ou d'un implant se donne tout de suite, et Nacre prévient avant la date de changement.": "First launch: you can add the fitting date of a coil or implant right away, and Nacre tells you before it needs changing.",
+  "Saignement noté": "Bleeding logged",
+  "Après une naissance : « Oubli ou rapport à risque ? » tient compte de l'allaitement et d'une pilule sans pause.": "After a birth: the help for a missed pill or unprotected sex takes breastfeeding and a no-break pill into account.",
+  "Après une naissance : la carte « Pilule du jour » reste, l'historique se remplit au retour des saignements, et le rapport sépare les pertes des premières semaines.": "After a birth: the daily pill card stays, the history fills in when bleeding returns, and the report keeps the bleeding of the first weeks separate.",
+  "Saignements notés du {a} au {b}.": "Bleeding logged from {a} to {b}.",
+  "Ils ne sont pas comptés ci-dessous.": "They are not counted below.",
+  "Pour une pilule avec pause, ou dans l'année après une naissance": "For a pill with a break, or in the year after a birth",
+  "Tu allaites : après l'ulipristal, l'allaitement est déconseillé pendant une semaine (tire ton lait et jette-le). Dis-le en pharmacie avant de choisir.": "You're breastfeeding: after ulipristal, breastfeeding isn't recommended for a week (express your milk and throw it away). Tell the pharmacy before choosing.",
+  "Combinée": "Combined",
+  "Une pilule sans œstrogène est une progestative. Le nom de l'hormone est écrit sur la boîte.": "A pill without oestrogen is a progestogen-only pill. The name of the hormone is on the box.",
+  "Utilise des préservatifs, même après la pilule d'urgence, jusqu'à ce que la pharmacie te dise quand ta contraception protège à nouveau.": "Use condoms, even after the emergency pill, until the pharmacy tells you when your contraception protects you again.",
+  "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Take a pregnancy test 3 weeks after the sex, without waiting for a period.",
+  "{n} jour.": "{n} day.",
+  "{n} jours.": "{n} days.",
 };
 export default d;

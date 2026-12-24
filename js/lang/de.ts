@@ -3643,5 +3643,18 @@ const d: Record<string, string> = {
   "jours de saignement au total": "Blutungstage insgesamt",
   "Facultatif, même approximative : Nacre te préviendra avant la date de changement.": "Freiwillig, auch ungefähr: Nacre sagt dir vor dem Wechsel Bescheid.",
   "Première ouverture : la date de pose d'un stérilet ou d'un implant se donne tout de suite, et Nacre prévient avant la date de changement.": "Erster Start: Das Datum, an dem Spirale oder Implantat eingesetzt wurde, lässt sich gleich angeben, und Nacre sagt vor dem Wechsel Bescheid.",
+  "Saignement noté": "Blutung eingetragen",
+  "Après une naissance : « Oubli ou rapport à risque ? » tient compte de l'allaitement et d'une pilule sans pause.": "Nach einer Geburt: Die Hilfe bei vergessener Pille oder ungeschütztem Sex berücksichtigt Stillen und eine Pille ohne Pause.",
+  "Après une naissance : la carte « Pilule du jour » reste, l'historique se remplit au retour des saignements, et le rapport sépare les pertes des premières semaines.": "Nach einer Geburt: Die Karte für die tägliche Pille bleibt, der Verlauf füllt sich, wenn Blutungen wiederkommen, und der Bericht trennt die Blutungen der ersten Wochen ab.",
+  "Saignements notés du {a} au {b}.": "Blutungen eingetragen vom {a} bis {b}.",
+  "Ils ne sont pas comptés ci-dessous.": "Sie werden unten nicht mitgezählt.",
+  "Pour une pilule avec pause, ou dans l'année après une naissance": "Für eine Pille mit Pause oder im Jahr nach einer Geburt",
+  "Tu allaites : après l'ulipristal, l'allaitement est déconseillé pendant une semaine (tire ton lait et jette-le). Dis-le en pharmacie avant de choisir.": "Du stillst: Nach Ulipristal wird eine Woche lang vom Stillen abgeraten (Milch abpumpen und wegschütten). Sag das in der Apotheke, bevor du dich entscheidest.",
+  "Combinée": "Kombiniert",
+  "Une pilule sans œstrogène est une progestative. Le nom de l'hormone est écrit sur la boîte.": "Eine Pille ohne Östrogen ist eine reine Gestagenpille. Der Name des Hormons steht auf der Packung.",
+  "Utilise des préservatifs, même après la pilule d'urgence, jusqu'à ce que la pharmacie te dise quand ta contraception protège à nouveau.": "Benutze Kondome, auch nach der Notfallpille, bis dir die Apotheke sagt, wann deine Verhütung wieder schützt.",
+  "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Mach 3 Wochen nach dem Sex einen Schwangerschaftstest, ohne auf eine Periode zu warten.",
+  "{n} jour.": "{n} Tag.",
+  "{n} jours.": "{n} Tage.",
 };
 export default d;

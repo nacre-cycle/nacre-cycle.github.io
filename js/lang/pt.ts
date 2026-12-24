@@ -3643,5 +3643,18 @@ const d: Record<string, string> = {
   "jours de saignement au total": "dias de sangramento no total",
   "Facultatif, même approximative : Nacre te préviendra avant la date de changement.": "Opcional, mesmo aproximada: o Nacre vai avisar antes da data da troca.",
   "Première ouverture : la date de pose d'un stérilet ou d'un implant se donne tout de suite, et Nacre prévient avant la date de changement.": "Primeira abertura: a data de colocação de um DIU ou implante já pode ser informada, e o Nacre avisa antes da data da troca.",
+  "Saignement noté": "Sangramento anotado",
+  "Après une naissance : « Oubli ou rapport à risque ? » tient compte de l'allaitement et d'une pilule sans pause.": "Depois de um nascimento: a ajuda para esquecimento ou relação de risco leva em conta a amamentação e uma pílula sem pausa.",
+  "Après une naissance : la carte « Pilule du jour » reste, l'historique se remplit au retour des saignements, et le rapport sépare les pertes des premières semaines.": "Depois de um nascimento: o cartão da pílula do dia continua, o histórico se preenche quando os sangramentos voltam e o relatório separa os das primeiras semanas.",
+  "Saignements notés du {a} au {b}.": "Sangramentos anotados de {a} a {b}.",
+  "Ils ne sont pas comptés ci-dessous.": "Não são contados abaixo.",
+  "Pour une pilule avec pause, ou dans l'année après une naissance": "Para uma pílula com pausa, ou no ano depois de um nascimento",
+  "Tu allaites : après l'ulipristal, l'allaitement est déconseillé pendant une semaine (tire ton lait et jette-le). Dis-le en pharmacie avant de choisir.": "Você está amamentando: depois do ulipristal, não é recomendado amamentar por uma semana (tire o leite e jogue fora). Avise na farmácia antes de escolher.",
+  "Combinée": "Combinada",
+  "Une pilule sans œstrogène est une progestative. Le nom de l'hormone est écrit sur la boîte.": "Uma pílula sem estrogênio é só de progestagênio. O nome do hormônio está na caixa.",
+  "Utilise des préservatifs, même après la pilule d'urgence, jusqu'à ce que la pharmacie te dise quand ta contraception protège à nouveau.": "Use camisinha, mesmo depois da pílula de emergência, até a farmácia dizer quando seu contraceptivo volta a proteger.",
+  "Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.": "Faça um teste de gravidez 3 semanas depois da relação, sem esperar a menstruação.",
+  "{n} jour.": "{n} dia.",
+  "{n} jours.": "{n} dias.",
 };
 export default d;

@@ -207,7 +207,8 @@ const low = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 /* ---------- Fonctions, réglages et articles ---------- */
 const stem = (w: string) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w);
 function found(words: string[]): string {
-  const ws = useful(words), feats = findFeatures(ws), arts = ws.length ? closeArticles(ws.map(stem)).slice(0, 4) : [];
+  // « La visite de contrôle » n'a rien à voir avec une personne qui contrôle l'autre.
+  const visit = words.some((w) => /^(?:visites?|rdv|rendez|visita|consulta|cita|appointment|termin|check)/.test(w)), ws = useful(words).filter((w) => !(visit && /^control/.test(w.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))), feats = findFeatures(ws), arts = ws.length ? closeArticles(ws.map(stem)).slice(0, 4) : [];
   return (feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(featRow).join('')}</section>` : '')
     + (arts.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${arts.map(([k, a, b]) => `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>` : '');
 }

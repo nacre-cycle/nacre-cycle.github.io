@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.125', [
+    t('Après une naissance : « Oubli ou rapport à risque ? » tient compte de l\'allaitement et d\'une pilule sans pause.'),
+    t('Après une naissance : la carte « Pilule du jour » reste, l\'historique se remplit au retour des saignements, et le rapport sépare les pertes des premières semaines.'),
+  ]],
   ['0.124', [t('Première ouverture : la date de pose d\'un stérilet ou d\'un implant se donne tout de suite, et Nacre prévient avant la date de changement.')]],
   ['0.123', [
     t('Stérilet hormonal, implant, injection : l\'historique montre tes jours de saignement mois par mois, sans « cycle » inventé. Le rapport aussi.'),

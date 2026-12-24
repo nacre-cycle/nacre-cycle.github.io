@@ -430,7 +430,7 @@ sheetView('reminders', () => {
   <section class="list glass" style="margin-top:12px">
     ${preg ? '' : `<div class="li"><span class="lt"><b>${t('Règles à venir')}</b><small>${t('Quelques jours avant qu\'elles deviennent probables')}</small></span>${sw('rm', r.period, 'data-k="period"')}</div>
     ${r.period ? `<div data-reveal="pdays" style="padding:0 16px 14px"><div class="seg">${[1, 2, 3].map((n) => `<button data-a="rm-days" data-v="${n}" aria-pressed="${r.periodDays === n}">${t('{n} j avant', { n })}</button>`).join('')}</div></div>` : ''}
-    <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Pour une pilule avec pause')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
+    <div class="li"><span class="lt"><b>${t('Pilule du jour')}</b><small>${t('Pour une pilule avec pause, ou dans l\'année après une naissance')}</small></span>${sw('rm', r.pill, 'data-k="pill"')}</div>
     <div class="li"><span class="lt"><b>${t('Contraception')}</b><small>${t('Anneau, patch, injection, stérilet, implant')}</small></span>${sw('rm', r.contra, 'data-k="contra"')}</div>
     <div class="li"><span class="lt"><b>${t('Tes habitudes')}</b><small>${t('Avant tes règles : ce que tu notes souvent')}</small></span>${sw('rm', r.habits, 'data-k="habits"')}</div>
     <div class="li"><span class="lt"><b>${t('Fils du stérilet')}</b><small>${t('Une fois par mois, après tes règles')}</small></span>${sw('rm', r.strings, 'data-k="strings"')}</div>

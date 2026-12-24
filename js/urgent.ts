@@ -18,9 +18,13 @@ sheetView('urgent', (sh) => {
   // Le comprimé oublié peut être celui d'hier : c'est sa place à lui qui compte (0.119).
   const T = today(), missed = sh.day || (S.state.days[T]?.pill !== 'missed' && S.state.days[addDays(T, -1)]?.pill === 'missed' ? addDays(T, -1) : T), at = pk ? pk.day - diff(missed, T) : 0;
   if (a.what === 'pill' && !a.week && pk && at >= 1 && at <= pk.active) a.week = at <= 7 ? 'first' : at > pk.active - 7 ? 'last' : 'mid';
+  // Ce que l'app sait déjà (0.125) : allaitement, pilule sans pause ou sans œstrogène, règles qu'on n'attend pas (après une naissance, contraception sans cycle).
+  const pr = S.state.profile, feeds = !!pr.breastfeeding && pr.mode !== 'pregnancy', mini = pr.contra === 'pill' && (pr.regimen === 'cont' || feeds), noPeriod = S.a?.kind === 'postpartum' || S.a?.kind === 'suppressed';
+  const milk = feeds ? ' <b>' + t('Tu allaites : après l\'ulipristal, l\'allaitement est déconseillé pendant une semaine (tire ton lait et jette-le). Dis-le en pharmacie avant de choisir.') + '</b>' : '';
   let q = ask(t('Que s\'est-il passé ?'), 'what', [['pill', t('J\'ai oublié ma pilule')], ['sex', t('Rapport sans protection, ou préservatif qui a craqué')], ['other', t('Patch, anneau ou injection en retard')]], a);
   if (a.what === 'pill') {
-    q += ask(t('Quelle pilule ?'), 'type', [['combi', t('Combinée (la plus courante)')], ['deso', t('Progestative au désogestrel')], ['dros', t('Progestative à la drospirénone')], ['levo', t('Progestative au lévonorgestrel')], ['idk', t('Je ne sais pas')]], a);
+    const prog: [string, string][] = [['deso', t('Progestative au désogestrel')], ['dros', t('Progestative à la drospirénone')], ['levo', t('Progestative au lévonorgestrel')]];
+    q += ask(t('Quelle pilule ?'), 'type', mini ? [...prog, ['combi', t('Combinée')], ['idk', t('Je ne sais pas')]] : [['combi', t('Combinée (la plus courante)')], ...prog, ['idk', t('Je ne sais pas')]], a) + (mini ? `<p class="small">${t('Une pilule sans œstrogène est une progestative. Le nom de l\'hormone est écrit sur la boîte.')}</p>` : '');
     if (a.type) q += ask(t('Combien de retard ?'), 'late', [['3', t('Moins de 3 heures')], ['12', t('Entre 3 et 12 heures')], ['24', t('Entre 12 et 24 heures')], ['more', t('Plus de 24 heures, ou plusieurs comprimés')]], a);
     if (isOver(a)) {
       if (hasBreak(a)) q += ask(t('Où en es-tu dans la plaquette ?'), 'week', [['first', t('7 premiers comprimés')], ['mid', t('Au milieu')], ['last', t('7 derniers comprimés actifs')], ['inactive', t('Un comprimé inactif (placebo)')]], a);
@@ -36,16 +40,16 @@ sheetView('urgent', (sh) => {
     now: t('Prends tout de suite le dernier comprimé oublié, même si ça fait deux le même jour. Les autres comprimés oubliés : laisse-les.'),
     continue: t('Continue ensuite la plaquette à l\'heure habituelle.'),
     placebo: t('Un comprimé inactif ne contient pas d\'hormones : jette-le et continue la plaquette à l\'heure habituelle.'),
-    condomEc: t('Utilise des préservatifs jusqu\'à tes prochaines règles, même après la pilule d\'urgence.'),
+    condomEc: noPeriod ? t('Utilise des préservatifs, même après la pilule d\'urgence, jusqu\'à ce que la pharmacie te dise quand ta contraception protège à nouveau.') : t('Utilise des préservatifs jusqu\'à tes prochaines règles, même après la pilule d\'urgence.'),
     restart: t('Demande à la pharmacie quand reprendre ta pilule : après l\'ulipristal, il faut parfois attendre 5 jours.'),
     condom7: t('Utilise des préservatifs pendant les 7 jours qui suivent.'),
     nobreak: t('Enchaîne avec la plaquette suivante, sans pause ni comprimés inactifs.') + (pk && !pk.inBreak && S.state.profile.contra === 'pill' && S.state.settings.remind.pill ? ' ' + t('Le {d}, touche « Je la commence aujourd\'hui » sur l\'accueil.', { d: fmtDM(pk.breakStart) }) : ''),
     ec: t('Une contraception d\'urgence est conseillée : va en pharmacie dès maintenant, sans ordonnance dans beaucoup de pays. Plus elle est prise tôt, mieux elle marche.'),
-    both: t('Deux pilules d\'urgence sont possibles : au lévonorgestrel (jusqu\'à 3 jours) ou à l\'ulipristal (jusqu\'à 5 jours). La pharmacie t\'aide à choisir.'),
-    uli: t('À ce stade, la pilule d\'urgence à l\'ulipristal est la plus adaptée : elle agit jusqu\'à 5 jours après le rapport.'),
+    both: t('Deux pilules d\'urgence sont possibles : au lévonorgestrel (jusqu\'à 3 jours) ou à l\'ulipristal (jusqu\'à 5 jours). La pharmacie t\'aide à choisir.') + milk,
+    uli: t('À ce stade, la pilule d\'urgence à l\'ulipristal est la plus adaptée : elle agit jusqu\'à 5 jours après le rapport.') + milk,
     iud: t('Le stérilet au cuivre, posé dans les 5 jours, est la méthode la plus efficace. Appelle un cabinet médical, une sage-femme ou un centre de santé sexuelle.'),
     toolate: t('Les pilules d\'urgence n\'agissent plus, mais un stérilet au cuivre est parfois encore possible : appelle un ou une professionnelle de santé aujourd\'hui.'),
-    test: t('Fais un test de grossesse 3 semaines après le rapport, ou si tes règles ont plus de 7 jours de retard.'),
+    test: noPeriod ? t('Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.') : t('Fais un test de grossesse 3 semaines après le rapport, ou si tes règles ont plus de 7 jours de retard.'),
     tell: t('En pharmacie, signale ta pilule habituelle, un allaitement et tes médicaments (épilepsie, VIH, millepertuis) : ça peut changer le choix et la reprise de ta pilule.'),
     sti: t('Un rapport sans préservatif peut aussi transmettre une infection : un dépistage est possible. Si un risque de VIH est possible, va aux urgences au plus vite, au plus tard dans les 48 heures : un traitement peut empêcher l\'infection.'),
     leaflet: t('La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d\'oubli.'),

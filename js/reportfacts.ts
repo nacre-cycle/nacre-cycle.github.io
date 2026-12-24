@@ -2,7 +2,7 @@
 // Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
 import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
-import { lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
+import { lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
 import { bleedDays, bleeds } from './bleeds.ts';
 import { fmtMY, fmtShort, t, tn, colon } from './i18n.ts';
 import { contraLabel, flowLabel, painLabel } from './labels.ts';
@@ -39,11 +39,18 @@ export const flowCell = (s: State, p: Period) => (known(s, p) ? flowLabel(FL[max
 /** Lignes du contexte, chacune avec sa date. `b` : analyse sans les saignements de grossesse. */
 /** Début des essais, si la personne l'a donné. */
 const trying = (s: State) => (s.profile.mode === 'conception' && s.settings.ttc ? [t('Essais de grossesse depuis {d}', { d: fmtMY(s.settings.ttc + '-01') })] : []);
+/** Pertes d'après une naissance, dans l'année : attendues, dites à part, et jamais comptées avec les autres saignements (0.125). Un saignement qui dure plus de 6 semaines reste dit jusqu'à sa fin. */
+function lochia(s: State, T: string): { rest: State; line: string } {
+  const b = s.profile.birth, end = s.profile.mode !== 'pregnancy' ? lochiaEnd(s) : null; if (!b || !end || b > T || diff(b, T) > 365) return { rest: s, line: '' };
+  const ds = Object.keys(s.days).filter((d) => d >= b && d <= end && d <= T && s.days[d].flow).sort(); if (!ds.length) return { rest: s, line: '' };
+  const days: State['days'] = { ...s.days }; for (const d of ds) { days[d] = { ...days[d] }; delete days[d].flow; }
+  return { rest: { ...s, days }, line: `<h2>${t('Après l\'accouchement')}</h2><p>${t('Saignements notés du {a} au {b}.', { a: fmtShort(ds[0]), b: fmtShort(ds[ds.length - 1]) })} ${tn(ds.length, '{n} jour.', '{n} jours.')} ${t('Ils ne sont pas comptés ci-dessous.')}</p><ul>${bleeds(s, b, ds[ds.length - 1]).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>` }; // chaque épisode et son flux le plus fort : une reprise abondante doit se voir
+}
 /** Contraception sans cycle depuis longtemps : le rapport liste des saignements, pas des cycles. */
 export const noCycle = (a: Analysis) => a.kind === 'suppressed';
 export function bleedList(s: State, b: Analysis, syms: (from: string, to: string) => string = () => ''): string {
-  const T = b.today, all = bleeds(s, addDays(T, -364), T), xs = all.slice(0, 20), n = bleedDays(s, T), about = (r: Period) => guessed(s, r), more = (r: Period) => { const a0 = addDays(r.start, -1), y = syms(a0, r.end); return (painTold(s.days, a0, r.end) ? ` · ${t('Douleur max')}${colon()} ${painLabel(maxPain(s, a0, r.end)).toLowerCase()}` : '') + (y ? ` · ${esc(y)}` : ''); }, often = syms(addDays(T, -90), T);
-  return `<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `<ul>${xs.map((r) => `<li>${about(r) ? '~ ' : ''}${fmtShort(r.start)}${r.len > 1 && !about(r) ? ' – ' + fmtShort(r.end) : ''}${about(r) ? '' : colon() + ' ' + flowLabel(FL[maxFlow(s, r)])}${more(r)}</li>`).join('')}</ul>${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
+  const T = b.today, lo = lochia(s, T), all = bleeds(lo.rest, addDays(T, -364), T), xs = all.slice(0, 20), n = bleedDays(lo.rest, T), about = (r: Period) => guessed(s, r), more = (r: Period) => { const a0 = addDays(r.start, -1), y = syms(a0, r.end); return (painTold(s.days, a0, r.end) ? ` · ${t('Douleur max')}${colon()} ${painLabel(maxPain(s, a0, r.end)).toLowerCase()}` : '') + (y ? ` · ${esc(y)}` : ''); }, often = syms(addDays(T, -90), T);
+  return `${lo.line}<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `<ul>${xs.map((r) => `<li>${about(r) ? '~ ' : ''}${fmtShort(r.start)}${r.len > 1 && !about(r) ? ' – ' + fmtShort(r.end) : ''}${about(r) ? '' : colon() + ' ' + flowLabel(FL[maxFlow(s, r)])}${more(r)}</li>`).join('')}</ul>${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
 }
 export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);
@@ -72,11 +79,12 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
 /** Saignements des 3 derniers mois qui ne sont pas dans les règles du rapport (traces, grossesse, après une naissance ou une perte). */
 export function otherBleeding(s: State, b: Analysis): string {
   const T = b.today, inP = new Set(b.periods.flatMap((p) => p.days)), days: State['days'] = {};
-  for (const d in s.days) if (d > addDays(T, -91) && d <= T && s.days[d].flow && !inP.has(d)) days[d] = { flow: s.days[d].flow === 'spotting' ? 'light' : s.days[d].flow };
+  const lo = lochia(s, T), sd = lo.rest.days;
+  for (const d in sd) if (d > addDays(T, -91) && d <= T && sd[d].flow && !inP.has(d)) days[d] = { flow: s.days[d].flow === 'spotting' ? 'light' : s.days[d].flow };
   const runs = periods(days).reverse();
-  if (!runs.length) return '';
+  if (!runs.length) return lo.line;
   const n = Object.keys(days).length;
-  return `<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}`;
+  return `${lo.line}<h2>${t('Autres saignements, 3 derniers mois')}</h2><p>${tn(n, '{n} jour en dehors des règles.', '{n} jours en dehors des règles.')}</p><ul>${runs.slice(0, 8).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>${runs.length > 8 ? '<p>…</p>' : ''}`;
 }
 
 /** Des règles sans cycle complet (les plus récentes, ou les dernières avant une grossesse) : la durée du cycle n'est pas connue. */

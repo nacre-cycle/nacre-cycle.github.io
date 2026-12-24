@@ -103,7 +103,7 @@ screen('calendar', () => {
     ${S.calEdit ? '' : dayPeek(sel)}
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
-      <span><i class="sw bleed"></i>${t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
+      <span><i class="sw bleed"></i>${noCyc(S.state, a) || a.kind === 'postpartum' ? t('Saignement noté') : t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
       <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
       ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
@@ -259,7 +259,7 @@ screen('history', () => {
   const st = stats(s, a);
   const cs = a.cycles.slice(-12);
   // Enceinte ou après une naissance : il n'y a pas de cycles à montrer, mais il y a des notes.
-  if (a.kind === 'pregnancy' || (!a.periods.length && ['pregnancy', 'postpartum'].includes(s.profile.mode))) {
+  if (a.kind === 'pregnancy' || (!(nc ? Object.values(s.days).some((d) => d.flow) : a.periods.length) && ['pregnancy', 'postpartum'].includes(s.profile.mode))) {
     const bpDays = Object.keys(s.days).filter((d) => s.days[d].bp?.length).sort().reverse().slice(0, 4), bpRows = bpDays.map((d) => { const b = s.days[d].bp!, x = b[b.length - 1]; return `<button class="li" data-a="open" data-sheet="bp"><span class="lt"><b>${x.s}/${x.d}</b><small>${fmtShort(d)}</small></span>${icon('chev', 18, 'chev')}</button>`; }).join('');
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>${bpRows ? `<p class="section-title" role="heading" aria-level="2">${t('Ma tension')}</p><section class="list glass">${bpRows}</section>` : ''}${histTools(s, a)}`;
   }
