@@ -100,7 +100,8 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     }
     const six = cs.slice(-6).map((c) => c.length);
     const limit = age !== null && age >= 26 && age <= 41 ? 7 : 9;
-    if (!teen && !peri && !p.irregular && six.length >= 4 && Math.max(...six) - Math.min(...six) > limit) {
+    const pcos = Array.isArray(s.settings.health) && s.settings.health.includes('pcos'); // déjà dit : l'alerte n'apprendrait rien
+    if (!teen && !peri && !p.irregular && !pcos && six.length >= 4 && Math.max(...six) - Math.min(...six) > limit) {
       if (!afterBirth(s, a)) out.push({ id: 'A3', key: keyLast, title: 'Cycles irréguliers', text: 'Tes cycles varient pas mal d\'un mois à l\'autre. C\'est fréquent, surtout à certaines périodes de la vie. Si ça te gêne ou si c\'est nouveau, tu peux en parler à un ou une professionnelle de santé.' });
     }
   }

@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.140', [
+    t('Cycles déclarés variables ou SOPK : un long cycle compte comme un vrai cycle, sans faux retard ni fenêtre fertile affirmée trop tôt.'),
+    t('Test négatif avec des cycles variables : Nacre dit ce qui compte, le temps depuis le dernier rapport.'),
+  ]],
   ['0.139', [
     t('Code oublié alors que Nacre est ouverte : le verrou du téléphone permet d\'en choisir un nouveau ; sinon, Nacre dit comment garder tes notes.'),
     t('Après une sauvegarde, Nacre dit où est le fichier. Et un cycle faux se corrige depuis sa ligne, dans l\'historique.'),

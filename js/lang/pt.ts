@@ -3857,5 +3857,12 @@ const d: Record<string, string> = {
   "Ton code n'est pas dans la sauvegarde : choisis-en un ensuite.": "Seu código não está no backup: escolha um depois.",
   "Code oublié : confirmer avec le téléphone": "Código esquecido: confirmar com o telefone",
   "Le téléphone n'a pas confirmé. Réessaie.": "O telefone não confirmou. Tente de novo.",
+  "Tes cycles varient trop pour l'estimer sans se tromper. Des tests d'ovulation ou la température au réveil peuvent aider ; une prise de sang peut aussi le vérifier.": "Seus ciclos variam demais para estimar sem erro. Testes de ovulação ou a temperatura ao acordar podem ajudar; um exame de sangue também pode verificar.",
+  "Cycles déclarés variables ou SOPK : un long cycle compte comme un vrai cycle, sans faux retard ni fenêtre fertile affirmée trop tôt.": "Ciclos declarados variáveis ou SOP: um ciclo longo conta como um ciclo de verdade, sem falso atraso nem janela fértil afirmada cedo demais.",
+  "Test négatif avec des cycles variables : Nacre dit ce qui compte, le temps depuis le dernier rapport.": "Teste negativo com ciclos variáveis: o Nacre diz o que conta, o tempo desde a última relação.",
+  "Il est fiable si ton dernier rapport non protégé date d'au moins 3 semaines. Plus récent ? Refais-en un 3 semaines après. Un deuxième test négatif et toujours pas de règles : parles-en à un ou une professionnelle de santé.": "É confiável se a sua última relação sem proteção foi há pelo menos 3 semanas. Mais recente? Repita 3 semanas depois. Um segundo teste negativo e nada de menstruação: converse com um profissional de saúde.",
+  "Ovulation probable vers le {d}": "Ovulação provável por volta de {d}",
+  "D'après ton test d'ovulation positif.": "Segundo seu teste de ovulação positivo.",
+  "D'après ta température.": "Segundo sua temperatura.",
 };
 export default d;

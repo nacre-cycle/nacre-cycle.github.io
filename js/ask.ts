@@ -167,7 +167,8 @@ function answer(ask: Ask, q0 = ''): string {
   }
   if (ask.k === 'fertile') {
     const trying = s.profile.mode === 'conception' && !NOTWANT.test(plainQ(q0));
-    if (!a.fertile) return ans(t('Pas de fenêtre fertile affichée'), a.kind === 'normal' && !s.settings.fertile ? t('Tu as choisi de ne pas l\'afficher (Réglages, Saisie et prévisions).') : t('Nacre ne peut pas l\'estimer dans ta situation actuelle.'));
+    if (!a.fertile && a.fertileReason === 'wide' && a.signal) return ans(t('Ovulation probable vers le {d}', { d: fmtDM(a.signal.date) }), (a.signal.kind === 'lh' ? t('D\'après ton test d\'ovulation positif.') : t('D\'après ta température.')) + ' ' + t('Estimation, ne pas utiliser comme contraception.'), why);
+    if (!a.fertile) return ans(t('Pas de fenêtre fertile affichée'), a.kind === 'normal' && !s.settings.fertile ? t('Tu as choisi de ne pas l\'afficher (Réglages, Saisie et prévisions).') : a.fertileReason === 'wide' ? t('Tes cycles varient trop pour l\'estimer sans se tromper. Des tests d\'ovulation ou la température au réveil peuvent aider ; une prise de sang peut aussi le vérifier.') : t('Nacre ne peut pas l\'estimer dans ta situation actuelle.'));
     const past = a.fertile.to < T;
     return ans(fmtRange(a.fertile.from, a.fertile.to), (past ? t('Fenêtre fertile estimée, déjà passée ce cycle-ci.') : T >= a.fertile.from ? t('Tu es dans ta fenêtre fertile estimée.') : t('Fenêtre fertile estimée.')) + (trying ? '' : ' ' + t('Estimation, ne pas utiliser comme contraception.')), why);
   }

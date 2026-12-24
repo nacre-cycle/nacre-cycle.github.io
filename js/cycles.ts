@@ -94,7 +94,7 @@ export function periods(days: Record<string, Day>, strict = false): Period[] {
 
 /** `skip` : cycles qui ne disent rien de ceux d'aujourd'hui (sous hormones, d'avant une naissance) : ils ne servent pas à juger les autres.
  *  `usual` : durée habituelle déclarée, ou false si les cycles sont connus pour varier (peu d'historique : on ne signale alors rien de plus). */
-export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false, skip: (c: Cycle) => boolean = () => false, teen = false): Cycle[] {
+export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [], usual?: number | false, peri = false, skip: (c: Cycle) => boolean = () => false, teen = false, vary = false): Cycle[] {
   const cs: Cycle[] = [];
   // Un ou deux jours légers au milieu d'un cycle (28 jours coupés en 14 + 14) : un saignement entre les règles. Le cycle reste entier.
   // Des saignements plus longs ou plus forts toutes les deux semaines, eux, comptent : l'alerte « Cycles courts » doit les voir.
@@ -113,15 +113,23 @@ export function cycles(ps: Period[], excluded: string[] = [], kept: string[] = [
   const few = own.length < 3 && usual !== false ? Math.max(21, usual || 0, Math.min(...lens)) : 0;
   // Les premières années, 22 puis 50 jours est courant : ce sont de vrais cycles, pas un oubli (0.130). De 46 à 60 jours, seulement tant que les autres ne sont pas déjà réguliers.
   const usualTeen = (c: Cycle) => { if (!teen || c.length < 21 || c.length > 60) return false; if (c.length <= 45) return true; const o = own.filter((x) => x !== c && x.length >= 21 && x.length <= 45).map((x) => x.length); return !(o.length >= 4 && Math.max(...o) - Math.min(...o) <= 9); };
+  // Cycles connus pour varier (déclarés, ou SOPK) : 75 jours est un vrai cycle, pas une saisie oubliée (0.140). Sauf si la plupart des autres tiennent dans 9 jours : là, un écart double ressemble bien à un oubli.
+  const declared = (c: Cycle) => {
+    if (!vary || c.length < 21 || c.length > 120) return false;
+    const o = own.filter((x) => x !== c && x.length >= 21 && x.length <= 120).map((x) => x.length), within = (w: number) => Math.max(0, ...o.map((v) => o.filter((x) => x >= v && x <= v + w).length)), alike = (n: number, w: number) => within(w) >= n && within(w) * 3 >= o.length * 2;
+    return !(alike(4, 9) || alike(3, 4)); // 28, 29, 28 puis 57 : un oubli, même si elle se dit irrégulière
+  };
   for (const c of cs) {
     // Et plus de 120 jours ressemble toujours à une longue pause dans les notes.
     c.flagged = !near(kept, c.start) && ((c.length < 0.5 * med && !(peri && c.length >= 21)) || (c.length > 1.7 * med && !(peri && c.length <= 180)) || (own.length < 3 && (c.length > (peri ? 180 : 120) || (few > 0 && c.length > 1.7 * few && !(peri && c.length <= 180)))));
-    if (c.flagged && usualTeen(c)) c.flagged = false;
+    if (c.flagged && (usualTeen(c) || declared(c))) c.flagged = false;
     c.excluded = near(excluded, c.start); // le début a pu être corrigé d'un jour ou deux
   }
   return cs;
 }
 
+/** Cycles que la personne dit variables : « très variable » à la première ouverture, « cycles irréguliers connus », ou SOPK dans « Ma santé, en clair ». */
+export const varies = (s: State): boolean => !!s.profile.variable || !!s.profile.irregular || (Array.isArray(s.settings.health) && s.settings.health.includes('pcos'));
 const age = (s: State, today: string) => (s.profile.birthYear ? Number(today.slice(0, 4)) - s.profile.birthYear : null);
 export const isTeen = (s: State, today: string) => {
   const a = age(s, today);
@@ -262,7 +270,7 @@ function compute(s: State, today: string): Analysis {
   // Contraception hormonale prise plus de deux mois : dès deux cycles naturels après l'arrêt, eux seuls comptent, et eux seuls servent de repère.
   const off0 = stopAt && horm0 && diff(horm0, stopAt) > 60 ? addDays(stopAt, -7) : null, off = off0 && ps.filter((x) => x.start >= off0).length >= 3 ? off0 : null;
   const hormC = (c: Cycle) => !!stopAt && !!horm0 && c.start < stopAt && c.next > horm0;
-  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular ? false : p.cycleLen, p.mode === 'perimenopause', (c) => hormC(c) || (!!birth && c.start <= birth) || (!!off && c.start < off), isTeen(s, today))
+  const all = cycles(ps, s.cycles.excluded, s.cycles.kept, p.variable || p.irregular || (varies(s) && p.mode !== 'hormone') ? false : p.cycleLen, p.mode === 'perimenopause', (c) => hormC(c) || (!!birth && c.start <= birth) || (!!off && c.start < off), isTeen(s, today), varies(s) && p.mode !== 'hormone')
     .filter((c) => !birth || !(c.start <= birth && c.next > birth))
     .filter((c) => !lost0 || !(c.start < lost0 && c.next > lost0)).filter((c) => !olds.some((l) => c.start < l.a && c.next > l.a));
   // Après un accouchement, seuls les cycles qui suivent comptent : tout de suite en post-partum, dès qu'il y en a deux ensuite.
@@ -394,7 +402,7 @@ function compute(s: State, today: string): Analysis {
   const width = (w: { from: number; to: number }) => w.to - w.from;
   const w0 = shortest(base, COVER);
   a.len = quantile(base, 0.5);
-  a.wide = lengths.length >= 2 && width(w0) > 18;
+  a.wide = (lengths.length >= 2 && width(w0) > 18) || (varies(s) && lengths.length < 3 && p.mode !== 'hormone' && (!p.cycleLen || !!p.irregular)); // cycles déclarés variables, moins de trois notés : rien ne permet encore d'affirmer une fenêtre (0.140)
 
   // Phase lutéale mesurée sur les cycles passés (température), puis signe d'ovulation dans le cycle en cours.
   const measured = p.mode === 'hormone' ? [] : used.map((c) => { const x = tempShift(s.days, c.start, addDays(c.next, -1)); return x ? diff(x, c.next) + 1 : 0; });
