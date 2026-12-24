@@ -154,11 +154,11 @@ view('onboarding', () => {
   }
   if (step === 'last') {
     body = `<h1>${dr.mode === 'pregnancy' ? t('Premier jour des dernières règles avant la grossesse') : t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
-      <input class="field" type="date" id="ob-last" aria-label="${t('Quand ont commencé tes dernières règles ?')}" max="${T}" value="${dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
+      <input class="field" type="date" id="ob-last" aria-label="${t('Quand ont commencé tes dernières règles ?')}" max="${T}" value="${dr.dueBy ? '' : dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
       <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
       <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
       <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140, 196, 238] : [7, 14, 21, 28, 42, 61, 92]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${n === 61 ? t('2 mois') : n === 92 ? t('3 mois ou plus') : tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>
-      ${dr.mode === 'pregnancy' ? `<label class="lab" for="ob-due" style="margin-top:16px">${dueLabel()}</label><input class="field" type="date" id="ob-due" min="${T}" value="${dr.lastStart ? addDays(dr.lastStart, dueDays()) : ''}" data-in="ob-due" data-on="change">` : ''}`;
+      ${dr.mode === 'pregnancy' ? `<label class="lab" for="ob-due" style="margin-top:16px">${dueLabel()}</label><input class="field" type="date" id="ob-due" min="${T}" value="${dr.lastStart ? dr.dueBy || addDays(dr.lastStart, dueDays()) : ''}" data-in="ob-due" data-on="change">` : ''}`;
   }
   if (step === 'durations') {
     body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
@@ -233,16 +233,16 @@ onRender(() => {
   dropUndo(); store.save(S.state); setTimeout(render, 0);
 });
 on('ob-restore', () => { S.state.onboarded = true; S.state.obPending = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
-onInput('ob-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) S.ob.draft.lastStart = r; else toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); });
+onInput('ob-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) { S.ob.draft.lastStart = r; S.ob.draft.dueBy = (el as HTMLInputElement).value; } else toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); });
 onInput('ob-last', (el) => {
   // 0.70.51 : une date tapée dans le futur (le max du champ n'est pas toujours appliqué au clavier) était acceptée.
   const v = (el as HTMLInputElement).value;
   if (v && (!isIso(v) || v > today())) { (el as HTMLInputElement).value = dr().lastStart || ''; toast(t('Choisis une date passée.')); return; }
-  dr().lastStart = v || undefined; render();
+  dr().lastStart = v || undefined; delete dr().dueBy; render();
 });
-on('ob-lastnow', () => { dr().lastStart = today(); render(); });
-on('ob-lastnone', () => { dr().lastStart = null; render(); });
-on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); render(); });
+on('ob-lastnow', () => { dr().lastStart = today(); delete dr().dueBy; render(); });
+on('ob-lastnone', () => { dr().lastStart = null; delete dr().dueBy; render(); });
+on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); delete dr().dueBy; render(); });
 /** Retour, par le bouton de l'écran ou celui du téléphone : la même chose. */
 function obBack() { S.ob.step = Math.max(0, S.ob.step - 1); S.ob.back = true; keep(); render(); window.scrollTo(0, 0); toTitle(); }
 on('ob-back', obBack);
@@ -262,7 +262,7 @@ onInput('ob-cdate', (el) => { const v = (el as HTMLInputElement).value; if (v &&
 on('ob-years', (el) => { const y = Number(el.dataset.v); if (dr().contraYears === y) delete dr().contraYears; else dr().contraYears = y; render(); });
 onInput('ob-pack', (el) => { const v = (el as HTMLInputElement).value; if (v && v <= today() && v >= '1990') dr().packStart = v; else { delete dr().packStart; if (v && v < '1990') return; } render(); });
 on('ob-inj', (el) => { dr().injWeeks = Number(el.dataset.v); render(); });
-on('ob-mode', (el) => { dr().mode = el.dataset.v as Mode; render(); });
+on('ob-mode', (el) => { dr().mode = el.dataset.v as Mode; if (dr().mode !== 'pregnancy' && dr().dueBy) { delete dr().dueBy; delete dr().lastStart; } render(); }); // un terme n'est pas une date de règles
 on('ob-bf', () => { dr().breastfeeding = !dr().breastfeeding; render(); });
 onInput('ob-ttc', (el) => { const v = (el as HTMLInputElement).value; dr().ttc = /^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= '2000-01' && v <= today().slice(0, 7) ? v : undefined; });
 onInput('ob-birth', (el) => { dr().birth = (el as HTMLInputElement).value || undefined; });
@@ -289,7 +289,8 @@ function fill(s: State, d: any) {
   if (!asked.includes('last')) delete d.lastStart;
   if (!asked.includes('durations')) { delete d.cyc; delete d.cycleLen; delete d.periodLen; }
   if (!asked.includes('contra')) { delete d.contra; delete d.regimen; delete d.packStart; delete d.contraDate; delete d.contraYears; delete d.injWeeks; }
-  if (d.lastStart) {
+  const due = d.mode === 'pregnancy' && d.dueBy; // terme donné par le suivi : ce n'est pas la date de vraies règles, rien ne s'invente dans le calendrier
+  if (d.lastStart && !due) {
     p.lastStart = d.lastStart;
     // On note aussi ces règles dans le calendrier (flux moyen, modifiable), sur la durée habituelle.
     const len = d.periodLen || 5;
@@ -313,7 +314,7 @@ function fill(s: State, d: any) {
   if (d.mode === 'postpartum' && d.breastfeeding) p.breastfeeding = true;
   // Projet bébé : rapports et température sont la base de « Mes essais » (comme dans Réglages).
   if (d.mode === 'conception') { s.settings.show.sex = s.settings.show.temp = true; if (d.ttc) s.settings.ttc = d.ttc; }
-  if (d.mode === 'pregnancy') p.pregStart = d.lastStart || undefined;
+  if (d.mode === 'pregnancy') { p.pregStart = d.lastStart || undefined; if (due) p.dueBy = d.dueBy; }
   if (d.birthYear) p.birthYear = d.birthYear;
   // Avant 18 ans, la fenêtre fertile est éteinte au départ (Réglages permet de l'afficher).
   if (d.birthYear && Number(today().slice(0, 4)) - d.birthYear < 18 && p.mode === 'standard') s.settings.fertile = false;

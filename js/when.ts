@@ -2,6 +2,10 @@
 import { addDays, diff } from './core.ts';
 import { later, type Analysis, type Cycle, painTold } from './cycles.ts';
 import { HORMONAL, type Day, type State } from './model.ts';
+import { dueDays } from './i18n.ts';
+
+/** Date du terme : celle donnée par le suivi, telle quelle (elle ne change pas avec la langue), ou calculée depuis les dernières règles. */
+export const dueOf = (p: { dueBy?: string }, ref: string): string => p.dueBy || addDays(ref, dueDays());
 
 /** 0.70.27 : peut-on situer une phase (folliculaire, lutéale…) hors règles ? Non en périménopause, sous testostérone,
  * avec des cycles très variables ou pendant un retard : l'ovulation n'y est pas estimable, la phase serait inventée.

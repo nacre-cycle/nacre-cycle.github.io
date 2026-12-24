@@ -56,7 +56,8 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);
   const pos = a.ptest || (a.kind === 'pregnancy' ? null : lastPositive(s, T, 56));
   if (pos) out.push(t('Test de grossesse positif le {d}.', { d: fmtShort(pos) }));
-  if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));
+  if (a.kind === 'pregnancy' && a.pregRef && p.dueBy) out.push(t('Terme donné par le suivi : {d}.', { d: fmtShort(p.dueBy) }));
+  else if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));
   if (a.lossAt && p.pregEnd && diff(p.pregEnd, T) <= 365) out.push(t('Fin de grossesse notée le {d}.', { d: fmtShort(p.pregEnd) }));
   if (p.birth && p.birth <= T && p.mode !== 'postpartum' && diff(p.birth, T) <= 365) out.push(`${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)}.`);
   // Contraception : depuis quand, ou arrêtée quand.
@@ -71,7 +72,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   }
   // Dernières règles : avant la grossesse s'il y en a une ; après une perte ou un arrêt, les dernières notées.
   const lp = b.periods[b.periods.length - 1];
-  const last = a.kind === 'pregnancy' ? a.pregRef : p.mode === 'postpartum' ? a.lastStart : lp?.start || a.lastStart;
+  const last = a.kind === 'pregnancy' ? (p.dueBy ? (lp && Math.abs(diff(lp.start, a.pregRef!)) <= 28 ? lp.start : null) : a.pregRef) : p.mode === 'postpartum' ? a.lastStart : lp?.start || a.lastStart;
   if (last) out.push(noCycle(a) ? t('Dernier saignement noté le {d}.', { d: fmtShort(lastBleed(s, T) || last) }) : t('Dernières règles le {d}.', { d: fmtShort(last) }));
   return out;
 }

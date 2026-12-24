@@ -5,6 +5,11 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.128', [
+    t('Grossesse : le minuteur de contractions ne repart plus de zéro à minuit, et les mouvements des jours d\'avant restent visibles.'),
+    t('Grossesse : le terme donné par ton suivi est gardé à part de tes dernières règles, et il est dans le calendrier.'),
+    t('« Dis-le » pendant la grossesse : ventre qui durcit, démangeaisons, vomissements, « je peux prendre l\'avion ? », « bébé est né ».'),
+  ]],
   ['0.127', [t('Première ouverture : la contraception se demande avant les règles. Moins de questions, et l\'écran final dit où tu en es dans ta plaquette.'),
     t('Anneau ou patch choisi après une pilule 24/4 : le jour du retrait est juste.')]],
   ['0.126', [

@@ -178,6 +178,12 @@ sheetView('alertlog', () => {
 });
 
 /* ---------- Rapport pour un ou une professionnelle de santé ---------- */
+/** Mouvements et contractions notés ces 14 derniers jours : tels quels, sans moyenne ni jugement (0.128). */
+function reportBaby(s: typeof S.state): string {
+  const rows: string[] = [];
+  for (let i = 0; i < 14; i++) { const d = addDays(today(), -i), x = s.days[d]; if (!x?.kicks?.length && !x?.contr?.length) continue; rows.push(`<li>${fmtShort(d)}${colon()} ${[...(x.kicks || []).map((k) => `${tn(k.n, '{n} mouvement', '{n} mouvements')} (${Math.max(1, Math.round(k.s / 60))} min)`), ...(x.contr?.length ? [tn(x.contr.length, '{n} contraction', '{n} contractions')] : [])].join(', ')}</li>`); }
+  return rows.length ? `<h2>${t('Mouvements et contractions notés, 14 derniers jours')}</h2><ul>${rows.join('')}</ul>` : '';
+}
 export function reportHtml() {
   const s = S.state, a = S.a, nc = noCyc(s, a), b0 = beforePregnancy(s, a), b = nc ? beforeOnly(s, b0) : b0; // contraception sans cycle : le tableau ne garde que les cycles d'avant
   const st = stats(s, b);
@@ -207,7 +213,7 @@ export function reportHtml() {
   ${b.periods.some((x) => guessed(s, x)) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
-  ${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
+  ${a.kind === 'pregnancy' ? reportBaby(s) : ''}${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
   ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc ? '' : otherBleeding(s, b)}${reportScore(s, b0)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }

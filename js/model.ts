@@ -84,6 +84,7 @@ export interface Profile {
   breastfeeding?: boolean;
   loss?: boolean; // bébé décédé : Nacre ne parle plus de bébé, d'allaitement ni de nouvelle grossesse
   pregStart?: string; // 1er jour des dernières règles avant la grossesse
+  dueBy?: string; // la date du terme donnée par le suivi : pregStart en est déduit, ce n'est pas la date des dernières règles
   contraDate?: string; // pose (stérilet, implant) ou dernière injection
   contraYears?: number; // durée de validité (stérilet, implant)
   injWeeks?: number; // intervalle entre deux injections (semaines)
@@ -274,7 +275,7 @@ export function normalize(s: any): State {
   // 0.70.58 : dates du profil au bon format, choix connus (sinon valeur par défaut) ; pas de contrôle « dans le futur »
   // ici (une horloge de téléphone qui recule rendrait fausses des dates justes).
   const pr = profile as any;
-  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'contraFrom', 'hormoFrom', 'hormoStart', 'pregIn', 'pregEnd']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
+  for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'contraFrom', 'hormoFrom', 'hormoStart', 'pregIn', 'pregEnd', 'dueBy']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;

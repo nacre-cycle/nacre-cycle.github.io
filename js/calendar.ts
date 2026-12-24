@@ -7,7 +7,7 @@ import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { beforeOnly, bleedDays, bleeds, byMonth, natural, noCyc, noCycSince } from './bleeds.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
-import { hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
+import { dueOf, hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
 import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
@@ -28,11 +28,11 @@ const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >=
 /** Ce qui est prévu ce jour-là : un rappel daté, un rendez-vous, un moment (vacances, examen…). Un petit losange sur la grille. Le passé n'y est plus : il quitte aussi les listes. */
 function plansOn(d: string): string[] {
   if (d < today()) return [];
-  const st = S.state.settings, out = (st.myRem || []).filter((r) => r.rep === 'none' && r.date === d && !r.done?.includes(d)).map((r) => r.label);
+  const st = S.state.settings, due = S.a?.kind === 'pregnancy' && S.a.pregRef ? dueOf(S.state.profile, S.a.pregRef) : '', out = [...(d === due ? [t('Terme estimé')] : []), ... (st.myRem || []).filter((r) => r.rep === 'none' && r.date === d && !r.done?.includes(d)).map((r) => r.label)];
   if (isPlus()) { out.push(...(st.visits || []).filter((v) => v.date === d).map((v) => v.who)); out.push(...(st.moments || []).filter((m) => m.to >= today() && d >= m.from && d <= m.to).map((m) => m.label)); }
   return out;
 }
-const anyPlan = () => { const st = S.state.settings, T = today(); return (st.myRem || []).some((r) => r.rep === 'none' && r.date >= T && !r.done?.includes(r.date)) || (isPlus() && ((st.visits || []).some((v) => v.date >= T) || (st.moments || []).some((m) => m.to >= T))); };
+const anyPlan = () => { const st = S.state.settings, T = today(); return (S.a?.kind === 'pregnancy' && !!S.a.pregRef) || (st.myRem || []).some((r) => r.rep === 'none' && r.date >= T && !r.done?.includes(r.date)) || (isPlus() && ((st.visits || []).some((v) => v.date >= T) || (st.moments || []).some((m) => m.to >= T))); };
 function dayClasses(d: string) {
   const s = S.state, a = S.a, T = today();
   const day = s.days[d];
@@ -103,9 +103,9 @@ screen('calendar', () => {
     ${S.calEdit ? '' : dayPeek(sel)}
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
-      <span><i class="sw bleed"></i>${noCyc(S.state, a) || a.kind === 'postpartum' ? t('Saignement noté') : t('Règles notées')}</span><span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>
+      <span><i class="sw bleed"></i>${noCyc(S.state, a) || a.kind === 'postpartum' ? t('Saignement noté') : t('Règles notées')}</span>${a.kind === 'pregnancy' ? '' : `<span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>`}
       <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
-      ${S.state.settings.fertile ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
+      ${S.state.settings.fertile && a.kind !== 'pregnancy' ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
   </section>
   ${info.length ? `<section class="card glass small" style="display:grid;gap:10px;color:var(--ink2)">${info.join('')}</section>` : ''}

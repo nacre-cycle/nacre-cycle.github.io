@@ -1,5 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
-import { lateMiss } from './when.ts';
+import { dueOf, lateMiss } from './when.ts';
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
@@ -13,7 +13,7 @@ import { myRemCards } from './myrem.ts';
 import { S, on, offerUndo, undoable, view, commit, openSheet, toast } from './app.ts';
 import { addDays, diff, esc, today, OLD_HOST, NEW_HOME } from './core.ts';
 import { icon } from './icons.ts';
-import { dueDays, getLang, t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp, fmtSpan } from './i18n.ts';
+import { getLang, t, tn, fmtLong, fmtRange, fmtDM, fmtDMs, fmtTemp, fmtSpan } from './i18n.ts';
 import { detailBtn, dropDetail } from './pain.ts';
 import { periCard, periFirst } from './peri.ts';
 import { homeOrder } from './home.ts';
@@ -182,8 +182,8 @@ function nextCard() {
   }
   if (a.kind === 'pregnancy') {
     const ref = a.pregRef;
-    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(addDays(ref, dueDays())) })}</h2><p class="small" style="margin:2px 0 10px">${getLang() === 'fr' ? t('Calculé depuis le premier jour de tes dernières règles, avec les 41 semaines comptées en France. Beaucoup de pays en comptent 40 : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 280)) }) : t('Calculé depuis le premier jour de tes dernières règles (40 semaines). En France, on compte une semaine de plus : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${T}" data-in="m-preg" data-on="change"><p class="small" style="margin:6px 0 12px">${t('Nacre pourra alors afficher la semaine de grossesse et le terme estimé.')}</p>`;
-    return `<section class="card glass"><p class="eyebrow">${t('Mon terme')}</p>${due || `<p class="muted">${t('Tu peux continuer à noter tes symptômes. Si tu saignes ou si tu as une douleur forte, demande un avis médical sans attendre.')}</p>`}<button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
+    const due = ref ? `<h2>${t('Terme estimé : {d}', { d: fmtDM(dueOf(S.state.profile, ref)) })}</h2><p class="small" style="margin:2px 0 10px">${S.state.profile.dueBy ? t('Date donnée par ton suivi.') : getLang() === 'fr' ? t('Calculé depuis le premier jour de tes dernières règles, avec les 41 semaines comptées en France. Beaucoup de pays en comptent 40 : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 280)) }) : t('Calculé depuis le premier jour de tes dernières règles (40 semaines). En France, on compte une semaine de plus : {d}. La date donnée par ton suivi médical fait référence.', { d: fmtDM(addDays(ref, 287)) })}</p>` : `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${T}" data-in="m-preg" data-on="change"><p class="small" style="margin:6px 0 12px">${t('Nacre pourra alors afficher la semaine de grossesse et le terme estimé.')}</p>`;
+    return `<section class="card glass"><p class="eyebrow">${t('Mon terme')}</p>${due || `<p class="muted">${t('Tu peux continuer à noter tes symptômes. Si tu saignes ou si tu as une douleur forte, demande un avis médical sans attendre.')}</p>`}${ref ? `<button class="link" data-a="open" data-sheet="mode">${t('Changer la date')}</button> ` : ''}<button class="link" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button></section>`;
   }
   // Date connue mais mode déjà changé : pendant 6 semaines, cette carte reste plus juste que « Pas encore de prévision ».
   if (a.kind === 'postpartum' || (inLochia(S.state, T) && (a.kind === 'none' || a.kind === 'normal'))) {

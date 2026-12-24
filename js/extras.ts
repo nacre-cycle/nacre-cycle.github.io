@@ -6,10 +6,10 @@ import { NOAINS } from './library.ts';
 import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, fmtDM, fmtShort, fmtNum, fmtTime } from './i18n.ts';
+import { getLang, t, tn, fmtDM, fmtLong, fmtShort, fmtNum, fmtTime } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
-import { LOW_MOODS, shownMood, type Day, type State } from './model.ts';
+import { LOW_MOODS, isEmptyDay, shownMood, type Day, type State } from './model.ts';
 import { packInfo, pillLeft } from './when.ts';
 import { deviceEnd } from './iud.ts';
 import { bleeds, noCyc, noCycSince } from './bleeds.ts';
@@ -270,6 +270,9 @@ const saveToday = (fn: (d: Day) => void) => commit((s) => { const T = today(); c
 sheetView('kicks', (sh) => {
   const T = today();
   const done = S.state.days[T]?.kicks || [];
+  // Les 7 jours d'avant, sans moyenne ni seuil : l'écran demande de connaître le rythme habituel (0.128).
+  const past = [1, 2, 3, 4, 5, 6, 7].map((i) => addDays(T, -i)).filter((d) => S.state.days[d]?.kicks?.length);
+  const before = past.length ? `<h3>${t('Les jours d\'avant')}</h3><section class="list glass">${past.map((d) => `<div class="li"><span class="lt"><b>${fmtLong(d)}</b><small>${S.state.days[d].kicks!.map((k) => `${fmtTime(k.t)} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}`).join('<br>')}</small></span></div>`).join('')}</section>` : '';
   const run = sh.start ? `<div class="center" style="margin:16px 0"><div class="small">${t('Temps écoulé')}</div><div id="live-time" data-from="${sh.start}" style="font-size:34px;font-weight:700">${mmss((Date.now() - sh.start) / 1000)}</div>
       <button class="kickbtn" data-a="kick-add">${sh.n || 0}<small>${t('Touche à chaque mouvement')}</small></button></div>
       <button class="btn" data-a="kick-stop">${t('Terminer')}</button>`
@@ -278,7 +281,7 @@ sheetView('kicks', (sh) => {
   return `<h2>${t('Mouvements du bébé')}</h2>
   <p class="muted">${t('Installe-toi au calme, à un moment où ton bébé bouge d\'habitude, et touche le bouton à chaque mouvement. Il n\'y a pas de nombre normal : l\'important est de connaître le rythme habituel de ton bébé.')}</p>
   ${run}
-  ${done.length ? `<h3>${t('Aujourd\'hui')}</h3><div class="chips">${done.map((k) => `<span class="chip">${fmtTime(k.t)} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}</span>`).join('')}</div>` : ''}
+  ${done.length ? `<h3>${t('Aujourd\'hui')}</h3><div class="chips">${done.map((k) => `<span class="chip">${fmtTime(k.t)} · ${tn(k.n, '{n} mouvement', '{n} mouvements')} · ${mmss(k.s)}</span>`).join('')}</div>` : ''}${before}
   <p class="small" style="margin-top:14px;color:var(--danger)">${t('Si ton bébé bouge moins que d\'habitude, ou si tu as un doute, contacte ta maternité sans attendre, même la nuit.')}</p>`;
 });
 const top = () => S.sheets[S.sheets.length - 1];
@@ -292,9 +295,10 @@ on('kick-stop', () => {
   toast(t('C\'est noté.'));
 });
 
+/** Les contractions des 12 dernières heures, même si minuit est passé (0.128) : un accouchement ne s'arrête pas au changement de date. */
+const lately = (s: State) => [addDays(today(), -1), today()].flatMap((d) => s.days[d]?.contr || []).filter((c) => Date.now() - c.s < 12 * 36e5 && c.s <= Date.now() + 6e4).sort((a, b) => a.s - b.s);
 sheetView('contr', (sh) => {
-  const T = today();
-  const list = (S.state.days[T]?.contr || []).slice(-8);
+  const list = lately(S.state).slice(-8);
   const rows = list.slice().reverse().map((c, i, arr) => {
     const prev = arr[i + 1];
     const gap = prev ? mmss((c.s - prev.s) / 1000) : '–';
@@ -310,7 +314,7 @@ sheetView('contr', (sh) => {
     ? `<div class="small">${t('Contraction en cours')}</div><div id="live-time" data-from="${sh.start}" style="font-size:34px;font-weight:700">${mmss((Date.now() - sh.start) / 1000)}</div><button class="kickbtn on" data-a="contr-stop">${t('Fin')}</button>`
     : `<button class="kickbtn" data-a="contr-start">${t('Début')}</button>`}</div>
   ${regular ? `<section class="card glass alert urgent"><b>${t('Contractions régulières et rapprochées')}</b><p class="small" style="margin:4px 0 0">${t('Suis les consignes de ta maternité, ou appelle-la maintenant.')}</p></section>` : ''}
-  ${rows ? `<section class="list glass">${rows}</section><div class="center"><button class="link" style="color:var(--ink2)" data-a="contr-clear">${t('Effacer la liste d\'aujourd\'hui')}</button></div>` : ''}
+  ${rows ? `<section class="list glass">${rows}</section><div class="center"><button class="link" style="color:var(--ink2)" data-a="contr-clear">${t('Effacer la liste')}</button></div>` : ''}
   <p class="small" style="margin-top:14px;color:var(--danger)"><b>${t('Avant 37 SA (semaines comptées depuis tes dernières règles), des contractions régulières, même espacées : appelle ta maternité sans attendre.')}</b></p>
   <p class="small" style="margin-top:8px;color:var(--danger)">${t('Perte de liquide, saignement, fièvre, douleur continue, maux de tête qui durent, troubles de la vue ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.')}</p>`;
 });
@@ -321,7 +325,7 @@ on('contr-stop', () => {
   if (st) saveToday((d) => { d.contr = [...(d.contr || []), { s: st, e: Date.now() }]; });
   else render();
 });
-on('contr-clear', () => { const snap = JSON.stringify(S.state); saveToday((d) => { delete d.contr; }); offerUndo(snap, t('Contractions effacées.')); });
+on('contr-clear', () => { const snap = JSON.stringify(S.state); commit((s) => { for (const x of [addDays(today(), -1), today()]) if (s.days[x]?.contr) { const shown = new Set(lately(s).map((c) => c.s)), rest = s.days[x].contr!.filter((c) => !shown.has(c.s)); /* celles d'il y a plus de 12 heures ne sont plus à l'écran : elles restent */ const d: Day = { ...s.days[x], u: Date.now() }; if (rest.length) d.contr = rest; else delete d.contr; if (isEmptyDay(d)) delete s.days[x]; else s.days[x] = d; } }); offerUndo(snap, t('Contractions effacées.')); });
 
 export function pregnancyTools(): string {
   return `<section class="card glass"><p class="eyebrow">${t('Outils de grossesse')}</p><div class="btns ptools" style="margin-top:8px">

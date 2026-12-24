@@ -7,7 +7,7 @@ import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
-import { packInfo, packNow, startPack, hormoSince, pillLeft } from './when.ts';
+import { dueOf, packInfo, packNow, startPack, hormoSince, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtShort, fmtStamp, colon } from './i18n.ts';
@@ -204,7 +204,7 @@ export const modeHelp = (m: Mode) => ({
 sheetView('mode', () => {
   const p = S.state.profile;
   const extra = p.mode === 'pregnancy'
-    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.a.pregRef || ''}" data-in="m-preg" data-on="change"><label class="lab" for="m-due">${dueLabel()}</label><input class="field" type="date" id="m-due" min="${today()}" value="${S.a.pregRef ? addDays(S.a.pregRef, dueDays()) : ''}" data-in="m-due" data-on="change"><button class="btn soft" data-a="m-stop" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
+    ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.state.profile.dueBy ? '' : S.a.pregRef || ''}" data-in="m-preg" data-on="change"><label class="lab" for="m-due">${dueLabel()}</label><input class="field" type="date" id="m-due" min="${today()}" value="${S.a.pregRef ? dueOf(S.state.profile, S.a.pregRef) : ''}" data-in="m-due" data-on="change"><button class="btn soft" data-a="m-stop" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
          ${p.loss ? '' : `<div class="li" style="padding:12px 0">${icon('baby')}<span class="lt"><b>${t('J\'allaite')}</b><small>${t('Les règles reviennent souvent plus tard')}</small></span>${sw('m-bf', !!p.breastfeeding)}</div>`}
@@ -231,7 +231,7 @@ on('m-set', (el) => commit((s) => {
   if (m === 'pregnancy' && was !== m) {
     // La même grossesse, seulement après une erreur : accouchement tapé puis annulé, ou mode quitté depuis moins de 3 semaines sans nouveau test.
     back = (undone && wrong) || (!!p.pregEnd && diff(p.pregEnd, today()) <= 21 && !(S.a.ptest && S.a.ptest > p.pregEnd));
-    if (p.pregEnd && !back) delete p.pregStart;
+    if (p.pregEnd && !back) { delete p.pregStart; delete p.dueBy; }
     if (!back) p.pregIn = today();
     delete p.pregEnd;
   }
@@ -240,7 +240,7 @@ on('m-set', (el) => commit((s) => {
   if (m === 'pregnancy' && was !== 'pregnancy' && !(back && p.pregStart)) {
     const since = S.a.lossAt && (!S.a.lastStart || S.a.lastStart < S.a.lossAt) ? S.a.lossAt : undefined; // enceinte de nouveau avant le retour des règles
     const lmp = since || S.a.periods.filter((x) => diff(x.start, today()) >= 21 && (!p.birth || x.start > p.birth) && (!S.a.ptest || x.start < S.a.ptest)).pop()?.start || (S.a.lastStart && diff(S.a.lastStart, today()) >= 21 ? S.a.lastStart : undefined);
-    if (!p.pregStart || diff(p.pregStart, today()) > 300 || (p.birth && p.pregStart < p.birth) || (lmp && p.pregStart < addDays(lmp, -7))) p.pregStart = lmp;
+    if (!p.pregStart || diff(p.pregStart, today()) > 300 || (p.birth && p.pregStart < p.birth) || (lmp && p.pregStart < addDays(lmp, -7))) { p.pregStart = lmp; delete p.dueBy; }
   }
   // Grossesse interrompue : les règles d'avant ne disent plus rien. (Mode choisi et quitté aussitôt : simple erreur.)
   if (was === 'pregnancy' && m !== 'pregnancy' && m !== 'postpartum') { if (!p.pregIn || diff(p.pregIn, today()) > 1) p.pregEnd = today(); }
@@ -269,8 +269,8 @@ export { dueDays };
 export const dueLabel = () => (getLang() === 'fr' ? t('Ou la date du terme (41 SA) donnée par ton suivi') : t('Ou la date prévue d\'accouchement (40 semaines)'));
 /** Date du terme → premier jour des dernières règles ; rien si elle est impossible. */
 export const fromDue = (due: string): string | undefined => { const r = /^\d{4}-\d\d-\d\d$/.test(due) ? addDays(due, -dueDays()) : ''; return r && r <= today() && diff(r, today()) <= 301 ? r : undefined; };
-onInput('m-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) commit((s) => { s.profile.pregStart = r; }); else { toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); } });
-onInput('m-preg', (el) => commit((s) => { s.profile.pregStart = (el as HTMLInputElement).value || undefined; }));
+onInput('m-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) commit((s) => { s.profile.pregStart = r; s.profile.dueBy = (el as HTMLInputElement).value; }); else { toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); } });
+onInput('m-preg', (el) => commit((s) => { s.profile.pregStart = (el as HTMLInputElement).value || undefined; delete s.profile.dueBy; }));
 onInput('m-birth', (el) => commit((s) => { s.profile.birth = (el as HTMLInputElement).value || undefined; delete s.profile.birthAuto; }));
 
 /* ---------- Contraception ---------- */
