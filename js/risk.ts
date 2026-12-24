@@ -1,5 +1,6 @@
 // Un rapport non protégé noté : quoi en faire, et quand un test est fiable (0.118). La même règle pour l'accueil, « Dis-le » et les prévisions.
 import { addDays, diff } from './core.ts';
+import { injCover } from './when.ts';
 import { getAge, type Analysis } from './cycles.ts';
 import type { State } from './model.ts';
 
@@ -12,10 +13,14 @@ const open = (s: State, a: Analysis): boolean => {
 /** Ce rapport-là était-il couvert ? Avant l'arrêt d'une contraception, oui. Sous une contraception, oui aussi, sauf s'il était déjà signalé quand la méthode a été choisie (`riskOpen`) :
  *  la pilule commencée aujourd'hui ne couvre pas le rapport d'hier. Une pose ou une plaquette plus ancienne que lui le couvre toujours. On ne déduit rien d'autre : l'app ne sait pas depuis quand une méthode est prise. */
 function covered(s: State, d: string): boolean {
-  const p = s.profile, known = !!s.settings.riskOpen && d <= s.settings.riskOpen; if (p.contraStop && d < p.contraStop && !known) return true;
+  const p = s.profile, known = !!s.settings.riskOpen && d <= s.settings.riskOpen && !(s.settings.riskFrom && d < s.settings.riskFrom); if (p.contraStop && d < p.contraStop && !known) return true;
   if (['none', 'condom', 'other_nh'].includes(p.contra)) return false;
   // Un comprimé oublié et noté, dans les 7 jours d'avant ou les 5 jours d'après : la protection de ce rapport n'est plus sûre.
   if (p.contra === 'pill' && Array.from({ length: 13 }, (_, i) => i - 7).some((i) => s.days[addDays(d, i)]?.pill === 'missed')) return false;
+  // Anneau ou patch posé en retard : « préservatif pendant 7 jours », dit l'app. Un rapport noté non protégé ces jours-là n'est pas couvert (0.132).
+  if (['ring', 'patch'].includes(p.contra) && [...(s.settings.lates || []), s.settings.gestLate].some((x) => !!x && d >= x && diff(x, d) < 7)) return false;
+  // Injection : la liste des dates dit tout (0.132).
+  const inj = injCover(p, d); if (inj !== null) return inj;
   return [p.contraDate, p.packStart, p.packPrev].some((x) => !!x && x < d) || !known;
 }
 /** Fin d'une grossesse (naissance ou perte) : les rapports d'avant ne comptent plus, et un test peut rester positif plusieurs semaines. */
@@ -49,6 +54,8 @@ export function lastRisk(s: State, a: Analysis): string | null {
   if (recentEnd(s, a)) return null;
   const d = risks(s, a)[0]; return d && !tested(s, testFrom(d), a.today) ? d : null;
 }
+/** Avant un changement de méthode : ce qui restait à suivre le reste, et ce qui était couvert aussi. */
+export function keepRisk(s: State, a: Analysis) { const open = lastRisk(s, a) || urgentRisk(s, a); if (!open) return; s.settings.riskOpen = open; if (s.profile.contra !== 'injection') delete s.settings.riskFrom; /* une date de rapport corrigée ensuite reste à suivre */ else s.settings.riskFrom = risks(s, a).filter((d) => d <= open).pop() || open; }
 /** Le test négatif noté ce jour-là vient-il assez tard pour rassurer ? */
 export const testLate = (s: State, a: Analysis, at: string) => { return risks(s, a).some((d) => testFrom(d) <= at); };
 /** Un test négatif noté ces 3 derniers jours, dit avec ce qu'il vaut (0.129) : `early` avant la date attendue des règles ; `late` après elle ; `again` : le deuxième après elle, ou une semaine de retard ; `sure` : plus de 3 semaines après le rapport noté. */

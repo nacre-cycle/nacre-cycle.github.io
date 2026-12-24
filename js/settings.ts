@@ -1,5 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
-import { lastRisk, urgentRisk } from './risk.ts';
+import { holeLink } from './extras.ts';
+import { injList, putInj } from './when.ts';
+import { keepRisk } from './risk.ts';
 import { installed } from './install.ts';
 import { condName, conds, healthCards } from './health.ts';
 import { stats, getAge } from './cycles.ts';
@@ -285,7 +287,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   let dates = '';
   if (c === 'injection') {
     const own = prefix === 'ct', dv: any = own ? p || {} : S.ob.draft, usual = getLang() === 'pt' ? 0 : 12;
-    dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${dv.contraDate || ''}" data-in="${own ? 'c-date' : 'ob-cdate'}" data-on="change">
+    dates = `<label class="lab" for="${prefix}-cdate">${t('Date de la dernière injection')}</label><input class="field" type="date" id="${prefix}-cdate" max="${today()}" value="${dv.contraDate || ''}" data-in="${own ? 'c-date' : 'ob-cdate'}" data-on="change">${own ? holeLink(S.state.profile) : ''}
     ${own ? '' : `<p class="small">${t('Facultatif : Nacre te préviendra avant la prochaine.')}</p>`}${own || dv.contraDate ? `<h3>${t('Intervalle entre deux injections')}</h3><div class="chips">${(getLang() === 'pt' ? [4, 8, 10, 12, 13] : [8, 10, 12, 13]).map((w) => `<button class="chip" data-a="${own ? 'c-inj' : 'ob-inj'}" data-v="${w}" aria-pressed="${(dv.injWeeks || usual) === w}">${w === 4 ? t('1 mois (injection mensuelle)') : t('{n} semaines', { n: w })}</button>`).join('')}</div>` : ''}`;
   }
   // Stérilet, implant : dès la première ouverture (0.124), sinon aucun rappel de changement ne partirait. La durée se demande une fois la date donnée.
@@ -328,14 +330,14 @@ on('ct-stock', (el) => commit((s) => {
 }));
 /** Dates propres à chaque méthode (plaquette, pose, injection), gardées le temps de la session : changer par erreur puis revenir ne perd rien. */
 const kept: Record<string, Record<string, unknown>> = {}; // valable le jour même seulement
-const METHOD_KEYS = ['packStart', 'pillStock', 'contraDate', 'contraYears', 'injWeeks', 'packPrev', 'contraStop', 'contraFrom'] as const;
+const METHOD_KEYS = ['packStart', 'pillStock', 'contraDate', 'injs', 'contraYears', 'injWeeks', 'packPrev', 'contraStop', 'contraFrom'] as const;
 onLock(() => { for (const k in kept) delete kept[k]; });
 on('ct-set', (el) => commit((s) => {
   const prev = s.profile.contra;
   const next = el.dataset.v as Contra;
   if (prev === next) return;
   // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
-  const q = s.profile as any, open = lastRisk(s, S.a) || urgentRisk(s, S.a); if (open) s.settings.riskOpen = open;
+  const q = s.profile as any; keepRisk(s, S.a);
   if (q.contraSince && HORMONAL.includes(prev) && HORMONAL.includes(next)) q.contraSince = hormoSince(q); // même période : son vrai début reste connu
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, regimen: q.regimen, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
@@ -351,8 +353,13 @@ on('ct-set', (el) => commit((s) => {
   if (kept[next]?.on === today() && kept[next].regimen) q.regimen = kept[next].regimen;
   if (['pill', 'ring', 'patch'].includes(next) && (!s.profile.regimen || (next !== 'pill' && s.profile.regimen === '24_4'))) s.profile.regimen = '21_7'; // l'anneau et le patch n'ont pas de rythme 24/4
 }));
-onInput('c-date', (el) => commit((s) => { s.profile.contraDate = (el as HTMLInputElement).value || undefined; }));
-on('c-inj', (el) => commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }));
+/** La date tapée au clavier passe par 0002, 0020, 0202 : rien avant 1990. Et chaque essai repart de la liste qu'il y avait à l'ouverture : une faute de frappe ne laisse rien derrière elle (0.132). */
+const injFrom = () => { const sh = S.sheets[S.sheets.length - 1] as any, p = S.state.profile, from = sh?.inj?.c === p.contra ? sh.inj : { c: p.contra, list: injList(p) }; if (sh) sh.inj = from; return from.list as { d: string; w: number }[]; };
+onInput('c-date', (el) => {
+  const v = (el as HTMLInputElement).value; if (v && (v < '1990' || v > today())) return;
+  const list = injFrom(); commit((s) => { if (s.profile.contra === 'injection') putInj(s.profile, list, v); else s.profile.contraDate = v || undefined; });
+});
+on('c-inj', (el) => { injFrom(); /* l'intervalle dit maintenant ne vaut pas pour les injections d'avant */ commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }); });
 on('c-years', (el) => commit((s) => { s.profile.contraYears = Number(el.dataset.v); }));
 /** Une plaquette qui commence : un rapport que la précédente couvrait déjà le reste ; ceux d'avant la pilule, non. */
 const beginPack = (s: State, d: string) => { const p = s.profile; if (s.settings.riskOpen && p.packStart && p.packStart < s.settings.riskOpen && diff(p.packStart, d) >= 21) s.settings.riskOpen = p.packStart; if (p.contraSince && p.packStart && diff(p.packStart, d) >= 21) p.contraSince = hormoSince(p); /* le vrai début ne se perd pas quand les plaquettes avancent */ startPack(p, d, today()); };

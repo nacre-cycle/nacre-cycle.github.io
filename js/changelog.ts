@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.132', [
+    t('Injection : l\'accueil demande la date si elle manque, « Faite aujourd\'hui » se note en un appui, et un retard est pris au sérieux.'),
+    t('Rapport à risque avec un implant ou un stérilet en place : l\'app le dit, et le dépistage passe devant.'),
+  ]],
   ['0.131', [
     t('Périménopause : des règles abondantes restent signalées même quand elles s\'espacent, et les bouffées de chaleur comptées sont retrouvées partout.'),
     t('Périménopause : plus de dates passées ni de « sans doute vers le… » quand la prévision est large. « Dis-le » répond sur la grossesse, le sommeil et le traitement.'),

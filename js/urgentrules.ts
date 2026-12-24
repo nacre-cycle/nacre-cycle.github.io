@@ -10,7 +10,10 @@ const HOURS: Record<string, number> = { 3: 3, 12: 12, 24: 24, more: 99 };
 export const isOver = (a: Answers) => !!a.type && !!a.late && HOURS[a.late] > LIMIT[a.type];
 /** Pilules qui ont une fin de plaquette (pause ou comprimés inactifs) : la position compte. */
 export const hasBreak = (a: Answers) => a.type === 'combi' || a.type === 'dros' || a.type === 'idk';
-export function advice(a: Answers): Advice | null {
+/** Posé depuis assez longtemps pour ce rapport-là : 7 jours entre la pose et le rapport, au pire de la tranche choisie. « Plus de 5 jours » ne dit pas quand : on n'affirme rien. */
+export const placed = (since: string | undefined, days: number): boolean => days > (({ '1': 8, '3': 10, '5': 12 } as Record<string, number>)[since || ''] ?? Infinity);
+/** `safe` : implant ou stérilet en place depuis plus d'une semaine et dans ses dates (0.132). La contraception d'urgence n'y est en général pas nécessaire ; le dépistage, lui, passe devant. */
+export function advice(a: Answers, safe = false): Advice | null {
   if (a.what === 'pill') {
     if (!a.type || !a.late) return null;
     if (!isOver(a)) return { over: false, ec: false, steps: ['ok', 'covered'] };
@@ -23,8 +26,9 @@ export function advice(a: Answers): Advice | null {
   }
   if (a.what === 'sex') {
     if (!a.since) return null;
-    if (a.since === 'late') return { over: true, ec: false, steps: ['toolate', 'condomEc', 'test', 'sti'] };
-    return { over: true, ec: true, steps: ['ec', a.since === '5' ? 'uli' : 'both', 'iud', 'condomEc', 'tell', 'test', 'sti'] };
+    if (safe) return { over: true, ec: false, steps: ['lasting', 'sti'] };
+    if (a.since === 'late') return { over: true, ec: false, steps: ['toolate', 'condomEc', 'sti', 'test'] };
+    return { over: true, ec: true, steps: ['ec', a.since === '5' ? 'uli' : 'both', 'iud', 'condomEc', 'tell', 'sti', 'test'] };
   }
   return null;
 }

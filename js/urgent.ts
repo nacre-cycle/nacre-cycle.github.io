@@ -6,7 +6,8 @@ import { S, on, sheetView, render, commit, closeSheet, toast } from './app.ts';
 import { addDays, diff, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM } from './i18n.ts';
-import { advice, hasBreak, isOver, testIn, type Answers } from './urgentrules.ts';
+import { deviceEnd } from './iud.ts';
+import { advice, placed, hasBreak, isOver, testIn, type Answers } from './urgentrules.ts';
 
 const opt = (k: string, v: string, label: string, on: boolean) => `<button class="chip" data-a="ug" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
 const ask = (title: string, k: keyof Answers, xs: [string, string][], a: Answers) => `<h3>${title}</h3><div class="chips">${xs.map(([v, l]) => opt(k, v, l, a[k] === v)).join('')}</div>`;
@@ -33,7 +34,8 @@ sheetView('urgent', (sh) => {
   }
   if (a.what === 'sex') q += ask(t('Il y a combien de temps ?'), 'since', [['1', t('Moins de 24 heures')], ['3', t('1 à 3 jours')], ['5', t('3 à 5 jours')], ['late', t('Plus de 5 jours')]], a);
   if (a.what === 'other') q += `<section class="card glass alert info ug-res" data-say><h3>${t('Appelle une pharmacie aujourd\'hui')}</h3><p class="muted">${t('La conduite dépend de la méthode et du retard. En attendant la réponse, utilise un préservatif. S\'il y a eu un rapport ces 5 derniers jours, demande si une contraception d\'urgence est utile.')}</p><div class="row" style="flex-wrap:wrap"><button class="link" data-a="art-open" data-page="c_patchring">${t('Patch et anneau')}</button><button class="link" data-a="art-open" data-page="c_injection">${t('Injection')}</button></div></section>`;
-  const r = a.what === 'other' ? null : advice(a);
+  const end = deviceEnd(pr), inPlace = !!pr.contraDate && !!end && today() < end && placed(a.since, diff(pr.contraDate, today())) && ['implant', 'hiud', 'copper'].includes(pr.contra);
+  const r = a.what === 'other' ? null : advice(a, inPlace);
   const txt: Record<string, string> = {
     ok: t('Prends-la dès que tu y penses, puis la suivante à l\'heure habituelle.'),
     covered: t('La protection est maintenue.'),
@@ -51,12 +53,13 @@ sheetView('urgent', (sh) => {
     toolate: t('Les pilules d\'urgence n\'agissent plus, mais un stérilet au cuivre est parfois encore possible : appelle un ou une professionnelle de santé aujourd\'hui.'),
     test: noPeriod ? t('Fais un test de grossesse 3 semaines après le rapport, sans attendre des règles.') : t('Fais un test de grossesse 3 semaines après le rapport, ou si tes règles ont plus de 7 jours de retard.'),
     tell: t('En pharmacie, signale ta pilule habituelle, un allaitement et tes médicaments (épilepsie, VIH, millepertuis) : ça peut changer le choix et la reprise de ta pilule.'),
+    lasting: pr.contra === 'implant' ? t('Ton implant te protège d\'une grossesse tant qu\'il est en place et dans les dates. Tu ne le sens plus sous la peau, ou tu prends un médicament contre l\'épilepsie, la tuberculose ou le VIH, ou du millepertuis ? Demande en pharmacie aujourd\'hui.') : t('Ton stérilet te protège d\'une grossesse tant qu\'il est en place et dans les dates. Tu ne sens plus les fils, ou tu as un doute ? Demande en pharmacie ou à une sage-femme aujourd\'hui.'),
     sti: t('Un rapport sans préservatif peut aussi transmettre une infection : un dépistage est possible. Si un risque de VIH est possible, va aux urgences au plus vite, au plus tard dans les 48 heures : un traitement peut empêcher l\'infection.'),
     leaflet: t('La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d\'oubli.'),
   };
   const res = r ? `<section class="card glass alert ${r.ec ? 'urgent' : 'info'} ug-res" data-say><h3>${r.ec ? t('À faire aujourd\'hui') : r.over ? t('Ce qu\'il faut faire') : t('Pas d\'inquiétude')}</h3><ol>${r.steps.map((k) => `<li>${txt[k]}</li>`).join('')}</ol>
     ${r.steps.includes('test') ? `<button class="btn soft" data-a="ug-rem">${icon('bell', 18)} ${t('Me rappeler le test le {d}', { d: fmtDM(addDays(today(), testIn(a))) })}</button>` : ''}
-    <button class="link" data-a="art-open" data-page="${a.what === 'pill' && !r.ec ? 'missedpill' : 'ec'}">${t('Lire l\'article')}</button></section>` : '';
+    ${r.steps.includes('sti') ? `<button class="link" data-a="art-open" data-page="sti">${t('Dépistage des IST')}</button> ` : ''}<button class="link" data-a="art-open" data-page="${a.what === 'pill' && !r.ec ? 'missedpill' : 'ec'}">${t('Lire l\'article')}</button></section>` : '';
   return `<h2>${t('Oubli ou rapport à risque ?')}</h2><p class="muted">${t('Quelques questions pour savoir quoi faire maintenant. Tes réponses ne sont pas enregistrées.')}</p>${q}${res}
     <p class="small" style="margin-top:14px">${t('Repères généraux, pas un avis médical. En cas de doute, une pharmacie peut te répondre tout de suite.')} <button class="link" data-a="open" data-sheet="info" data-page="help">${t('Numéros utiles')}</button></p>`;
 });

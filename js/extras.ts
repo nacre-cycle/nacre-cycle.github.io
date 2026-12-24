@@ -3,21 +3,20 @@
 import { pearl, pearlTop, soft } from './glyphs.ts';
 import { binomTail } from './stat.ts';
 import { NOAINS } from './library.ts';
-import { S, on, sheetView, commit, render, toast, offerUndo } from './app.ts';
+import { S, on, sheetView, closeSheet, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { getLang, t, tn, fmtDM, fmtLong, fmtShort, fmtNum, fmtTime } from './i18n.ts';
+import { t, tn, fmtDM, fmtLong, fmtShort, fmtNum, fmtTime } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
 import { LOW_MOODS, isEmptyDay, shownMood, type Day, type State } from './model.ts';
-import { packInfo, pillLeft } from './when.ts';
+import { injGap, injHole, injLate, injList, injNext, putInj, packInfo, pillLeft } from './when.ts';
 import { deviceEnd } from './iud.ts';
 import { bleeds, noCyc, noCycSince } from './bleeds.ts';
 
 /* ---------- Fréquence d'usage (pour mettre en premier ce qu'on note le plus) ---------- */
 // Le jour en cours de saisie ne compte pas : sinon les boutons changeraient de place pendant qu'on touche.
 /** Semaines entre deux injections. Au Brésil, la mensuelle est courante : tant que ce n'est pas dit, aucune date n'est supposée. */
-const injGap = (p: { injWeeks?: number }) => p.injWeeks || (getLang() === 'pt' ? 0 : 12);
 export function usage(s: State, field: 'sym' | 'mood' | 'tags', skip = today(), days = 180): Record<string, number> {
   const out: Record<string, number> = {};
   const from = addDays(today(), -days);
@@ -40,7 +39,7 @@ export function contraDates(s: State, a: Analysis): string[] {
       if (n === 1 || n === a.pack.active + 1 || (p.contra === 'patch' && (n === 8 || n === 15))) out.push(d);
     } else if (rp && p.regimen === 'cont' && p.packStart) { const n = diff(p.packStart, d); if (n > 0 && n % (p.contra === 'ring' ? 21 : 7) === 0) out.push(d); }
   }
-  if (p.contra === 'injection' && p.contraDate && injGap(p)) { const next = addDays(p.contraDate, injGap(p) * 7); out.push(...[-14, -7, -1, 0].map((k) => addDays(next, k))); }
+  if (p.contra === 'injection' && p.contraDate && injGap(p)) { const next = addDays(p.contraDate, injGap(p) * 7); out.push(...[-14, -7, -1, 0, 7].map((k) => addDays(next, k))); }
   if (['hiud', 'copper', 'implant'].includes(p.contra) && p.contraDate && p.contraYears) { const end = deviceEnd(p); out.push(...[-90, -30, 0].map((k) => addDays(end, k))); }
   return out.filter((d) => d >= T && d <= addDays(T, 20));
 }
@@ -70,15 +69,22 @@ function lateGest(s: State, a: Analysis): { what: string; d: string } | null {
 }
 const lateCard = (g: { what: string; d: string }) => { const out = g.what === t('Retire ton anneau') || g.what === t('Retire ton patch'); return card(t('Depuis le {d}', { d: fmtDM(g.d) }), `${g.what}. ${t('Si ce n\'est pas fait, fais-le maintenant et vérifie ta protection.')}</p><div class="chips" style="margin-top:8px"><button class="chip sm" data-a="gest-done" data-d="${g.d}">${icon('check', 15)} ${t('Fait à temps')}</button><button class="chip sm" data-a="${out ? 'gest-done' : 'gest-late'}" data-d="${g.d}">${t('Fait aujourd\'hui')}</button></div><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button>`); };
 // Posé ou changé en retard : ce jour devient le premier d'un nouveau rythme (nouveau patch = nouveau jour 1 ; anneau : trois semaines à partir de maintenant).
-on('gest-late', () => { commit((s) => { const p = s.profile; if (p.packStart) p.packPrev = p.packStart; p.packStart = today(); s.settings.gest = s.settings.gestLate = today(); }); toast(t('Noté. Préservatif pendant 7 jours, le temps que la protection revienne.')); });
+on('gest-late', () => { commit((s) => { const p = s.profile; if (p.packStart) p.packPrev = p.packStart; p.packStart = today(); s.settings.lates = [...new Set([...(s.settings.lates || []), ...(s.settings.gestLate ? [s.settings.gestLate] : []), today()])].sort().slice(-8); s.settings.gest = s.settings.gestLate = today(); }); toast(t('Noté. Préservatif pendant 7 jours, le temps que la protection revienne.')); });
+on('date-off', () => commit((s) => { s.settings.dateOff = s.profile.contra; }));
+on('inj-done', () => { const snap = JSON.stringify(S.state); commit((s) => putInj(s.profile, injList(s.profile), today())); offerUndo(snap, injLate(S.state.profile) ? t('Noté. Préservatif pendant 7 jours, le temps que la protection revienne.') : t('C\'est noté.')); });
+/** Une injection faite sans être notée : sa date suffit, le retard se recalcule. */
+export const holeLink = (p: State['profile']) => (injHole(p, today()) ? `<p class="small" style="margin:10px 0 0">${t('Une injection a été faite entre-temps, sans être notée ici ?')} <button class="link" data-a="open" data-sheet="injprev">${t('Ajouter sa date')}</button></p>` : '');
+sheetView('injprev', () => { const h = injHole(S.state.profile, today()); if (!h) return `<h2>${t('Une injection entre-temps')}</h2><p class="muted">${t('Rien à ajouter.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`; const [a, b] = h;
+  return `<h2>${t('Une injection entre-temps')}</h2><p class="muted">${t('Entre le {a} et le {b}. Nacre recalcule ensuite si la protection a cessé.', { a: fmtDM(a.d), b: fmtDM(b.d) })}</p><label class="lab" for="ip-d">${t('Date de cette injection')}</label><input class="field" type="date" id="ip-d" min="${addDays(a.d, 1)}" max="${addDays(b.d, -1)}"><button class="btn" data-a="ip-save" style="margin-top:14px">${t('Enregistrer')}</button>`; });
+on('ip-save', () => { const v = (document.getElementById('ip-d') as HTMLInputElement | null)?.value || '', h = injHole(S.state.profile, today()); if (!h) return; const [a, b] = h; if (!(v > a.d && v < b.d)) return toast(t('Choisis une date entre les deux injections.')); const snap = JSON.stringify(S.state); commit((s) => { s.profile.injs = [...injList(s.profile).slice(0, s.profile.contraDate ? -1 : undefined), { d: v, w: a.w }].sort((x, y) => (x.d < y.d ? -1 : 1)).slice(-8); }); for (const sh of S.sheets as any[]) delete sh.inj; /* la fiche Contraception, dessous, repart de la liste complétée */ if (!injHole(S.state.profile, today())) closeSheet(); /* sinon, le trou suivant s'affiche */ offerUndo(snap, t('C\'est noté.')); });
 const card = (title: string, text: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 0">${text}</p></section>`;
 export function contraReminders(s: State, a: Analysis): string {
   if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return ''; // enceinte : aucun rappel de contraception
   const p = s.profile, T = today();
   let out = '';
   // Posé en retard : la protection revient au bout de 7 jours. La consigne reste jusque-là.
-  const gl = s.settings.gestLate;
-  if (gl && diff(gl, T) >= 0 && diff(gl, T) < 7 && ['ring', 'patch'].includes(p.contra)) out += card(t('Préservatif jusqu\'au {d}', { d: fmtDM(addDays(gl, 6)) }), t('Le temps que ta protection revienne. Un rapport sans préservatif ces 5 derniers jours ? Une contraception d\'urgence est peut-être possible.') + `</p><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button>`);
+  const gl = p.contra === 'injection' ? injLate(p) : s.settings.gestLate;
+  if (gl && diff(gl, T) >= 0 && diff(gl, T) < 7 && ['ring', 'patch', 'injection'].includes(p.contra)) out += card(t('Préservatif jusqu\'au {d}', { d: fmtDM(addDays(gl, 6)) }), t('Le temps que ta protection revienne. Un rapport sans préservatif ces 5 derniers jours ? Une contraception d\'urgence est peut-être possible.') + `</p><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button></p>${holeLink(p)}<p style="margin:0">`);
   // Anneau et patch avec semaine de pause : suit le cycle de 28 jours.
   if ((p.contra === 'ring' || p.contra === 'patch') && a.kind === 'pack' && a.pack) {
     const d = a.pack.day, act = a.pack.active;
@@ -117,11 +123,13 @@ export function contraReminders(s: State, a: Analysis): string {
   // Injection : prochaine date.
   if (p.contra === 'injection' && p.contraDate && !injGap(p)) out += card(t('Injection'), t('Ton injection est-elle mensuelle ou trimestrielle ? Indique l\'intervalle pour que Nacre te rappelle la bonne date.') + `</p><p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="contra">${t('Mettre à jour')}</button>`);
   if (p.contra === 'injection' && p.contraDate && injGap(p)) {
-    const next = addDays(p.contraDate, injGap(p) * 7);
-    const left = diff(T, next);
-    if (left < 0) out += card(t('Injection'), t('Ta prochaine injection était prévue le {d}. Si ce n\'est pas fait, contacte ton ou ta professionnelle de santé : la protection peut ne plus être assurée.', { d: fmtDM(next) }));
-    else if (left <= 14) out += card(t('Injection'), tn(left, 'Prochaine injection dans {n} jour ({d}).', 'Prochaine injection dans {n} jours ({d}).').replace('{d}', fmtDM(next)));
+    const next = injNext(p), left = diff(T, next);
+    const acts = (more = '') => `</p><div class="chips" style="margin-top:8px"><button class="chip sm" data-a="inj-done">${icon('check', 15)} ${t('Faite aujourd\'hui')}</button><button class="chip sm" data-a="open" data-sheet="contra">${t('Un autre jour')}</button></div>${more}<p style="margin:0">`;
+    if (left < 0) out += card(t('Injection'), t('Ta prochaine injection était prévue le {d}. Si ce n\'est pas fait, contacte ton ou ta professionnelle de santé : la protection peut ne plus être assurée.', { d: fmtDM(next) }) + acts(`<p style="margin:6px 0 0"><button class="link" data-a="open" data-sheet="urgent" data-what="other">${t('Voir quoi faire')}</button></p>`));
+    else if (left <= 14) out += card(t('Injection'), (left === 0 ? t('Prochaine injection : c\'est aujourd\'hui.') : tn(left, 'Prochaine injection dans {n} jour ({d}).', 'Prochaine injection dans {n} jours ({d}).').replace('{d}', fmtDM(next))) + (left <= 7 ? acts() : ''));
   }
+  // Sans la date, aucun rappel ne peut partir : on la demande une fois, et la carte se masque (0.132).
+  if (['injection', 'hiud', 'copper', 'implant'].includes(p.contra) && !p.contraDate && p.mode !== 'conception' && s.settings.dateOff !== p.contra) out += card(p.contra === 'injection' ? t('Date de ta dernière injection ?') : t('Date de la pose ?'), t('Sans elle, Nacre ne peut pas te prévenir à temps.') + `</p><div class="row between" style="margin-top:6px"><button class="link" data-a="open" data-sheet="contra">${t('Ajouter la date')}</button><button class="link" data-a="date-off">${t('Masquer')}</button></div><p style="margin:0">`);
   // Stérilet, implant : date de fin.
   if ((p.contra === 'hiud' || p.contra === 'copper' || p.contra === 'implant') && p.contraDate && p.contraYears) {
     const end = deviceEnd(p);

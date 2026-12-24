@@ -1,5 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
-import { dueOf, lateMiss } from './when.ts';
+import { dueOf, injNext, lateMiss } from './when.ts';
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
@@ -25,7 +25,7 @@ import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
 import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
-import { contraReminders, habitsSoon, postpartumMood, postpartumOvulation, pregnancyTools, yearCard } from './extras.ts';
+import { contraReminders, habitsSoon, postpartumMood, postpartumOvulation, pregnancyTools, yearCard, holeLink } from './extras.ts';
 import { pearlBtn, pearlMore } from './glyphs.ts';
 import { emptyState } from './empty.ts';
 import { noticedCard } from './noticed.ts';
@@ -314,8 +314,8 @@ function remindersHtml() {
   // Rapport non protégé noté : les 5 premiers jours, quoi faire ; trois semaines après, un test est fiable (0.118). Deux cartes, deux « Masquer ».
   {
     const u = urgentRisk(s, a), r = testRisk(s, a), head = (d: string) => (s.settings.discreet ? '' : `<b>${t('Rapport non protégé noté le {d}', { d: fmtDM(d) })}</b>`), hide = (k: string, d: string) => `<button class="link" data-a="risk-hide" data-k="${k}" data-v="${d}">${t('Masquer')}</button>`;
-    if (u && (s.settings.riskSeen || '') < u) out += `<section class="card glass alert info">${head(u)}<p class="small" style="margin:4px 0 8px">${t('Si tu ne souhaites pas de grossesse : une contraception d\'urgence est possible jusqu\'à 5 jours après. Plus elle est prise tôt, plus elle est efficace.')}</p><div class="row between"><button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Voir quoi faire')}</button>${hide('u', u)}</div></section>`;
-    if (r && !a.inPeriod && (s.settings.testSeen || '') < r.d && !visibleAlerts(s, a).some((x) => x.id === 'A6')) out += `<section class="card glass alert info">${head(r.d)}<p class="small" style="margin:4px 0 8px">${t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}${r.more ? ` ${t('Il ne dit rien des rapports plus récents.')}` : ''}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button>${hide('t', r.d)}</div></section>`;
+    if (u && (s.settings.riskSeen || '') < u) out += `<section class="card glass alert info">${head(u)}<p class="small" style="margin:4px 0 8px">${injNext(s.profile) && u > injNext(s.profile) ? t('Ton injection était prévue le {d}. Si elle n\'est pas faite, demande aujourd\'hui en pharmacie si une contraception d\'urgence est utile : elle est possible jusqu\'à 5 jours après le rapport. Déjà refaite ? Mets sa date à jour.', { d: fmtDM(injNext(s.profile)) }) : t('Si tu ne souhaites pas de grossesse : une contraception d\'urgence est possible jusqu\'à 5 jours après. Plus elle est prise tôt, plus elle est efficace.')}</p><div class="row between"><button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Voir quoi faire')}</button>${hide('u', u)}</div></section>`;
+    if (r && !a.inPeriod && (s.settings.testSeen || '') < r.d && !visibleAlerts(s, a).some((x) => x.id === 'A6')) out += `<section class="card glass alert info">${head(r.d)}<p class="small" style="margin:4px 0 8px">${t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}${r.more ? ` ${t('Il ne dit rien des rapports plus récents.')}` : ''}</p>${holeLink(s.profile)}<div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button>${hide('t', r.d)}</div></section>`;
   }
   // Projet bébé, règles attendues ou en retard : le test se fait maintenant, et se note ici. Reproposé deux jours après un négatif.
   if (s.profile.mode === 'conception' && a.kind === 'normal' && !a.inPeriod && !a.ptest && (a.late >= 1 || testNow) && a.late <= 30 && ![0, 1].some((n) => s.days[addDays(T, -n)]?.ptest)) out += `<section class="card glass alert info"><b>${t('Tu peux faire un test')}</b><p class="small" style="margin:4px 0 8px">${a.late >= 1 ? t('Tes règles étaient attendues : un test de grossesse est fiable maintenant. Un résultat négatif trop tôt peut se tromper.') : t('Un rapport est noté il y a plus de 3 semaines : un test de grossesse est fiable maintenant.')}</p><div class="chips"><button class="chip" data-a="q-one" data-f="ptest" data-v="neg">${t('Négatif')}</button><button class="chip" data-a="q-one" data-f="ptest" data-v="pos">${t('Positif')}</button></div></section>`;

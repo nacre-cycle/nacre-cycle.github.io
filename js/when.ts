@@ -2,7 +2,7 @@
 import { addDays, diff } from './core.ts';
 import { later, type Analysis, type Cycle, painTold } from './cycles.ts';
 import { HORMONAL, type Day, type State } from './model.ts';
-import { dueDays } from './i18n.ts';
+import { dueDays, getLang } from './i18n.ts';
 
 /** Date du terme : celle donnée par le suivi, telle quelle (elle ne change pas avec la langue), ou calculée depuis les dernières règles. */
 export const dueOf = (p: { dueBy?: string }, ref: string): string => p.dueBy || addDays(ref, dueDays());
@@ -202,3 +202,33 @@ export function packInfo(regimen: string | undefined, packStart: string | undefi
   const active = regimen === '24_4' ? 24 : regimen === 'cont' ? 28 : 21;
   return { active, day: (diff(packStart, today) % 28) + 1 };
 }
+
+/* ---------- Injection contraceptive (0.132) ---------- */
+/** Semaines entre deux injections. En portugais, rien par défaut : elle est mensuelle ou trimestrielle. */
+export const injGap = (p: { injWeeks?: number }) => p.injWeeks || (getLang() === 'pt' ? 0 : 12);
+/** Date prévue de la prochaine, ou vide si on ne peut pas la dire. */
+export const injNext = (p: { contra: string; contraDate?: string; injWeeks?: number }): string => (p.contra === 'injection' && p.contraDate && injGap(p) ? addDays(p.contraDate, injGap(p) * 7) : '');
+type InjD = { d: string; w: number }; type Inj = { contra: string; contraDate?: string; injWeeks?: number; injs?: InjD[]; birth?: string; pregEnd?: string };
+/** Toutes les injections connues, de la plus ancienne à la dernière, chacune avec l'intervalle affiché ce jour-là (0 : inconnu, on lit alors celui d'aujourd'hui). Celles d'avant une grossesse ne disent rien de celles d'après. */
+export const injList = (p: Inj): InjD[] => { const end = [p.birth, p.pregEnd].filter((d): d is string => typeof d === 'string').sort().pop() || '', xs = (p.injs || []).filter((x) => x.d >= end), c = p.contraDate; return c ? [...xs.filter((x) => x.d < c), { d: c, w: injGap(p) }] : xs; };
+const weeks = (p: Inj, x: InjD) => x.w || injGap(p);
+/** Jusqu'où une injection protège : une semaine après la date prévue de la suivante (NHS : préservatif au-delà, et une contraception d'urgence peut être utile). */
+const injEnd = (p: Inj, x: InjD) => addDays(x.d, weeks(p, x) * 7 + 7);
+/** Les injections faites au-delà : la protection met 7 jours à revenir. */
+const injLates = (p: Inj): string[] => injList(p).filter((x, i, xs) => i > 0 && !!weeks(p, xs[i - 1]) && x.d > injEnd(p, xs[i - 1])).map((x) => x.d);
+/** La dernière injection a été faite en retard : ce jour-là, sinon vide. */
+export const injLate = (p: Inj): string => (p.contra === 'injection' && p.contraDate && injLates(p).includes(p.contraDate) ? p.contraDate : '');
+/** Ce rapport-là était-il couvert par une injection ? `null` : on n'en sait rien (aucune connue avant lui, ou intervalle inconnu). */
+export function injCover(p: Inj, d: string): boolean | null {
+  if (p.contra !== 'injection') return null;
+  const x = injList(p).filter((i) => i.d < d).pop(); if (!x || !weeks(p, x)) return null;
+  return d <= injEnd(p, x) && !(injLates(p).includes(x.d) && diff(x.d, d) < 7);
+}
+/** Presque deux intervalles sans rien, dans les trois derniers mois : une injection a peut-être été faite sans être notée. Le trou le plus ancien d'abord. */
+export function injHole(p: Inj, T: string): [InjD, InjD] | null {
+  if (p.contra !== 'injection') return null;
+  const xs = injList(p); for (let i = 1; i < xs.length; i++) { const g = weeks(p, xs[i - 1]) * 7; if (g && diff(xs[i].d, T) <= 92 && diff(xs[i - 1].d, xs[i].d) >= 2 * g - Math.min(14, g / 4)) return [xs[i - 1], xs[i]]; }
+  return null;
+}
+/** Une date d'injection, à partir de la liste `from` : plus tard, elle s'y ajoute ; plus tôt, ou à moins d'un demi-intervalle, elle corrige. Effacée, les précédentes restent connues. */
+export function putInj(p: Inj, from: InjD[], v: string) { p.injs = (v ? from.filter((x) => x.d < v && diff(x.d, v) * 2 >= (weeks(p, x) || 4) * 7) : from).slice(-8); if (!p.injs.length) delete p.injs; if (v) p.contraDate = v; else delete p.contraDate; }

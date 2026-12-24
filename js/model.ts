@@ -68,6 +68,7 @@ export interface Profile {
   lastStart?: string; // dernières règles déclarées à l'accueil
   contra: Contra;
   regimen?: '21_7' | '24_4' | 'cont'; // pilule, anneau, patch
+  injs?: { d: string; w: number }[]; // injections d'avant celle de `contraDate`, dans l'ordre, chacune avec son intervalle en semaines (0 : inconnu)
   packPrev?: string; // plaquette d'avant, quand la date a été corrigée
   packStart?: string; // 1er jour de la plaquette actuelle
   contraSince?: string; // jour où la méthode a été choisie
@@ -113,6 +114,7 @@ export interface Settings {
   myRem?: import('./myrem.ts').MyRem[]; // mes rappels personnalisés
   gest?: string; // dernier geste d'anneau ou de patch confirmé (sa date prévue)
   gestLate?: string; // anneau ou patch posé en retard (ce jour-là) : préservatif 7 jours
+  dateOff?: string; // « Date de ta dernière injection ? » masquée, pour cette contraception
   remDone?: Record<string, string>; // rappels mensuels déjà faits (clé → AAAA-MM)
   yearSeen?: string;
   noticeSeen?: Record<string, string>; // « Nacre a remarqué » : phrase → premier jour où elle a été montrée
@@ -133,6 +135,8 @@ export interface Settings {
   recapSeen?: string; // résumé de fin de règles déjà masqué (début des règles)
   gapSeen?: string; // carte « rien à signaler ? » masquée, jusqu'à ce jour
   testSeen?: string; // carte « un test est fiable » masquée, jusqu'à ce rapport compris
+  riskFrom?: string; // le plus ancien des rapports signalés avec `riskOpen` : ceux d'avant étaient couverts
+  lates?: string[]; // jours où un anneau ou un patch a été posé en retard : 7 jours sans protection sûre
   riskOpen?: string; // rapport non protégé déjà signalé quand une contraception a été choisie : elle ne le couvre pas
   missSeen?: string; // carte « oubli de pilule » masquée, jusqu'à cet oubli compris
   riskSeen?: string; // carte « rapport non protégé » masquée, jusqu'à ce rapport compris
@@ -239,7 +243,7 @@ export function normalize(s: any): State {
   if (st.noticeSeen !== undefined && !obj(st.noticeSeen)) delete st.noticeSeen;
   if (st.noticeSeen) for (const k in st.noticeSeen) if (!/^\d{4}-\d\d-\d\d$/.test(String(st.noticeSeen[k]))) delete st.noticeSeen[k];
   for (const k of ['read', 'health', 'saved', 'home', 'homeOff', 'noticeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
-  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen', 'riskSeen', 'missSeen', 'riskOpen', 'testSeen', 'gapSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
+  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen', 'riskSeen', 'missSeen', 'riskOpen', 'testSeen', 'gapSeen', 'dateOff', 'riskFrom', 'gestLate']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
   if (st.ex !== undefined) { const e = st.ex; st.ex = {}; if (obj(e)) for (const k of ['pelvic', 'stretch']) if (Array.isArray(e[k])) st.ex[k] = e[k].filter(isIso); }
@@ -276,6 +280,8 @@ export function normalize(s: any): State {
   // ici (une horloge de téléphone qui recule rendrait fausses des dates justes).
   const pr = profile as any;
   for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'contraFrom', 'hormoFrom', 'hormoStart', 'pregIn', 'pregEnd', 'dueBy']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
+  if (st.lates !== undefined) { if (Array.isArray(st.lates)) st.lates = st.lates.filter((x: any) => isIso(x)).sort().slice(-8); else delete st.lates; }
+  if (pr.injs !== undefined) { if (Array.isArray(pr.injs)) pr.injs = pr.injs.filter((x: any) => obj(x) && isIso(x.d) && typeof x.w === 'number' && x.w >= 0 && x.w < 100).map((x: any) => ({ d: x.d, w: x.w })).sort((a: any, b: any) => (a.d < b.d ? -1 : 1)).slice(-8); else delete pr.injs; }
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
   if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
