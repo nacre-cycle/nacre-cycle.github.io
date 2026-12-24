@@ -3595,6 +3595,14 @@ const d: Record<string, string> = {
   "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "Die aktuelle Packung beginnt dann heute mit Tablette 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "Heute neue Packung, ohne Pause",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Du hast bei den letzten 7 Tabletten eine vergessene eingetragen. War sie mehr als 12 Stunden zu spät, beginne sie sofort: Eine Pause würde den Schutz senken.",
+  "Pause, jour {n}": "Pause, Tag {n}",
+  "Jour {n} sur {m}": "Tag {n} von {m}",
+  "jours en moyenne entre deux saignements": "Tage im Schnitt zwischen zwei Blutungen",
+  "Contraception hormonale avec pause : les saignements suivent la plaquette, l'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.": "Hormonelle Verhütung mit Pause: Die Blutungen folgen der Packung, dem Ring oder dem Pflaster. Diese Längen beschreiben keinen natürlichen Zyklus.",
+  "Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l'historique ne parle plus de « cycle » à tort.": "Mit Pille, Ring oder Pflaster: Der Kalender zeigt deine Packung und vergessene Pillen, und der Verlauf spricht nicht mehr fälschlich vom „Zyklus“.",
+  "Les conseils du jour correspondent à ta contraception.": "Die Tipps des Tages passen zu deiner Verhütung.",
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Nach mehr als 7 Tagen ohne Tablette zählt es als vergessen: 7 Tage lang Kondome, und frag in der Apotheke, wenn du Sex hattest.",
+  "Le rythme de ta contraception, pas celui de ton cycle": "Der Rhythmus deiner Verhütung, nicht deines Zyklus",
+  "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Hormonelle Verhütung seit dem {d}: Ab diesem Datum beschreiben die Blutungen keinen natürlichen Zyklus.",
 };
 export default d;

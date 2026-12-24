@@ -135,6 +135,8 @@ export default {
       [`Parle aussi des plantes`, `Le millepertuis peut rendre la pilule ou l'implant moins efficaces. Avant toute plante ou tout médicament, demande en pharmacie.`, 'c_pill'],
       [`Une alarme qui voyage`, `En cas de décalage horaire, ce qui compte pour la pilule, c'est l'intervalle entre deux prises. Garde une alarme réglée sur l'heure de départ.`, 'travel'],
       [`Noter la date de changement`, `Un stérilet ou un implant se change après quelques années. Tu ne connais plus la date ? Demande à la personne qui l'a posé.`, 'c_hiud'],
+      [`Une plaquette d'avance`, `Garde-en une dans ton sac ou au travail. En week-end ou en voyage, elle évite de courir après une pharmacie de garde.`, 'travel'],
+      [`Un saignement entre deux`, `De petits saignements sont fréquents les premiers mois. S'ils durent plus de trois mois, parles-en.`, 'c_effects'],
     ],
     pregnancy: [
       [`Parler, pas chanter`, `C'est le bon rythme pour bouger enceinte : tu peux parler, mais pas chanter. Demande d'abord si le sport te convient.`, 'pregmove'],

@@ -135,6 +135,8 @@ export default {
       [`Mention herbal remedies too`, `St John's wort can make the pill or the implant work less well. Before taking any herbal remedy or medicine, ask at the pharmacy.`, 'c_pill'],
       [`An alarm that travels`, `When you change time zone, what counts for the pill is the time between two tablets. Keep one alarm set to the time back home.`, 'travel'],
       [`Note the replacement date`, `An IUD or an implant is replaced after a few years. Can't remember the date? Ask the person who fitted it.`, 'c_hiud'],
+      [`A spare pack`, `Keep one in your bag or at work. At weekends or away from home, it saves you looking for an open pharmacy.`, 'travel'],
+      [`Bleeding in between`, `Light bleeding is common in the first months. If it lasts more than three months, bring it up.`, 'c_effects'],
     ],
     pregnancy: [
       [`Talk, don't sing`, `This is the right pace for exercise in pregnancy: you can talk, but not sing. First ask whether sport is right for you.`, 'pregmove'],

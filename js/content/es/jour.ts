@@ -85,7 +85,7 @@ export default {
       ['Respira un poco', `Un ciclo desplazado unos días es muy común. Si es posible un embarazo, una prueba responde rápido a la pregunta.`, 'late'],
     ],
     hormonal: [
-      ['Siempre a la misma hora', `Si tomas una píldora, asóciala a un gesto diario, como lavarte los dientes. Los olvidos se vuelven menos frecuentes.`, 'c_pill'],
+      ['Siempre a la misma hora', `Si tomas una píldora, asóciala a un gesto diario, como lavarte los dientes. Los olvidos se vuelven menos frecuentes.`, 'missedpill'],
       ['¿Te molesta algún efecto?', `Anótalo unas semanas. Con fechas, es más fácil hablar de un cambio.`, 'c_effects'],
     ],
     pregnancy: [

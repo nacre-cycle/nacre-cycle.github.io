@@ -85,7 +85,7 @@ export default {
       ["Take a breath", `A cycle off by a few days is very common. If a pregnancy is possible, a test answers the question quickly.`, 'late'],
     ],
     hormonal: [
-      ["Always at the same time", `If you take a pill, link it to a daily habit, like brushing your teeth. Missed pills become rarer.`, 'c_pill'],
+      ["Always at the same time", `If you take a pill, link it to a daily habit, like brushing your teeth. Missed pills become rarer.`, 'missedpill'],
       ["An effect bothering you?", `Log it for a few weeks. With dates, it is easier to discuss a change.`, 'c_effects'],
     ],
     pregnancy: [

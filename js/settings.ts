@@ -7,7 +7,7 @@ import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
-import { packInfo, packNow, startPack, pillLeft } from './when.ts';
+import { packInfo, packNow, startPack, hormoSince, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtStamp, colon } from './i18n.ts';
@@ -328,6 +328,7 @@ on('ct-set', (el) => commit((s) => {
   if (prev === next) return;
   // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
   const q = s.profile as any, open = lastRisk(s, S.a) || urgentRisk(s, S.a); if (open) s.settings.riskOpen = open;
+  if (q.contraSince && HORMONAL.includes(prev) && HORMONAL.includes(next)) q.contraSince = hormoSince(q); // même période : son vrai début reste connu
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
   if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; if (q.contraSince) q.hormoStart = q.contraSince; else delete q.hormoStart; } } // choisie hier ou aujourd'hui : simple erreur
@@ -345,7 +346,7 @@ onInput('c-date', (el) => commit((s) => { s.profile.contraDate = (el as HTMLInpu
 on('c-inj', (el) => commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }));
 on('c-years', (el) => commit((s) => { s.profile.contraYears = Number(el.dataset.v); }));
 /** Une plaquette qui commence : un rapport que la précédente couvrait déjà le reste ; ceux d'avant la pilule, non. */
-const beginPack = (s: State, d: string) => { const p = s.profile; if (s.settings.riskOpen && p.packStart && p.packStart < s.settings.riskOpen && diff(p.packStart, d) >= 21) s.settings.riskOpen = p.packStart; startPack(p, d, today()); };
+const beginPack = (s: State, d: string) => { const p = s.profile; if (s.settings.riskOpen && p.packStart && p.packStart < s.settings.riskOpen && diff(p.packStart, d) >= 21) s.settings.riskOpen = p.packStart; if (p.contraSince && p.packStart && diff(p.packStart, d) >= 21) p.contraSince = hormoSince(p); /* le vrai début ne se perd pas quand les plaquettes avancent */ startPack(p, d, today()); };
 on('ct-new', () => undoable(t('C\'est noté : comprimé 1 aujourd\'hui.'), (s) => beginPack(s, today())));
 on('ct-reg', (el) => commit((s) => { s.profile.regimen = el.dataset.v as any; }));
 onInput('ct-pack', (el) => commit((s) => { const v = (el as HTMLInputElement).value; if (v) beginPack(s, v); else delete s.profile.packStart; }));

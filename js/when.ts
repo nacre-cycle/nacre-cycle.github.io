@@ -178,6 +178,16 @@ export function startPack(p: { packStart?: string; packPrev?: string; regimen?: 
 }
 /** Un oubli noté dans les 7 derniers comprimés actifs de la plaquette : il faut enchaîner sans pause (HAS). */
 export const lateMiss = (s: { days: Record<string, { pill?: string }> }, breakStart: string): boolean => Array.from({ length: 7 }, (_, i) => addDays(breakStart, -1 - i)).some((d) => s.days[d]?.pill === 'missed');
+/** Début de la contraception hormonale, s'il est connu : la date choisie dans Nacre, ou une plaquette commencée avant. Vide : depuis toujours, pour l'app. */
+export const hormoSince = (p: { contraSince?: string; packStart?: string; packPrev?: string }): string => (p.contraSince ? [p.contraSince, p.packStart, p.packPrev].filter((x): x is string => !!x).sort()[0] : '');
+/** Jour de plaquette d'une date passée ou à venir (1 à 28), quand la plaquette qui la contient est connue. */
+export function packDayOf(p: { packStart?: string; packPrev?: string; regimen?: string }, d: string): { day: number; active: number } | null {
+  if (!p.packStart || p.regimen === 'cont') return null;
+  const from = d >= p.packStart ? p.packStart : p.packPrev && d >= p.packPrev ? p.packPrev : ''; if (!from) return null;
+  const n = diff(from, d), day = d >= p.packStart ? (n % 28) + 1 : n + 1, active = p.regimen === '24_4' ? 24 : 21; // la plaquette d'avant : jusqu'au début de celle-ci, même enchaînée
+  if (d < p.packStart && diff(from, p.packStart) < active) return null; // trop court pour une plaquette : le début d'avant n'est pas connu
+  return { day, active };
+}
 /** Premier jour de la plaquette en cours : la date notée la première fois, avancée de 28 jours en 28 jours. */
 export const packNow = (p: { packStart?: string; regimen?: string }, today: string): string => { const pk = packInfo(p.regimen, p.packStart, today); return pk ? addDays(today, 1 - pk.day) : p.packStart || ''; };
 /** Plaquette de 28 jours en cours : comprimés actifs (21, 24 ou 28 en continu) et jour dans la plaquette. */

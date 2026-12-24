@@ -135,6 +135,8 @@ export default {
       [`Parla anche delle piante`, `L'iperico (erba di San Giovanni) può rendere meno efficaci la pillola o l'impianto. Prima di qualsiasi pianta o farmaco, chiedi in farmacia.`, 'c_pill'],
       [`Una sveglia che viaggia`, `Con il fuso orario, ciò che conta per la pillola è l'intervallo tra due compresse. Tieni una sveglia impostata sull'ora di partenza.`, 'travel'],
       [`Annotare la data del cambio`, `Una spirale o un impianto si cambia dopo qualche anno. Non ricordi più la data? Chiedi alla persona che l'ha inserito.`, 'c_hiud'],
+      [`Un blister di scorta`, `Tienine uno in borsa o al lavoro. Nel fine settimana o in viaggio, ti evita di cercare una farmacia di turno.`, 'travel'],
+      [`Perdite fuori dalle mestruazioni`, `Piccole perdite sono frequenti nei primi mesi. Se durano più di tre mesi, parlane.`, 'c_effects'],
     ],
     pregnancy: [
       [`Parlare, non cantare`, `È il ritmo giusto per muoversi in gravidanza: riesci a parlare, ma non a cantare. Chiedi prima se lo sport va bene per te.`, 'pregmove'],

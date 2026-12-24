@@ -48,13 +48,15 @@ export function stories(s: State, a: Analysis): Story[] {
   const track = s.settings.show as any, trying = s.profile.mode === 'conception', has = (f: 'lh' | 'temp') => Object.values(s.days).some((d) => d[f] !== undefined);
   // Hors projet bébé : pas de conseils pour en avoir un, ni pour des mesures que la personne ne fait pas (0.118).
   const aside = (x: any) => (x[2] === 'smear' && y !== null && y < 25) || !trying && (x[2] === 'conceive' || (x[2] === 'ovtests' && !has('lh')) || (x[2] === 'bbt' && (!track.temp || !has('temp'))));
-  const fits = (x: any, tip = false) => !(tip && aside(x)) && (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
+  // Un conseil sur les fils du stérilet ne dit rien à qui prend la pilule.
+  const other = (x: any) => { const c = s.profile.contra; return (['strings', 'c_hiud'].includes(x[2]) && !['hiud', 'copper'].includes(c)) || (x[2] === 'c_implant' && c !== 'implant') || (x[2] === 'c_pill' && !['pill', 'implant', 'patch', 'ring'].includes(c)) || (['travel', 'missedpill'].includes(x[2]) && c !== 'pill'); };
+  const fits = (x: any, tip = false) => !(tip && (aside(x) || (m === 'hormonal' && other(x)))) && (!young || YOUNG_OK.has(x[2] || '-')) && !(noContra && (x[2] === 'c_stop' || (tip && m === 'late' && x[2] === 'amenorrhea')));
   const no = s.profile.mode === 'conception' ? ['c_stop', 'postpill', 'contraception', 'ec', 'c_pill', 'missedpill', 'c_hiud', 'c_copper', 'c_implant', 'c_condoms', 'c_natural', 'pillmeds'] : [];
   const pick = (all: any[], shift = 0) => { const xs = no.length ? all?.filter((x) => !no.includes(x[2])) : all; return pick0(xs, shift); }, pick0 = (xs: any[], shift: number) => (xs?.length ? xs[(n + shift) % xs.length] : null);
   const out: Story[] = [], add = (k: Story['k'], x: any) => { if (x) out.push({ k, t: x[0], b: x[1], art: x[2] || '' }); };
   // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
   const f = age && m === 'fertile' ? 'follicular' : m;
-  const some = (xs: any[], back: any[], tip = false) => { const v = (xs || []).filter((x) => fits(x, tip)); return v.length ? v : (back || []).filter((x) => fits(x, tip)); };
+  const some = (xs: any[], back: any[], tip = false) => { const v = (xs || []).filter((x) => fits(x, tip)); if (tip && m === 'hormonal' && v.length < 4) return [...v, ...(back || []).filter((x) => fits(x, tip))]; /* peu de conseils pour cette méthode : ceux de tous les jours en plus */ return v.length ? v : (back || []).filter((x) => fits(x, tip)); };
   add('body', pick(some(inTime(c.body[f] || c.body.other, BODY_WIN), c.body.other)));
   add('tip', pick(some(inTime(c.tips[f] || c.tips.other, TIP_WIN), c.tips.other, true), 1));
   if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(young ? c.facts.filter((x: string[]) => YOUNG_OK.has(x[2]) && !SEXUAL.includes(x[2])) : c.facts, 5));

@@ -85,7 +85,7 @@ export default {
       ['Souffle un peu', `Un cycle décalé de quelques jours est très courant. Si une grossesse est possible, un test répond vite à la question.`, 'late'],
     ],
     hormonal: [
-      ['Toujours à la même heure', `Si tu prends une pilule, associe-la à un geste quotidien, comme te brosser les dents. Les oublis deviennent plus rares.`, 'c_pill'],
+      ['Toujours à la même heure', `Si tu prends une pilule, associe-la à un geste quotidien, comme te brosser les dents. Les oublis deviennent plus rares.`, 'missedpill'],
       ['Un effet te gêne ?', `Note-le quelques semaines. Avec des dates, il est plus facile de discuter d'un changement.`, 'c_effects'],
     ],
     pregnancy: [

@@ -3595,6 +3595,14 @@ const d: Record<string, string> = {
   "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "Il blister in corso inizia quindi oggi, dalla compressa 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "Nuovo blister oggi, senza pausa",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Hai annotato una dimenticanza nelle ultime 7 compresse. Se il ritardo superava le 12 ore, inizialo subito: una pausa ridurrebbe la protezione.",
+  "Pause, jour {n}": "Pausa, giorno {n}",
+  "Jour {n} sur {m}": "Giorno {n} di {m}",
+  "jours en moyenne entre deux saignements": "giorni in media tra due sanguinamenti",
+  "Contraception hormonale avec pause : les saignements suivent la plaquette, l'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.": "Contraccezione ormonale con pausa: i sanguinamenti seguono il blister, l'anello o il cerotto. Queste durate non descrivono un ciclo naturale.",
+  "Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l'historique ne parle plus de « cycle » à tort.": "Con pillola, anello o cerotto: il calendario mostra il tuo blister e le dimenticanze, e lo storico non parla più di «ciclo» a torto.",
+  "Les conseils du jour correspondent à ta contraception.": "I consigli del giorno corrispondono alla tua contraccezione.",
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Dopo più di 7 giorni senza compressa conta come dimenticanza: preservativo per 7 giorni, e chiedi in farmacia se c'è stato un rapporto.",
+  "Le rythme de ta contraception, pas celui de ton cycle": "Il ritmo della tua contraccezione, non del tuo ciclo",
+  "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Contraccezione ormonale dal {d}: da quella data i sanguinamenti non descrivono un ciclo naturale.",
 };
 export default d;

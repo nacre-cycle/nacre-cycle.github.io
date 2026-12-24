@@ -85,7 +85,7 @@ export default {
       [`Respira un attimo`, `Un ciclo spostato di qualche giorno è molto comune. Se una gravidanza è possibile, un test risponde in fretta alla domanda.`, 'late'],
     ],
     hormonal: [
-      [`Sempre alla stessa ora`, `Se prendi una pillola, associala a un gesto quotidiano, come lavarti i denti. Le dimenticanze diventano più rare.`, 'c_pill'],
+      [`Sempre alla stessa ora`, `Se prendi una pillola, associala a un gesto quotidiano, come lavarti i denti. Le dimenticanze diventano più rare.`, 'missedpill'],
       [`Un effetto ti dà fastidio?`, `Annotalo per qualche settimana. Con le date, è più facile discutere di un cambiamento.`, 'c_effects'],
     ],
     pregnancy: [

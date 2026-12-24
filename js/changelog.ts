@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.121', [
+    t('Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l\'historique ne parle plus de « cycle » à tort.'),
+    t('Les conseils du jour correspondent à ta contraception.'),
+  ]],
   ['0.120', [
     t('Sous pilule, « Dis-le » répond juste : arrêter, reprendre après la pause, plaquette commencée en retard, ordonnance expirée, gastro.'),
     t('Un oubli de pilule noté reste sur l\'accueil une semaine, avec quoi faire. Migraine et troubles de la vue sous pilule : l\'app dit d\'appeler.'),

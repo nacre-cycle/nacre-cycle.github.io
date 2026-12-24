@@ -3595,6 +3595,14 @@ const d: Record<string, string> = {
   "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "A cartela em uso começa então hoje, no comprimido 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "Nova cartela hoje, sem pausa",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Você anotou um esquecimento nos 7 últimos comprimidos. Se o atraso passou de 12 horas, comece já: uma pausa diminuiria a proteção.",
+  "Pause, jour {n}": "Pausa, dia {n}",
+  "Jour {n} sur {m}": "Dia {n} de {m}",
+  "jours en moyenne entre deux saignements": "dias em média entre dois sangramentos",
+  "Contraception hormonale avec pause : les saignements suivent la plaquette, l'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.": "Contracepção hormonal com pausa: os sangramentos seguem a cartela, o anel ou o adesivo. Essas durações não descrevem um ciclo natural.",
+  "Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l'historique ne parle plus de « cycle » à tort.": "Com pílula, anel ou adesivo: o calendário mostra sua cartela e seus esquecimentos, e o histórico não fala mais de “ciclo” por engano.",
+  "Les conseils du jour correspondent à ta contraception.": "As dicas do dia combinam com a sua contracepção.",
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Depois de mais de 7 dias sem comprimido, conta como esquecimento: camisinha por 7 dias, e pergunte na farmácia se houve relação.",
+  "Le rythme de ta contraception, pas celui de ton cycle": "O ritmo da sua contracepção, não o do seu ciclo",
+  "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Contracepção hormonal desde {d}: a partir dessa data, os sangramentos não descrevem um ciclo natural.",
 };
 export default d;

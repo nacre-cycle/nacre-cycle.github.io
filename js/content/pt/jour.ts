@@ -85,7 +85,7 @@ export default {
       ['Respire um pouco', `Um ciclo deslocado em alguns dias é muito comum. Se uma gravidez for possível, um teste responde rápido à pergunta.`, 'late'],
     ],
     hormonal: [
-      ['Sempre na mesma hora', `Se você toma uma pílula, associe-a a um gesto diário, como escovar os dentes. Os esquecimentos ficam mais raros.`, 'c_pill'],
+      ['Sempre na mesma hora', `Se você toma uma pílula, associe-a a um gesto diário, como escovar os dentes. Os esquecimentos ficam mais raros.`, 'missedpill'],
       ['Um efeito incomoda você?', `Anote por algumas semanas. Com datas, fica mais fácil conversar sobre uma mudança.`, 'c_effects'],
     ],
     pregnancy: [

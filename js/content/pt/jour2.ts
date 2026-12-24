@@ -135,6 +135,8 @@ export default {
       [`Fale também das plantas`, `A erva-de-são-joão pode deixar a pílula ou o implante menos eficazes. Antes de qualquer planta ou remédio, pergunte na farmácia.`, 'c_pill'],
       [`Um alarme que viaja`, `Com fuso horário diferente, o que conta para a pílula é o intervalo entre duas doses. Mantenha um alarme no horário de onde você saiu.`, 'travel'],
       [`Anotar a data de troca`, `Um DIU ou um implante se troca depois de alguns anos. Não lembra mais a data? Pergunte no serviço que o colocou.`, 'c_hiud'],
+      [`Uma cartela de reserva`, `Guarde uma na bolsa ou no trabalho. No fim de semana ou em viagem, evita procurar uma farmácia de plantão.`, 'travel'],
+      [`Sangramento de escape`, `Pequenos sangramentos são comuns nos primeiros meses. Se durarem mais de três meses, converse sobre isso.`, 'c_effects'],
     ],
     pregnancy: [
       [`Falar, não cantar`, `É o bom ritmo para se mexer na gravidez: você consegue falar, mas não cantar. Pergunte antes se o esporte serve para você.`, 'pregmove'],

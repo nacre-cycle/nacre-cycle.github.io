@@ -135,6 +135,8 @@ export default {
       [`Cuenta también las plantas`, `La hierba de San Juan puede hacer menos eficaces la píldora o el implante. Antes de cualquier planta o medicamento, pregunta en la farmacia.`, 'c_pill'],
       [`Una alarma que viaja`, `Si cambias de huso horario, lo que cuenta para la píldora es el intervalo entre dos tomas. Deja una alarma puesta con la hora de salida.`, 'travel'],
       [`Anota la fecha de cambio`, `Un DIU o un implante se cambia después de unos años. ¿No recuerdas la fecha? Pregunta a la persona que te lo puso.`, 'c_hiud'],
+      [`Un blíster de reserva`, `Guarda uno en el bolso o en el trabajo. En fin de semana o de viaje, te evita buscar una farmacia de guardia.`, 'travel'],
+      [`Un sangrado entre medias`, `Los sangrados leves son frecuentes los primeros meses. Si duran más de tres meses, coméntalo.`, 'c_effects'],
     ],
     pregnancy: [
       [`Hablar sí, cantar no`, `Es el ritmo adecuado para moverte durante el embarazo: puedes hablar, pero no cantar. Pregunta antes si el deporte te conviene.`, 'pregmove'],

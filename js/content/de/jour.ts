@@ -85,7 +85,7 @@ export default {
       ['Atme durch', `Ein um einige Tage verschobener Zyklus ist sehr häufig. Wenn eine Schwangerschaft möglich ist, beantwortet ein Test die Frage schnell.`, 'late'],
     ],
     hormonal: [
-      ['Immer zur gleichen Uhrzeit', `Wenn du eine Pille nimmst, verbinde sie mit einer täglichen Handlung, etwa dem Zähneputzen. Vergessen wird so seltener.`, 'c_pill'],
+      ['Immer zur gleichen Uhrzeit', `Wenn du eine Pille nimmst, verbinde sie mit einer täglichen Handlung, etwa dem Zähneputzen. Vergessen wird so seltener.`, 'missedpill'],
       ['Stört dich eine Wirkung?', `Notiere sie einige Wochen lang. Mit Daten lässt sich eine Änderung leichter besprechen.`, 'c_effects'],
     ],
     pregnancy: [

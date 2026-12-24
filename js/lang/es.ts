@@ -3595,6 +3595,14 @@ const d: Record<string, string> = {
   "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "El blíster en curso empieza entonces hoy, en el comprimido 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "Nuevo blíster hoy, sin descanso",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Has anotado un olvido en los 7 últimos comprimidos. Si el retraso superaba las 12 horas, empiézalo ya: un descanso reduciría la protección.",
+  "Pause, jour {n}": "Descanso, día {n}",
+  "Jour {n} sur {m}": "Día {n} de {m}",
+  "jours en moyenne entre deux saignements": "días de media entre dos sangrados",
+  "Contraception hormonale avec pause : les saignements suivent la plaquette, l'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.": "Anticoncepción hormonal con descanso: los sangrados siguen el blíster, el anillo o el parche. Estas duraciones no describen un ciclo natural.",
+  "Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l'historique ne parle plus de « cycle » à tort.": "Con píldora, anillo o parche: el calendario muestra tu blíster y tus olvidos, y el historial ya no habla de «ciclo» por error.",
+  "Les conseils du jour correspondent à ta contraception.": "Los consejos del día corresponden a tu anticoncepción.",
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Tras más de 7 días sin comprimido, cuenta como olvido: preservativo durante 7 días, y pregunta en la farmacia si ha habido relaciones.",
+  "Le rythme de ta contraception, pas celui de ton cycle": "El ritmo de tu anticoncepción, no el de tu ciclo",
+  "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Anticoncepción hormonal desde el {d}: a partir de esa fecha, los sangrados no describen un ciclo natural.",
 };
 export default d;

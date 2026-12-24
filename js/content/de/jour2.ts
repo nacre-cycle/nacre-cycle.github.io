@@ -135,6 +135,8 @@ export default {
       [`Sprich auch über Pflanzen`, `Johanniskraut kann Pille oder Implantat weniger wirksam machen. Frag vor jeder Heilpflanze und jedem Medikament in der Apotheke nach.`, 'c_pill'],
       [`Ein Wecker, der mitreist`, `Bei Zeitverschiebung zählt für die Pille der Abstand zwischen zwei Einnahmen. Lass einen Wecker auf die Zeit zu Hause gestellt.`, 'travel'],
       [`Das Wechseldatum notieren`, `Eine Spirale oder ein Implantat wird nach einigen Jahren gewechselt. Du weißt das Datum nicht mehr? Frag in der Praxis, die sie eingesetzt hat.`, 'c_hiud'],
+      [`Eine Packung in Reserve`, `Hab eine in der Tasche oder bei der Arbeit. Am Wochenende oder auf Reisen musst du dann keine Notdienst-Apotheke suchen.`, 'travel'],
+      [`Eine Blutung dazwischen`, `Leichte Blutungen sind in den ersten Monaten häufig. Dauern sie länger als drei Monate, sprich es an.`, 'c_effects'],
     ],
     pregnancy: [
       [`Reden ja, singen nein`, `Das ist das richtige Tempo für Bewegung in der Schwangerschaft: Du kannst reden, aber nicht singen. Frag vorher, ob Sport für dich geeignet ist.`, 'pregmove'],

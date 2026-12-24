@@ -3595,6 +3595,14 @@ const d: Record<string, string> = {
   "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "Your current pack then starts today, at pill 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "New pack today, no break",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "You logged a missed pill among the last 7. If it was more than 12 hours late, start it right away: a break would lower your protection.",
+  "Pause, jour {n}": "Break, day {n}",
+  "Jour {n} sur {m}": "Day {n} of {m}",
+  "jours en moyenne entre deux saignements": "days on average between two bleeds",
+  "Contraception hormonale avec pause : les saignements suivent la plaquette, l'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.": "Hormonal contraception with a break: bleeding follows the pack, ring or patch. These lengths don't describe a natural cycle.",
+  "Sous pilule, anneau ou patch : le calendrier montre ta plaquette et tes oublis, et l'historique ne parle plus de « cycle » à tort.": "On the pill, ring or patch: the calendar shows your pack and missed pills, and the history no longer wrongly talks about your “cycle”.",
+  "Les conseils du jour correspondent à ta contraception.": "Daily tips now match your contraception.",
   "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "After more than 7 days without a pill, it counts as missed: condoms for 7 days, and ask a pharmacist if you've had sex.",
+  "Le rythme de ta contraception, pas celui de ton cycle": "The rhythm of your contraception, not of your cycle",
+  "Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.": "Hormonal contraception since {d}: from that date, bleeding doesn't describe a natural cycle.",
 };
 export default d;

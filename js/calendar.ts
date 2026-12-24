@@ -6,7 +6,7 @@ import { S, on, onLock, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
 import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
-import { bleedChance, cycleDay } from './when.ts';
+import { hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
 import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
@@ -157,6 +157,11 @@ const cycleDayOf = (d: string) => {
 };
 
 /** Aperçu du jour choisi : où il se situe dans le cycle et ce qui est noté. */
+/** Sous pilule, anneau ou patch avec pause : la place dans la plaquette, pas un « jour du cycle » (0.121). */
+function packLabel(d: string): string {
+  const p = S.state.profile, k = packDayOf(p, d); if (!k) return '';
+  return `<span class="small">${k.day > k.active ? t('Pause, jour {n}', { n: k.day - k.active }) : p.contra === 'pill' ? t('Comprimé {n} sur {m}', { n: k.day, m: k.active }) : t('Jour {n} sur {m}', { n: k.day, m: k.active })}</span>`;
+}
 function dayPeek(d: string): string {
   const s = S.state, a = S.a, T = today();
   const day = s.days[d] || {};
@@ -168,6 +173,7 @@ function dayPeek(d: string): string {
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
   for (const x of plansOn(d).slice(0, 3)) status.push(`<span class="pk plan">${esc(x)}</span>`);
+  if (day.pill) status.push(`<span class="pk plan">${t('Pilule')}${colon()} ${(day.pill === 'taken' ? t('Prise') : t('Oubliée')).toLowerCase()}</span>`);
   const logged = [
     ...(day.sym || []).map((k) => pearl(k, 22) + esc(symLabel(k) + (day.symHi?.includes(k) ? ' ++' : ''))),
     ...(day.mood || []).map((k) => pearl(k, 22) + esc(moodLabel(k))),
@@ -185,7 +191,7 @@ function dayPeek(d: string): string {
     ? `<p class="small" style="margin:10px 0 0">${t('Prévision : tu pourras noter ce jour le moment venu.')}</p><button class="btn soft peek-btn" data-a="open" data-sheet="myrem" data-date="${d}">${icon('plus', 18)} ${t('Prévoir un rendez-vous ou un rappel')}</button>`
     : `<button class="btn ${empty ? '' : 'soft'} peek-btn" data-a="open" data-sheet="day" data-date="${d}">${empty ? `${icon('plus', 18)} ${t('Noter ce jour')}` : t('Voir et modifier')}</button>`;
   return `<div class="peek" aria-live="polite">
-    <div class="peek-h"><b>${d === T ? t('Aujourd\'hui') : fmtLong(d)}</b>${cd ? `<span class="small">${t('Jour {n} du cycle', { n: cd })}</span>` : ''}</div>
+    <div class="peek-h"><b>${d === T ? t('Aujourd\'hui') : fmtLong(d)}</b>${a.kind === 'pack' && !(d < hormoSince(s.profile)) ? packLabel(d) : cd ? `<span class="small">${t('Jour {n} du cycle', { n: cd })}</span>` : ''}</div>
     ${status.length ? `<div class="peek-st">${status.join('')}</div>` : ''}
     ${chips ? `<div class="chips peek-c">${chips}</div>` : (d <= T && empty ? `<p class="small" style="margin:6px 0 0">${d === T ? t('Rien de noté aujourd\'hui.') : t('Rien de noté ce jour-là.')}</p>` : '')}
     ${note}${action}
@@ -258,11 +264,11 @@ screen('history', () => {
   const lo = 15, hi = 50, pos = (v: number) => ((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * 100;
   const nlo = 21, nhi = teen ? 45 : 35;
   const spread = st.min !== null && st.max !== null ? st.max - st.min : null;
-  const verdict = spread === null || st.n < 3 ? t('Encore quelques cycles pour juger ta régularité') : spread <= 7 ? t('Cycles réguliers') : spread <= 9 ? t('Cycles un peu variables') : t('Cycles variables');
+  const since = hormoSince(s.profile), mixed = a.kind === 'pack' && cs.some((c) => c.start < since) && cs.some((c) => c.start >= since), pack = a.kind === 'pack' && cs.every((c) => c.start >= since) /* des cycles d'avant la contraception : ils restent les siens */, verdict = pack ? t('Le rythme de ta contraception, pas celui de ton cycle') : mixed ? '' /* avant et depuis la contraception : pas de verdict */ : spread === null || st.n < 3 ? t('Encore quelques cycles pour juger ta régularité') : spread <= 7 ? t('Cycles réguliers') : spread <= 9 ? t('Cycles un peu variables') : t('Cycles variables');
   const statsHtml = `<section class="card glass rhythm">
     <p class="eyebrow">${t('Ton rythme')}</p>
-    ${st.avgCycle ? `<div class="rh-top"><b>${st.avgCycle}</b><span>${st.n >= 12 ? t('jours en moyenne, sur tes 12 derniers cycles') : t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>` : a.cycleDay && a.kind !== 'suppressed' ? `<div class="rh-top"><b>${a.cycleDay}</b><span>${t('jours depuis le début du premier cycle suivi')}<em>${verdict}</em></span></div>` : ''}
-    ${st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${st.min === st.max ? t('Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, c: nlo, d: nhi }) : t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
+    ${st.avgCycle ? `<div class="rh-top"><b>${st.avgCycle}</b><span>${pack ? t('jours en moyenne entre deux saignements') : st.n >= 12 ? t('jours en moyenne, sur tes 12 derniers cycles') : t('jours en moyenne par cycle')}<em>${verdict}</em></span></div>` : a.cycleDay && a.kind !== 'suppressed' ? `<div class="rh-top"><b>${a.cycleDay}</b><span>${t('jours depuis le début du premier cycle suivi')}<em>${verdict}</em></span></div>` : ''}
+    ${!pack && !mixed && st.min !== null && st.max !== null ? `<div class="rh-scale" role="img" aria-label="${st.min === st.max ? t('Ton cycle a duré {a} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, c: nlo, d: nhi }) : t('Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.', { a: st.min, b: st.max, c: nlo, d: nhi })}">
       <i class="rh-norm" style="left:${pos(nlo)}%;width:${pos(nhi) - pos(nlo)}%"></i>
       <i class="rh-you" style="left:${pos(st.min)}%;width:${Math.max(2, pos(st.max) - pos(st.min))}%"></i>
       ${st.avgCycle ? `<i class="rh-avg" style="left:${pos(st.avgCycle)}%"></i>` : ''}
