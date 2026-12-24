@@ -3641,5 +3641,7 @@ const d: Record<string, string> = {
   "saignements": "sangramentos",
   "jour de saignement au total": "dia de sangramento no total",
   "jours de saignement au total": "dias de sangramento no total",
+  "Facultatif, même approximative : Nacre te préviendra avant la date de changement.": "Opcional, mesmo aproximada: o Nacre vai avisar antes da data da troca.",
+  "Première ouverture : la date de pose d'un stérilet ou d'un implant se donne tout de suite, et Nacre prévient avant la date de changement.": "Primeira abertura: a data de colocação de um DIU ou implante já pode ser informada, e o Nacre avisa antes da data da troca.",
 };
 export default d;

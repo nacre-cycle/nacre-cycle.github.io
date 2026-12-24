@@ -248,8 +248,10 @@ on('ob-du', (el) => {
   render();
 });
 on('ob-cyc', (el) => { dr().cyc = dr().cyc === el.dataset.v ? 'known' : el.dataset.v; render(); });
-on('ob-set', (el) => { dr().contra = el.dataset.v as Contra; if (['pill', 'ring', 'patch'].includes(dr().contra) && !dr().regimen) dr().regimen = '21_7'; render(); });
+on('ob-set', (el) => { if (dr().contra !== el.dataset.v) { delete dr().contraDate; delete dr().contraYears; } dr().contra = el.dataset.v as Contra; if (['pill', 'ring', 'patch'].includes(dr().contra) && !dr().regimen) dr().regimen = '21_7'; render(); });
 on('ob-reg', (el) => { dr().regimen = el.dataset.v; render(); });
+onInput('ob-cdate', (el) => { const v = (el as HTMLInputElement).value; if (v && v <= today() && v >= '1990') dr().contraDate = v; else { delete dr().contraDate; delete dr().contraYears; if (v && v < '1990') return; /* année en cours de frappe (« 0002 ») : ne pas vider le champ */ } render(); });
+on('ob-years', (el) => { const y = Number(el.dataset.v); if (dr().contraYears === y) delete dr().contraYears; else dr().contraYears = y; render(); });
 onInput('ob-pack', (el) => { dr().packStart = (el as HTMLInputElement).value || undefined; });
 on('ob-mode', (el) => { dr().mode = el.dataset.v as Mode; render(); });
 on('ob-bf', () => { dr().breastfeeding = !dr().breastfeeding; render(); });
@@ -277,7 +279,7 @@ function fill(s: State, d: any) {
   const asked = stepsFor(d.mode);
   if (!asked.includes('last')) delete d.lastStart;
   if (!asked.includes('durations')) { delete d.cyc; delete d.cycleLen; delete d.periodLen; }
-  if (!asked.includes('contra')) { delete d.contra; delete d.regimen; delete d.packStart; }
+  if (!asked.includes('contra')) { delete d.contra; delete d.regimen; delete d.packStart; delete d.contraDate; delete d.contraYears; }
   if (d.lastStart) {
     p.lastStart = d.lastStart;
     // On note aussi ces règles dans le calendrier (flux moyen, modifiable), sur la durée habituelle.
@@ -295,6 +297,7 @@ function fill(s: State, d: any) {
   if (d.contra) p.contra = d.contra;
   if (d.regimen) p.regimen = d.regimen;
   if (d.packStart) p.packStart = d.packStart;
+  if (d.contraDate && ['hiud', 'copper', 'implant'].includes(p.contra)) { p.contraDate = d.contraDate; if (d.contraYears) p.contraYears = d.contraYears; }
   if (d.mode) p.mode = d.mode;
   if (d.birth && d.mode === 'postpartum') p.birth = d.birth;
   if (d.mode === 'postpartum' && d.breastfeeding) p.breastfeeding = true;
