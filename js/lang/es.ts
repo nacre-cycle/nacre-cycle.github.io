@@ -3801,5 +3801,8 @@ const d: Record<string, string> = {
   "Ton dernier saignement a duré {n} jours. C'est possible avec ta contraception. Parles-en s'il te gêne, s'il se répète, si le flux est abondant, si tu as mal ou si tu saignes après un rapport.": "Tu último sangrado duró {n} días. Es posible con tu anticonceptivo. Coméntalo si te molesta, si se repite, si el flujo es abundante, si te duele o si sangras después de una relación.",
   "Saignement long": "Sangrado largo",
   "Plus de 7 jours pour {n} de tes {m} derniers saignements.": "Más de 7 días en {n} de tus últimos {m} sangrados.",
+  "Texte agrandi : les mots de la barre du bas grandissent aussi, et la date tient sur une ligne.": "Texto ampliado: las palabras de la barra inferior también crecen, y la fecha cabe en una línea.",
+  "Au travail, en France, rien n'oblige à le dire tout de suite : il faut seulement l'avoir annoncé avant de partir en congé maternité. Le dire plus tôt ouvre des droits, comme des absences payées pour les examens obligatoires.": "En el trabajo, en Francia, nada obliga a decirlo enseguida: solo hay que haberlo anunciado antes de empezar el permiso de maternidad. Decirlo antes da derechos, como ausencias pagadas para las revisiones obligatorias.",
+  "Pense à prendre rendez-vous à l'avance.": "Acuérdate de pedir cita con antelación.",
 };
 export default d;

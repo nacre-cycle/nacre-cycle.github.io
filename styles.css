@@ -832,7 +832,7 @@ textarea.field { resize: vertical; min-height: 110px; font: inherit; line-height
 .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 0.70.30 : écran étroit + grand texte → la barre d'onglets garde sa taille normale (libellés entiers plutôt que « Aujourd'… »). */
-@media (max-width: 520px) { html[data-z="1"] .tabbar { zoom: .893; } html[data-z="2"] .tabbar { zoom: .8; } html[data-z="3"] .tabbar { zoom: .667; } html[data-z="4"] .tabbar { zoom: .572; } html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tab { font-size: 10.5px; letter-spacing: -.1px; } }
+@media (max-width: 520px) { html[data-z="1"] .tabbar { zoom: .893; } html[data-z="2"] .tabbar { zoom: .8; } html[data-z="3"] .tabbar { zoom: .667; } html[data-z="4"] .tabbar { zoom: .572; } }
 /* Légende du cercle : passe à la ligne plutôt que de déborder (texte agrandi, langues longues). */
 .legend { max-width: 100%; flex-wrap: wrap; row-gap: 4px; }
 /* Tuiles de l'historique : colonnes souples et césure (texte agrandi, allemand). */
@@ -1141,7 +1141,6 @@ body.veiled #app { visibility: hidden; }
 .ptools { flex-wrap: wrap; } .ptools .btn { flex: 1 1 42%; margin: 0; }
 .bbt { margin-top: 12px; } .bbt .tile[aria-pressed="true"] { background: var(--lilac-t); border-color: var(--lilac); } .bbs { margin: 14px 0; }
 .sheet .field { border-color: var(--line); }
-@media (max-width: 374px) { .tab, html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tab { font-size: 9.7px; letter-spacing: -.22px; } } @media (max-width: 335px) { .tab, html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tab { font-size: 9.1px; letter-spacing: -.25px; } }
 .ptq { margin-top: 20px; padding: 0; } .ptq legend { padding: 0 0 8px; margin: 0; } .ptq .seg button { line-height: 1.15; padding: 4px; }
 /* Mes essais, traitements (0.102) */
 .ttcs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1px; margin: 12px 0 8px; } .ttcs i { position: relative; height: 46px; border-radius: 3px; background: var(--line); font-style: normal; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; } .ttcs i.p { background: var(--rose-t); } .ttcs i.f { background: color-mix(in srgb, var(--lilac) 32%, transparent); } .ttcs i.z { opacity: .55; } .ttcs i.t { box-shadow: 0 0 0 1.5px var(--ink); } .ttcs em { position: absolute; top: calc(100% + 1px); font-size: 9px; font-style: normal; color: var(--ink3); }
@@ -1204,7 +1203,7 @@ body.veiled #app { visibility: hidden; }
 /* 0.106 : corrections d'affichage. */
 body:has(.qexit) .top { padding-right: 46px; }
 .top .date { min-width: min-content; } .calhead h2 { min-width: 0; } .calhead h2 { text-align: center; }
-[data-z="2"] .top:has(.date), [data-z="3"] .top:has(.date), [data-z="4"] .top:has(.date) { flex-wrap: wrap; justify-content: flex-end; } [data-z="3"] .top .date, [data-z="4"] .top .date { flex: 1 0 100%; } [data-z="3"] .top .pearl, [data-z="4"] .top .pearl { display: none; } [data-z="4"] .calhead h2 { font-size: 16px; } [data-z="4"] .card { padding: 13px; }
+[data-z="3"] .top .pearl, [data-z="4"] .top .pearl { display: none; } [data-z="4"] .calhead h2 { font-size: 16px; } [data-z="4"] .card { padding: 13px; }
 .sheet.leave { pointer-events: none; }
 .link:has(> .ic) { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
 .quick .btns { gap: 0 10px; } .quick .btns .btn { margin: 6px 0; }
@@ -1301,7 +1300,7 @@ html:is([data-z="3"], [data-z="4"]) .bpf { grid-template-columns: minmax(0, 1fr)
 html[data-z="4"] .calhead h2 { font-size: 11.5px; } html:is([data-z="3"], [data-z="4"]) .cd.entry::after { display: none; }
 html:is([data-z="3"], [data-z="4"]) .pl-nums { grid-template-columns: 1fr; } html:is([data-z="3"], [data-z="4"]) .stl, html:is([data-z="3"], [data-z="4"]) .stgrid { grid-template-columns: 1fr; }
 html:is([data-z="3"], [data-z="4"]) .calhead .iconbtn { width: 28px; } html:is([data-z="3"], [data-z="4"]) .calhead h2 { white-space: normal; text-wrap: balance; line-height: 1.15; overflow-wrap: normal; hyphens: none; } html[data-z="4"] .calhead h2 { font-size: 13.5px; } html:is([data-z="3"], [data-z="4"]) .wday { min-width: 0; } html[data-z="4"] .wday b { font-size: 12px; }
-html:is([data-z="3"], [data-z="4"]) .top { flex-wrap: wrap; row-gap: 8px; } html:is([data-z="3"], [data-z="4"]) .top > .btn { flex: none; overflow-wrap: normal; hyphens: none; }
+html:is([data-z="3"], [data-z="4"]) .top:not(:has(.date)) { flex-wrap: wrap; row-gap: 8px; } html:is([data-z="3"], [data-z="4"]) .top > .btn { flex: none; overflow-wrap: normal; hyphens: none; }
 html[data-z="4"] .wday small { font-size: 8px; letter-spacing: -.02em; overflow-wrap: normal; hyphens: none; }
 html:is([data-z="3"], [data-z="4"]) .li:has(> .pose) { flex-wrap: wrap; } html:is([data-z="3"], [data-z="4"]) .li:has(> .pose) > .lt { order: 3; flex: 1 1 100%; } html:is([data-z="3"], [data-z="4"]) .li:has(> .pose) > .chev { margin-left: auto; }
 html:is([data-z="3"], [data-z="4"]) .wday .wn { top: 1px; right: 3px; width: 4px; height: 4px; }
@@ -1309,3 +1308,12 @@ html[data-z="3"]:is(:lang(de), :lang(en), :lang(pt), :lang(it)) .wday.today smal
 html:is([data-z="3"], [data-z="4"]) .wday small { line-height: 14px; }
 .quick .fine { margin: 10px 0 2px; }
 @media (max-width: 340px) { .pgrid .pl { font-size: 10.5px; letter-spacing: -.03em; } }
+/* 0.136 : la barre du bas suit la taille du texte choisie, aussi loin que ses cinq mots tiennent (avant : 9,7 px, même en « Très grande »). Les colonnes prennent la largeur de leur mot.
+   --tw : longueur des cinq mots mis bout à bout, en fois la taille du texte, mesurée par langue (Sora gras). */
+.tabbar { container-type: inline-size; grid-template-columns: repeat(5, auto); --tw: 26.4; --tz: 1; }
+html:lang(en) .tabbar { --tw: 20; } html:lang(es) .tabbar { --tw: 20.6; } html:lang(pt) .tabbar { --tw: 21.4; } html:lang(de) .tabbar { --tw: 22; } html:lang(it) .tabbar { --tw: 20.1; }
+.tab { min-width: 0; font-size: 9.7px; font-size: min(calc(10.5px * var(--tz)), calc((100cqw - 14px) / var(--tw))); letter-spacing: -.02em; }
+@media (max-width: 520px) { html[data-z="1"] .tabbar { --tz: 1.12; } html[data-z="2"] .tabbar { --tz: 1.25; } html[data-z="3"] .tabbar { --tz: 1.5; } html[data-z="4"] .tabbar { --tz: 1.65; } html:is([data-z="2"], [data-z="3"], [data-z="4"]) .tab .ic { width: 26px; height: 26px; } }
+/* L'en-tête tient sur une ligne en grand texte : la date perd son jour de semaine, écrit juste dessous dans la bande des jours. */
+html:is([data-z="2"], [data-z="3"], [data-z="4"]) .top .date { flex: 1 1 0; min-width: 0; line-height: 1.15; }
+input, textarea { text-overflow: ellipsis; }
