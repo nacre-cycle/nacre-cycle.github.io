@@ -371,8 +371,8 @@ export const SOURCES2: Record<string, Src[]> = {
   ],
   pcos: [
     S('Ameli — Syndrome des ovaires polykystiques', 'https://www.ameli.fr/assure/sante/themes/syndrome-ovaires-polykystiques'),
-    S('OMS — Polycystic ovary syndrome', 'https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome'),
-    S('NHS — PCOS (renommé PMOS)', 'https://www.nhs.uk/conditions/polyendocrine-metabolic-ovarian-syndrome-pmos/'),
+    S('WHO — Polycystic ovary syndrome', 'https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome'),
+    S('NHS — PCOS (PMOS)', 'https://www.nhs.uk/conditions/polyendocrine-metabolic-ovarian-syndrome-pmos/'),
   ],
   emergency: [SP_URGENCES, NHS_ECTOPIC, S('NHS — Toxic shock syndrome', 'https://www.nhs.uk/conditions/toxic-shock-syndrome/')],
   afterbirth: [

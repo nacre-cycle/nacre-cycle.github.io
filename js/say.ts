@@ -316,6 +316,8 @@ export function understand(text: string, lang: string, today: string, own: { sym
     else if (c.cycle.test(flat) && c.length.test(flat)) ask = { k: 'length' };
     // « Je saigne encore, c'est normal ? » parle d'un saignement en cours, pas des prochaines règles.
     else if (flow && (c.next.test(flat) || (question && (WHENQ.test(flat) || words.length <= 1))) && (PERIODW.test(flat) || !BLEEDW.test(flat))) ask = { k: 'next' };
+    // « ¿Cuándo me baja? » : la question des prochaines règles, sans le mot règles (0.147). Avec une suite (« cuando me viene la regla me duele »), la phrase garde son sens.
+    if (!ask && lang === 'es' && /^(?:y )?cuando me (?:baja|bajara|viene|vendra|toca|tiene que bajar|va a bajar|deberia bajar)(?: la regla)?$/.test(whole.trim())) ask = { k: 'next' };
     // « Dernières règles », « prochaines règles » : une question, pas une saisie. « Test d'ovulation positif » : une saisie.
     if (ask && (ask.k === 'last' || ask.k === 'next')) days = [];
     else if (ask && ask.k !== 'item' && days.length) ask = null;

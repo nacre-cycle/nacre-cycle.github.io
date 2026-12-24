@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.147', [
+    t('« Dis-le » comprend plus de mots du quotidien, et des phrases banales n\'ouvrent plus une carte d\'aide à tort.'),
+  ]],
   ['0.146', [
     t('Stérilet : enlever le sien, un retard, une grossesse possible, un rapport sans préservatif, chaque question a sa réponse.'),
     t('Injection arrêtée : Nacre ne compte plus dessus une fois son intervalle passé.'),

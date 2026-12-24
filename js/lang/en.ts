@@ -692,8 +692,8 @@ const d: Record<string, string> = {
   "Aqueuse": "Watery",
   "Blanc d'œuf": "Egg white",
   "Préservatif": "Condom",
-  "Stérilet au cuivre": "Copper IUD",
-  "Stérilet hormonal": "Hormonal IUD",
+  "Stérilet au cuivre": "Copper coil (IUD)",
+  "Stérilet hormonal": "Hormonal coil (IUS)",
   "Implant": "Implant",
   "Injection": "Injection",
   "Anneau vaginal": "Vaginal ring",
@@ -1417,7 +1417,7 @@ const d: Record<string, string> = {
   "Ton rythme": "Your rhythm",
   "Tes cycles vont de {a} à {b} jours ; les repères habituels vont de {c} à {d} jours.": "Your cycles range from {a} to {b} days; the usual benchmarks range from {c} to {d} days.",
   "Tes cycles : {a} à {b} j": "Your cycles: {a} to {b} d",
-  "Repères : {a} à {b} j": "Benchmarks: {a} to {b} d",
+  "Repères : {a} à {b} j": "Typical range: {a} to {b} days",
   "Explorer": "Explore",
   "Ce qui a changé": "What changed",
   "Comparer": "Compare",
@@ -3923,5 +3923,7 @@ const d: Record<string, string> = {
   "Enceinte avec un stérilet ?": "Pregnant with a coil?",
   "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "With a coil, pregnancy is rare but possible: do a test. If it's positive, or if you have tummy pain, get medical advice the same day.",
   "Enlever un stérilet": "Having a coil removed",
+  "« Dis-le » comprend plus de mots du quotidien, et des phrases banales n'ouvrent plus une carte d'aide à tort.": "“Tell Nacre” understands more everyday words, and ordinary sentences no longer open a support card by mistake.",
+  "moyenne|durée": "average",
 };
 export default d;

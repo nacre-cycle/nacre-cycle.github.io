@@ -9,7 +9,7 @@ import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
 import { SEXY, sexyLabel, areaLabel, disLabel, flowLabel, medLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { shownMood, DISCHARGE, FLOWS, MEDS, MOODS, MOODS_MORE, PAIN_AREAS, SYMPTOMS, SYMPTOMS_MORE, isEmptyDay, type State, type Day } from './model.ts';
 import { darkCard, readMore } from './catalog.ts';
-import { levelBtn, pearl, pearlBtn, pearlMore } from './glyphs.ts';
+import { soft, levelBtn, pearl, pearlBtn, pearlMore } from './glyphs.ts';
 import { content } from './content.ts';
 import * as store from './store.ts';
 import { byUsage, usage } from './extras.ts';
@@ -62,7 +62,7 @@ sheetView('day', (sh) => {
   if (sh.sec && sh.sec !== 'flow' && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
 
   const drops = (n: number) => (n ? Array.from({ length: n }, () => icon('drop', 13)).join('') : '<i class="sdot"></i>');
-  const flows = FLOWS.map((f, i) => `<button class="flb" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${flowLabel(f)}</small></button>`).join('');
+  const flows = FLOWS.map((f, i) => `<button class="flb" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${soft(flowLabel(f), 9).replace(/ (?=[^ ]{8,}$)/, ' <br>')}</small></button>`).join('');
   // Suggestions : ce que tu notes souvent à ce moment du cycle, en un geste.
   const sug = usualKeys(S.state, S.a, date).filter((k) => !(k[0] === 's' ? d.sym : d.mood)?.includes(k.slice(2)));
   const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${pearl(k.slice(2), 22)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';

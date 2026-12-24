@@ -3923,5 +3923,7 @@ const d: Record<string, string> = {
   "Enceinte avec un stérilet ?": "Schwanger mit Spirale?",
   "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "Mit einer Spirale ist eine Schwangerschaft selten, aber möglich: Mach einen Test. Ist er positiv oder hast du Bauchschmerzen, hol dir noch am selben Tag ärztlichen Rat.",
   "Enlever un stérilet": "Eine Spirale entfernen lassen",
+  "« Dis-le » comprend plus de mots du quotidien, et des phrases banales n'ouvrent plus une carte d'aide à tort.": "„Sag es Nacre“ versteht mehr Alltagswörter, und harmlose Sätze öffnen nicht mehr versehentlich eine Hilfekarte.",
+  "moyenne|durée": "Durchschnitt",
 };
 export default d;

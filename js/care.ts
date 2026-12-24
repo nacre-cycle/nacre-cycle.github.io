@@ -3,6 +3,7 @@
 // Numéros vérifiés le 22/12/2026 : 3114.fr, samhsa.gov et fcc.gov (988), nhs.uk (116 123, 0808 2000 247), sanidad.gob.es (024), gov.br (180), UNICEF Brasil (188),
 // familienportal.de et gesund.bund.de (0800 111 0 111, 116 016), telefonoamico.it, 1522 (Dipartimento per le Pari Opportunità), thehotline.org.
 import { plainQ } from './answers.ts';
+import { banalSaid } from './banal.ts';
 import { legSaid } from './legs.ts';
 import { auraSaid, gutPill, oestroWord, pillBleed, stopPill } from './pillsay.ts';
 import { sad } from './tone.ts';
@@ -135,7 +136,7 @@ const named = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/
 const distressSure = (q: string) => { const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), x = noThreat(f); return NOLIFE.test(f) || RULES[0][1].test(x) || !!MORE.distress?.test(x) || !!MORE2.distress?.test(x) || distress(f); };
 const sure = (q: string) => { const e = ear(q); return named(q) || (!!harm(plain(q).replace(IDIOMS, ' ').replace(KIDPLAY, ' ').replace(NOTPERSON, ' ').replace(/ +/g, ' ').trim()) && (!e || e.v >= SURE)); };
 export function careOf(q: string): Care[] {
-  const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), own = noThreat(f), said = unharmed(q) ? '' : f, people = said.replace(KIDPLAY, ' ').replace(NOTPERSON, ' '), e = ear(q), loud = e && e[most(e)] >= (f.split(' ').length < 3 ? 0.85 : most(e) === 'd' ? 0.5 : LOUD) && !(most(e) === 'd' && stopPill(q)) && !(most(e) === 'u' && (gutPill(q) || pillBleed(q))) && !everyCalm(q) && !removeSaid(q) ? most(e) : '' /* un ou deux mots seuls (« poitrine sensible ») disent peu */, out = RULES.filter(([k, r]) => { const x = k === 'distress' ? own : k === 'violence' ? people : f; return r.test(x) || MORE[k]?.test(x) || MORE2[k]?.test(x) || (k === 'distress' && (distress(f) || loud === 'd')) || (k === 'violence' && (violence(said.replace(KIDPLAY, ' ')) || byPerson(YETHARM, f) || byPerson(THROWN, people) || loud === 'v' || (!!harm(people) && (!e || e.v >= SURE || harm(people) === 'custom')))); }).map(([k]) => k);
+  const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), own = noThreat(f), said = unharmed(q) ? '' : f, people = said.replace(KIDPLAY, ' ').replace(NOTPERSON, ' '), e = ear(q), loud = e && e[most(e)] >= (f.split(' ').length < 3 ? 0.85 : most(e) === 'd' ? 0.5 : LOUD) && !(most(e) === 'd' && stopPill(q)) && !(most(e) === 'u' && (gutPill(q) || pillBleed(q))) && !everyCalm(q) && !removeSaid(q) && !banalSaid(plainQ(q)) ? most(e) : '' /* un ou deux mots seuls (« poitrine sensible ») disent peu */, out = RULES.filter(([k, r]) => { const x = k === 'distress' ? own : k === 'violence' ? people : f; return r.test(x) || MORE[k]?.test(x) || MORE2[k]?.test(x) || (k === 'distress' && (distress(f) || loud === 'd')) || (k === 'violence' && (violence(said.replace(KIDPLAY, ' ')) || byPerson(YETHARM, f) || byPerson(THROWN, people) || loud === 'v' || (!!harm(people) && (!e || e.v >= SURE || harm(people) === 'custom')))); }).map(([k]) => k);
   // « Ça n'arrête pas de saigner », « jamais autant saigné » : une urgence, sans attendre l'avis du calcul (le nez et la prise de sang mis à part).
   { const b = f.replace(NOTBLEED, ' '), blood = BLEED.test(b) || /(?<![a-z])(?:blut|bled|geblutet)/.test(b) || (NEVERSO.test(b) && CLOTS.test(b));
     const strange = WONTSTOP.test(b.replace(OTHERSTOP, ' ')) || NONSTOP.test(b) || /(?<![a-z])(?:bleeding|blood|saigne|sang) (?:[a-z]+ ){0,2}(?:a ton|tons|loads|des tonnes)(?![a-z])/.test(b) || LIKETHIS.test(b) || moreBlood(q) || BEDBLOOD(b) || (NEVERSO.test(b) && !/(?<![a-z])(?:autant|tant[oa]) (?:que|de(?! (?:sang|caillots?|ma vie|toute ma vie))|como|quanto|di(?! (?:quel )?sangue))(?![a-z])/.test(b));
@@ -232,7 +233,7 @@ export const tidy = (q: string) => (getLang() === 'fr' ? q.replace(/(?<![\p{L}])
 
 const LINES: Record<string, { d: [string, string][]; v: [string, string][]; y: [string, string][] }> = {
   fr: { d: [['3114', 'Prévention du suicide, 24 h/24']], v: [['3919', 'Violences Femmes Info, 24 h/24'], ['0800059595', 'Viols Femmes Informations, lun.-ven., 10 h-19 h']], y: [['119', 'Enfance en danger, moins de 18 ans, 24 h/24']] },
-  en: { d: [['988', 'US: Suicide & Crisis Lifeline'], ['116123', 'UK: Samaritans']], v: [['18007997233', 'US: Domestic Violence Hotline'], ['08082000247', 'UK: Domestic Abuse Helpline']], y: [['08001111', 'UK: Childline, under 19']] },
+  en: { d: [['116123', 'UK: Samaritans'], ['988', 'US: Suicide & Crisis Lifeline']], v: [['08082000247', 'UK: Domestic Abuse Helpline'], ['18007997233', 'US: Domestic Violence Hotline']], y: [['08001111', 'UK: Childline, under 19']] },
   es: { d: [['024', 'España: conducta suicida']], v: [['016', 'España: violencia de género']], y: [['116111', 'España: ANAR, niños y adolescentes']] },
   pt: { d: [['188', 'Brasil: CVV, apoio emocional']], v: [['180', 'Brasil: Central de Atendimento à Mulher']], y: [['100', 'Brasil: Disque 100, crianças e adolescentes']] },
   de: { d: [['08001110111', 'Deutschland: TelefonSeelsorge']], v: [['116016', 'Deutschland: Hilfetelefon']], y: [['116111', 'Nummer gegen Kummer, Mo–Sa 14–20 Uhr']] },

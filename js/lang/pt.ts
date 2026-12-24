@@ -3923,5 +3923,7 @@ const d: Record<string, string> = {
   "Enceinte avec un stérilet ?": "Gravidez com um DIU?",
   "Avec un stérilet, une grossesse est rare mais possible : fais un test. S'il est positif, ou si tu as mal au ventre, demande un avis le jour même.": "Com um DIU, uma gravidez é rara, mas possível: faça um teste. Se der positivo, ou se você estiver com dor na barriga, procure orientação médica no mesmo dia.",
   "Enlever un stérilet": "Tirar o DIU",
+  "« Dis-le » comprend plus de mots du quotidien, et des phrases banales n'ouvrent plus une carte d'aide à tort.": "“Diga ao Nacre” entende mais palavras do dia a dia, e frases comuns não abrem mais um cartão de ajuda por engano.",
+  "moyenne|durée": "média",
 };
 export default d;
