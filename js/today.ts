@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { lateMiss } from './when.ts';
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
 import type { Analysis } from './cycles.ts';
@@ -289,9 +290,14 @@ function remindersHtml() {
     out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${a.pack?.day === 1 && s.profile.packStart !== T ? t('Nouvelle plaquette aujourd\'hui') : t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
     <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div>${pillPack(s, a)}</section>`;
   }
+  // Oubli noté ces 6 derniers jours : la consigne ne disparaît pas avec la fiche (0.120).
+  if (s.profile.contra === 'pill' && !a.ptest && a.kind !== 'pregnancy') {
+    const m = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(T, -i)).find((d) => s.days[d]?.pill === 'missed');
+    if (m && (s.settings.missSeen || '') < m) out += `<section class="card glass alert info"><b>${t('Oubli de pilule noté le {d}', { d: fmtDM(m) })}</b><p class="small" style="margin:4px 0 8px">${t('Plus de 12 heures de retard, ou 3 heures avec certaines pilules ? Préservatif jusqu\'au {d}. Un rapport dans les 5 jours avant l\'oubli, ou depuis ? Une contraception d\'urgence peut être utile.', { d: fmtDM(addDays(m, 7)) })}</p><div class="row between"><button class="link" data-a="open" data-sheet="urgent" data-what="pill">${t('Voir quoi faire')}</button><button class="link" data-a="miss-hide" data-v="${m}">${t('Masquer')}</button></div></section>`;
+  }
   // Pause entre deux plaquettes : quand reprendre, et le geste pour le dire (0.119). Une pause trop longue compte comme un oubli.
   if (s.settings.remind.pill && a.kind === 'pack' && a.pack?.inBreak && s.profile.contra === 'pill' && !a.ptest) {
-    const at = addDays(a.pack.breakEnd, 1), left = diff(T, at), n = 28 - a.pack.active, late = Array.from({ length: 7 }, (_, i) => addDays(a.pack!.breakStart, -1 - i)).some((d) => s.days[d]?.pill === 'missed');
+    const at = addDays(a.pack.breakEnd, 1), left = diff(T, at), n = 28 - a.pack.active, late = lateMiss(s, a.pack.breakStart);
     // Un oubli dans les 7 derniers comprimés : la pause allongerait l'arrêt (HAS : enchaîner sans pause).
     const head = late ? t('Nouvelle plaquette aujourd\'hui, sans pause') : left === 1 ? t('Demain : nouvelle plaquette') : t('Nouvelle plaquette le {d}', { d: fmtDM(at) });
     const text = late ? t('Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.') : t('Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.', { n });
@@ -396,6 +402,7 @@ function modeChips(d: Day): string {
   if (m === 'perimenopause') return `<p class="qlab">${icon('temp', 15)}${t('Bouffées de chaleur')}</p><div class="chips">${([[0, t('Aucune')], [1, '1'], [3, t('2 à 4')], [5, t('5 ou plus')]] as [number, string][]).map(([n, l]) => c('hot', String(n), l, d.hot === n)).join('')}</div>`;
   return '';
 }
+on('miss-hide', (el) => commit((s) => { s.settings.missSeen = el.dataset.v; }));
 on('risk-hide', (el) => commit((s) => { s.settings[el.dataset.k === 't' ? 'testSeen' : 'riskSeen'] = el.dataset.v; }));
 on('q-one', (el) => editToday((d) => { const f = el.dataset.f as 'sex' | 'lh' | 'hot' | 'ptest', v: any = f === 'hot' ? Number(el.dataset.v) : el.dataset.v; if (f === 'sex' && d.sex === 'protected') return; if (d[f] === v) delete d[f]; else (d as any)[f] = v; }));
 function quickCard() {

@@ -3585,7 +3585,16 @@ const d: Record<string, string> = {
   "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "No more than {n} days without an active pill: beyond that, you're less protected. Starting earlier doesn't lower your protection.",
   "Je la commence aujourd'hui": "I'm starting it today",
   "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "On {d}, tap “I'm starting it today” on the home screen.",
+  "Migraine et troubles de la vue": "Migraine and vision changes",
+  "Des taches, des zigzags ou une vue brouillée avec un mal de tête peuvent être une aura. Avec une pilule combinée, un patch ou un anneau, le risque d'AVC augmente : appelle dès aujourd'hui la personne qui te prescrit ta contraception, ou une pharmacie, et demande s'il faut l'arrêter. En attendant, utilise des préservatifs. Si c'est la première fois, ou avec une faiblesse d'un côté, du mal à parler ou un mal de tête brutal : appelle le 15 ou le 112.": "Spots, zigzags or blurred vision with a headache can be an aura. With a combined pill, patch or ring, the risk of stroke goes up: call the person who prescribes your contraception, or a pharmacist, today and ask whether to stop it. In the meantime, use condoms. If it's the first time, or with weakness on one side, trouble speaking or a sudden severe headache: call 999 (911 in the US, 112 in the EU).",
+  "Oubli de pilule noté le {d}": "Missed pill logged on {d}",
+  "Plus de 12 heures de retard, ou 3 heures avec certaines pilules ? Préservatif jusqu'au {d}. Un rapport dans les 5 jours avant l'oubli, ou depuis ? Une contraception d'urgence peut être utile.": "More than 12 hours late, or 3 hours with some pills? Condoms until {d}. Sex in the 5 days before the missed pill, or since? Emergency contraception may help.",
+  "J'ai des migraines : ma contraception me convient-elle ?": "I get migraines: is my contraception right for me?",
+  "Sous pilule, « Dis-le » répond juste : arrêter, reprendre après la pause, plaquette commencée en retard, ordonnance expirée, gastro.": "On the pill, “Tell Nacre” gives the right answers: stopping, restarting after the break, a pack started late, an expired prescription, a stomach bug.",
+  "Un oubli de pilule noté reste sur l'accueil une semaine, avec quoi faire. Migraine et troubles de la vue sous pilule : l'app dit d'appeler.": "A missed pill stays on the home screen for a week, with what to do. Migraine and vision changes on the pill: the app tells you to call.",
+  "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "Your current pack then starts today, at pill 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "New pack today, no break",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "You logged a missed pill among the last 7. If it was more than 12 hours late, start it right away: a break would lower your protection.",
+  "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "After more than 7 days without a pill, it counts as missed: condoms for 7 days, and ask a pharmacist if you've had sex.",
 };
 export default d;

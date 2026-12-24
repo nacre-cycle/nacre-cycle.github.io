@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.120', [
+    t('Sous pilule, « Dis-le » répond juste : arrêter, reprendre après la pause, plaquette commencée en retard, ordonnance expirée, gastro.'),
+    t('Un oubli de pilule noté reste sur l\'accueil une semaine, avec quoi faire. Migraine et troubles de la vue sous pilule : l\'app dit d\'appeler.'),
+  ]],
   ['0.119', [
     t('Pilule : l\'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd\'hui » suit une plaquette enchaînée ou avancée.'),
     t('La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d\'hier est jugé d\'après le comprimé d\'hier.'),

@@ -14,6 +14,8 @@ import { nextGest } from './extras.ts';
 import { answerTo, known as knownQ, plainQ, smallWord, someone, type Rep } from './answers.ts';
 import { eveningAsk } from './evening.ts';
 import { sad } from './tone.ts';
+import { backAsk, newPack } from './pillsay.ts';
+import { lateMiss } from './when.ts';
 import { lastRisk, testFrom, testRisk, urgentRisk } from './risk.ts';
 import { onlyPub } from './puberty.ts';
 import { conds } from './health.ts';
@@ -361,6 +363,15 @@ function gestAsk(q: string): string {
   const g = nextGest(S.state, S.a); if (!g) return '';
   return ans(g.late ? t('Depuis le {d}', { d: fmtDM(g.d) }) : g.d === today() ? t('Aujourd\'hui') : fmtLong(g.d), g.what + '.' + (g.late ? ' ' + t('Si ce n\'est pas fait, fais-le maintenant et vérifie ta protection.') : ''), go(t('Ma contraception'), 'data-sheet="contra"'));
 }
+/** Sous pilule avec une plaquette suivie : la date de la prochaine, et la règle des 7 jours. */
+function backCard(q: string): string {
+  const pk = S.a.pack; if (S.state.profile.contra !== 'pill' || S.a.kind !== 'pack' || !pk) return '';
+  if (newPack(q)) return pk.day === 1 ? ans(t('C\'est déjà noté'), t('Comprimé {n} sur {m}', { n: 1, m: pk.active }) + '.') : ans(t('Nouvelle plaquette aujourd\'hui'), t('La plaquette en cours commence alors aujourd\'hui, au comprimé 1.') + ' ' + t('Après plus de 7 jours sans comprimé, c\'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s\'il y a eu un rapport.'), `<div class="chips" style="margin-top:10px"><button class="chip" data-a="ct-new">${icon('check', 16)} ${t('Je la commence aujourd\'hui')}</button><button class="link" data-a="open" data-sheet="contra">${t('Un autre jour')}</button></div>`);
+  if (!backAsk(q)) return '';
+  // Un oubli dans les 7 derniers comprimés : la même consigne que l'accueil, sans pause.
+  if (lateMiss(S.state, pk.breakStart)) return ans(pk.inBreak ? t('Nouvelle plaquette aujourd\'hui, sans pause') : t('Nouvelle plaquette le {d}', { d: fmtDM(pk.breakStart) }), t('Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.'), go(t('Voir quoi faire'), 'data-sheet="urgent" data-what="pill"'));
+  return ans(t('Nouvelle plaquette le {d}', { d: fmtDM(addDays(pk.breakEnd, 1)) }), t('Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.', { n: 28 - pk.active }), go(t('Ma contraception'), 'data-sheet="contra"'));
+}
 /** « Je voudrais arrêter les rappels » : un réglage. */
 const REMOFF = /^(?:je (?:veux|voudrais) |j aimerais |comment |i want to |how do i |quiero |como |quero |ich will |ich mochte |wie |voglio |vorrei |come )?(?:arreter|enlever|couper|supprimer|desactiver|changer|stop|turn off|remove|disable|change|quitar|desactivar|parar|cambiar|desligar|tirar|desativar|mudar|ausschalten|abschalten|disattivare|togliere|cambiare)? ?(?:les |mes |des |the |my |las |los |mis |os |as |meus |minhas |die |meine |le |i |miei |mie )*(?:rappels?|notifications?|alarmes?|reminders?|recordatorios?|notificaciones|lembretes?|notificacoes|benachrichtigungen|promemoria|notifiche)(?: ausschalten| abschalten| aus)?$/;
 const remOff = (q: string) => (REMOFF.test(plainQ(q).trim()) ? ans(t('Rappels'), t('Dans l\'app et en notification'), go(t('Ouvrir'), 'data-sheet="reminders"')) : '');
@@ -443,7 +454,8 @@ sheetView('say', (sh) => {
       <p class="small say-priv">${icon('lock', 15)}<span>${t('Compris sur ton téléphone, sans connexion : ta phrase ne part nulle part. Rien n\'est noté sans ton accord.')}</span></p>`;
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
-    const said = read(q), off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn);
+    // « Ma plaquette commencée en retard » ne parle pas du retard des règles.
+    const said0 = read(q), said = said0.ask && ['late', 'next', 'last'].includes(said0.ask.k) && /(?<![a-z])(?:plaquettes?|blister|cartelas?|packung|pill pack|(?:my|the|new|next) pack)(?![a-z])/.test(plainQ(q)) && !/(?<![a-z])(?:regles?|period|periods|regla|menstrua\w*|periode|mestru\w*|ciclo)(?![a-z])/.test(plainQ(q)) ? { ...said0, ask: null } : said0, off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q) || backCard(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn);
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.

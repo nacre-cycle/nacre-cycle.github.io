@@ -14,6 +14,8 @@ const open = (s: State, a: Analysis): boolean => {
 function covered(s: State, d: string): boolean {
   const p = s.profile, known = !!s.settings.riskOpen && d <= s.settings.riskOpen; if (p.contraStop && d < p.contraStop && !known) return true;
   if (['none', 'condom', 'other_nh'].includes(p.contra)) return false;
+  // Un comprimé oublié et noté, dans les 7 jours d'avant ou les 5 jours d'après : la protection de ce rapport n'est plus sûre.
+  if (p.contra === 'pill' && Array.from({ length: 13 }, (_, i) => i - 7).some((i) => s.days[addDays(d, i)]?.pill === 'missed')) return false;
   return [p.contraDate, p.packStart, p.packPrev].some((x) => !!x && x < d) || !known;
 }
 /** Fin d'une grossesse (naissance ou perte) : les rapports d'avant ne comptent plus, et un test peut rester positif plusieurs semaines. */

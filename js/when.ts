@@ -176,6 +176,8 @@ export function startPack(p: { packStart?: string; packPrev?: string; regimen?: 
   if (p.packStart && pk && diff(p.packStart, date) >= 21) { const prev = addDays(date, 1 - pk.day - (pk.day <= 7 ? 28 : 0)); p.packPrev = prev < p.packStart ? p.packStart : prev; }
   p.packStart = date;
 }
+/** Un oubli noté dans les 7 derniers comprimés actifs de la plaquette : il faut enchaîner sans pause (HAS). */
+export const lateMiss = (s: { days: Record<string, { pill?: string }> }, breakStart: string): boolean => Array.from({ length: 7 }, (_, i) => addDays(breakStart, -1 - i)).some((d) => s.days[d]?.pill === 'missed');
 /** Premier jour de la plaquette en cours : la date notée la première fois, avancée de 28 jours en 28 jours. */
 export const packNow = (p: { packStart?: string; regimen?: string }, today: string): string => { const pk = packInfo(p.regimen, p.packStart, today); return pk ? addDays(today, 1 - pk.day) : p.packStart || ''; };
 /** Plaquette de 28 jours en cours : comprimés actifs (21, 24 ou 28 en continu) et jour dans la plaquette. */

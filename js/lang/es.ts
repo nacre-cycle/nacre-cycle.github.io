@@ -3585,7 +3585,16 @@ const d: Record<string, string> = {
   "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "No más de {n} días sin comprimido activo: a partir de ahí, la protección baja. Empezar antes no la reduce.",
   "Je la commence aujourd'hui": "Lo empiezo hoy",
   "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "El {d}, toca «Lo empiezo hoy» en el inicio.",
+  "Migraine et troubles de la vue": "Migraña y problemas de vista",
+  "Des taches, des zigzags ou une vue brouillée avec un mal de tête peuvent être une aura. Avec une pilule combinée, un patch ou un anneau, le risque d'AVC augmente : appelle dès aujourd'hui la personne qui te prescrit ta contraception, ou une pharmacie, et demande s'il faut l'arrêter. En attendant, utilise des préservatifs. Si c'est la première fois, ou avec une faiblesse d'un côté, du mal à parler ou un mal de tête brutal : appelle le 15 ou le 112.": "Manchas, zigzags o vista borrosa con dolor de cabeza pueden ser un aura. Con una píldora combinada, un parche o un anillo, aumenta el riesgo de ictus: llama hoy mismo a quien te receta el anticonceptivo, o a una farmacia, y pregunta si hay que dejarlo. Mientras tanto, usa preservativos. Si es la primera vez, o con debilidad en un lado, dificultad para hablar o un dolor de cabeza repentino: llama al 112.",
+  "Oubli de pilule noté le {d}": "Olvido de la píldora anotado el {d}",
+  "Plus de 12 heures de retard, ou 3 heures avec certaines pilules ? Préservatif jusqu'au {d}. Un rapport dans les 5 jours avant l'oubli, ou depuis ? Une contraception d'urgence peut être utile.": "¿Más de 12 horas de retraso, o 3 horas con algunas píldoras? Preservativo hasta el {d}. ¿Relaciones en los 5 días antes del olvido, o después? La anticoncepción de urgencia puede ser útil.",
+  "J'ai des migraines : ma contraception me convient-elle ?": "Tengo migrañas: ¿mi anticonceptivo es adecuado para mí?",
+  "Sous pilule, « Dis-le » répond juste : arrêter, reprendre après la pause, plaquette commencée en retard, ordonnance expirée, gastro.": "Con la píldora, «Díselo a Nacre» responde bien: dejarla, retomarla tras el descanso, blíster empezado tarde, receta caducada, gastroenteritis.",
+  "Un oubli de pilule noté reste sur l'accueil une semaine, avec quoi faire. Migraine et troubles de la vue sous pilule : l'app dit d'appeler.": "Un olvido de la píldora sigue en el inicio una semana, con lo que hay que hacer. Migraña y problemas de vista con la píldora: la app dice que llames.",
+  "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "El blíster en curso empieza entonces hoy, en el comprimido 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "Nuevo blíster hoy, sin descanso",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Has anotado un olvido en los 7 últimos comprimidos. Si el retraso superaba las 12 horas, empiézalo ya: un descanso reduciría la protección.",
+  "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Tras más de 7 días sin comprimido, cuenta como olvido: preservativo durante 7 días, y pregunta en la farmacia si ha habido relaciones.",
 };
 export default d;

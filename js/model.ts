@@ -133,6 +133,7 @@ export interface Settings {
   gapSeen?: string; // carte « rien à signaler ? » masquée, jusqu'à ce jour
   testSeen?: string; // carte « un test est fiable » masquée, jusqu'à ce rapport compris
   riskOpen?: string; // rapport non protégé déjà signalé quand une contraception a été choisie : elle ne le couvre pas
+  missSeen?: string; // carte « oubli de pilule » masquée, jusqu'à cet oubli compris
   riskSeen?: string; // carte « rapport non protégé » masquée, jusqu'à ce rapport compris
   reviewSeen?: string; // bilan du cycle déjà vu (début du cycle)
   read?: string[]; // articles de la bibliothèque déjà lus
@@ -237,7 +238,7 @@ export function normalize(s: any): State {
   if (st.noticeSeen !== undefined && !obj(st.noticeSeen)) delete st.noticeSeen;
   if (st.noticeSeen) for (const k in st.noticeSeen) if (!/^\d{4}-\d\d-\d\d$/.test(String(st.noticeSeen[k]))) delete st.noticeSeen[k];
   for (const k of ['read', 'health', 'saved', 'home', 'homeOff', 'noticeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
-  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen', 'riskSeen', 'riskOpen', 'testSeen', 'gapSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
+  for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen', 'riskSeen', 'missSeen', 'riskOpen', 'testSeen', 'gapSeen']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
   if (st.ex !== undefined) { const e = st.ex; st.ex = {}; if (obj(e)) for (const k of ['pelvic', 'stretch']) if (Array.isArray(e[k])) st.ex[k] = e[k].filter(isIso); }

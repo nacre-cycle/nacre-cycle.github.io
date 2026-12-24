@@ -127,6 +127,8 @@ export function suggestedQuestions(): string[] {
   });
   // Traitement de la ménopause : la question du rendez-vous, et celle des migraines avec aura si elles sont dites.
   const hrt = (S.state.settings.treat || []).some((x) => (!x.to || x.to >= today()) && isMeno(x.name));
+  // Migraines notées sous pilule, patch ou anneau : la question du rendez-vous.
+  if (['pill', 'patch', 'ring'].includes(S.state.profile.contra) && !S.a.ptest && (hasCond('aura') || hasCond('migraine') || Object.keys(S.state.days).filter((d) => d > addDays(today(), -120) && S.state.days[d].sym?.includes('migraine')).length >= 2)) q.push(t('J\'ai des migraines : ma contraception me convient-elle ?'));
   if (S.state.profile.mode === 'perimenopause' && !S.a.ptest && S.a.kind !== 'pregnancy') {
     if (hrt && hasCond('aura')) q.push(t('J\'ai des migraines avec aura : mon traitement de la ménopause (type, dose, patch ou comprimé) me convient-il ?'));
     else if (hrt) q.push(t('Mon traitement de la ménopause : est-il toujours adapté, à quelle dose, et jusqu\'à quand ?'));

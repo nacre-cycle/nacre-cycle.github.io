@@ -3585,7 +3585,16 @@ const d: Record<string, string> = {
   "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "Não mais de {n} dias sem comprimido ativo: depois disso, a proteção diminui. Começar antes não a reduz.",
   "Je la commence aujourd'hui": "Vou começar hoje",
   "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "Em {d}, toque em “Vou começar hoje” na tela inicial.",
+  "Migraine et troubles de la vue": "Enxaqueca e alterações na visão",
+  "Des taches, des zigzags ou une vue brouillée avec un mal de tête peuvent être une aura. Avec une pilule combinée, un patch ou un anneau, le risque d'AVC augmente : appelle dès aujourd'hui la personne qui te prescrit ta contraception, ou une pharmacie, et demande s'il faut l'arrêter. En attendant, utilise des préservatifs. Si c'est la première fois, ou avec une faiblesse d'un côté, du mal à parler ou un mal de tête brutal : appelle le 15 ou le 112.": "Manchas, zigue-zagues ou vista embaçada com dor de cabeça podem ser uma aura. Com pílula combinada, adesivo ou anel, o risco de AVC aumenta: ligue hoje mesmo para quem receita sua contracepção, ou para uma farmácia, e pergunte se é preciso parar. Enquanto isso, use camisinha. Se for a primeira vez, ou com fraqueza de um lado, dificuldade para falar ou dor de cabeça súbita e forte: ligue para o 192.",
+  "Oubli de pilule noté le {d}": "Esquecimento da pílula anotado em {d}",
+  "Plus de 12 heures de retard, ou 3 heures avec certaines pilules ? Préservatif jusqu'au {d}. Un rapport dans les 5 jours avant l'oubli, ou depuis ? Une contraception d'urgence peut être utile.": "Mais de 12 horas de atraso, ou 3 horas com algumas pílulas? Camisinha até {d}. Relação nos 5 dias antes do esquecimento, ou depois? A contracepção de emergência pode ser útil.",
+  "J'ai des migraines : ma contraception me convient-elle ?": "Tenho enxaquecas: minha contracepção é adequada para mim?",
+  "Sous pilule, « Dis-le » répond juste : arrêter, reprendre après la pause, plaquette commencée en retard, ordonnance expirée, gastro.": "Com a pílula, “Diga ao Nacre” responde certo: parar, recomeçar depois da pausa, cartela começada com atraso, receita vencida, virose.",
+  "Un oubli de pilule noté reste sur l'accueil une semaine, avec quoi faire. Migraine et troubles de la vue sous pilule : l'app dit d'appeler.": "Um esquecimento da pílula fica na tela inicial por uma semana, com o que fazer. Enxaqueca e alterações na visão com a pílula: o app diz para ligar.",
+  "La plaquette en cours commence alors aujourd'hui, au comprimé 1.": "A cartela em uso começa então hoje, no comprimido 1.",
   "Nouvelle plaquette aujourd'hui, sans pause": "Nova cartela hoje, sem pausa",
   "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Você anotou um esquecimento nos 7 últimos comprimidos. Se o atraso passou de 12 horas, comece já: uma pausa diminuiria a proteção.",
+  "Après plus de 7 jours sans comprimé, c'est un oubli : préservatif pendant 7 jours, et demande en pharmacie s'il y a eu un rapport.": "Depois de mais de 7 dias sem comprimido, conta como esquecimento: camisinha por 7 dias, e pergunte na farmácia se houve relação.",
 };
 export default d;
