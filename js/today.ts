@@ -286,8 +286,16 @@ function remindersHtml() {
   const bornPill = a.kind === 'postpartum' && s.profile.contra === 'pill' && pillDue(s.profile, T); // la pilule commence souvent avant le retour des règles
   if (s.settings.remind.pill && !a.ptest && ((a.kind === 'pack' && a.pack && !a.pack.inBreak) || bornPill) && s.profile.contra === 'pill') {
     const v = s.days[T]?.pill;
-    out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
+    out += `<section class="card glass alert info"><div class="row"><span class="grow"><b>${a.pack?.day === 1 && s.profile.packStart !== T ? t('Nouvelle plaquette aujourd\'hui') : t('Pilule du jour')}</b><br><span class="small">${v === 'taken' ? t('Prise, bravo.') : v === 'missed' ? t('Oubliée : regarde ce qu\'il faut faire ci-dessous.') : t('As-tu pris ta pilule aujourd\'hui ?')}</span></span></div>
     <div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-v="taken" aria-pressed="${v === 'taken'}">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-v="missed" aria-pressed="${v === 'missed'}">${t('Oubliée')}</button></div>${pillPack(s, a)}</section>`;
+  }
+  // Pause entre deux plaquettes : quand reprendre, et le geste pour le dire (0.119). Une pause trop longue compte comme un oubli.
+  if (s.settings.remind.pill && a.kind === 'pack' && a.pack?.inBreak && s.profile.contra === 'pill' && !a.ptest) {
+    const at = addDays(a.pack.breakEnd, 1), left = diff(T, at), n = 28 - a.pack.active, late = Array.from({ length: 7 }, (_, i) => addDays(a.pack!.breakStart, -1 - i)).some((d) => s.days[d]?.pill === 'missed');
+    // Un oubli dans les 7 derniers comprimés : la pause allongerait l'arrêt (HAS : enchaîner sans pause).
+    const head = late ? t('Nouvelle plaquette aujourd\'hui, sans pause') : left === 1 ? t('Demain : nouvelle plaquette') : t('Nouvelle plaquette le {d}', { d: fmtDM(at) });
+    const text = late ? t('Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.') : t('Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.', { n });
+    out += `<section class="card glass alert info"><b>${head}</b><p class="small" style="margin:4px 0 8px">${text}</p><div class="chips"><button class="chip" data-a="ct-new">${icon('check', 16)} ${t('Je la commence aujourd\'hui')}</button><button class="link" data-a="open" data-sheet="${late ? 'urgent" data-what="pill' : 'contra'}">${late ? t('Voir quoi faire') : t('Un autre jour')}</button></div></section>`;
   }
   // Pilule d'hier pas notée : un geste, sans ouvrir la fiche.
   { const Y = addDays(T, -1), p0 = s.profile.packStart; if (s.settings.remind.pill && !a.ptest && a.kind === 'pack' && a.pack && s.profile.contra === 'pill' && a.pack.day >= 2 && a.pack.day - 1 <= a.pack.active && p0 && p0 <= Y && !s.days[Y]?.pill && Object.keys(s.days).some((x) => x < Y && x >= addDays(T, -14) && s.days[x].pill)) out += `<section class="card glass alert info"><b>${t('Et la pilule d\'hier ?')}</b><div class="chips" style="margin-top:10px"><button class="chip" data-a="pill" data-d="${Y}" data-v="taken">${icon('check', 18)}${t('Prise')}</button><button class="chip" data-a="pill" data-d="${Y}" data-v="missed">${t('Oubliée')}</button></div></section>`; }
@@ -468,7 +476,7 @@ on('pill', (el) => {
   const D = el.dataset.d, v = el.dataset.v as any, set = () => { const d = touch(D || today()); d.pill = v; };
   if (!D) { commit(set); return; }
   undoable(t('C\'est noté.'), set); // pilule d'hier : la carte s'en va, un appui par erreur se reprend
-  if (v === 'missed') openSheet({ type: 'urgent', what: 'pill' });
+  if (v === 'missed') openSheet({ type: 'urgent', what: 'pill', day: D });
 });
 on('export-snooze', () => commit((s) => { s.settings.exportSnooze = Date.now(); }));
 on('fertile-ack', () => commit((s) => { s.settings.fertileAck = true; }));

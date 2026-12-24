@@ -3576,5 +3576,16 @@ const d: Record<string, string> = {
   "Il ne dit rien des rapports plus récents.": "No dice nada de las relaciones más recientes.",
   "Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.": "Hecha más de 3 semanas después de la relación anotada, es fiable. Si la regla sigue sin venir, coméntalo en una consulta médica o con una matrona.",
   "Une contraception d'urgence est peut-être possible.": "Quizá sea posible la anticoncepción de urgencia.",
+  "Pilule : l'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd'hui » suit une plaquette enchaînée ou avancée.": "Píldora: el inicio dice cuándo empezar el nuevo blíster, y «Lo empiezo hoy» sigue un blíster encadenado o adelantado.",
+  "La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d'hier est jugé d'après le comprimé d'hier.": "La fecha de fin de tus blísteres es correcta, incluso sin descanso. Un olvido de ayer se valora según el comprimido de ayer.",
+  "C'est noté : comprimé 1 aujourd'hui.": "Anotado: comprimido 1 hoy.",
+  "Nouvelle plaquette aujourd'hui": "Nuevo blíster hoy",
+  "Demain : nouvelle plaquette": "Mañana: nuevo blíster",
+  "Nouvelle plaquette le {d}": "Nuevo blíster el {d}",
+  "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "No más de {n} días sin comprimido activo: a partir de ahí, la protección baja. Empezar antes no la reduce.",
+  "Je la commence aujourd'hui": "Lo empiezo hoy",
+  "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "El {d}, toca «Lo empiezo hoy» en el inicio.",
+  "Nouvelle plaquette aujourd'hui, sans pause": "Nuevo blíster hoy, sin descanso",
+  "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Has anotado un olvido en los 7 últimos comprimidos. Si el retraso superaba las 12 horas, empiézalo ya: un descanso reduciría la protección.",
 };
 export default d;

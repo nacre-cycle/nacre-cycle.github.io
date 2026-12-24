@@ -3576,5 +3576,16 @@ const d: Record<string, string> = {
   "Il ne dit rien des rapports plus récents.": "Ele não diz nada sobre relações mais recentes.",
   "Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.": "Feito mais de 3 semanas depois da relação anotada, ele é confiável. Se a menstruação continuar sem vir, converse com um médico, uma médica ou uma enfermeira.",
   "Une contraception d'urgence est peut-être possible.": "A contracepção de emergência talvez seja possível.",
+  "Pilule : l'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd'hui » suit une plaquette enchaînée ou avancée.": "Pílula: a tela inicial diz quando começar a nova cartela, e “Vou começar hoje” acompanha uma cartela emendada ou adiantada.",
+  "La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d'hier est jugé d'après le comprimé d'hier.": "A data de fim do seu estoque de cartelas está certa, mesmo sem pausa. Um esquecimento de ontem é avaliado pelo comprimido de ontem.",
+  "C'est noté : comprimé 1 aujourd'hui.": "Anotado: comprimido 1 hoje.",
+  "Nouvelle plaquette aujourd'hui": "Nova cartela hoje",
+  "Demain : nouvelle plaquette": "Amanhã: nova cartela",
+  "Nouvelle plaquette le {d}": "Nova cartela em {d}",
+  "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "Não mais de {n} dias sem comprimido ativo: depois disso, a proteção diminui. Começar antes não a reduz.",
+  "Je la commence aujourd'hui": "Vou começar hoje",
+  "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "Em {d}, toque em “Vou começar hoje” na tela inicial.",
+  "Nouvelle plaquette aujourd'hui, sans pause": "Nova cartela hoje, sem pausa",
+  "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Você anotou um esquecimento nos 7 últimos comprimidos. Se o atraso passou de 12 horas, comece já: uma pausa diminuiria a proteção.",
 };
 export default d;

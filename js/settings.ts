@@ -7,12 +7,12 @@ import { lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
-import { packInfo, pillLeft } from './when.ts';
+import { packInfo, packNow, startPack, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtStamp, colon } from './i18n.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
-import type { Contra, Mode } from './model.ts';
+import type { State, Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
 import { screen } from './today.ts';
 import * as store from './store.ts';
@@ -296,7 +296,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
 sheetView('contra', () => {
   const p = S.state.profile;
   return `<h2>${t('Contraception')}</h2><p class="muted">${t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
-  ${healthCards(['contra', 'epi'])}${contraBody('ct', p.contra, p.regimen, p.packStart)}
+  ${healthCards(['contra', 'epi'])}${contraBody('ct', p.contra, p.regimen, p.regimen === 'cont' && p.contra !== 'pill' ? p.packStart : packNow(p, today()))}
   ${stockBlock()}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
@@ -344,8 +344,11 @@ on('ct-set', (el) => commit((s) => {
 onInput('c-date', (el) => commit((s) => { s.profile.contraDate = (el as HTMLInputElement).value || undefined; }));
 on('c-inj', (el) => commit((s) => { s.profile.injWeeks = Number(el.dataset.v); }));
 on('c-years', (el) => commit((s) => { s.profile.contraYears = Number(el.dataset.v); }));
+/** Une plaquette qui commence : un rapport que la précédente couvrait déjà le reste ; ceux d'avant la pilule, non. */
+const beginPack = (s: State, d: string) => { const p = s.profile; if (s.settings.riskOpen && p.packStart && p.packStart < s.settings.riskOpen && diff(p.packStart, d) >= 21) s.settings.riskOpen = p.packStart; startPack(p, d, today()); };
+on('ct-new', () => undoable(t('C\'est noté : comprimé 1 aujourd\'hui.'), (s) => beginPack(s, today())));
 on('ct-reg', (el) => commit((s) => { s.profile.regimen = el.dataset.v as any; }));
-onInput('ct-pack', (el) => commit((s) => { const p = s.profile, v = (el as HTMLInputElement).value || undefined; if (p.packStart && v && v > p.packStart) p.packPrev = p.packStart; p.packStart = v; }));
+onInput('ct-pack', (el) => commit((s) => { const v = (el as HTMLInputElement).value; if (v) beginPack(s, v); else delete s.profile.packStart; }));
 
 /* ---------- Durées, année de naissance ---------- */
 sheetView('durations', () => {

@@ -160,6 +160,24 @@ export function pillLeft(stock: { n: number; from: string }, active: number, tod
   const used = Math.floor(diff(stock.from, today) / 28);
   return { left: stock.n - Math.max(0, used), lastPill: addDays(stock.from, (stock.n - 1) * 28 + active - 1) };
 }
+/** Une nouvelle plaquette commence ce jour-là (après la pause, plus tôt, plus tard, ou sans pause). Le stock suit : la date de rupture se calcule depuis cette plaquette-ci. */
+export function startPack(p: { packStart?: string; packPrev?: string; regimen?: string; contra?: string; pillStock?: { n: number; from: string; was?: { start: string; n: number; from: string; prev?: string } } }, date: string, today: string): void {
+  if (!date || p.packStart === date) return;
+  const pk = packInfo(p.regimen, p.packStart, date);
+  // La date d'avant remise (appui par erreur) : le stock d'avant revient tel quel.
+  const was = p.pillStock?.was; if (was && was.start === date) { p.pillStock = { n: was.n, from: was.from }; p.packStart = date; if (was.prev) p.packPrev = was.prev; else delete p.packPrev; return; }
+  if (p.contra === 'pill' && p.pillStock) {
+    // Commencée après le dernier comprimé actif : une boîte de plus est entamée. Sinon, c'est la date de la plaquette en cours qui est corrigée.
+    const left = pillLeft(p.pillStock, 21, pk ? date : today).left, fresh = !!pk && pk.day > (p.regimen === 'cont' ? 21 : pk.active) && p.pillStock.from <= date; // en continu, une boîte peut n'avoir que 21 comprimés
+    p.pillStock = { n: Math.max(1, left - (fresh ? 1 : 0)), from: date, ...(p.packStart ? { was: { start: pk ? addDays(date, 1 - pk.day) : p.packStart, n: p.pillStock.n, from: p.pillStock.from, ...(p.packPrev ? { prev: p.packPrev } : {}) } } : {}) };
+  }
+  // La plaquette d'avant : celle du bloc de 28 jours, ou le bloc précédent si celle-ci commence à l'heure ou avec quelques jours de retard.
+  // Moins de 21 jours d'écart : une date corrigée, la plaquette d'avant ne change pas.
+  if (p.packStart && pk && diff(p.packStart, date) >= 21) { const prev = addDays(date, 1 - pk.day - (pk.day <= 7 ? 28 : 0)); p.packPrev = prev < p.packStart ? p.packStart : prev; }
+  p.packStart = date;
+}
+/** Premier jour de la plaquette en cours : la date notée la première fois, avancée de 28 jours en 28 jours. */
+export const packNow = (p: { packStart?: string; regimen?: string }, today: string): string => { const pk = packInfo(p.regimen, p.packStart, today); return pk ? addDays(today, 1 - pk.day) : p.packStart || ''; };
 /** Plaquette de 28 jours en cours : comprimés actifs (21, 24 ou 28 en continu) et jour dans la plaquette. */
 export function packInfo(regimen: string | undefined, packStart: string | undefined, today: string): { active: number; day: number } | null {
   if (!packStart || diff(packStart, today) < 0) return null;

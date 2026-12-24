@@ -3576,5 +3576,16 @@ const d: Record<string, string> = {
   "Il ne dit rien des rapports plus récents.": "Über späteren Sex sagt er nichts aus.",
   "Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.": "Mehr als 3 Wochen nach dem eingetragenen Sex gemacht, ist er zuverlässig. Wenn deine Periode weiterhin ausbleibt, sprich in einer Praxis oder mit einer Hebamme darüber.",
   "Une contraception d'urgence est peut-être possible.": "Vielleicht kommt eine Notfallverhütung infrage.",
+  "Pilule : l'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd'hui » suit une plaquette enchaînée ou avancée.": "Pille: Die Startseite sagt, wann du die neue Packung beginnst, und „Ich beginne sie heute“ folgt auch einer Packung ohne Pause oder einem früheren Start.",
+  "La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d'hier est jugé d'après le comprimé d'hier.": "Das Enddatum deines Pillenvorrats stimmt, auch ohne Pause. Eine gestern vergessene Pille wird nach der Pille von gestern beurteilt.",
+  "C'est noté : comprimé 1 aujourd'hui.": "Eingetragen: heute Tablette 1.",
+  "Nouvelle plaquette aujourd'hui": "Heute neue Packung",
+  "Demain : nouvelle plaquette": "Morgen: neue Packung",
+  "Nouvelle plaquette le {d}": "Neue Packung am {d}",
+  "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "Nicht mehr als {n} Tage ohne wirksame Tablette: Danach sinkt der Schutz. Früher anzufangen senkt ihn nicht.",
+  "Je la commence aujourd'hui": "Ich beginne sie heute",
+  "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "Am {d} tippst du auf der Startseite auf „Ich beginne sie heute“.",
+  "Nouvelle plaquette aujourd'hui, sans pause": "Heute neue Packung, ohne Pause",
+  "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Du hast bei den letzten 7 Tabletten eine vergessene eingetragen. War sie mehr als 12 Stunden zu spät, beginne sie sofort: Eine Pause würde den Schutz senken.",
 };
 export default d;

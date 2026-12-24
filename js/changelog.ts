@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.119', [
+    t('Pilule : l\'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd\'hui » suit une plaquette enchaînée ou avancée.'),
+    t('La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d\'hier est jugé d\'après le comprimé d\'hier.'),
+  ]],
   ['0.118', [
     t('« Rien à signaler » : un jour calme se note en un appui, et les jours oubliés se rattrapent depuis l\'accueil.'),
     t('Rapport non protégé noté : l\'accueil dit quoi faire, puis quand un test est fiable. « Suis-je enceinte ? » en tient compte.'),

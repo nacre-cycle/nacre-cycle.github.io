@@ -87,7 +87,7 @@ export interface Profile {
   contraDate?: string; // pose (stérilet, implant) ou dernière injection
   contraYears?: number; // durée de validité (stérilet, implant)
   injWeeks?: number; // intervalle entre deux injections (semaines)
-  pillStock?: { n: number; from: string }; // plaquettes qu'il restait (celle en cours comprise) quand on l'a noté, et début de la plaquette en cours ce jour-là
+  pillStock?: { n: number; from: string; /** stock et dates d'avant le dernier changement, pour revenir en arrière */ was?: { start: string; n: number; from: string; prev?: string } }; // plaquettes qu'il restait (celle en cours comprise) quand on l'a noté, et début de la plaquette en cours ce jour-là
 }
 
 export interface Settings {
@@ -281,6 +281,7 @@ export function normalize(s: any): State {
   for (const k of ['loss', 'birthAuto', 'breastfeeding', 'variable', 'irregular']) if (pr[k] !== undefined && typeof pr[k] !== 'boolean') delete pr[k];
   if (pr.contraPrev !== undefined && typeof pr.contraPrev !== 'string') delete pr.contraPrev;
   for (const k of ['contraYears', 'injWeeks']) if (pr[k] !== undefined && !(typeof pr[k] === 'number' && pr[k] > 0 && pr[k] < 100)) delete pr[k];
+  if (obj(pr.pillStock) && pr.pillStock.was !== undefined && !(obj(pr.pillStock.was) && isIso(pr.pillStock.was.start) && isIso(pr.pillStock.was.from) && Number.isFinite(pr.pillStock.was.n) && (pr.pillStock.was.prev === undefined || isIso(pr.pillStock.was.prev)))) delete pr.pillStock.was;
   if (pr.pillStock !== undefined && !(obj(pr.pillStock) && Number.isFinite(pr.pillStock.n) && isIso(pr.pillStock.from))) delete pr.pillStock;
   // Identifiants repris dans des attributs HTML : lettres, chiffres et tirets seulement.
   for (const k of ['moments', 'myRem', 'visits']) if (Array.isArray(st[k])) for (const x of st[k]) if (!/^[\w-]{1,40}$/.test(x.id)) x.id = 'x' + Math.random().toString(36).slice(2, 10);

@@ -3576,5 +3576,16 @@ const d: Record<string, string> = {
   "Il ne dit rien des rapports plus récents.": "Non dice nulla dei rapporti più recenti.",
   "Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.": "Fatto più di 3 settimane dopo il rapporto annotato, è affidabile. Se le mestruazioni continuano a non arrivare, parlane con un medico, una medica o un'ostetrica.",
   "Une contraception d'urgence est peut-être possible.": "Forse è possibile una contraccezione d'emergenza.",
+  "Pilule : l'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd'hui » suit une plaquette enchaînée ou avancée.": "Pillola: la schermata iniziale dice quando iniziare il nuovo blister, e «Lo inizio oggi» segue un blister continuato o anticipato.",
+  "La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d'hier est jugé d'après le comprimé d'hier.": "La data di fine della tua scorta di blister è giusta, anche senza pausa. Una dimenticanza di ieri è valutata in base alla compressa di ieri.",
+  "C'est noté : comprimé 1 aujourd'hui.": "Annotato: compressa 1 oggi.",
+  "Nouvelle plaquette aujourd'hui": "Nuovo blister oggi",
+  "Demain : nouvelle plaquette": "Domani: nuovo blister",
+  "Nouvelle plaquette le {d}": "Nuovo blister il {d}",
+  "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "Non più di {n} giorni senza compressa attiva: oltre, la protezione diminuisce. Iniziare prima non la riduce.",
+  "Je la commence aujourd'hui": "Lo inizio oggi",
+  "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "Il {d}, tocca «Lo inizio oggi» nella schermata iniziale.",
+  "Nouvelle plaquette aujourd'hui, sans pause": "Nuovo blister oggi, senza pausa",
+  "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "Hai annotato una dimenticanza nelle ultime 7 compresse. Se il ritardo superava le 12 ore, inizialo subito: una pausa ridurrebbe la protezione.",
 };
 export default d;

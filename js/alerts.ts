@@ -106,7 +106,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 
   // Pilule, anneau ou patch : aucun saignement pendant la dernière pause, alors qu'un oubli a été noté sur cette plaquette.
   if (a.kind === 'pack' && a.pack?.follows && !a.ptest && a.pack.day <= 21) {
-    const st = addDays(a.today, -(a.pack.day - 1) - 28), br = addDays(st, a.pack.active), end = addDays(a.today, -(a.pack.day - 1) + 2);
+    const st = a.pack.prev!, br = addDays(st, a.pack.active), end = addDays(a.today, -(a.pack.day - 1) + 2);
     let missed = false, bled = false, seen = false;
     for (let d = st; d <= end && d <= a.today; d = addDays(d, 1)) { const x = s.days[d]; if (d < br && x) seen = true; if (d < br && x?.pill === 'missed') missed = true; if (d >= br && x?.flow) bled = true; }
     if (seen && missed && !bled && diff(end, a.today) >= 0) out.push({ id: 'A14', key: st, title: 'Pas de saignement pendant la pause', text: 'Tu n\'as pas noté de saignement pendant ta dernière pause, et tu avais noté un oubli. L\'absence de saignement arrive sous contraception hormonale, mais après un oubli, fais un test de grossesse. Il est fiable 3 semaines après le dernier rapport à risque.' });

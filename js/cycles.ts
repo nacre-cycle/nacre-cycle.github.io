@@ -44,7 +44,7 @@ export interface Analysis {
   fertileProvisional: boolean; // moins de 2 cycles complets : marge élargie, « provisoire »
   ovuConfirmed: string | null; // conception : montée de température détectée
   lhPositive: string | null;
-  pack: { day: number; active: number; breakStart: string; breakEnd: string; inBreak: boolean; follows: boolean } | null;
+  pack: { day: number; active: number; breakStart: string; breakEnd: string; inBreak: boolean; follows: boolean; /** Début de la plaquette d'avant, si une vraie pause les sépare. */ prev: string | null } | null;
   pregnancyWeek: number | null;
   pregRef: string | null; // premier jour des dernières règles avant la grossesse
   daysSinceLast: number | null;
@@ -338,8 +338,10 @@ function compute(s: State, today: string): Analysis {
       const breakStart = addDays(start, active);
       const breakEnd = addDays(start, 27);
       // La plaquette d'avant est connue si celle-ci suit le même rythme (sinon la pause a été sautée, ou la prise vient de commencer).
-      const follows = k > 0 || (!!p.packPrev && p.packPrev < p.packStart && diff(p.packPrev, p.packStart) % 28 === 0);
-      a.pack = { day, active, breakStart, breakEnd, inBreak: day > active, follows };
+      const gap = p.packPrev && p.packPrev < p.packStart ? diff(p.packPrev, p.packStart) : 0;
+      const prev = k > 0 || (gap && gap % 28 === 0) ? addDays(start, -28) : gap >= active + 4 && gap <= 42 ? p.packPrev! : null; // commencée un ou deux jours plus tôt ou plus tard : la pause a bien eu lieu
+      const follows = !!prev;
+      a.pack = { day, active, breakStart, breakEnd, inBreak: day > active, follows, prev };
       // Saignement de privation : en général 1 à 4 jours après le début de la pause.
       // Il est déjà fini pour cette pause : la date suivante est celle de la prochaine.
       const over = closed && lastP!.start >= addDays(breakStart, -2);

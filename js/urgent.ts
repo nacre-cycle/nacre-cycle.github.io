@@ -3,7 +3,7 @@
 // 72 h, 120 h, stérilet au cuivre 5 jours). En cas de doute entre deux sources, on garde la consigne la plus prudente.
 // Rien de ce qui est répondu ici n'est enregistré.
 import { S, on, sheetView, render, commit, closeSheet, toast } from './app.ts';
-import { addDays, today } from './core.ts';
+import { addDays, diff, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM } from './i18n.ts';
 import { advice, hasBreak, isOver, testIn, type Answers } from './urgentrules.ts';
@@ -15,7 +15,9 @@ sheetView('urgent', (sh) => {
   const a: Answers = sh.ans || (sh.ans = { what: sh.what });
   // Semaine de la plaquette : connue si Nacre suit la plaquette.
   const pk = S.a?.pack;
-  if (a.what === 'pill' && !a.week && pk && !pk.inBreak) a.week = pk.day <= 7 ? 'first' : pk.day > pk.active - 7 ? 'last' : 'mid';
+  // Le comprimé oublié peut être celui d'hier : c'est sa place à lui qui compte (0.119).
+  const T = today(), missed = sh.day || (S.state.days[T]?.pill !== 'missed' && S.state.days[addDays(T, -1)]?.pill === 'missed' ? addDays(T, -1) : T), at = pk ? pk.day - diff(missed, T) : 0;
+  if (a.what === 'pill' && !a.week && pk && at >= 1 && at <= pk.active) a.week = at <= 7 ? 'first' : at > pk.active - 7 ? 'last' : 'mid';
   let q = ask(t('Que s\'est-il passé ?'), 'what', [['pill', t('J\'ai oublié ma pilule')], ['sex', t('Rapport sans protection, ou préservatif qui a craqué')], ['other', t('Patch, anneau ou injection en retard')]], a);
   if (a.what === 'pill') {
     q += ask(t('Quelle pilule ?'), 'type', [['combi', t('Combinée (la plus courante)')], ['deso', t('Progestative au désogestrel')], ['dros', t('Progestative à la drospirénone')], ['levo', t('Progestative au lévonorgestrel')], ['idk', t('Je ne sais pas')]], a);
@@ -37,7 +39,7 @@ sheetView('urgent', (sh) => {
     condomEc: t('Utilise des préservatifs jusqu\'à tes prochaines règles, même après la pilule d\'urgence.'),
     restart: t('Demande à la pharmacie quand reprendre ta pilule : après l\'ulipristal, il faut parfois attendre 5 jours.'),
     condom7: t('Utilise des préservatifs pendant les 7 jours qui suivent.'),
-    nobreak: t('Enchaîne avec la plaquette suivante, sans pause ni comprimés inactifs.'),
+    nobreak: t('Enchaîne avec la plaquette suivante, sans pause ni comprimés inactifs.') + (pk && !pk.inBreak && S.state.profile.contra === 'pill' && S.state.settings.remind.pill ? ' ' + t('Le {d}, touche « Je la commence aujourd\'hui » sur l\'accueil.', { d: fmtDM(pk.breakStart) }) : ''),
     ec: t('Une contraception d\'urgence est conseillée : va en pharmacie dès maintenant, sans ordonnance dans beaucoup de pays. Plus elle est prise tôt, mieux elle marche.'),
     both: t('Deux pilules d\'urgence sont possibles : au lévonorgestrel (jusqu\'à 3 jours) ou à l\'ulipristal (jusqu\'à 5 jours). La pharmacie t\'aide à choisir.'),
     uli: t('À ce stade, la pilule d\'urgence à l\'ulipristal est la plus adaptée : elle agit jusqu\'à 5 jours après le rapport.'),

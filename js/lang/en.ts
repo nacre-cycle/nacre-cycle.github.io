@@ -3576,5 +3576,16 @@ const d: Record<string, string> = {
   "Il ne dit rien des rapports plus récents.": "It says nothing about more recent sex.",
   "Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.": "Taken more than 3 weeks after the sex you logged, it is reliable. If your period still doesn't come, talk to a doctor, nurse or midwife.",
   "Une contraception d'urgence est peut-être possible.": "Emergency contraception may be possible.",
+  "Pilule : l'accueil dit quand commencer la nouvelle plaquette, et « Je la commence aujourd'hui » suit une plaquette enchaînée ou avancée.": "Pill: the home screen tells you when to start the new pack, and “I'm starting it today” follows packs taken back to back or started early.",
+  "La date de fin de ton stock de plaquettes est juste, même sans pause. Un oubli d'hier est jugé d'après le comprimé d'hier.": "The end date of your pill stock is right, even without a break. A pill missed yesterday is judged by yesterday's pill.",
+  "C'est noté : comprimé 1 aujourd'hui.": "Logged: pill 1 today.",
+  "Nouvelle plaquette aujourd'hui": "New pack today",
+  "Demain : nouvelle plaquette": "Tomorrow: new pack",
+  "Nouvelle plaquette le {d}": "New pack on {d}",
+  "Pas plus de {n} jours sans comprimé actif : au-delà, la protection baisse. Commencer plus tôt ne la fait pas baisser.": "No more than {n} days without an active pill: beyond that, you're less protected. Starting earlier doesn't lower your protection.",
+  "Je la commence aujourd'hui": "I'm starting it today",
+  "Le {d}, touche « Je la commence aujourd'hui » sur l'accueil.": "On {d}, tap “I'm starting it today” on the home screen.",
+  "Nouvelle plaquette aujourd'hui, sans pause": "New pack today, no break",
+  "Tu as noté un oubli dans les 7 derniers comprimés. Si le retard dépassait 12 heures, commence-la tout de suite : une pause ferait baisser la protection.": "You logged a missed pill among the last 7. If it was more than 12 hours late, start it right away: a break would lower your protection.",
 };
 export default d;

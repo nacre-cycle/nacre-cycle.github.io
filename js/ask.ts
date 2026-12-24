@@ -133,7 +133,7 @@ function answer(ask: Ask): string {
   if (a.paused && a.kind === 'none' && ['next', 'late', 'fertile', 'day'].includes(ask.k)) return ans(t('Pas de date possible en ce moment'), t('Dès qu\'elles reviennent, note-les : les prévisions repartiront de là.'));
   // Sous pilule, « en retard » n'a pas de sens : ce qui compte est le saignement de la dernière pause.
   if (ask.k === 'late' && a.kind === 'pack' && a.pack) {
-    const from = a.pack.inBreak ? a.pack.breakStart : addDays(a.pack.breakStart, -28), to = a.pack.inBreak ? T : addDays(a.pack.breakEnd, -26);
+    const from = a.pack.inBreak ? a.pack.breakStart : addDays(a.pack.prev || addDays(a.pack.breakStart, -a.pack.active - 28), a.pack.active), to = a.pack.inBreak ? T : addDays(a.pack.breakEnd, -26);
     let bled = false; for (let d = from; d <= to && d <= T; d = addDays(d, 1)) if (s.days[d]?.flow) bled = true;
     if (!bled && (a.pack.inBreak || a.pack.follows) && !(a.pack.inBreak && a.pack.day - a.pack.active < 5)) return ans(t('Pas de saignement noté pendant ta pause'), t('Ça arrive sous contraception hormonale. Mais si tu as oublié des comprimés, vomi ou pris un nouveau médicament, fais un test de grossesse : il est fiable 3 semaines après le dernier rapport à risque.'), go(t('Oubli ou rapport à risque ?'), 'data-sheet="urgent"'));
   }
