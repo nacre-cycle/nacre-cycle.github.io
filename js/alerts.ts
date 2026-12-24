@@ -3,6 +3,7 @@
 import { addDays, diff, today } from './core.ts';
 import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
+import { testedSince } from './risk.ts';
 
 export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy'; p?: Record<string, string | number>; more?: string }
 
@@ -165,7 +166,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   // Retard : fin de la fourchette + 5 jours.
   // Avant 18 ans, les cycles varient beaucoup les premières années : l'accueil le dit déjà, l'alerte attend 3 mois (A7).
   if (a.kind === 'normal' && !pp && !peri && !teen && !horm && !afterBirth(s, a) && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
-    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
+    out.push({ id: 'A6', key: a.lastStart, title: 'Retard', text: testedSince(s, a) ? 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.' : 'Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids, grossesse : les causes possibles sont nombreuses. Si une grossesse est possible, un test peut te donner une réponse.', link: 'late', p: { n: a.late } });
   }
 
   // Plus de règles depuis 90 jours.

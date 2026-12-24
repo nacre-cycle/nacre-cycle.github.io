@@ -3692,5 +3692,13 @@ const d: Record<string, string> = {
   "Date donnée par ton suivi.": "Fecha dada en tu seguimiento.",
   "{n} contraction": "{n} contracción",
   "{n} contractions": "{n} contracciones",
+  "Projet bébé : les jours où les chances sont les plus élevées sont mieux placés, juste avant l'ovulation estimée.": "Buscar un bebé: los días con más posibilidades están mejor situados, justo antes de la ovulación estimada.",
+  "Test négatif : l'app dit ce qu'il vaut selon le jour où il est fait, et quand en parler.": "Prueba negativa: la app dice cuánto vale según el día en que se hizo, y cuándo consultarlo.",
+  "Prends rendez-vous avec une sage-femme ou un ou une médecin.": "Pide cita con una matrona o con un médico.",
+  "Saignement ou mal au ventre : demande un avis le jour même. S'ils sont forts, appelle le 15 ou le 112.": "Sangrado o dolor de vientre: pide consejo el mismo día. Si son fuertes, llama al 112.",
+  "Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.": "Una prueba positiva rara vez se equivoca. Pide cita con una matrona o con un médico. Mientras tanto, Nacre pone en pausa sus previsiones.",
+  "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Hecha bastante después de la fecha esperada, casi siempre acierta. Si la regla sigue sin venir, coméntalo con una matrona o con un médico: un retraso tiene muchas otras causas.",
+  "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Hecha después de la fecha esperada, es bastante fiable. Si la regla no viene, repítela en unos días.",
+  "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Tu regla lleva {n} días de retraso sobre el margen previsto. Estrés, viajes, enfermedad, deporte, cambios de peso: hay muchas causas posibles.",
 };
 export default d;

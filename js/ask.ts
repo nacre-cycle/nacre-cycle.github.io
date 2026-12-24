@@ -34,6 +34,7 @@ import { MYFAULT } from './signs.ts';
 import { iudAsk, threadsSaid } from './iud.ts';
 import { bornAsk, lateTaken } from './bornsay.ts';
 import { birthSaid, tellSaid, tight } from './pregsay.ts';
+import { againOnly, checkSaid, downSaid, ttcSaid } from './ttcsay.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
 const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
@@ -129,7 +130,7 @@ function occurrences(s: State, f: string, v: string): string[] {
   }).sort();
 }
 
-function answer(ask: Ask): string {
+function answer(ask: Ask, q0 = ''): string {
   const s = S.state, a = S.a, T = today();
   const none = ans(t('Pas de prévision pour l\'instant'), a.kind === 'none' ? t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.') : t('Dans ta situation actuelle, Nacre ne prévoit pas tes règles.'), go(t('Ma situation'), 'data-sheet="mode"'));
   const why = go(t('Pourquoi ces dates ?'), 'data-sheet="why"');
@@ -159,9 +160,10 @@ function answer(ask: Ask): string {
     return ans(fmtLong(p.start), (n ? tn(n, 'Il y a {n} jour.', 'Il y a {n} jours.') : t('Aujourd\'hui') + '.') + (a.inPeriod || p.len === 1 ? '' : ' ' + tn(p.len, 'Elles ont duré {n} jour.', 'Elles ont duré {n} jours.')), go(t('Voir ce jour'), `data-sheet="day" data-date="${p.start}"`));
   }
   if (ask.k === 'fertile') {
+    const trying = s.profile.mode === 'conception' && !NOTWANT.test(plainQ(q0));
     if (!a.fertile) return ans(t('Pas de fenêtre fertile affichée'), a.kind === 'normal' && !s.settings.fertile ? t('Tu as choisi de ne pas l\'afficher (Réglages, Saisie et prévisions).') : t('Nacre ne peut pas l\'estimer dans ta situation actuelle.'));
     const past = a.fertile.to < T;
-    return ans(fmtRange(a.fertile.from, a.fertile.to), (past ? t('Fenêtre fertile estimée, déjà passée ce cycle-ci.') : T >= a.fertile.from ? t('Tu es dans ta fenêtre fertile estimée.') : t('Fenêtre fertile estimée.')) + ' ' + t('Estimation, ne pas utiliser comme contraception.'), why);
+    return ans(fmtRange(a.fertile.from, a.fertile.to), (past ? t('Fenêtre fertile estimée, déjà passée ce cycle-ci.') : T >= a.fertile.from ? t('Tu es dans ta fenêtre fertile estimée.') : t('Fenêtre fertile estimée.')) + (trying ? '' : ' ' + t('Estimation, ne pas utiliser comme contraception.')), why);
   }
   if (ask.k === 'length') {
     const st = stats(s, a);
@@ -231,7 +233,7 @@ const pubAsk = (q: string): Rep | null => (!guarded() && onlyPub(q) && !careOf(q
 const guarded = (): boolean => { const p = S.state.profile, since = (d?: string | null) => (d ? diff(d, today()) : 999); return p.mode === 'pregnancy' || !!S.a?.ptest || (since(p.birth) >= 0 && since(p.birth) <= 84) || since(S.a?.lossAt) <= 42; };
 
 /* ---------- Réponses toutes prêtes : questions fréquentes, aliments, mots du lexique ---------- */
-function ready(q: string): string {
+function ready(q: string, dates = false): string {
   const c = content(), f = plainQ(q);
   if (!c || f.trim().length < 3) return '';
   const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans" data-say><h3>${esc(title)}</h3><p>${mdLine(txt)}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
@@ -259,6 +261,12 @@ function ready(q: string): string {
   const bornN = S.state.profile.birth && S.state.profile.mode !== 'pregnancy' ? diff(S.state.profile.birth, today()) : 999;
   if (bornN <= 84 && /(?<![a-z])(?:saign|bleed|sangr|blut|sanguin|perte)/.test(f)) { const b = answerTo(q + ' ' + ({ fr: 'combien de temps saigne apres accouchement', en: 'how long bleed after giving birth', es: 'cuanto tiempo sangra despues del parto', pt: 'quanto tempo sangra depois do parto', de: 'wie lange blutet nach der geburt', it: 'quanto tempo sanguina dopo il parto' } as Record<string, string>)[getLang()], xs); if (b && /afterbirth|postpartum|postbody|lochia/.test(b.art)) return card(b.q, b.a, b.art); }
   let r = pubAsk(q) || (fits ? near : knownQ(q, xs, getLang())?.r) || null;
+  // « J'ai encore mes règles » : « deux fois par mois ? » n'a de sens que si les précédentes ont moins de 21 jours (0.129).
+  if (r && /deux fois|twice|dos veces|duas vezes|zweimal|due volte/.test(r.k[0]) && againOnly(q)) { const l = S.a.cycles[S.a.cycles.length - 1]; if (!l || l.length >= 21) r = null; }
+  // Projet bébé, « c'est quand mes jours fertiles ? » : les dates suffisent. « Jours sans risque », « je ne peux pas » gardent leur réponse.
+  if (r && dates && /sans risque|days when I can't get|sin riesgo|sem risco|nicht schwanger werden kann|senza rischio/i.test(r.q)) r = null;
+  // Projet bébé : « au bout de combien de temps consulter ? » se comprend sans redire « tomber enceinte ».
+  if (ttcSaid(q)) r = xs.find((x) => x.art === 'conceive') || r;
   // Enceinte, « je peux prendre l'avion ? » se comprend sans redire « enceinte » : seulement si rien d'autre ne répond, et pour une réponse qui parle bien de grossesse (0.128).
   if (!r && S.state.profile.mode === 'pregnancy') {
     if (/[?¿]/.test(q) || CANQ.test(f)) { const p = answerTo(q + ' ' + ({ fr: 'enceinte', en: 'pregnant', es: 'embarazada', pt: 'gravida', de: 'schwanger', it: 'incinta' } as Record<string, string>)[getLang()], xs); if (p && p.k.some((g) => /enceint|grossess|pregnan|embaraz|gravid|schwanger|incint/.test(g))) r = p; }
@@ -310,6 +318,8 @@ function riskAsk(q: string): string {
   const at = testFrom(d), quiet = !now && d !== lastRisk(S.state, S.a); // peu après une naissance ou une perte : pas de date de test, il peut rester positif
   return ans(t('Rapport non protégé noté le {d}', { d: fmtDM(d) }), now ? t('Un test de grossesse est fiable maintenant.') + (now.more ? ' ' + t('Il ne dit rien des rapports plus récents.') : '') : quiet ? t('Une contraception d\'urgence est peut-être possible.') : t('Un test est fiable à partir du {d}. Avant cette date, un résultat négatif peut se tromper.', { d: fmtDM(at) }), u ? go(t('Voir quoi faire'), 'data-sheet="urgent" data-what="sex"') : '');
 }
+/** « Quand est-ce que je ne peux pas tomber enceinte ? » : même en projet bébé, l'avertissement reste. */
+const NOTWANT = /(?<![a-z])(?:risque|risk|riesgo|risco|risiko|rischio|sans|ne|n|pas|safe|surs?|not|can ?t|cannot|avoid|without|no|sin|seguros?|nao|sem|nicht|sicher\w*|ohne|non|senza|sicuri?|eviter|evitar|vermeiden|evitare)(?![a-z])/;
 const CANQ = /^ (?:est ce que |estce que )?(?:je peux|puis je|peut on|on peut|j ai le droit|can i|may i|is it (?:ok|safe)|am i allowed|puedo|se puede|posso|pode|darf ich|kann ich|darf man|posso|si puo)(?![a-z])/;
 /** « Est-ce que je suis en retard », « combien de jours avant mes règles » : rien que des mots de calendrier. */
 const WHENWORDS = new Set('regles regle cycle cycles retard ovulation ovule fertile fenetre periode prochaines prochaine dernieres derniere arrivent arriver viennent venir jours jour semaine semaines mois il reste encore serai aurai aura mon mes ma en ce cette janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre noel demain late period periods next last ovulating ovulate fertile window days left until when will my start due week weeks month regla ciclo retraso atrasada ventana fertil proxima ultima llega llegan faltan dias semana semanas mes menstruacao atrasada atraso janela proxima chega faltam periode zyklus verspatet uberfallig nachste letzte kommt tage bis eisprung fruchtbar woche monat ciclo mestruazioni ritardo prossime ultime arrivano mancano giorni settimana mese ovulazione'.split(' '));
@@ -485,8 +495,8 @@ sheetView('say', (sh) => {
       : '';
     const f1 = plainQ(q);
     // L'aide d'abord, puis ce que disent les notes, puis une réponse toute prête.
-    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', iudHtml = !iud || (iud.calm && grave) ? '' /* l'aide reste toujours ; cette réponse s'y ajoute (0.122) */ : iud.ask ? ready(iud.ask) : ans(iud.title!, iud.text!, iud.btn ? go(iud.btn, 'data-sheet="contra"') : iud.art && articleTitle(iud.art) ? `<button class="chip wrapc" data-a="art-open" data-page="${iud.art}">${icon('book', 18)} ${esc(articleTitle(iud.art))}</button>` : ''), born = pq || pub || self || iudHtml ? null : bornAsk(q, said.question), bornHtml = pq || pub || self ? '' : birthSaid(q) ? ans(t('Ton bébé est là ?'), t('Nacre passe à l\'après-accouchement : les saignements attendus, les signes à connaître et le carnet du bébé. Tu pourras corriger la date.'), `<button class="btn soft" data-a="m-born" style="margin-top:10px">${t('J\'ai accouché')}</button>`) : tellSaid(q) ? ans(t('Quand l\'annoncer ?'), t('C\'est toi qui choisis, quand et à qui. Beaucoup attendent la fin du 3e mois, mais rien n\'y oblige.') + (getLang() === 'fr' ? ' ' + t('Au travail, en France, tu n\'as pas à le dire avant de partir en congé maternité ; le dire plus tôt ouvre des droits, comme des absences pour les examens.') : '')) : !pq && !pub && !self && lateTaken(q) ? ans(t('Prise en retard'), t('Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.'), go(t('Vérifier'), 'data-sheet="urgent" data-what="pill"')) : !born ? '' : born.ask ? ready(born.ask) : ans(born.title!, born.text!, born.link ? go(born.label!, born.link) : ''), prep0 = iudHtml ? iudHtml : !calm && ((grave && !(kn && kn.r.k.length >= 2 && SOS.test(kn.r.a))) || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care)) ? '' : afterLoss(ready(q) || (threadsSaid(q) !== q ? ready(threadsSaid(q)) : ''), care), prep = bornHtml + (prep0 === bornHtml ? '' : prep0) /* la réponse habituelle reste toujours dessous */;
-    const reply = said.ask && !care && !iudHtml && !(said.ask.k === 'item' && S.state.profile.mode === 'pregnancy' && prep && answer(said.ask).includes(t('Rien de noté à ce sujet sur les 12 derniers mois.'))) ? answer(said.ask) : '';
+    const helped = !!care && !careOf(q).includes('between'), grave = /data-page="(?:emergency|afterbirth)"|care-tel/.test(care.replace(/<div class="ls-call">[\s\S]*?<\/div>/, '')), late = said.ask?.k === 'late' || said.ask?.k === 'on', iudHtml = !iud || (iud.calm && grave) ? '' /* l'aide reste toujours ; cette réponse s'y ajoute (0.122) */ : iud.ask ? ready(iud.ask) : ans(iud.title!, iud.text!, iud.btn ? go(iud.btn, 'data-sheet="contra"') : iud.art && articleTitle(iud.art) ? `<button class="chip wrapc" data-a="art-open" data-page="${iud.art}">${icon('book', 18)} ${esc(articleTitle(iud.art))}</button>` : ''), born = pq || pub || self || iudHtml ? null : bornAsk(q, said.question), bornHtml = pq || pub || self ? '' : downSaid(q) ? ans(t('Ce que tu ressens compte'), t('Si les essais pèsent sur ton moral ou ton couple, tu peux en parler. Tu peux aussi faire une pause dans le suivi quand tu veux.')) : birthSaid(q) ? ans(t('Ton bébé est là ?'), t('Nacre passe à l\'après-accouchement : les saignements attendus, les signes à connaître et le carnet du bébé. Tu pourras corriger la date.'), `<button class="btn soft" data-a="m-born" style="margin-top:10px">${t('J\'ai accouché')}</button>`) : tellSaid(q) ? ans(t('Quand l\'annoncer ?'), t('C\'est toi qui choisis, quand et à qui. Beaucoup attendent la fin du 3e mois, mais rien n\'y oblige.') + (getLang() === 'fr' ? ' ' + t('Au travail, en France, tu n\'as pas à le dire avant de partir en congé maternité ; le dire plus tôt ouvre des droits, comme des absences pour les examens.') : '')) : !pq && !pub && !self && lateTaken(q) ? ans(t('Prise en retard'), t('Moins de 3 heures de retard : aucune pilule ne perd sa protection. Au-delà, cela dépend de la pilule. Quelques questions suffisent pour le savoir.'), go(t('Vérifier'), 'data-sheet="urgent" data-what="pill"')) : !born ? '' : born.ask ? ready(born.ask) : ans(born.title!, born.text!, born.link ? go(born.label!, born.link) : ''), prep0 = iudHtml ? iudHtml : !calm && ((grave && !(kn && kn.r.k.length >= 2 && SOS.test(kn.r.a))) || late || (/data-a="bp-say"/.test(care)) || /data-page="preghealth"/.test(care)) ? '' : afterLoss(ready(q, said.ask?.k === 'fertile' && S.state.profile.mode === 'conception' && !NOTWANT.test(plainQ(q))) || (threadsSaid(q) !== q ? ready(threadsSaid(q)) : ''), care), prep = bornHtml + (prep0 === bornHtml ? '' : prep0) /* la réponse habituelle reste toujours dessous */;
+    const reply = said.ask && !(said.ask.k === 'fertile' && checkSaid(q)) && !care && !iudHtml && !(said.ask.k === 'item' && S.state.profile.mode === 'pregnancy' && prep && answer(said.ask, q).includes(t('Rien de noté à ce sujet sur les 12 derniers mois.'))) ? answer(said.ask, q) : '';
     const more = !birthSaid(q) && !helped && !pub && (said.question || f1.trim().split(' ').length <= 3 || !!prep) && (!reply || said.ask?.k === 'item') ? found(said.words) : '';
     const already = known && !care && !reply && !prep && !more ? ans(t('C\'est déjà noté'), t('Rien à ajouter.')) : '';
     const mine = !care && !entry && !reply ? inNotes(q) : '';
@@ -502,7 +512,7 @@ sheetView('say', (sh) => {
     const mineRisk = said.question ? riskAsk(q) : '';
     // Un traitement noté dans la phrase : le cocher, ou quoi faire en cas d'oubli.
     const treated = !care && !pq && !rem && !self ? treatAsk(q, said.question) : '';
-    body = self ? self : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
+    body = self ? self : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || (downSaid(q) && !prep0 && !care) /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

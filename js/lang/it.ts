@@ -3692,5 +3692,13 @@ const d: Record<string, string> = {
   "Date donnée par ton suivi.": "Data data da chi ti segue.",
   "{n} contraction": "{n} contrazione",
   "{n} contractions": "{n} contrazioni",
+  "Projet bébé : les jours où les chances sont les plus élevées sont mieux placés, juste avant l'ovulation estimée.": "Progetto bebè: i giorni con più probabilità sono collocati meglio, appena prima dell'ovulazione stimata.",
+  "Test négatif : l'app dit ce qu'il vaut selon le jour où il est fait, et quand en parler.": "Test negativo: l'app dice quanto vale a seconda del giorno in cui è fatto, e quando parlarne.",
+  "Prends rendez-vous avec une sage-femme ou un ou une médecin.": "Prendi appuntamento con un'ostetrica o con un medico.",
+  "Saignement ou mal au ventre : demande un avis le jour même. S'ils sont forts, appelle le 15 ou le 112.": "Sanguinamento o mal di pancia: chiedi un parere il giorno stesso. Se sono forti, chiama il 112.",
+  "Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.": "Un test positivo sbaglia raramente. Prendi appuntamento con un'ostetrica o con un medico. Nel frattempo Nacre mette in pausa le previsioni.",
+  "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Fatto ben dopo la data attesa, di solito è giusto. Se le mestruazioni ancora non arrivano, parlane con un'ostetrica o con un medico: un ritardo ha molte altre cause.",
+  "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Fatto dopo la data attesa, è piuttosto affidabile. Se le mestruazioni non arrivano, rifanne uno tra qualche giorno.",
+  "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Le tue mestruazioni sono in ritardo di {n} giorni sull'intervallo previsto. Stress, viaggi, malattia, sport, cambi di peso: le cause possibili sono molte.",
 };
 export default d;

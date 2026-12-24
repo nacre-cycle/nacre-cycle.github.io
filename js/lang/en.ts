@@ -3692,5 +3692,13 @@ const d: Record<string, string> = {
   "Date donnée par ton suivi.": "Date given by your care team.",
   "{n} contraction": "{n} contraction",
   "{n} contractions": "{n} contractions",
+  "Projet bébé : les jours où les chances sont les plus élevées sont mieux placés, juste avant l'ovulation estimée.": "Trying for a baby: the days with the highest chances are better placed, just before the estimated ovulation.",
+  "Test négatif : l'app dit ce qu'il vaut selon le jour où il est fait, et quand en parler.": "Negative test: the app says how reliable it is depending on the day you took it, and when to talk to someone.",
+  "Prends rendez-vous avec une sage-femme ou un ou une médecin.": "Make an appointment with a midwife or a doctor.",
+  "Saignement ou mal au ventre : demande un avis le jour même. S'ils sont forts, appelle le 15 ou le 112.": "Bleeding or tummy pain: get advice the same day. If it's heavy or severe, call 999 (911 in the US, 112 in the EU).",
+  "Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.": "A positive test is rarely wrong. Make an appointment with a midwife or a doctor. Meanwhile, Nacre pauses its predictions.",
+  "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Taken well after the expected date, it's usually right. If your period still doesn't come, talk to a midwife or a doctor: a late period has many other causes.",
+  "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Taken after the expected date, it's fairly reliable. If your period doesn't come, take another one in a few days.",
+  "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Your period is {n} days past the predicted range. Stress, travel, illness, exercise, weight changes: there are many possible causes.",
 };
 export default d;

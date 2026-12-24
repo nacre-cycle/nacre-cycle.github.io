@@ -11,6 +11,17 @@ export const nextText = (a: Analysis) => (a.late === 0 && !a.inPeriod && a.next!
 
 /** Le moment où les règles deviennent vraisemblables : un quart de la fourchette, pas son tout premier jour (0.118). Le rappel et la notification partent de là. */
 export const likely = (a: Analysis) => addDays(a.next!.from, a.center ? Math.max(0, Math.round(diff(a.next!.from, a.center) / 2)) : 0);
+/** Probabilité de concevoir selon l'écart entre le rapport et l'ovulation, de 0 à 5 jours avant (Wilcox et coll., N Engl J Med 1995) : rien après l'ovulation, le mieux les deux jours d'avant et le jour même. */
+const DAYFEC = [0.33, 0.31, 0.27, 0.14, 0.16, 0.1];
+/** Projet bébé : ce jour-là par rapport au meilleur jour du cycle (0 à 1), en tenant compte de l'incertitude sur la date d'ovulation (0.129).
+ *  Avant, « élevées » se calait sur la fin de la fenêtre : la marge d'incertitude d'après l'ovulation passait pour les meilleurs jours. */
+export function conceptionShare(a: Pick<Analysis, 'ovulation'>, d: string): number {
+  const o = a.ovulation; if (!o) return 0;
+  const half = diff(o.from, o.to) / 2, mid = half, sd = Math.max(0.6, half * 0.55), ks = Array.from({ length: Math.round(2 * half) + 7 }, (_, i) => i - 3), w = ks.map((k) => Math.exp(-0.5 * ((k - mid) / sd) ** 2));
+  const at = (x: number) => ks.reduce((n, k, i) => n + (k - x >= 0 && k - x <= 5 ? w[i] * DAYFEC[k - x] : 0), 0);
+  let top = 0; for (let x = -8; x <= 2 * half + 3; x++) top = Math.max(top, at(x));
+  return top ? at(diff(o.from, d)) / top : 0;
+}
 /** « environ 6 chances sur 10 », sans fausse précision aux extrêmes. */
 export const odds = (p: number) => {
   const n = Math.round(p * 10);

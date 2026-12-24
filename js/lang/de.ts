@@ -3692,5 +3692,13 @@ const d: Record<string, string> = {
   "Date donnée par ton suivi.": "Datum aus deiner Betreuung.",
   "{n} contraction": "{n} Wehe",
   "{n} contractions": "{n} Wehen",
+  "Projet bébé : les jours où les chances sont les plus élevées sont mieux placés, juste avant l'ovulation estimée.": "Kinderwunsch: Die Tage mit den besten Chancen liegen jetzt richtig, kurz vor dem geschätzten Eisprung.",
+  "Test négatif : l'app dit ce qu'il vaut selon le jour où il est fait, et quand en parler.": "Negativer Test: Die App sagt, wie verlässlich er je nach Tag ist und wann du darüber sprechen solltest.",
+  "Prends rendez-vous avec une sage-femme ou un ou une médecin.": "Mach einen Termin bei einer Hebamme oder in einer Arztpraxis.",
+  "Saignement ou mal au ventre : demande un avis le jour même. S'ils sont forts, appelle le 15 ou le 112.": "Blutung oder Bauchschmerzen: Hol dir noch am selben Tag Rat. Wenn sie stark sind, ruf die 112 an.",
+  "Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.": "Ein positiver Test irrt sich selten. Mach einen Termin bei einer Hebamme oder in einer Arztpraxis. Bis dahin pausiert Nacre die Vorhersagen.",
+  "Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d'autres causes.": "Deutlich nach dem erwarteten Datum gemacht, stimmt er meistens. Wenn deine Periode immer noch nicht kommt, sprich mit einer Hebamme oder in einer Arztpraxis darüber: Eine Verspätung hat viele andere Ursachen.",
+  "Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.": "Nach dem erwarteten Datum gemacht, ist er recht zuverlässig. Wenn deine Periode nicht kommt, mach in ein paar Tagen noch einen.",
+  "Tes règles ont {n} jours de retard sur la fourchette prévue. Stress, voyage, maladie, sport, changement de poids : les causes possibles sont nombreuses.": "Deine Periode ist {n} Tage über den vorhergesagten Zeitraum hinaus. Stress, Reisen, Krankheit, Sport, Gewichtsveränderung: Es gibt viele mögliche Ursachen.",
 };
 export default d;

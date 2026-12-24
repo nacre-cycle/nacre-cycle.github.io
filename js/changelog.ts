@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.129', [
+    t('Projet bébé : les jours où les chances sont les plus élevées sont mieux placés, juste avant l\'ovulation estimée.'),
+    t('Test négatif : l\'app dit ce qu\'il vaut selon le jour où il est fait, et quand en parler.'),
+  ]],
   ['0.128', [
     t('Grossesse : le minuteur de contractions ne repart plus de zéro à minuit, et les mouvements des jours d\'avant restent visibles.'),
     t('Grossesse : le terme donné par ton suivi est gardé à part de tes dernières règles, et il est dans le calendrier.'),

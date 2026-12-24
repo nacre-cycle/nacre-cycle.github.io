@@ -51,5 +51,19 @@ export function lastRisk(s: State, a: Analysis): string | null {
 }
 /** Le test négatif noté ce jour-là vient-il assez tard pour rassurer ? */
 export const testLate = (s: State, a: Analysis, at: string) => { return risks(s, a).some((d) => testFrom(d) <= at); };
+/** Un test négatif noté ces 3 derniers jours, dit avec ce qu'il vaut (0.129) : `early` avant la date attendue des règles ; `late` après elle ; `again` : le deuxième après elle, ou une semaine de retard ; `sure` : plus de 3 semaines après le rapport noté. */
+export function negSaid(s: State, a: Analysis): 'early' | 'late' | 'again' | 'sure' | null {
+  if (a.kind !== 'normal' || a.inPeriod || a.ptest) return null;
+  const T = a.today, at = [0, 1, 2].map((n) => addDays(T, -n)).find((d) => s.days[d]?.ptest === 'neg'); if (!at) return null;
+  if ([0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg' && testLate(s, a, addDays(T, -n)))) return 'sure';
+  const due = a.next?.to; if (!due || at <= due) return 'early';
+  // Ovulation repérée tard dans ce cycle : le test est encore trop tôt, même « en retard » sur la date prévue.
+  const lh = Object.keys(s.days).filter((d) => d <= at && (!a.lastStart || d > a.lastStart) && s.days[d].lh === 'pos').sort().pop(), ovu = [a.ovuConfirmed, lh].filter((d): d is string => !!d).sort().pop();
+  if (ovu && diff(ovu, at) < 15) return 'early';
+  const before = Object.keys(s.days).some((d) => d > due && diff(d, at) >= 2 && d < at && s.days[d].ptest === 'neg');
+  return before || diff(due, at) >= 7 ? 'again' : 'late';
+}
+/** Un test négatif noté ces 3 derniers jours, après la date attendue : sa carte dit déjà quoi faire, « Retard » n'en propose pas un autre. */
+export const testedSince = (s: State, a: Analysis): boolean => { const n = negSaid(s, a); return !!n && n !== 'early'; };
 /** Un rapport de moins de trois semaines, que le test d'aujourd'hui ne couvre pas. */
 export const newerRisk = (s: State, a: Analysis): boolean => risks(s, a).some((d) => testFrom(d) > a.today);

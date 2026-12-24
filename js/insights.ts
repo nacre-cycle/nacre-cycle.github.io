@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { conceptionShare } from './chances.ts';
 import { pearl } from './glyphs.ts';
 import { emptyState } from './empty.ts';
 import { whenToAsk } from './ttc.ts';
@@ -216,7 +217,7 @@ export function chancesLine(s: State, a: Analysis): string {
   if (T > a.fertile.to || a.late > 0) return ''; // après la fenêtre, « chances faibles » se lit comme « pas enceinte »
   const d = s.days[T], y = s.days[addDays(T, -1)];
   let lvl = 0;
-  if (T >= a.fertile.from && T <= a.fertile.to) lvl = diff(T, a.fertile.to) <= 3 ? 2 : 1;
+  if (T >= a.fertile.from && T <= a.fertile.to) lvl = conceptionShare(a, T) >= 0.65 ? 2 : 1;
   if (a.lhPositive && T >= a.lhPositive && T <= (a.ovulation?.to ?? a.lhPositive)) lvl = 2;
   if (d?.mucus === 'eggwhite' || d?.mucus === 'watery' || y?.mucus === 'eggwhite') lvl = Math.max(lvl, d?.mucus === 'eggwhite' ? 2 : 1);
   if (a.ovuConfirmed && T > addDays(a.ovuConfirmed, 1)) lvl = 0;
@@ -234,7 +235,7 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   for (let i = 0; i < 30; i++) if (s.days[addDays(a.today, -i)]?.mood?.includes('dark')) { out.push({ title: t('Idées noires notées'), why: t('Tu n\'as pas à affronter ça sans aide. Des personnes formées répondent, sans juger.'), page: 'help', id: 'dark', urgent: true }); break; }
   // Essais qui durent : dit ici comme dans « Mes essais ».
   if (s.profile.mode === 'conception' && !a.ptest && whenToAsk(s, a.today) === 'now') out.push({ title: t('C\'est le bon moment pour demander un bilan'), why: t('Rien ne dit qu\'il y a un problème. Un bilan pour les deux partenaires permet de comprendre et de ne pas perdre de temps.'), page: 'fertilitycheck', id: 'ttc' });
-  if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
+  if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: s.profile.mode === 'conception' ? t('Prends rendez-vous avec une sage-femme ou un ou une médecin.') + ' ' + t('Saignement ou mal au ventre : demande un avis le jour même. S\'ils sont forts, appelle le 15 ou le 112.') : t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
   // Ce que l'accueil signale est toujours repris ici, même la première fois.
   const home = () => {
     for (const [id, page] of [['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {

@@ -20,7 +20,7 @@ import { homeOrder } from './home.ts';
 import { sayBar } from './ask.ts';
 import { likely, nextText, signalLine, weekChances } from './chances.ts';
 import { fineBtn, quietCard } from './fineday.ts';
-import { newerRisk, testLate, testRisk, urgentRisk } from './risk.ts';
+import { newerRisk, testRisk, urgentRisk, negSaid } from './risk.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
 import * as store from './store.ts';
@@ -168,9 +168,9 @@ function nextCard() {
     const c = S.state.profile.contra, age = getAge(S.state, T);
     const extra = c === 'copper' || c === 'hiud' ? t('Tu as un stérilet : appelle aujourd\'hui une sage-femme ou un ou une médecin, même sans douleur. Il faut vérifier où se trouve la grossesse.')
       : HORMONAL.includes(c) ? t('Tu prends une contraception hormonale : demande vite à une sage-femme, à un ou une médecin ou en pharmacie s\'il faut l\'arrêter. L\'avoir prise en début de grossesse n\'est pas connu pour nuire.') : '';
-    return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${a.lossAt && diff(a.lossAt, T) <= 42 ? `<p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>` : ''}${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
+    return `<section class="card glass"><p class="eyebrow">${t('Test de grossesse')}</p><h3>${t('Ton test est positif')}</h3>${a.lossAt && diff(a.lossAt, T) <= 42 ? `<p><b>${t('Après une fin de grossesse récente, il peut rester positif quelques semaines : appelle l\'équipe qui te suit pour savoir quoi faire.')}</b></p>` : ''}${extra ? `<p><b>${extra}</b></p>` : ''}<p class="muted">${S.state.profile.mode === 'conception' ? t('Un test positif se trompe rarement. Prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.') + ' <b>' + t('Saignement ou mal au ventre : demande un avis le jour même. S\'ils sont forts, appelle le 15 ou le 112.') + '</b>' : t('Un test positif se trompe rarement. Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin. En attendant, Nacre met ses prévisions en pause.')}${age !== null && age < 18 ? ' ' + t('C\'est confidentiel, même avant 18 ans.') : ''}</p>
       <button class="btn soft" data-a="m-set" data-v="pregnancy">${t('Passer en mode grossesse')}</button>
-      <div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="art-open" data-page="earlypreg">${t('Les premiers signes')}</button><button class="link" data-a="art-open" data-page="ivg">${t('L\'IVG en France')}</button><button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
+      <div class="row between" style="margin-top:10px;flex-wrap:wrap"><button class="link" data-a="art-open" data-page="earlypreg">${t('Les premiers signes')}</button>${S.state.profile.mode === 'conception' ? `<button class="link" data-a="art-open" data-page="preghealth">${t('Petits maux de grossesse')}</button>` : `<button class="link" data-a="art-open" data-page="ivg">${t('L\'IVG en France')}</button>`}<button class="link" style="color:var(--ink2)" data-a="ptest-off">${t('Ne plus tenir compte de ce test')}</button></div></section>`;
   }
   // Périménopause : au-delà de 60 jours, un « retard de 160 jours » n'aurait aucun sens.
   if (periFirst()) return periCard();
@@ -323,7 +323,11 @@ function remindersHtml() {
     if (T >= addDays(at, -s.settings.remind.periodDays) && T <= (a.center && a.center > at ? a.center : at)) out += `<section class="card glass alert info"><b>${t('Petit rappel')}</b><p class="small" style="margin:4px 0 8px">${t('Tes règles pourraient commencer ces jours-ci, sans doute vers le {d}.', { d: fmtDM(a.center || at) })}</p>${kitCard(a.next.from)}</section>`;
   }
   // Test négatif noté ces 3 derniers jours, règles toujours pas là : quoi faire ensuite.
-  if (a.kind === 'normal' && !a.inPeriod && [0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg') && !a.ptest) out += `<section class="card glass alert info"><b>${t('Test négatif noté')}</b><p class="small" style="margin:4px 0 0">${[0, 1, 2].some((n) => s.days[addDays(T, -n)]?.ptest === 'neg' && testLate(s, a, addDays(T, -n))) ? t('Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.') + (newerRisk(s, a) ? ' ' + t('Il ne dit rien des rapports plus récents.') : '') : t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}</p></section>`;
+  const neg = negSaid(s, a);
+  if (neg) out += `<section class="card glass alert info"><b>${t('Test négatif noté')}</b><p class="small" style="margin:4px 0 0">${neg === 'sure' ? t('Fait plus de 3 semaines après le rapport noté, il est fiable. Si tes règles ne viennent toujours pas, parles-en à un ou une médecin, ou à une sage-femme.')
+    : neg === 'again' ? t('Fait bien après la date attendue, il est le plus souvent juste. Si tes règles ne viennent toujours pas, parles-en à une sage-femme ou à un ou une médecin : un retard a beaucoup d\'autres causes.')
+      : neg === 'late' ? t('Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.')
+        : t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}${neg !== 'early' && newerRisk(s, a) ? ' ' + t('Il ne dit rien des rapports plus récents.') : ''}</p></section>`;
   out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
@@ -399,7 +403,7 @@ function hardDayCard() {
 /** En un appui, ce qui compte dans la situation : rapports et test d'ovulation en essayant d'avoir un bébé, bouffées de chaleur en périménopause. */
 function modeChips(d: Day): string {
   const m = S.state.profile.mode, c = (f: string, v: string, label: string, on: boolean) => `<button class="chip" data-a="q-one" data-f="${f}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
-  if (m === 'conception') return `<p class="qlab">${icon('heart', 15)}${t('Mes essais')}</p><div class="chips">${S.state.settings.show.sex ? c('sex', 'unprotected', t('Rapport|sexe'), d.sex === 'unprotected' || d.sex === 'protected') : ''}${c('lh', 'pos', t('Test d\'ovulation positif'), d.lh === 'pos')}${c('lh', 'neg', t('Négatif'), d.lh === 'neg')}</div>`;
+  if (m === 'conception') return S.a.ptest ? '' : `<p class="qlab">${icon('heart', 15)}${t('Mes essais')}</p>${S.state.settings.show.sex ? `<div class="chips">${c('sex', 'unprotected', t('Rapport|sexe'), d.sex === 'unprotected' || d.sex === 'protected')}</div>` : ''}<p class="small" style="margin:8px 0 6px">${t('Test d\'ovulation')}</p><div class="chips">${c('lh', 'pos', t('Positif'), d.lh === 'pos')}${c('lh', 'neg', t('Négatif'), d.lh === 'neg')}</div>`;
   if (m === 'perimenopause') return `<p class="qlab">${icon('temp', 15)}${t('Bouffées de chaleur')}</p><div class="chips">${([[0, t('Aucune')], [1, '1'], [3, t('2 à 4')], [5, t('5 ou plus')]] as [number, string][]).map(([n, l]) => c('hot', String(n), l, d.hot === n)).join('')}</div>`;
   return '';
 }
