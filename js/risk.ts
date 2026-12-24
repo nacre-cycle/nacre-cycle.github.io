@@ -14,7 +14,9 @@ const open = (s: State, a: Analysis): boolean => {
  *  la pilule commencée aujourd'hui ne couvre pas le rapport d'hier. Une pose ou une plaquette plus ancienne que lui le couvre toujours. On ne déduit rien d'autre : l'app ne sait pas depuis quand une méthode est prise. */
 function covered(s: State, d: string): boolean {
   const p = s.profile, known = !!s.settings.riskOpen && d <= s.settings.riskOpen && !(s.settings.riskFrom && d < s.settings.riskFrom); if (p.contraStop && d < p.contraStop && !known) return true;
+  { const x = (p.before || []).at(-1); if (x?.m === 'injection' && x.last && x.w && d >= x.last && d < addDays(x.last, x.w * 7) && !known) return true; } // la dernière injection protège jusqu'à la fin de son intervalle
   if (['none', 'condom', 'other_nh'].includes(p.contra)) return false;
+  { const from = [p.contraFrom, p.contraDate, p.packStart, p.packPrev].filter((x): x is string => !!x).sort()[0]; if (p.contraStop && d >= p.contraStop && from && d < from) return false; } // pilule arrêtée le 20, stérilet choisi le 31 (0.143)
   // Un comprimé oublié et noté, dans les 7 jours d'avant ou les 5 jours d'après : la protection de ce rapport n'est plus sûre.
   if (p.contra === 'pill' && Array.from({ length: 13 }, (_, i) => i - 7).some((i) => s.days[addDays(d, i)]?.pill === 'missed')) return false;
   // Anneau ou patch posé en retard : « préservatif pendant 7 jours », dit l'app. Un rapport noté non protégé ces jours-là n'est pas couvert (0.132).

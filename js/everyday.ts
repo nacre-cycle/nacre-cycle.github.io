@@ -7,9 +7,10 @@ import { getAge } from './cycles.ts';
 import { getLang } from './i18n.ts';
 import { plainQ } from './answers.ts';
 import { noBleedNow } from './iud.ts';
+import { newTreat, quitPill } from './pillsay.ts';
 
 type L = Record<string, string>;
-export type EveryId = 'method' | 'sti' | 'injNext' | 'injLate' | 'injDone' | 'injBack' | 'parent' | 'leak' | 'med' | 'hide' | 'pairTest' | 'pairTalk' | 'stop' | 'dry' | 'sexlog' | 'code' | 'lostcode' | 'hello' | 'thanks' | 'free' | 'past' | 'folic' | 'move' | 'sperm' | 'alcohol' | 'known' | 'browser' | 'language' | 'dark' | 'share';
+export type EveryId = 'method' | 'sti' | 'injNext' | 'injLate' | 'injDone' | 'injBack' | 'parent' | 'leak' | 'med' | 'hide' | 'pairTest' | 'pairTalk' | 'stop' | 'dry' | 'sexlog' | 'code' | 'lostcode' | 'hello' | 'thanks' | 'free' | 'past' | 'folic' | 'move' | 'sperm' | 'alcohol' | 'known' | 'browser' | 'language' | 'dark' | 'share' | 'quitpill' | 'newtreat';
 const has = (r: string) => new RegExp(`(?<![a-z])(?:${r})(?![a-z])`);
 const mode = () => S.state.profile.mode, age = () => getAge(S.state, today()), calmTime = () => mode() !== 'pregnancy' && !S.a.ptest;
 const METHOD = has('implants?|limplant|sterilets?|diu|pilules?|patch|anneau|piqures?|injections?|contraception|coil|iud|pill|ring|shot|jab|birth control|implante|pildora|parche|anillo|inyeccion|anticoncepti\\w*|pilula|adesivo|anel|injecao|contracep\\w*|implantat|spirale|pille|pflaster|spritze|verhutung|impianto|pillola|cerotto|anello|iniezione|contraccezione'), INJ = has('piqures?|injections?|shot|jab|depo|inyeccion|injecao|spritze|iniezione|puntura');
@@ -106,6 +107,8 @@ const only = (f: string, l: L) => { const ok = new Set((l[getLang()] || l.fr).sp
 export function everySaid(q: string): EveryId | null {
   const f = plainQ(q).replace(/(?<![a-z])birth control(?![a-z])/g, 'contraception'), asked = /[?¿]/.test(q); if (!f.trim()) return null;
   if (moveSaid(f)) return 'move';
+  if (!asked && quitPill(q)) return 'quitpill';
+  if (!asked && newTreat(q)) return 'newtreat';
   if (noBleedNow() && calmTime() && drySaid(f)) return 'dry';
   const one = f.trim().split(' ').length < 2; return TABLE.find((e) => (!one || ['hello', 'thanks'].includes(e.id)) && (!e.on || e.on()) && e.need.every((r) => r.test(f)) && !e.no?.test(f) && !(e.q === false && asked) && (!e.ok || e.ok(f)) && only(f, e.words))?.id || null;
 }

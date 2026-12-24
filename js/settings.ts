@@ -313,11 +313,19 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
   const estro = !['pill', 'ring', 'patch'].includes(c) || age < 0 ? '' : gone ? (age < 42 ? `<section class="card glass alert info" style="margin-top:12px"><p class="small" style="margin:0">${t('Après un accouchement, les contraceptions avec œstrogènes (certaines pilules, l\'anneau, le patch) attendent en général 6 semaines. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.')}</p></section>` : '') : age < 42 || (q!.breastfeeding && age < 183) ? `<section class="card glass alert info" style="margin-top:12px"><b>${t('Après une naissance')}</b><p class="small" style="margin:4px 0 0">${c === 'pill' ? t('Les pilules avec œstrogènes attendent en général 6 semaines, et 6 mois si tu allaites. Celles sans œstrogènes conviennent souvent plus tôt. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.') : t('L\'anneau et le patch contiennent des œstrogènes : en général, ils attendent 6 semaines, et 6 mois si tu allaites. Vérifie avec ta sage-femme ou ton médecin.')}</p></section>` : '';
   return `<div class="chips" style="margin-top:12px">${CONTRAS.map((k) => `<button class="chip" data-a="${prefix}-set" data-v="${k}" aria-pressed="${c === k}">${contraLabel(k)}</button>`).join('')}</div>${c === 'patch' && ((getAge(S.state, today()) ?? (S.ob.draft.birthYear ? Number(today().slice(0, 4)) - Number(S.ob.draft.birthYear) : 0)) >= 40 || S.state?.profile.mode === 'perimenopause' || S.ob.draft.mode === 'perimenopause') ? `<section class="card glass alert info" style="margin-top:12px"><p class="small" style="margin:0">${t('Patch de la ménopause ? Ce n\'est pas une contraception : choisis « Aucune », et ajoute-le dans « Mes traitements ».')}</p></section>` : ''}${estro}${reg}${dates}`;
 }
+/** La dernière méthode hormonale quittée, et sa ligne dans l'historique : la date se corrige aux deux endroits (0.143). */
+const stopLog = (p: any) => { const x = (p.before || []).at(-1); return p.contraStop && !HORMONAL.includes(p.contra) && x && x.m === p.contraPrev && x.to === p.contraStop && diff(p.contraStop, today()) <= 365 ? x : null; };
+const stopMin = (x: any): string => [addDays(today(), -365), x.from ? addDays(x.from, 1) : '', x.last || ''].sort().pop()!; // ni avant son début, ni avant la dernière injection ou la pose
+function stopField(p: any): string { const x = stopLog(p); return x ? `<label class="lab" for="ct-stop">${t('Date d\'arrêt : {m}', { m: contraLabel(x.m) })}</label><input class="field" type="date" id="ct-stop" min="${stopMin(x)}" max="${today()}" value="${x.to}" data-in="ct-stop" data-on="change">` : ''; }
+onInput('ct-stop', (el) => {
+  const v = (el as HTMLInputElement).value, x = stopLog(S.state.profile); if (!x || v < stopMin(x) || v > today()) return render();
+  commit((s) => { const q = s.profile as any, y = stopLog(q), old = q.contraStop; y.to = v; q.contraStop = v; if (q.contra === 'none') for (const k of ['contraFrom', 'contraSince']) if (q[k] === old) q[k] = v; });
+});
 sheetView('contra', () => {
   const p = S.state.profile;
   return `<h2>${t('Contraception')}</h2><p class="muted">${['hiud', 'implant', 'injection'].includes(p.contra) ? t('Avec cette contraception, les saignements peuvent être irréguliers ou s\'arrêter : Nacre n\'estime ni règles ni ovulation.') : t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
   ${healthCards(['contra', 'epi'])}${contraBody('ct', p.contra, p.regimen, p.regimen === 'cont' && p.contra !== 'pill' ? p.packStart : packNow(p, today()))}
-  ${stockBlock()}
+  ${stockBlock()}${stopField(p)}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 /* Stock de plaquettes (0.65) : pilule prise avec une pause, plaquette actuelle connue. */
@@ -341,7 +349,8 @@ on('ct-stock', (el) => commit((s) => {
 /** Dates propres à chaque méthode (plaquette, pose, injection), gardées le temps de la session : changer par erreur puis revenir ne perd rien. */
 const kept: Record<string, Record<string, unknown>> = {}; // valable le jour même seulement
 const METHOD_KEYS = ['packStart', 'pillStock', 'contraDate', 'injs', 'contraYears', 'injWeeks', 'packPrev', 'contraStop', 'contraFrom'] as const;
-onLock(() => { for (const k in kept) delete kept[k]; });
+let stopWas: { v: string; m: string; on: string } | null = null; // un arrêt effacé par une méthode hormonale essayée le jour même
+onLock(() => { for (const k in kept) delete kept[k]; stopWas = null; });
 on('ct-set', (el) => commit((s) => {
   const prev = s.profile.contra;
   const next = el.dataset.v as Contra;
@@ -351,7 +360,7 @@ on('ct-set', (el) => commit((s) => {
   if (q.contraSince && HORMONAL.includes(prev) && HORMONAL.includes(next)) q.contraSince = hormoSince(q); // même période : son vrai début reste connu
   // La méthode quittée reste connue du rapport (0.135). Choisie hier ou aujourd'hui : simple erreur, rien à garder.
   const since = q.contraFrom ?? q.contraSince, from = methodFrom(q), log = q.before || []; let back: any = null;
-  if (log.length && log[log.length - 1].to === today() && log[log.length - 1].m === next) back = log.pop(); else if (prev !== 'none' && (!since || diff(since, today()) > 1)) log.push({ m: prev, to: today(), ...(from ? { from } : {}), ...(q.contraDate ? { last: q.contraDate } : {}), ...(q.contraFrom ? { cf: q.contraFrom } : {}), ...(q.contraSince ? { cs: q.contraSince } : {}) });
+  if (log.length && (log[log.length - 1].on || log[log.length - 1].to) === today() && log[log.length - 1].m === next) back = log.pop(); else if (prev !== 'none' && (!since || diff(since, today()) > 1)) log.push({ m: prev, to: today(), on: today(), ...(from ? { from } : {}), ...(q.contraDate ? { last: q.contraDate } : {}), ...(prev === 'injection' && (q.injWeeks || getLang() !== 'pt') ? { w: q.injWeeks || 12 } : {}), ...(q.contraFrom ? { cf: q.contraFrom } : {}), ...(q.contraSince ? { cs: q.contraSince } : {}) });
   if (log.length) q.before = log.slice(-6); else delete q.before;
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, regimen: q.regimen, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
@@ -359,11 +368,12 @@ on('ct-set', (el) => commit((s) => {
   // Première méthode hormonale : sert à savoir dans quels cycles l'ovulation a un sens. Choisie puis retirée aussitôt : simple erreur.
   if (HORMONAL.includes(next)) { if (!HORMONAL.includes(prev) && !q.hormoFrom && !q.contraPrev && !q.contraStop) q.hormoFrom = today(); }
   else if (q.hormoFrom && !q.contraStop && diff(q.hormoFrom, today()) <= 1) delete q.hormoFrom;
-  if (HORMONAL.includes(next)) delete s.profile.contraStop;
+  if (HORMONAL.includes(next)) { if (q.contraStop) stopWas = { v: q.contraStop, m: q.contraPrev, on: today() }; delete s.profile.contraStop; }
+  if (HORMONAL.includes(prev) && !HORMONAL.includes(next) && !q.contraStop && stopWas?.on === today()) { q.contraStop = stopWas.v; q.contraPrev = stopWas.m; }
   s.profile.contra = next;
   q.contraFrom = today();
   if (!(HORMONAL.includes(prev) && HORMONAL.includes(next))) q.contraSince = today(); // d'une méthode hormonale à une autre : la même période
-  if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
+  if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (k === 'contraStop' && q.contraStop) continue; else if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
   if (back && !q.contraDate && back.last) q.contraDate = back.last; // revenue le jour même, après un verrouillage
   if (back) { if (back.cf) q.contraFrom = back.cf; else delete q.contraFrom; if (back.cs) q.contraSince = back.cs; else delete q.contraSince; }
   if (kept[next]?.on === today() && kept[next].regimen) q.regimen = kept[next].regimen;

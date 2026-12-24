@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.143', [
+    t('Contraception arrêtée : la date d\'arrêt se corrige, dans « Contraception ».'),
+    t('« Dis-le » : un saignement sous pilule, une pilule arrêtée ou un nouveau traitement reçoivent une réponse utile.'),
+  ]],
   ['0.142', [
     t('Traitements : un autre nom ou une autre dose ne réécrit plus le passé, Nacre demande si c\'est une correction ou un nouveau traitement.'),
     t('« Dis-le » : une jambe gonflée ou un mollet douloureux reçoit le bon conseil.'),

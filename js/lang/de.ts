@@ -3896,5 +3896,9 @@ const d: Record<string, string> = {
   "Choisis une date après le début de l'ancien.": "Wähle ein Datum nach dem Beginn des alten.",
   "Appelle ta maternité aujourd'hui : pendant une grossesse, une jambe gonflée, rouge ou douloureuse d'un seul côté peut être un caillot.": "Ruf heute deine Geburtsklinik an: In der Schwangerschaft kann ein nur auf einer Seite geschwollenes, rotes oder schmerzendes Bein ein Blutgerinnsel sein.",
   "Enregistrer le changement": "Änderung speichern",
+  "Mettre à jour ma contraception": "Meine Verhütung aktualisieren",
+  "Contraception arrêtée : la date d'arrêt se corrige, dans « Contraception ».": "Verhütung abgesetzt: Das Datum lässt sich unter „Verhütung“ korrigieren.",
+  "« Dis-le » : un saignement sous pilule, une pilule arrêtée ou un nouveau traitement reçoivent une réponse utile.": "„Sag es Nacre“: Blutungen unter der Pille, eine abgesetzte Pille oder ein neues Medikament bekommen eine nützliche Antwort.",
+  "Date d'arrêt : {m}": "Abgesetzt am: {m}",
 };
 export default d;
