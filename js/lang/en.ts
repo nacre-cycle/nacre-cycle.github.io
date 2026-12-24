@@ -3791,5 +3791,15 @@ const d: Record<string, string> = {
   "Import : Nacre ouvre directement les ZIP protégés par un mot de passe, comme ceux de Clue, et l'export d'Apple Santé en français.": "Import: Nacre opens password-protected ZIP files directly, like Clue's, and Apple Health exports in any language.",
   "Import : Nacre dit ce qu'elle reprend, ce qu'elle laisse de côté et ce qu'elle a dû supposer.": "Import: Nacre tells you what it brings in, what it leaves out and what it had to assume.",
   "Trouvé : {p}.": "Found: {p}.",
+  "Rapport de consultation : la contraception d'avant reste écrite, et les saignements sont rangés par méthode.": "Appointment report: your previous contraception stays listed, and bleeding is grouped by method.",
+  "Un saignement long sous implant, stérilet hormonal ou injection a maintenant ses propres mots, sans parler de règles.": "Long bleeding with an implant, hormonal coil or injection now has its own wording, without calling it a period.",
+  "Avant : {m}, du {a} au {d}.": "Before: {m}, from {a} to {d}.",
+  "Avant : {m}, jusqu'au {d}.": "Before: {m}, until {d}.",
+  "Dernière injection le {d}.": "Last injection on {d}.",
+  "Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?": "My bleeding lasts a long time on my contraception: should anything be checked, and what can be done?",
+  "Tes {n} derniers saignements ont duré plus de 7 jours. C'est possible avec ta contraception. Parles-en quand même : on peut vérifier la cause, et il existe des solutions.": "Your last {n} bleeds lasted more than 7 days. This can happen on your contraception. Mention it anyway: the cause can be checked, and there are solutions.",
+  "Ton dernier saignement a duré {n} jours. C'est possible avec ta contraception. Parles-en s'il te gêne, s'il se répète, si le flux est abondant, si tu as mal ou si tu saignes après un rapport.": "Your last bleed lasted {n} days. This can happen on your contraception. Mention it if it bothers you, if it happens again, if the flow is heavy, if it hurts or if you bleed after sex.",
+  "Saignement long": "Long bleeding",
+  "Plus de 7 jours pour {n} de tes {m} derniers saignements.": "More than 7 days for {n} of your last {m} bleeds.",
 };
 export default d;

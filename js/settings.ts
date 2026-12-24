@@ -1,6 +1,6 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
 import { holeLink } from './extras.ts';
-import { injList, putInj } from './when.ts';
+import { injList, methodFrom, putInj } from './when.ts';
 import { keepRisk } from './risk.ts';
 import { installed } from './install.ts';
 import { condName, conds, healthCards } from './health.ts';
@@ -339,6 +339,10 @@ on('ct-set', (el) => commit((s) => {
   // Les dates de l'ancienne méthode ne valent pas pour la nouvelle (une pose de stérilet n'est pas une date d'injection).
   const q = s.profile as any; keepRisk(s, S.a);
   if (q.contraSince && HORMONAL.includes(prev) && HORMONAL.includes(next)) q.contraSince = hormoSince(q); // même période : son vrai début reste connu
+  // La méthode quittée reste connue du rapport (0.135). Choisie hier ou aujourd'hui : simple erreur, rien à garder.
+  const since = q.contraFrom ?? q.contraSince, from = methodFrom(q), log = q.before || []; let back: any = null;
+  if (log.length && log[log.length - 1].to === today() && log[log.length - 1].m === next) back = log.pop(); else if (prev !== 'none' && (!since || diff(since, today()) > 1)) log.push({ m: prev, to: today(), ...(from ? { from } : {}), ...(q.contraDate ? { last: q.contraDate } : {}), ...(q.contraFrom ? { cf: q.contraFrom } : {}), ...(q.contraSince ? { cs: q.contraSince } : {}) });
+  if (log.length) q.before = log.slice(-6); else delete q.before;
   kept[prev] = { ...Object.fromEntries(METHOD_KEYS.map((k) => [k, q[k]])), contraFrom: q.contraFrom ?? q.contraSince, regimen: q.regimen, on: today() };
   for (const k of METHOD_KEYS) if (k !== 'contraStop') delete q[k];
   if (HORMONAL.includes(prev) && !HORMONAL.includes(next)) { if (!q.contraSince || diff(q.contraSince, today()) > 1) { s.profile.contraStop = today(); s.profile.contraPrev = prev; if (q.contraSince) q.hormoStart = q.contraSince; else delete q.hormoStart; } } // choisie hier ou aujourd'hui : simple erreur
@@ -350,6 +354,8 @@ on('ct-set', (el) => commit((s) => {
   q.contraFrom = today();
   if (!(HORMONAL.includes(prev) && HORMONAL.includes(next))) q.contraSince = today(); // d'une méthode hormonale à une autre : la même période
   if (kept[next]?.on === today()) for (const k of METHOD_KEYS) if (kept[next][k] !== undefined) q[k] = kept[next][k]; else if (k === 'contraStop') delete q[k];
+  if (back && !q.contraDate && back.last) q.contraDate = back.last; // revenue le jour même, après un verrouillage
+  if (back) { if (back.cf) q.contraFrom = back.cf; else delete q.contraFrom; if (back.cs) q.contraSince = back.cs; else delete q.contraSince; }
   if (kept[next]?.on === today() && kept[next].regimen) q.regimen = kept[next].regimen;
   if (['pill', 'ring', 'patch'].includes(next) && (!s.profile.regimen || (next !== 'pill' && s.profile.regimen === '24_4'))) s.profile.regimen = '21_7'; // l'anneau et le patch n'ont pas de rythme 24/4
 }));

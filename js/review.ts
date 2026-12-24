@@ -114,6 +114,7 @@ export function suggestedQuestions(): string[] {
     if (f.id === 'A14') return t('Je n\'ai pas saigné pendant ma pause, après un oubli : que faut-il vérifier ?');
     if (f.id === 'A6') return t('Mes règles ont du retard : que faut-il vérifier ?');
     if (f.id === 'A3') return t('Mes cycles sont irréguliers : faut-il chercher une cause ?');
+    if (f.title === t('Saignement long')) return t('Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?');
     switch (f.page) {
       case 'endometriosis': if (hasCond('endo', 'adeno')) return healthQuestion('endo', 'adeno'); return t('J\'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?');
       case 'pain': if (hasCond('endo', 'adeno', 'fibroid')) return healthQuestion('endo', 'adeno', 'fibroid'); return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');

@@ -3791,5 +3791,15 @@ const d: Record<string, string> = {
   "Import : Nacre ouvre directement les ZIP protégés par un mot de passe, comme ceux de Clue, et l'export d'Apple Santé en français.": "Import: Nacre öffnet ZIP-Dateien mit Passwort direkt, etwa aus Clue, und den Export aus Apple Health auf Deutsch.",
   "Import : Nacre dit ce qu'elle reprend, ce qu'elle laisse de côté et ce qu'elle a dû supposer.": "Import: Nacre sagt, was übernommen wird, was wegbleibt und was angenommen werden musste.",
   "Trouvé : {p}.": "Gefunden: {p}.",
+  "Rapport de consultation : la contraception d'avant reste écrite, et les saignements sont rangés par méthode.": "Bericht für den Arzttermin: Die frühere Verhütung bleibt aufgeführt, und Blutungen sind nach Methode geordnet.",
+  "Un saignement long sous implant, stérilet hormonal ou injection a maintenant ses propres mots, sans parler de règles.": "Eine lange Blutung mit Implantat, Hormonspirale oder Spritze hat jetzt eigene Worte, ohne von Periode zu sprechen.",
+  "Avant : {m}, du {a} au {d}.": "Davor: {m}, vom {a} bis {d}.",
+  "Avant : {m}, jusqu'au {d}.": "Davor: {m}, bis {d}.",
+  "Dernière injection le {d}.": "Letzte Spritze am {d}.",
+  "Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?": "Meine Blutungen dauern mit meiner Verhütung lange: Sollte etwas untersucht werden, und was kann man tun?",
+  "Tes {n} derniers saignements ont duré plus de 7 jours. C'est possible avec ta contraception. Parles-en quand même : on peut vérifier la cause, et il existe des solutions.": "Deine letzten {n} Blutungen dauerten mehr als 7 Tage. Das kann mit deiner Verhütung vorkommen. Sprich es trotzdem an: Die Ursache lässt sich abklären, und es gibt Lösungen.",
+  "Ton dernier saignement a duré {n} jours. C'est possible avec ta contraception. Parles-en s'il te gêne, s'il se répète, si le flux est abondant, si tu as mal ou si tu saignes après un rapport.": "Deine letzte Blutung dauerte {n} Tage. Das kann mit deiner Verhütung vorkommen. Sprich es an, wenn sie dich stört, sich wiederholt, stark ist, wenn du Schmerzen hast oder nach dem Sex blutest.",
+  "Saignement long": "Lange Blutung",
+  "Plus de 7 jours pour {n} de tes {m} derniers saignements.": "Mehr als 7 Tage bei {n} deiner letzten {m} Blutungen.",
 };
 export default d;

@@ -4,9 +4,10 @@ import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
 import { lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
 import { bleedDays, bleeds } from './bleeds.ts';
+import { methodSpans } from './when.ts';
 import { fmtMY, fmtShort, t, tn, colon } from './i18n.ts';
 import { contraLabel, flowLabel, painLabel } from './labels.ts';
-import { HORMONAL, type State } from './model.ts';
+import { HORMONAL, type Contra, type State } from './model.ts';
 import { periodScore } from './flow.ts';
 
 const FL = ['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const;
@@ -46,11 +47,17 @@ function lochia(s: State, T: string): { rest: State; line: string } {
   const days: State['days'] = { ...s.days }; for (const d of ds) { days[d] = { ...days[d] }; delete days[d].flow; }
   return { rest: { ...s, days }, line: `<h2>${t('Après l\'accouchement')}</h2><p>${t('Saignements notés du {a} au {b}.', { a: fmtShort(ds[0]), b: fmtShort(ds[ds.length - 1]) })} ${tn(ds.length, '{n} jour.', '{n} jours.')} ${t('Ils ne sont pas comptés ci-dessous.')}</p><ul>${bleeds(s, b, ds[ds.length - 1]).map((r) => `<li>${fmtShort(r.start)}${r.len > 1 ? ' – ' + fmtShort(r.end) : ''}${colon()} ${flowLabel(FL[maxFlow(s, r)])}</li>`).join('')}</ul>` }; // chaque épisode et son flux le plus fort : une reprise abondante doit se voir
 }
+/** Les saignements, coupés aux jours où la méthode a changé. Sans changement : une seule liste, sans titre. */
+function byMethod(s: State, xs: Period[]): { name: string; xs: Period[] }[] {
+  const sp = methodSpans(s.profile), who = (d: string) => { for (let i = sp.length - 1; i >= 0; i--) { const x = sp[i]; if (x.to && d >= x.to) return t('Avant'); /* entre deux méthodes */ if (!x.from ? !(sp[i - 1]?.to && d < sp[i - 1].to!) : d >= x.from) return contraLabel(x.m as Contra); } return t('Avant'); };
+  const out: { name: string; xs: Period[] }[] = []; for (const r of xs) { const name = who(r.start), g = out[out.length - 1]; if (g && g.name === name) g.xs.push(r); else out.push({ name, xs: [r] }); }
+  return out.length > 1 || (out[0] && out[0].name !== contraLabel(s.profile.contra)) ? out : out.map((g) => ({ ...g, name: '' }));
+}
 /** Contraception sans cycle depuis longtemps : le rapport liste des saignements, pas des cycles. */
 export const noCycle = (a: Analysis) => a.kind === 'suppressed';
 export function bleedList(s: State, b: Analysis, syms: (from: string, to: string) => string = () => ''): string {
-  const T = b.today, lo = lochia(s, T), all = bleeds(lo.rest, addDays(T, -364), T), xs = all.slice(0, 20), n = bleedDays(lo.rest, T), about = (r: Period) => guessed(s, r), more = (r: Period) => { const a0 = addDays(r.start, -1), y = syms(a0, r.end); return (painTold(s.days, a0, r.end) ? ` · ${t('Douleur max')}${colon()} ${painLabel(maxPain(s, a0, r.end)).toLowerCase()}` : '') + (y ? ` · ${esc(y)}` : ''); }, often = syms(addDays(T, -90), T);
-  return `${lo.line}<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `<ul>${xs.map((r) => `<li>${about(r) ? '~ ' : ''}${fmtShort(r.start)}${r.len > 1 && !about(r) ? ' – ' + fmtShort(r.end) : ''}${about(r) ? '' : colon() + ' ' + flowLabel(FL[maxFlow(s, r)])}${more(r)}</li>`).join('')}</ul>${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
+  const T = b.today, lo = lochia(s, T), all = bleeds(lo.rest, addDays(T, -364), T), xs = all.slice(0, 20), n = bleedDays(lo.rest, T), about = (r: Period) => guessed(s, r), more = (r: Period) => { const a0 = addDays(r.start, -1), y = syms(a0, r.end); return (painTold(s.days, a0, r.end) ? ` · ${t('Douleur max')}${colon()} ${painLabel(maxPain(s, a0, r.end)).toLowerCase()}` : '') + (y ? ` · ${esc(y)}` : ''); }, often = syms(addDays(T, -90), T), row = (r: Period) => `<li>${about(r) ? '~ ' : ''}${fmtShort(r.start)}${r.len > 1 && !about(r) ? ' – ' + fmtShort(r.end) : ''}${about(r) ? '' : colon() + ' ' + flowLabel(FL[maxFlow(s, r)])}${more(r)}</li>`;
+  return `${lo.line}<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `${byMethod(s, xs).map((g) => `${g.name ? `<p>${esc(g.name)}${colon()}</p>` : ''}<ul>${g.xs.map((r) => row(r)).join('')}</ul>`).join('')}${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
 }
 export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);
@@ -65,7 +72,9 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
     if (p.contraDate) out.push(`${p.contra === 'injection' ? t('Date de la dernière injection') : t('Date de la pose')}${colon()} ${fmtShort(p.contraDate)}.`);
     else if (p.contraFrom || p.contraSince) out.push(t('Contraception notée dans Nacre depuis le {d}.', { d: fmtShort((p.contraFrom || p.contraSince)!) }));
   }
-  if (p.contraStop && !HORMONAL.includes(p.contra)) out.push(t('Contraception hormonale arrêtée le {d}', { d: fmtShort(p.contraStop) }) + (p.contraPrev ? ` (${contraLabel(p.contraPrev)})` : '') + '.');
+  // Les méthodes d'avant, sur un an : un saignement de mars sous injection ne se lit pas comme un saignement sous implant (0.135).
+  for (const x of methodSpans(p).filter((y): y is Required<Pick<typeof y, 'm' | 'to'>> & typeof y => !!y.to).reverse()) if (x.to <= T && diff(x.to, T) <= 365) out.push((x.from ? t('Avant : {m}, du {a} au {d}.', { m: contraLabel(x.m as Contra), a: fmtShort(x.from), d: fmtShort(x.to) }) : t('Avant : {m}, jusqu\'au {d}.', { m: contraLabel(x.m as Contra), d: fmtShort(x.to) })) + (x.m === 'injection' && x.last ? ' ' + t('Dernière injection le {d}.', { d: fmtShort(x.last) }) : ''));
+  if (p.contraStop && !HORMONAL.includes(p.contra) && !(p.before || []).some((x) => x.to === p.contraStop && x.m === p.contraPrev && diff(x.to, T) <= 365)) out.push(t('Contraception hormonale arrêtée le {d}', { d: fmtShort(p.contraStop) }) + (p.contraPrev ? ` (${contraLabel(p.contraPrev)})` : '') + '.');
   if (p.contra === 'pill') {
     const n = Object.keys(s.days).filter((d) => d > addDays(T, -91) && d <= T && s.days[d].pill === 'missed').length;
     if (n) out.push(tn(n, '{n} comprimé noté comme oublié ces 3 derniers mois.', '{n} comprimés notés comme oubliés ces 3 derniers mois.'));

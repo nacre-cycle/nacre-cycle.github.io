@@ -57,6 +57,7 @@ export interface Day {
 export type Contra =
   | 'none' | 'condom' | 'copper' | 'pill' | 'hiud' | 'implant' | 'injection' | 'ring' | 'patch' | 'other_h' | 'other_nh';
 export const HORMONAL: Contra[] = ['pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h'];
+const CONTRAS: string[] = ['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'];
 export type Mode = 'standard' | 'perimenopause' | 'postpartum' | 'pregnancy' | 'conception' | 'hormone';
 
 export interface Profile {
@@ -77,6 +78,7 @@ export interface Profile {
   hormoFrom?: string; // première contraception hormonale choisie dans Nacre (absente si elle est plus ancienne)
   contraPrev?: Contra; // méthode hormonale arrêtée à cette date
   contraStop?: string; // arrêt d'une contraception hormonale
+  before?: { m: Contra; to: string; from?: string; last?: string; /** dates de choix d'alors, pour revenir en arrière le jour même */ cf?: string; cs?: string }[]; // méthodes quittées dans Nacre : jusqu'à quand, depuis quand si c'est connu, dernière injection ou pose (0.135)
   mode: Mode;
   birth?: string; // date de l'accouchement (post-partum)
   birthAuto?: boolean; // date mise par défaut au choix du mode, jamais confirmée
@@ -281,9 +283,10 @@ export function normalize(s: any): State {
   const pr = profile as any;
   for (const k of ['lastStart', 'packStart', 'contraStop', 'birth', 'pregStart', 'contraDate', 'packPrev', 'contraSince', 'contraFrom', 'hormoFrom', 'hormoStart', 'pregIn', 'pregEnd', 'dueBy']) if (pr[k] !== undefined && !isIso(pr[k])) delete pr[k];
   if (st.lates !== undefined) { if (Array.isArray(st.lates)) st.lates = st.lates.filter((x: any) => isIso(x)).sort().slice(-8); else delete st.lates; }
+  if (pr.before !== undefined) { if (Array.isArray(pr.before)) pr.before = pr.before.filter((x: any) => obj(x) && CONTRAS.includes(x.m) && isIso(x.to)).map((x: any) => ({ m: x.m, to: x.to, ...(isIso(x.from) ? { from: x.from } : {}), ...(isIso(x.last) ? { last: x.last } : {}), ...(isIso(x.cf) ? { cf: x.cf } : {}), ...(isIso(x.cs) ? { cs: x.cs } : {}) })).slice(-6); else delete pr.before; }
   if (pr.injs !== undefined) { if (Array.isArray(pr.injs)) pr.injs = pr.injs.filter((x: any) => obj(x) && isIso(x.d) && typeof x.w === 'number' && x.w >= 0 && x.w < 100).map((x: any) => ({ d: x.d, w: x.w })).sort((a: any, b: any) => (a.d < b.d ? -1 : 1)).slice(-8); else delete pr.injs; }
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
-  if (!['none', 'condom', 'copper', 'pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h', 'other_nh'].includes(pr.contra)) pr.contra = 'none';
+  if (!CONTRAS.includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
   if (pr.regimen === '24_4' && (pr.contra === 'ring' || pr.contra === 'patch')) pr.regimen = '21_7'; // rythme d'une pilule d'avant : ni l'anneau ni le patch n'en ont un de 24 jours (0.127)
   if (pr.birthYear !== undefined && !(Number.isInteger(pr.birthYear) && pr.birthYear >= 1900 && pr.birthYear <= 2100)) delete pr.birthYear;

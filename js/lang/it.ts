@@ -3791,5 +3791,15 @@ const d: Record<string, string> = {
   "Import : Nacre ouvre directement les ZIP protégés par un mot de passe, comme ceux de Clue, et l'export d'Apple Santé en français.": "Importazione: Nacre apre direttamente gli ZIP con password, come quelli di Clue, e l'esportazione di Salute di Apple in italiano.",
   "Import : Nacre dit ce qu'elle reprend, ce qu'elle laisse de côté et ce qu'elle a dû supposer.": "Importazione: Nacre dice cosa recupera, cosa lascia da parte e cosa ha dovuto supporre.",
   "Trouvé : {p}.": "Trovato: {p}.",
+  "Rapport de consultation : la contraception d'avant reste écrite, et les saignements sont rangés par méthode.": "Rapporto per la visita: la contraccezione precedente resta scritta, e i sanguinamenti sono raggruppati per metodo.",
+  "Un saignement long sous implant, stérilet hormonal ou injection a maintenant ses propres mots, sans parler de règles.": "Un sanguinamento lungo con impianto, spirale ormonale o iniezione ha ora parole sue, senza parlare di ciclo.",
+  "Avant : {m}, du {a} au {d}.": "Prima: {m}, dal {a} al {d}.",
+  "Avant : {m}, jusqu'au {d}.": "Prima: {m}, fino al {d}.",
+  "Dernière injection le {d}.": "Ultima iniezione il {d}.",
+  "Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?": "I miei sanguinamenti durano a lungo con la mia contraccezione: bisogna controllare qualcosa, e cosa si può fare?",
+  "Tes {n} derniers saignements ont duré plus de 7 jours. C'est possible avec ta contraception. Parles-en quand même : on peut vérifier la cause, et il existe des solutions.": "Gli ultimi {n} sanguinamenti sono durati più di 7 giorni. È possibile con la tua contraccezione. Parlane comunque: si può verificare la causa, ed esistono soluzioni.",
+  "Ton dernier saignement a duré {n} jours. C'est possible avec ta contraception. Parles-en s'il te gêne, s'il se répète, si le flux est abondant, si tu as mal ou si tu saignes après un rapport.": "Il tuo ultimo sanguinamento è durato {n} giorni. È possibile con la tua contraccezione. Parlane se ti dà fastidio, se si ripete, se il flusso è abbondante, se hai dolore o se sanguini dopo un rapporto.",
+  "Saignement long": "Sanguinamento lungo",
+  "Plus de 7 jours pour {n} de tes {m} derniers saignements.": "Più di 7 giorni per {n} degli ultimi {m} sanguinamenti.",
 };
 export default d;

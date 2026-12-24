@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.135', [
+    t('Rapport de consultation : la contraception d\'avant reste écrite, et les saignements sont rangés par méthode.'),
+    t('Un saignement long sous implant, stérilet hormonal ou injection a maintenant ses propres mots, sans parler de règles.'),
+  ]],
   ['0.134', [
     t('Import : Nacre ouvre directement les ZIP protégés par un mot de passe, comme ceux de Clue, et l\'export d\'Apple Santé en français.'),
     t('Import : Nacre dit ce qu\'elle reprend, ce qu\'elle laisse de côté et ce qu\'elle a dû supposer.'),

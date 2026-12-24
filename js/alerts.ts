@@ -1,5 +1,6 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
+import { noCyc, noCycSince } from './bleeds.ts';
 import { addDays, diff, today } from './core.ts';
 import { getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
@@ -152,7 +153,10 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
   if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.run > maxLen && diff(lastDone.end, a.today) <= 40) {
     // Combien de fois de suite ? « Si ça se répète » n'a plus de sens quand ça s'est déjà répété.
     let n = 0; for (let k = done.length - 1; k >= 0 && done[k].run > maxLen && k >= done.length - 6; k--) n++;
-    out.push({ id: 'A4', key: lastDone.start, title: 'Règles longues', link: 'heavy', p: { n: n >= 2 ? n : lastDone.run }, more: cu, text: n >= 2
+    const own = noCyc(s, a) && done.slice(-n).every((x) => x.start >= noCycSince(p) && !x.days.some((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || ''))); // tous sous cette contraception, et jamais abondants ; sinon, rien ne s'adoucit (0.135)
+    out.push({ id: 'A4', key: lastDone.start, title: own ? 'Saignement long' : 'Règles longues', link: 'heavy', p: { n: n >= 2 ? n : lastDone.run }, more: cu, text: own ? (n >= 2
+      ? 'Tes {n} derniers saignements ont duré plus de 7 jours. C\'est possible avec ta contraception. Parles-en quand même : on peut vérifier la cause, et il existe des solutions.'
+      : 'Ton dernier saignement a duré {n} jours. C\'est possible avec ta contraception. Parles-en s\'il te gêne, s\'il se répète, si le flux est abondant, si tu as mal ou si tu saignes après un rapport.') : n >= 2
       ? 'Tes {n} dernières règles terminées ont duré plus de 7 jours. Prends rendez-vous : on cherche la cause, et il existe des solutions.'
       : 'Tes dernières règles terminées ont duré {n} jours. Au-delà de 7 jours, et si ça se répète, parles-en à un ou une professionnelle de santé.' });
   }

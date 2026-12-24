@@ -232,3 +232,13 @@ export function injHole(p: Inj, T: string): [InjD, InjD] | null {
 }
 /** Une date d'injection, à partir de la liste `from` : plus tard, elle s'y ajoute ; plus tôt, ou à moins d'un demi-intervalle, elle corrige. Effacée, les précédentes restent connues. */
 export function putInj(p: Inj, from: InjD[], v: string) { p.injs = (v ? from.filter((x) => x.d < v && diff(x.d, v) * 2 >= (weeks(p, x) || 4) * 7) : from).slice(-8); if (!p.injs.length) delete p.injs; if (v) p.contraDate = v; else delete p.contraDate; }
+/** Début de la méthode actuelle : le jour où elle a été choisie dans Nacre, ou la pose (la première injection) si elle est plus ancienne. */
+export const methodFrom = (p: Inj & { contraFrom?: string; contraSince?: string }): string => (p.contra === 'injection' && !(p.contraFrom ?? p.contraSince) ? '' : [p.contraFrom ?? p.contraSince, ...(['hiud', 'copper', 'implant'].includes(p.contra) ? [p.contraDate] : p.contra === 'injection' ? injList(p).map((x) => x.d) : [])]
+  .filter((x): x is string => !!x).sort()[0] || ''); // une injection sans date de choix : la dernière notée n'est pas la première
+export interface Span { m: string; from?: string; to?: string; last?: string }
+/** Les méthodes l'une après l'autre, la plus ancienne d'abord ; chacune s'arrête au début de la suivante (un implant posé le 1er août et noté en septembre commence le 1er août). */
+export const methodSpans = (p: Inj & { contraFrom?: string; contraSince?: string; before?: { m: string; to: string; from?: string; last?: string }[] }): Span[] => {
+  const cur = methodFrom(p), xs: Span[] = [...(p.before || []).map((x) => ({ ...x })), ...(p.contra === 'none' ? [] : [{ m: p.contra, ...(cur ? { from: cur } : {}) }])];
+  for (let i = 0; i + 1 < xs.length; i++) { const nx = xs[i + 1].from; if (nx && xs[i].to && nx < xs[i].to! && !(xs[i].from && nx <= xs[i].from!)) xs[i].to = nx; }
+  return xs;
+};

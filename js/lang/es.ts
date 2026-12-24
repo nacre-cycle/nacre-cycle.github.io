@@ -3791,5 +3791,15 @@ const d: Record<string, string> = {
   "Import : Nacre ouvre directement les ZIP protégés par un mot de passe, comme ceux de Clue, et l'export d'Apple Santé en français.": "Importar: Nacre abre directamente los ZIP con contraseña, como los de Clue, y la exportación de Salud de Apple en español.",
   "Import : Nacre dit ce qu'elle reprend, ce qu'elle laisse de côté et ce qu'elle a dû supposer.": "Importar: Nacre te dice qué recupera, qué deja fuera y qué ha tenido que suponer.",
   "Trouvé : {p}.": "Encontrado: {p}.",
+  "Rapport de consultation : la contraception d'avant reste écrite, et les saignements sont rangés par méthode.": "Informe para la consulta: el anticonceptivo anterior sigue escrito, y los sangrados se agrupan por método.",
+  "Un saignement long sous implant, stérilet hormonal ou injection a maintenant ses propres mots, sans parler de règles.": "Un sangrado largo con implante, DIU hormonal o inyección tiene ahora sus propias palabras, sin hablar de regla.",
+  "Avant : {m}, du {a} au {d}.": "Antes: {m}, del {a} al {d}.",
+  "Avant : {m}, jusqu'au {d}.": "Antes: {m}, hasta el {d}.",
+  "Dernière injection le {d}.": "Última inyección el {d}.",
+  "Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?": "Mis sangrados duran mucho con mi anticonceptivo: ¿hay que comprobar algo y qué se puede hacer?",
+  "Tes {n} derniers saignements ont duré plus de 7 jours. C'est possible avec ta contraception. Parles-en quand même : on peut vérifier la cause, et il existe des solutions.": "Tus últimos {n} sangrados duraron más de 7 días. Es posible con tu anticonceptivo. Coméntalo de todos modos: se puede buscar la causa y hay soluciones.",
+  "Ton dernier saignement a duré {n} jours. C'est possible avec ta contraception. Parles-en s'il te gêne, s'il se répète, si le flux est abondant, si tu as mal ou si tu saignes après un rapport.": "Tu último sangrado duró {n} días. Es posible con tu anticonceptivo. Coméntalo si te molesta, si se repite, si el flujo es abundante, si te duele o si sangras después de una relación.",
+  "Saignement long": "Sangrado largo",
+  "Plus de 7 jours pour {n} de tes {m} derniers saignements.": "Más de 7 días en {n} de tus últimos {m} sangrados.",
 };
 export default d;

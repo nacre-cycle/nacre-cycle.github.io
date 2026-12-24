@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { noCyc, noCycSince } from './bleeds.ts';
 import { conceptionShare } from './chances.ts';
 import { pearl } from './glyphs.ts';
 import { emptyState } from './empty.ts';
@@ -258,7 +259,9 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
     const painful = ps.filter((p) => { for (let d = addDays(p.start, -1); d <= p.end; d = addDays(d, 1)) if ((s.days[d]?.pain || 0) >= 3) return true; return false; }).length;
     if (painful >= 2) out.push({ title: t('Douleurs fortes pendant les règles'), why: t('Notées pendant {n} de tes {m} dernières règles.', { n: painful, m: ps.length }), page: 'pain' });
     const hs = ps.filter((p) => p.run > 7 || p.days.filter((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')).length >= 2), heavy = hs.length;
-    if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }) + (peri ? ' ' + t('Les dernières abondantes ou longues ont commencé le {d}.', { d: fmtDM(hs[hs.length - 1].start) }) : ''), page: 'heavy' });
+    const onlyLong = heavy >= 2 && noCyc(s, a) && hs.every((p) => !p.days.some((d) => ['heavy', 'xheavy'].includes(s.days[d]?.flow || '')) && p.start >= noCycSince(s.profile)); // longs, mais légers, et tous sous cette contraception
+    if (onlyLong) out.push({ title: t('Saignement long'), why: t('Plus de 7 jours pour {n} de tes {m} derniers saignements.', { n: heavy, m: ps.length }), page: 'heavy' });
+    else if (heavy >= 2) out.push({ title: t('Règles abondantes ou longues'), why: t('Pendant {n} de tes {m} dernières règles (flux abondant plusieurs jours ou plus de 7 jours).', { n: heavy, m: ps.length }) + (peri ? ' ' + t('Les dernières abondantes ou longues ont commencé le {d}.', { d: fmtDM(hs[hs.length - 1].start) }) : ''), page: 'heavy' });
   }
   // Journal de la douleur (0.73) : signes notés sur 6 mois.
   if (!out.some((f) => f.page === 'pain')) {
