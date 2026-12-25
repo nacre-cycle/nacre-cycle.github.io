@@ -357,7 +357,7 @@ export function postpartumMood(s: State): string {
 export function postpartumOvulation(s: State): string {
   const p = s.profile;
   if (p.mode !== 'postpartum' || !p.birth || p.loss) return '';
-  const shift = tempShift(s.days, addDays(p.birth, 21), today());
+  const shift = tempShift(s.days, addDays(p.birth, 21), today(), true);
   if (!shift) return '';
   return `<section class="card glass alert"><b>${t('Ovulation peut-être revenue')}</b><p class="small" style="margin:4px 0 0">${t('Ta température a monté durablement le {d}. L\'ovulation revient souvent avant les premières règles : une grossesse est possible dès maintenant.', { d: fmtDM(shift) })}</p></section>`;
 }

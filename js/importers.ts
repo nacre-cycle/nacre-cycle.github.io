@@ -370,7 +370,7 @@ export function mergeDays(mine: Record<string, Day>, incoming: Record<string, Da
       out[d] = { ...b, ...a };
       // Ce qui précise une saisie va avec elle : « fort » et « mesure exclue » d'un fichier ne changent pas un symptôme ou une température déjà notés ici.
       if (a.sym && !a.symHi) delete out[d].symHi;
-      if (a.temp !== undefined && !a.tempOut) delete out[d].tempOut;
+      if (a.temp !== undefined && a.tempOut === undefined) delete out[d].tempOut;
     }
     joinDay(out[d], a, b);
   }

@@ -255,7 +255,9 @@ function nextCard() {
   if (pm === 'conception' && a.fertile) {
     if (T >= a.fertile.from && T <= a.fertile.to && !phaseLine(S.state, a)) modeInfo = `<div class="sep small" style="color:var(--lilac-tx);font-weight:600">${t('Tu es dans ta fenêtre fertile estimée.')}</div>`;
     modeInfo += chancesLine(S.state, a);
-    if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${diff(a.lhPositive, T) > 2 ? t('Test d\'ovulation positif le {d} : ovulation estimée vers le {e}.', { d: fmtDM(a.lhPositive), e: fmtDM(addDays(a.lhPositive, 1)) }) : t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
+    const clash = ovuNote(S.state, a);
+    if (clash) modeInfo += `<div class="small" style="margin-top:6px">${clash}</div>`;
+    else if (a.lhPositive) modeInfo += `<div class="small" style="margin-top:6px">${diff(a.lhPositive, T) > 2 ? t('Test d\'ovulation positif le {d} : ovulation estimée vers le {e}.', { d: fmtDM(a.lhPositive), e: fmtDM(addDays(a.lhPositive, 1)) }) : t('Test d\'ovulation positif le {d} : ovulation probable dans les 1 à 2 jours.', { d: fmtDM(a.lhPositive) })}</div>`;
   }
   // Dans la fenêtre : une seule ligne, avec les dates et le lien (la phase répétait la même chose juste au-dessus).
   let phase = phaseLine(S.state, a);
@@ -430,10 +432,10 @@ function quickCard() {
   const syms = pick(symList(T).filter((k) => k !== 'hotflash' || S.state.profile.mode !== 'perimenopause' || !!d.sym?.includes(k)), d.sym, 7).map((k) => pearlBtn('q-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('');
   const moods = pick(moodList(T), d.mood, 3).map((k) => pearlBtn('q-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
-  const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
+  const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp && !homeTemp(S.state, S.a) ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);
   return `${darkCard(d)}<section class="card glass quick" id="quick">
     <div class="row between"><h3 style="margin:0">${t('Aujourd\'hui, je note…')}</h3>${likeYesterday(T) ? `<button class="link" data-a="q-copy">${t('Comme hier')}</button>` : ''}</div>
-    ${sayBar()}${fineBtn(S.state.days[T])}${modeChips(d)}
+    ${sayBar()}${fineBtn(S.state.days[T])}${modeChips(d)}${tempRow(S.state, S.a)}
     <p class="qlab">${icon('pulse', 15)}${t('Douleur')}</p><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${detailBtn(T, d)}
     <p class="qlab">${icon('spark', 15)}${t('Symptômes')}</p><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${T}"`)}</div>
     <p class="qlab">${icon('smile', 15)}${t('Humeur')}</p><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${T}"`)}</div>
@@ -514,6 +516,7 @@ on('fertile-ack', () => commit((s) => { s.settings.fertileAck = true; }));
 on('fertile-off', () => commit((s) => { s.settings.fertile = false; s.settings.fertileAck = true; }));
 on('lock-now', () => lockApp());
 import { onInput, lockApp } from './app.ts';
+import { homeTemp, ovuNote, tempRow } from './tempsay.ts';
 onInput('pack-start', (el) => {
   const v = (el as HTMLInputElement).value;
   if (v) commit((s) => { s.profile.packStart = v; });

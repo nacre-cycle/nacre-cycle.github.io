@@ -17,6 +17,8 @@ import { moreEntry } from './more.ts';
 import { detailBtn, dropDetail } from './pain.ts';
 import { NOAINS } from './library.ts';
 import { usualKeys } from './ringtouch.ts';
+import { flipTemp } from './tempera.ts';
+import { tempNote } from './tempsay.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
   `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
@@ -89,7 +91,7 @@ sheetView('day', (sh) => {
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
   const early = p.mode === 'postpartum' && !!p.birth && diff(p.birth, date) < 42 && !d.temp && !d.lh && !d.mucus; // trop tôt : ces mesures n'ont pas encore de sens
   if (!early && (p.mode === 'conception' || p.mode === 'postpartum' || st.show.temp)) {
-    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>${d.temp ? `<div class="chips" style="margin-top:8px"><button class="chip" data-a="d-tempout" data-date="${date}" aria-pressed="${!!d.tempOut}">${t('Ne pas compter (fièvre, nuit courte…)')}</button></div>` : ''}`;
+    more += `<h3>${icon('temp', 18)}${t('Température au réveil')}</h3><div class="row"><input class="field" id="temp-${date}" aria-label="${t('Température au réveil')}" type="number" inputmode="decimal" step="0.01" min="35" max="38.5" placeholder="36,50" value="${d.temp ?? ''}" data-in="d-temp" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">°C</span></div>${tempNote(S.state, date)}`;
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
   }
@@ -236,7 +238,7 @@ onInput('d-temp', (el) => {
   const fahrenheit = v >= 93 && v <= 103 && /^\d{2,3}([.]\d{1,2})?$/.test(raw.trim());
   if (fahrenheit) v = Math.round(((v - 32) * 5 / 9) * 100) / 100;
   if (typo(el, v >= 34 && v <= 39.5)) return toast(t('Température non enregistrée : elle doit être entre 34 et 39,5 °C.'));
-  edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else delete d.temp; }, el.dataset.date);
+  edit((d) => { if (v >= 34 && v <= 39.5) d.temp = Math.round(v * 100) / 100; else { delete d.temp; delete d.tempOut; } }, el.dataset.date);
   if (fahrenheit && v >= 34 && v <= 39.5) toast(t('Converti en °C : {v}', { v: fmtNum(v) }));
 });
 
@@ -456,7 +458,7 @@ document.addEventListener('contextmenu', (ev) => {
   if (holdT) { endHold(); swallow = false; holdSym(el.dataset.v!); } // clic droit, ou appui long avant la minuterie
   else if (!swallow) holdSym(el.dataset.v!);
 });
-on('d-tempout', (el) => commit((s) => { const x = s.days[el.dataset.date!]; if (!x) return; if (x.tempOut) delete x.tempOut; else x.tempOut = true; x.u = Date.now(); }));
+on('d-tempout', (el) => commit((s) => { const x = s.days[el.dataset.date!]; if (!x) return; flipTemp(x); x.u = Date.now(); }));
 /** Le menu du haut garde sa place quand la fiche se redessine. */
 let jumpX = 0;
 document.addEventListener('scroll', (e) => { const x = e.target as HTMLElement; if (x?.classList?.contains('jumps')) jumpX = x.scrollLeft; }, true);

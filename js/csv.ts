@@ -17,7 +17,7 @@ export function csvText(days: Record<string, Day>, opts: { from?: string; notes:
     if (opts.from && d < opts.from) continue;
     const x = days[d];
     const pb = x.pbac ? Object.entries(x.pbac).filter(([, n]) => n).map(([k, n]) => `${k}:${n}`).join('|') : '';
-    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.painRelief, list(x.sexy), list(x.bp?.map((b) => `${b.s}/${b.d}/${b.p ?? ''}/${b.t}`)), x.end ? 1 : '', list(Object.entries(x.tx || {}).map(([k, v]) => `${opts.names?.[k] ? opts.names[k].replace(/[#:]/g, ' ') + '#' : ''}${k}:${v.join('+')}`)), list(x.baby?.map((b) => [b.k, b.t, b.e ?? '', b.ml ?? ''].join(':'))), list(x.kicks?.map((b) => [b.t, b.n, b.s].join(':'))), list(x.contr?.map((b) => [b.s, b.e].join(':')))];
+    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : x.tempOut === false ? 0 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.painRelief, list(x.sexy), list(x.bp?.map((b) => `${b.s}/${b.d}/${b.p ?? ''}/${b.t}`)), x.end ? 1 : '', list(Object.entries(x.tx || {}).map(([k, v]) => `${opts.names?.[k] ? opts.names[k].replace(/[#:]/g, ' ') + '#' : ''}${k}:${v.join('+')}`)), list(x.baby?.map((b) => [b.k, b.t, b.e ?? '', b.ml ?? ''].join(':'))), list(x.kicks?.map((b) => [b.t, b.n, b.s].join(':'))), list(x.contr?.map((b) => [b.s, b.e].join(':')))];
     if (opts.notes) row.push(x.note);
     if (row.slice(1).every((v) => v === undefined || v === '' || v === null)) continue; // jour sans rien d'exportable
     lines.push(row.map(q).join(','));
@@ -102,7 +102,7 @@ export function readNacreCsv(text: string, dateOf: (v: string) => string | null 
     set('prod', list(g('protections')));
     const tp = num(g('temperature'));
     if (tp !== undefined && tp >= 34 && tp <= 39.5) x.temp = tp; // mêmes bornes que la saisie
-    if (g('temperature_excluded') === '1') x.tempOut = true;
+    if (g('temperature_excluded') === '1') x.tempOut = true; else if (g('temperature_excluded') === '0') x.tempOut = false;
     if (g('ovulation_test') === 'neg' || g('ovulation_test') === 'pos') x.lh = g('ovulation_test') as Day['lh'];
     set('mucus', g('mucus') || undefined);
     if (g('pregnancy_test') === 'neg' || g('pregnancy_test') === 'pos') x.ptest = g('pregnancy_test') as Day['ptest'];

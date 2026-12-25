@@ -7,6 +7,7 @@ import { getAge, type Analysis } from './cycles.ts';
 import { ovuKnown } from './when.ts';
 import { articleTitle } from './library.ts';
 import type { State } from './model.ts';
+import { ovuClash, ovuNote } from './tempsay.ts';
 
 const had = (s: State, d: string) => s.days[d]?.sex === 'unprotected';
 const monthsBetween = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7));
@@ -33,7 +34,7 @@ sheetView('ttc', () => {
   const end = a.lastStart ? [addDays(a.lastStart, Math.max(a.len || 28, 21) - 1), T].sort()[1] : null, len = end && a.lastStart ? diff(a.lastStart, end) : 0;
   const inWin = w ? Array.from({ length: diff(w.from, w.to) + 1 }, (_, i) => addDays(w.from, i)).filter((d) => d <= T && had(s, d)).length : 0;
   const art = (k: string) => (articleTitle(k) ? `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(articleTitle(k))}</b></span>${icon('chev', 18, 'chev')}</button>` : '');
-  const say = !w ? '' : T < w.from ? t('Ta fenêtre fertile estimée commence dans {n} jours.', { n: diff(T, w.from) }) : T <= w.to ? t('Tu es dans ta fenêtre fertile estimée.') : t('Ta fenêtre fertile estimée est passée pour ce cycle.');
+  const clash = ovuClash(s, a) ? ovuNote(s, a) : '', say = !w || clash ? '' : T < w.from ? t('Ta fenêtre fertile estimée commence dans {n} jours.', { n: diff(T, w.from) }) : T <= w.to ? t('Tu es dans ta fenêtre fertile estimée.') : t('Ta fenêtre fertile estimée est passée pour ce cycle.');
   // Cycles passés où l'ovulation peut être située : ce qui a été noté, sans note ni score.
   const past = a.cycles.filter((c) => (!since || c.next > since + '-01') && ovuKnown(s, c)).slice(-6).reverse().map((c) => { let h = 0, l = ''; for (let d = c.start; d < c.next; d = addDays(d, 1)) { if (had(s, d)) h++; if (s.days[d]?.lh === 'pos' && !l) l = d; } return `<div class="li"><span class="lt"><b>${fmtDM(c.start)} · ${tn(c.length, '{n} jour', '{n} jours')}</b><small>${[h ? tn(h, '{n} jour avec rapport', '{n} jours avec rapport') : '', l ? t('test positif au jour {n}', { n: diff(c.start, l) + 1 }) : ''].filter(Boolean).join(' · ') || t('Rien de noté')}</small></span></div>`; }).join('');
   return `<h2>${t('Mes essais')}</h2>
@@ -41,7 +42,7 @@ sheetView('ttc', () => {
     ${a.ptest ? `<section class="card glass alert info"><b>${t('Ton test est positif')}</b><p class="small" style="margin:4px 0 8px">${t('Pour suivre ta grossesse semaine par semaine, choisis « Je suis enceinte » dans « Ma situation ».')}</p><button class="link" data-a="open" data-sheet="mode">${t('Ma situation')}</button></section>` : ask === 'now' ? `<section class="card glass alert info"><b>${t('C\'est le bon moment pour demander un bilan')}</b><p class="small" style="margin:4px 0 8px">${t('Rien ne dit qu\'il y a un problème. Un bilan pour les deux partenaires permet de comprendre et de ne pas perdre de temps.')}</p><button class="link" data-a="art-open" data-page="fertilitycheck">${t('Le bilan de fertilité')}</button></section>`
       : ask === 'soon' ? `<section class="card glass alert info"><b>${t('Avec des cycles irréguliers, n\'attends pas un an')}</b><p class="small" style="margin:4px 0 0">${t('L\'ovulation est plus difficile à repérer. Parles-en dès maintenant à une sage-femme ou à un ou une médecin.')}</p></section>` : ''}
     ${a.ptest ? '' : end && a.kind === 'normal' && a.lastStart ? `<section class="card glass"><p class="eyebrow">${t('Ce cycle')}</p><h3>${say || t('Jour {n} du cycle', { n: a.cycleDay! })}</h3>${w ? `<p class="small">${t('Fenêtre fertile estimée : {r}', { r: fmtRange(w.from, w.to).replace(/^./, (c) => c.toLowerCase()) })}</p>` : ''}
-      <div class="ttcs" style="--n:${len + 1}" role="img" aria-label="${[t('Frise du cycle : {n} jours avec rapport notés dans la fenêtre fertile.', { n: inWin }), w ? t('Fenêtre fertile estimée : {r}', { r: fmtRange(w.from, w.to) }) : '', a.lhPositive ? `${t('Test d\'ovulation positif')}${colon()} ${fmtDM(a.lhPositive)}` : ''].filter(Boolean).join('. ')}">${strip(s, a.lastStart, end, w, T)}</div>
+      ${clash ? `<p class="small">${clash}</p>` : ''}<div class="ttcs" style="--n:${len + 1}" role="img" aria-label="${[t('Frise du cycle : {n} jours avec rapport notés dans la fenêtre fertile.', { n: inWin }), w ? t('Fenêtre fertile estimée : {r}', { r: fmtRange(w.from, w.to) }) : '', a.lhPositive ? `${t('Test d\'ovulation positif')}${colon()} ${fmtDM(a.lhPositive)}` : ''].filter(Boolean).join('. ')}">${strip(s, a.lastStart, end, w, T)}</div>
       <div class="ttcl"><span><b class="kp"></b>${t('Règles')}</span><span><b class="kf"></b>${t('Fenêtre fertile estimée')}</span><span><b class="h"></b>${t('Rapport non protégé')}</span><span><b class="l"></b>${t('Test d\'ovulation positif')}</span><span><b class="m"></b>${t('Glaire fertile')}</span></div>
       <p class="small">${t('Un rapport tous les 2 à 3 jours pendant tout le cycle suffit. Pas besoin de viser le jour exact.')}</p>
       <button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${icon('plus', 18)} ${t('Noter ma journée')}</button></section>

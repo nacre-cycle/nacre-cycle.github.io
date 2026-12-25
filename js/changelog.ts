@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.148', [
+    t('Température au réveil : elle se note depuis l\'accueil quand tu la suis, et une mesure d\'un jour de fièvre notée ne compte plus (tu peux la remettre).'),
+    t('Ovulation : pas de date annoncée quand trop de mesures manquent, et c\'est dit quand la température et le test d\'ovulation ne concordent pas.'),
+  ]],
   ['0.147', [
     t('« Dis-le » comprend plus de mots du quotidien, et des phrases banales n\'ouvrent plus une carte d\'aide à tort.'),
   ]],

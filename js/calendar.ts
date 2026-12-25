@@ -22,6 +22,7 @@ import { findLinks, linkLine } from './links.ts';
 import { fmtLong } from './i18n.ts';
 import { isEmptyDay, shownMood, symsOf, type Day } from './model.ts';
 import { screen } from './today.ts';
+import { tempOff } from './tempera.ts';
 
 const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
 
@@ -312,7 +313,7 @@ screen('history', () => {
   let tempChart = '';
   if (a.lastStart) {
     const pts: { i: number; t: number; d: string }[] = [];
-    for (let d = a.lastStart, i = 0; d <= today(); d = addDays(d, 1), i++) if (typeof s.days[d]?.temp === 'number' && !s.days[d].tempOut) pts.push({ i, t: s.days[d].temp!, d });
+    for (let d = a.lastStart, i = 0; d <= today(); d = addDays(d, 1), i++) if (typeof s.days[d]?.temp === 'number' && !tempOff(s.days[d])) pts.push({ i, t: s.days[d].temp!, d });
     if (pts.length >= 2) {
       const W = 300, H = 120, n = Math.max(a.len, pts[pts.length - 1].i + 1);
       const lo = Math.min(...pts.map((p) => p.t)) - 0.1, hi = Math.max(...pts.map((p) => p.t)) + 0.1;

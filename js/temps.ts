@@ -10,6 +10,8 @@ import { t, fmtDM, fmtDMs, fmtNum, fmtShort } from './i18n.ts';
 import { mucusLabel } from './labels.ts';
 import { isPlus, plusLock } from './plus.ts';
 import { shareFile } from './tools.ts';
+import { flipTemp, tempAuto, tempOff } from './tempera.ts';
+import { lateTest, noRise } from './tempsay.ts';
 
 interface Span { start: string; end: string }
 function spans(): Span[] {
@@ -25,7 +27,7 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
   const s = S.state;
   const len = Math.max(diff(sp.start, sp.end) + 1, 20);
   const pts: { i: number; t: number; d: string; out: boolean }[] = [];
-  for (let d = sp.start, i = 0; d <= sp.end; d = addDays(d, 1), i++) { const x = s.days[d]; if (typeof x?.temp === 'number') pts.push({ i, t: x.temp, d, out: !!x.tempOut }); }
+  for (let d = sp.start, i = 0; d <= sp.end; d = addDays(d, 1), i++) { const x = s.days[d]; if (typeof x?.temp === 'number') pts.push({ i, t: x.temp, d, out: tempOff(x) }); }
   const used = pts.filter((p) => !p.out);
   const shift = tempShift(s.days, sp.start, sp.end);
   let cover: number | null = null;
@@ -71,10 +73,13 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
   }
   const svg = `<svg id="tpsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${t('Courbe de température détaillée')}" font-family="Sora, system-ui, sans-serif">${g}</svg>`;
   const nOut = pts.filter((p) => p.out).length;
+  const said = shift ? '' : noRise(s.days, sp.start, sp.end, used.length, sp.end < today());
   const facts = [
-    shift ? t('Montée durable détectée le {d} : ovulation probable vers le {o}.', { d: fmtDM(shift), o: fmtDM(addDays(shift, -1)) }) : used.length >= 9 ? t('Pas de montée durable visible pour l\'instant.') : t('Mesure chaque matin au réveil, à la même heure : il faut au moins 9 mesures pour voir une montée.'),
+    shift ? t('Montée durable détectée le {d} : ovulation probable vers le {o}.', { d: fmtDM(shift), o: fmtDM(addDays(shift, -1)) }) : said ? said + (forReport ? '' : ` <button class="link" data-a="art-open" data-page="bbt">${t('En savoir plus')}</button>`) : used.length >= 9 ? t('Pas de montée durable visible pour l\'instant.') : t('Mesure chaque matin au réveil, à la même heure : il faut au moins 9 mesures pour voir une montée.'),
     cover !== null ? t('Ligne de base : {v} °C.', { v: fmtNum(cover) }) : '',
+    shift ? lateTest(s.days, shift, sp.end) : '',
     tn3(pts.length, nOut),
+    pts.some((p) => tempAuto(s.days[p.d])) ? t('Les jours où la fièvre est notée ne comptent pas.') : '',
     nMucus || nLh || forReport ? '' : t('Note ta glaire et tes tests d\'ovulation dans la fiche du jour : ils s\'affichent sous la courbe.'),
   ].filter(Boolean);
   return { svg, info: facts.map((f) => `<p class="small" style="margin:6px 0 0">${f}</p>`).join('') };
@@ -105,8 +110,8 @@ on('tp-first', () => { commit((s) => { s.settings.show.temp = true; }); openShee
 on('tp-cyc', (el) => { const sh = S.sheets[S.sheets.length - 1]; sh.ci = Math.max(0, Number(el.dataset.v)); render(); });
 on('tp-out', (el) => {
   const d = el.dataset.date!;
-  commit((s) => { const x = s.days[d]; if (!x) return; if (x.tempOut) delete x.tempOut; else x.tempOut = true; x.u = Date.now(); });
-  toast(S.state.days[d]?.tempOut ? t('Mesure exclue du calcul') : t('Mesure remise dans le calcul'));
+  commit((s) => { const x = s.days[d]; if (!x) return; flipTemp(x); x.u = Date.now(); });
+  toast(tempOff(S.state.days[d]) ? t('Mesure exclue du calcul') : t('Mesure remise dans le calcul'));
 });
 /** Couleurs claires fixes, quel que soit le thème (image sur fond blanc, impression), sans les zones de toucher. */
 function printable(svg: string): string {
@@ -116,7 +121,7 @@ function printable(svg: string): string {
 /** Rapport santé (Nacre+) : la courbe du cycle le plus récent qui a au moins 6 mesures. */
 export function reportTemp(): string {
   if (!isPlus()) return '';
-  const sp = spans().slice(0, 3).find((x) => { let n = 0; for (let d = x.start; d <= x.end; d = addDays(d, 1)) { const v = S.state.days[d]; if (typeof v?.temp === 'number' && !v.tempOut) n++; } return n >= 6; });
+  const sp = spans().slice(0, 3).find((x) => { let n = 0; for (let d = x.start; d <= x.end; d = addDays(d, 1)) { const v = S.state.days[d]; if (typeof v?.temp === 'number' && !tempOff(v)) n++; } return n >= 6; });
   if (!sp) return '';
   const { svg, info } = chart(sp, true);
   return `<h2>${t('Température au réveil')} (${t('cycle du {d}', { d: fmtDMs(sp.start) })})</h2><div style="max-width:520px">${printable(svg).replace(' id="tpsvg"', '')}</div>${info.replace(/ class="small"/g, '')}`;

@@ -3925,5 +3925,16 @@ const d: Record<string, string> = {
   "Enlever un stérilet": "Togliere la spirale",
   "« Dis-le » comprend plus de mots du quotidien, et des phrases banales n'ouvrent plus une carte d'aide à tort.": "«Dillo a Nacre» capisce più parole di tutti i giorni, e le frasi comuni non aprono più per errore una scheda di aiuto.",
   "moyenne|durée": "media",
+  "Ta température a monté le {u}, et ton test d'ovulation est positif le {d} : les deux mesures ne concordent pas. Dans le doute, garde un rapport tous les 2 à 3 jours.": "La tua temperatura è salita il {u} e il test di ovulazione è positivo il {d}: le due misure non concordano. Nel dubbio, continua con un rapporto ogni 2-3 giorni.",
+  "Ton test d'ovulation est positif le {d}, mais ta température n'a pas nettement monté : les deux mesures ne concordent pas. Cela arrive, et une courbe plate ne prouve pas l'absence d'ovulation. Dans le doute, garde un rapport tous les 2 à 3 jours.": "Il test di ovulazione è positivo il {d}, ma la tua temperatura non è salita in modo netto: le due misure non concordano. Succede, e una curva piatta non prova l'assenza di ovulazione. Nel dubbio, continua con un rapporto ogni 2-3 giorni.",
+  "Il manque des mesures du {a} au {b} : on ne peut pas dire quand l'ovulation a eu lieu.": "Mancano misurazioni dal {a} al {b}: non si può dire quando c'è stata l'ovulazione.",
+  "Pas de montée durable dans ce cycle. Cela arrive : une courbe plate ne prouve pas l'absence d'ovulation.": "Nessun rialzo stabile in questo ciclo. Succede: una curva piatta non prova l'assenza di ovulazione.",
+  "Ton test d'ovulation du {d} est positif après cette montée : les deux mesures ne concordent pas.": "Il test di ovulazione del {d} è positivo dopo questo rialzo: le due misure non concordano.",
+  "Fièvre notée : cette mesure ne compte pas dans ta courbe.": "Febbre annotata: questa misurazione non conta nella tua curva.",
+  "C'est haut pour une température au réveil. Fièvre, nuit courte, réveil tardif ? Alors ne la compte pas : elle fausserait ta courbe.": "È alta per una temperatura al risveglio. Febbre, notte corta, risveglio tardivo? Allora non contarla: falserebbe la tua curva.",
+  "La compter quand même": "Contala comunque",
+  "Les jours où la fièvre est notée ne comptent pas.": "I giorni con febbre annotata non contano.",
+  "Température au réveil : elle se note depuis l'accueil quand tu la suis, et une mesure d'un jour de fièvre notée ne compte plus (tu peux la remettre).": "Temperatura al risveglio: si annota dalla schermata iniziale se la segui, e una misurazione di un giorno con febbre annotata non conta più (puoi reinserirla).",
+  "Ovulation : pas de date annoncée quand trop de mesures manquent, et c'est dit quand la température et le test d'ovulation ne concordent pas.": "Ovulazione: nessuna data quando mancano troppe misurazioni, e viene detto quando temperatura e test di ovulazione non concordano.",
 };
 export default d;

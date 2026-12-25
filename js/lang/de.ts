@@ -3925,5 +3925,16 @@ const d: Record<string, string> = {
   "Enlever un stérilet": "Eine Spirale entfernen lassen",
   "« Dis-le » comprend plus de mots du quotidien, et des phrases banales n'ouvrent plus une carte d'aide à tort.": "„Sag es Nacre“ versteht mehr Alltagswörter, und harmlose Sätze öffnen nicht mehr versehentlich eine Hilfekarte.",
   "moyenne|durée": "Durchschnitt",
+  "Ta température a monté le {u}, et ton test d'ovulation est positif le {d} : les deux mesures ne concordent pas. Dans le doute, garde un rapport tous les 2 à 3 jours.": "Deine Temperatur ist am {u} gestiegen, und dein Ovulationstest ist am {d} positiv: Die beiden Messungen passen nicht zusammen. Im Zweifel bleib bei Sex alle 2 bis 3 Tage.",
+  "Ton test d'ovulation est positif le {d}, mais ta température n'a pas nettement monté : les deux mesures ne concordent pas. Cela arrive, et une courbe plate ne prouve pas l'absence d'ovulation. Dans le doute, garde un rapport tous les 2 à 3 jours.": "Dein Ovulationstest ist am {d} positiv, aber deine Temperatur ist nicht deutlich gestiegen: Die beiden Messungen passen nicht zusammen. Das kommt vor, und eine flache Kurve beweist nicht, dass es keinen Eisprung gab. Im Zweifel bleib bei Sex alle 2 bis 3 Tage.",
+  "Il manque des mesures du {a} au {b} : on ne peut pas dire quand l'ovulation a eu lieu.": "Vom {a} bis {b} fehlen Messungen: Wann der Eisprung war, lässt sich nicht sagen.",
+  "Pas de montée durable dans ce cycle. Cela arrive : une courbe plate ne prouve pas l'absence d'ovulation.": "Kein anhaltender Anstieg in diesem Zyklus. Das kommt vor: Eine flache Kurve beweist nicht, dass es keinen Eisprung gab.",
+  "Ton test d'ovulation du {d} est positif après cette montée : les deux mesures ne concordent pas.": "Dein Ovulationstest vom {d} ist nach diesem Anstieg positiv: Die beiden Messungen passen nicht zusammen.",
+  "Fièvre notée : cette mesure ne compte pas dans ta courbe.": "Fieber eingetragen: Diese Messung zählt nicht in deiner Kurve.",
+  "C'est haut pour une température au réveil. Fièvre, nuit courte, réveil tardif ? Alors ne la compte pas : elle fausserait ta courbe.": "Das ist hoch für eine Aufwachtemperatur. Fieber, kurze Nacht, spätes Aufwachen? Dann zähl sie nicht mit: Sie würde deine Kurve verfälschen.",
+  "La compter quand même": "Trotzdem mitzählen",
+  "Les jours où la fièvre est notée ne comptent pas.": "Tage mit eingetragenem Fieber zählen nicht.",
+  "Température au réveil : elle se note depuis l'accueil quand tu la suis, et une mesure d'un jour de fièvre notée ne compte plus (tu peux la remettre).": "Aufwachtemperatur: Du kannst sie auf der Startseite eintragen, wenn du sie verfolgst, und eine Messung an einem Tag mit eingetragenem Fieber zählt nicht mehr (du kannst sie wieder aufnehmen).",
+  "Ovulation : pas de date annoncée quand trop de mesures manquent, et c'est dit quand la température et le test d'ovulation ne concordent pas.": "Eisprung: Fehlen zu viele Messungen, wird kein Datum genannt, und Nacre sagt es, wenn Temperatur und Ovulationstest nicht zusammenpassen.",
 };
 export default d;

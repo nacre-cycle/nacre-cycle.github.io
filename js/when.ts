@@ -3,6 +3,7 @@ import { addDays, diff } from './core.ts';
 import { later, type Analysis, type Cycle, painTold } from './cycles.ts';
 import { HORMONAL, type Day, type State } from './model.ts';
 import { dueDays, getLang } from './i18n.ts';
+import { ovuClash } from './tempsay.ts';
 
 /** Date du terme : celle donnée par le suivi, telle quelle (elle ne change pas avec la langue), ou calculée depuis les dernières règles. */
 export const dueOf = (p: { dueBy?: string }, ref: string): string => p.dueBy || addDays(ref, dueDays());
@@ -12,7 +13,7 @@ export const dueOf = (p: { dueBy?: string }, ref: string): string => p.dueBy || 
  * Une montée de température confirmée reste une vraie information. */
 /** Avant 18 ans, avec moins de quatre cycles notés, elle ne se devine pas non plus : « phase lutéale » au 15e jour d'un cycle de 50 jours est faux (0.130). */
 const tooSoon = (s: State, a: Analysis) => !!s.profile.birthYear && Number(a.today.slice(0, 4)) - s.profile.birthYear < 18 && (a.cycles.filter((c) => !c.flagged && !c.excluded && !c.horm && c.length <= 45).length < 4 || (a.cycleDay ?? 0) > a.len); // passé la durée habituelle, « phase lutéale » n'est plus qu'une supposition
-export const phaseKnown = (s: State, a: Analysis) => !a.ptest && (!!a.ovuConfirmed || !(tooSoon(s, a) || s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5));
+export const phaseKnown = (s: State, a: Analysis) => !a.ptest && !ovuClash(s, a) && (!!a.ovuConfirmed || !(tooSoon(s, a) || s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5));
 
 /** Fenêtres des 12 prochaines règles : l'incertitude s'accumule d'un cycle à l'autre (0.71). */
 export function forecast(a: Analysis, n = 12) {

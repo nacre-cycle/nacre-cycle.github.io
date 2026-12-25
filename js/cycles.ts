@@ -2,6 +2,7 @@
 import { addDays, clamp, diff, median } from './core.ts';
 import { fit, fromOvulation, given, lengthDist, lutealOf, mass, quantile, shortest, type Dist, type Prior } from './predict.ts';
 import { BLEED, FLOW_RANK, HORMONAL, type Day, type State } from './model.ts';
+import { near, tempOff } from './tempera.ts';
 
 export interface Period { start: string; end: string; len: number; days: string[]; run: number; faint?: boolean } // faint : un ou deux jours légers seulement
 export interface Cycle {
@@ -150,13 +151,15 @@ export const pillDue = (p: State['profile'], T: string) => !!p.packStart && p.pa
 export const settling = (s: State, a: Analysis) => isTeen(s, a.today) || afterBirth(s, a);
 
 /** Montée de température (règle des 3 au-dessus des 6) : premier jour haut, ou null. */
-export function tempShift(days: Record<string, Day>, from: string, to: string): string | null {
+/** `loose` : sans regarder les matins manqués entre les mesures. Pour dire qu'une montée se voit, jamais pour la dater. */
+export function tempShift(days: Record<string, Day>, from: string, to: string, loose = false): string | null {
   const pts: { d: string; t: number }[] = [];
-  for (let d = from; d <= to; d = addDays(d, 1)) if (typeof days[d]?.temp === 'number' && !days[d].tempOut) pts.push({ d, t: days[d].temp! });
+  for (let d = from; d <= to; d = addDays(d, 1)) if (typeof days[d]?.temp === 'number' && !tempOff(days[d])) pts.push({ d, t: days[d].temp! });
   for (let i = 6; i + 2 < pts.length; i++) {
     const base = Math.max(...pts.slice(i - 6, i).map((p) => p.t));
     const three = pts.slice(i, i + 3);
     if (!(three.every((p) => p.t > base) && three[2].t >= base + 0.2)) continue;
+    if (!loose && !near(pts[i - 1].d, pts[i].d, pts[i + 2].d)) continue; // des matins manquent : la date serait inventée
     // La montée doit durer : si les mesures suivantes retombent, ce n'était pas une ovulation (fièvre, mauvaise nuit).
     const after = pts.slice(i + 3, i + 8);
     if (after.length >= 2 && after.filter((p) => p.t <= base).length > after.length / 2) continue;
@@ -455,6 +458,9 @@ function compute(s: State, today: string): Analysis {
   if (after && relevant.length < 3) a.confidence = 'low';
   if (lost0 && all.filter((c) => c.start > lost0!).length < 3) a.confidence = 'low'; // les premiers cycles après une perte varient souvent
 
+  // Une montée se voit sans pouvoir être datée (matins manqués) : elle ne resserre rien, mais elle repousse la fin de la fourchette et de la fenêtre. Sinon, une ovulation tardive pendant un trou donnait un faux retard (0.148).
+  const vague = p.mode !== 'hormone' && !a.signal ? tempShift(s.days, lastStart, today, true) : null;
+  if (vague) w = { ...w, to: Math.max(w.to, Math.round(diff(lastStart, vague) - 1 + lut.mean + 2)) };
   a.center = addDays(lastStart, clamp(quantile(dist, 0.5), w.from, w.to));
   a.next = { from: addDays(lastStart, w.from), to: addDays(lastStart, w.to) };
   // La fourchette affichée ne bouge pas quand elle est dépassée (le retard est dit) ; la probabilité, elle, se met à jour chaque jour.
@@ -484,6 +490,7 @@ function compute(s: State, today: string): Analysis {
     // Ovulation repérée hors projet de grossesse : la fenêtre s'élargit pour la contenir, elle ne se resserre jamais
     // (la resserrer pourrait faire croire à des « jours sûrs »).
     if (a.signal && !conception) ov = { from: min(ov.from, addDays(a.signal.date, -1)), to: max(ov.to, addDays(a.signal.date, 1)) };
+    if (vague) ov = { from: ov.from, to: max(ov.to, vague) };
     const cycleEnd = addDays(a.next.to, 0);
     if (conception) {
       // Test d'ovulation positif : ovulation dans les 1 à 2 jours. Montée de température : ovulation la veille.

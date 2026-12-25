@@ -3925,5 +3925,16 @@ const d: Record<string, string> = {
   "Enlever un stérilet": "Having a coil removed",
   "« Dis-le » comprend plus de mots du quotidien, et des phrases banales n'ouvrent plus une carte d'aide à tort.": "“Tell Nacre” understands more everyday words, and ordinary sentences no longer open a support card by mistake.",
   "moyenne|durée": "average",
+  "Ta température a monté le {u}, et ton test d'ovulation est positif le {d} : les deux mesures ne concordent pas. Dans le doute, garde un rapport tous les 2 à 3 jours.": "Your temperature rose on {u}, and your ovulation test is positive on {d}: the two readings don't agree. If in doubt, keep having sex every 2 to 3 days.",
+  "Ton test d'ovulation est positif le {d}, mais ta température n'a pas nettement monté : les deux mesures ne concordent pas. Cela arrive, et une courbe plate ne prouve pas l'absence d'ovulation. Dans le doute, garde un rapport tous les 2 à 3 jours.": "Your ovulation test is positive on {d}, but your temperature hasn't clearly risen: the two readings don't agree. This happens, and a flat chart doesn't prove there was no ovulation. If in doubt, keep having sex every 2 to 3 days.",
+  "Il manque des mesures du {a} au {b} : on ne peut pas dire quand l'ovulation a eu lieu.": "Readings are missing from {a} to {b}: there's no way to say when ovulation happened.",
+  "Pas de montée durable dans ce cycle. Cela arrive : une courbe plate ne prouve pas l'absence d'ovulation.": "No sustained rise in this cycle. This happens: a flat chart doesn't prove there was no ovulation.",
+  "Ton test d'ovulation du {d} est positif après cette montée : les deux mesures ne concordent pas.": "Your ovulation test on {d} is positive after this rise: the two readings don't agree.",
+  "Fièvre notée : cette mesure ne compte pas dans ta courbe.": "Fever logged: this reading doesn't count in your chart.",
+  "C'est haut pour une température au réveil. Fièvre, nuit courte, réveil tardif ? Alors ne la compte pas : elle fausserait ta courbe.": "That's high for a waking temperature. Fever, short night, late waking? Then don't count it: it would skew your chart.",
+  "La compter quand même": "Count it anyway",
+  "Les jours où la fièvre est notée ne comptent pas.": "Days with a fever logged don't count.",
+  "Température au réveil : elle se note depuis l'accueil quand tu la suis, et une mesure d'un jour de fièvre notée ne compte plus (tu peux la remettre).": "Waking temperature: you can log it from the home screen when you track it, and a reading from a day with a fever logged no longer counts (you can put it back).",
+  "Ovulation : pas de date annoncée quand trop de mesures manquent, et c'est dit quand la température et le test d'ovulation ne concordent pas.": "Ovulation: no date is given when too many readings are missing, and Nacre tells you when temperature and ovulation test don't agree.",
 };
 export default d;
