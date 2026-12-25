@@ -112,6 +112,7 @@ export function suggestedQuestions(): string[] {
     if (f.id === 'afterTest') return t('J\'ai saigné après un test de grossesse positif : faut-il un contrôle ?');
     if (f.id === 'A10') return t('J\'ai saigné après plus d\'un an sans règles : quels examens faire ?');
     if (f.id === 'A14') return t('Je n\'ai pas saigné pendant ma pause, après un oubli : que faut-il vérifier ?');
+    if (f.id === 'mid') return t('Je saigne entre les règles avec ma contraception : à quoi est-ce dû, et que faire ?');
     if (f.id === 'A6') return t('Mes règles ont du retard : que faut-il vérifier ?');
     if (f.id === 'A3') return t('Mes cycles sont irréguliers : faut-il chercher une cause ?');
     if (f.title === t('Saignement long')) return t('Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?');

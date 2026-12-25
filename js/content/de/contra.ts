@@ -50,7 +50,7 @@ Richtig angewendet kommt es bei weniger als 1 von 100 Personen in einem Jahr zu 
 Die Gegenanzeigen sind die der [[c_pill|kombinierten Pille]]: Blutgerinnsel, Schlaganfall, Brustkrebs, [[migraine|Migräne mit Aura]], vor allem Rauchen oder Migräne ab 35. Die Fristen nach einer Geburt sind ebenfalls dieselben. Nenne deine Medikamente, auch pflanzliche. Ab 90 kg kann das Pflaster weniger wirksam sein: Hol dir Rat.
 
 ## Wenn es sich löst oder herausrutscht
-Ein abgelöstes Pflaster klebst du sofort wieder auf, spätestens innerhalb von 24 Stunden. Ein herausgerutschter Ring wird innerhalb von 3 Stunden wieder eingesetzt. Danach oder wenn du den Wechsel vergessen hast, ist der Schutz nicht mehr sicher: Nimm ein neues, benutze 7 Tage lang ein Kondom und frag schnell in der Apotheke um Rat. Wenn es Sex gab, geh zu [[@urgent|Pille vergessen oder Sex mit Risiko?]].
+Ein abgelöstes Pflaster klebst du sofort wieder auf, spätestens innerhalb von 24 Stunden. Ein herausgerutschter Ring wird innerhalb von 3 Stunden wieder eingesetzt. Danach oder wenn du den Wechsel vergessen hast, ist der Schutz nicht mehr sicher: Kleb ein neues Pflaster auf oder setz wieder einen Ring ein (den alten oder einen neuen: Das steht in der Packungsbeilage), benutze 7 Tage lang ein Kondom und frag schnell in der Apotheke um Rat. Wenn es Sex gab, geh zu [[@urgent|Pille vergessen oder Sex mit Risiko?]].
 
 ## Mögliche Wirkungen
 Anfangs kleine Blutungen, Kopfschmerzen, Übelkeit, empfindliche Brüste. Wenn sie dich nach 3 Monaten noch stören, sprich mit einer Ärztin oder einem Arzt.

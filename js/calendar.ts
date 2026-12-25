@@ -8,6 +8,7 @@ import { addDays, diff, esc, parse, today } from './core.ts';
 import { inLoss, stats, maxFlow, maxPain, isTeen } from './cycles.ts';
 import { beforeOnly, bleedDays, bleeds, byMonth, natural, noCyc, noCycSince } from './bleeds.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
+import { midLine, midUndo } from './ring.ts';
 import { dueOf, hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
 import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
@@ -299,7 +300,7 @@ screen('history', () => {
     ${cs.length ? `<h3 class="rh-h">${t('Durée des derniers cycles')}</h3><div class="bars lab" aria-hidden="true">${avgLine}${bars}</div><ul class="sr">${cs.map((c) => `<li>${esc(t('Cycle commencé le {d} : {n} jours, dont {p} jours de règles.', { d: fmtShort(c.start), n: c.length, p: c.period.len }))}</li>`).join('')}</ul><p class="small bleg"><span><i class="dot rose"></i>${t('règles')}</span><span><i class="dot lilac"></i>${t('reste du cycle')}</span>${st.avgCycle ? `<span><i class="dash"></i>${t('moyenne|durée')}</span>` : ''}</p>` : ''}
   </section>`;
   const tiles = histTools(s, S.a);
-  const current = a.lastStart && !nc ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div></div></div>` : '';
+  const current = a.lastStart && !nc ? `<div class="cyc"><div class="grow"><b>${t('Cycle en cours')}</b><div class="small">${t('Depuis le {d}', { d: fmtShort(a.lastStart) })} · ${tn(a.cycleDay || 0, '{n} jour', '{n} jours')}</div>${midLine(a.lastStart, '9999')}${midUndo(a.lastStart)}</div></div>` : '';
   const rows = [...a.cycles].reverse().map((c) => {
     const flag = c.excluded
       ? `<div class="small" style="margin-top:6px">${t('Exclu du calcul des prévisions.')} <button class="link" data-a="cyc-keep" data-s="${c.start}">${t('Remettre dans le calcul')}</button></div>`
@@ -312,7 +313,7 @@ screen('history', () => {
     return `<div class="cyc"><div class="grow">
       <div class="row between"><b>${fmtShort(c.start)}</b><span class="small">${tn(c.length, '{n} jour', '{n} jours')}</span><button class="iconbtn cycfix" data-a="cal-fix" data-m="${(c.length < 21 ? c.next : c.start).slice(0, 7)}" aria-label="${t('Corriger dans le calendrier')}${colon()} ${fmtShort(c.start)}">${icon('calendar', 18)}</button></div>
       <div class="small">${tn(c.period.len, '{n} jour de règles', '{n} jours de règles')}${extra ? ' · ' + extra : ''}</div>${scoreLine(s, c.period)}
-      <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}</div></div>`;
+      <div class="track"><em style="width:${Math.min(100, (c.period.len / c.length) * 100)}%"></em></div>${flag}${midLine(c.start, c.next)}${midUndo(c.start)}</div></div>`;
   });
   // Courbe de température du cycle en cours (conception, ou si la température est notée).
   let tempChart = '';

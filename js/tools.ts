@@ -1,6 +1,7 @@
 // Bloc 1 de la 0.12 (2026-12-19) : ce que les grosses apps ont et qu'on peut faire sans serveur.
 // Notifications (best effort, Android installé), raccourcis de l'icône, export vers l'agenda,
 // partage avec un ou une partenaire (envoyé par la personne elle-même), plaquette de pilule.
+import { gestDates } from './extras.ts';
 import { hardDates } from './moodcard.ts';
 import { phaseKnown } from './when.ts';
 import { likely } from './chances.ts';
@@ -139,7 +140,7 @@ sheetView('gostart', () => noCyc(S.state, S.a) ? `<h2>${t('Quel saignement aujou
 /* ---------- Export vers l'agenda (.ics) ---------- */
 const ymd = (d: string) => d.replace(/-/g, '');
 function icsWindows(a: Analysis, fert: boolean) {
-  const out: { from: string; to: string; kind: 'p' | 'f' }[] = [];
+  const out: { from: string; to: string; kind: 'p' | 'f' | 'g'; what?: string }[] = [];
   if (!a.next || !a.center) return out;
   // En retard : la fourchette passée ne sert plus ; on couvre les prochains jours, où elles restent attendues.
   if (a.late > 0 && a.dist && a.lastStart) out.push({ from: today(), to: [addDays(a.lastStart, quantile(a.dist, 0.5)), today()].sort()[1], kind: 'p' });
@@ -149,6 +150,8 @@ function icsWindows(a: Analysis, fert: boolean) {
     const from = addDays(a.fertile.from, k * a.len), to = addDays(a.fertile.to, k * a.len);
     if (to >= today()) out.push({ from, to, kind: 'f' });
   }
+  // Anneau et patch : le retrait, le changement et la pose des quatre prochaines semaines (0.148).
+  if (a.kind === 'pack' && a.pack && S.state) for (const g of gestDates(S.state, a, 28)) out.push({ from: g.d, to: g.d, kind: 'g', what: g.what });
   return out.sort((x, y) => (x.from < y.from ? -1 : 1));
 }
 // 0.70.54 : norme des agendas (RFC 5545) — virgule, point-virgule, barre oblique inverse et retour à la ligne échappés,
@@ -173,8 +176,8 @@ export function icsText(a: Analysis, clear: boolean, fert: boolean, hide = !clea
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${ymd(w.from)}`,
     `DTEND;VALUE=DATE:${ymd(addDays(w.to, 1))}`,
-    `SUMMARY:${icsTxt(clear ? (w.kind === 'p' ? t('Règles prévues') : t('Fenêtre fertile estimée')) : t('Rappel'))}`,
-    `DESCRIPTION:${clear ? icsTxt(t('Estimation, ne pas utiliser comme contraception.')) : ''}`,
+    `SUMMARY:${icsTxt(clear ? (w.what || w.kind === 'p' ? w.what || t('Règles prévues') : t('Fenêtre fertile estimée')) : t('Rappel'))}`,
+    `DESCRIPTION:${clear && !w.what ? icsTxt(t('Estimation, ne pas utiliser comme contraception.')) : ''}`,
     'TRANSP:TRANSPARENT',
     'END:VEVENT',
   ].map(icsFold).join('\r\n'));

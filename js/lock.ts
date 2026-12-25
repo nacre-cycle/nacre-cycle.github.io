@@ -1,4 +1,5 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
+import { gestLine } from './ring.ts';
 import { atRisk, installStep } from './install.ts';
 import { nextText } from './chances.ts';
 import { analyze } from './cycles.ts';
@@ -210,7 +211,7 @@ view('onboarding', () => {
         // La même prévision que l'accueil, calculée de la même façon : jamais deux dates différentes à une touche d'écart.
         let a; try { const c = JSON.parse(JSON.stringify(S.state)) as State; fill(c, { ...dr }); a = analyze(c, T); } catch { return ''; }
         // Une plaquette connue : la place d'aujourd'hui, comme sur l'accueil. Sans cycle : le dire tout de suite, au lieu de rien.
-        if (a.kind === 'pack' && a.pack) { const k = a.pack; return `<section class="card glass center obfirst"><p class="eyebrow">${t('Aujourd\'hui')}</p><b>${k.inBreak ? t('Pause, jour {n}', { n: k.day - k.active }) : dr.contra === 'pill' ? t('Comprimé {n} sur {m}', { n: k.day, m: k.active }) : t('Jour {n} sur {m}', { n: k.day, m: k.active })}</b>${dr.contra === 'pill' ? `<small>${t('Nouvelle plaquette le {d}', { d: fmtDM(addDays(k.breakEnd, 1)) })}</small>` : ''}</section>`; }
+        if (a.kind === 'pack' && a.pack) { const k = a.pack; return `<section class="card glass center obfirst"><p class="eyebrow">${t('Aujourd\'hui')}</p><b>${k.inBreak ? t('Pause, jour {n}', { n: k.day - k.active }) : dr.contra === 'pill' ? t('Comprimé {n} sur {m}', { n: k.day, m: k.active }) : t('Jour {n} sur {m}', { n: k.day, m: k.active })}</b>${dr.contra === 'pill' ? `<small>${t('Nouvelle plaquette le {d}', { d: fmtDM(addDays(k.breakEnd, 1)) })}</small>` : `<small>${gestLine(dr.contra, dr.regimen, dr.packStart)}</small>`}</section>`; }
         if (a.kind === 'suppressed' && dr.mode !== 'hormone') return `<section class="card glass center obfirst"><p class="eyebrow">${t('Prévisions')}</p><b>${t('Pas de prévision avec ta contraception')}</b><small>${t('Avec ta contraception, les saignements peuvent être imprévisibles. Tu peux quand même les noter, pour toi ou pour une consultation.')}</small></section>`;
         if (!a.next || a.kind !== 'normal' || a.inPeriod) return '';
         return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p>${a.late > 0 || a.next.from <= T ? `<b>${t('Tes règles peuvent arriver d\'un jour à l\'autre, ou plus tard.')}</b>` : `<b>${t('Prochaines règles : {r}', { r: nextText(a).replace(/^./, (x) => (getLang() === 'de' ? x : x.toLowerCase())) })}</b><small>${dr.mode === 'perimenopause' || dr.cyc === 'var' ? t('Quand les cycles changent beaucoup, la fourchette peut rester large.') : t('La fourchette se resserre à chaque cycle noté.')}</small>`}</section>`;

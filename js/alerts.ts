@@ -2,7 +2,7 @@
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
 import { noCyc, noCycSince } from './bleeds.ts';
 import { addDays, diff, today } from './core.ts';
-import { inLoss, controlTest, getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
+import { analyze, inLoss, controlTest, getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
 import { HORMONAL, type State } from './model.ts';
 import { testedSince } from './risk.ts';
 
@@ -66,6 +66,12 @@ export function iudFever(s: State, T: string): string {
 }
 /** Calcule les alertes valables aujourd'hui (avant filtrage des alertes fermées ou désactivées). */
 export function computeAlerts(s: State, a: Analysis): Alert[] {
+  if (!a.between) return alertsOf(s, a);
+  // Un saignement classé « entre les règles » ne fait taire aucune alerte : elles se calculent comme s'il n'était pas classé. Deux plaquettes de suite, il en ajoute une.
+  const out = alertsOf(s, analyze(s, a.today, true)), mid = out.some((x) => x.id === 'A8') ? undefined : alertsOf(s, a).find((x) => x.id === 'A8');
+  return mid ? [...out, mid] : out;
+}
+function alertsOf(s: State, a: Analysis): Alert[] {
   const out: Alert[] = [];
   const p = s.profile;
   if (p.mode === 'pregnancy') {
@@ -207,7 +213,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
     };
     const ranges: [string, string][] = cs.slice(-2).map((c) => [c.start, addDays(c.next, -1)]);
     if (a.lastStart) ranges.push([a.lastStart, a.today]);
-    const flags = ranges.map(([f, t], i) => !!cs.slice(-2)[i]?.mid || spotOutside(f, t, a.periods));
+    const flags = ranges.map(([f, t], i) => !!cs.slice(-2)[i]?.mid || spotOutside(f, t, a.periods) || !!a.between?.some((x) => x.start >= f && x.start <= t));
     const n = flags.length, seen = ranges[flags.lastIndexOf(true)]?.[0]; // fermée, l'alerte ne revient qu'avec de nouvelles traces
     if (n >= 2 && ((flags[n - 1] && flags[n - 2]) || (n >= 3 && flags[n - 2] && flags[n - 3]))) {
       out.push({ id: 'A8', key: seen || keyLast, title: 'Saignements entre les règles', text: 'Tu as noté des saignements en dehors de tes règles deux cycles de suite. Ça vaut le coup d\'en parler à un ou une professionnelle de santé.' });
@@ -247,7 +253,7 @@ export function computeAlerts(s: State, a: Analysis): Alert[] {
 /** Alertes à afficher : ni désactivées, ni fermées pour ce cycle. */
 export function visibleAlerts(s: State, a: Analysis) {
   // Règles longues ou abondantes, une semaine après leur fin : l'accueil passe à autre chose, « Quand consulter ? » les garde.
-  const lp = a.periods[a.periods.length - 1], old = !!lp && diff(lp.end, a.today) > 7;
+  const lp = [...a.periods, ...(a.between || [])].sort((x, y) => (x.start < y.start ? -1 : 1)).pop(), old = !!lp && diff(lp.end, a.today) > 7;
   return computeAlerts(s, a).filter((x) => !(old && (x.id === 'A4' || x.id === 'A5'))).filter((x) => !s.settings.disabledAlerts.includes(x.id) && !covered(s.alerts.dismissed[x.id], x.key)).sort((x, y) => Number(!!y.urgent) - Number(!!x.urgent));
 }
 

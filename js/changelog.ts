@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.151', [
+    t('Anneau et patch : les dates du retrait et de la pose sur l\'accueil, et des réponses précises si l\'anneau est sorti ou gardé trop longtemps.'),
+    t('Sous anneau, patch ou pilule, un saignement entre les règles n\'est plus compté comme des règles : le rapport le dit à part.'),
+  ]],
   ['0.150', [
     t('Avec un lecteur d\'écran : le nombre de chiffres du code se dit, le calendrier et la recherche annoncent ce qui change, et une réponse de « Dis-le » se lit aussitôt, même juste après « Noter ».'),
   ]],

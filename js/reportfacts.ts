@@ -88,7 +88,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
 
 /** Saignements des 3 derniers mois qui ne sont pas dans les règles du rapport (traces, grossesse, après une naissance ou une perte). */
 export function otherBleeding(s: State, b: Analysis, preg: string | null = null): string {
-  const T = b.today, inP = new Set(b.periods.slice(-13).flatMap((p) => p.days)) /* celles du tableau */, days: State['days'] = {};
+  const T = b.today, inP = new Set([...b.periods.slice(-13), ...(b.between || [])].flatMap((p) => p.days)) /* celles du tableau */, days: State['days'] = {};
   const lo = lochia(s, T), sd = lo.rest.days;
   // Sous une méthode hormonale quittée dans l'année : dits à part, sur un an, rangés d'après leur premier jour. Avant, ceux de plus de 3 mois ne se voyaient nulle part (0.144).
   const hs = methodSpans(s.profile).filter((x) => x.to && HORMONAL.includes(x.m as Contra) && diff(x.to, T) <= 365), under = (d: string) => hs.some((x) => (!x.from || d >= x.from) && d < x.to!) && !(preg && d >= preg) && !inLoss(s, b, d), all: State['days'] = {};

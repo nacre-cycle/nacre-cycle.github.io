@@ -22,6 +22,8 @@ import { NOAINS } from './library.ts';
 import { BLEED, HORMONAL, LOW_MOODS, shownMood, type Day, type State } from './model.ts';
 import { ovuKnown } from './when.ts';
 import { afterTest, beforePregnancy } from './reportfacts.ts';
+import { analyze } from './cycles.ts';
+import { midFlag } from './ring.ts';
 import { level, weekAhead } from './week.ts';
 import { painSigns } from './pain.ts';
 import { painSummary } from './painsum.ts';
@@ -297,7 +299,7 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   return home();
 }
 /** Tout ce que les notes signalent, tension comprise (elle compte aussi enceinte, quand le reste se tait). */
-export function consultFlags(s: State, a: Analysis) { const b = bpFlag(s), xs = consultFlags0(s, a); return b ? [{ ...b, page: 'bp', id: 'bp' }, ...xs] : xs; }
+export function consultFlags(s: State, a: Analysis) { const b = bpFlag(s), xs0 = consultFlags0(s, a.between ? analyze(s, a.today, true) : a), xs = [...xs0, ...midFlag(a, xs0)]; return b ? [{ ...b, page: 'bp', id: 'bp' }, ...xs] : xs; }
 sheetView('consult', () => {
   const fl = consultFlags(S.state, S.a);
   return `<h2>${t('Quand consulter ?')}</h2>

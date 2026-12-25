@@ -19,7 +19,7 @@ export function periodScore(s: State, p: Period): number | null {
 }
 
 /** Total des règles dont ce jour fait partie. */
-export const pbacTotal = (date: string): number | null => { const p = (S.a?.periods || []).find((x: Period) => x.days.includes(date) || (date >= x.start && date <= x.end)); return p ? periodScore(S.state, p) : null; };
+export const pbacTotal = (date: string): number | null => { const p = [...(S.a?.periods || []), ...(S.a?.between || [])].find((x: Period) => x.days.includes(date) || (date >= x.start && date <= x.end)); return p ? periodScore(S.state, p) : null; };
 const cell = (k: keyof Pbac, v: number, label: string) => `<div class="pbc"><small>${label}</small><span class="stepper"><button data-a="pb-step" data-k="${k}" data-v="-1" aria-label="${esc(t('Moins'))}${colon()} ${esc(label)}" ${v ? '' : 'disabled'}>−</button><b>${v}</b><button data-a="pb-step" data-k="${k}" data-v="1" aria-label="${esc(t('Plus'))}${colon()} ${esc(label)}">+</button></span></div>`;
 /** Bloc de la fiche du jour (repliable), affiché les jours de règles. */
 export function pbacBlock(d: Day, open: boolean, total: number | null = null): string {

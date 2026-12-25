@@ -1,6 +1,7 @@
 // Calcul des cycles et des prévisions (cahier des charges §5 et §6). Fonctions pures, testées dans tests/run.js.
 import { addDays, clamp, diff, median } from './core.ts';
 import { fit, fromOvulation, given, lengthDist, lutealOf, mass, quantile, shortest, type Dist, type Prior } from './predict.ts';
+import { betweenOf } from './between.ts';
 import { BLEED, FLOW_RANK, HORMONAL, type Day, type State } from './model.ts';
 import { near, tempOff } from './tempera.ts';
 
@@ -22,6 +23,7 @@ export interface Window { from: string; to: string }
 export interface Analysis {
   today: string;
   periods: Period[];
+  between?: Period[]; // saignements entre les règles, sous anneau, patch ou pilule (between.ts) ; absent s'il n'y en a pas
   cycles: Cycle[]; // cycles complets, du plus ancien au plus récent
   used: Cycle[]; // cycles utilisés pour la prévision
   lastStart: string | null;
@@ -204,8 +206,9 @@ export function lochiaEnd(s: State): string | null {
   const lim = addDays(b, LOCHIA), run = periods(s.days, true).filter((x) => x.end >= b && x.start <= lim).pop();
   return run && run.end > lim ? run.end : lim;
 }
-export function analyze(s: State, today: string): Analysis {
-  const a = compute(s, today);
+/** `all` : tous les saignements comptés comme avant, pour les alertes. */
+export function analyze(s: State, today: string, all = false): Analysis {
+  const a = compute(s, today, all);
   if (a.inPeriod) a.late = 0; // on ne peut pas saigner et être en retard
   positiveTest(s, a);
   // Saignement qui dure plus de deux semaines : l'ovulation n'est pas estimable.
@@ -242,7 +245,7 @@ function positiveTest(s: State, a: Analysis) {
   if (real && diff(real, a.today) > 14) return;
   Object.assign(a, { ptest: last, late: 0, fertileReason: 'ptest' }, NO_DATES);
 }
-function compute(s: State, today: string): Analysis {
+function compute(s: State, today: string, raw = false): Analysis {
   const p = s.profile;
   // Un saignement daté après aujourd'hui (import, horloge, fuseau horaire) ne compte pas.
   const past: Record<string, Day> = {};
@@ -266,6 +269,7 @@ function compute(s: State, today: string): Analysis {
       if (diff(lost1, lossEnd) > 21 && before.every((x) => x.days.every((d) => ['light', 'spotting'].includes(past[d].flow || '')))) lost1 = lossEnd; }
   }
   const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21)).filter((x) => !olds.some((l) => x.start >= l.a && x.start <= addDays(l.b, 21)));
+  const between = raw ? [] : betweenOf(s, ps, today); for (const x of between) ps.splice(ps.indexOf(x), 1);
   // Sous pilule, patch, anneau…, les saignements suivent la plaquette : après l'arrêt, ces intervalles ne disent rien des cycles à venir.
   // Début inconnu : la première pilule notée, sinon les 6 mois d'avant l'arrêt. Un stérilet hormonal laisse souvent les cycles naturels.
   const stopAt = p.contraStop && p.contraStop <= today && !HORMONAL.includes(p.contra) && p.contraPrev !== 'hiud' ? p.contraStop : null;
@@ -307,6 +311,7 @@ function compute(s: State, today: string): Analysis {
     dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false, paused, lossAt: lost0, lossTo: lost1,
   };
 
+  if (between.length) { a.between = between; for (const c of all) c.mid ??= between.find((x) => x.start > c.start && x.start < c.next)?.start; }
   // Durée des règles : médiane des 6 dernières (règles terminées), sinon la durée déclarée.
   // Des règles « de 1 jour » sont presque toujours un début noté sans la suite : durée inconnue, sauf si on les a déclarées finies.
   const endDay = lastP?.days.filter((d) => past[d]?.end).pop();

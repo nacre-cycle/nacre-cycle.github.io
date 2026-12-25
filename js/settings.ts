@@ -10,6 +10,7 @@ import { canStop, lastPositive } from './cycles.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import { ZOOM, S, on, onInput, onLock, sheetView, commit, openSheet, closeSheet, replaceSheet, toast, render, onRender, undoable } from './app.ts';
 import { APP_VERSION, addDays, diff, today } from './core.ts';
+import { gestForm } from './ring.ts';
 import { dueOf, packInfo, packNow, startPack, hormoSince, pillLeft } from './when.ts';
 import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
@@ -291,7 +292,7 @@ export const CONTRAS: Contra[] = ['none', 'condom', 'copper', 'pill', 'hiud', 'i
 export function contraBody(prefix: string, c: Contra, regimen?: string, packStart?: string) {
   const reg = ['pill', 'ring', 'patch'].includes(c)
     ? `<h3>${c === 'pill' ? t('Comment tu la prends') : t('Comment tu l\'utilises')}</h3><div class="chips">${(c === 'pill' ? ['21_7', '24_4', 'cont'] : ['21_7', 'cont']).map((r) => `<button class="chip" data-a="${prefix}-reg" data-v="${r}" aria-pressed="${(regimen || '21_7') === r}">${regimenLabel(r)}</button>`).join('')}</div>
-       ${(regimen || '21_7') !== 'cont' ? `<label class="lab" for="${prefix}-pack">${c === 'pill' ? t('Premier jour de ta plaquette actuelle') : t('Premier jour du cycle actuel (pose)')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">` : ''}`
+       ${(regimen || '21_7') !== 'cont' ? `<label class="lab" for="${prefix}-pack">${c === 'pill' ? t('Premier jour de ta plaquette actuelle') : t('Premier jour du cycle actuel (pose)')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">${gestForm(c, regimen, packStart)}` : ''}`
     : '';
   // Dates de rappel : seulement dans les réglages (pas pendant le premier lancement).
   const p = prefix === 'ct' ? S.state?.profile : null;
@@ -308,7 +309,7 @@ export function contraBody(prefix: string, c: Contra, regimen?: string, packStar
     ${own ? '' : `<p class="small">${t('Facultatif, même approximative : Nacre te préviendra avant la date de changement.')}</p>`}${own || dv.contraDate ? `<h3>${t('Durée prévue')}</h3><div class="chips">${[3, 5, 6, 8, 10].map((y) => `<button class="chip" data-a="${own ? 'c-years' : 'ob-years'}" data-v="${y}" aria-pressed="${dv.contraYears === y}">${t('{n} ans', { n: y })}</button>`).join('')}</div><p class="small">${t('Celle indiquée par ton ou ta professionnelle de santé. Nacre te préviendra avant la fin.')}</p>` : ''}${end ? `<p class="small"><b>${end < today() ? t('La durée prévue de ta contraception est dépassée depuis le {d}. Prends rendez-vous pour la faire vérifier ou changer.', { d: fmtShort(end) }) : t('À changer vers le {d}.', { d: fmtShort(end) })}</b></p>` : ''}`;
   }
   if (p && c === 'pill' && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Premier jour de ta plaquette actuelle')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change"><p class="small">${t('Facultatif : sert seulement à suivre ton stock de plaquettes.')}</p>`;
-  if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">`;
+  if (p && (c === 'ring' || c === 'patch') && regimen === 'cont') dates = `<label class="lab" for="${prefix}-pack">${t('Date de la dernière pose')}</label><input class="field" type="date" id="${prefix}-pack" max="${today()}" value="${packStart || ''}" data-in="${prefix}-pack" data-on="change">${gestForm(c, regimen, packStart)}`;
   // Œstrogènes après une naissance : 6 semaines, et 6 mois en allaitant (les mêmes repères que l'article et « Dis-le »).
   const q: any = prefix === 'ob' ? (S.ob.draft.mode === 'postpartum' ? S.ob.draft : null) : S.state?.profile, age = q?.birth ? diff(q.birth, today()) : -1, gone = !!q?.loss;
   const estro = !['pill', 'ring', 'patch'].includes(c) || age < 0 ? '' : gone ? (age < 42 ? `<section class="card glass alert info" style="margin-top:12px"><p class="small" style="margin:0">${t('Après un accouchement, les contraceptions avec œstrogènes (certaines pilules, l\'anneau, le patch) attendent en général 6 semaines. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.')}</p></section>` : '') : age < 42 || (q!.breastfeeding && age < 183) ? `<section class="card glass alert info" style="margin-top:12px"><b>${t('Après une naissance')}</b><p class="small" style="margin:4px 0 0">${c === 'pill' ? t('Les pilules avec œstrogènes attendent en général 6 semaines, et 6 mois si tu allaites. Celles sans œstrogènes conviennent souvent plus tôt. Vérifie la tienne avec ta sage-femme, ton médecin ou en pharmacie.') : t('L\'anneau et le patch contiennent des œstrogènes : en général, ils attendent 6 semaines, et 6 mois si tu allaites. Vérifie avec ta sage-femme ou ton médecin.')}</p></section>` : '';
@@ -324,7 +325,7 @@ onInput('ct-stop', (el) => {
 });
 sheetView('contra', () => {
   const p = S.state.profile;
-  return `<h2>${t('Contraception')}</h2><p class="muted">${['hiud', 'implant', 'injection'].includes(p.contra) ? t('Avec cette contraception, les saignements peuvent être irréguliers ou s\'arrêter : Nacre n\'estime ni règles ni ovulation.') : t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
+  return `<h2>${t('Contraception')}</h2><p class="muted">${['hiud', 'implant', 'injection'].includes(p.contra) ? t('Avec cette contraception, les saignements peuvent être irréguliers ou s\'arrêter : Nacre n\'estime ni règles ni ovulation.') : ['ring', 'patch'].includes(p.contra) ? t('Elle change les prévisions : il n\'y a pas d\'ovulation à estimer, et les saignements viennent en général pendant la semaine de pause.') : t('Elle change les prévisions : avec une contraception hormonale, il n\'y a pas d\'ovulation à estimer, et les saignements suivent souvent la plaquette.')}</p>
   ${healthCards(['contra', 'epi'])}${contraBody('ct', p.contra, p.regimen, p.regimen === 'cont' && p.contra !== 'pill' ? p.packStart : packNow(p, today()))}
   ${stockBlock()}${stopField(p)}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
