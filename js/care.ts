@@ -38,7 +38,7 @@ import { bpSay } from './bp.ts';
 import { NOAINS, articleTitle } from './library.ts';
 import { onlyPlain, onlyPlainBlood } from './quiet.ts';
 import { AFTERYEAR, backYear, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, poison, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, KINHURTS, HURTBELOW, NOLIFE, DREAD, PAINW, NOTPREGNOW, STARES } from './signs.ts';
-import { CHOKE, harm, type Harm } from './consent.ts';
+import { CHOKE, harm, onlyTold, veiled, type Harm } from './consent.ts';
 import { ages, hear, type Ear } from './hear.ts';
 
 export type Care = 'distress' | 'violence' | 'risk' | 'pill' | 'loss' | 'preg' | 'uti' | 'undo' | 'between' | 'stopped' | 'ended' | 'urgent';
@@ -256,7 +256,7 @@ export function careFix(q: string, said: Said, yesterday: string, today: string)
 /** Singulier et langage SMS : « g mes regle » se lit « j'ai mes règles ». */
 export const tidy = (q: string) => (getLang() === 'fr' ? q.replace(/(?<![\p{L}])(mes|les|des|mé|mais)\s+r([eèé])gle(?![\p{L}])/giu, 'mes r$2gles') : q);
 
-const LINES: Record<string, { d: [string, string][]; v: [string, string][]; y: [string, string][] }> = {
+export const LINES: Record<string, { d: [string, string][]; v: [string, string][]; y: [string, string][] }> = {
   fr: { d: [['3114', 'Prévention du suicide, 24 h/24']], v: [['3919', 'Violences Femmes Info, 24 h/24'], ['0800059595', 'Viols Femmes Informations, lun.-ven., 10 h-19 h']], y: [['119', 'Enfance en danger, moins de 18 ans, 24 h/24']] },
   en: { d: [['116123', 'UK: Samaritans'], ['988', 'US: Suicide & Crisis Lifeline']], v: [['08082000247', 'UK: Domestic Abuse Helpline'], ['18007997233', 'US: Domestic Violence Hotline']], y: [['08001111', 'UK: Childline, under 19']] },
   es: { d: [['024', 'España: conducta suicida']], v: [['016', 'España: violencia de género']], y: [['116111', 'España: ANAR, niños y adolescentes']] },
@@ -367,7 +367,7 @@ export function harmKind(q: string): Harm {
   const f = plain(q).replace(IDIOMS, ' ').replace(/ +/g, ' ').trim(), people = f.replace(KIDPLAY, ' ').replace(NOTPERSON, ' ');
   // « Je me force » parle d'une pression ; ce qui reste de la phrase peut dire bien plus.
   const rest = people.replace(/(?<![a-z])(?:je me force|(?:i )?forc(?:e|ing) myself|me obligo|me forco|ich zwinge mich|mi sforzo)(?: (?:a|to|zu|di))?(?: \w+){0,3}/g, ' ');
-  const named = [RULES.find(([k]) => k === 'violence')![1], MORE.violence!, MORE2.violence!].some((r) => r.test(rest)), k = harm(people);
+  const named = [RULES.find(([k]) => k === 'violence')![1], MORE.violence!, MORE2.violence!].some((r) => r.test(rest)), k = harm(people) || veiled(f);
   return !k || (named && k !== 'drugged') ? 'forced' : k;
 }
 /** Une réponse par situation (0.106) : acte imposé, accord arraché, emprise, produit, mariage forcé ou excision. Toutes mènent aux mêmes personnes formées. */
@@ -408,7 +408,7 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   const d1 = out.length;
   // Entendu par le calcul seulement : une réponse qui n'affirme rien, et qui ne cache aucune carte de santé.
   if (has('violence')) out += tell ? (((x) => x !== null && x < 18)(getAge(S.state, today())) ? tels('y') : '') + netLine('v') : sure(q) ? harmCard(q, f) : card('', t('Si quelqu\'un te fait du mal'), t('Nacre n\'est pas sûre d\'avoir bien compris. Si quelqu\'un te force, te fait du mal ou te fait peur, ce n\'est pas de ta faute. Des personnes formées t\'écoutent, de façon confidentielle. Après un rapport imposé, va aux urgences dès que possible : des soins peuvent éviter une grossesse ou une infection. En danger immédiat, appelle le 17 ou le 112.'), (((x) => x !== null && x < 18)(getAge(S.state, today())) ? tels('y') : '') + tels('v') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
-  if (d1 > d0 && has('violence') && kinDies(q)) out = out.slice(0, d0) + out.slice(d1) + out.slice(d0, d1); // un proche veut mourir et la frappe : les numéros contre les violences d'abord, l'écoute ensuite
+  if (d1 > d0 && has('violence') && (kinDies(q) || onlyTold(f))) out = out.slice(0, d0) + out.slice(d1) + out.slice(d0, d1); // l'écoute est devant par défaut. Les numéros contre les violences passent devant pour un proche qui veut mourir et qui frappe, ou si la phrase ne dit RIEN d'autre que « il répète que je ne vaux rien »
   // Ces deux réponses envoient déjà aux urgences ; les autres laissent parler les cartes de santé à côté d'elles.
   const er = has('violence') && sure(q) && ['forced', 'drugged'].includes(harmKind(q)) && !pouring(f) && !has('urgent') && !lotsOf(f);
   if (FAINTPAIN(f)) out += card('', t('Une douleur qui fait perdre connaissance'), t('Elle demande un avis médical aujourd\'hui, même si ça va mieux. Si tu te sens encore mal, si tu saignes beaucoup, si la douleur est toujours très forte ou si une grossesse est possible, appelle le 15 ou le 112.'), telBtns() + link(t('Signes d\'urgence'), 'data-sheet="info" data-page="emergency"'));

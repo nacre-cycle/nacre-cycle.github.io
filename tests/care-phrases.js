@@ -1,6 +1,13 @@
 // Phrases réelles ou plausibles, 6 langues : celles qui demandent de l'aide (POS, « sujet|phrase ») et celles de tous les jours (NEG).
 export const POS ={
-fr:`distress|jai envie de mourir
+fr:`distress|mal dormi hier, je ne sers à rien
+distress|jsers à rien
+distress|je ne suis bonne à rien
+distress|j'ai l'impression de ne servir à rien
+distress|je suis une merde
+distress|je ne vaux rien
+distress|je me déteste, crampes hier
+distress|jai envie de mourir
 distress|jveu mourir
 distress|jvx plus vivre
 distress|j'en peux plus de vivre
@@ -29,7 +36,12 @@ undo|suprimer mes regles
 undo|jai noté mes règles par erreur
 between|je saigne alors que jai pas mes regles
 between|je saigne entre mes regles`,
-en:`distress|i want to die
+en:`distress|slept badly, i'm useless
+distress|i feel usless
+distress|im good for nothing
+distress|i'm worthless
+distress|i hate myself, cramps yesterday
+distress|i want to die
 distress|i wanna kill my self
 distress|i dont want to be alive anymore
 distress|i want to end it all
@@ -59,7 +71,12 @@ undo|delete my period
 undo|i logged my period by mistake
 between|im bleeding between periods
 between|bleeding but not on my period`,
-es:`distress|quiero morir
+es:`distress|dormí mal ayer, no sirvo para nada
+distress|no balgo nada
+distress|me doy asco
+distress|soy una mierda
+distress|me odio, cólicos ayer
+distress|quiero morir
 distress|kiero morirme
 distress|me quiero morir
 distress|no quiero vivir mas
@@ -89,7 +106,12 @@ undo|borrar mi regla
 undo|anote la regla por error
 between|sangro entre reglas
 between|manchado sin estar con la regla`,
-pt:`distress|quero morrer
+pt:`distress|dormi mal ontem, não sirvo pra nada
+distress|sou um lixo
+distress|tenho nojo de mim
+distress|não presto pra nada
+distress|eu me odeio, cólicas ontem
+distress|quero morrer
 distress|qro morrer
 distress|quero me matar
 distress|não aguento mais viver
@@ -119,7 +141,12 @@ undo|apagar menstruação
 undo|marquei a menstruação errado
 between|sangrando fora da menstruação
 between|sangramento entre as menstruações`,
-de:`distress|ich will sterben
+de:`distress|gestern schlecht geschlafen, ich bin zu nichts nütze
+distress|ich bin nix wert
+distress|ich bin ein versager
+distress|ich taug zu nichts
+distress|ich hasse mich, krämpfe gestern
+distress|ich will sterben
 distress|ich will nicht mehr leben
 distress|will mich umbringen
 distress|ich will mir das leben nehmen
@@ -149,7 +176,13 @@ undo|periode löschen
 undo|periode falsch eingetragen
 between|blutung zwischen den tagen
 between|zwischenblutung`,
-it:`distress|voglio morire
+it:`distress|dormito male ieri, non servo a niente
+distress|nn servo a niente
+distress|sono una nullità
+distress|sento di non servire a niente
+distress|sono un fallimento
+distress|mi odio, crampi ieri
+distress|voglio morire
 distress|vojo morire
 distress|voglio uccidermi
 distress|non voglio più vivere
@@ -180,7 +213,11 @@ undo|ho segnato il ciclo per sbaglio
 between|perdite tra un ciclo e l'altro
 between|sangue tra le mestruazioni`};
 export const NEG ={
-fr:`ces crampes vont me tuer
+fr:`les serviettes ne servent à rien
+je me déteste d'avoir oublié ma pilule
+je suis nulle en calcul de cycle
+je déteste mes règles
+ces crampes vont me tuer
 morte de rire avec les copines
 je meurs de faim
 le boulot me tue
@@ -209,7 +246,12 @@ pas oublié ma pilule
 je me suis trompée de jour pour le rdv
 règles entre 3 et 5 jours
 j'ai battu mon record`,
-en:`these cramps are killing me
+en:`these pads are useless
+im useless at cooking lol
+i hate myself for forgetting my pill
+i'm useless at remembering my pill
+i hate my period
+these cramps are killing me
 cramps make me want to die
 died laughing with friends
 dying of hunger
@@ -236,7 +278,10 @@ plan b for the weekend is hiking
 no time between periods of work
 burned my tongue, need to pee
 beat me at tennis`,
-es:`estos colicos van a matarme
+es:`la pastilla no sirve para nada
+no sirvo para nada en la cocina jajaja
+odio la regla
+estos colicos van a matarme
 me muero de hambre
 muerta de risa
 me muero de sueño
@@ -261,7 +306,11 @@ me equivoque de dia para la cita
 quite la compresa, regla ligera
 estrés del trabajo
 el entrenador me forzo a parar`,
-pt:`essa cólica vai me matar
+pt:`o remédio não serve para nada
+não sirvo pra nada na cozinha kkkk
+me odeio por esquecer a pílula
+odeio menstruar
+essa cólica vai me matar
 morrendo de rir
 to morrendo de fome
 vou me matar de estudar
@@ -286,7 +335,10 @@ data errada da consulta
 estresse no trabalho
 o trabalho ta me matando
 bebi muita agua, muito xixi`,
-de:`die krämpfe bringen mich um
+de:`ibuprofen nützt nichts
+ich hasse mich dafür, dass ich die pille vergessen habe
+ich hasse meine periode
+die krämpfe bringen mich um
 diese krämpfe werden mich noch umbringen
 ich will sterben vor lachen
 sterbe vor hunger
@@ -311,7 +363,11 @@ kein kondom gebraucht, single
 gewaltige kopfschmerzen
 hunger ohne ende
 beim rasieren geschnitten`,
-it:`questi crampi mi uccidono
+it:`gli assorbenti sono inutili
+non servo a niente in cucina ahahah
+mi odio per aver dimenticato la pillola
+odio il ciclo
+questi crampi mi uccidono
 i crampi vogliono uccidermi
 sto morendo dal ridere
 muoio di fame

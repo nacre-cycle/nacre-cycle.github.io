@@ -4205,5 +4205,7 @@ const d: Record<string, string> = {
   "Pas encore de premières règles ? Tu peux le dire à la première ouverture, et Nacre t'attend.": "No first period yet? You can say so when you first open the app, and Nacre will be ready when it comes.",
   "Avec un traitement hormonal, Nacre parle de saignement, pas de règles, du bouton jusqu'à la carte du jour.": "With hormone treatment, Nacre says bleeding, not period, from the button to the card for the day.",
   "Texte agrandi : les tuiles et les boutons ne débordent plus. Rapport imprimé : pages mieux coupées, et tes questions y sont quand tu l'ouvres depuis ton rendez-vous.": "Larger text: tiles and buttons no longer overflow. Printed report: better page breaks, and your own questions are included when you open it from your appointment.",
+  "« Dis-le » propose plus souvent la bonne ligne d'aide, et comprend mieux un souffle court après une ponction.": "“Tell Nacre” offers the right helpline more often, and better understands shortness of breath after egg collection.",
+  "Au verrouillage, « Dis-le » efface davantage de phrases personnelles.": "When the app locks, “Tell Nacre” forgets more personal sentences.",
 };
 export default d;

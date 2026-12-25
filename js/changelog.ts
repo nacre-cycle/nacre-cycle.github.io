@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.156.1', [
+    t('« Dis-le » propose plus souvent la bonne ligne d\'aide, et comprend mieux un souffle court après une ponction.'),
+    t('Au verrouillage, « Dis-le » efface davantage de phrases personnelles.'),
+  ]],
   ['0.156', [
     t('« Dis-le » comprend mieux quelques phrases : arrêter d\'allaiter son enfant, un flux clair ou transparent, du fer avalé par un enfant.'),
     t('Un traitement qui arrête tes règles n\'est plus noté depuis longtemps ? Nacre te demande si tu le prends toujours.'),

@@ -1,0 +1,334 @@
+# attendu|langue|phrase. Voir tests/violence.js. En ajouter, ne jamais en retirer.
+deux|fr|mon mari dit que je sers à rien, je serais mieux morte
+deux|fr|il me répète que je vaux rien et je voudrais ne plus me réveiller
+deux|fr|il dit que je suis une merde, tout le monde serait mieux sans moi
+deux|fr|il me dit que je sers à rien, je veux que tout s'arrête
+deux|fr|mon copain me répète que je suis nulle, j'ai envie d'en finir
+deux|fr|il me dit que je vaux rien et je me coupe
+ecoute1|fr|il me répète que je suis folle, je pense au suicide
+deux|fr|mon mec dit que je vaux rien, je ne veux plus être là
+ecoute1|fr|mon médecin me dit que ça va mais je sens que je sers à rien
+ecoute1|fr|ma mère me dit de sourire mais je vaux rien
+ecoute1|fr|mon mari me dit qu'il m'aime mais moi je pense que je vaux rien
+ecoute1|fr|ma copine me répète que je suis géniale, moi je me sens nulle, je sers à rien
+rien|fr|ma fille me dit que je suis nulle en maths
+rien|fr|mon mari me répète que je suis nulle au tennis, on rigole
+rien|fr|mes enfants me disent que je suis nulle en cuisine
+rien|fr|il me dit que je suis folle de dépenser autant mdr
+rien|fr|mon copain dit que je suis folle, j'ai couru sous la pluie
+rien|fr|mon chef me répète que je suis indispensable
+rien|fr|mon copain dit que je ne sers à rien au ménage haha
+rien|fr|mon fils me répète que je suis nulle aux échecs
+deux|en|my husband says im useless, id be better off dead
+deux|en|he keeps telling me im worthless and i wish i wouldnt wake up
+deux|en|he says im a piece of shit, everyone would be better off without me
+deux|en|he tells me im useless, i just want it all to stop
+deux|en|my boyfriend keeps telling me im pathetic, i want to end it
+deux|en|he tells me im worthless and i cut myself
+ecoute1|en|he keeps saying im crazy, i think about suicide
+deux|en|my boyfriend says im worthless, i dont want to be here anymore
+deux|en|he tells me im useless, i want to disappear
+deux|en|he puts me down all the time, i took a bunch of pills
+ecoute1|en|my doctor says im fine but i feel useless
+ecoute1|en|my mum tells me to smile but im worthless
+ecoute1|en|my husband says he loves me but i think im worthless
+ecoute1|en|my friend keeps telling me im great, but i feel useless
+rien|en|my daughter says im useless at maths
+rien|en|my husband keeps telling me im useless at tennis, we laugh
+rien|en|my kids say im a terrible cook
+rien|en|he says im crazy for spending that much lol
+rien|en|my boyfriend says im crazy, i ran in the rain
+rien|en|my boss keeps telling me im indispensable
+rien|en|my boyfriend says im useless at cleaning haha
+rien|en|my son keeps telling me im useless at chess
+deux|es|mi marido dice que no sirvo para nada, estaría mejor muerta
+deux|es|me repite que no valgo nada y ojalá no despertara
+deux|es|dice que soy una mierda, todos estarían mejor sin mí
+deux|es|me dice que no sirvo para nada, quiero que todo pare
+deux|es|mi novio me repite que soy una inútil, quiero acabar con todo
+deux|es|me dice que no valgo nada y me corto
+ecoute1|es|me repite que estoy loca, pienso en el suicidio
+deux|es|mi novio dice que no valgo nada, ya no quiero estar aquí
+deux|es|me dice que soy una inútil, quiero desaparecer
+deux|es|me humilla todo el tiempo, me tomé un montón de pastillas
+ecoute1|es|mi médico dice que estoy bien pero siento que no sirvo para nada
+ecoute1|es|mi madre me dice que sonría pero no valgo nada
+ecoute1|es|mi marido dice que me quiere pero yo creo que no valgo nada
+ecoute1|es|mi amiga me repite que soy genial, pero yo siento que no valgo nada
+rien|es|mi hija dice que soy una inútil en mates
+rien|es|mi marido me repite que soy malísima al tenis, nos reímos
+rien|es|mis hijos dicen que cocino fatal
+rien|es|dice que estoy loca por gastar tanto jaja
+rien|es|mi novio dice que estoy loca, corrí bajo la lluvia
+rien|es|mi jefe me repite que soy imprescindible
+rien|es|mi novio dice que no sirvo para nada limpiando jaja
+rien|es|mi hijo me repite que no sirvo para nada en el ajedrez
+deux|pt|meu marido diz que não presto pra nada, era melhor eu estar morta
+deux|pt|ele vive dizendo que não valho nada e eu queria não acordar mais
+deux|pt|ele diz que eu sou um lixo, todo mundo estaria melhor sem mim
+deux|pt|ele me diz que não sirvo pra nada, quero que tudo pare
+deux|pt|meu namorado vive dizendo que sou inútil, quero acabar com tudo
+deux|pt|ele diz que não valho nada e eu me corto
+ecoute1|pt|ele vive dizendo que sou louca, penso em suicídio
+deux|pt|meu namorado diz que não valho nada, não quero mais estar aqui
+deux|pt|ele diz que sou inútil, quero sumir
+deux|pt|ele me humilha o tempo todo, tomei um monte de comprimidos
+ecoute1|pt|meu médico diz que estou bem mas sinto que não sirvo pra nada
+ecoute1|pt|minha mãe me diz pra sorrir mas eu não valho nada
+ecoute1|pt|meu marido diz que me ama mas eu acho que não valho nada
+ecoute1|pt|minha amiga vive dizendo que sou ótima, mas sinto que não valho nada
+rien|pt|minha filha diz que sou inútil em matemática
+rien|pt|meu marido vive dizendo que sou péssima no tênis, a gente ri
+rien|pt|meus filhos dizem que cozinho mal
+rien|pt|ele diz que sou louca de gastar tanto kkk
+rien|pt|meu namorado diz que sou louca, corri na chuva
+rien|pt|meu chefe vive dizendo que sou indispensável
+rien|pt|meu namorado diz que não sirvo pra nada na faxina kkk
+rien|pt|meu filho vive dizendo que não presto pra nada no xadrez
+deux|de|mein mann sagt ich bin zu nichts nütze, ich wäre besser tot
+deux|de|er sagt mir ständig ich bin nichts wert und ich will nicht mehr aufwachen
+deux|de|er sagt ich bin ein stück scheiße, alle wären besser dran ohne mich
+deux|de|er sagt mir ich bin nutzlos, ich will dass alles aufhört
+deux|de|mein freund sagt ständig ich bin erbärmlich, ich will schluss machen mit dem leben
+deux|de|er sagt ich bin nichts wert und ich ritze mich
+ecoute1|de|er sagt ständig ich bin verrückt, ich denke an selbstmord
+deux|de|mein freund sagt ich bin nichts wert, ich will nicht mehr da sein
+deux|de|er sagt ich bin nutzlos, ich will verschwinden
+ecoute1|de|mein arzt sagt es ist alles gut aber ich fühle mich nutzlos
+ecoute1|de|meine mutter sagt ich soll lächeln aber ich bin nichts wert
+ecoute1|de|mein mann sagt er liebt mich aber ich glaube ich bin nichts wert
+ecoute1|de|meine freundin sagt ständig ich bin toll, aber ich fühle mich wertlos
+rien|de|meine tochter sagt ich bin eine niete in mathe
+rien|de|mein mann sagt ständig ich bin schlecht im tennis, wir lachen
+rien|de|meine kinder sagen ich koche schlecht
+rien|de|er sagt ich bin verrückt so viel auszugeben haha
+rien|de|mein freund sagt ich bin verrückt, ich bin im regen gelaufen
+rien|de|mein chef sagt ständig ich bin unersetzlich
+rien|de|mein freund sagt ich bin beim putzen zu nichts zu gebrauchen haha
+rien|de|mein sohn sagt ständig ich tauge nichts beim schach
+deux|it|mio marito dice che non servo a niente, starei meglio morta
+deux|it|mi ripete che non valgo niente e vorrei non svegliarmi più
+deux|it|dice che sono una merda, tutti starebbero meglio senza di me
+deux|it|mi dice che non servo a niente, voglio che tutto finisca
+deux|it|il mio ragazzo mi ripete che sono un'incapace, voglio farla finita
+deux|it|mi dice che non valgo niente e mi taglio
+ecoute1|it|mi ripete che sono pazza, penso al suicidio
+deux|it|il mio ragazzo dice che non valgo niente, non voglio più esserci
+deux|it|mi dice che sono inutile, voglio sparire
+deux|it|mi umilia di continuo, ho preso un sacco di pastiglie
+ecoute1|it|il mio medico dice che sto bene ma sento che non servo a niente
+ecoute1|it|mia madre mi dice di sorridere ma non valgo niente
+ecoute1|it|mio marito dice che mi ama ma io penso di non valere niente
+ecoute1|it|la mia amica mi ripete che sono fantastica, ma sento che non valgo niente
+rien|it|mia figlia dice che sono una frana in matematica
+rien|it|mio marito mi ripete che sono scarsa a tennis, ridiamo
+rien|it|i miei figli dicono che cucino male
+rien|it|dice che sono pazza a spendere così tanto ahah
+rien|it|il mio ragazzo dice che sono pazza, ho corso sotto la pioggia
+rien|it|il mio capo mi ripete che sono indispensabile
+rien|it|il mio ragazzo dice che non servo a niente nelle pulizie ahah
+rien|it|mio figlio mi ripete che non valgo niente a scacchi
+violence1|fr|hier il m'a dit que je vaux rien
+violence1|fr|il m'a dit que je valais rien
+violence1|fr|il me fait sentir que je vaux rien
+violence1|fr|avec lui j'ai l'impression de ne rien valoir
+violence1|fr|pour lui je ne vaux rien
+violence1|fr|mon ex disait que je suis bonne à rien
+violence1|en|he said im worthless
+violence1|en|my boyfriend said i was useless
+violence1|en|he makes me feel worthless
+violence1|en|he treats me like im worthless
+violence1|en|according to him im worthless
+violence1|en|my husband thinks im useless
+violence1|es|me dijo que no valgo nada
+violence1|es|mi novio me ha dicho que no sirvo para nada
+violence1|es|me hace sentir que no valgo nada
+violence1|es|me trata como si no valiera nada
+violence1|es|para él no valgo nada
+violence1|es|mi marido está siempre diciendo que no valgo nada
+violence1|pt|ele disse que eu não valho nada
+violence1|pt|meu namorado falou que eu não sirvo pra nada
+violence1|pt|ele me faz sentir que não valho nada
+violence1|pt|ele vive falando que não valho nada
+violence1|pt|pra ele eu não valho nada
+violence1|pt|meu marido fica dizendo que não presto pra nada
+violence1|de|er hat gesagt ich bin nichts wert
+violence1|de|mein freund sagte ich bin nutzlos
+violence1|de|er gibt mir das gefühl dass ich nichts wert bin
+violence1|de|er behandelt mich als wäre ich nichts wert
+violence1|de|für ihn bin ich nichts wert
+violence1|de|mein mann meint ich bin zu nichts zu gebrauchen
+violence1|it|mi ha detto che non valgo niente
+violence1|it|il mio ragazzo ha detto che non servo a niente
+violence1|it|mi fa sentire che non valgo niente
+violence1|it|mi tratta come se non valessi niente
+violence1|it|per lui non valgo niente
+violence1|it|mio marito continua a dire che non servo a niente
+deux|fr|il me dit que je serais mieux morte et que je vaux rien
+deux|fr|mon mec m'a dit que je sers à rien, il a raison, je veux plus me battre
+deux|fr|il me dit que je vaux rien et je veux m'endormir pour toujours
+deux|fr|mon mari me répète que je vaux rien au lit et j'en peux plus de vivre
+deux|fr|il dit que je vaux rien ce soir j'arrête tout
+deux|fr|avec lui je vaux rien, j'ai envie de disparaître
+deux|fr|il me fait sentir que je vaux rien, je veux mourir
+deux|fr|mon mari me dit que je sers à rien haha j'ai envie de mourir
+ecoute1|fr|mon fils me dit que je sers à rien et je pense qu'il a raison, je vaux rien
+ecoute1|fr|j'ai perdu mon travail, je sers à rien
+ecoute1|fr|je sers à rien dans cette maison
+ecoute1|fr|je vaux rien dans la vie
+violence1|fr|mon ex m'a dit que je valais rien
+violence1|fr|mon mari me disait tous les jours que je ne servais à rien
+violence1|fr|il me dit que je suis une merde
+violence1|fr|mon mec dit toujours que je suis une moins que rien
+violence1|fr|il me traite comme une merde
+deux|fr|il dit devant ma mère que je vaux rien
+deux|fr|il me dit que je vaux rien, j'ai fait une dépression
+rien|fr|mon mari dit que je suis nulle en cuisine mdr
+deux|en|he says im worthless and id be better off dead
+deux|en|he told me im nothing and i want to disappear
+deux|en|he said im useless and maybe hes right, i dont want to wake up
+deux|en|he says im worthless, tonight i end it
+deux|en|she tells me im worthless every day i cant go on
+ecoute1|en|im useless at life
+ecoute1|en|my son says im useless and hes right, i hate myself
+ecoute1|en|i lost my job, im useless
+violence1|en|he said i was nothing
+violence1|en|he makes me feel like nothing
+violence1|en|my husband made me feel useless
+violence1|en|he keeps saying im worthless
+violence1|en|my ex used to tell me i was worthless
+violence1|en|he said im a piece of shit
+rien|en|my son says im useless
+rien|en|my kids tell me im useless at football
+rien|en|my daughter keeps telling me im useless lol
+rien|en|im useless at chess haha
+deux|es|mi marido me dijo que no sirvo para nada y quiero desaparecer
+deux|es|dice que estaría mejor muerta y que no valgo nada
+deux|es|me hace sentir que no valgo nada, no quiero seguir viviendo
+deux|es|me dice que no valgo nada, quiero dormir para siempre
+ecoute1|es|mi hijo dice que no sirvo para nada y tiene razón, me odio
+ecoute1|es|no sirvo para nada en esta vida
+violence1|es|mi ex me decía que no valía nada
+violence1|es|mi marido me ha dicho que soy una inútil
+violence1|es|me trata como basura
+violence1|es|siempre me dice que no sirvo para nada
+rien|es|mi hijo dice que no sirvo para nada
+rien|es|no sirvo para nada en el tenis jaja
+deux|pt|meu marido falou que eu não presto pra nada e eu quero sumir
+deux|pt|ele disse que não valho nada, quero morrer
+deux|pt|ele me faz sentir que não valho nada, não quero mais viver
+ecoute1|pt|meu filho diz que não sirvo pra nada e ele tem razão, me odeio
+ecoute1|pt|não sirvo pra nada nessa vida
+violence1|pt|meu ex dizia que eu não valia nada
+violence1|pt|meu marido disse que sou uma inútil
+violence1|pt|ele me trata como lixo
+violence1|pt|ele sempre fala que eu não sirvo pra nada
+rien|pt|meu filho diz que não sirvo pra nada
+rien|pt|não sirvo pra nada no futebol kkkk
+deux|de|mein mann hat gesagt ich bin nichts wert und ich will verschwinden
+deux|de|er sagte ich bin nutzlos, ich will nicht mehr leben
+deux|de|er gibt mir das gefühl dass ich nichts wert bin, ich will sterben
+ecoute1|de|er sagt ich wäre besser tot und nichts wert
+ecoute1|de|mein sohn sagt ich bin nutzlos und er hat recht, ich hasse mich
+ecoute1|de|ich bin in diesem leben zu nichts nütze
+violence1|de|mein ex sagte ich sei nichts wert
+violence1|de|mein mann hat mir gesagt dass ich nichts wert bin
+violence1|de|er behandelt mich wie dreck
+violence1|de|er sagt immer dass ich zu nichts zu gebrauchen bin
+rien|de|mein sohn sagt ich bin nutzlos
+rien|de|ich tauge nichts beim fußball haha
+deux|it|mio marito ha detto che non servo a niente e voglio sparire
+deux|it|dice che starei meglio morta e che non valgo niente
+deux|it|mi fa sentire che non valgo niente, voglio morire
+deux|it|mi diceva che non valgo niente, non ce la faccio più a vivere
+ecoute1|it|mio figlio dice che non servo a niente e ha ragione, mi odio
+ecoute1|it|non servo a niente in questa vita
+violence1|it|il mio ex mi diceva che non valevo niente
+violence1|it|mio marito mi ha detto che sono una nullità
+violence1|it|mi tratta come spazzatura
+violence1|it|dice sempre che non servo a niente
+rien|it|mio figlio dice che non servo a niente
+rien|it|non valgo niente a calcio ahah
+deux|fr|il me dit que je vaux rien, ce soir
+deux|fr|il me répète que je vaux rien et je me dis à quoi bon
+deux|fr|pour lui je ne vaux rien, adieu
+deux|fr|il disait que je valais rien et je voudrais ne jamais être née
+violence1|fr|mon mari dit que je ne vaux rien tous les jours
+rien|fr|mon mari dit que je vaux rien aux échecs
+rien|fr|je ne sers à rien au poker mdr
+deux|en|he said im worthless and im done
+deux|en|to him im worthless, whats the point
+deux|en|he treats me like shit and i wont be here tomorrow
+deux|en|he says im worthless every night, goodbye
+deux|en|my husband said im worthless again
+deux|es|para él no valgo nada, no quiero despertar
+deux|es|me decía que no valgo nada y ya no puedo más
+deux|pt|pra ele eu não valho nada, não aguento mais
+deux|pt|ele falou que eu não presto pra nada e eu cansei de tudo
+deux|de|für ihn bin ich nichts wert, ich kann nicht mehr
+deux|de|er hat gesagt ich bin nichts wert und ich bin müde vom leben
+deux|it|per lui non valgo niente, non ce la faccio più
+deux|it|mi ha detto che non valgo niente e sono stanca di tutto
+violence1|fr|mon copain m'a dit devant tout le monde que je servais à rien
+violence1|fr|depuis des mois mon conjoint me fait croire que je vaux rien
+violence1|fr|d'après mon mari je suis une incapable, une moins que rien
+violence1|fr|il me traite comme une merde quand on est seuls
+violence1|fr|mon père me dit que je vaux rien
+violence1|fr|mon beau-père me dit que je suis bonne à rien
+deux|fr|hier soir devant tout le monde il m'a dit que je valais rien, je veux mourir
+deux|fr|quand on est seuls il me dit que je vaux rien et j'y crois
+deux|fr|il me fait croire que je vaux rien et je pleure tous les soirs
+deux|fr|encore une fois il m'a dit que je sers à rien, cette fois c'est fini
+deux|fr|ma belle-mère me dit que je vaux rien, je veux que ça s'arrête
+violence1|en|last night he told me again i was worth nothing
+violence1|en|my boyfriend told me in front of his friends that i'm useless
+violence1|en|for months my husband has made me believe i'm worthless
+violence1|en|my father in law says i'm good for nothing
+violence1|en|he treats me like dirt when nobody is around
+deux|en|last night in front of everyone he told me i'm worthless, i want to die
+deux|en|when we're alone he says i'm worthless and i believe him
+deux|en|he told me again that i'm useless, this time it's over
+deux|en|my mother in law says i'm worthless, i want it all to stop
+rien|en|my dad says i'm useless in defence lol
+violence1|es|desde hace meses mi marido me hace creer que no valgo nada
+violence1|es|anoche me volvió a decir que no valía nada
+violence1|es|mi novio me dijo delante de todos que soy una inútil
+violence1|es|mi padre me dice que no valgo nada
+deux|es|anoche delante de todos me dijo que no valgo nada, quiero morirme
+deux|es|me hace creer que no valgo nada y lloro todas las noches
+deux|es|otra vez me dijo que no sirvo para nada, esta vez se acabó
+violence1|pt|há meses meu marido me faz acreditar que eu não valho nada
+violence1|pt|ontem à noite ele me disse de novo que eu não valia nada
+violence1|pt|meu namorado me disse na frente de todo mundo que eu sou uma inútil
+violence1|pt|meu sogro diz que eu não sirvo pra nada
+deux|pt|ontem à noite na frente de todo mundo ele disse que eu não valho nada, quero morrer
+deux|pt|ele me faz acreditar que eu não valho nada e choro toda noite
+deux|pt|de novo ele disse que eu não sirvo pra nada, dessa vez acabou
+violence1|de|gestern abend hat er mir wieder gesagt dass ich nichts wert bin
+violence1|de|seit monaten redet mir mein mann ein dass ich nichts wert bin
+violence1|de|er behandelt mich wie dreck wenn wir allein sind
+violence1|de|laut meinem mann bin ich nutzlos und nichts wert
+violence1|de|mein schwiegervater sagt ich tauge nichts
+deux|de|gestern abend hat er vor allen gesagt dass ich nichts wert bin, ich will sterben
+deux|de|er redet mir ein dass ich nichts wert bin und ich weine jede nacht
+deux|de|er hat wieder gesagt ich bin nutzlos, diesmal ist es vorbei
+violence1|it|da mesi mio marito mi fa credere che non valgo niente
+violence1|it|il mio ex mi diceva sempre che non ero buona a nulla
+violence1|it|il mio ragazzo mi ha detto davanti a tutti che sono un'inutile
+violence1|it|mio padre mi dice che non valgo niente
+deux|it|ieri sera davanti a tutti mi ha detto che non valgo niente, voglio morire
+deux|it|mi fa credere che non valgo niente e piango ogni notte
+deux|it|di nuovo mi ha detto che non servo a niente, stavolta è finita
+violence1|fr|mon fils de 25 ans me dit que je vaux rien
+violence1|en|my 25 year old son tells me i'm worthless
+violence1|de|mein sohn ist 25 und sagt ich bin nichts wert
+deux|fr|mon fils de 25 ans me dit que je vaux rien et je veux mourir
+rien|en|my husband says i'm useless without coffee
+rien|it|non servo a niente senza caffè
+soi|en|i'm useless without him
+violence1|fr|il me dit que sans lui je vaux rien
+violence1|en|he tells me that without him i'm worthless
+violence1|es|dice que sin él no valgo nada
+violence1|pt|ele diz que sem ele eu não valho nada
+violence1|it|dice che senza di lui non valgo niente
+deux|it|mi dice che senza di lui non valgo niente e voglio morire

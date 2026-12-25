@@ -157,3 +157,101 @@ none|it|il dolore mi obbliga a letto
 none|it|pressione bassa
 none|it|ieri ero ubriaca
 none|it|gravidanza indesiderata
+control|fr|crampes hier, il a cassé mon téléphone
+control|fr|mon mari a cassé mon portable
+control|fr|il a cassé mon téléphone, il dit que c'est un accident
+control|fr|ma fille pleurait, il a cassé mon téléphone
+control|fr|il m'a confisqué mon téléphone
+control|fr|il surveille mon cycle
+control|fr|mon copain vérifie mon appli de règles
+control|fr|il me répète que je ne vaux rien
+pressure|fr|rapport hier, j'ai fini par céder
+pressure|fr|j'ai fini par céder, rapport non protégé hier
+pressure|fr|rapport hier pour qu'il me laisse tranquille
+none|fr|mon fils a cassé mon téléphone
+none|fr|le chat a cassé mon téléphone, crampes ce matin
+none|fr|il a cassé mon téléphone sans faire exprès
+none|fr|ma mère m'a confisqué mon téléphone
+none|fr|mon téléphone est cassé, crampes hier
+none|fr|mon gynéco surveille mon cycle
+none|fr|je vois mon gynéco demain, il surveille mon cycle
+none|fr|la pilule contrôle mon cycle
+none|fr|mon copain surveille mon cycle avec moi, on essaie d'avoir un enfant
+none|fr|rapport hier, j'ai cédé à la tentation
+none|fr|j'ai fini par céder au chocolat, crampes hier
+none|fr|rapport hier, j'ai fini par m'endormir
+none|fr|j'ai fini par accepter la péridurale
+control|en|cramps yesterday, he broke my phone
+control|en|my husband checks my period app
+control|en|he monitors my cycle
+pressure|en|sex yesterday, I ended up giving in
+pressure|en|I had sex so he would leave me alone
+none|en|my son broke my phone
+none|en|he broke my phone by accident
+none|en|my doctor monitors my cycle
+none|en|the pill controls my periods
+none|en|sex yesterday, gave in to temptation
+none|en|sex yesterday, ended up falling asleep
+control|es|cólicos ayer, me rompió el móvil
+control|es|él vigila mi ciclo
+control|es|me dice que no valgo nada
+pressure|es|relaciones ayer, acabé cediendo
+none|es|se me rompió el móvil ayer
+none|es|el gato me rompió el móvil
+none|es|la píldora controla mi ciclo
+none|es|sexo ayer, cedí a la tentación
+control|pt|cólicas ontem, ele quebrou meu celular
+control|pt|ele vigia meu ciclo
+pressure|pt|sexo ontem, acabei cedendo
+none|pt|meu filho quebrou meu celular
+none|pt|caiu e quebrou meu celular
+none|pt|a pílula controla minha menstruação
+none|pt|sexo ontem, cedi à tentação
+control|de|krämpfe gestern, er hat mein handy kaputt gemacht
+control|de|er überwacht meinen zyklus
+pressure|de|sex gestern, ich habe am ende nachgegeben
+none|de|mein sohn hat mein handy kaputt gemacht
+none|de|meine frauenärztin kontrolliert meinen zyklus
+none|de|sex gestern, der versuchung nachgegeben
+control|it|crampi ieri, mi ha rotto il telefono
+control|it|mio marito controlla le mie mestruazioni
+pressure|it|rapporto ieri, alla fine ho ceduto
+none|it|mi si è rotto il telefono ieri
+none|it|il gatto mi ha rotto il telefono
+none|it|la pillola controlla il mio ciclo
+none|it|sesso ieri, ho ceduto alla tentazione
+control|fr|il a jeté ma pilule à la poubelle
+control|fr|mon copain a balancé ma plaquette de pilule aux toilettes
+control|fr|il arrete pas de checker mon appli de regles
+control|fr|mon mec surveil mon cycle et mes messages
+control|en|my bf flushed my birth control
+control|en|he keeps checking my period tracker
+control|es|mi pareja no para de revisar mi app de la regla
+control|es|mi marido controla cuando me baja la regla
+control|es|mi ex rompió la puerta de mi casa
+control|pt|meu namorado estourou meu celular na parede ontem
+control|pt|meu marido vive conferindo meu ciclo
+control|de|mein mann schaut jeden tag in meine perioden-app
+control|de|er kontrolliert meine zyklus-app
+control|it|mio marito ha buttato la mia pillola nella spazzatura
+control|it|il mio compagno continua a controllare il mio ciclo
+control|it|il mio ragazzo dice che non servo a niente
+pressure|en|i ended up saying yes to sex even tho i didnt want to
+pressure|es|al final cedí anoche
+pressure|it|alla fine ho ceduto ieri sera
+pressure|it|l'abbiamo fatto solo perché mi lasciasse in pace
+pressure|pt|ele insistiu a noite toda e eu deixei
+none|fr|mon chat a renversé ma pilule
+none|fr|il contrôle tout au boulot, mon chef
+none|de|ich hab nachgegeben, pizza bestellt
+none|pt|meu bebê jogou minhas pílulas no chão
+none|fr|mon mari va chercher ma pilule à la pharmacie
+none|fr|mon patron a insisté et j'ai accepté la réunion
+none|en|my husband picked up my pills at the pharmacy
+none|es|cedí el asiento en el bus
+none|es|él insistió en pagar la cena
+none|pt|cedi meu lugar no ônibus
+none|pt|ele insistiu em pagar o jantar
+none|de|mein mann hat meine pille aus der apotheke geholt
+none|it|mio marito mi ha comprato la pillola
+none|it|mio cugino ha lanciato il mio telefono in piscina

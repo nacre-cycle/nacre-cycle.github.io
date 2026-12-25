@@ -4205,5 +4205,7 @@ const d: Record<string, string> = {
   "Pas encore de premières règles ? Tu peux le dire à la première ouverture, et Nacre t'attend.": "Noch keine erste Periode? Du kannst es beim ersten Öffnen sagen, und Nacre wartet auf dich.",
   "Avec un traitement hormonal, Nacre parle de saignement, pas de règles, du bouton jusqu'à la carte du jour.": "Mit einer Hormonbehandlung spricht Nacre von Blutung, nicht von Periode, vom Knopf bis zur Tageskarte.",
   "Texte agrandi : les tuiles et les boutons ne débordent plus. Rapport imprimé : pages mieux coupées, et tes questions y sont quand tu l'ouvres depuis ton rendez-vous.": "Größerer Text: Kacheln und Knöpfe laufen nicht mehr über. Gedruckter Bericht: bessere Seitenumbrüche, und deine Fragen stehen drin, wenn du ihn über deinen Termin öffnest.",
+  "« Dis-le » propose plus souvent la bonne ligne d'aide, et comprend mieux un souffle court après une ponction.": "„Sag es Nacre“ nennt öfter die passende Hilfsnummer und versteht Atemnot nach einer Eizellentnahme besser.",
+  "Au verrouillage, « Dis-le » efface davantage de phrases personnelles.": "Beim Sperren vergisst „Sag es Nacre“ mehr persönliche Sätze.",
 };
 export default d;
