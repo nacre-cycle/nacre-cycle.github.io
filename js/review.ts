@@ -12,6 +12,7 @@ import { BLEED, shownMood, type State } from './model.ts';
 import { consultFlags } from './insights.ts';
 import { hasCond, healthQuestion } from './health.ts';
 import { isPlus, plusLock, plusBadge } from './plus.ts';
+import { bornQuestions } from './afterborn.ts';
 
 /* ---------- Ce qu'on retient d'un cycle ---------- */
 interface Sum { c: Cycle; logged: number; pain: number; strong: number; heavy: number; sym: Record<string, number>; mood: Record<string, number>; sleep: number | null; notes: number; spotting: number }
@@ -139,6 +140,7 @@ export function suggestedQuestions(): string[] {
   // Fibrome, trouble de la coagulation ou manque de fer déjà déclarés : la question du suivi, en plus de celle sur le fer et l'échographie.
   { const k = ['fibroid', 'bleed', 'anemia'].find((x) => hasCond(x)); if (k && !S.a.ptest && fl.some((f) => f.page === 'heavy' && !f.urgent)) q.push(healthQuestion(k)); }
   if (S.state.profile.contra !== 'none' && S.a.kind !== 'pregnancy' && !S.a.ptest) q.push(t('Ma contraception actuelle est-elle toujours la plus adaptée pour moi ?'));
+  q.push(...bornQuestions());
   return [...new Set(q.filter(Boolean))];
 }
 export function reportPlus(): string {

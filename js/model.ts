@@ -143,6 +143,7 @@ export interface Settings {
   riskFrom?: string; // le plus ancien des rapports signalés avec `riskOpen` : ceux d'avant étaient couverts
   lates?: string[]; // jours où un anneau ou un patch a été posé en retard : 7 jours sans protection sûre
   riskOpen?: string; // rapport non protégé déjà signalé quand une contraception a été choisie : elle ne le couvre pas
+  bornSeen?: string; // « Tes règles sont revenues » remis à plus tard ce jour-là (0.148)
   missSeen?: string; // carte « oubli de pilule » masquée, jusqu'à cet oubli compris
   riskSeen?: string; // carte « rapport non protégé » masquée, jusqu'à ce rapport compris
   reviewSeen?: string; // bilan du cycle déjà vu (début du cycle)

@@ -10,7 +10,7 @@ import { testedSince } from './risk.ts';
 
 export interface Alert { id: string; key: string; title: string; text: string; urgent?: boolean; link?: 'emergency' | 'late' | 'afterbirth' | 'heavy' | 'hormone'; p?: Record<string, string | number>; more?: string }
 
-export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17'];
+export const ALERT_IDS = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A11F', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17'];
 
 /** Libellés courts (réglages « alertes désactivables une par une »). Textes en français : la traduction se fait à l'affichage. */
 export const ALERT_LABELS: Record<string, string> = {
@@ -31,6 +31,7 @@ export const ALERT_LABELS: Record<string, string> = {
   A13: 'Saignement ou douleur pendant la grossesse',
   A12: 'Test positif, saignement ou douleur',
   A11: 'Saignement ou douleur après l\'accouchement',
+  A11F: 'Fièvre après l\'accouchement',
 };
 
 /** Début de grossesse (ameli, NHS) : saignement ou douleur. */
@@ -67,6 +68,13 @@ export function iudFever(s: State, T: string): string {
   for (let d = T, gap = 0; gap < 3 && diff(d, T) < 60; d = addDays(d, -1)) if (hot(d) || pain(d) >= 2) { start = d; gap = 0; } else gap++;
   return `${start}|1|${p >= 3 ? 1 : 0}`;
 }
+/** Fièvre notée aujourd'hui ou hier dans les 12 semaines après une naissance (0.148) : à dire le jour même (sante.fr, page « Quand appeler »). Avec des frissons, une lettre de plus : l'alerte fermée pour la fièvre revient. */
+export function bornFever(s: State, T: string): { key: string; cold: boolean } | null {
+  if (!recentBirth(s, T)) return null;
+  const b = s.profile.birth, d = [T, addDays(T, -1)].find((x) => (!b || b > T || x >= b) && (!!s.days[x]?.sym?.includes('fever') || (s.days[x]?.temp || 0) >= 38));
+  const cold = !!d && !!s.days[d].sym?.includes('chills');
+  return d ? { key: d + 'h' + (cold ? 'c' : ''), cold } : null;
+}
 /** Calcule les alertes valables aujourd'hui (avant filtrage des alertes fermées ou désactivées). */
 export function computeAlerts(s: State, a: Analysis): Alert[] {
   if (!a.between) return alertsOf(s, a);
@@ -87,7 +95,7 @@ function alertsOf(s: State, a: Analysis): Alert[] {
   const teen = isTeen(s, a.today);
   const age = getAge(s, a.today);
   const suppressed = a.kind === 'suppressed';
-  const pp = p.mode === 'postpartum';
+  const pp = p.mode === 'postpartum' && !(p.birth && diff(p.birth, a.today) > 365); // passé un an, les alertes habituelles reprennent (0.148)
   const peri = p.mode === 'perimenopause';
   // « Tes deux derniers cycles » : récents, et d'après la dernière naissance. Un vieil historique ne dit rien d'aujourd'hui.
   const cs0 = a.cycles.filter((c) => !c.excluded && !c.flagged && !c.horm && (!p.birth || c.start > p.birth));
@@ -154,6 +162,10 @@ function alertsOf(s: State, a: Analysis): Alert[] {
 
   const hot = iudFever(s, a.today);
   if (hot) out.push({ id: 'A16', key: hot, urgent: true, title: 'Fièvre et douleur avec un stérilet', text: IUD_FEVER, link: 'emergency' });
+
+  // Avec un stérilet, l'alerte du dessus dit déjà d'appeler aujourd'hui : pas deux fois la même chose, sauf si elle est désactivée.
+  const hotBorn = hot && !s.settings.disabledAlerts.includes('A16') ? null : bornFever(s, a.today);
+  if (hotBorn) out.push({ id: 'A11F', key: hotBorn.key, urgent: true, title: 'Fièvre après l\'accouchement', text: hotBorn.cold ? 'Tu as noté de la fièvre et des frissons : ça peut être une infection. Appelle tout de suite ta sage-femme, la maternité ou ton médecin. Gros frissons, confusion, malaise ou grande faiblesse : appelle le 15 ou le 112.' : 'Tu as noté de la fièvre : appelle aujourd\'hui ta sage-femme, la maternité ou ton médecin, même si tu penses à un simple rhume. Gros frissons, confusion, malaise ou grande faiblesse : appelle le 15 ou le 112.', link: 'afterbirth' });
 
   // Le stérilet au cuivre rend souvent les règles plus longues et plus abondantes : la première chose à dire, et à ne pas régler sans aide.
   const cu = p.contra === 'copper' ? 'Ton stérilet au cuivre peut rendre les règles plus longues et plus abondantes. Dis-le en consultation, et ne le retire pas toi-même.' : undefined;

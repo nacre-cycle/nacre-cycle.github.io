@@ -46,6 +46,7 @@ import { monthlyReminders, phaseLine, pregnancyWeek, pregnancyPlan } from './mor
 import { pillPack } from './tools.ts';
 import { quickExitBtn } from './safety.ts';
 import { reviewCard } from './review.ts';
+import { bornBack, bornNote, popOnly, popTaken, POPTEXT, stillLine } from './afterborn.ts';
 import { daySlot, ringTouch, weekStrip } from './ringtouch.ts';
 import { storiesStrip } from './stories.ts';
 import { chancesLine, forecastCard, selfCareCard, weekCard } from './insights.ts';
@@ -155,12 +156,12 @@ function after() {
   if (!b || b > today()) return `<h3>${t('Quand as-tu accouché ?')}</h3><input class="field" type="date" aria-label="${t('Date de l\'accouchement')}" max="${today()}" data-in="m-birth" data-on="change"><p class="small">${t('Sans cette date, Nacre ne peut pas distinguer les saignements des premières semaines de tes règles.')}</p>`;
   const n = diff(b, today());
   const call = `<button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button>`;
-  const back = loss ? t('Tes règles reviendront à leur rythme. Note-les quand elles reviennent : les prévisions repartiront de là.') : t('Tes règles reviendront à leur rythme, souvent plus tard en cas d\'allaitement. Note-les quand elles reviennent : les prévisions repartiront de là.');
+  const pop = popOnly(S.state, S.a), back = pop ? POPTEXT() : loss ? t('Tes règles reviendront à leur rythme. Note-les quand elles reviennent : les prévisions repartiront de là.') : t('Tes règles reviendront à leur rythme, souvent plus tard en cas d\'allaitement. Note-les quand elles reviennent : les prévisions repartiront de là.');
   // Grossesse possible dès 21 jours (HAS, ameli, NHS), même sans règles : dit une fois, au moment où ça devient vrai.
-  const contra = !loss && n >= 21 && n < 183 ? `<div class="sep small">${t('Une nouvelle grossesse est possible dès 3 semaines après l\'accouchement, même sans règles et même en allaitant.')} <button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></div>` : '';
+  const contra = !loss && !(pop && popTaken(S.state)) && n >= 21 && n < 183 ? `<div class="sep small">${t('Une nouvelle grossesse est possible dès 3 semaines après l\'accouchement, même sans règles et même en allaitant.')} <button class="link" data-a="art-open" data-page="postpartum">${t('En savoir plus')}</button></div>` : '';
   const visit = n >= 28 && n <= 63 ? `<div class="sep small">${t('Une consultation est prévue 6 à 8 semaines après l\'accouchement, avec une sage-femme ou un ou une médecin. C\'est le bon moment pour parler de tout, du corps comme du moral.')}</div>` : '';
   if (n <= LOCHIA) return `<h3>${t('Des saignements sont attendus en ce moment')}</h3><p class="muted">${t('Ce sont le plus souvent les lochies, pas des règles. Elles diminuent peu à peu, souvent pendant 4 à 6 semaines, parfois un peu plus.')}</p>${call}${visit}${contra}`;
-  return `<h3>${t('Prévisions en pause')}</h3><p class="muted">${back}</p>${n <= 84 ? call : ''}${visit}${contra}`;
+  return `<h3>${t('Prévisions en pause')}</h3>${stillLine(S.state)}<p class="muted">${back}</p>${n <= 84 ? call : ''}${visit}${contra}`;
 }
 const monthsSince = (a: string, b: string) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7)) - (b.slice(8) < a.slice(8) ? 1 : 0);
 
@@ -248,7 +249,7 @@ function nextCard() {
   }
   // Fenêtre fertile activée mais pas affichée : on dit pourquoi.
   if (!a.fertile && S.state.settings.fertile && a.kind === 'normal') {
-    const why = ({ wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.'), hormone: S.state.settings.discreet ? t('Fenêtre fertile masquée : Nacre ne peut pas l\'estimer dans ta situation. Une ovulation reste possible.') : t('Fenêtre fertile masquée : avec un traitement hormonal, l\'ovulation n\'est pas estimable. Elle reste possible.') } as Record<string, string>)[a.fertileReason || ''];
+    const why = ({ born: t('Fenêtre fertile masquée : Nacre l\'estimera après un premier cycle complet depuis l\'accouchement.') + (S.state.profile.loss ? '' : ' ' + t('Une grossesse est possible à tout moment d\'ici là.')), wide: t('Fenêtre fertile masquée : tes cycles varient trop pour l\'estimer sans risque de se tromper.'), peri: t('Fenêtre fertile masquée en périménopause : l\'ovulation devient trop irrégulière pour l\'estimer.'), hormone: S.state.settings.discreet ? t('Fenêtre fertile masquée : Nacre ne peut pas l\'estimer dans ta situation. Une ovulation reste possible.') : t('Fenêtre fertile masquée : avec un traitement hormonal, l\'ovulation n\'est pas estimable. Elle reste possible.') } as Record<string, string>)[a.fertileReason || ''];
     if (why) fert = `<div class="sep small">${why}</div>`;
   }
   let modeInfo = '';
@@ -345,7 +346,7 @@ function remindersHtml() {
       : neg === 'late' ? t('Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.')
         : neg === 'unsure' ? t('Il est fiable si ton dernier rapport non protégé date d\'au moins 3 semaines. Plus récent ? Refais-en un 3 semaines après. Un deuxième test négatif et toujours pas de règles : parles-en à un ou une professionnelle de santé.')
           : t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}${neg !== 'early' && newerRisk(s, a) ? ' ' + t('Il ne dit rien des rapports plus récents.') : ''}</p></section>`;
-  out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + hardCard(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
+  out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + hardCard(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s) + bornBack();
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;
@@ -377,7 +378,7 @@ screen('today', () => {
   const span = (x: string, y: string) => fmtSpan(x, y).replace(/ /g, '\u00a0'); // « 7 – 11 janv. » ne se coupe pas entre le jour et le mois
   const legend = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles attendues : {d}', { d: span(a.next.from, a.next.to) }) : a.inPeriod && !a.lost && a.next && a.next.from > T ? t('Prochaines règles : {d}', { d: span(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: span(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>${weekStrip(S.state, a)}${daySlot(S.state, a)}` : '';
   let mainBtn = '';
-  const bare = a.kind === 'suppressed' || s.profile.mode === 'hormone'; // contraception sans cycle : un saignement, pas des règles
+  const pop = popOnly(s, a), bare = pop || a.kind === 'suppressed' || s.profile.mode === 'hormone'; // contraception sans cycle : un saignement, pas des règles
   if (a.kind !== 'pregnancy') {
     mainBtn = a.inPeriod && !a.ptest
       // Le premier jour, il y a surtout à noter ; la fin passe devant quand elle approche (0.107).
@@ -385,7 +386,7 @@ screen('today', () => {
       : (inLochia(s, T) && a.kind !== 'pack') || a.ptest || (a.lossAt && a.paused === a.lossAt && diff(a.lossAt, T) <= 21) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`
       // Loin des règles attendues : le geste du jour est de noter sa journée. Le début des règles reste juste dessous, avec une confirmation (0.95).
       : startFar(a) ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${bare ? t('J\'ai un saignement') : t('Mes règles ont commencé')}</button>`
-      : (s.profile.mode === 'hormone' || a.dry) && a.kind === 'suppressed' ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('J\'ai un saignement')}</button>`
+      : pop || ((s.profile.mode === 'hormone' || a.dry) && a.kind === 'suppressed') ? `<button class="btn" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button><button class="btn soft" data-a="go-start">${t('J\'ai un saignement')}</button>`
       : `<button class="btn" data-a="go-start">${bare ? t('J\'ai un saignement') : t('Mes règles ont commencé')}</button><button class="btn soft" data-a="open" data-sheet="day" data-date="${T}">${t('Noter ma journée')}</button>`;
   }
   const foot = a.kind === 'normal' || a.kind === 'pack' ? `<p class="small center" style="margin-top:18px">${t('Estimation, ne pas utiliser comme contraception.')}</p>` : '';
@@ -394,7 +395,7 @@ screen('today', () => {
   // de l'aide tout de suite, rien à lire, aucune proposition Nacre+.
   const dT = s.days[T];
   const hard = a.kind !== 'pregnancy' && !lastPositive(s, T, 56) && !recentBirth(s, T) && !(a.lossAt && diff(a.lossAt, T) <= 42) && ((dT?.pain || 0) >= 3 || ((dT?.flow === 'heavy' || dT?.flow === 'xheavy') && (dT?.pain || 0) >= 2));
-  const cards: Record<string, () => string> = { next: nextCard, noticed: () => noticedCard(s, a), quick: quickCard, forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
+  const cards: Record<string, () => string> = { next: () => nextCard() + bornNote(), noticed: () => noticedCard(s, a), quick: quickCard, forecast: () => weekCard(s, a) || forecastCard(s, a), care: () => selfCareCard(s, a), article: () => (s.settings.noDaily ? '' : storiesStrip(s, a, true)) };
   const shown = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)).map((k) => cards[k]()).filter(Boolean);
   // La date des prochaines règles, si elle est en tête de l'accueil, passe devant les rappels : c'est ce qu'on vient chercher.
   const first = homeOrder(s)[0] === 'next' && !s.settings.homeOff?.includes('next') && a.kind === 'normal', lead = first ? shown[0] || '' : '', rest = first ? shown.slice(1) : shown;

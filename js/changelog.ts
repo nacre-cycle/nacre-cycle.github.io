@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.154', [
+    t('Après une naissance : une fièvre notée te dit d\'appeler le jour même, et « Dis-le » comprend un sein rouge ou douloureux, l\'absence de règles et l\'arrêt de l\'allaitement.'),
+    t('Le rapport de la visite des 6 à 8 semaines parle enfin de l\'après-naissance : fièvre, moral, symptômes et questions à poser.'),
+  ]],
   ['0.153', [
     t('« Dis-le » comprend mieux les phrases de tous les jours : la date des prochaines règles, un test positif, une erreur de jour, un texte plus gros.'),
     t('Dire son âge ne déclenche plus une alerte de fièvre.'),

@@ -31,6 +31,7 @@ import { reportTreat } from './treat.ts';
 import { reportBp } from './bp.ts';
 import { reportTtc, repSexHtml, repSexOff } from './ttc.ts';
 import { reportPeri } from './peri.ts';
+import { bornFacts, repMoodHtml, repMoodOn } from './afterborn.ts';
 import { reportPain } from './pain.ts';
 import { reportTemp } from './temps.ts';
 
@@ -189,7 +190,7 @@ function reportBaby(s: typeof S.state): string {
 }
 export function reportHtml() {
   const s = S.state, a = S.a, nc = noCyc(s, a), b0 = beforePregnancy(s, a), b = nc ? beforeOnly(s, b0) : b0; // contraception sans cycle : le tableau ne garde que les cycles d'avant
-  const st = stats(s, b);
+  const st = stats(s, b), alone = a.kind === 'postpartum' && !b.cycles.length; // après une naissance, sans cycle complet : pas de moyennes vides
   const p = s.profile;
   const cs = b.cycles.slice(-12).reverse(), total = b.cycles.filter((c) => !c.excluded && !c.flagged).length;
   const symCount = (from: string, to: string) => {
@@ -203,14 +204,14 @@ export function reportHtml() {
     return `<tr><td>${guessed(s, c.period) ? '~ ' : ''}${fmtShort(c.start)}</td><td>${guessed(s, c.period) ? '~ ' : ''}${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${lenCell(s, c.period)}</td><td>${flowCell(s, c.period)}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
   const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)}${colon()} ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
-  return `<h1>${t('Résumé du cycle menstruel')}</h1>
+  return `<h1>${a.kind === 'postpartum' ? t('Résumé après l\'accouchement') : t('Résumé du cycle menstruel')}</h1>
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>
   <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')}${colon()} ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)})` : ''} · ${t('Contraception')}${colon()} ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
   ${contextFacts(s, a, b0).map((x) => `<p>${esc(x)}</p>`).join('')}
-  ${noCycle(a) && !b.cycles.length ? bleedList(s, b0, symCount) : `${nc ? bleedList(s, b0, symCount) : ''}<h2>${nc ? t('Avant ta contraception') : t('En résumé')}</h2>
+  ${bornFacts(s, symCount)}${alone && !b.periods.length ? '' : noCycle(a) && !b.cycles.length ? bleedList(s, b0, symCount) : `${nc ? bleedList(s, b0, symCount) : ''}${alone ? '' : `<h2>${nc ? t('Avant ta contraception') : a.kind === 'postpartum' && p.birth ? t('Avant la grossesse') : t('En résumé')}</h2>`}
   ${a.kind === 'pack' ? `<p>${cs.some((c) => c.start < hormoSince(p)) ? t('Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.', { d: fmtShort(hormoSince(p)) }) : t('Contraception hormonale avec pause : les saignements suivent la plaquette, l\'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.')}</p>` : ''}
-  <p>${t('Cycles complets notés')}${colon()} ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')}${colon()} ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')}${colon()} ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')}${colon()} ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>
+  ${alone ? '' : `<p>${t('Cycles complets notés')}${colon()} ${total}${total > st.n ? ` (${t('moyennes sur les {n} derniers', { n: st.n })})` : ''} · ${t('Durée moyenne du cycle')}${colon()} ${st.avgCycle ?? '–'} ${t('jours')} · ${t('Plus court / plus long')}${colon()} ${st.min ?? '–'} / ${st.max ?? '–'} ${t('jours')} · ${t('Durée moyenne des règles')}${colon()} ${st.avgPeriod !== null ? fmtNum(st.avgPeriod) : '–'} ${t('jours')}</p>`}
   <h2>${t('Derniers cycles')}</h2>
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${b.periods.some((x) => guessed(s, x)) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}
@@ -220,10 +221,10 @@ export function reportHtml() {
   ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc || (noCycle(a) && !b.cycles.length) ? '' : otherBleeding(s, b, a.kind === 'pregnancy' ? a.pregRef || a.ptest || addDays(today(), -21) : a.ptest)}${midReport(s, b0)}${reportScore(s, b0)}${reportLost(s)}${reportPain(s, a)}${reportDark()}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
-sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); repDarkOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>
+sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); repMoodOn(); repDarkOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>
   <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
   <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<div class="rep-tab" tabindex="0"><table>').replace(/<\/table>/g, '</table></div>')}</div>
-  ${repSexHtml(S.state)}${darkAsk(S.state)}
+  ${repSexHtml(S.state)}${repMoodHtml(S.state)}${darkAsk(S.state)}
   ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles, symptômes selon le moment du cycle et courbe de température inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle, température')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   <button class="btn" data-a="pdf-report">${icon('share', 20)} ${t('Partager en PDF')}</button>
   <button class="btn soft" data-a="print-report">${icon('print', 20)} ${t('Imprimer')}</button>

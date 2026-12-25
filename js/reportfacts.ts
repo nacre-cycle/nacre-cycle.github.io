@@ -67,6 +67,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   else if (a.kind === 'pregnancy' && a.pregRef) out.push(t('Terme estimé : {a} (40 semaines), ou {b} avec le calcul français (41 semaines).', { a: fmtShort(addDays(a.pregRef, 280)), b: fmtShort(addDays(a.pregRef, 287)) }));
   for (const d of [...new Set([...(p.losses || []).map((x) => x.end), ...(a.lossAt && p.pregEnd ? [p.pregEnd] : [])])].sort().reverse()) if (d <= T && diff(d, T) <= (a.kind === 'pregnancy' ? 3650 : 365)) out.push(t('Fin de grossesse notée le {d}.', { d: fmtShort(d) })); // enceinte de nouveau : les grossesses d'avant comptent, même anciennes
   if (p.birth && p.birth <= T && p.mode !== 'postpartum' && diff(p.birth, T) <= 365) out.push(`${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)}.`);
+  if (p.breastfeeding && !p.loss && p.mode !== 'pregnancy' && p.birth && p.birth <= T && diff(p.birth, T) <= 730) out.push(t('Allaitement en cours.'));
   // Contraception : depuis quand, ou arrêtée quand.
   if (p.contra !== 'none') {
     if (p.contraDate) out.push(`${p.contra === 'injection' ? t('Date de la dernière injection') : t('Date de la pose')}${colon()} ${fmtShort(p.contraDate)}.`);

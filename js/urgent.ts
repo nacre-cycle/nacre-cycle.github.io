@@ -7,6 +7,7 @@ import { addDays, diff, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtDM } from './i18n.ts';
 import { deviceEnd } from './iud.ts';
+import { lateBtn } from './afterborn.ts';
 import { advice, placed, hasBreak, isOver, testIn, type Answers } from './urgentrules.ts';
 
 const opt = (k: string, v: string, label: string, on: boolean) => `<button class="chip" data-a="ug" data-k="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
@@ -58,7 +59,7 @@ sheetView('urgent', (sh) => {
     leaflet: t('La notice de ta pilule fait foi : quelques-unes ont leurs propres consignes d\'oubli.'),
   };
   const res = r ? `<section class="card glass alert ${r.ec ? 'urgent' : 'info'} ug-res" data-say><h3>${r.ec ? t('À faire aujourd\'hui') : r.over ? t('Ce qu\'il faut faire') : t('Pas d\'inquiétude')}</h3><ol>${r.steps.map((k) => `<li>${txt[k]}</li>`).join('')}</ol>
-    ${r.steps.includes('test') ? `<button class="btn soft" data-a="ug-rem">${icon('bell', 18)} ${t('Me rappeler le test le {d}', { d: fmtDM(addDays(today(), testIn(a))) })}</button>` : ''}
+    ${lateBtn(r.steps, missed, a.what)}${r.steps.includes('test') ? `<button class="btn soft" data-a="ug-rem">${icon('bell', 18)} ${t('Me rappeler le test le {d}', { d: fmtDM(addDays(today(), testIn(a))) })}</button>` : ''}
     ${r.steps.includes('sti') ? `<button class="link" data-a="art-open" data-page="sti">${t('Dépistage des IST')}</button> ` : ''}<button class="link" data-a="art-open" data-page="${a.what === 'pill' && !r.ec ? 'missedpill' : 'ec'}">${t('Lire l\'article')}</button></section>` : '';
   return `<h2>${t('Oubli ou rapport à risque ?')}</h2><p class="muted">${t('Quelques questions pour savoir quoi faire maintenant. Tes réponses ne sont pas enregistrées.')}</p>${q}${res}
     <p class="small" style="margin-top:14px">${t('Repères généraux, pas un avis médical. En cas de doute, une pharmacie peut te répondre tout de suite.')} <button class="link" data-a="open" data-sheet="info" data-page="help">${t('Numéros utiles')}</button></p>`;

@@ -16,6 +16,7 @@ import { ALERT_IDS, ALERT_LABELS } from './alerts.ts';
 import { icon } from './icons.ts';
 import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtShort, fmtStamp, colon } from './i18n.ts';
 import { deviceEnd } from './iud.ts';
+import { milkRow } from './afterborn.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { State, Contra, Mode } from './model.ts';
 import { HORMONAL } from './model.ts';
@@ -218,6 +219,7 @@ sheetView('mode', () => {
       : '';
   return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
   ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>${p.mode === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
+  ${milkRow(p) ? `<div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('J\'allaite')}</b><br><span class="small">${t('Les règles reviennent souvent plus tard')}</span></span>${sw('m-bf', !!p.breastfeeding)}</div>` : ''}
   ${p.mode !== 'pregnancy' && canStop(S.state, S.a) ? `<button class="btn soft" data-a="m-stop">${t('Ma grossesse s\'est arrêtée')}</button>` : ''}
   ${lostList(p)}
   <div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('Cycles irréguliers connus')}</b><br><span class="small">${t('SOPK ou autre : fourchettes plus larges, pas d\'alerte d\'irrégularité.')}</span></span>${sw('m-irr', !!p.irregular)}</div>

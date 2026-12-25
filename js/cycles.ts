@@ -496,6 +496,8 @@ function compute(s: State, today: string, raw = false, plain = false): Analysis 
   else if (p.mode === 'perimenopause') a.fertileReason = 'peri';
   else if (p.mode === 'hormone') a.fertileReason = 'hormone';
   else if (a.wide && !conception) a.fertileReason = 'wide';
+  // Aucun cycle complet depuis la naissance : 28 jours ne veulent rien dire. Projet bébé : seulement si un test d'ovulation ou la température le montre (0.148).
+  if (!a.fertileReason && birth && lastStart > birth && !all.some((c) => c.start > birth && !c.excluded && !c.flagged && !c.horm) && !(conception && a.signal)) a.fertileReason = 'born';
   if (!a.fertileReason) {
     // Phase lutéale ≈ 13 jours (Bull 2019) : ovulation ≈ 13 jours avant la date centrale des prochaines règles,
     // avec une marge qui grandit avec l'incertitude des cycles (± 1 jour + la moitié de la fourchette).

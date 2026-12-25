@@ -43,6 +43,8 @@ import { MYFAULT } from './signs.ts';
 import { devicePlaced, heldSaid, iudAsk, threadsSaid } from './iud.ts';
 import { gestAfter, quitoAsk, ringAsk } from './ring.ts';
 import { bornAsk, lateTaken } from './bornsay.ts';
+import { bornReply, lostIn, lostTalk, milkWord, noMilk, quitSaid, weanCard } from './nurse.ts';
+import { bornDry } from './afterborn.ts';
 import { birthSaid, tellSaid, tight } from './pregsay.ts';
 import { againOnly, checkSaid, downSaid, ttcSaid } from './ttcsay.ts';
 import { SKIPQ, bigCard, chanceSaid, nextSaid, padCard, placeSaid, shiftSaid, skipSaid } from './mots2.ts';
@@ -144,7 +146,7 @@ function occurrences(s: State, f: string, v: string): string[] {
 
 function answer(ask: Ask, q0 = ''): string {
   const s = S.state, a = S.a, T = today();
-  const none = ans(t('Pas de prévision pour l\'instant'), a.kind === 'none' ? t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.') : t('Dans ta situation actuelle, Nacre ne prévoit pas tes règles.'), go(t('Ma situation'), 'data-sheet="mode"'));
+  const bd = bornDry(!!q0 && quitSaid(q0), !!q0 && lostTalk(q0)), none = bd ? ans(bd.title, bd.text, `<button class="link" data-a="art-open" data-page="${bd.art}">${bd.art === 'late' ? t('Causes possibles') : t('Le retour des règles après l\'accouchement')}</button>`) : ans(t('Pas de prévision pour l\'instant'), a.kind === 'none' ? t('Note le premier jour de tes règles : Nacre apprendra ton rythme au fil des cycles.') : t('Dans ta situation actuelle, Nacre ne prévoit pas tes règles.'), go(t('Ma situation'), 'data-sheet="mode"'));
   const why = go(t('Pourquoi ces dates ?'), 'data-sheet="why"');
   if (a.ptest && ['next', 'late', 'fertile', 'day'].includes(ask.k)) return ans(t('Ton test est positif'), t('Nacre a mis ses prévisions en pause.'));
   if (a.dry && ['next', 'late', 'fertile', 'on'].includes(ask.k)) return ans(t('Prévisions en pause'), drySays(), go(t('Mes traitements'), 'data-sheet="treat"'));
@@ -230,7 +232,7 @@ const stem = (w: string) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)
 const LOSTW = /(?<![a-z])(?:anges?|mamange|etoiles?|parti|angel|estrella|anjo|angelo|perd\w*|perte|mort\w*|dece\w*|fausse|couche|deuil|avort\w*|ivg|lost|loss\w*|losing|died|dead|death|still\w*|miscarr\w*|abort\w*|grief|muert\w*|murio|duelo|morreu|perda|luto|tot\w*|verlor\w*|verlust|fehlgeburt\w*|sternenkind\w*|trauer\w*|pers[oa]|perdita|lutto)(?![a-z])/;
 function found(words: string[]): string {
   // « La visite de contrôle » n'a rien à voir avec une personne qui contrôle l'autre.
-  const visit = words.some((w) => /^(?:visites?|rdv|rendez|visita|consulta|cita|appointment|termin|check)/.test(w)), ws = useful(words).filter((w) => !(visit && /^control/.test(w.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))), feats = findFeatures(ws), arts = ws.length ? closeArticles(ws.map(stem)).filter(([k]) => !['babyloss', 'afterloss'].includes(k) || words.some((w) => LOSTW.test(plainQ(w)))).slice(0, 4) : [];
+  const visit = words.some((w) => /^(?:visites?|rdv|rendez|visita|consulta|cita|appointment|termin|check)/.test(w)), ws = useful(words).filter((w) => !(visit && /^control/.test(w.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))), feats = findFeatures(ws), arts = ws.length ? closeArticles(ws.map(stem)).filter(([k]) => !['babyloss', 'afterloss'].includes(k) || words.some((w) => LOSTW.test(plainQ(w)))).filter(([k]) => k !== 'breastfeeding' || !lostTalk(words.join(' ')) || (milkWord(words.join(' ')) && !lostIn(words.join(' ')))).slice(0, 4) : [];
   return (feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(featRow).join('')}</section>` : '')
     + (arts.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${arts.map(([k, a, b]) => `<button class="li" data-a="art-open" data-page="${k}">${icon('book')}<span class="lt"><b>${esc(a)}</b><small>${esc(b)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>` : '');
 }
@@ -252,9 +254,9 @@ const guarded = (): boolean => { const p = S.state.profile, since = (d?: string 
 function ready(q: string, dates = false): string {
   const c = content(), f = plainQ(q);
   if (!c || f.trim().length < 3) return '';
-  const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans" data-say><h3>${esc(title)}</h3><p>${mdLine(txt)}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
+  const card = (title: string, txt: string, art: string, extra = '') => `<section class="card glass say-ans" data-say><h3>${esc(title)}</h3><p>${mdLine(noMilk(q, txt))}</p>${extra}${art && articleTitle(art) ? `<button class="chip wrapc" data-a="art-open" data-page="${art}">${icon('book', 18)} ${esc(articleTitle(art))}</button>` : ''}</section>`;
   // Une question connue, mot pour mot : sa réponse, avant tout le reste.
-  const own1 = knownQ(q, reps(), getLang()); if (own1?.title) return card(own1.r.q, own1.r.a, own1.r.art);
+  const own1 = knownQ(q, reps(), getLang()); if (own1?.title && bornReply(q, own1.r, false) === null) return card(own1.r.q, own1.r.a, own1.r.art);
   // « Puis-je manger des sushis ? » : la liste des aliments, si l'on parle de grossesse.
   const preg = S.state.profile.mode === 'pregnancy' || /(?: enceinte| grossesse| pregnan| embaraz| gravid| schwanger| incinta)/.test(f);
   // Un aliment, seulement si la phrase parle de manger ou se réduit à lui : « douleur vive » n'est pas une question sur les lentilles.
@@ -290,6 +292,7 @@ function ready(q: string, dates = false): string {
     if (/[?¿]/.test(q) || CANQ.test(f)) { const p = answerTo(q + ' ' + ({ fr: 'enceinte', en: 'pregnant', es: 'embarazada', pt: 'gravida', de: 'schwanger', it: 'incinta' } as Record<string, string>)[getLang()], xs); if (p && p.k.some((g) => /enceint|grossess|pregnan|embaraz|gravid|schwanger|incint/.test(g))) r = p; }
     if (!r && tight(q)) r = answerTo('braxton', xs);
   }
+  { const b = r && bornReply(q, r, careOf(q).includes('stopped') || ['next', 'late', 'on'].includes(read(q).ask?.k || '')); if (b) return card(b.title, b.text, b.art); if (b === '') r = null; } // après une naissance, certaines réponses parlent d'une autre situation (0.148)
   if (peri && peri !== r) return (r ? card(r.q, r.a, r.art) : '') + card(peri.q, peri.a, peri.art);
   if (getLang() === 'de' && shiftSaid(q)) r = answerTo(q + ' urlaub', xs) || r;
   if (skipSaid(q)) r = answerTo(SKIPQ[getLang()] || SKIPQ.fr, xs) || r;
@@ -597,7 +600,7 @@ sheetView('say', (sh) => {
   } else if (!say) body = ''; // une fraction de seconde, le temps du chargement
   else {
     // « Ma plaquette commencée en retard » ne parle pas du retard des règles.
-    const said0 = read(q), said = said0.ask && ['late', 'next', 'last'].includes(said0.ask.k) && /(?<![a-z])(?:plaquettes?|blister|cartelas?|packung|pill pack|(?:my|the|new|next) pack)(?![a-z])/.test(plainQ(q)) && !/(?<![a-z])(?:regles?|period|periods|regla|menstrua\w*|periode|mestru\w*|ciclo)(?![a-z])/.test(plainQ(q)) ? { ...said0, ask: null } : said0, off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q) || backCard(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), iud = pq || pub || self ? null : iudAsk(q, said.question) || ringAsk(q), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn) || (guarded() ? '' : badCard(q));
+    const said0 = read(q), said = said0.ask && ['late', 'next', 'last'].includes(said0.ask.k) && /(?<![a-z])(?:plaquettes?|blister|cartelas?|packung|pill pack|(?:my|the|new|next) pack)(?![a-z])/.test(plainQ(q)) && !/(?<![a-z])(?:regles?|period|periods|regla|menstrua\w*|periode|mestru\w*|ciclo)(?![a-z])/.test(plainQ(q)) ? { ...said0, ask: null } : said0, off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : (weanCard(q) && weanCard(q) + (guarded() ? safety(q, '', false, '-') : '')) || identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q) || backCard(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), iud = pq || pub || self ? null : iudAsk(q, said.question) || ringAsk(q), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn) || (guarded() ? '' : badCard(q));
     const ev0 = pq || pub || self || iud || (S.a.ptest && !['move', 'bigtext'].includes(everySaid(q) || '')) || everySaid(q) === 'dry' || (everySaid(q) === 'sexlog' && said.days.some((x) => x.patch.sex)) ? null : everySaid(q), ends = ev0 === 'method' && STOPW.test(plainQ(q)), evBody = ev0 ? everyBody(ends ? (injWord(q) ? 'injBack' : 'stop') : ev0, q, care) : '';
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
