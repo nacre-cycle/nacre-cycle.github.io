@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.155', [
+    t('Des traductions relues : plus de 130 phrases plus justes en anglais, espagnol, portugais, allemand et italien.'),
+  ]],
   ['0.154', [
     t('Après une naissance : une fièvre notée te dit d\'appeler le jour même, et « Dis-le » comprend un sein rouge ou douloureux, l\'absence de règles et l\'arrêt de l\'allaitement.'),
     t('Le rapport de la visite des 6 à 8 semaines parle enfin de l\'après-naissance : fièvre, moral, symptômes et questions à poser.'),

@@ -120,13 +120,13 @@ export async function testUi(ok, { langs = ['fr', 'en', 'es', 'pt', 'de', 'it'] 
   const src = fs.readdirSync(new URL('../js/', import.meta.url)).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8')).join('\n');
   const missing = [...src.matchAll(/sheetView\('([\w-]+)'/g)].map((m) => m[1]).filter((n) => !SHEETS.some(([k]) => k === n));
   ok(!missing.length, `écrans : fiches jamais contrôlées : ${missing.join(', ')}`);
-  ok(count > 5000, `écrans : ${count} affichages contrôlés`);
+  ok(count > 5000 * langs.length / 6, `écrans : ${count} affichages contrôlés`);
   S.state = null; S.sheets = [];
   return count;
 }
 if (process.argv[1]?.endsWith('ui.js')) {
   let bad = 0; const t0 = performance.now();
-  const n = await testUi((c, m) => { if (!c) { bad++; console.error('ÉCHEC :', m); } });
+  const n = await testUi((c, m) => { if (!c) { bad++; console.error('ÉCHEC :', m); } }, process.argv[2] ? { langs: [process.argv[2]] } : {});
   console.log(`${bad ? bad + ' problème(s)' : 'Écrans OK'} — ${n} affichages en ${Math.round(performance.now() - t0)} ms`);
   process.exit(bad ? 1 : 0);
 }
