@@ -49,7 +49,7 @@ sheetView('ttc', () => {
       ${a.center ? `<section class="card glass"><b>${t('Quand faire un test ?')}</b><p class="small" style="margin:4px 0 0">${a.late > 0 ? t('Dès maintenant : tes règles sont en retard.') : t('Il est fiable à partir du jour où tes règles sont attendues, vers le {d}. Plus tôt, un résultat négatif peut être faux.', { d: fmtDM(a.wide && a.next ? a.next.to : a.center) })}</p></section>` : ''}`
       : `<p class="muted">${t('Note le premier jour de tes prochaines règles : la frise du cycle apparaîtra ici.')}</p>`}
     ${past ? `<p class="section-title" role="heading" aria-level="3">${t('Cycles précédents')}</p><section class="list glass">${past}</section>` : ''}
-    <p class="section-title" role="heading" aria-level="3">${t('Pour aller plus loin')}</p><section class="list glass">${['preconception', 'ovtests', 'bbt', 'malefertility', 'fertilitycheck'].map(art).join('')}</section>
+    <p class="section-title" role="heading" aria-level="3">${t('Pour aller plus loin')}</p><section class="list glass">${['preconception', 'ovtests', 'bbt', 'malefertility', 'fertilitycheck', 'ivf', 'infertmind'].map(art).join('')}</section>
     <p class="small">${t('Si les essais pèsent sur ton moral ou ton couple, tu peux en parler. Tu peux aussi faire une pause dans le suivi quand tu veux.')}</p>`;
 });
 onInput('ttc-d', (el) => { const v = (el as HTMLInputElement).value; if (/^\d{4}-(0[1-9]|1[0-2])$/.test(v) && v >= '2000-01' && v <= today().slice(0, 7)) commit((s) => { s.settings.ttc = v; }); });

@@ -161,7 +161,7 @@ Die gesetzliche Krankenkasse zahlt die Hälfte der Kosten für bis zu drei Versu
 ## Wo man anfängt
 Vereinbare einen Termin in der Frauenarztpraxis oder direkt in einem Kinderwunschzentrum. Die Wartezeiten können lang sein, vor allem bei einer Samenspende.
 
-! Während der Behandlung ein sehr aufgeblähter, schmerzender Bauch, plötzliche Gewichtszunahme oder Erbrechen: Wende dich dringend an das Team. Atemnot, Schmerzen in der Brust oder Schwächeanfall: Ruf die 112 an.
+! Während der Behandlung ein sehr aufgeblähter, schmerzender Bauch, plötzliche Gewichtszunahme oder Erbrechen: Wende dich dringend an das Team. Fieber, Schüttelfrost oder übel riechender Ausfluss nach der Eizellentnahme: Wende dich ebenfalls dringend an das Team. Atemnot, Schmerzen in der Brust oder Schwächeanfall: Ruf die 112 an.
 `,
   },
   ectopic: {
@@ -408,7 +408,7 @@ Gute Zeichen: Du hörst es schlucken, es entspannt sich danach, es macht ab dem 
 ## Wenn es wehtut
 Ein Schmerz bei jeder Mahlzeit oder ein Einriss kommt oft vom falschen Anlegen. Bitte schnell darum, dass jemand eine Mahlzeit ansieht: Deine Hebamme oder eine Stillberatung kann dir helfen.
 
-Eine rote, warme, schmerzende Brust mit Fieber deutet auf eine Brustentzündung hin. Ruf noch am selben Tag an und stille weiter, wenn du kannst: Das hilft, die Brust zu leeren. Wenn es dir sehr schlecht geht, warte nicht.
+Eine rote, warme, schmerzende Brust mit Fieber deutet auf eine Brustentzündung hin. Ruf noch am selben Tag an und stille weiter, wenn du kannst, immer wenn dein Baby möchte. Wenn es dir sehr schlecht geht, warte nicht.
 
 > Gut zu wissen: Frag vor jedem Medikament, auch ohne Rezept, ob es zum Stillen passt. Und Stillen reicht nicht immer, um eine Schwangerschaft zu vermeiden.
 

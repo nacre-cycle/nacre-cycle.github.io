@@ -216,9 +216,9 @@ const weeks = (p: Inj, x: InjD) => x.w || injGap(p);
 /** Jusqu'où une injection protège : une semaine après la date prévue de la suivante (NHS : préservatif au-delà, et une contraception d'urgence peut être utile). */
 const injEnd = (p: Inj, x: InjD) => addDays(x.d, weeks(p, x) * 7 + 7);
 /** Les injections faites au-delà : la protection met 7 jours à revenir. */
-const injLates = (p: Inj): string[] => injList(p).filter((x, i, xs) => i > 0 && !!weeks(p, xs[i - 1]) && x.d > injEnd(p, xs[i - 1])).map((x) => x.d);
+const injLates = (p: Inj, strict = false): string[] => injList(p).filter((x, i, xs) => i > 0 && !!weeks(p, xs[i - 1]) && (x.d > injEnd(p, xs[i - 1]) || (strict && x.d > addDays(xs[i - 1].d, Math.max(weeks(p, xs[i - 1]), injGap(p)) * 7)))).map((x) => x.d);
 /** La dernière injection a été faite en retard : ce jour-là, sinon vide. */
-export const injLate = (p: Inj): string => (p.contra === 'injection' && p.contraDate && injLates(p).includes(p.contraDate) ? p.contraDate : '');
+export const injLate = (p: Inj): string => (p.contra === 'injection' && p.contraDate && injLates(p, true).includes(p.contraDate) ? p.contraDate : '');
 /** Ce rapport-là était-il couvert par une injection ? `null` : on n'en sait rien (aucune connue avant lui, ou intervalle inconnu). */
 export function injCover(p: Inj, d: string): boolean | null {
   if (p.contra !== 'injection') return null;

@@ -50,7 +50,7 @@ Bien utilisés, moins d'une grossesse pour 100 personnes en un an. En usage cour
 Les contre-indications sont celles de la [[c_pill|pilule combinée]] : caillot de sang, AVC, cancer du sein, [[migraine|migraine avec aura]], tabac ou migraines à partir de 35 ans notamment. Les délais après un accouchement sont aussi les mêmes. Signale tes traitements, y compris les plantes. À partir de 90 kg, le patch peut être moins efficace : demande conseil.
 
 ## S'il se décolle ou s'il sort
-Un patch décollé se remet tout de suite, au plus tard dans les 24 heures. Un anneau sorti se remet dans les 3 heures. Au-delà, ou si tu as oublié d'en changer, la protection n'est plus sûre : remets-en un, utilise un préservatif pendant 7 jours et demande vite conseil en pharmacie. S'il y a eu un rapport, va voir [[@urgent|Oubli ou rapport à risque ?]].
+Un patch décollé se remet tout de suite, au plus tard dans les 24 heures. Un anneau sorti se remet dans les 3 heures. Au-delà, ou si tu as oublié d'en changer, la protection n'est plus sûre : remets-en un, utilise un préservatif pendant 7 jours et demande vite conseil en pharmacie. S'il y a eu un rapport, va voir [[@urgent|Oubli ou rapport à risque ?]]. Suis la notice de ton anneau : celui qui sert un an a des délais plus courts.
 
 ## Effets possibles
 Petits saignements au début, maux de tête, nausées, seins sensibles. S'ils te gênent encore après 3 mois, parles-en à un ou une médecin, ou à une sage-femme.

@@ -3,12 +3,13 @@
 import { S } from './app.ts';
 import { getLang } from './i18n.ts';
 import { plainQ, smallWord } from './answers.ts';
+import { badVomit } from './early.ts';
 
 const has = (r: string) => new RegExp(`(?<![a-z])(?:${r})(?![a-z])`);
 const ITCH = has('grat\\w*|demang\\w*|itch\\w*|pica\\w*|picor\\w*|comezon|coceira|cocando|coca|juck\\w*|prurit\\w*|prude'), ITCHBAD = has('partout|nuits?|forte?s?|fortement|intens\\w*|insupport\\w*|(?:dors|dormir)|mains?|pieds?|paumes?|everywhere|all over|nights?|severe\\w*|badly|sleep|hands?|feet|palms|todo el cuerpo|todas partes|noches?|fuertes?|dorm\\w*|manos?|pies|corpo todo|toda parte|noite|maos?|pes|uberall|nachts?|stark\\w*|schlafen|hande|fusse|dappertutto|ovunque|notte|mani|piedi'), INTIM = has('vulv\\w*|vagin\\w*|sexe|intim\\w*|genital\\w*|levres|crotch|down there|partes intimas|scheide\\w*|en bas|tete|cheveux|head|scalp|kopf\\w*|testa');
 const VOM = has('vomi\\w*|vomit\\w*|throw\\w* up|threw up|being sick|erbrech\\w*|erbroch\\w*|kotz\\w*|ubergeb\\w*|nausees?'), VOMBAD = has('gard\\w* (?:plus |meme |pas |absolument )*rien|rien garder|(?:meme pas|ni) l eau|tout ce que je (?:mange|bois|avale)|(?:rien|plus rien) ne reste|tout le temps|sans arret|toute la journee|n arrete pas|can ?t keep (?:anything|food|water|it)|keep nothing|(?:not )?even water|everything i (?:eat|drink)|all day|all the time|constantly|non ?stop|nothing stays|no retengo nada|ni (?:siquiera )?(?:el )?agua|todo lo que (?:como|bebo)|todo el (?:dia|tiempo)|sin parar|nao (?:consigo )?(?:segur\\w*|manter) nada|nem (?:a )?agua|tudo o? ?que (?:como|bebo)|o (?:dia|tempo) todo|sem parar|(?:behalte|bleibt) nichts|nichts (?:bei mir )?behalten|nicht (?:ein)?mal wasser|den ganzen tag|standig|non (?:riesco a )?(?:tratten\\w*|ten\\w*) (?:niente|nulla)|nemmeno (?:l )?acqua|tutto quello che (?:mangio|bevo)|tutto il giorno|continuamente');
 /** Signes à dire le jour même, sans être une urgence immédiate. `f` : phrase déjà sans accents ni signes niés. */
-export const daySigns = (f: string): ('itch' | 'vomit')[] => [...(ITCH.test(f) && ITCHBAD.test(f) && !INTIM.test(f) ? ['itch' as const] : []), ...(VOM.test(f) && VOMBAD.test(f) ? ['vomit' as const] : [])];
+export const daySigns = (f: string, q = f): ('itch' | 'vomit')[] => [...(ITCH.test(f) && ITCHBAD.test(f) && !INTIM.test(f) ? ['itch' as const] : []), ...(VOM.test(f) && (VOMBAD.test(f) || badVomit(q, f)) ? ['vomit' as const] : [])];
 
 /** « Mon ventre durcit » : un ventre dur, sans autre précision. */
 export const tight = (q: string): boolean => has('(?:ventre|uterus|belly|bump|tummy|stomach|barriga|vientre|panza|bauch|pancia) (?:\\w+ ){0,3}(?:durci\\w*|dur|contract\\w*|tighten\\w*|tight|hard|harden\\w*|dur[ao]|endurec\\w*|hart|verhartet|indurisc\\w*)').test(plainQ(q));

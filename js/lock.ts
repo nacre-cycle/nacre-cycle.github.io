@@ -16,13 +16,17 @@ import * as store from './store.ts';
 import { daysSaid, stepName, tell } from './live.ts';
 import { covered } from './cover.ts';
 import { currentMinor } from './changelog.ts';
+import { waitText } from './codeerr.ts';
 import { freshenDecoy } from './safety.ts';
+import { neverFits, neverSaid } from './never.ts';
 
 /* ---------- Verrou ---------- */
 let pin = '';
 let err = false;
 let busy = false;
 let forgot = false;
+let bioErr = false, bioFail = false; // le téléphone n'a pas confirmé : le message, et l'autre issue dans « Code oublié ? » jusqu'à l'ouverture (0.155)
+const noBio = () => t('Le téléphone n\'a pas confirmé. Réessaie.');
 
 const dots = (len: number) => Array.from({ length: len }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('');
 view('lock', () => {
@@ -35,6 +39,7 @@ view('lock', () => {
       <h1 style="font-size:24px">${t('Code oublié ?')}</h1>
       <p class="muted">${store.hasBio() ? t('Déverrouille avec le verrou de ton téléphone, puis choisis un nouveau code dans les réglages.') : t('Ton code protège la clé de chiffrement : sans lui, Nacre ne peut pas lire tes données. Si tu as une sauvegarde .nacre, tu peux tout effacer puis la restaurer avec son mot de passe.')}</p>
       ${store.hasBio() ? `<button class="btn" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}
+      ${bioErr ? `<p class="muted errline">${noBio()}</p>` : ''}${bioFail && store.hasBio() ? `<p class="muted">${t('Ton code protège la clé de chiffrement : sans lui, Nacre ne peut pas lire tes données. Si tu as une sauvegarde .nacre, tu peux tout effacer puis la restaurer avec son mot de passe.')}</p>` : ''}
       <button class="btn soft" data-a="lk-wipe">${t('Tout effacer et recommencer')}</button>
       <button class="link" data-a="lk-back">${t('Retour')}</button></div></div>`;
   }
@@ -42,7 +47,8 @@ view('lock', () => {
   return `${bg()}<div class="lockscreen">
     ${discreet ? '' : '<span class="pearl big" aria-hidden="true"></span>'}
     <h1 style="font-size:22px;margin:0">${discreet ? t('Carnet|discret') : 'Nacre'}</h1>
-    <p style="margin:6px 0 0" class="muted${err || wait ? ' errline' : ''}">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? (phrase ? t('Phrase incorrecte') : t('Code incorrect')) : phrase ? t('Tape ta phrase de passe') : t('Tape ton code')}</p>
+    <p style="margin:6px 0 0" class="muted${err || wait || bioErr ? ' errline' : ''}">${wait ? waitText(wait) : busy ? t('Ouverture…') : bioErr ? noBio() : err ? (phrase ? t('Phrase incorrecte') : t('Code incorrect')) : phrase ? t('Tape ta phrase de passe') : t('Tape ton code')}</p>
+    ${wait && bioErr ? `<p style="margin:6px 0 0" class="muted errline">${noBio()}</p>` : ''}
     ${phrase ? `<div class="lkphrase">${codeInput('lk-phrase', t('Phrase de passe'), true, `data-enter="lk-open" data-autofocus ${busy || wait ? 'disabled' : ''}`)}
       <button class="btn" data-a="lk-open" ${busy || wait ? 'disabled' : ''}>${t('Ouvrir')}</button>
       ${store.hasBio() ? `<button class="btn soft" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}</div>` : `<div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots(len)}</div>
@@ -62,7 +68,7 @@ async function unlocked(st: any) {
   S.locked = false; if (S.unsaved) { S.unsaved = false; setTimeout(() => toast(t('La dernière saisie n\'a pas pu être gardée. Vérifie ta journée.')), 0); }
   S.month = today().slice(0, 7); // verrouillée le mois dernier, rouverte aujourd'hui
   pin = '';
-  err = false;
+  err = bioErr = bioFail = false;
   forgot = false;
   render();
   if (!S.sheets.length && !covered()) toTitle('#main h1, .ob h1'); // sinon le lecteur d'écran repart du haut de la page, sans rien dire
@@ -79,7 +85,7 @@ const typed = () => {
 on('lk-key', async (el) => {
   if (busy || store.lockedFor() > 0) return;
   const len = store.getMeta()?.pin?.len || 4;
-  err = false;
+  err = bioErr = false;
   pin += el.dataset.k;
   if (pin.length < len) return typed();
   return tryOpen();
@@ -90,7 +96,7 @@ on('lk-open', () => {
   if (pin) return tryOpen();
 });
 async function tryOpen() {
-  err = false;
+  err = bioErr = false;
   busy = true;
   render();
   let st: any = null;
@@ -104,7 +110,7 @@ async function tryOpen() {
   render();
 }
 /** Une seconde de moins : seul le nombre change. Redessiner l'écran reprendrait la place du lecteur d'écran à chaque seconde. */
-const tick = () => { const n = store.lockedFor(), p = document.querySelector('.lockscreen .errline'); if (!n) render(); else if (p) p.textContent = t('Trop d\'essais. Réessaie dans {n} s.', { n }); };
+const tick = () => { const n = store.lockedFor(), p = document.querySelector('.lockscreen .errline'); if (!n) render(); else if (p && !forgot) p.textContent = waitText(n); /* « Code oublié ? » : cette ligne y dit autre chose */ };
 /** Pendant l'attente, le compte à rebours s'affiche et le champ se débloque à la fin, même si l'app vient d'être rouverte. */
 onRender(() => {
   if (waitTimer || !S.locked || forgot || store.lockedFor() <= 0) return;
@@ -112,12 +118,14 @@ onRender(() => {
 });
 /** App quittée avec une phrase à moitié tapée : on ne la laisse pas dans le champ. */
 document.addEventListener('visibilitychange', () => { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (document.hidden && f) { f.value = ''; f.type = 'password'; } });
-on('lk-del', () => { pin = pin.slice(0, -1); err = false; typed(); });
-on('lk-bio', async () => { const st = await store.unlockBio(); if (st) unlocked(st); });
-on('lk-forgot', () => { forgot = true; render(); });
+on('lk-del', () => { pin = pin.slice(0, -1); err = bioErr = false; typed(); });
+on('lk-bio', async () => { if (bioErr) { bioErr = false; render(); } // le même message, une deuxième fois, se voit et s'entend
+  const st = await store.unlockBio().catch(() => null); if (st) return unlocked(st);
+  if (S.locked) { bioErr = bioFail = true; err = false; render(); } });
+on('lk-forgot', () => { forgot = true; bioErr = false; render(); });
 onBack(() => (S.locked && forgot ? () => { forgot = false; render(); } : null));
 onBack(() => (!S.locked && S.state && !S.state.onboarded && !S.sheets.length && S.ob.step > 0 ? () => obBack() : null));
-on('lk-back', () => { forgot = false; render(); });
+on('lk-back', () => { forgot = false; bioErr = false; render(); });
 on('lk-wipe', async () => {
   if (!confirm(t('Effacer définitivement toutes les données de Nacre sur ce téléphone ?'))) return;
   await store.wipe();
@@ -139,7 +147,7 @@ const noCycleYet = (d: any) => ['hiud', 'implant', 'injection', 'other_h'].inclu
 const stepsFor = (d: any = {}) => { const m = d.mode as Mode | undefined, asks = m !== 'pregnancy' && m !== 'conception', nc = asks && m !== 'hormone' && noCycleYet(d), pack = asks && m !== 'hormone' && PACKS.includes(d.contra) && !nc;
   return ['welcome', 'situation', 'age', 'contra', 'last', 'durations', 'lock', 'done'].filter((x) =>
     !((m === 'pregnancy' && (x === 'durations' || x === 'contra')) || (m === 'postpartum' && (x === 'last' || x === 'durations')) || (m === 'conception' && x === 'contra')
-      || (nc && (x === 'last' || x === 'durations')) || (pack && (x === 'durations' || (x === 'last' && !!d.packStart)))
+      || (x === 'durations' && neverSaid(d)) || (nc && (x === 'last' || x === 'durations')) || (pack && (x === 'durations' || (x === 'last' && !!d.packStart)))
       || (m !== 'pregnancy' && (x === 'last' || x === 'durations') && Object.values(S.state.days).some((y) => y.flow)))); }; // historique importé : déjà connu
 
 view('onboarding', () => {
@@ -158,7 +166,7 @@ view('onboarding', () => {
       <p class="center muted" style="font-size:17px">${t('Tes données restent sur ton téléphone. Elles ne sont jamais envoyées.')}</p>
       <ul class="bullets">
         <li>${icon('shield')}<span>${t('Tout est chiffré sur ton téléphone. Pas de compte, pas de publicité, pas de traceur.')}</span></li>
-        <li>${icon('calendar')}<span>${t('Note tes règles en un geste : Nacre apprend ton rythme et te donne des prévisions honnêtes, en fourchette.')}</span></li>
+        <li>${icon('calendar')}<span>${t('Note tes règles en deux gestes : Nacre apprend ton rythme et te donne des prévisions honnêtes, en fourchette.')}</span></li>
         <li>${icon('bell')}<span>${t('Des repères santé calmes et sourcés, jamais de diagnostic.')}</span></li>
       </ul></div>
       <button class="btn" data-a="ob-next">${t('Commencer')}</button>
@@ -169,7 +177,7 @@ view('onboarding', () => {
   if (step === 'last') {
     body = `<h1>${dr.mode === 'pregnancy' ? t('Premier jour des dernières règles avant la grossesse') : t('Quand ont commencé tes dernières règles ?')}</h1><p class="muted">${t('Le premier jour de saignement. Une date approximative suffit.')}</p>
       <input class="field" type="date" id="ob-last" aria-label="${t('Quand ont commencé tes dernières règles ?')}" max="${T}" value="${dr.dueBy ? '' : dr.lastStart || ''}" data-in="ob-last" data-on="change" style="margin-top:16px">
-      <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null}">${t('Je ne sais plus')}</button></div>
+      <div class="chips" style="margin-top:12px">${dr.mode === 'pregnancy' ? '' : `<button class="chip" data-a="ob-lastnow" aria-pressed="${dr.lastStart === T}">${t('Elles ont commencé aujourd\'hui')}</button>`}<button class="chip" data-a="ob-lastnone" aria-pressed="${dr.lastStart === null && !neverSaid(dr)}">${t('Je ne sais plus')}</button>${neverFits(dr) ? `<button class="chip" data-a="ob-never" aria-pressed="${neverSaid(dr)}">${t('Pas encore de premières règles')}</button>` : ''}</div>
       <p class="small" style="margin:14px 0 6px">${t('Ou il y a environ :')}</p>
       <div class="chips">${(dr.mode === 'pregnancy' ? [42, 56, 84, 140, 196, 238] : [7, 14, 21, 28, 42, 61, 92]).map((n) => `<button class="chip" data-a="ob-lastago" data-v="${n}" aria-pressed="${dr.lastStart === addDays(T, -n)}">${n === 61 ? t('2 mois') : n === 92 ? t('3 mois ou plus') : tn(n / 7, '{n} semaine', '{n} semaines')}</button>`).join('')}</div>
       ${dr.mode === 'pregnancy' ? `<label class="lab" for="ob-due" style="margin-top:16px">${dueLabel()}</label><input class="field" type="date" id="ob-due" min="${T}" value="${dr.lastStart ? dr.dueBy || addDays(dr.lastStart, dueDays()) : ''}" data-in="ob-due" data-on="change">` : ''}`;
@@ -213,13 +221,15 @@ view('onboarding', () => {
         // Une plaquette connue : la place d'aujourd'hui, comme sur l'accueil. Sans cycle : le dire tout de suite, au lieu de rien.
         if (a.kind === 'pack' && a.pack) { const k = a.pack; return `<section class="card glass center obfirst"><p class="eyebrow">${t('Aujourd\'hui')}</p><b>${k.inBreak ? t('Pause, jour {n}', { n: k.day - k.active }) : dr.contra === 'pill' ? t('Comprimé {n} sur {m}', { n: k.day, m: k.active }) : t('Jour {n} sur {m}', { n: k.day, m: k.active })}</b>${dr.contra === 'pill' ? `<small>${t('Nouvelle plaquette le {d}', { d: fmtDM(addDays(k.breakEnd, 1)) })}</small>` : `<small>${gestLine(dr.contra, dr.regimen, dr.packStart)}</small>`}</section>`; }
         if (a.kind === 'suppressed' && dr.mode !== 'hormone') return `<section class="card glass center obfirst"><p class="eyebrow">${t('Prévisions')}</p><b>${t('Pas de prévision avec ta contraception')}</b><small>${t('Avec ta contraception, les saignements peuvent être imprévisibles. Tu peux quand même les noter, pour toi ou pour une consultation.')}</small></section>`;
+        // Testostérone : la phrase de l'accueil, jamais « tes règles peuvent arriver d'un jour à l'autre ».
+        if (dr.mode === 'hormone' && a.kind === 'normal' && a.late > 0) return `<section class="card glass center obfirst"><p class="eyebrow">${t('Traitement hormonal')}</p><small>${t('Avec la testostérone, les saignements s\'espacent puis s\'arrêtent souvent en quelques mois. S\'ils reviennent, note-les : Nacre repartira de là, sans alerte de retard.')}</small></section>`;
         if (!a.next || a.kind !== 'normal' || a.inPeriod) return '';
         return `<section class="card glass center obfirst"><p class="eyebrow">${t('Première estimation')}</p>${a.late > 0 || a.next.from <= T ? `<b>${t('Tes règles peuvent arriver d\'un jour à l\'autre, ou plus tard.')}</b>` : `<b>${t('Prochaines règles : {r}', { r: nextText(a).replace(/^./, (x) => (getLang() === 'de' ? x : x.toLowerCase())) })}</b><small>${dr.mode === 'perimenopause' || dr.cyc === 'var' ? t('Quand les cycles changent beaucoup, la fourchette peut rester large.') : t('La fourchette se resserre à chaque cycle noté.')}</small>`}</section>`;
       })()}
       <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Crée de temps en temps une sauvegarde chiffrée dans Réglages. Nacre te le rappellera chaque mois.')}</p></div>
       <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
   }
-  return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${nav(undefined, step === 'last' || step === 'age')}</div>`; // ailleurs, une réponse est déjà choisie : « Passer » ferait doublon
+  return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${step === 'last' ? (dr.lastStart === undefined ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : nav(undefined, false)) : nav(undefined, step === 'age')}</div>`; // ailleurs, une réponse est déjà choisie : « Passer » ferait doublon
 });
 
 const dr = () => S.ob.draft;
@@ -255,7 +265,8 @@ onInput('ob-last', (el) => {
   dr().lastStart = v || undefined; delete dr().dueBy; render();
 });
 on('ob-lastnow', () => { dr().lastStart = today(); delete dr().dueBy; render(); });
-on('ob-lastnone', () => { dr().lastStart = null; delete dr().dueBy; render(); });
+on('ob-never', () => { dr().lastStart = null; dr().never = true; delete dr().dueBy; render(); });
+on('ob-lastnone', () => { dr().lastStart = null; delete dr().never; delete dr().dueBy; render(); });
 on('ob-lastago', (el) => { dr().lastStart = addDays(today(), -Number(el.dataset.v)); delete dr().dueBy; render(); });
 /** Retour, par le bouton de l'écran ou celui du téléphone : la même chose. */
 function obBack() { S.ob.step = Math.max(0, S.ob.step - 1); S.ob.back = true; keep(); render(); window.scrollTo(0, 0); toTitle(); }
@@ -315,6 +326,7 @@ function fill(s: State, d: any) {
       if (!s.days[x].auto) delete s.days[x].auto;
     }
   }
+  if (neverSaid(d)) p.notYet = true;
   if (d.cyc === 'known' || (!d.cyc && d.cycleLen)) p.cycleLen = d.cycleLen || 28;
   if (d.cyc === 'var') p.variable = true;
   if (d.periodLen) p.periodLen = d.periodLen;

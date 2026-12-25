@@ -50,7 +50,7 @@ Bien usados, menos de un embarazo por cada 100 personas en un año. En el uso ha
 Las contraindicaciones son las de la [[c_pill|píldora combinada]]: coágulo de sangre, ictus, cáncer de mama, [[migraine|migraña con aura]], tabaco o migrañas a partir de los 35 años, entre otras. Los plazos después de un parto son también los mismos. Comunica tus tratamientos, incluidas las plantas. A partir de 90 kg, el parche puede ser menos eficaz: pide consejo.
 
 ## Si se despega o si se sale
-Un parche despegado se vuelve a poner enseguida, como mucho en las 24 horas. Un anillo que se ha salido se vuelve a poner en las 3 horas. Pasado ese plazo, o si has olvidado cambiarlo, la protección ya no es segura: pon uno nuevo, usa un preservativo durante 7 días y pide consejo pronto en la farmacia. Si ha habido una relación, mira [[@urgent|¿Olvido o relación de riesgo?]].
+Un parche despegado se vuelve a poner enseguida, como mucho en las 24 horas. Un anillo que se ha salido se vuelve a poner en las 3 horas. Pasado ese plazo, o si has olvidado cambiarlo, la protección ya no es segura: pon uno nuevo, usa un preservativo durante 7 días y pide consejo pronto en la farmacia. Si ha habido una relación, mira [[@urgent|¿Olvido o relación de riesgo?]]. Sigue el prospecto de tu anillo: el que dura un año tiene plazos más cortos.
 
 ## Efectos posibles
 Pequeños sangrados al principio, dolores de cabeza, náuseas, pechos sensibles. Si te molestan todavía después de 3 meses, habla con un médico o una médica, o con una matrona.

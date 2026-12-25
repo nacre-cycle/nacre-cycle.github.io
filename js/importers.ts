@@ -194,7 +194,7 @@ function parseCsv(text: string): ImportResult {
       for (const [k, cat] of [['pain', 'pain'], ['mood', 'mood']]) if (on(k + '.other') && !c[head.indexOf(k + '.note')]) leave(left, cat, d);
     } else if (iSym >= 0 && c[iSym]) {
       // Tableau simple : « crampes, fièvre ». Un mot inconnu devient une étiquette, plutôt que d'être perdu ; « aucun » n'est rien.
-      for (const x of c[iSym].split(/[,;|/+]/).map((v) => v.trim()).filter((v) => v && !/^(?:-|0|no|none|non|aucun|aucune|rien|ninguno|nada|nenhum|keine|nessuno)(?![a-z])/i.test(v))) { const k = symOf(x); put(days, d, k.length ? { sym: k } : { tags: [x.slice(0, 30)] }); }
+      for (const x of c[iSym].split(/[,;|/+]/).map((v) => v.trim()).filter((v) => v && !/^(?:-|0|no|none|non|aucun|aucune|rien|ninguno|nada|nenhum|keine|nessuno)(?![a-z])/i.test(v))) { const k = symOf(x); if (k.length) put(days, d, { sym: k }); else if ((days[d]?.tags?.length || 0) < 30) put(days, d, { tags: [x.slice(0, 30)] }); else leave(left, 'tags', d); }
     } else if (iPain >= 0) {
       const s = symOf(head.map((h, i) => (/^pain\./.test(h) && yes(i) ? h.slice(5) : '')).filter(Boolean));
       if (s.length) put(days, d, { sym: s });

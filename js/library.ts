@@ -1,5 +1,6 @@
 // Bloc 2 de la 0.13 (2026-12-19) : bibliothèque d'articles hors ligne, avec recherche, et « À lire aujourd'hui ».
 // Contenus généraux, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
+import { modeKey } from './womb.ts';
 import { LIB2, libPages2 } from './library2.ts';
 import { content, md } from './content.ts';
 import { featRow, findFeatures, useful } from './features.ts';
@@ -165,7 +166,7 @@ const SYN: Record<string, string> = {
   miscarriage: 'fausse couche miscarriage aborto espontaneo fehlgeburt', ectopic: 'extra uterine geu ectopic ectopico extrauterin',
   eating: 'anorexie boulimie tca anorexia bulimia essstorung magersucht binge atracon', afterloss: 'fausse couche deuil miscarriage aborto espontaneo fehlgeburt', babyloss: 'bebe mort ne deces stillbirth sternenkind', relation: 'violence conjugale controle toxique abuse gewalt violencia violenza', sexting: 'nudes photo nue chantage', transperiod: 'trans non binaire testosterone nonbinary no binario', neuro: 'autisme tdah adhd tea autism adhs', disability: 'handicap fauteuil disability discapacidad deficiencia behinderung disabilita', breastlump: 'boule sein cancer du sein lump knoten nodulo bulto', reds: 'sport intensif amenorrhee athlete', postpill: 'arret pilule', pillmeds: 'interaction medicament antibiotique epilepsie millepertuis', heat: 'canicule chaleur hitze calor caldo', hyster: 'ablation uterus hysterectomy', recurvag: 'mycose a repetition', gynocancer: 'cancer ovaire uterus col vulve krebs',
   painrelief: 'mal au ventre douleur regles crampes soulager cramps period pain dolor de regla colicas colica regelschmerzen krampfe dolori mestruali crampi', pain: 'regles douloureuses mal ventre',
-  mht: 'thm traitement hormonal menopause hrt hormone therapy terapia hormonal hormonersatz terapia ormonale', fertilitycheck: 'infertilite sterilite infertility infertilidad infertilidade unfruchtbar infertilita', ivf: 'fiv pma ivf insemination',
+  mht: 'thm traitement hormonal menopause hrt hormone therapy terapia hormonal hormonersatz terapia ormonale', fertilitycheck: 'infertilite sterilite infertility infertilidad infertilidade unfruchtbar infertilita', ivf: 'fiv pma ivf insemination hyperstimulation ohss embryon embryo hiperestimulacion iperstimolazione fivet',
   heavy: 'saigne beaucoup hemorragie abondant heavy bleeding sangro mucho sangro muito stark blute sanguino molto', spotting: 'taches sang marron metrorragie', postpartum: 'baby blues depression pleure', pms: 'spm pms tpm sindrome premestrual', pmdd: 'tdpm pmdd', cystitis: 'pipi brule infection urinaire uti',
   menopause: 'menopose wechseljahre menopausa', iron: 'anemie anemia blutarmut carence', ivg: 'avortement abortion aborto abtreibung schwangerschaftsabbruch interruzione', consent: 'consentement einwilligung consenso consentimiento', contraception: 'contraseption birth control anticonceptivos verhutung contraccettivi anticoncepcional', endometriosis: 'endo', pcos: 'sopk pcos sop pco ovaires polykystiques',
   vulva: 'demangeaisons demange gratte itching itchy picor pica coceira coca juckreiz juckt prurito prude',  tampon: 'mettre un tampon', cup: 'cup coupe menstruelle mooncup', pregfood: 'manger enceinte aliments', ec: 'pilule du lendemain morning after plan b', c_copper: 'diu cuivre iud coil diu spirale', c_hiud: 'mirena diu hormonal', sti: 'mst ist sti std', smear: 'frottis pap test', late: 'pas de regles retard', firstperiod: 'premieres regles ado',
@@ -289,15 +290,15 @@ const PICKS: Record<string, string[]> = {
   perimenopause: ['peri', 'menopause', 'sleep', 'mood'],
   conception: ['conceive', 'discharge', 'phases', 'food'],
   other: ['phases', 'discharge', 'protections', 'mood', 'infections'],
-  hormone: ['hormone', 'spotting', 'infections', 'contraception'], // 0.70.25
+  nowomb: ['hyster', 'sleep', 'mood', 'food'], hormone: ['hormone', 'spotting', 'infections', 'contraception'], // 0.70.25
 };
 let pickCache = { key: '', k: '' };
 /** Rempli par js/health.ts (évite une boucle d'imports). */
 let healthPick: () => string[] = () => [];
 export const setHealthPick = (f: () => string[]) => { healthPick = f; };
 export function dailyArticle(s: State, a: Analysis): string {
-  const mode = s.profile.mode;
-  const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' ? mode
+  const mode = modeKey(s.profile);
+  const key = mode === 'pregnancy' || mode === 'postpartum' || mode === 'perimenopause' || mode === 'hormone' || mode === 'nowomb' ? mode
     : mode === 'conception' && phaseOf(a) !== 'period' ? 'conception' : phaseOf(a) || 'other';
   const list = [...(key === 'postpartum' && s.profile.loss ? ['afterbirth', 'babyloss', 'help'] : isTeen(s, today()) && !['pregnancy', 'postpartum'].includes(key) ? ['firstperiod', ...PICKS[key]] : PICKS[key])];
   const read = s.settings.read || [];

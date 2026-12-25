@@ -1,5 +1,7 @@
 // Ce que le rapport de consultation doit dire d'abord (0.96) : grossesse, test, contraception et ses dates, saignements hors règles, règles en cours.
 // Une information absente du rapport peut tromper autant qu'une information fausse. Testé par tests/life.js.
+import { noWomb } from './womb.ts';
+import { wombFact } from './wombview.ts';
 import { healthLine } from './health.ts';
 import { addDays, diff, esc } from './core.ts';
 import { controlTest, inLoss, lochiaEnd, lastPositive, maxFlow, maxPain, painTold, periods, type Analysis, type Period, lastBleed } from './cycles.ts';
@@ -57,10 +59,10 @@ function byMethod(s: State, xs: Period[], day: (r: Period) => string = (r) => r.
 export const noCycle = (a: Analysis) => a.kind === 'suppressed' && !a.dry;
 export function bleedList(s: State, b: Analysis, syms: (from: string, to: string) => string = () => ''): string {
   const T = b.today, lo = lochia(s, T), all = bleeds(lo.rest, addDays(T, -364), T), xs = all.slice(0, 20), n = bleedDays(lo.rest, T), about = (r: Period) => guessed(s, r), more = (r: Period) => { const a0 = addDays(r.start, -1), y = syms(a0, r.end); return (painTold(s.days, a0, r.end) ? ` · ${t('Douleur max')}${colon()} ${painLabel(maxPain(s, a0, r.end)).toLowerCase()}` : '') + (y ? ` · ${esc(y)}` : ''); }, often = syms(addDays(T, -90), T), row = (r: Period) => `<li>${about(r) ? '~ ' : ''}${fmtShort(r.start)}${r.len > 1 && !about(r) ? ' – ' + fmtShort(r.end) : ''}${about(r) ? '' : colon() + ' ' + flowLabel(FL[maxFlow(s, r)])}${more(r)}</li>`;
-  return `${lo.line}<h2>${t('Saignements, 12 derniers mois')}</h2><p>${t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `${byMethod(s, xs).map((g) => `${g.name ? `<p>${esc(g.name)}${colon()}</p>` : ''}<ul>${g.xs.map((r) => row(r)).join('')}</ul>`).join('')}${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
+  return `${lo.line}<h2>${t('Saignements, 12 derniers mois')}</h2><p>${noWomb(s.profile) ? '' : t('Avec cette contraception, il n\'y a pas de cycle à calculer : voici les saignements notés.')} ${tn(n, '{n} jour de saignement ces 3 derniers mois.', '{n} jours de saignement ces 3 derniers mois.')}</p>${xs.length ? `${byMethod(s, xs).map((g) => `${g.name ? `<p>${esc(g.name)}${colon()}</p>` : ''}<ul>${g.xs.map((r) => row(r)).join('')}</ul>`).join('')}${all.length > xs.length ? '<p>…</p>' : ''}${xs.some(about) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}` : ''}${often ? `<p>${t('Symptômes fréquents')} (${t('3 derniers mois').toLowerCase()})${colon()} ${esc(often)}</p>` : ''}`;
 }
 export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
-  const p = s.profile, T = a.today, out: string[] = [healthLine(s), ...trying(s)].filter(Boolean);
+  const p = s.profile, T = a.today, out: string[] = [wombFact(s), healthLine(s), ...trying(s)].filter(Boolean);
   const pos = a.ptest || (a.kind === 'pregnancy' ? null : lastPositive(s, T, 56));
   if (pos) out.push(t('Test de grossesse positif le {d}.', { d: fmtShort(pos) }));
   if (a.kind === 'pregnancy' && a.pregRef && p.dueBy) out.push(t('Terme donné par le suivi : {d}.', { d: fmtShort(p.dueBy) }));
@@ -84,6 +86,7 @@ export function contextFacts(s: State, a: Analysis, b: Analysis): string[] {
   const lp = b.periods[b.periods.length - 1];
   const last = a.kind === 'pregnancy' ? (p.dueBy ? (lp && Math.abs(diff(lp.start, a.pregRef!)) <= 28 ? lp.start : null) : a.pregRef) : p.mode === 'postpartum' ? a.lastStart : lp?.start || a.lastStart;
   if (last) out.push(noCycle(a) ? t('Dernier saignement noté le {d}.', { d: fmtShort(lastBleed(s, T) || last) }) : t('Dernières règles le {d}.', { d: fmtShort(last) }));
+  if (a.dry && last) { const x = lastBleed(s, T); if (x && x > last) out.push(t('Dernier saignement noté le {d}.', { d: fmtShort(x) })); } // la date que comptent l'accueil et « Dis-le »
   return out;
 }
 

@@ -161,7 +161,7 @@ Com ou sem parceiro, toda pessoa adulta com indicação pode pedir. Pelas regras
 ## Por onde começar
 Marque uma consulta com um profissional de saúde, que vai orientar você para um centro. Os prazos podem ser longos, principalmente com doação de esperma.
 
-! Durante o tratamento, uma barriga muito inchada e dolorida, um ganho de peso repentino ou vômitos: contate a equipe com urgência. Dificuldade para respirar, dor no peito ou sensação de desmaio: ligue para o 192 (SAMU).
+! Durante o tratamento, uma barriga muito inchada e dolorida, um ganho de peso repentino ou vômitos: contate a equipe com urgência. Febre, calafrios ou corrimento com cheiro ruim depois da coleta dos óvulos: contate também a equipe com urgência. Dificuldade para respirar, dor no peito ou sensação de desmaio: ligue para o 192 (SAMU).
 `,
   },
   ectopic: {
@@ -408,7 +408,7 @@ Bons sinais: você ouve ele engolir, ele relaxa depois, molha pelo menos 6 frald
 ## Se você sente dor
 Uma dor a cada mamada ou uma rachadura vem muitas vezes de uma pega ruim. Peça logo que observem uma mamada: um profissional de saúde pode ajudar. No Brasil, os bancos de leite humano e as unidades de saúde também ajudam, de graça.
 
-Um seio vermelho, quente e dolorido, com febre, sugere uma mastite. Ligue no mesmo dia e continue amamentando se puder: isso ajuda a esvaziar o seio. Se você se sentir muito mal, não espere.
+Um seio vermelho, quente e dolorido, com febre, sugere uma mastite. Ligue no mesmo dia e continue amamentando se puder, quando o bebê pedir. Se você se sentir muito mal, não espere.
 
 > É bom saber: antes de qualquer remédio, mesmo sem receita, pergunte se serve para a amamentação. E amamentar nem sempre basta para evitar uma gravidez.
 

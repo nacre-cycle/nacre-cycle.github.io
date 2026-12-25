@@ -21,7 +21,7 @@ sheetView('urgent', (sh) => {
   const T = today(), missed = sh.day || (S.state.days[T]?.pill !== 'missed' && S.state.days[addDays(T, -1)]?.pill === 'missed' ? addDays(T, -1) : T), at = pk ? pk.day - diff(missed, T) : 0;
   if (a.what === 'pill' && !a.week && pk && at >= 1 && at <= pk.active) a.week = at <= 7 ? 'first' : at > pk.active - 7 ? 'last' : 'mid';
   // Ce que l'app sait déjà (0.125) : allaitement, pilule sans pause ou sans œstrogène, règles qu'on n'attend pas (après une naissance, contraception sans cycle).
-  const pr = S.state.profile, feeds = !!pr.breastfeeding && pr.mode !== 'pregnancy', mini = pr.contra === 'pill' && (pr.regimen === 'cont' || feeds), horm = pr.mode === 'hormone', noPeriod = horm || S.a?.kind === 'postpartum' || S.a?.kind === 'suppressed';
+  const pr = S.state.profile, feeds = !!pr.breastfeeding && pr.mode !== 'pregnancy', mini = pr.contra === 'pill' && (pr.regimen === 'cont' || feeds), horm = pr.mode === 'hormone' && !pr.noWomb, noPeriod = horm || S.a?.kind === 'postpartum' || S.a?.kind === 'suppressed';
   const milk = feeds ? ' <b>' + t('Tu allaites : après l\'ulipristal, l\'allaitement est déconseillé pendant une semaine (tire ton lait et jette-le). Dis-le en pharmacie avant de choisir.') + '</b>' : '';
   let q = ask(t('Que s\'est-il passé ?'), 'what', [['pill', t('J\'ai oublié ma pilule')], ['sex', t('Rapport sans protection, ou préservatif qui a craqué')], ['other', t('Patch, anneau ou injection en retard')]], a);
   if (a.what === 'pill') {

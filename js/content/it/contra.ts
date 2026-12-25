@@ -50,7 +50,7 @@ Se usati bene, meno di una gravidanza ogni 100 persone in un anno. Nell'uso comu
 Le controindicazioni sono quelle della [[c_pill|pillola combinata]]: coagulo di sangue, ictus, tumore al seno, [[migraine|emicrania con aura]], fumo o emicranie dai 35 anni in particolare. Anche i tempi dopo un parto sono gli stessi. Segnala le tue terapie, comprese le erbe. Da 90 kg in su, il cerotto può essere meno efficace: chiedi consiglio.
 
 ## Se si stacca o esce
-Un cerotto staccato si rimette subito, al più tardi entro 24 ore. Un anello uscito si rimette entro 3 ore. Oltre, o se hai dimenticato di cambiarlo, la protezione non è più sicura: mettine uno nuovo, usa un preservativo per 7 giorni e chiedi presto consiglio in farmacia. Se c'è stato un rapporto, vai a vedere [[@urgent|Dimenticanza o rapporto a rischio?]].
+Un cerotto staccato si rimette subito, al più tardi entro 24 ore. Un anello uscito si rimette entro 3 ore. Oltre, o se hai dimenticato di cambiarlo, la protezione non è più sicura: mettine uno nuovo, usa un preservativo per 7 giorni e chiedi presto consiglio in farmacia. Se c'è stato un rapporto, vai a vedere [[@urgent|Dimenticanza o rapporto a rischio?]]. Segui il foglietto illustrativo del tuo anello: quello che dura un anno ha tempi più brevi.
 
 ## Effetti possibili
 Piccole perdite di sangue all'inizio, mal di testa, nausea, seno sensibile. Se ti danno ancora fastidio dopo 3 mesi, parlane con un medico o una medica, o con un'ostetrica.

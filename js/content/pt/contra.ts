@@ -50,7 +50,7 @@ Bem usados, menos de uma gravidez para cada 100 pessoas em um ano. No uso comum,
 As contraindicações são as da [[c_pill|pílula combinada]]: coágulo de sangue, AVC, câncer de mama, [[migraine|enxaqueca com aura]], cigarro ou enxaquecas a partir dos 35 anos, entre outras. Os prazos depois de um parto também são os mesmos. Avise sobre seus tratamentos, inclusive ervas. A partir de 90 kg, o adesivo pode ser menos eficaz: peça orientação.
 
 ## Se descolar ou sair
-Um adesivo descolado se recoloca imediatamente, no máximo em 24 horas. Um anel que saiu se recoloca em 3 horas. Depois disso, ou se você esqueceu de trocar, a proteção deixa de ser segura: coloque um novo, use preservativo por 7 dias e peça logo orientação na farmácia. Se houve relação, veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]].
+Um adesivo descolado se recoloca imediatamente, no máximo em 24 horas. Um anel que saiu se recoloca em 3 horas. Depois disso, ou se você esqueceu de trocar, a proteção deixa de ser segura: coloque um novo, use preservativo por 7 dias e peça logo orientação na farmácia. Se houve relação, veja [[@urgent|Esqueceu a pílula ou teve relação sem proteção?]]. Siga a bula do seu anel: o que dura um ano tem prazos mais curtos.
 
 ## Efeitos possíveis
 Pequenos sangramentos no início, dores de cabeça, enjoo, seios sensíveis. Se ainda incomodarem depois de 3 meses, converse com um profissional de saúde.

@@ -1,5 +1,7 @@
 // Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
 // ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { wombLabel } from './womb.ts';
+import { modeKey } from './womb.ts';
 import { reportLost } from './heavyday.ts';
 import { darkAsk, repDarkOff, reportDark } from './moodcard.ts';
 import { hormoSince } from './when.ts';
@@ -88,6 +90,7 @@ const pages: Record<string, () => string> = {
     <ul><li>${t('tu saignes beaucoup : un sang bien rouge qui trempe plusieurs grandes serviettes en deux heures, ou un saignement soudain et très abondant ;')}</li>
     <li>${t('tu te sens partir : malaise, vertiges, cœur qui bat très vite ;')}</li>
     <li>${t('tu as du mal à respirer ou une douleur à la poitrine ;')}</li>
+    <li>${t('tu n\'arrives plus du tout à uriner ;')}</li>
     <li>${t('tu as un mal de tête violent, ou qui ne passe pas, la vue troublée, une douleur forte sous les côtes, ou le visage, les mains ou les pieds qui gonflent d\'un coup, même plusieurs semaines après ;')}</li>
     <li>${t('tu as de la fièvre avec de gros frissons, une respiration très rapide, de la confusion ou une grande faiblesse ;')}</li>
     <li>${S.state?.profile.loss ? t('tu as des idées de te faire du mal ou de faire du mal à quelqu\'un, tes pensées deviennent confuses, ou tu vois ou entends des choses que les autres ne perçoivent pas.') : t('tu as des idées de te faire du mal ou de faire du mal à quelqu\'un, ton bébé compris, tes pensées deviennent confuses, ou tu vois ou entends des choses que les autres ne perçoivent pas.')}</li></ul>
@@ -97,7 +100,7 @@ const pages: Record<string, () => string> = {
     <li>${t('tes saignements augmentent, ne diminuent pas, sentent mauvais, ou contiennent de gros caillots (plus gros qu\'une pièce de 2 €) ;')}</li>
     <li>${t('tu as mal au ventre de plus en plus fort ;')}</li>
     <li>${t('une jambe est gonflée, rouge ou douloureuse ;')}</li>
-    <li>${t('un sein est rouge et douloureux, avec ou sans l\'impression d\'avoir la grippe ;')}</li>
+    <li>${t('un sein est douloureux, et chaud ou rouge (ça se voit moins sur une peau noire ou foncée), avec ou sans l\'impression d\'avoir la grippe ;')}</li>
     <li>${t('ta cicatrice (périnée ou césarienne) est plus douloureuse, très rouge ou coule ;')}</li>
     <li>${t('uriner te brûle ou devient difficile.')}</li></ul>
     <p>${t('Personne ne répond ? Appelle le 15 ou le 112. Et si quelque chose t\'inquiète sans être dans cette liste, appelle aussi : c\'est toujours une bonne raison.')}</p>
@@ -133,7 +136,7 @@ const pages: Record<string, () => string> = {
   faq: () => `<h2>${t('Questions fréquentes')}</h2><div class="prose">
     <h3>${t('Pourquoi une fourchette et pas une date ?')}</h3><p>${t('Aucun cycle n\'est réglé comme une horloge. Une date précise serait souvent fausse ; une fourchette honnête, qui se resserre quand tes cycles sont réguliers, est plus utile.')}</p>
     <h3>${t('Mes données sont-elles sauvegardées ?')}</h3><p>${t('Elles sont enregistrées sur ce téléphone, chiffrées. Elles ne partent nulle part. Si tu perds ton téléphone ou si tu effaces les données du navigateur, elles disparaissent : crée régulièrement une sauvegarde chiffrée (Réglages, puis Sauvegarder).')}</p>
-    <h3>${t('Comment changer de téléphone ?')}</h3><p>${t('Sur l\'ancien : Réglages, Sauvegarder. Sur le nouveau : ouvre Nacre, touche « Reprendre mon historique » (ou Réglages, Restaurer), choisis le fichier et tape son mot de passe.')}</p>
+    <h3>${t('Comment changer de téléphone ?')}</h3><p>${t('Sur l\'ancien : Réglages, Sauvegarder. Sur le nouveau : ouvre Nacre, touche « Reprendre mon historique » (ou Réglages, Restaurer), choisis le fichier et tape son mot de passe.')} ${t('Tu as déjà noté des jours sur le nouveau ? Choisis « Fusionner » : rien n\'y est effacé. Sinon, choisis « Remplacer ».')}</p>
     <h3>${t('Comment installer Nacre sur l\'écran d\'accueil ?')}</h3><p>${t('Dans Chrome sur Android : menu ⋮, puis « Ajouter à l\'écran d\'accueil » ou « Installer l\'application ». Sur iPhone, dans Safari : bouton Partager, puis « Sur l\'écran d\'accueil ». Nacre s\'ouvre ensuite comme une app, même sans connexion.')}</p>
     <h3>${t('Une erreur de saisie ?')}</h3><p>${t('Ouvre le calendrier et touche le jour à corriger : tu peux changer ou effacer tout ce qui est noté.')}</p>
     <h3>${t('Nacre peut-elle servir de contraception ?')}</h3><p>${t('Non. Les prévisions et la fenêtre fertile sont des estimations. Pour éviter une grossesse, parle de contraception avec un ou une professionnelle de santé.')}</p>
@@ -177,7 +180,7 @@ sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();
   return `<h2>${t('Journal des alertes')}</h2>
   <p class="muted">${t('Les messages santé affichés par Nacre, avec leur date.')}</p>
-  ${log.length ? `<section class="list glass" style="margin-top:12px">${log.map((l) => `<div class="li"><span class="lt"><b>${esc(t(ALERT_LABELS[l.id] || l.id))}</b><small>${fmtShort(l.at)}</small></span></div>`).join('')}</section>` : `<p class="small">${t('Aucun message pour l\'instant.')}</p>`}
+  ${log.length ? `<section class="list glass" style="margin-top:12px">${log.map((l) => `<div class="li"><span class="lt"><b>${esc(t(wombLabel(S.state.profile, l.id, l.at) || ALERT_LABELS[l.id] || l.id))}</b><small>${fmtShort(l.at)}</small></span></div>`).join('')}</section>` : `<p class="small">${t('Aucun message pour l\'instant.')}</p>`}
   <button class="btn soft" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button>`;
 });
 
@@ -203,11 +206,11 @@ export function reportHtml() {
     if (!c) return periodRow(s, a, b, x, symCount);
     return `<tr><td>${guessed(s, c.period) ? '~ ' : ''}${fmtShort(c.start)}</td><td>${guessed(s, c.period) ? '~ ' : ''}${c.length}${c.excluded ? ' *' : c.flagged ? ' **' : ''}</td><td>${lenCell(s, c.period)}</td><td>${flowCell(s, c.period)}</td><td>${painTold(s.days, addDays(c.period.start, -1), c.period.end) ? painLabel(maxPain(s, addDays(c.period.start, -1), c.period.end)) : '–'}</td><td>${esc(symCount(c.start, addDays(c.next, -1)))}</td></tr>`;
   }).join('');
-  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)}${colon()} ${esc(t(ALERT_LABELS[l.id] || l.id))}</li>`).join('');
+  const alerts = s.alerts.log.slice(-10).reverse().map((l) => `<li>${fmtShort(l.at)}${colon()} ${esc(t(wombLabel(S.state.profile, l.id, l.at) || ALERT_LABELS[l.id] || l.id))}</li>`).join('');
   return `<h1>${a.kind === 'postpartum' ? t('Résumé après l\'accouchement') : t('Résumé du cycle menstruel')}</h1>
   <p>${t('Établi le {d} avec Nacre, à partir des saisies de la personne.', { d: fmtShort(today()) })}</p>
   <h2>${t('Contexte')}</h2>
-  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')}${colon()} ${modeLabel(p.mode)}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)})` : ''} · ${t('Contraception')}${colon()} ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
+  <p>${p.birthYear ? t('Année de naissance : {y}', { y: p.birthYear }) + ' · ' : ''}${t('Situation')}${colon()} ${modeLabel(modeKey(p))}${a.pregnancyWeek !== null ? ` (${t('Semaine')} ${a.pregnancyWeek})` : p.mode === 'postpartum' && p.birth ? ` (${t('Date de l\'accouchement')}${colon()} ${fmtShort(p.birth)})` : ''} · ${t('Contraception')}${colon()} ${contraLabel(p.contra)}${['pill', 'ring', 'patch'].includes(p.contra) ? ' (' + regimenLabel(p.regimen) + ')' : ''}</p>
   ${contextFacts(s, a, b0).map((x) => `<p>${esc(x)}</p>`).join('')}
   ${bornFacts(s, symCount)}${alone && !b.periods.length ? '' : noCycle(a) && !b.cycles.length ? bleedList(s, b0, symCount) : `${nc ? bleedList(s, b0, symCount) : ''}${alone ? '' : `<h2>${nc ? t('Avant ta contraception') : a.kind === 'postpartum' && p.birth ? t('Avant la grossesse') : t('En résumé')}</h2>`}
   ${a.kind === 'pack' ? `<p>${cs.some((c) => c.start < hormoSince(p)) ? t('Contraception hormonale depuis le {d} : à partir de cette date, les saignements ne décrivent pas un cycle naturel.', { d: fmtShort(hormoSince(p)) }) : t('Contraception hormonale avec pause : les saignements suivent la plaquette, l\'anneau ou le patch. Ces durées ne décrivent pas un cycle naturel.')}</p>` : ''}
@@ -216,7 +219,7 @@ export function reportHtml() {
   <table><thead><tr><th>${t('Début')}</th><th>${t('Durée (j)')}</th><th>${t('Règles (j)')}</th><th>${t('Flux max')}</th><th>${t('Douleur max')}</th><th>${t('Symptômes fréquents')}</th></tr></thead><tbody>${rows || `<tr><td colspan="6">–</td></tr>`}</tbody></table>${rows.includes(' ++') ? `<p class="small">${t('++ : intensité forte notée au moins une fois pendant ce cycle.')}</p>` : ''}
   ${b.periods.some((x) => guessed(s, x)) ? `<p>${t('~ : date approximative, donnée à la première ouverture de l\'app.')}</p>` : ''}
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
-  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${p.mode === 'hormone' ? t('intervalle long entre deux saignements, fréquent avec un traitement hormonal : non compté dans les moyennes.') : t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
+  ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${modeKey(p) === 'hormone' ? t('intervalle long entre deux saignements, fréquent avec un traitement hormonal : non compté dans les moyennes.') : t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
   ${a.kind === 'pregnancy' ? reportBaby(s) : ''}${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
   ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc || (noCycle(a) && !b.cycles.length) ? '' : otherBleeding(s, b, a.kind === 'pregnancy' ? a.pregRef || a.ptest || addDays(today(), -21) : a.ptest)}${midReport(s, b0)}${reportScore(s, b0)}${reportLost(s)}${reportPain(s, a)}${reportDark()}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;

@@ -6,6 +6,7 @@ import { getLang, guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.t
 import { OLD_HOST, NEW_HOME, today } from './core.ts';
 import { defaultState } from './model.ts';
 import * as store from './store.ts';
+import { asking, onAsk } from './asking.ts';
 import './today.ts';
 import './entry.ts';
 import './catalog.ts';
@@ -101,6 +102,9 @@ async function boot() {
 
 // Verrouillage automatique après un passage en arrière-plan.
 let hiddenAt = 0;
+// Le téléphone confirme alors que sa fenêtre cache la page : l'absence se compte à partir de là. Puis le drapeau retombe : page toujours cachée, « Immédiatement » verrouille.
+onAsk(() => { if (document.hidden) { hiddenAt = Date.now(); document.body.classList.add('veiled'); } },
+  () => { if (document.hidden && S.state && !S.locked && store.isProtected() && S.state.settings.autolock === 0) lockApp().catch(() => {}); });
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) {
     hiddenAt = Date.now();
@@ -109,7 +113,7 @@ document.addEventListener('visibilitychange', async () => {
     if (S.state && !S.locked && store.isProtected()) {
       // Contenu masqué tout de suite : l'aperçu des applications récentes ne montre rien.
       document.body.classList.add('veiled');
-      if (S.state.settings.autolock === 0 && at !== 'import' && at !== 'export') { await lockApp().catch(() => {}); return; }
+      if (S.state.settings.autolock === 0 && at !== 'import' && at !== 'export' && !asking()) { await lockApp().catch(() => {}); return; }
     }
     await store.flush();
     return;
@@ -118,7 +122,7 @@ document.addEventListener('visibilitychange', async () => {
   // Retour du sélecteur de fichier ou du partage pendant une sauvegarde : on laisse finir (5 min max).
   const top = S.sheets[S.sheets.length - 1]?.type;
   const fileFlow = (top === 'import' || top === 'export') && away < 300000;
-  const due = !S.locked && S.state && store.isProtected() && hiddenAt && away >= S.state.settings.autolock * 1000 && !fileFlow;
+  const due = !S.locked && S.state && store.isProtected() && hiddenAt && away >= S.state.settings.autolock * 1000 && !fileFlow && !asking();
   // Jamais d'écran vide, quoi qu'il arrive ; mais jamais le carnet non plus si le verrou était dû.
   setTimeout(() => { if (document.hidden || !document.body.classList.contains('veiled')) return; if (due && !S.locked) location.reload(); else document.body.classList.remove('veiled'); }, 3000);
   if (due) {

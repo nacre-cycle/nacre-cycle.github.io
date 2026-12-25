@@ -17,7 +17,7 @@ start('2026-03-01', { contra: 'none' }); ok(!/Date de la pose|dernière injectio
 start('2026-03-25', INJ); ok(!/Injection\|/.test(page()), '20 jours avant : rien'); go('2026-04-02'); ok(/Prochaine injection dans 12 jours/.test(page()) && !/Faite aujourd'hui/.test(page()), '12 jours avant : annoncée'); go(NEXT); ok(/c'est aujourd'hui/.test(page()) && /Faite aujourd'hui/.test(page()) && !/dans 0 jour/.test(page()), 'le jour même');
 ok(contraDates(S.state, S.a).includes('2026-04-21'), 'une notification une semaine après la date');
 await tap('inj-done'); ok(S.state.profile.contraDate === NEXT && !late() && !/Préservatif jusqu'au/.test(page()), 'faite à temps : la suite repart, sans préservatif'); await tap('undo'); ok(S.state.profile.contraDate === '2026-01-20', 'annuler rend l\'ancienne date');
-go('2026-04-19'); await tap('inj-done'); ok(!late(), '5 jours de retard : pas de préservatif');
+go('2026-04-19'); await tap('inj-done'); ok(late() === '2026-04-19', '5 jours de retard : préservatif 7 jours (NHS, 0.155)');
 // ---------- Retard et rapport ----------
 const SEX = { '2026-04-25': { sex: 'unprotected', u: 1 } };
 start('2026-04-26', INJ, SEX); { const h = page(); ok(/Rapport non protégé noté le 25 avril/.test(h) && /demande aujourd'hui en pharmacie/.test(h) && /était prévue le 14 avril/.test(h), `rapport pendant le retard : dit, sans contredire → ${h.slice(h.indexOf('Rapport non'), h.indexOf('Rapport non') + 300)}`); ok(/Voir quoi faire/.test(h) && /Faite aujourd'hui/.test(h), 'et les gestes'); }

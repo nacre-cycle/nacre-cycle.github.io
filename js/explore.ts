@@ -1,4 +1,5 @@
 // Onglet « Explorer » (0.99) : cartes du jour, parcours, outils et bibliothèque, au même endroit.
+import { noWomb } from './womb.ts';
 import { S, on, onRender, openSheet } from './app.ts';
 import { today } from './core.ts';
 import { getAge } from './cycles.ts';
@@ -15,7 +16,7 @@ import { screen } from './today.ts';
 function groups(): [string, string[]][] {
   const s = S.state, p = s.profile, m = p.mode, preg = m === 'pregnancy', post = m === 'postpartum', y = getAge(s, today()), teen = y !== null && y < 15;
   const on = (show: boolean, x: string) => (show ? [x] : []);
-  const urgent = on(!preg, tool('urgent', 'sos', 'red', t('Oubli ou rapport à risque ?')));
+  const urgent = on(!preg && !noWomb(p), tool('urgent', 'sos', 'red', t('Oubli ou rapport à risque ?')));
   return [
     [preg ? t('Ma grossesse') : post ? t('Après la naissance') : t('Agir'), [
       ...on(preg, tool('pregweek', 'baby', 'rose', t('Semaine par semaine'))), ...on(preg, tool('food', 'leaf', 'mint', t('Puis-je en manger ?'))), ...on(preg, tool('kicks', 'heart', 'peach', t('Mouvements'))), ...on(preg, tool('contr', 'pulse', 'red', t('Contractions'))),

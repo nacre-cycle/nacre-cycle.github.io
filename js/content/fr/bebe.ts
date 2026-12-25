@@ -161,7 +161,7 @@ En France, l'AMP est ouverte aux couples homme-femme, aux couples de femmes et a
 ## Par où commencer
 Prends rendez-vous avec un ou une médecin ou une sage-femme, qui t'orientera vers un centre. Les délais peuvent être longs, surtout avec un don de sperme.
 
-! Pendant le traitement, un ventre très gonflé et douloureux, une prise de poids brutale ou des vomissements : contacte l'équipe en urgence. Difficulté à respirer, douleur dans la poitrine ou malaise : appelle le 15 ou le 112.
+! Pendant le traitement, un ventre très gonflé et douloureux, une prise de poids brutale ou des vomissements : contacte l'équipe en urgence. Fièvre, frissons ou pertes qui sentent mauvais après le prélèvement : contacte aussi l'équipe en urgence. Difficulté à respirer, douleur dans la poitrine ou malaise : appelle le 15 ou le 112.
 `,
   },
   ectopic: {
@@ -408,7 +408,7 @@ Bons signes : tu l'entends avaler, il se détend après, il mouille au moins 6 c
 ## Si tu as mal
 Une douleur à chaque tétée ou une crevasse vient souvent d'une mauvaise prise du sein. Demande vite qu'on regarde une tétée : une sage-femme peut t'aider. En France, la PMI aussi.
 
-Un sein rouge, chaud et douloureux, avec de la fièvre, évoque une mastite. Appelle le jour même, et continue à allaiter si tu peux : cela aide à vider le sein. Si tu te sens très mal, n'attends pas.
+Un sein rouge, chaud et douloureux, avec de la fièvre, évoque une mastite. Appelle le jour même, et continue à allaiter si tu peux, quand ton bébé le demande. Si tu te sens très mal, n'attends pas.
 
 > Bon à savoir : avant tout médicament, même sans ordonnance, demande s'il convient à l'allaitement. Et allaiter ne suffit pas toujours à éviter une grossesse.
 

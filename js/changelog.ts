@@ -5,6 +5,24 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.156', [
+    t('« Dis-le » comprend mieux quelques phrases : arrêter d\'allaiter son enfant, un flux clair ou transparent, du fer avalé par un enfant.'),
+    t('Un traitement qui arrête tes règles n\'est plus noté depuis longtemps ? Nacre te demande si tu le prends toujours.'),
+    t('Les jours sans saignement sont les mêmes sur l\'accueil et dans « Dis-le », et l\'alerte du score de flux reste quand tu complètes tes règles.'),
+    t('Enceinte, « Dis-le » reconnaît mieux un signe à dire tout de suite : douleurs comme des règles, mal de dos inhabituel, ne plus rien garder.'),
+    t('Injection en retard, jambe gonflée après un accouchement : des conseils plus précis.'),
+    t('Anneau : des réponses plus complètes s\'il est sorti depuis une durée inconnue, gardé trop longtemps ou remis en retard.'),
+    t('« Je n\'arrive plus à uriner », une vue qui change, un sein douloureux, le fer à jeun ou en mangeant : des réponses plus précises sur quoi faire, et quand.'),
+    t('« Je n\'ai plus d\'utérus » se choisit dans « Ma situation » : plus de retard, de test de grossesse ni de fenêtre fertile, et ton historique reste.'),
+    t('Changer de téléphone : « Fusionner » complète ce téléphone avec la sauvegarde, sans rien effacer de ce que tu as déjà noté. Ta situation et ta contraception restent celles de ce téléphone.'),
+    t('Si le téléphone ne confirme pas ton empreinte, Nacre le dit et te rappelle ta sauvegarde.'),
+    t('Une phrase en cours dans « Dis-le » n\'est plus perdue quand l\'app se verrouille, et les tableaux importés sont mieux contrôlés.'),
+    t('En PMA, « Dis-le » dit quand appeler ton centre après une ponction ou un transfert, et l\'accueil rappelle la date de test donnée par le centre.'),
+    t('Le souffle court, dit avec tes mots, ouvre la carte d\'urgence dans les 6 langues.'),
+    t('Pas encore de premières règles ? Tu peux le dire à la première ouverture, et Nacre t\'attend.'),
+    t('Avec un traitement hormonal, Nacre parle de saignement, pas de règles, du bouton jusqu\'à la carte du jour.'),
+    t('Texte agrandi : les tuiles et les boutons ne débordent plus. Rapport imprimé : pages mieux coupées, et tes questions y sont quand tu l\'ouvres depuis ton rendez-vous.'),
+  ]],
   ['0.155', [
     t('Des traductions relues : plus de 130 phrases plus justes en anglais, espagnol, portugais, allemand et italien.'),
   ]],

@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { noWomb } from './womb.ts';
 import { tels } from './care.ts';
 import { HARD_MOODS, pmsSummary } from './pmssum.ts';
 import { noCyc, noCycSince } from './bleeds.ts';
@@ -14,6 +15,7 @@ import { S, on, sheetView, replaceSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtDM, fmtNum, fmtWd, colon } from './i18n.ts';
+import { cut } from './coupe.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { welch } from './stat.ts';
 import { computeAlerts } from './alerts.ts';
@@ -148,7 +150,7 @@ sheetView('trends', () => {
   }
   if (rows.length) {
     any = true;
-    out += `<section class="card glass"><h3>${t('Selon la phase du cycle')}</h3><div class="prow head"><b></b>${(['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => `<span class="pc">${PH_NAMES()[p]}</span>`).join('')}</div>${rows.join('')}
+    out += `<section class="card glass"><h3>${t('Selon la phase du cycle')}</h3><div class="prow head"><b></b>${(['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => `<span class="pc">${cut(PH_NAMES()[p])}</span>`).join('')}</div>${rows.join('')}
       ${facts.length ? `<ul class="small" style="margin:10px 0 0;padding-left:18px">${facts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       <p class="small" style="margin-top:8px">${t('Moyennes sur tes 6 derniers cycles complets. Barre plus longue = valeur plus haute.')}</p></section>`;
   }
@@ -243,7 +245,7 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: s.profile.mode === 'conception' ? t('Prends rendez-vous avec une sage-femme ou un ou une médecin.') + ' ' + t('Saignement ou mal au ventre : demande un avis le jour même. S\'ils sont forts, appelle le 15 ou le 112.') : t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
   // Ce que l'accueil signale est toujours repris ici, même la première fois.
   const home = () => {
-    for (const [id, page] of [['A17', a.dry ? 'heavy' : 'hormone'], ['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {
+    for (const [id, page] of [['A17', a.dry ? 'heavy' : noWomb(s.profile) ? 'emergency' : 'hormone'], ['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {
       const x = al.find((y) => y.id === id);
       if (!x || out.some((f) => f.id === id || f.page === page || f.title === t(x.title)) || (!['A4', 'A5', 'A7', 'A14'].includes(id) && s.settings.disabledAlerts.includes(id))) continue;
       out.push({ title: t(x.title), why: t(x.text, x.p) + (x.more ? ' ' + t(x.more) : ''), page, id });

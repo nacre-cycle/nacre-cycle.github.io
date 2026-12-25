@@ -7,6 +7,7 @@ import { sad } from './tone.ts';
 import { analyze, maxFlow, type Analysis, type Period } from './cycles.ts';
 import { flowLabel } from './labels.ts';
 import { deviceEnd, type iudAsk } from './iud.ts';
+import { ringText, sinceUnknown, UNKWORDS } from './ringsay.ts';
 import type { Flow, State } from './model.ts';
 
 /* ---------- Quand retirer, changer ou remettre ---------- */
@@ -65,9 +66,9 @@ export function midFlag(a: Analysis, xs: { title: string }[]): { title: string; 
   return n < 2 || a.ptest || xs.some((x) => x.title === title) ? [] : [{ title, why: tn(n, '{n} jour sur les 3 derniers mois.', '{n} jours sur les 3 derniers mois.'), page: 'spotting', id: 'mid' }];
 }
 
-/* ---------- « Dis-le » : l'anneau sorti, gardé trop longtemps, remis en retard (délais : RCP de NuvaRing, ANSM ; Manuel MSD) ---------- */
+/* ---------- « Dis-le » : l'anneau sorti, gardé trop longtemps, remis en retard (délais et textes : ringsay.ts) ---------- */
 type L = Record<string, string>;
-const RING = /(?<![a-z])(?:l ?anneau|anneau|ring|nuvaring|vaginalring|verhutungsring|anillo|anel|anello)(?![a-z])/, VAG = /(?<![a-z])(?:anneau (?:vaginal|contraceptif)|nuvaring|vaginal ring|contraceptive ring|vaginalring|verhutungsring|anillo (?:vaginal|anticonceptivo)|anel (?:vaginal|anticoncepcional|contraceptivo)|anello (?:vaginale|contraccettivo|anticoncezionale))(?![a-z])/;
+const RING = /(?<![a-z])(?:l ?anneau|anneau|ring|nuvaring|annovera|vaginalring|verhutungsring|anillo|anel|anello)(?![a-z])/, VAG = /(?<![a-z])(?:anneau (?:vaginal|contraceptif)|nuvaring|annovera|vaginal ring|contraceptive ring|vaginalring|verhutungsring|anillo (?:vaginal|anticonceptivo)|anel (?:vaginal|anticoncepcional|contraceptivo)|anello (?:vaginale|contraccettivo|anticoncezionale))(?![a-z])/;
 /** Il est dehors, ou l'a été. */
 const OUT: L = {
   fr: 'sorti|ressorti|sort|sortir|tombe|tomber|expulse|glisse|dehors|hors', en: 'fell|fallen|falls? out|(?:came|comes?) out|slipped|slips|slid|popped|outside|(?:was|were|been|be|is|stay|left) out|out for', es: 'salido|salio|sale|salir|salirse|caido|cayo|cae|caerse|fuera', pt: 'saiu|sai|sair|caiu|cai|cair|fora|escorregou',
@@ -76,7 +77,7 @@ const OUT: L = {
 /** Retiré par la personne elle-même. */
 const TAKEN: L = {
   fr: 'enleve|enlever|retire|retirer|ote|oter', en: 'took|take|taken|taking|removed?|removing|pull(?:ed)?', es: 'quitado|quite|quitar|quitarme|quitarmelo|quitarlo|sacado|saque|sacar|sacarme|sacarmelo|sacarlo|retirar|retirado', pt: 'tirei|tirar|tirado|retirei|retirar|removi|remover',
-  de: 'raus ?genommen|heraus ?genommen|raus ?nehmen|heraus ?nehmen|raus ?gemacht|raus ?machen|raus ?geholt|raus ?holen|entfernt|entfernen', it: 'tolto|togliere|toglierlo|togliermi|tolgo|levato|levare|rimosso|rimuovere',
+  de: 'ist raus|raus ist|raus ?genommen|heraus ?genommen|raus ?nehmen|heraus ?nehmen|raus ?gemacht|raus ?machen|raus ?geholt|raus ?holen|entfernt|entfernen', it: 'tolto|togliere|toglierlo|togliermi|tolgo|levato|levare|rimosso|rimuovere',
 };
 /** Gardé au-delà de trois semaines, ou retrait oublié. */
 const LONG: L = {
@@ -101,7 +102,7 @@ function ringSaid(q: string): 'out' | 'long' | 'late' | 'sex' | null {
   if (is(OUT, f)) return 'out';
   if (is(LONG, f)) return 'long';
   if (is(LATE, f)) return lateNew(f) ? 'late' : 'out';
-  return is(TAKEN, f) ? (SEXW.test(f) ? 'sex' : WHEN.test(f) ? null : 'out') : null;
+  return is(TAKEN, f) ? (SEXW.test(f) ? 'sex' : WHEN.test(f) && !sinceUnknown(f) ? null : 'out') : null;
 }
 const NEWW = /(?<![a-z])(?:nouvel|nouveau|new|nuevo|novo|neuen?|neuer|nuovo)(?![a-z])/;
 /** Est-ce bien le NOUVEL anneau qui tarde ? Oui s'il est dit, pendant la pause, ou les premiers jours prévus. Sinon, l'anneau en cours est resté dehors : la règle des 3 heures, plus prudente. */
@@ -117,13 +118,13 @@ const TODAY = /(?<![a-z])(?:aujourd hui|ce (?:matin|midi|soir)|a l instant|today
 /** Une réponse écrite, au lieu de celle sur le retrait ou sur l'arrêt de la pilule. L'aide et les numéros ne bougent pas. */
 export function ringAsk(q: string): ReturnType<typeof iudAsk> {
   const k = ringSaid(q); if (!k) return null;
-  const pk = S.a?.kind === 'pack' && S.state.profile.contra === 'ring' ? S.a.pack : null, leaf = ' ' + t('Les délais changent selon le modèle : suis la notice.'), sex = ' ' + t('S\'il y a eu un rapport, demande vite en pharmacie si une contraception d\'urgence est utile.'), sure = ringPure(q), art = 'c_patchring';
+  const pk = S.a?.kind === 'pack' && S.state.profile.contra === 'ring' ? S.a.pack : null, sure = ringPure(q), art = 'c_patchring';
   // Retiré pendant la pause : 7 jours au plus. La date seulement s'il est retiré aujourd'hui, le jour prévu : un jour de décalage ferait 8 jours sans anneau.
   if (k === 'out' && pk?.inBreak && !is(OUT, own(q)) && !is(LATE, own(q))) return { sure, help: !sure, art, title: pk.day === pk.active + 1 && TODAY.test(own(q)) ? t('Nouvel anneau le {d}', { d: fmtDM(addDays(today(), 7)) }) : t('Semaine de pause'), text: t('C\'est la semaine de pause. Pas plus de 7 jours sans anneau : au-delà, la protection baisse.') };
-  if (k === 'out') return { sure, help: !sure, art, title: t('Anneau sorti ou retiré'), text: t('Moins de 3 heures dehors : la protection reste. Rince-le à l\'eau froide ou tiède et remets-le tout de suite.') + ' ' + t('Plus de 3 heures, ou si tu ne sais pas : préservatif pendant 7 jours. Les deux premières semaines, remets le même. La troisième, jette-le et demande en pharmacie quand mettre le nouveau.') + sex + leaf };
-  if (k === 'long') return { sure, help: !sure, art, title: t('Anneau gardé plus de 3 semaines'), text: t('Retire-le maintenant. Jusqu\'à 4 semaines en tout, la protection reste : fais ta pause, 7 jours au plus, puis mets le nouveau. Au-delà de 4 semaines, elle peut baisser : préservatif, et un test de grossesse avant de mettre le nouveau.') + sex + leaf };
-  if (k === 'late') return { sure, help: !sure, art, title: t('Nouvel anneau en retard'), text: t('Mets-le dès que tu y penses. Après plus de 7 jours sans anneau, la protection a baissé : préservatif pendant 7 jours.') + sex + leaf };
-  return { sure, help: !sure, art, title: t('Enlever l\'anneau pendant un rapport ?'), text: t('Ce n\'est pas nécessaire. Si tu l\'enlèves, rince-le à l\'eau froide ou tiède et remets-le dans les 3 heures. Au-delà, préservatif pendant 7 jours.') + leaf };
+  if (k === 'out') return { sure, help: !sure, art, title: t('Anneau sorti ou retiré'), text: ringText(k, own(q)) };
+  if (k === 'long') return { sure, help: !sure, art, title: t('Anneau gardé plus de 3 semaines'), text: ringText(k, own(q)) };
+  if (k === 'late') return { sure, help: !sure, art, title: t('Nouvel anneau en retard'), text: ringText(k, own(q)) };
+  return { sure, help: !sure, art, title: t('Enlever l\'anneau pendant un rapport ?'), text: ringText(k, own(q)) };
 }
 const WORDS: L = {
   fr: 'je j ai eu mon l un une le la de d a au en et est ce que qu c quand combien temps peut puis peux dois doit faut heure heures jour jours semaine semaines depuis pendant apres avant anneau vaginal contraceptif nuvaring sorti ressorti sort sortir tombe tomber expulse glisse dehors hors enleve enlever retire retirer ote oter remettre remis remets mettre mis poser pose nouveau nouvel garde garder laisse reste rester oublie trop longtemps plus moins retard hier aujourd hui matin soir rapport rapports deux trois quatre cinq six pour',
@@ -133,8 +134,9 @@ const WORDS: L = {
   de: 'ich hab habe den der das ein eine neuen neue neuer mein meinen ring vaginalring nuvaring ist war mir rausgerutscht herausgerutscht rausgefallen herausgefallen rausgekommen draussen raus rein rausnehmen herausnehmen rausgenommen herausgenommen rauszunehmen herauszunehmen entfernen entfernt einsetzen eingesetzt einzusetzen einlegen eingelegt wieder vergessen zu lang lange drin gelassen kann darf muss soll wann wie beim sex wahrend stunde stunden tag tage woche wochen heute gestern seit vor nach bleiben sein und im am zwei drei vier funf sechs spat fur',
   it: 'mi e uscito esce uscire l il un lo anello vaginale nuovo contraccettivo rimasto stare fuori caduto cade scivolato ho tolto togliere toglierlo togliermi tolgo posso puo devo quando quanto tempo durante sesso rapporto i rapporti oggi ieri lasciato tenuto troppo a lungo dimenticato di mettere metterlo rimettere inserire ora ore giorno giorni settimana settimane per da piu meno una due tre quattro cinque sei in ritardo tardi era stato rimetterlo',
 };
+const AWAY = /(?<![a-z])(?:i (?:was|fell|slipped|ve been|have been|had been)|ich war)(?![a-z])/;
 /** TOUTE la phrase est faite de ces mots, et elle parle de l'anneau : ce que le calcul appris croit y entendre ne s'affiche pas. Les règles écrites, elles, parlent toujours. */
 export function ringPure(q: string): boolean {
-  const f = own(q).trim(); if (/(?<![a-z])(?:peux|puis) plus(?![a-z])/.test(f)) return false; const ok = new Set((WORDS[getLang()] || WORDS.fr).split(' ')); if (!f.split(' ').every((w) => ok.has(w) || /^\d{1,2}$/.test(w))) return false;
+  const f = own(q).trim(); if (/(?<![a-z])(?:peux|puis) plus(?![a-z])/.test(f)) return false; if (sinceUnknown(f) && (is(TAKEN, f) || AWAY.test(f))) return false; const ok = new Set((WORDS[getLang()] || WORDS.fr).split(' ').concat('annovera', sinceUnknown(f) ? UNKWORDS : [])); if (!f.split(' ').every((w) => ok.has(w) || /^\d{1,2}$/.test(w))) return false;
   return !!ringSaid(q) || (S.state.profile.contra === 'ring' && RING.test(f) && WHEN.test(f) && is(TAKEN, f) && !sad(q) && !TOOK.test(f) && !TOOKES.test(q) && !STOPR.test(f) && !someone(f, getLang()));
 }

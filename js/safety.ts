@@ -8,6 +8,7 @@ import { normalize, type State } from './model.ts';
 import { demoDays } from './data.ts';
 import { MIN_PHRASE, codeInput, codeValue, isPhrase, weakPhrase } from './codefield.ts';
 import * as store from './store.ts';
+import { codeErr } from './codeerr.ts';
 import { analyze, periods } from './cycles.ts';
 import { currentMinor } from './changelog.ts';
 
@@ -70,7 +71,7 @@ on('decoy-save', async () => {
   if (isPhrase() && weakPhrase(v)) return replaceSheet({ ...sh, err: t('La phrase doit faire au moins {n} caractères, assez variés.', { n: MIN_PHRASE }) });
   if (!isPhrase() && !new RegExp(`^\\d{${len}}$`).test(v)) return replaceSheet({ ...sh, err: t('Le faux code doit faire {n} chiffres.', { n: len }) });
   if (v === old) return replaceSheet({ ...sh, err: t('Le faux code doit être différent de ton vrai code.') });
-  if (!(await store.checkPin(old))) return replaceSheet({ ...sh, err: t('Code incorrect.') });
+  if (!(await store.checkPin(old))) return replaceSheet({ ...sh, err: codeErr() });
   try { await store.setDecoy(v, decoyState(), S.state); } catch { return replaceSheet({ ...sh, err: t('Impossible d\'enregistrer sur ce téléphone. Réessaie.') }); }
   commit();
   closeSheet();

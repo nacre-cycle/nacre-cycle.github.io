@@ -50,7 +50,7 @@ Used properly, fewer than 1 pregnancy in 100 people in a year. In everyday use, 
 The reasons are those of the [[c_pill|combined pill]]: blood clot, stroke, breast cancer, [[migraine|migraine with aura]], smoking or migraines from age 35 in particular. The waiting times after childbirth are the same too. Mention your treatments, including herbal ones. From 90 kg, the patch may be less effective: ask for advice.
 
 ## If it comes off or comes out
-A patch that has come off goes back on straight away, within 24 hours at most. A ring that has come out goes back in within 3 hours. Beyond that, or if you forgot to change it, protection is no longer sure: put a new one on, use a condom for 7 days and ask a pharmacist for advice quickly. If you had sex, go to [[@urgent|Missed pill or risky sex?]].
+A patch that has come off goes back on straight away, within 24 hours at most. A ring that has come out goes back in within 3 hours. Beyond that, or if you forgot to change it, protection is no longer sure: put a new one on, use a condom for 7 days and ask a pharmacist for advice quickly. If you had sex, go to [[@urgent|Missed pill or risky sex?]]. Follow the leaflet for your ring: the one that lasts a year has shorter time limits.
 
 ## Possible effects
 Light bleeding at first, headaches, nausea, tender breasts. If they still bother you after 3 months, talk to a doctor or a nurse.

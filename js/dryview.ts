@@ -1,10 +1,10 @@
 // Un traitement qui arrête les règles (0.148), à l'écran : la question dans la fiche du traitement, la carte de l'accueil, la réponse de « Dis-le ». Le calcul est dans js/dry.ts.
-import { S, on, render } from './app.ts';
-import { today } from './core.ts';
+import { S, on, openSheet, render, toast, undoable } from './app.ts';
+import { esc, today } from './core.ts';
 import { icon } from './icons.ts';
-import { t } from './i18n.ts';
+import { fmtDM, t } from './i18n.ts';
 import { HORMONAL } from './model.ts';
-import { dryName, dryNow, steady, stops } from './dry.ts';
+import { dryAsk, dryName, dryNow, steady, stops } from './dry.ts';
 import type { Treat } from './treat.ts';
 
 const trying = () => S.state.profile.mode === 'conception';
@@ -17,7 +17,23 @@ export const dryBack = () => t('Ce traitement est fini : tes règles peuvent met
 const mine = () => `<button class="link" data-a="open" data-sheet="treat">${t('Mes traitements')}</button>`;
 /** Diénogest, ou un nom que Nacre ne connaît pas : des saignements irréguliers peuvent en faire partie. */
 const bleeds = () => { const x = dryNow(S.state, today()); return x && steady(x) ? t('Si tu saignes, note-le. Après le premier mois de traitement, dis-le aussi à la personne qui te suit.') : t('Si tu saignes, note-le. Si c\'est abondant, si ça dure ou si ça te gêne, dis-le à la personne qui te suit.'); };
-export const dryCard = () => `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${dryText()} ${bleeds()}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${notContra()}</p>${mine()}</section>`;
+/* « Prends-tu toujours … ? » (0.155) : plus aucune prise notée depuis longtemps. Une question, pas une alerte ; en mode discret, sans le nom. */
+const askTitle = (x: Treat) => (S.state.settings.discreet ? t('Prends-tu toujours ton traitement ?') : t('Prends-tu toujours « {n} » ?', { n: esc(x.name) }));
+const askText = (last: string) => `${t('Aucune prise notée depuis le {d}.', { d: fmtDM(last) })} ${t('Si tu ne le prends plus, Nacre recommence à suivre le retour de tes règles.')}`;
+const askChips = (x: Treat) => `<div class="chips" style="margin-top:10px"><button class="chip" data-a="dry-yes" data-id="${x.id}">${t('Oui')}</button><button class="chip" data-a="dry-no" data-id="${x.id}">${t('Non')}</button></div>`;
+const askCard = () => { const q = dryAsk(S.state, today()); return q ? `<section class="card glass"><h3>${askTitle(q.x)}</h3><p class="muted" style="margin:0">${askText(q.last)}</p>${askChips(q.x)}</section>` : ''; };
+/** La même question, sous une réponse de « Dis-le ». */
+export const dryMore = (): string => { const q = dryAsk(S.state, today()); return q ? `<p style="margin:12px 0 0"><b>${askTitle(q.x)}</b></p><p class="muted" style="margin:0">${askText(q.last)}</p>${askChips(q.x)}` : ''; };
+on('dry-yes', (el) => undoable(t('C\'est noté.'), (s) => { const x = s.settings.treat?.find((y) => y.id === el.dataset.id); if (x) x.seen = today(); }));
+/** Non : la fin est la dernière prise notée. Rien noté, ou « oui » répondu depuis : la personne dit la date. */
+on('dry-no', (el) => {
+  const q = dryAsk(S.state, today()); if (!q || q.x.id !== el.dataset.id) return;
+  if (!q.end) { openSheet({ type: 'treatedit', id: q.x.id, d: { ...structuredClone(q.x), to: today() } }); toast(t('Choisis sa date de fin.')); return; }
+  undoable(t('Noté : fini le {d}. Tu peux changer cette date dans « Mes traitements ».', { d: fmtDM(q.end) }), (s) => { const x = s.settings.treat?.find((y) => y.id === q.x.id); if (x) x.to = q.end; });
+});
+/** Sa fiche vient d'être enregistrée : il est toujours pris, la question attend. */
+export const drySeen = (d: Treat): void => { if (!d.every && !d.to && stops(d, trying())) d.seen = today(); };
+export const dryCard = () => askCard() + `<section class="card glass"><p class="eyebrow">${t('Prochaines règles')}</p><h3>${t('Prévisions en pause')}</h3><p class="muted">${dryText()} ${bleeds()}</p><p class="small" style="margin-top:8px"><b>${t('À savoir :')}</b> ${notContra()}</p>${mine()}</section>`;
 
 /** La question de la fiche, cochée d'avance pour les noms connus. Enceinte, sous testostérone ou sous contraception hormonale, les prévisions suivent déjà autre chose. */
 export function dryRow(sh: any, d: Treat): string {

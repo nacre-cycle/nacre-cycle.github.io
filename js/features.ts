@@ -1,4 +1,5 @@
 // Tout ce qu'on peut ouvrir dans Nacre, avec les mots que les gens emploient (0.100). Sert à « Dis-le à Nacre » et à la recherche d'Explorer.
+import { noWomb } from './womb.ts';
 import { S } from './app.ts';
 import { esc } from './core.ts';
 import { icon } from './icons.ts';
@@ -81,7 +82,7 @@ export function findFeatures(words: string[], max = 3): Feat[] {
   if (!st.length) return [];
   const hits = (x: string) => { const f = fold(x); return st.filter((w) => f.includes(' ' + w + (w.length <= 3 ? ' ' : ''))).length; };
   const asks = words.some((w) => /^(?:enceint|grossess|pregnan|embaraz|gravid|schwang|incint)/.test(w));
-  const ok = (x: Feat) => (!x[5] || (asks && x[5] === 'pregnancy') || (x[5][0] === '!' ? m !== x[5].slice(1) : m === x[5] || (x[5] === 'postpartum' && !!S.state.profile.birth))) && !(loss && /"baby"|"after"|"kicks"/.test(x[3])) && (!x[3].includes('"wipe"') || st.some((w) => DELETE.test(w)));
+  const ok = (x: Feat) => (!x[5] || (asks && x[5] === 'pregnancy') || (x[5][0] === '!' ? m !== x[5].slice(1) : m === x[5] || (x[5] === 'postpartum' && !!S.state.profile.birth))) && !(x[0] === 'sos' && noWomb(S.state.profile)) && !(loss && /"baby"|"after"|"kicks"/.test(x[3])) && (!x[3].includes('"wipe"') || st.some((w) => DELETE.test(w)));
   const ways: Feat[] = ((content()?.paths || []) as { id: string; t: string; s: string; i: string }[]).map((p) => [p.i, p.t, `${t('Parcours')} · ${p.s}`, `data-sheet="path" data-id="${p.id}"`]);
   // Deux mots : les deux ; davantage : la plupart. « Règles abondantes » ne propose pas « Ajouter des règles passées ».
   const need = st.length <= 2 ? st.length : Math.ceil(st.length * 0.6), count = (x: string) => { const f = fold(x); return st.filter((w) => f.includes(' ' + w + (w.length <= 3 ? ' ' : ''))).length; };

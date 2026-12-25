@@ -99,7 +99,14 @@ export function reviewCard(s: State): string {
 on('rv-hide', (el) => commit((s) => { s.settings.reviewSeen = el.dataset.v; }));
 
 /* ---------- Rapport santé : questions à poser (gratuit) et compléments Nacre+ ---------- */
+/** Le rapport ouvert depuis un rendez-vous à venir : les questions écrites pour ce rendez-vous, pas encore cochées. */
+function ownQuestions(): string[] {
+  const id = S.sheets.filter((x) => x.type === 'visit').pop()?.id, v = (S.state.settings.visits || []).find((x) => x.id === id && x.date >= today());
+  return v ? [...new Set(v.q.filter((x) => !x.ok && x.x.trim()).map((x) => x.x.trim()))] : [];
+}
 export function reportQuestions(): string {
+  const flat = (x: string) => x.replace(/\s+/g, ' '), own = ownQuestions(), seen = own.map(flat), sug = suggestedQuestions().filter((x) => !seen.includes(flat(x))), list = (h: string, xs: string[]) => (xs.length ? `<h2>${h}</h2><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
+  if (own.length) return list(t('Mes questions'), own) + list(t('Questions possibles'), sug);
   return !suggestedQuestions().length ? '' : `<h2>${t('Questions possibles')}</h2><ul>${suggestedQuestions().map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 }
 /** Questions proposées d'après ce qui est noté (utilisées par le rapport et le carnet de consultation). */
@@ -117,6 +124,8 @@ export function suggestedQuestions(): string[] {
     if (f.id === 'A6') return t('Mes règles ont du retard : que faut-il vérifier ?');
     if (f.id === 'A3') return t('Mes cycles sont irréguliers : faut-il chercher une cause ?');
     if (f.title === t('Saignement long')) return t('Mes saignements durent longtemps avec ma contraception : faut-il vérifier quelque chose, et que peut-on faire ?');
+    if (f.id === 'bp') return t('Ma tension est élevée : que faut-il vérifier ?');
+    if (f.id === 'A17' && f.page === 'hormone') return t('Je saigne à nouveau après plusieurs mois sans saignement : que faut-il vérifier ?');
     switch (f.page) {
       case 'endometriosis': if (hasCond('endo', 'adeno')) return healthQuestion('endo', 'adeno'); return t('J\'ai noté des douleurs particulières (voir la partie Douleur) : à quoi peuvent-elles être dues, et quels examens faire ?');
       case 'pain': if (hasCond('endo', 'adeno', 'fibroid')) return healthQuestion('endo', 'adeno', 'fibroid'); return t('Mes douleurs de règles sont fortes : est-ce que ça mérite un bilan (endométriose, adénomyose) ? Quels traitements essayer ?');
@@ -149,14 +158,16 @@ export function reportPlus(): string {
   const cs = a.cycles.slice(-12);
   if (cs.length < 2) return '';
   // Courbe de la durée des cycles (imprimable : SVG simple, noir et rose).
-  const W = 520, H = 120, max = Math.max(40, ...cs.map((c) => c.length)), min = Math.min(20, ...cs.map((c) => c.length));
-  const x = (i: number) => 30 + (i / (cs.length - 1)) * (W - 50);
+  // Un très long intervalle non compté dans les moyennes (« * » ou « ** » dans le tableau) écraserait toute la courbe : il n'y est pas tracé, et c'est dit dessous.
+  const kept = cs.filter((c) => !(c.length > 120 && (c.excluded || c.flagged))), dr = kept.length > 1 ? kept : cs;
+  const W = 520, H = 120, max = Math.max(40, ...dr.map((c) => c.length)), min = Math.min(20, ...dr.map((c) => c.length));
+  const x = (i: number) => 30 + (i / (dr.length - 1)) * (W - 50);
   const y = (v: number) => H - 20 - ((v - min) / (max - min)) * (H - 34);
-  const pts = cs.map((c, i) => `${x(i).toFixed(1)},${y(c.length).toFixed(1)}`).join(' ');
-  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px" role="img" aria-label="${esc(t('Durée de tes {n} derniers cycles : {l} jours.', { n: cs.length, l: cs.map((c) => c.length).join(', ') }))}">
-    ${[21, 28, 35].filter((v) => v >= min && v <= max).map((v) => `<line x1="30" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc" stroke-dasharray="3 3"/><text x="4" y="${y(v) + 3}" font-size="9" fill="#777">${esc(t('{n} j', { n: v }))}</text>`).join('')}
+  const pts = dr.map((c, i) => `${x(i).toFixed(1)},${y(c.length).toFixed(1)}`).join(' ');
+  const chart = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:520px" role="img" aria-label="${esc(t('Durée de tes {n} derniers cycles : {l} jours.', { n: dr.length, l: dr.map((c) => c.length).join(', ') }))}">
+    ${[21, 28, 35].filter((v) => v >= min && v <= max && (max - min <= 60 || v === 28)).map((v) => `<line x1="30" x2="${W - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#ccc" stroke-dasharray="3 3"/><text x="4" y="${y(v) + 3}" font-size="9" fill="#777">${esc(t('{n} j', { n: v }))}</text>`).join('')}
     <polyline points="${pts}" fill="none" stroke="#CF6585" stroke-width="2"/>
-    ${cs.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.length)}" r="3" fill="#CF6585"/><text x="${x(i)}" y="${H - 4}" font-size="8" fill="#777" text-anchor="middle">${esc(fmtDMs(c.start))}</text>`).join('')}</svg>`;
+    ${dr.map((c, i) => `<circle cx="${x(i)}" cy="${y(c.length)}" r="3" fill="#CF6585"/><text x="${x(i)}" y="${H - 4}" font-size="8" fill="#777" text-anchor="middle">${esc(fmtDMs(c.start))}</text>`).join('')}</svg>`;
   // Symptômes par moment du cycle : part des cycles où le symptôme apparaît pendant les règles / avant les règles / le reste du temps.
   const counts: Record<string, [number, number, number]> = {};
   for (const c of cs) {
@@ -173,7 +184,7 @@ export function reportPlus(): string {
   for (const c of cs) for (let d = c.start; d < c.next; d = addDays(d, 1)) { const x2 = s.days[d]; if (x2?.flow === 'heavy' || x2?.flow === 'xheavy') heavyDays++; if (x2?.pain) { painDays++; if (x2.pain >= 3) strong++; } }
   const told = cs.some((c) => painTold(s.days, c.start, addDays(c.next, -1)));
   const bleed = cs.reduce((p, c) => p + c.period.days.filter((d) => BLEED.includes(s.days[d]?.flow as any)).length, 0);
-  return `<h2>${t('Durée des cycles')}</h2>${chart}
+  return `<h2>${t('Durée des cycles')}</h2>${chart}${dr.length < cs.length ? `<p class="small">${t('Intervalles de plus de 120 jours non comptés dans les moyennes : ils sont dans le tableau des cycles, pas sur cette courbe.')}</p>` : ''}
   <h2>${t('Symptômes selon le moment du cycle')}</h2>
   <p style="font-size:9pt">${t('Nombre de cycles où le symptôme a été noté au moins une fois.')}</p>
   <table><thead><tr><th>${t('Symptôme')}</th><th>${t('Pendant les règles')}</th><th>${t('7 jours avant')}</th><th>${t('Reste du cycle')}</th></tr></thead><tbody>${rows || `<tr><td colspan="4">–</td></tr>`}</tbody></table>

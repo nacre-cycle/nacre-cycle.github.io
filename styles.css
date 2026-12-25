@@ -230,7 +230,8 @@ label.lab { display: block; font-size: 13px; color: var(--ink2); margin: 14px 2p
 #print { display: none; }
 @media print {
   /* 0.70.55 : en thème sombre, fond quasi noir imprimé si « graphiques d'arrière-plan » est coché → rapport noir sur noir. */
-  html, body { background: #fff !important; color-scheme: light; }
+  html, body { background: #fff !important; color-scheme: light !important; } html { zoom: 1 !important; } #print { --ink: #000; --ink2: #333; --ink3: #555; --line: #ccc; }
+  #print h2, #print h2 + p, #print p:has(+ :is(ul, table, svg, .bodies)) { break-after: avoid; } #print :is(tr, li, svg, .bodies) { break-inside: avoid; } #print > p:last-child { break-before: avoid; }
   body > *:not(#print) { display: none !important; }
   #print { display: block; color: #000; font: 11pt/1.45 'Sora', sans-serif; }
   #print table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; }
@@ -324,7 +325,7 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 .prow.head b{display:none}
 .prow .pc{height:8px;background:var(--line);border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
 .prow .pc i{display:block;height:100%;align-self:flex-start;margin-right:auto;background:linear-gradient(90deg,var(--rose),var(--lilac));border-radius:5px}
-.prow.head .pc{height:auto;background:none;font-size:10.5px;color:var(--ink2);text-align:center}
+.prow.head .pc{display:block;overflow:visible;height:auto;background:none;font-size:10.5px;color:var(--ink2);text-align:center}
 /* Moment pour soi */
 .breath{display:grid;place-items:center;gap:6px;margin:18px 0;min-height:220px;position:relative}
 .bcircle{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 60%),linear-gradient(135deg,var(--rose),var(--lilac));opacity:.85;transform:scale(.7)}
@@ -533,7 +534,7 @@ i.lg.fl { box-shadow: inset 0 -3px 0 #E79AB0; }
 
 /* ---------- Score de flux (flow.ts) ---------- */
 .pbac { margin-top: 10px; padding: 10px 14px; border-radius: 16px; background: var(--g2); box-shadow: var(--gin); }
-.pbac summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--rose-tx); }
+.pbac summary { padding: 12px 14px; margin: -12px -14px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--rose-tx); }
 .pbac .plab { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; }
 .pbr { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 14px; }
 .pbc .stepper { display: inline-flex; align-items: center; gap: 4px; flex: none; }
@@ -659,7 +660,7 @@ h1, h2, h3, .lt b, .lt small, .tile b, .chip, .card > b, .prose b { overflow-wra
 
 /* ---------- Suivi de grossesse (0.36) ---------- */
 .pplan { list-style: none; margin: 0; padding: 0; display: grid; }
-.pp { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 6px 0; position: relative; }
+.pp > div { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; } .pp { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 6px 0; position: relative; }
 .pp > i { width: 12px; height: 12px; margin: 4px 3px 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink3) 55%, transparent); background: var(--g1); position: relative; z-index: 1; }
 .pp:not(:last-child)::before { content: ''; position: absolute; left: 8px; top: 20px; bottom: -6px; width: 2px; background: var(--line); }
 .pp.done > i { background: var(--lilac); border-color: var(--lilac); }
@@ -1025,6 +1026,12 @@ textarea.field.say-field { min-height: 74px; max-height: 150px; field-sizing: co
 /* Très grand texte sur petit écran (0.81.3) */
 @media (max-width: 360px) { html[data-z="2"] .tiles { grid-template-columns: 1fr; } }
 html[data-z="2"] .libchips .chip { max-width: 100%; white-space: normal; text-align: left; height: auto; padding-block: 8px; }
+
+/* Texte à 125 % (0.155) : tuiles et nombres sur une colonne, un outil de grossesse par ligne. */
+@media (max-width: 430px) { html[data-z="2"] :is(.tls, .rh-mini) { grid-template-columns: minmax(0, 1fr); } }
+html:is([data-z="2"], [data-z="3"], [data-z="4"]) .ptools .btn { flex-basis: 100%; }
+/* À la taille normale, hors très petit écran, « menstruação » tient dans sa tuile : pas de coupure. */
+@media (min-width: 341px) { html:not([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .tl[data-sheet="pms"] b { -webkit-hyphens: none; hyphens: none; } }
 
 /* Nouveautés en une ligne (0.82) */
 .wnew { display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 18px; }

@@ -161,7 +161,7 @@ In Italia, la legge apre la PMA solo alle coppie maggiorenni di sesso diverso, s
 ## Da dove cominciare
 Prendi un appuntamento con un medico o una medica o con un'ostetrica, che ti indirizzerà a un centro. I tempi possono essere lunghi, soprattutto con una donazione di sperma.
 
-! Durante la terapia, una pancia molto gonfia e dolorante, un aumento di peso brusco o vomito: contatta subito l'équipe. Difficoltà a respirare, dolore al petto o malore: chiama il 112.
+! Durante la terapia, una pancia molto gonfia e dolorante, un aumento di peso brusco o vomito: contatta subito l'équipe. Febbre, brividi o perdite maleodoranti dopo il prelievo degli ovociti: contatta subito l'équipe anche in questo caso. Difficoltà a respirare, dolore al petto o malore: chiama il 112.
 `,
   },
   ectopic: {
@@ -408,7 +408,7 @@ Buoni segni: lo senti deglutire, si rilassa dopo, bagna almeno 6 pannolini al gi
 ## Se hai dolore
 Un dolore a ogni poppata o una ragade viene spesso da un attacco al seno sbagliato. Chiedi presto che qualcuno guardi una poppata: un'ostetrica può aiutarti. In Italia, anche il consultorio familiare.
 
-Un seno rosso, caldo e dolorante, con febbre, fa pensare a una mastite. Chiama lo stesso giorno, e continua ad allattare se puoi: aiuta a svuotare il seno. Se stai molto male, non aspettare.
+Un seno rosso, caldo e dolorante, con febbre, fa pensare a una mastite. Chiama lo stesso giorno, e continua ad allattare se puoi, quando il tuo bebè lo chiede. Se stai molto male, non aspettare.
 
 > Da sapere: prima di qualsiasi farmaco, anche senza ricetta, chiedi se va bene per l'allattamento. E allattare non basta sempre a evitare una gravidanza.
 

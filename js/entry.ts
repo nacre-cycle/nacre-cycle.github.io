@@ -1,4 +1,5 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
+import { noWomb } from './womb.ts';
 import { lostChip } from './heavyday.ts';
 import { daysSaid, stepName } from './live.ts';
 import { moodHitRow } from './moodcard.ts';
@@ -73,7 +74,7 @@ sheetView('day', (sh) => {
   const sugHtml = sug.length ? `<div class="sug"><small>${t('Souvent à ce moment :')}</small>${sug.map((k) => `<button class="chip sm" data-a="d-toggle" data-f="${k[0] === 's' ? 'sym' : 'mood'}" data-v="${esc(k.slice(2))}">${pearl(k.slice(2), 22)} ${esc(k[0] === 's' ? symLabel(k.slice(2)) : moodLabel(k.slice(2)))}</button>`).join('')}</div>` : '';
   const nNoted = (d.flow ? 1 : 0) + (d.pain !== undefined ? 1 : 0) + (d.sym?.length || 0) + (d.mood?.length || 0) + (d.tags?.length || 0) + (d.note ? 1 : 0) + (['energy', 'sleep', 'sleepH', 'stress', 'libido', 'water', 'weight', 'temp', 'lh', 'mucus', 'ptest', 'sex', 'pill', 'dis', 'hot', 'night', 'lochia'] as (keyof Day)[]).filter((k) => d[k] !== undefined && d[k] !== false && d[k] !== 'none').length + (d.meds?.length || 0) + (d.act?.length || 0) + (d.sexy?.length || 0) + ((d as any).prod?.length || 0);
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="d-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
-  const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${[...PAIN_AREAS, ...(d.painAreas || []).filter((k) => !PAIN_AREAS.includes(k))].map((k) => chip('d-toggle', k, areaLabel(k), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>${detailBtn(date, d)}</div>` : '';
+  const areas = (d.pain || 0) > 0 ? `<div data-reveal="areas"><p class="small" style="margin:12px 0 6px">${t('Où ?')}</p><div class="chips">${[...PAIN_AREAS, ...(d.painAreas || []).filter((k) => !PAIN_AREAS.includes(k))].map((k) => chip('d-toggle', k, esc(areaLabel(k)), !!d.painAreas?.includes(k), 'data-f="painAreas"')).join('')}</div>${detailBtn(date, d)}</div>` : '';
   const hi = (k: string) => !!d.symHi?.includes(k);
   // Un symptôme ou une étiquette retirés de la liste restent visibles sur les jours où ils sont notés.
   const own = (list: string[], mine: string[] = []) => [...new Set([...list, ...mine])];
@@ -98,7 +99,7 @@ sheetView('day', (sh) => {
     more += `<h3>${icon('spark', 18)}${t('Test d\'ovulation')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.lh === 'neg', 'data-f="lh"')}${chip('d-str', 'pos', t('Positif'), d.lh === 'pos', 'data-f="lh"')}</div>`;
     more += `<h3>${icon('drop', 18)}${t('Glaire cervicale')}</h3><div class="chips">${['dry', 'sticky', 'creamy', 'watery', 'eggwhite'].map((k) => chip('d-str', k, mucusLabel(k), d.mucus === k, 'data-f="mucus"')).join('')}</div>`;
   }
-  if (p.mode === 'conception' || (p.mode === 'pregnancy' && (S.a.pregnancyWeek ?? 0) < 14) || (st.show.temp && p.mode !== 'pregnancy') || d.ptest || (date === T && S.a.late > 0)) {
+  if (p.mode === 'conception' || (p.mode === 'pregnancy' && (S.a.pregnancyWeek ?? 0) < 14) || (st.show.temp && p.mode !== 'pregnancy' && !noWomb(p)) || d.ptest || (date === T && S.a.late > 0)) {
     more += `<h3>${icon('info', 18)}${t('Test de grossesse')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.ptest === 'neg', 'data-f="ptest"')}${chip('d-str', 'pos', t('Positif'), d.ptest === 'pos', 'data-f="ptest"')}</div>`;
   }
   if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div><div class="chips" style="margin-top:8px">${SEXY.map((k) => chip('d-toggle', k, sexyLabel(k), !!d.sexy?.includes(k), 'data-f="sexy"')).join('')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;
@@ -135,7 +136,7 @@ sheetView('day', (sh) => {
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
     ${idea(sh, d)}<textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" aria-labelledby="sec-note" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
     <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
-    ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button>${d.flow && d.flow !== 'spotting' ? `<br><button class="link" data-a="cal-fix">${t('Modifier mes règles')}</button>` : ''}</div>`}
+    ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button>${d.flow && d.flow !== 'spotting' ? `<br><button class="link" data-a="cal-fix">${noWomb(S.state.profile) ? t('Modifier mes saignements') : t('Modifier mes règles')}</button>` : ''}</div>`}
     <div class="dfoot"><button class="btn" data-a="sheet-close">${t('Terminé')}${nNoted ? ` <span class="dcount">${nNoted}</span>` : ''}</button></div>`;
 });
 
@@ -309,8 +310,8 @@ on('c-add', () => {
 /* ---------- Début un autre jour, fin des règles ---------- */
 sheetView('startday', () => {
   const T = today();
-  return `<h2>${justBleed(S.state, S.a) ? t('Le premier jour de ce saignement') : t('Le premier jour de tes règles')}</h2>
-  <p class="muted">${justBleed(S.state, S.a) ? t('Les jours jusqu\'à aujourd\'hui seront remplis en flux léger, modifiable ensuite.') : t('Choisis le jour où elles ont commencé.')}</p>
+  return `<h2>${justBleed(S.state, S.a) || S.state.profile.mode === 'hormone' ? t('Le premier jour de ce saignement') : t('Le premier jour de tes règles')}</h2>
+  <p class="muted">${justBleed(S.state, S.a) ? t('Les jours jusqu\'à aujourd\'hui seront remplis en flux léger, modifiable ensuite.') : S.state.profile.mode === 'hormone' ? t('Choisis le jour où il a commencé.') : t('Choisis le jour où elles ont commencé.')}</p>
   <div class="chips" style="margin:14px 0">${chip('start-at', addDays(T, -1), t('Hier'), false)}${chip('start-at', addDays(T, -2), t('Avant-hier'), false)}</div>
   <label class="lab" for="start-date">${t('Autre date')}</label>
   <input class="field" type="date" id="start-date" max="${T}" value="${addDays(T, -3)}">

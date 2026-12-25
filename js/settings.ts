@@ -1,4 +1,7 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
+import { wombLabel } from './womb.ts';
+import { modeKey, noWomb, pickMode, type ModeKey } from './womb.ts';
+import { wombSub } from './wombview.ts';
 import { stepName } from './live.ts';
 import { holeLink } from './extras.ts';
 import { injList, methodFrom, putInj } from './when.ts';
@@ -18,10 +21,11 @@ import { dueDays, getLang, t, tn, LANGS, fmtNum, fmtShort, fmtStamp, colon } fro
 import { deviceEnd } from './iud.ts';
 import { milkRow } from './afterborn.ts';
 import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
-import type { State, Contra, Mode } from './model.ts';
+import type { State, Contra } from './model.ts';
 import { HORMONAL } from './model.ts';
 import { screen } from './today.ts';
 import * as store from './store.ts';
+import { codeErr } from './codeerr.ts';
 import { notifSection } from './tools.ts';
 import { isPlus, paletteRow, plusBadge } from './plus.ts';
 import { eraseLabel } from './safety.ts';
@@ -119,7 +123,7 @@ screen('settings', () => {
   <button class="card glass plusentry" data-a="open" data-sheet="plus"><span class="plusgem sm" aria-hidden="true"></span><span class="lt"><b>${t('Nacre+')}</b><small>${isPlus() ? t('Activé : merci !') : t('Couleurs, comparaison des cycles, bilans…')}</small></span>${icon('chev', 18, 'chev')}</button>
   <p class="section-title" role="heading" aria-level="2">${t('Mon profil')}</p>
   <section class="list glass">
-    ${li('user', t('Ma situation'), modeLabel(p.mode), 'data-a="open" data-sheet="mode"')}
+    ${li('user', t('Ma situation'), modeLabel(modeKey(p)), 'data-a="open" data-sheet="mode"')}
     ${li('heart', t('Ma santé, en clair'), conds().length ? (S.state.settings.discreet ? tn(conds().length, '{n} élément', '{n} éléments') : conds().map(condName).join(', ')) : t('Ce qu\'on m\'a déjà dit'), 'data-a="open" data-sheet="health"')}
     ${li('pill', t('Contraception'), contraLabel(p.contra) + (['pill', 'ring', 'patch'].includes(p.contra) ? ' · ' + regimenLabel(p.regimen) : ''), 'data-a="open" data-sheet="contra"')}
     ${li('calendar', t('Durées habituelles'), S.a?.kind === 'normal' && S.a.used.length >= 2 && stats(S.state, S.a).avgCycle ? t('D\'après tes cycles : {c} jours · règles de {p} jours', { c: stats(S.state, S.a).avgCycle!, p: Math.round(stats(S.state, S.a).avgPeriod || S.a.periodLen) }) : cyc + (p.periodLen ? ' · ' + t('règles de {n} jours', { n: p.periodLen }) : ''), 'data-a="open" data-sheet="durations"')}
@@ -170,7 +174,7 @@ screen('settings', () => {
   <section class="list glass">
     ${installed() ? '' : li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), installEvt ? 'data-a="install"' : 'data-a="open" data-sheet="install"')}
     ${li('book', t('Bibliothèque'), t('Dans l\'onglet Explorer'), 'data-a="tab" data-tab="explore"')}
-    ${li('sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-a="open" data-sheet="urgent"')}
+    ${noWomb(S.state.profile) ? '' : li('sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-a="open" data-sheet="urgent"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
     ${li('heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-a="open" data-sheet="info" data-page="help"')}
@@ -197,8 +201,9 @@ on('set-theme', (el) => commit((s) => { s.settings.theme = el.dataset.v as any; 
 onInput('set-lang', (el) => commit((s) => { s.settings.lang = (el as HTMLSelectElement).value; }));
 
 /* ---------- Situation ---------- */
-const MODES: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone'];
-export const modeHelp = (m: Mode) => ({
+const MODES: ModeKey[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone', 'nowomb'];
+export const modeHelp = (m: ModeKey) => ({
+  nowomb: t('Après une hystérectomie. Plus de prévision, de retard ni de test de grossesse.'),
   standard: t('Prévisions des règles et de la fenêtre fertile.'),
   conception: t('Fenêtre fertile mise en avant, température et tests d\'ovulation.'),
   pregnancy: t('Semaines de grossesse, suivi et signes à surveiller. Prévisions en pause.'),
@@ -210,7 +215,7 @@ export const modeHelp = (m: Mode) => ({
 const lostList = (p: State['profile']) => { const ds = [...(p.losses || []).map((x) => x.end), ...(p.pregEnd && p.mode !== 'pregnancy' ? [p.pregEnd] : [])].sort().reverse(); return ds.length ? `<details class="card glass" style="margin-top:12px"><summary>${t('Fins de grossesse notées')}</summary>${ds.map((d) => `<div class="row between" style="margin-top:8px"><span>${fmtShort(d)}</span><button class="link" data-a="loss-del" data-d="${d}">${t('Retirer')}</button></div>`).join('')}<p class="small" style="margin:8px 0 0">${t('Elles servent au rapport, et à ne pas compter ces saignements comme des règles.')}</p></details>` : ''; };
 sheetView('mode', () => {
   const p = S.state.profile;
-  const extra = p.mode === 'hormone' ? `<button class="btn soft" data-a="open" data-sheet="treat">${t('Noter mon traitement et recevoir un rappel')}</button>` : p.mode === 'pregnancy'
+  const extra = noWomb(p) ? wombSub(sw) : p.mode === 'hormone' ? `<button class="btn soft" data-a="open" data-sheet="treat">${t('Noter mon traitement et recevoir un rappel')}</button>` : p.mode === 'pregnancy'
     ? `<label class="lab" for="m-preg">${t('Premier jour des dernières règles avant la grossesse')}</label><input class="field" type="date" id="m-preg" max="${today()}" value="${S.state.profile.dueBy ? '' : S.a.pregRef || ''}" data-in="m-preg" data-on="change"><label class="lab" for="m-due">${dueLabel()}</label><input class="field" type="date" id="m-due" min="${today()}" value="${S.a.pregRef ? dueOf(S.state.profile, S.a.pregRef) : ''}" data-in="m-due" data-on="change"><button class="btn soft" data-a="m-stop" style="margin-top:12px">${t('Ma grossesse s\'est arrêtée')}</button>`
     : p.mode === 'postpartum'
       ? `<label class="lab" for="m-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="m-birth" max="${today()}" value="${p.birth || ''}" data-in="m-birth" data-on="change">
@@ -218,15 +223,15 @@ sheetView('mode', () => {
          <div class="li" style="padding:12px 0">${icon('heart')}<span class="lt"><b>${t('J\'ai perdu mon bébé')}</b><small>${t('Nacre ne parlera plus de bébé, d\'allaitement ni de nouvelle grossesse')}</small></span>${sw('m-loss', !!p.loss)}</div>`
       : '';
   return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
-  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${p.mode === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${p.mode === m ? icon('check', 20) : ''}</button>${p.mode === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
+  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${modeKey(p) === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${modeKey(p) === m ? icon('check', 20) : ''}</button>${modeKey(p) === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
   ${milkRow(p) ? `<div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('J\'allaite')}</b><br><span class="small">${t('Les règles reviennent souvent plus tard')}</span></span>${sw('m-bf', !!p.breastfeeding)}</div>` : ''}
   ${p.mode !== 'pregnancy' && canStop(S.state, S.a) ? `<button class="btn soft" data-a="m-stop">${t('Ma grossesse s\'est arrêtée')}</button>` : ''}
   ${lostList(p)}
-  <div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('Cycles irréguliers connus')}</b><br><span class="small">${t('SOPK ou autre : fourchettes plus larges, pas d\'alerte d\'irrégularité.')}</span></span>${sw('m-irr', !!p.irregular)}</div>
+  ${noWomb(p) ? '' : `<div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('Cycles irréguliers connus')}</b><br><span class="small">${t('SOPK ou autre : fourchettes plus larges, pas d\'alerte d\'irrégularité.')}</span></span>${sw('m-irr', !!p.irregular)}</div>`}
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });
 on('m-set', (el) => commit((s) => {
-  const m = el.dataset.v as Mode, was = s.profile.mode, p = s.profile;
+  const was = s.profile.mode, m = pickMode(s.profile, el.dataset.v!, s.days), p = s.profile;
   s.profile.mode = m;
   // Choisi par erreur puis quitté aussitôt : la date mise par défaut s'en va avec.
   const undone = was === 'postpartum' && !!p.birthAuto && !!p.birth && diff(p.birth, today()) <= 2;
@@ -453,7 +458,7 @@ on('cat', (el) => commit((s) => { const k = el.dataset.k as keyof typeof s.setti
 sheetView('alerts', () => {
   const dis = S.state.settings.disabledAlerts;
   return `<h2>${t('Alertes santé')}</h2><p class="muted">${t('Des messages calmes quand quelque chose mérite peut-être un avis médical. Jamais de diagnostic, jamais de notification.')}</p>
-  <section class="list glass" style="margin-top:12px">${ALERT_IDS.map((id) => `<div class="li"><span class="lt"><b>${t(ALERT_LABELS[id])}</b></span>${sw('al-tog', !dis.includes(id), `data-id="${id}"`)}</div>`).join('')}</section>
+  <section class="list glass" style="margin-top:12px">${ALERT_IDS.map((id) => `<div class="li"><span class="lt"><b>${t(wombLabel(S.state.profile, id) || ALERT_LABELS[id])}</b></span>${sw('al-tog', !dis.includes(id), `data-id="${id}"`)}</div>`).join('')}</section>
   <p class="small">${t('La page des signes d\'urgence reste toujours accessible dans l\'aide.')}</p>
   <button class="btn soft" data-a="open" data-sheet="alertlog">${t('Journal des alertes')}</button>`;
 });
@@ -556,7 +561,7 @@ on('pin-next', async () => {
   if (step === 'old-change' || step === 'old-remove') {
     const right = await store.checkPin(v);
     if (S.locked || !S.sheets.includes(sh)) return; // verrouillée pendant la vérification
-    if (!right) { const w = store.lockedFor(); return replaceSheet({ ...sh, err: w > 0 ? t('Trop d\'essais. Réessaie dans {n} s.', { n: w }) : t('Code incorrect.') }); }
+    if (!right) { return replaceSheet({ ...sh, err: codeErr() }); }
     if (step === 'old-change') return replaceSheet({ type: 'pin', step: 'new' });
     await dropPin(sh);
   }
@@ -575,16 +580,16 @@ sheetView('bio', (sh) => {
 });
 on('bio-on', async () => {
   const pin = codeValue('bio-pin');
-  const r = await store.enableBio(S.state, pin);
+  const r = await store.enableBio(S.state, pin); if (S.locked) return;
   const sh = S.sheets[S.sheets.length - 1];
   if (r === 'ok') { closeSheet(); toast(t('C\'est activé.')); return; }
-  const err = { badpin: t('Code incorrect.'), cancel: t('Opération annulée.'), unsupported: t('Ton téléphone ou ton navigateur ne permet pas encore cette option (il faut une clé d\'accès compatible).') }[r];
+  const err = { badpin: codeErr(), cancel: t('Opération annulée.'), unsupported: t('Ton téléphone ou ton navigateur ne permet pas encore cette option (il faut une clé d\'accès compatible).') }[r];
   replaceSheet({ ...sh, err });
 });
 on('bio-off', async () => {
   const pin = codeValue('bio-pin');
   if (await store.disableBio(S.state, pin)) { closeSheet(); toast(t('Désactivé.')); }
-  else replaceSheet({ ...S.sheets[S.sheets.length - 1], err: t('Code incorrect.') });
+  else if (!S.locked) replaceSheet({ ...S.sheets[S.sheets.length - 1], err: codeErr() });
 });
 
 sheetView('autolock', () => `<h2>${t('Verrouillage automatique')}</h2><p class="muted">${t('Quand tu quittes Nacre, son contenu est masqué. Elle demande ton code si tu reviens après ce délai.')}</p>

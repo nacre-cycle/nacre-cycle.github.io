@@ -161,7 +161,7 @@ The NHS pays for some treatments, but the rules depend on where you live. In Eng
 ## Where to start
 Make an appointment with your GP, who can refer you to a clinic. Waits can be long, especially with a sperm donor.
 
-! During treatment, a very swollen and painful belly, sudden weight gain or vomiting: contact the team urgently. Difficulty breathing, chest pain or feeling faint: call 999 (911 in the US, 112 in the EU).
+! During treatment, a very swollen and painful belly, sudden weight gain or vomiting: contact the team urgently. Fever, chills or smelly discharge after egg collection: contact the team urgently too. Difficulty breathing, chest pain or feeling faint: call 999 (911 in the US, 112 in the EU).
 `,
   },
   ectopic: {
@@ -408,7 +408,7 @@ Good signs: you can hear them swallow, they relax afterwards, they wet at least 
 ## If you have pain
 Pain at every feed or a cracked nipple often comes from a poor latch. Ask quickly for someone to watch a feed: a midwife can help. In the UK, a health visitor or an infant feeding team can too.
 
-A red, hot, painful breast with a fever suggests mastitis. Call the same day, and keep breastfeeding if you can: it helps empty the breast. If you feel very unwell, don't wait.
+A red, hot, painful breast with a fever suggests mastitis. Call the same day, and keep breastfeeding if you can, whenever your baby wants to. If you feel very unwell, don't wait.
 
 > Good to know: before any medicine, even without a prescription, ask whether it is suitable for breastfeeding. And breastfeeding is not always enough to prevent a pregnancy.
 

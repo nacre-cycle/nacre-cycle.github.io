@@ -24,7 +24,7 @@ export function moment(s: State, a: Analysis): string {
   if (visibleAlerts(s, a).some((x) => x.urgent)) return '';
   if (m === 'pregnancy') return 'pregnancy';
   if (m === 'postpartum' || a.kind === 'postpartum') return s.profile.loss ? '' : 'postpartum';
-  if (m === 'hormone') return 'hormone';
+  if (m === 'hormone') return s.profile.noWomb ? '' : 'hormone'; // plus d'utérus : ces cartes parlent de testostérone ou de règles
   if (a.kind === 'pack' || (a.kind === 'suppressed' && !a.dry)) return 'hormonal';
   if (a.inPeriod) return 'period';
   if (m === 'perimenopause') return 'perimenopause';

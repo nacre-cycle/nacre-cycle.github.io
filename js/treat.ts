@@ -1,5 +1,5 @@
 // « Mes traitements » (0.102, gratuit) : ce que je prends, quand, et ce que j'ai vraiment pris. Aucun conseil de dose, aucune interaction calculée.
-import { dryRow, dryTyped } from './dryview.ts';
+import { dryRow, drySeen, dryTyped } from './dryview.ts';
 import { S, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable, openSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -7,7 +7,7 @@ import { t, tn, fmtDM, fmtShort, getLang, colon } from './i18n.ts';
 import type { Day, State } from './model.ts';
 import { plainQ } from './answers.ts';
 
-export interface Treat { /** Ce traitement arrête les règles : ce que la personne a dit ; vide, le nom décide (js/dry.ts). */ dry?: boolean; /** Premier jour, pour une injection notée bien après la première. */ since?: string; id: string; name: string; dose?: string; times: string[]; from: string; to?: string; days?: number[]; md?: [number, number]; /** Pris une partie du cycle : on compte les prises, sans dire « sur 30 ». */ cyc?: boolean; /** Toutes les 2, 3, 4 ou 12 semaines (injection). `nx` : la prochaine date dite par la personne, et le jour où elle l'a dite ; ensuite, la date suit la dernière prise notée. */ every?: number; nx?: { d: string; at: string; /** dernière prise déjà notée à ce moment-là */ l?: string }; past?: { to: string; times: string[]; days?: number[]; md?: [number, number] }[] }
+export interface Treat { /** Ce traitement arrête les règles : ce que la personne a dit ; vide, le nom décide (js/dry.ts). */ dry?: boolean; /** « Tu le prends toujours ? » : oui, ce jour-là (js/dry.ts). */ seen?: string; /** Premier jour, pour une injection notée bien après la première. */ since?: string; id: string; name: string; dose?: string; times: string[]; from: string; to?: string; days?: number[]; md?: [number, number]; /** Pris une partie du cycle : on compte les prises, sans dire « sur 30 ». */ cyc?: boolean; /** Toutes les 2, 3, 4 ou 12 semaines (injection). `nx` : la prochaine date dite par la personne, et le jour où elle l'a dite ; ensuite, la date suit la dernière prise notée. */ every?: number; nx?: { d: string; at: string; /** dernière prise déjà notée à ce moment-là */ l?: string }; past?: { to: string; times: string[]; days?: number[]; md?: [number, number] }[] }
 /** Traitements de la ménopause, d'après leur nom. */
 const MENO = /(?<![a-z])(?:estradiol|oestrodose|estreva|estraderm|vivelle|climara|dermestril|utrogestan|progesterone|progesteron|thm|hrt|ths|trh|femoston|evorel|oestrogel|gynokadin|lenzetto|provames|oromone|climaston|angeliq|activelle|estramon|premarin|traitement hormonal|terapia hormonal|hormonersatz[a-z]*|hormontherapie|terapia ormonale)(?![a-z])/;
 export const isMeno = (name: string) => { const f = plainQ(name); return MENO.test(f) || (getLang() === 'it' && / tos /.test(f)); };
@@ -76,7 +76,7 @@ export const spacedLine = (x: Treat, T: string): string => spacedText(x, T) + (!
 export const treatChips = (x: Treat, T: string): string => x.every ? `<div class="chips" style="margin-top:10px">${doneChip(x, T)}</div>` : `<div class="chips" style="margin-top:10px">${(planned(x, T).length ? planned(x, T) : x.times).map((k) => { const on = took(T, x.id).includes(k); return `<button class="chip" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${k}" aria-pressed="${on}">${on ? icon('check', 15) : ''}${timeName(k)}</button>`; }).join('')}</div>`;
 /** Carte de l'accueil : les prises du jour, à cocher (ou celles d'hier, depuis la fiche). */
 export function treatCard(T = today()): string {
-  const stop = T === today() && S.a?.ptest && S.state.profile.mode === 'hormone' ? `<section class="card glass alert"><b>${t('Avant ta prochaine dose')}</b><p class="small" style="margin:4px 0 0">${t('Ton test de grossesse est positif : appelle d\'abord la personne qui te suit.')}</p></section>` : '';
+  const stop = T === today() && S.a?.ptest && S.state.profile.mode === 'hormone' && !S.state.profile.noWomb ? `<section class="card glass alert"><b>${t('Avant ta prochaine dose')}</b><p class="small" style="margin:4px 0 0">${t('Ton test de grossesse est positif : appelle d\'abord la personne qui te suit.')}</p></section>` : '';
   return stop + treatCard0(T);
 }
 function treatCard0(T: string): string {
@@ -233,7 +233,7 @@ function saveTreat() {
   if (sh.err) { render(); document.querySelector('[data-err]')?.scrollIntoView({ block: 'center' }); return; } // le bouton est fixe en bas : le message doit se voir
   { const o = list().find((x) => x.id === sh.id); if (o && !sh.kind && (!(o.to && o.to < today()) || reopened(o, d)) && (plainQ(o.name) !== plainQ(d.name) || (!!o.dose && plainQ(o.dose) !== plainQ(d.dose || ''))) && Object.values(S.state.days).some((x) => x.tx?.[o.id]?.length) && diff(o.from, today()) > 0) return openSheet({ type: 'treatkind', id: o.id, ...(d.from !== o.from && d.from > o.from && d.from <= today() ? { at: d.from } : {}) }); }
   if (d.every) { saveSpaced(sh, d); return; }
-  delete d.nx;
+  delete d.nx; drySeen(d);
   {
     // D'espacé à quotidien : l'ancien se termine, un nouveau commence. L'historique n'est pas réécrit.
     const o = list().find((x) => x.id === sh.id);

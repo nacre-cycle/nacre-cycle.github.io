@@ -161,7 +161,7 @@ En España, la sanidad pública cubre estas técnicas, también para mujeres sin
 ## Por dónde empezar
 Pide cita con un médico o una médica o una matrona, que te orientará a un centro. Los plazos pueden ser largos, sobre todo con una donación de semen.
 
-! Durante el tratamiento, un vientre muy hinchado y doloroso, un aumento de peso brusco o vómitos: contacta con el equipo con urgencia. Dificultad para respirar, dolor en el pecho o mareo fuerte o desmayo: llama al 112.
+! Durante el tratamiento, un vientre muy hinchado y doloroso, un aumento de peso brusco o vómitos: contacta con el equipo con urgencia. Fiebre, escalofríos o flujo con mal olor después de la punción: contacta también con el equipo con urgencia. Dificultad para respirar, dolor en el pecho o mareo fuerte o desmayo: llama al 112.
 `,
   },
   ectopic: {
@@ -408,7 +408,7 @@ Buenas señales: lo oyes tragar, se relaja después, moja al menos 6 pañales al
 ## Si te duele
 Un dolor en cada toma o una grieta suele venir de un mal agarre. Pide pronto que miren una toma: una matrona puede ayudarte, o un grupo de apoyo a la lactancia.
 
-Un pecho rojo, caliente y doloroso, con fiebre, hace pensar en una mastitis. Llama ese mismo día, y sigue dando el pecho si puedes: ayuda a vaciar el pecho. Si te encuentras muy mal, no esperes.
+Un pecho rojo, caliente y doloroso, con fiebre, hace pensar en una mastitis. Llama ese mismo día, y sigue dando el pecho si puedes, cuando tu bebé lo pida. Si te encuentras muy mal, no esperes.
 
 > Conviene saber: antes de cualquier medicamento, incluso sin receta, pregunta si es compatible con la lactancia. Y dar el pecho no siempre basta para evitar un embarazo.
 

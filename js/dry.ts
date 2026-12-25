@@ -21,6 +21,17 @@ export function dueDate(x: Treat, s: State, T: string): string {
   const last = lastTake(x, s, T), nx = x.nx, w = (x.every || 0) * 7;
   return last && (!nx || (last > (nx.l || '') && (last >= nx.at || last >= addDays(nx.d, -Math.round(w / 2))))) ? addDays(last, w) : (nx || { d: x.from }).d;
 }
+/** Un traitement sans injection n'a pas d'échéance : après des prises notées, cinq semaines sans aucune ; sinon (jamais notées, ou « oui » déjà répondu), trois mois. Choix de Nacre. */
+const HUSH = 35, HUSH_LONG = 90;
+/** « Prends-tu toujours … ? » : le traitement à demander, le dernier jour où il a été noté, et `end`, sa fin probable (vide : inconnue, la personne la dira). Null si un autre traitement, lui bien noté, explique la pause. Rien ne change tant qu'elle n'a pas répondu. */
+export function dryAsk(s: State, T: string): { x: Treat; last: string; end: string } | null {
+  const xs = mine(s, T).filter((x) => T <= until(x, s, T)).map((x) => {
+    if (x.every || x.to === T) return null; // une injection a sa date : dépassée, le retard se dit déjà. Fini aujourd'hui : c'est répondu
+    const take = lastTake(x, s, T), said = typeof x.seen === 'string' && x.seen <= T ? x.seen : '', noted = !!take && take >= said && take >= x.from; // « oui » répondu, ou fiche enregistrée depuis : ce n'est pas une prise
+    return diff(noted ? take : said || x.from, T) >= (noted ? HUSH : HUSH_LONG) ? { x, last: [take, x.from].sort()[1], end: noted ? take : '' } : null;
+  });
+  return xs.length && xs.every(Boolean) ? xs[0] : null;
+}
 const LATE = 7; // une semaine de marge pour noter l'injection ; après, le retard des règles se dit de nouveau (choix de Nacre)
 /** Dernier jour où ce traitement compte encore. Terminé, une dernière injection agit jusqu'à la fin de son intervalle. */
 function until(x: Treat, s: State, T: string): string {
@@ -52,5 +63,5 @@ export function dryBleed(s: State, a: Analysis): Alert | null {
   if (i < 0 || diff(bl[i], T) > 30) return null;
   while (i > 0 && diff(bl[i - 1], bl[i]) <= 3) i--;
   if (bl[i] < addDays(from, 31)) return null;
-  return { id: 'A17', key: bl[i], link: 'heavy', title: 'Saignement pendant ton traitement', text: 'Après le premier mois, un saignement n\'est en général plus attendu. Une dose en retard peut l\'expliquer. Dis-le à la personne qui te suit. Si une grossesse est possible, fais un test.' };
+  return { id: 'A17', key: bl[i], link: 'heavy', title: 'Saignement pendant ton traitement', text: 'Après le premier mois, un saignement n\'est en général plus attendu. Une dose en retard, ou un traitement hormonal ajouté, peut l\'expliquer. Dis-le à la personne qui te suit : aujourd\'hui si ça saigne beaucoup ou si tu as très mal. Si une grossesse est possible, fais un test.' };
 }

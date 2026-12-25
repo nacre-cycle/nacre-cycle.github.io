@@ -1,5 +1,6 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
+import { noWomb, wombAlerts } from './womb.ts';
 import { dryBleed } from './dry.ts';
 import { scoreAlert } from './soak.ts';
 import { noCyc, noCycSince } from './bleeds.ts';
@@ -268,6 +269,7 @@ function alertsOf(s: State, a: Analysis): Alert[] {
       out.push({ id: 'A10', key: hit, urgent: true, title: 'Saignement après la ménopause', text: 'Tu as noté un saignement après plus d\'un an sans règles. Même léger, ça mérite d\'en parler rapidement à un ou une professionnelle de santé.' });
     }
   }
+  if (noWomb(p)) return wombAlerts(s, a.today, out);
   if (a.dryLate) for (const x of out) if (x.id === 'A6' || x.id === 'A7') x.more = DRY_LATE;
   return out;
 }

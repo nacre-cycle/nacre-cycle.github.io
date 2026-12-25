@@ -1,4 +1,5 @@
 // Calcul des cycles et des prévisions (cahier des charges §5 et §6). Fonctions pures, testées dans tests/run.js.
+import { afterWomb, noWomb } from './womb.ts';
 import { BACK, drySpan } from './dry.ts';
 import { addDays, clamp, diff, median } from './core.ts';
 import { fit, fromOvulation, given, lengthDist, lutealOf, mass, quantile, shortest, type Dist, type Prior } from './predict.ts';
@@ -149,6 +150,8 @@ export const teenTest = (s: State, a: Analysis): boolean => { const y = age(s, a
 /** L'année qui suit une naissance, tant qu'on allaite ou avant trois cycles complets : les cycles se remettent en place, un « retard » n'y a pas le même sens. */
 export const afterBirth = (s: State, a: Analysis) => { const b = s.profile.birth, n = b ? diff(b, a.today) : -1; return n >= 0 && n <= 365 && a.kind === 'normal' && (!!s.profile.breastfeeding || a.cycles.filter((c) => c.start > b!).length < 3); };
 /** Le dernier jour où un saignement est noté, traces comprises. */
+/** Depuis le dernier jour de saignement noté, traces comprises : le même nombre sur l'accueil et dans « Dis-le » (0.155). */
+export const bleedFree = (s: State, a: Pick<Analysis, 'today' | 'lastStart'>): { from: string; n: number } | null => { const from = [lastBleed(s, a.today) || '', a.lastStart || ''].sort()[1]; return from ? { from, n: Math.max(0, diff(from, a.today)) } : null; };
 export const lastBleed = (s: State, T: string): string | null => Object.keys(s.days).filter((d) => d <= T && s.days[d].flow).sort().pop() || null;
 /** Écart entre les cycles, sans se laisser impressionner par un seul long cycle quand il y en a cinq ou plus. */
 const spreadOf = (xs: number[]) => { if (xs.length < 3) return 0; const o = [...xs].sort((x, y) => x - y); if (o.length >= 5) o.pop(); return o[o.length - 1] - o[0]; };
@@ -245,7 +248,7 @@ export const canStop = (s: State, a: Analysis): boolean => { const p = s.profile
 function positiveTest(s: State, a: Analysis) {
   if (s.profile.mode === 'pregnancy') return;
   const last = lastPositive(s, a.today, 280);
-  if (!last || s.settings.ptestOff === last) return;
+  if (!last || s.settings.ptestOff === last || (noWomb(s.profile) && !afterWomb(s.profile, last))) return;
   const real = Object.keys(s.days).filter((d) => d >= last && d <= a.today && isBleed(s.days[d])).sort()[0];
   if (real && diff(real, a.today) > 14) return;
   Object.assign(a, { ptest: last, late: 0, fertileReason: 'ptest' }, NO_DATES);
@@ -273,7 +276,7 @@ function compute(s: State, today: string, raw = false, plain = false): Analysis 
       // Seulement de petites pertes, bien avant la fin dite : la perte elle-même est à cette date, et les saignements qui la suivent en font partie.
       if (diff(lost1, lossEnd) > 21 && before.every((x) => x.days.every((d) => ['light', 'spotting'].includes(past[d].flow || '')))) lost1 = lossEnd; }
   }
-  const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21)).filter((x) => !olds.some((l) => x.start >= l.a && x.start <= addDays(l.b, 21)));
+  const ps = runs.filter((x) => !birth || x.end < birth || x.start > addDays(birth, LOCHIA)).filter((x) => !lost0 || x.start < lost0 || x.start > addDays(lost1!, 21)).filter((x) => !olds.some((l) => x.start >= l.a && x.start <= addDays(l.b, 21))).filter((x) => !afterWomb(p, x.start));
   const between = raw ? [] : betweenOf(s, ps, today); for (const x of between) ps.splice(ps.indexOf(x), 1);
   // Sous pilule, patch, anneau…, les saignements suivent la plaquette : après l'arrêt, ces intervalles ne disent rien des cycles à venir.
   // Début inconnu : la première pilule notée, sinon les 6 mois d'avant l'arrêt. Un stérilet hormonal laisse souvent les cycles naturels.
@@ -360,9 +363,10 @@ function compute(s: State, today: string, raw = false, plain = false): Analysis 
 
   // Traitement hormonal (testostérone par exemple) : sans saignement depuis 90 jours, pas de prévision ;
   // sinon prévisions larges, et jamais de fenêtre fertile (l'ovulation reste possible mais n'est pas estimable).
-  if (p.mode === 'hormone' && (!lastStart || diff(lastStart, today) >= 90)) {
+  if (p.mode === 'hormone' && (noWomb(p) || !lastStart || diff(lastStart, today) >= 90)) {
     a.kind = 'suppressed';
     a.fertileReason = 'hormone';
+    if (noWomb(p)) Object.assign(a, { lastStart: null, cycleDay: null, daysSinceLast: null, inPeriod: false, periodDay: null }); // plus d'utérus : rien ne se compte depuis les dernières règles
     return a;
   }
   const hormonal = HORMONAL.includes(p.contra);

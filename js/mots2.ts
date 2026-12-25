@@ -1,7 +1,7 @@
 // Des phrases ordinaires mal comprises (0.148) : « test positivo! », « quando mi viene il ciclo? », « mir ist schlecht », « je veux un texte plus gros », « je me suis trompée de jour pour mes règles ».
 // La règle de banal.ts : TOUTE la phrase est faite de ces mots, dans la langue choisie, avec un mot du sujet. Un mot de plus (« ma ho dolore », « il veut », « e non voglio più vivere »), et l'aide garde la main. Les règles écrites de care.ts parlent toujours : ici, on ne fait taire que l'avis du calcul appris.
 import { S, ZOOM, on, openSheet } from './app.ts';
-import { today } from './core.ts';
+import { diff, today } from './core.ts';
 import { getAge } from './cycles.ts';
 import { fmtNum, getLang, t } from './i18n.ts';
 import { plainQ, someone } from './answers.ts';
@@ -55,7 +55,7 @@ export const chanceSaid = (q: string): boolean => whenSex(q) || cantSaid(q);
 export const nextSaid = (q: string): boolean => nextAsk(flat(q), getLang());
 
 /* ---------- « Mir ist schlecht » : la nausée ---------- */
-const ILL: L = { de: `(?:puh |oh |boah |uff |ich glaube )?(?:mir (?:ist|wird) ${ILLDE}|mir war (?:heute|gestern) ${ILLDE})(?:kotz)?(?:schlecht|ubel)(?: (?:heute|gerade|jetzt|seit (?:heute|gestern|tagen|stunden|(?:\\d{1,2}|zwei|drei) (?:tagen|stunden))|morgen|abend|fruh|den ganzen tag|nach dem essen|(?:von der|durch die) pille|vom ring|(?:von|wegen) meiner periode|und mude))*` };
+const ILL: L = { /* « I think I have OHSS » : le calcul y entendait une détresse (0.155). */ en: '(?:(?:hi|so|ok|hey) )?(?:i (?:think|guess|believe) )?i (?:have|ve got|have got|got|might have|may have|could have)(?: (?:a|an|the|maybe|probably))?(?: (?:bad|mild|slight))? (?:pcos|endo|endometriosis|adenomyosis|fibroids|uti|urinary infection|cystitis|thrush|yeast infection|bv|hpv|cold|flu|ohss|ovarian hyperstimulation(?: syndrome)?)(?: (?:again|today|now))?', de: `(?:puh |oh |boah |uff |ich glaube )?(?:mir (?:ist|wird) ${ILLDE}|mir war (?:heute|gestern) ${ILLDE})(?:kotz)?(?:schlecht|ubel)(?: (?:heute|gerade|jetzt|seit (?:heute|gestern|tagen|stunden|(?:\\d{1,2}|zwei|drei) (?:tagen|stunden))|morgen|abend|fruh|den ganzen tag|nach dem essen|(?:von der|durch die) pille|vom ring|(?:von|wegen) meiner periode|und mude))*` };
 /** « Mir ist schlecht » veut dire « j'ai la nausée », pas « je vais mal » (« mir geht es schlecht », que l'aide lit toujours). */
 export const illSaid = (q: string): boolean => whole(ILL, flat(q));
 
@@ -121,7 +121,11 @@ export const BIGNEED = [new RegExp(`(?<![a-z])(?:${LOWV}|textes?|caracteres?|pol
 export const bigOk = (f: string): boolean => !/(?<![a-z])(?:mal|male|schlecht)(?![a-z])/.test(f.replace(/(?<![a-z])(?:(?:vois|lis|voir|lire|veo|leer|ver|vejo|ler|enxergo|enxergar|vedo|leggo|vedere|leggere) (?:tres |trop |vraiment |muy |muito |molto )?(?:mal|male)|mal a (?:lire|voir)|schlecht (?:lesen|sehen)|(?:sehe|lese) (?:den |die |das )?(?:bildschirm |schrift |text )?(?:sehr )?schlecht)(?![a-z])/g, ' '));
 const SEEW = /(?<![a-z])(?:lire|voir|vois|read|see|leer|ver|veo|ler|vejo|enxerg(?:o|ar)|lesen|sehen?|legg(?:ere|o)|ved(?:ere|o))(?![a-z])/;
 /** Les mêmes boutons que dans Réglages. */
-export const bigCard = (q: string): string => { const see = SEEW.test(flat(q)); return `<section class="card glass say-ans" data-say><h3>${t('Taille du texte')}</h3><p class="muted" style="margin:0">${t('Choisis la taille qui te convient : tout Nacre change aussitôt.')}</p><div class="seg" role="group" aria-label="${t('Taille du texte')}" style="margin-top:12px">${ZOOM.map((z, k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(S.state.settings.textSize || 0) === k}">${fmtNum(Math.round(z * 100))} %</button>`).join('')}</div>${see ? `<p style="margin:12px 0 8px">${t('Ta vue a changé récemment ? Demande un avis médical. Si d\'un coup tu ne vois plus, même d\'un seul œil, appelle le 15 ou le 112.')}</p>${telBtns()}` : ''}<div class="chips" style="margin-top:10px"><button class="link" data-a="every-discreet">${t('Réglages')}</button></div></section>`; };
+/** Enceinte, ou dans les semaines après : une vue trouble ne s'attend pas, comme dans « Signes d'urgence » (0.155). */
+const seeText = (): string => { const p = S.state.profile, T = today(), near = (d: string | null | undefined, n: number) => !!d && d <= T && diff(d, T) <= n; return p.mode === 'pregnancy' || near(p.birth, 84) || near(S.a?.lossAt, 42)
+  ? t('Ta vue a changé récemment ? Pendant une grossesse, ou les semaines après, une vue trouble, des éclairs, la vue perdue d\'un coup, même d\'un seul œil, ou un œil qui fait soudain très mal : appelle le 15 ou le 112 sans attendre.')
+  : t('Ta vue a changé récemment ? Demande un avis médical, le jour même si tu vois flou ou double, des éclairs, des taches nouvelles ou une ombre. Si d\'un coup tu ne vois plus, même d\'un seul œil, ou si un œil fait soudain très mal, appelle le 15 ou le 112.'); };
+export const bigCard = (q: string): string => { const see = SEEW.test(flat(q)); return `<section class="card glass say-ans" data-say><h3>${t('Taille du texte')}</h3><p class="muted" style="margin:0">${t('Choisis la taille qui te convient : tout Nacre change aussitôt.')}</p><div class="seg" role="group" aria-label="${t('Taille du texte')}" style="margin-top:12px">${ZOOM.map((z, k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(S.state.settings.textSize || 0) === k}">${fmtNum(Math.round(z * 100))} %</button>`).join('')}</div>${see ? `<p style="margin:12px 0 8px">${seeText()}</p>${telBtns()}` : ''}<div class="chips" style="margin-top:10px"><button class="link" data-a="every-discreet">${t('Réglages')}</button></div></section>`; };
 
 /* ---------- « Usei 8 absorventes hoje » : le compteur ---------- */
 const PADN = /(?<![a-z\d])(?:\d{1,2}|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|two|three|four|five|six|seven|eight|nine|ten|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|dois|duas|quatro|sete|oito|nove|dez|zwei|drei|vier|funf|sechs|sieben|acht|neun|zehn|due|tre|quattro|cinque|sei|sette|otto|dieci) (?:serviettes|protections|tampons|pads|compresas|toallas|tampones|absorventes|binden|assorbenti|tamponi)(?![a-z])/;

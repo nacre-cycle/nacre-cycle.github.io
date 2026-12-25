@@ -1,4 +1,5 @@
 // Les mots de l'humeur avant les règles (0.152) : attendre ses règles, aller mal avant, « mal au moral », un antidépresseur. Des mots écrits d'avance, rien d'autre.
+import { drugOff } from './drugper.ts';
 import { plainQ, someone } from './answers.ts';
 import { getLang } from './i18n.ts';
 import type { Said } from './say.ts';
@@ -66,7 +67,7 @@ const PAIR = new RegExp(`^(?:${MOODDRUG} (?:et|and|y|e|und) (?:(?:mes|les|le|my|
 /** Un jour dit : « aujourd'hui ça va mieux, quand j'ai mes règles… » peut parler de règles à noter. */
 const DATED = W('aujourd hui|hier|ce matin|cette nuit|yesterday|today|this morning|last night|ayer|hoy|esta manana|ontem|hoje|gestern|heute|ieri|oggi|stamattina');
 /** On parle des règles sans dire qu'elles sont là. `f` : le morceau lu, `whole` : toute la phrase. */
-export const notHere = (f: string, whole: string): boolean => waits(f) || (relief(f) && !DATED.test(whole)) || PAIR.test(whole.trim());
+export const notHere = (f: string, whole: string): boolean => waits(f) || (relief(f) && !DATED.test(whole)) || PAIR.test(whole.trim()) || drugOff(whole, DRUGW, PERIODW);
 /** « Je prends un antidépresseur », et rien d'autre. « Je prends tous mes antidépresseurs » se lit en entier. */
 const DAYLY = '(?: (?:tous les|chaque|every|todos los|todas las|cada|todos os|todo|jeden|ogni) (?:jours?|matins?|soirs?|day|morning|evening|dias?|mananas|noches|dia|tag|morgen|abend|giorno|mattina|sera))?';
 export const TAKES: L = {
@@ -125,7 +126,7 @@ export const badSaid = (q: string): boolean => !/[?¿]/.test(q) && wholeOf(q, IL
 /** Le trouble dysphorique prémenstruel nommé. La dysphorie de genre n'en est pas une. */
 export const pmddSaid = (q: string): boolean => W('tdpm|pmdd|pmds|(?:trouble|trastorno|transtorno|disturbo) d[iy]s(?:ph|f)ori\\w*|dysphorische storung|premenstrual dysphori\\w*|d[iy]s(?:ph|f)ori\\w* (?:pre ?menstru\\w*|pramenstru\\w*)|pramenstruelle dysphori\\w*').test(plainQ(q)) && !W('genre|gender|genero|geschlecht\\w*|genere').test(plainQ(q));
 /** « Est-ce que les antidépresseurs changent les règles ? » */
-export const drugSaid = (q: string): boolean => { const f = plainQ(q); return PAIR.test(f.trim()) || (/[?¿]/.test(q) && DRUGW.test(f) && PERIODW.test(f) && only(f.replace(DRUGW, ' ').replace(/ +/g, ' '), DRUGQ)); };
+export const drugSaid = (q: string): boolean => { const f = plainQ(q); return PAIR.test(f.trim()) || drugOff(f, DRUGW, PERIODW) || (/[?¿]/.test(q) && DRUGW.test(f) && PERIODW.test(f) && only(f.replace(DRUGW, ' ').replace(/ +/g, ' '), DRUGQ)); };
 
 const WHENQ: L = {
   fr: '(?:quand|a quel moment|quel jour) (?:est ce que )?(?:je vais|vais je|je risque d) ?(?:aller|etre|me sentir) (?:le plus |super |tres )?(?:mal|pas bien|moins bien)(?: ce mois ci| avant mes regles)?|quand (?:arrivent|commencent|vont arriver|vont commencer|sont) mes (?:prochains )?(?:jours difficiles|mauvais jours)',

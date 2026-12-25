@@ -1,5 +1,6 @@
 // Fonctions ajoutées après l'étude des autres apps (2026-12-19), toutes sur l'appareil, sans serveur :
 // rappels de contraception, habitudes de symptômes, bilan de l'année, outils de grossesse, fiches santé.
+import { noWomb } from './womb.ts';
 import { pearl, pearlTop, soft } from './glyphs.ts';
 import { binomTail } from './stat.ts';
 import { NOAINS } from './library.ts';
@@ -30,7 +31,7 @@ export const byUsage = (list: string[], u: Record<string, number>) => list.map((
 /** Les jours des 21 prochains où un geste ou une date de contraception mérite une notification (mêmes règles que les cartes ci-dessous). */
 export function contraDates(s: State, a: Analysis): string[] {
   const p = s.profile, T = today(), out: string[] = [];
-  if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return out;
+  if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest || noWomb(p)) return out;
   const rp = p.contra === 'ring' || p.contra === 'patch';
   for (let i = 0; i < 21; i++) {
     const d = addDays(T, i);
@@ -81,7 +82,7 @@ sheetView('injprev', () => { const h = injHole(S.state.profile, today()); if (!h
 on('ip-save', () => { const v = (document.getElementById('ip-d') as HTMLInputElement | null)?.value || '', h = injHole(S.state.profile, today()); if (!h) return; const [a, b] = h; if (!(v > a.d && v < b.d)) return toast(t('Choisis une date entre les deux injections.')); const snap = JSON.stringify(S.state); commit((s) => { s.profile.injs = [...injList(s.profile).slice(0, s.profile.contraDate ? -1 : undefined), { d: v, w: a.w }].sort((x, y) => (x.d < y.d ? -1 : 1)).slice(-8); }); for (const sh of S.sheets as any[]) delete sh.inj; /* la fiche Contraception, dessous, repart de la liste complétée */ if (!injHole(S.state.profile, today())) closeSheet(); /* sinon, le trou suivant s'affiche */ offerUndo(snap, t('C\'est noté.')); });
 const card = (title: string, text: string) => `<section class="card glass alert info"><b>${title}</b><p class="small" style="margin:4px 0 0">${text}</p></section>`;
 export function contraReminders(s: State, a: Analysis): string {
-  if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest) return ''; // enceinte : aucun rappel de contraception
+  if (!s.settings.remind.contra || a.kind === 'pregnancy' || a.ptest || noWomb(s.profile)) return ''; // enceinte : aucun rappel de contraception
   const p = s.profile, T = today();
   let out = '';
   // Posé en retard : la protection revient au bout de 7 jours. La consigne reste jusque-là.

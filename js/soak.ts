@@ -1,5 +1,5 @@
 // Score de flux (0.148) : le calcul, sans écran (js/flow.ts le montre). Quand prévenir, les journées perdues à cause du sang, et les selles noires et collantes (« Dis-le »).
-import { diff } from './core.ts';
+import { addDays, diff } from './core.ts';
 import type { Alert } from './alerts.ts';
 import type { Analysis, Period } from './cycles.ts';
 import type { Day, State } from './model.ts';
@@ -16,12 +16,14 @@ export function periodScore(s: State, p: Period): number | null {
 /** Six protections trempées, ou trois gros caillots, le même jour : la phrase sur l'urgence s'ajoute (seuils choisis par Nacre, volontairement bas : la phrase, elle, pose la condition). */
 export const soaked = (d: Day): boolean => (d.pbac?.ph || 0) + (d.pbac?.th || 0) >= 6 || (d.pbac?.cl || 0) >= 3;
 const AGAIN = 170; // environ six cycles sans le redire
+/** La clé notée parle-t-elle de ces règles-ci ? Oui aussi quand un jour a été ajouté avant le début, ou retiré (0.155). */
+const same = (key: string, p: Period): boolean => { const k = String(key).slice(0, 10); return k >= addDays(p.start, -6) && k <= p.end; };
 /** 100 points ou plus, même si le flux n'est pas noté « Très abondant ». Pas à chaque cycle, et plus doux si c'est déjà connu. */
 export function scoreAlert(s: State, a: Analysis): Alert | null {
   const p = a.periods[a.periods.length - 1]; if (!p || diff(p.end, a.today) > 40) return null;
   const n = periodScore(s, p); if (n === null || n < 100) return null;
-  if (s.alerts.log.some((l) => l.id === 'A5' && !l.key.startsWith(p.start) && l.at <= a.today && diff(l.at, a.today) < AGAIN)) return null;
-  const known = Array.isArray(s.settings.health) && s.settings.health.some((k) => ['fibroid', 'adeno', 'anemia', 'bleed'].includes(k)), base = { id: 'A5', key: p.start + '#', link: 'heavy' as const, p: { n } };
+  if (s.alerts.log.some((l) => l.id === 'A5' && !same(l.key, p) && l.at <= a.today && diff(l.at, a.today) < AGAIN)) return null;
+  const known = Array.isArray(s.settings.health) && s.settings.health.some((k) => ['fibroid', 'adeno', 'anemia', 'bleed'].includes(k)), key = [s.alerts.dismissed.A5, ...s.alerts.log.filter((l) => l.id === 'A5').map((l) => l.key)].find((k) => !!k && k.endsWith('#') && same(k, p)) || p.start + '#' /* la même alerte garde sa clé : fermée, elle le reste */, base = { id: 'A5', key, link: 'heavy' as const, p: { n } };
   return known ? { ...base, title: 'Score de flux élevé', text: '{n} points comptés pendant ces règles : garde ce chiffre pour ton prochain rendez-vous, il aide à juger ton traitement. Si la fatigue augmente ou si tu as vite le souffle court, avance ce rendez-vous.' }
     : { ...base, title: 'Score de flux élevé', text: 'Tu as compté {n} points pendant ces règles. À partir de 100, on parle souvent de règles abondantes : parles-en en consultation, il existe des solutions.' };
 }
@@ -39,7 +41,11 @@ const ATE = '(?:avalee?s?|mange|croque|gobe|bu|ingere|suce|swallowed|ate|eaten|g
 const RUN = '(?: (?!(?:j|je|i|ich|ho|yo|eu)(?![a-z]))[a-z0-9]+){0,7}? ', FOODY = /(?<![a-z])(?:lentilles?|epinards?|boudin|viande|foie|cereales?|riches? en|aliments?|lentils?|spinach|meat|liver|cereals?|rich in|foods?|lentejas?|espinacas?|carne|ric[oa]s? en|alimentos?|lentilha|espinafre|feijao|ric[oa]s? em|linsen|spinat|fleisch|reich an|lenticchie|spinaci|ricc[oa] di|aliment[oi])(?![a-z])/;
 const KIDATE = new RegExp(`(?<![a-z])${KID}${RUN}${NO}${ATE}`), KIDTOOK = new RegExp(`(?<![a-z])${KID}${RUN}${NO}${TOOK}`), IRONT = new RegExp(`(?<![a-z])${IRONW}`), MYIRON = new RegExp(`(?<![a-z])${MINE}(?: [a-z]+){0,2} ${IRONW}`);
 /** « Mon fils a avalé mes comprimés de fer. » Son propre fer, pris comme prévu, n'en est pas ; des lentilles non plus. */
-export const childIron = (f: string): boolean => IRONT.test(f) && !FOODY.test(f) && (KIDATE.test(f) || (KIDTOOK.test(f) && MYIRON.test(f)));
+/** « Il a avalé mon fer », « elle a mangé mes comprimés de fer » : sans mot d'enfant, mais mon fer (ou le fer) avalé par une autre personne. Un adulte nommé, un animal, « son fer » : non. */
+const HE = '(?:il|elle|he|she|el|ella|ele|ela|lui|lei)', THENW = '(?: (?:a|aurait|avait|m|nous|has|had|have|s|just|already|accidentally|deja|peut|etre|tout|maybe|might|may|se|me|nos|ha|habra|habia|ya|ja|tinha|si|e|mi|ci|gia|appena|forse|quizas|talvez|acho|que)){0,4} ', THEIRS = '(?:mes|mon|ma|my|mis|mi|meus|meu|minhas?|miei|mie|mio|mia|les?|la|l|the|los|las|el|os|as|o|il|lo|i|gli|all)', IRON2 = `(?: [a-z0-9]+){0,4}? ${THEIRS}(?: [a-z]+){0,3}? ${IRONW}(?! (?:rich|board|man)(?![a-z]))`;
+const HEATE = new RegExp(`(?<![a-z])(?:${HE}${THENW}${NO}${ATE}|(?<!(?:no|nao|yo|eu) )(?:se (?:ha )?(?:trago|tragado|comio|comido|bebio|bebido)|engoliu|comeu|bebeu)(?![a-z])|(?<!(?:non|mi) )ha (?:gia |appena )?(?:ingoiat[oa]|mangiat[oa]|bevuto)(?![a-z])|(?:vient (?:juste |tout juste )?d (?:avaler|manger|croquer|gober)|acaba de (?:tragar|comer|beber)(?:se)?|acabou de (?:engolir|comer|beber))(?![a-z]))${IRON2}|(?<![a-z])(?:er|sie|es) (?:hat|hatte)(?: [a-z]+){0,3}? (?:meine?[nrs]?|das|die|den)(?: (?!nicht|nie|fast)[a-z]+){0,2}? ${IRONW}(?: (?!nicht|nie|fast|kein)[a-z]+){0,3}? (?:geschluckt|verschluckt|gegessen|getrunken|runtergeschluckt)(?![a-z])`);
+const GROWN = /(?<![a-z])(?:maris?|femme|epou[sx]e?|copains?|copines?|mec|conjointe?|compagnon|compagne|pere|papa|mere|maman|mamie|papi|grand|collegue|medecin|patiente?|chien(?:ne)?|chat(?:te|on)?|lapin|husband|wife|boyfriend|girlfriend|partner|dad|mom|mum|father|mother|grandma|grandpa|doctor|patient|dog|puppy|cat|kitten|marido|mujer|espos[oa]|novi[oa]|pareja|padre|madre|abuel[oa]|medic[oa]|paciente|perr[oa]|gat[oa]|mulher|namorad[oa]|parceir[oa]|companheir[oa]|pai|mae|avo|cachorr[oa]|mann|frau|freund(?:in)?|partnerin|vater|mutter|oma|opa|arzt|arztin|hund|katze|marito|moglie|ragazz[oa]|compagn[oa]|nonn[oa]|cane|gatt[oa])(?![a-z])/;
+export const childIron = (f: string): boolean => IRONT.test(f) && !FOODY.test(f) && (KIDATE.test(f) || (HEATE.test(f) && !GROWN.test(f)) || (KIDTOOK.test(f) && MYIRON.test(f)));
 const DOWN = new RegExp(`${NO}(?:pris|prise|avalee?s?|gobe|swallowed|took|taken|tome|tomado|trague|tragado|tomei|tomado|engoli|genommen|geschluckt|preso|presa|ingoiato)(?![a-z])`), TOO = '(?:trop|too (?:much|many)|demasiad[oa]s?|demais|muit[oa]s|zu viele?|zuviele?|tropp[oiea]|(?:toute|entiere) (?:la |ma |une )?boite|boite entiere|whole (?:box|bottle|pack|packet)|caja entera|toda la caja|caixa inteira|ganze (?:packung|schachtel)|tutta la scatola|scatola intera)(?![a-z])', TOOIRON = new RegExp(`(?<![a-z])(?:${TOO}(?: [a-z]+){0,3} ${IRONW}|${IRONW}(?: [a-z]+)? ${TOO})`);
 /** « J'ai pris trop de fer » : la carte des médicaments en trop. « J'ai trop de fer dans le sang » n'en est pas. */
 export const ironOver = (f: string): boolean => IRONT.test(f) && !FOODY.test(f) && TOOIRON.test(f) && DOWN.test(f);

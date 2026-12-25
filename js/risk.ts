@@ -1,4 +1,5 @@
 // Un rapport non protégé noté : quoi en faire, et quand un test est fiable (0.118). La même règle pour l'accueil, « Dis-le » et les prévisions.
+import { noWomb } from './womb.ts';
 import { addDays, diff } from './core.ts';
 import { injCover } from './when.ts';
 import { getAge, varies, type Analysis } from './cycles.ts';
@@ -6,7 +7,7 @@ import type { State } from './model.ts';
 
 /** Une grossesse est-elle possible aujourd'hui dans l'app ? Pas enceinte, pas en projet bébé, pas après la ménopause. */
 const open = (s: State, a: Analysis): boolean => {
-  const p = s.profile; if (['conception', 'pregnancy'].includes(p.mode) || a.kind === 'pregnancy' || a.ptest) return false;
+  const p = s.profile; if (noWomb(p) || ['conception', 'pregnancy'].includes(p.mode) || a.kind === 'pregnancy' || a.ptest) return false;
   const y = getAge(s, a.today) ?? 0, gone = a.lastStart || a.drySince ? diff([a.lastStart || '', a.drySince || ''].sort()[1], a.today) >= 365 : y >= 55;
   return !(gone && !a.dry && y >= 45 && !p.birth);
 };

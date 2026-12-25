@@ -6,7 +6,7 @@ import type { Contra, Flow, Mode } from './model.ts';
 export const flowLabel = (f: Flow) => ({ spotting: t('Traces de sang'), light: t('Léger'), medium: t('Moyen|flux'), heavy: t('Abondant'), xheavy: t('Très abondant') })[f];
 export const painLabel = (n: number) => [t('Aucune|douleur'), t('Légère'), t('Moyenne|douleur'), t('Forte')][n] ?? '';
 export const symLabel = (k: string) => ({
-  cramps: t('Crampes'), headache: t('Maux de tête'), bloating: t('Ballonnements'), breasts: S.state?.profile.mode === 'hormone' ? t('Poitrine sensible') : t('Seins sensibles'), acne: t('Acné'),
+  cramps: t('Crampes'), headache: t('Maux de tête'), bloating: t('Ballonnements'), breasts: S.state?.profile.mode === 'hormone' && !S.state.profile.noWomb ? t('Poitrine sensible') : t('Seins sensibles'), acne: t('Acné'),
   fatigue: t('Fatigue'), digestive: t('Troubles digestifs'), cravings: t('Envies'), backache: t('Mal de dos'), nausea: t('Nausées'),
   fever: t('Fièvre'), hotflash: t('Bouffées de chaleur'), constipation: t('Constipation'), diarrhea: t('Diarrhée'), dizziness: t('Vertiges'), oilyskin: t('Peau grasse'), hairloss: t('Chute de cheveux'), appetite: t('Plus d\'appétit'), migraine: t('Migraine'), spotting_pain: t('Douleur à l\'ovulation'), insomnia: t('Insomnie'), hair: t('Pilosité'), dryness: t('Sécheresse intime'), joints: t('Douleurs articulaires'),
   pelvic: t('Pesanteur dans le bas-ventre'), neck: t('Nuque raide'), muscles: t('Courbatures'), legs: t('Jambes lourdes'), vomit: t('Vomissements'), gas: t('Gaz'), heartburn: t('Brûlures d\'estomac'), noappetite: t('Moins d\'appétit'),
@@ -28,7 +28,8 @@ export const contraLabel = (c: Contra) => ({
   injection: t('Injection'), ring: t('Anneau vaginal'), patch: t('Patch'), other_h: t('Autre, hormonale'), other_nh: t('Autre, non hormonale'),
 })[c];
 export const regimenLabel = (r?: string) => (r === '24_4' ? t('24 jours + 4 jours de pause') : r === 'cont' ? t('En continu, sans pause') : t('21 jours + 7 jours de pause'));
-export const modeLabel = (m: Mode) => ({
+export const modeLabel = (m: Mode | 'nowomb') => ({
+  nowomb: t('Je n\'ai plus d\'utérus'),
   standard: t('Suivre mon cycle'), conception: t('Je souhaite une grossesse'), pregnancy: t('Je suis enceinte'),
   postpartum: t('J\'ai accouché récemment'), perimenopause: t('Périménopause'), hormone: t('Testostérone ou transition'),
 })[m];

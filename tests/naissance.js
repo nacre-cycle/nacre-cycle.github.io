@@ -43,7 +43,7 @@ const SEIN = {
   de: [['meine Brust ist rot und heiß', 'ich habe einen Milchstau', 'Brustentzündung', 'meine linke Brust tut weh und ich habe Fieber', 'meine Brustwarzen sind wund'], ['Schmerzen in der Brust', 'Brustschmerzen', 'meine Schwester hat eine Brustentzündung', 'ich habe keine Brustentzündung', 'mir tut beim Stillen der Rücken weh']],
   it: [['il mio seno è rosso e caldo', 'ho la mastite', 'ho un ingorgo', 'mi fa male il seno e ho la febbre', 'ho i capezzoli doloranti'], ['dolore al petto', 'mi fa male il petto', 'mia sorella ha la mastite', 'non ho la mastite', 'mi fa male la schiena quando allatto']],
 };
-const LATCH = 'Si tu allaites, continue si tu peux : cela aide à vider le sein. Une douleur à chaque tétée vient souvent d\'une mauvaise prise du sein, et une sage-femme peut t\'aider.';
+const LATCH = 'Si tu allaites, continue si tu peux, quand ton bébé le demande. Une douleur à chaque tétée vient souvent d\'une mauvaise prise du sein, et une sage-femme peut t\'aider.';
 for (const [l, [yes, no]] of Object.entries(SEIN)) {
   await go(l); const H = t('Un sein rouge, chaud ou douloureux'); start(12, MILK, {}, {}, l);
   for (const q of yes) { const h = raw(q); ok(strip(h).includes(H) && /data-page="breastfeeding"/.test(h) && /href="tel:/.test(h) && !(/data-page="breastpain"/.test(h) && !/pecho|Brust tut/.test(q)), `${l} : ${q} → ${strip(h).slice(0, 200)}`); }

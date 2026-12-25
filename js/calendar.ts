@@ -1,4 +1,6 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
+import { cut } from './coupe.ts';
+import { afterWomb, noWomb } from './womb.ts';
 import { readOut, tell } from './live.ts';
 import { scoreLine } from './flow.ts';
 import { isPlus, plusBadge } from './plus.ts';
@@ -25,6 +27,7 @@ import { fmtLong } from './i18n.ts';
 import { isEmptyDay, shownMood, symsOf, type Day } from './model.ts';
 import { screen } from './today.ts';
 import { tempOff } from './tempera.ts';
+import { notYet } from './never.ts';
 
 const inWin = (d: string, w: { from: string; to: string } | null) => !!w && d >= w.from && d <= w.to;
 
@@ -104,11 +107,11 @@ screen('calendar', () => {
     ${S.calEdit || layers.length < 2 ? '' : `<div class="chips scrollx cal-lay" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-lay" data-v="" aria-pressed="${!layer}">${t('Tout')}</button>${layers.map(([k, l]) => `<button class="chip sm" data-a="cal-lay" data-v="${esc(k)}" aria-pressed="${k === layer}">${k[1] === ':' ? pearl(k.slice(2), 22) : k === 'moods' ? pearl('happy', 22) : ''}${esc(l)}</button>`).join('')}</div>`}
     ${!S.calEdit && layer === 'moods' ? moodCount(m) : ''}
     ${S.calEdit ? '' : dayPeek(sel)}
-    ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${t('Modifier mes règles')}</button>`}
+    ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${noWomb(S.state.profile) ? t('Modifier mes saignements') : t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
-      <span><i class="sw bleed"></i>${noCyc(S.state, a) || a.kind === 'postpartum' ? t('Saignement noté') : t('Règles notées')}</span>${a.kind === 'pregnancy' ? '' : `<span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>`}
+      <span><i class="sw bleed"></i>${noCyc(S.state, a) || a.kind === 'postpartum' || noWomb(S.state.profile) ? t('Saignement noté') : t('Règles notées')}</span>${a.kind === 'pregnancy' || noWomb(S.state.profile) ? '' : `<span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>`}
       <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
-      ${S.state.settings.fertile && a.kind !== 'pregnancy' ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
+      ${S.state.settings.fertile && a.kind !== 'pregnancy' && !noWomb(S.state.profile) ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
   </section>
   ${info.length ? `<section class="card glass small" style="display:grid;gap:10px;color:var(--ink2)">${info.join('')}</section>` : ''}
@@ -176,7 +179,7 @@ function dayPeek(d: string): string {
   const cls = dayClasses(d);
   const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
   const status: string[] = [];
-  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : inLoss(s, a, d) || (noCyc(s, a) && d >= noCycSince(s.profile)) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : inLoss(s, a, d) || afterWomb(s.profile, d) || (noCyc(s, a) && d >= noCycSince(s.profile)) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);
@@ -270,8 +273,9 @@ screen('history', () => {
     const bpDays = Object.keys(s.days).filter((d) => s.days[d].bp?.length).sort().reverse().slice(0, 4), bpRows = bpDays.map((d) => { const b = s.days[d].bp!, x = b[b.length - 1]; return `<button class="li" data-a="open" data-sheet="bp"><span class="lt"><b>${x.s}/${x.d}</b><small>${fmtShort(d)}</small></span>${icon('chev', 18, 'chev')}</button>`; }).join('');
     return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Les cycles sont en pause')}</h3><p class="muted">${t('Ils réapparaîtront ici quand tes règles reviendront. En attendant, retrouve ce que tu notes.')}</p></section>${bpRows ? `<p class="section-title" role="heading" aria-level="2">${t('Ma tension')}</p><section class="list glass">${bpRows}</section>` : ''}${histTools(s, a)}`;
   }
+  if (noWomb(s.profile) && !a.periods.length) return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Tes notes restent ici')}</h3><p class="muted">${t('Pas de cycle à calculer dans ta situation. Retrouve ce que tu notes.')}</p></section>${histTools(s, a)}`;
   if (nc ? !Object.values(s.days).some((d) => d.flow) : !a.periods.length) {
-    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles.')}</p><button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>${!s.demo && !Object.keys(s.days).length ? `<div class="center"><button class="link" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button></div>` : ''}</section>${Object.keys(s.days).length ? histTools(s, a) : ''}`;
+    return `<header class="top"><h1>${t('Historique')}</h1></header><section class="card glass"><h3>${t('Pas encore d\'historique')}</h3><p class="muted">${t('Tes cycles apparaîtront ici dès que tu auras noté tes règles.')}</p>${notYet() ? '' : `<button class="btn soft" data-a="open" data-sheet="pastp">${t('Ajouter des règles passées')}</button>`}${!s.demo && !Object.keys(s.days).length ? `<div class="center"><button class="link" data-a="demo-on">${t('Essayer avec des données de démonstration')}</button></div>` : ''}</section>${Object.keys(s.days).length ? histTools(s, a) : ''}`;
   }
   const maxL = Math.max(40, ...cs.map((c) => c.length));
   const hPct = (L: number) => Math.max(12, ((L - 10) / (maxL - 10)) * 100);
@@ -353,7 +357,7 @@ function histTools(s: typeof S.state, a: typeof S.a): string {
   const n = consultFlags(s, a).length, preg = s.profile.mode === 'pregnancy', cyc = a.periods.length > 0 && !preg, old = noCyc(s, a) ? natural(s, a).length >= 2 : cyc;
   return tools(t('Regarder de plus près'), [
     ...(s.profile.mode === 'perimenopause' ? [tool('perilog', 'temp', 'red', t('Ma périménopause'))] : []),
-    tool('painlog', 'pulse', 'rose', t('Ma douleur')), ...(cyc ? [tool('pms', 'moon', 'lilac', t('Avant mes règles'))] : []), tool('symstats', 'search', 'peach', t('Analyse par symptôme')), tool('trends', 'sun', 'gold', t('Courbes')),
+    tool('painlog', 'pulse', 'rose', t('Ma douleur')), ...(cyc ? [tool('pms', 'moon', 'lilac', cut(t('Avant mes règles')))] : []), tool('symstats', 'search', 'peach', t('Analyse par symptôme')), tool('trends', 'sun', 'gold', t('Courbes')),
     ...(cyc && old ? [tool('compare', 'history', 'lilac', t('Comparer mes cycles'))] : []), ...(cyc && !noCyc(s, a) ? [tool('review', 'spark', 'mint', t('Bilan du cycle'), '', true)] : []), tool('links', 'heart', 'red', t('Ce qui va avec quoi'), '', true),
   ]) + tools(t('Pour ma consultation'), [
     tool('consult', 'info', n ? 'red' : 'mint', t('Quand consulter ?'), n ? tn(n, '{n} point à signaler', '{n} points à signaler') : t('Rien à signaler')), tool('report', 'print', 'blue', t('Rapport'), t('À montrer ou en PDF')),

@@ -10,6 +10,7 @@ import { openImport } from './importfile.ts';
 import { normalize, isEmptyDay, cleanDays, type Day, type Flow, type State } from './model.ts';
 import * as store from './store.ts';
 import { csvText } from './csv.ts';
+import { doneText, freeOf, fuse, phoneOnly, twin } from './fusion.ts';
 
 /** Propose le fichier : partage natif du téléphone si possible, sinon téléchargement. Dit lequel des deux a eu lieu ; faux si la personne a renoncé. */
 async function deliver(name: string, content: string, type: string): Promise<'shared' | 'saved' | false> {
@@ -68,7 +69,7 @@ on('ex-go', async () => {
   const content = await sealFile(JSON.stringify({ ...S.state, decoyOn: undefined, settings: { ...S.state.settings, lastExport: Date.now() } }), pw);
   const name = `${S.state.settings.discreet ? 'carnet' : 'nacre'}-${today()}.nacre`;
   const how = await deliver(name, content, 'application/octet-stream');
-  if (!how) return;
+  if (!how || S.locked || !S.state) return; // verrouillée pendant le partage : le fichier est parti, l'état n'est plus là
   commit((s) => { s.settings.lastExport = Date.now(); });
   if (how === 'saved') { if (!S.locked) { if (S.sheets.length) replaceSheet({ type: 'exportdone', name }); else openSheet({ type: 'exportdone', name }); } return; }
   closeSheet();
@@ -139,7 +140,7 @@ sheetView('import', (sh) => {
     const n = Object.keys(st.days).length;
     return `<h2>${t('Sauvegarde ouverte')}</h2><p class="muted">${tn(n, '{n} jour noté', '{n} jours notés')}${n ? ' · ' + t('du {a} au {b}', { a: fmtShort(Object.keys(st.days).sort()[0]), b: fmtShort(Object.keys(st.days).sort().pop()!) }) : ''}</p>
     <button class="choice glass" data-a="im-restore" data-v="replace"><span class="grow">${t('Remplacer')}<small>${t('Nouveau téléphone : tout reprendre depuis la sauvegarde (réglages compris).') + ' ' + t('Ton code n\'est pas dans la sauvegarde : choisis-en un ensuite.')}</small></span></button>
-    <button class="choice glass" data-a="im-restore" data-v="merge"><span class="grow">${t('Fusionner')}<small>${t('Ajouter les jours de la sauvegarde à ceux de ce téléphone. En cas de doublon, la saisie la plus récente gagne.')}</small></span></button>`;
+    <button class="choice glass" data-a="im-restore" data-v="merge"><span class="grow">${t('Fusionner')}<small>${t('Ajouter la sauvegarde à ce qui est déjà sur ce téléphone, sans rien effacer. Si les deux ne disent pas la même chose, la réponse de ce téléphone est gardée.')}</small></span></button>`;
   }
   if (sh.step === 'other') {
     const r: ImportResult = sh.result;
@@ -214,26 +215,26 @@ on('im-restore', (el) => {
     const ask = t('Remplacer toutes les données de ce téléphone par celles de la sauvegarde ?') + (lost ? '\n\n' + tn(lost, '{n} jour noté sur ce téléphone n\'est pas dans la sauvegarde : il sera effacé.', '{n} jours notés sur ce téléphone ne sont pas dans la sauvegarde : ils seront effacés.') : '');
     if (!confirm(ask)) return;
     const keepLang = S.state.settings.lang;
-    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, obPending: undefined, obDraft: undefined, settings: { ...st.settings, lang: st.settings.lang || keepLang } };
+    S.state = { ...st, decoyOn: S.state.decoyOn, onboarded: true, obPending: undefined, obDraft: undefined, settings: { ...st.settings, lang: st.settings.lang || keepLang, ...phoneOnly(S.state) } };
   } else {
     commit((s) => {
       dropDemo(s);
       // Première ouverture : la sauvegarde contient déjà les réponses (situation, contraception, âge, santé). Sans elles, une personne enceinte serait suivie comme si elle ne l'était pas.
-      if (s.obPending) { s.profile = JSON.parse(JSON.stringify(st.profile)); s.settings = { ...JSON.parse(JSON.stringify(st.settings)), lang: st.settings.lang || s.settings.lang }; }
+      if (s.obPending) { s.profile = JSON.parse(JSON.stringify(st.profile)); s.settings = { ...JSON.parse(JSON.stringify(st.settings)), lang: st.settings.lang || s.settings.lang, ...phoneOnly(s) }; }
       delete s.obDraft;
       delete s.obPending;
-      s.days = mergeDays(s.days, st.days);
-      s.cycles.excluded = [...new Set([...s.cycles.excluded, ...st.cycles.excluded])];
-      s.cycles.kept = [...new Set([...(s.cycles.kept || []), ...(st.cycles.kept || [])])];
+      fuse(s, st);
+      s.cycles.excluded = [...new Set([...s.cycles.excluded, ...freeOf(st.cycles.excluded, s.cycles.kept)])];
+      s.cycles.kept = [...new Set([...(s.cycles.kept || []), ...freeOf(st.cycles.kept || [], s.cycles.excluded)])];
       // Les listes auxquelles les jours font référence viennent avec eux ; ce qui existe déjà ici n'est pas touché.
       const here = s.settings as any, there = st.settings as any;
-      for (const k of ['treat', 'myRem', 'visits', 'moments']) if (there[k]?.length) here[k] = [...(here[k] || []), ...there[k].filter((x: any) => !(here[k] || []).some((y: any) => y.id === x.id || (k === 'treat' && y.name === x.name && y.from === x.from)))];
+      for (const k of ['treat', 'myRem', 'visits', 'moments']) if (there[k]?.length) here[k] = [...(here[k] || []), ...there[k].filter((x: any) => !(here[k] || []).some((y: any) => y.id === x.id || (k === 'treat' && twin(y, x))))];
       for (const k of ['customSym', 'customMood', 'tags']) if (there[k]?.length) here[k] = [...new Set([...(here[k] || []), ...there[k]])];
     });
   }
   store.save(S.state);
   closeAll();
-  offerUndo(snap, t('Données restaurées.'));
+  offerUndo(snap, doneText(JSON.parse(snap), st, el.dataset.v !== 'replace'));
 });
 /** Jour/mois ambigu : on lit le fichier dans l'autre ordre. */
 on('im-order', (el) => {

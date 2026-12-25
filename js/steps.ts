@@ -61,13 +61,14 @@ onInput('ls-date', (el) => { const v = (el as HTMLInputElement).value; if (isIso
 on('ls-go', (el) => replaceSheet({ type: 'loss', i: Number(el.dataset.v) }));
 
 /* ---------- Mes premières règles ---------- */
+import { notYet, talkTab } from './never.ts';
 interface First { ok: [string, string][]; talk: [string, string, string][]; words: [string, string][]; say: Msg[]; how: [string, string][] }
 export const first = (): First | null => content()?.first || null;
 /** Proposé d'office avant 15 ans ; ensuite, toujours trouvable par la recherche. */
 export const young = () => { const y = getAge(S.state, today()), p = S.state.profile; return y !== null && y < 16 && p.mode === 'standard' && !p.birth && !p.loss && !S.a?.lossAt && !S.a?.ptest; };
 export function firstCard(): string {
   const seen = S.state.settings.read || [];
-  return first() && young() && !seen.includes('_first') ? `<button class="card glass selfcare" data-a="open" data-sheet="first"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes premières règles')}</b><small>${t('Ce qui est normal, quoi faire, quoi dire')}</small></span>${icon('chev', 18, 'chev')}</button>` : '';
+  return first() && young() && !seen.includes('_first') ? `<button class="card glass selfcare" data-a="open" data-sheet="first"${notYet() ? talkTab() : ''}><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Mes premières règles')}</b><small>${t('Ce qui est normal, quoi faire, quoi dire')}</small></span>${icon('chev', 18, 'chev')}</button>` : '';
 }
 // Ouverte une fois, d'où que ce soit : la carte de l'accueil a fait son travail.
 onRender(() => { if (S.sheets[S.sheets.length - 1]?.type === 'first' && !S.locked && !(S.state.settings.read || []).includes('_first')) { S.state.settings.read = [...(S.state.settings.read || []), '_first']; store.save(S.state); } });

@@ -6,7 +6,7 @@ import { S, on, sheetView, commit, render } from './app.ts';
 import { addDays, esc, today } from './core.ts';
 import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
-import { t, tn, fmtDM, fmtDMs, fmtLong, fmtMYs, fmtShort, colon } from './i18n.ts';
+import { getLang, t, tn, fmtDM, fmtDMs, fmtLong, fmtMYs, fmtShort, colon } from './i18n.ts';
 import { areaLabel, contraLabel, medLabel, painLabel } from './labels.ts';
 import { methodSpans } from './when.ts';
 import { conds } from './health.ts';
@@ -126,7 +126,7 @@ export function painSigns(p: PainSum): string[] {
 
 /** Les jours de douleur forte, un par un : c'est ce qu'on demande en consultation (« quand, où, qu'avez-vous pris ? »). */
 export const strongDays = (s: State, from: string, to: string) => Object.keys(s.days).filter((d) => d >= from && d <= to && (s.days[d].pain || 0) >= 3).sort().reverse();
-const strongLine = (d: Day) => [(d.painAreas || []).map(areaLabel).join(', '), (d.meds || []).filter((m) => m !== 'iron').map(medLabel).join(', ') + (d.painRelief ? ` (${t('Soulagement').toLowerCase()}${colon()} ${reliefLabel(d.painRelief).toLowerCase()})` : ''), (d.painImpact || 0) >= 2 ? impactLabel(d.painImpact!) : ''].filter(Boolean).join(' · ');
+const strongLine = (d: Day) => [(d.painAreas || []).map(areaLabel).join(', '), (d.meds || []).filter((m) => m !== 'iron').map(medLabel).join(', ') + (d.painRelief ? ` (${getLang() === 'de' ? t('Soulagement') : t('Soulagement').toLowerCase()}${colon()} ${reliefLabel(d.painRelief).toLowerCase()})` : ''), (d.painImpact || 0) >= 2 ? impactLabel(d.painImpact!) : ''].filter(Boolean).join(' · ');
 function strongList(from: string, to: string, all: boolean): string {
   const xs = strongDays(S.state, from, to); if (!xs.length) return '';
   const show = all ? xs : xs.slice(0, 5);
@@ -176,7 +176,7 @@ export function reportPain(s: State, a: Analysis): string {
   if (!p.days) return '';
   const rel = p.relief[1] + p.relief[2] + p.relief[3];
   return `<h2>${t('Douleur, 6 derniers mois')}</h2>
-  <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${p.told ? tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)') : t('gêne au quotidien non précisée')} · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}</p>
+  <p>${tn(p.days, '{n} jour douloureux', '{n} jours douloureux')}, ${tn(p.strong, 'dont {n} de douleur forte', 'dont {n} de douleur forte')} · ${p.told ? tn(p.stopped, '{n} journée perturbée (activités annulées ou repos au lit)', '{n} journées perturbées (activités annulées ou repos au lit)') : t('gêne au quotidien non précisée')}${p.apart && !p.outside ? '' : ` · ${tn(p.outside, '{n} jour de douleur moyenne ou forte en dehors des règles', '{n} jours de douleur moyenne ou forte en dehors des règles')}`}</p>
   ${strongDays(s, addDays(T, -183), T).length ? `<p><b>${t('Jours de douleur forte')}</b></p><ul>${strongDays(s, addDays(T, -183), T).slice(0, 15).map((d) => `<li>${fmtShort(d)}${strongLine(s.days[d]) ? colon() + ' ' + esc(strongLine(s.days[d])) : ''}</li>`).join('')}</ul>${p.strong > 15 ? `<p>${tn(p.strong - 15, '… et {n} autre jour.', '… et {n} autres jours.')}</p>` : ''}` : ''}
   ${painMonths(s, T)}
   ${p.meds ? `<p>${tn(p.meds, '{n} jour avec un antidouleur ou un anti-inflammatoire', '{n} jours avec un antidouleur ou un anti-inflammatoire')}</p>` : ''}

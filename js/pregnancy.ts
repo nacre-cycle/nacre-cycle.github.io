@@ -39,7 +39,7 @@ sheetView('pregweek', (sh) => {
     ${n !== now && now >= 4 && now <= 41 ? `<button class="btn soft" data-a="pw-go" data-v="${now}">${t('Revenir à ma semaine')}</button>` : ''}
     ${now >= 42 ? `<p class="small" style="color:var(--danger)"><b>${t('Le terme est dépassé')}.</b> ${t('Appelle ta maternité aujourd\'hui, même si tu as un rendez-vous prévu.')}</p>` : ''}
     <p class="small">${t('Semaines comptées depuis tes dernières règles. Repères moyens : chaque grossesse est différente, ton suivi médical fait référence.')}</p>
-    <p class="small" style="color:var(--danger)">${t('Saignement, douleur forte, perte de liquide, contractions régulières avant 37 semaines, fièvre, maux de tête qui durent, vue troublée, gonflement soudain ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre.')}</p>${srcHtml('preg_weeks')}`;
+    <p class="small" style="color:var(--danger)">${t('Saignement, douleur forte, perte de liquide, fièvre, maux de tête qui durent, vue troublée, gonflement soudain ou bébé qui bouge moins : appelle ta maternité ou le 15 sans attendre. Avant 37 semaines, fais de même pour des contractions régulières, des douleurs comme des règles ou un mal de dos inhabituel.')}</p>${srcHtml('preg_weeks')}`;
 });
 on('pw-go', (el) => replaceSheet({ type: 'pregweek', w: Number(el.dataset.v) }));
 

@@ -92,20 +92,22 @@ async function registerBg(): Promise<boolean> {
   } catch { return false; }
 }
 
+/** Allumées, et autorisées par ce téléphone : un réglage venu d'une sauvegarde ne suffit pas. */
+const notifLive = () => !!S.state.settings.notif && 'Notification' in window && Notification.permission === 'granted';
 export function notifSection(): string {
   const st = S.state.settings;
   const supported = 'Notification' in window;
-  const status = !st.notif ? ''
+  const live = notifLive(), status = !st.notif ? '' : !live ? (supported ? `<p class="small" style="margin:0 16px 12px;color:var(--amber-tx)">${t('Pas encore autorisées sur ce téléphone. Active-les ici pour recevoir tes rappels.')}</p>` : '')
     : st.notifBg ? `<p class="small" style="margin:0 16px 12px">${t('Actif. Android choisit l\'heure, en général une fois par jour. Le texte ne dit rien de ta santé. Les dates des rappels ne sont pas chiffrées sur ce téléphone.')}</p>`
       : `<p class="small" style="margin:0 16px 12px;color:var(--amber-tx)">${t('Ton navigateur ne permet pas encore les rappels quand Nacre est fermée. Installe Nacre sur l\'écran d\'accueil (avec Chrome sur Android), puis désactive et réactive les notifications.')}</p>`;
   return `<p class="section-title" role="heading" aria-level="3">${t('Sur ce téléphone')}</p><section class="list glass">
-    <div class="li">${icon('bell')}<span class="lt"><b>${t('Notifications')}</b><small>${supported ? t('Expérimental : texte neutre, jamais de détail de santé') : t('Pas disponibles dans ce navigateur')}</small></span><button class="switch" role="switch" aria-checked="${!!st.notif}" data-a="notif-tog" ${supported ? '' : 'disabled'}><span class="sr">${st.notif ? t('Activé') : t('Désactivé')}</span></button></div>
+    <div class="li">${icon('bell')}<span class="lt"><b>${t('Notifications')}</b><small>${supported ? t('Expérimental : texte neutre, jamais de détail de santé') : t('Pas disponibles dans ce navigateur')}</small></span><button class="switch" role="switch" aria-checked="${live}" data-a="notif-tog" ${supported ? '' : 'disabled'}><span class="sr">${live ? t('Activé') : t('Désactivé')}</span></button></div>
     ${status}
-    ${st.notif ? `<div data-reveal="ntest" style="padding:0 16px 14px"><button class="btn soft" data-a="notif-test">${t('Essayer une notification')}</button></div>` : ''}
+    ${live ? `<div data-reveal="ntest" style="padding:0 16px 14px"><button class="btn soft" data-a="notif-test">${t('Essayer une notification')}</button></div>` : ''}
   </section>`;
 }
 on('notif-tog', async () => {
-  if (S.state.settings.notif) {
+  if (notifLive()) {
     commit((s) => { s.settings.notif = false; s.settings.notifBg = false; });
     try { const reg: any = await swReady(); await reg?.periodicSync?.unregister('nacre-rappel'); } catch {}
     return;
@@ -134,7 +136,7 @@ on('go-start', () => {
 const FLOWNOW = ['spotting', 'light', 'medium', 'heavy', 'xheavy'] as const;
 sheetView('gostart', () => justBleed(S.state, S.a) ? `<h2>${t('Quel saignement aujourd\'hui ?')}</h2>
   <div class="chips" style="margin:14px 0">${FLOWNOW.map((f) => `<button class="chip" data-a="bleed-now" data-v="${f}">${flowLabel(f)}</button>`).join('')}</div>
-  <button class="btn soft" data-a="open" data-sheet="startday">${t('Il a commencé un autre jour')}</button>` : `<h2>${t('Tes règles ont commencé aujourd\'hui ?')}</h2>
+  <button class="btn soft" data-a="open" data-sheet="startday">${t('Il a commencé un autre jour')}</button>` : `<h2>${S.state.profile.mode === 'hormone' ? t('Ton saignement a commencé aujourd\'hui ?') : t('Tes règles ont commencé aujourd\'hui ?')}</h2>
   <div class="btns" style="margin-top:14px"><button class="btn" data-a="period-start-close">${t('Oui, aujourd\'hui')}</button><button class="btn soft" data-a="open" data-sheet="startday">${t('Un autre jour')}</button></div>`);
 
 /* ---------- Export vers l'agenda (.ics) ---------- */

@@ -69,6 +69,7 @@ export interface Profile {
   variable?: boolean; // « très variable » déclaré
   irregular?: boolean; // cycles irréguliers connus (SOPK…)
   lastStart?: string; // dernières règles déclarées à l'accueil
+  notYet?: boolean; // pas encore de premières règles, dit à la première ouverture ; sans effet dès qu'un saignement est noté
   contra: Contra;
   regimen?: '21_7' | '24_4' | 'cont'; // pilule, anneau, patch
   injs?: { d: string; w: number }[]; // injections d'avant celle de `contraDate`, dans l'ordre, chacune avec son intervalle en semaines (0 : inconnu)
@@ -88,6 +89,10 @@ export interface Profile {
   pregEnd?: string; // fin d'une grossesse sans naissance (fausse couche, IVG) : les règles d'avant ne disent plus rien
   losses?: { a: string; b: string; end: string }[]; // grossesses arrêtées d'avant : premier et dernier saignement, date de fin (0.138). Leurs saignements ne redeviennent jamais des règles
   breastfeeding?: boolean;
+  noWomb?: boolean; // plus d'utérus : le mode est « hormone », avec d'autres mots (js/womb.ts)
+  wombAt?: string; // date de l'opération, ou jour où elle a été dite
+  wombAuto?: boolean; // date mise par défaut, jamais confirmée
+  noOvary?: boolean; // les deux ovaires retirés aussi
   loss?: boolean; // bébé décédé : Nacre ne parle plus de bébé, d'allaitement ni de nouvelle grossesse
   pregStart?: string; // 1er jour des dernières règles avant la grossesse
   dueBy?: string; // la date du terme donnée par le suivi : pregStart en est déduit, ce n'est pas la date des dernières règles
@@ -264,7 +269,7 @@ export function normalize(s: any): State {
   if (st.prodT !== undefined && !(obj(st.prodT) && ['pad', 'tampon', 'cup', 'underwear', 'disc', 'liner'].includes(st.prodT.k) && okMs(st.prodT.at) && st.prodT.h > 0 && st.prodT.h <= 24)) delete st.prodT;
   if (st.babyRun !== undefined && !(obj(st.babyRun) && ['l', 'r', 'sleep'].includes(st.babyRun.k) && okMs(st.babyRun.t))) delete st.babyRun;
   if (st.ttc !== undefined && !(str(st.ttc) && /^\d{4}-(0[1-9]|1[0-2])$/.test(st.ttc))) delete st.ttc;
-  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, every: [2, 3, 4, 12].includes(x.every) ? x.every : undefined, nx: obj(x.nx) && isIso(x.nx.d) && isIso(x.nx.at) ? { d: x.nx.d, at: x.nx.at, ...(isIso(x.nx.l) ? { l: x.nx.l } : {}) } : undefined, md: okMd(x.md) ? x.md : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(okMd(p.md) ? { md: p.md } : {}), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
+  if (st.treat !== undefined) st.treat = (Array.isArray(st.treat) ? st.treat : []).filter((x: any) => obj(x) && str(x.id) && /^[\w-]{1,40}$/.test(x.id) && str(x.name) && isIso(x.from) && Array.isArray(x.times)).map((x: any) => ({ ...x, times: x.times.filter((k: any) => ['am', 'noon', 'pm', 'night'].includes(k)), dose: str(x.dose) ? x.dose : undefined, to: isIso(x.to) ? x.to : undefined, seen: isIso(x.seen) ? x.seen : undefined, every: [2, 3, 4, 12].includes(x.every) ? x.every : undefined, nx: obj(x.nx) && isIso(x.nx.d) && isIso(x.nx.at) ? { d: x.nx.d, at: x.nx.at, ...(isIso(x.nx.l) ? { l: x.nx.l } : {}) } : undefined, md: okMd(x.md) ? x.md : undefined, past: Array.isArray(x.past) ? x.past.filter((p: any) => obj(p) && isIso(p.to) && Array.isArray(p.times) && p.times.every((k: any) => typeof k === 'string')).map((p: any) => ({ to: p.to, times: p.times.filter((k: string) => ['am', 'noon', 'pm', 'night'].includes(k)), ...(okMd(p.md) ? { md: p.md } : {}), ...(Array.isArray(p.days) ? { days: p.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) } : {}) })) : undefined, days: Array.isArray(x.days) ? x.days.filter((n: any) => Number.isInteger(n) && n >= 0 && n < 7) : undefined })).filter((x: any) => x.times.length);
   if (st.examOff !== undefined && !str(st.examOff)) delete st.examOff;
   if (st.exams !== undefined) st.exams = obj(st.exams) ? Object.fromEntries(Object.entries(st.exams).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && str(v) && /^\d{4}-(0[1-9]|1[0-2])$/.test(v as string))) : {};
   if (st.points !== undefined) st.points = obj(st.points) ? Object.fromEntries(Object.entries(st.points).filter(([k, v]: any) => /^[\w-]{1,40}$/.test(k) && obj(v) && isIso(v.at)).map(([k, v]: any) => [k, { at: v.at, yes: nums(v.yes), ...(v.un > 0 && v.un < 100 ? { un: v.un } : {}) }])) : {};
@@ -291,6 +296,8 @@ export function normalize(s: any): State {
   if (pr.before !== undefined) { if (Array.isArray(pr.before)) pr.before = pr.before.filter((x: any) => obj(x) && CONTRAS.includes(x.m) && isIso(x.to)).map((x: any) => ({ m: x.m, to: x.to, ...(isIso(x.from) ? { from: x.from } : {}), ...(isIso(x.last) ? { last: x.last } : {}), ...(isIso(x.cf) ? { cf: x.cf } : {}), ...(isIso(x.cs) ? { cs: x.cs } : {}), ...(isIso(x.on) ? { on: x.on } : {}), ...(Number.isInteger(x.w) && x.w >= 4 && x.w <= 13 ? { w: x.w } : {}) })).slice(-6); else delete pr.before; }
   if (pr.injs !== undefined) { if (Array.isArray(pr.injs)) pr.injs = pr.injs.filter((x: any) => obj(x) && isIso(x.d) && typeof x.w === 'number' && x.w >= 0 && x.w < 100).map((x: any) => ({ d: x.d, w: x.w })).sort((a: any, b: any) => (a.d < b.d ? -1 : 1)).slice(-8); else delete pr.injs; }
   if (!['standard', 'perimenopause', 'postpartum', 'pregnancy', 'conception', 'hormone'].includes(pr.mode)) pr.mode = 'standard';
+  for (const k of ['noWomb', 'wombAuto', 'noOvary']) if (pr[k] !== undefined && pr[k] !== true) delete pr[k];
+  if (pr.wombAt !== undefined && !isIso(pr.wombAt)) delete pr.wombAt;
   if (!CONTRAS.includes(pr.contra)) pr.contra = 'none';
   if (pr.regimen !== undefined && !['21_7', '24_4', 'cont'].includes(pr.regimen)) delete pr.regimen;
   if (pr.regimen === '24_4' && (pr.contra === 'ring' || pr.contra === 'patch')) pr.regimen = '21_7'; // rythme d'une pilule d'avant : ni l'anneau ni le patch n'en ont un de 24 jours (0.127)
@@ -350,6 +357,7 @@ export function cleanDay(v: any): Day | null {
   for (const k of TEXTS) if (d[k] !== undefined && typeof d[k] !== 'string') delete d[k];
   for (const k of ['auto', 'tempOut', 'night', 'end', 'feAuto']) if (d[k] !== undefined && typeof d[k] !== 'boolean') delete d[k];
   if (d.pbac !== undefined && (typeof d.pbac !== 'object' || !d.pbac || Array.isArray(d.pbac))) delete d.pbac;
+  if (d.pbac) d.pbac = Object.fromEntries(Object.entries(d.pbac).filter(([, n]) => typeof n === 'number' && isFinite(n)));
   if (d.tx !== undefined) { const x: any = {}; if (obj(d.tx)) for (const k in d.tx) if (/^[\w-]{1,40}$/.test(k) && Array.isArray(d.tx[k])) { const l = d.tx[k].filter((y: any) => ['am', 'noon', 'pm', 'night'].includes(y)); if (l.length) x[k] = l; } if (Object.keys(x).length) d.tx = x; else delete d.tx; }
   if (d.bp !== undefined) { const nb = (n: any, a: number, b: number) => Number.isFinite(n) && n >= a && n <= b; d.bp = Array.isArray(d.bp) ? d.bp.filter((x: any) => x && okMs(x.t) && nb(x.s, 60, 260) && nb(x.d, 30, 160) && x.s - x.d >= 10).map((x: any) => ({ t: x.t, s: x.s, d: x.d, ...(nb(x.p, 30, 220) ? { p: x.p } : {}) })) : []; if (!d.bp.length) delete d.bp; }
   if (d.baby !== undefined) { d.baby = Array.isArray(d.baby) ? d.baby.filter((x: any) => x && ['l', 'r', 'bo', 'wet', 'dirty', 'sleep'].includes(x.k) && okMs(x.t) && (x.e === undefined || okMs(x.e)) && (x.ml === undefined || Number.isFinite(x.ml))) : []; if (!d.baby.length) delete d.baby; }

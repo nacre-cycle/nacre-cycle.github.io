@@ -9,6 +9,7 @@
 // 2. On ne réécrit jamais une fiche `meta` gardée en mémoire : on modifie celle du disque.
 // 3. Les variables en mémoire ne changent qu'une fois l'écriture confirmée.
 import * as C from './crypto.ts';
+import { whileAsking } from './asking.ts';
 import { merge3 } from './merge.ts';
 import { normalize, type State } from './model.ts';
 
@@ -238,6 +239,9 @@ export const catchUp = (s: State) => {
   return chain.then(() => ok);
 };
 
+/** Un court texte chiffré avec la clé ouverte, puis relu avec la même : gardé en mémoire pendant le verrouillage, jamais écrit (0.155). */
+export const sealText = (x: string) => (key ? C.seal(key, x) : null);
+export const openSealed = async (b: C.Box) => { try { return key ? await C.openText(key, b) : ''; } catch { return ''; } };
 /** Oublie la clé et les données en mémoire (verrouillage). */
 export async function lock() {
   // Une saisie arrivée pendant l'écriture part aussi, dans le bon carnet. Stockage en panne : un seul essai, verrouiller passe avant.
@@ -423,7 +427,7 @@ const rp = () => location.hostname;
 export const bioSupported = () => !!(window.PublicKeyCredential && navigator.credentials && location.protocol === 'https:');
 
 async function prfKek(id: Uint8Array, salt: Uint8Array): Promise<CryptoKey | null> {
-  const cred: any = await navigator.credentials.get({
+  const cred: any = await whileAsking(() => navigator.credentials.get({
     publicKey: {
       challenge: C.randomBytes(32) as BufferSource,
       rpId: rp(),
@@ -431,7 +435,7 @@ async function prfKek(id: Uint8Array, salt: Uint8Array): Promise<CryptoKey | nul
       userVerification: 'required',
       extensions: { prf: { eval: { first: salt } } } as any,
     },
-  });
+  }));
   const out = cred?.getClientExtensionResults?.().prf?.results?.first;
   return out ? C.deriveFromBytes(out, salt) : null;
 }
@@ -442,7 +446,7 @@ export async function enableBio(state: State, pin: string): Promise<'ok' | 'unsu
   if (!(await checkPin(pin))) return 'badpin';
   if (decoy) return 'unsupported'; // l'autre carnet ne doit pas remplacer le secours du vrai
   try {
-    const cred: any = await navigator.credentials.create({
+    const cred: any = await whileAsking(() => navigator.credentials.create({
       publicKey: {
         challenge: C.randomBytes(32) as BufferSource,
         rp: { id: rp(), name: 'Nacre' },
@@ -451,7 +455,7 @@ export async function enableBio(state: State, pin: string): Promise<'ok' | 'unsu
         authenticatorSelection: { userVerification: 'required', residentKey: 'discouraged', authenticatorAttachment: 'platform' },
         extensions: { prf: {} } as any,
       },
-    });
+    }));
     if (!cred) return 'cancel';
     if (!cred.getClientExtensionResults?.().prf?.enabled) return 'unsupported';
     const id = new Uint8Array(cred.rawId);

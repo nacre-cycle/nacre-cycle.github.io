@@ -45,6 +45,9 @@ function fromTexts(files: { name: string; text: string }[]): ImportResult | null
 
 async function fromZip(f: File, o: Opts): Promise<Opened> {
   const all = (await zipList(f)).filter((e) => !/(^|\/)(?:__MACOSX\/|\._)|\/$/.test(e.name));
+  // Une sauvegarde Nacre rangée dans un ZIP (ordinateur, espace de stockage) : la plus récente, d'après son nom.
+  const back = all.filter((e) => /\.nacre$/i.test(e.name)).sort((a, b) => (a.name < b.name ? 1 : -1))[0];
+  if (back) return back.flags & 1 && !o.pw ? { locked: true } : { nacre: decodeText((await zipBytes(f, back, o)).buffer as ArrayBuffer) };
   // Apple Santé : le nom du fichier suit la langue de l'iPhone. On essaie chaque XML (sauf le document médical « …_cda.xml »), et son contenu décide.
   const xml = all.filter((e) => /\.xml$/i.test(e.name) && !/cda[^/]*$/i.test(e.name)).sort((a, b) => Number(/e[xs]port[^/]*$/i.test(b.name)) - Number(/e[xs]port[^/]*$/i.test(a.name)) || b.usize - a.usize).slice(0, 8);
   const txt = all.filter((e) => /\.(?:json|csv|cluedata|txt)$/i.test(e.name));
