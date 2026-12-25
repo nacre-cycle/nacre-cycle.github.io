@@ -1,9 +1,10 @@
 // Réponses courtes aux questions fréquentes (0.100) : une liste écrite et sourcée, cherchée par mots-clés. Pas d'intelligence artificielle.
 // Chaque groupe de mots-clés doit être présent ; une variante est un début de mot (« baign »), ou plusieurs mots.
-export interface Rep { q: string; k: string[]; a: string; art: string; /** Question de puberté : 1 = avant 20 ans, 2 = à tout âge. */ /** Mots qui changent tout le sens (« pilules pour dormir ») : cette réponse se tait. */ not?: string; /** give : don du sang (18 ans, ni enceinte, ni 6 mois après une naissance) ; inside : à insérer (pas dans les 6 semaines après une naissance) ; stain : tache (avant 45 ans). */ w?: 'give' | 'inside' | 'stain' | 'hiud'; p?: 1 | 2; /** La question parle de soi (« un homme trans ») : ses mots-clés de personne sont permis. */ me?: 1 }
+export interface Rep { /** Les seuls mots permis : un autre (« mon fils a avalé… »), et cette réponse se tait. */ only?: string; q: string; k: string[]; a: string; art: string; /** Question de puberté : 1 = avant 20 ans, 2 = à tout âge. */ /** Mots qui changent tout le sens (« pilules pour dormir ») : cette réponse se tait. */ not?: string; /** give : don du sang (18 ans, ni enceinte, ni 6 mois après une naissance) ; inside : à insérer (pas dans les 6 semaines après une naissance) ; stain : tache (avant 45 ans). */ w?: 'give' | 'inside' | 'stain' | 'hiud'; p?: 1 | 2; /** La question parle de soi (« un homme trans ») : ses mots-clés de personne sont permis. */ me?: 1 }
 export const plainQ = (s: string) => ' ' + s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
 /** La réponse la plus précise (le plus de groupes, puis les mots-clés les plus longs), ou rien. À égalité parfaite, rien : mieux vaut se taire que répondre à côté. */
-const vetoed = (x: Rep, f: string) => !!x.not && new RegExp(`(?<![a-z])(?:${x.not})`).test(f);
+const onlys = new Map<string, Set<string>>(), strange = (only: string, f: string) => { const ok = onlys.get(only) || new Set(only.split(' ')); onlys.set(only, ok); return f.trim().split(' ').some((w) => !ok.has(w)); };
+const vetoed = (x: Rep, f: string) => (!!x.only && strange(x.only, f)) || !!x.not && new RegExp(`(?<![a-z])(?:${x.not})`).test(f);
 export function answerTo(q: string, xs: Rep[]): Rep | null {
   const f = plainQ(q);
   if (f.trim().length < 3) return null;

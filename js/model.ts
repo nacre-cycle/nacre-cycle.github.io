@@ -45,6 +45,7 @@ export interface Day {
   libido?: number; // 1 basse · 2 normale · 3 haute
   stress?: number; // 1 faible · 2 moyen · 3 élevé
   prod?: string[]; // protections utilisées
+  bleedOff?: number; // journée perturbée à cause du saignement, sans parler de douleur : 2 activités annulées · 3 au lit (0.148)
   pbac?: Partial<Record<'pl' | 'pm' | 'ph' | 'tl' | 'tm' | 'th' | 'cs' | 'cl' | 'fl', number>>; // protections comptées (score de flux)
   kicks?: { t: number; n: number; s: number }[]; // mouvements du bébé : début, nombre, durée (s)
   contr?: { s: number; e: number }[]; // contractions : début, fin (ms)
@@ -331,7 +332,7 @@ function typed<T extends object>(def: T, v: unknown): T {
 // 0.70.41 : une sauvegarde abîmée ou modifiée à la main (symptômes en texte, température « abc », date impossible…)
 // faisait planter l'affichage. On garde tout ce qui est lisible et on écarte seulement les valeurs du mauvais type.
 const LISTS = ['sexy', 'painAreas', 'painKind', 'painWhen', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
-const NUMS = ['pain', 'moodHit', 'painImpact', 'painRelief', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
+const NUMS = ['pain', 'bleedOff', 'moodHit', 'painImpact', 'painRelief', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
 const TEXTS = ['dis', 'sex', 'pill', 'lh', 'mucus', 'ptest', 'lochia', 'note'];
 /** Horodatage plausible (de 1970 à 2096) : au-delà, l'affichage d'une heure plante. */
 const okMs = (n: unknown): n is number => typeof n === 'number' && n > 0 && n < 4e12;

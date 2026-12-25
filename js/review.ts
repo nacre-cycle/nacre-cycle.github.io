@@ -136,6 +136,8 @@ export function suggestedQuestions(): string[] {
     else if (hrt) q.push(t('Mon traitement de la ménopause : est-il toujours adapté, à quelle dose, et jusqu\'à quand ?'));
     else q.push(t('Périménopause : que peut-on faire si des signes me gênent, avec ou sans hormones ?'));
   }
+  // Fibrome, trouble de la coagulation ou manque de fer déjà déclarés : la question du suivi, en plus de celle sur le fer et l'échographie.
+  { const k = ['fibroid', 'bleed', 'anemia'].find((x) => hasCond(x)); if (k && !S.a.ptest && fl.some((f) => f.page === 'heavy' && !f.urgent)) q.push(healthQuestion(k)); }
   if (S.state.profile.contra !== 'none' && S.a.kind !== 'pregnancy' && !S.a.ptest) q.push(t('Ma contraception actuelle est-elle toujours la plus adaptée pour moi ?'));
   return [...new Set(q.filter(Boolean))];
 }

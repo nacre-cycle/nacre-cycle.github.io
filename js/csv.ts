@@ -2,7 +2,7 @@
 // comme les exports des autres apps) ; listes séparées par « | ». Les notes ne sont incluses que si on le demande.
 import type { Day } from './model.ts';
 
-export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'pain_type', 'pain_when', 'pain_impact', 'mood_impact', 'pain_relief', 'sex_details', 'blood_pressure', 'period_end', 'treatments', 'baby', 'kicks', 'contractions', 'note'];
+export const CSV_COLS = ['date', 'flow', 'pbac', 'pain', 'pain_areas', 'symptoms', 'mood', 'energy', 'sleep', 'sleep_hours', 'stress', 'libido', 'water', 'activity', 'weight', 'tags', 'discharge', 'sex', 'pill', 'meds', 'protections', 'temperature', 'temperature_excluded', 'ovulation_test', 'mucus', 'pregnancy_test', 'hot_flashes', 'night_sweats', 'lochia', 'symptoms_strong', 'pain_type', 'pain_when', 'pain_impact', 'mood_impact', 'pain_relief', 'sex_details', 'blood_pressure', 'period_end', 'treatments', 'baby', 'kicks', 'contractions', 'bleed_impact', 'note'];
 
 // 0.70.53 : une cellule qui commence par = + - @ (une note « =LIEN(…) » par exemple) serait exécutée comme une formule
 // par Excel ou LibreOffice. On la fait précéder d'une apostrophe (règle OWASP) ; les nombres ne sont pas touchés.
@@ -17,7 +17,7 @@ export function csvText(days: Record<string, Day>, opts: { from?: string; notes:
     if (opts.from && d < opts.from) continue;
     const x = days[d];
     const pb = x.pbac ? Object.entries(x.pbac).filter(([, n]) => n).map(([k, n]) => `${k}:${n}`).join('|') : '';
-    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : x.tempOut === false ? 0 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.moodHit, x.painRelief, list(x.sexy), list(x.bp?.map((b) => `${b.s}/${b.d}/${b.p ?? ''}/${b.t}`)), x.end ? 1 : '', list(Object.entries(x.tx || {}).map(([k, v]) => `${opts.names?.[k] ? opts.names[k].replace(/[#:]/g, ' ') + '#' : ''}${k}:${v.join('+')}`)), list(x.baby?.map((b) => [b.k, b.t, b.e ?? '', b.ml ?? ''].join(':'))), list(x.kicks?.map((b) => [b.t, b.n, b.s].join(':'))), list(x.contr?.map((b) => [b.s, b.e].join(':')))];
+    const row: unknown[] = [d, x.flow, pb, x.pain, list(x.painAreas), list(x.sym), list(x.mood), x.energy, x.sleep, x.sleepH, x.stress, x.libido, x.water, list(x.act), x.weight, list(x.tags), x.dis, x.sex, x.pill, list(x.meds), list(x.prod), x.temp, x.tempOut ? 1 : x.tempOut === false ? 0 : '', x.lh, x.mucus, x.ptest, x.hot, x.night ? 1 : '', x.lochia, list(x.symHi), list(x.painKind), list(x.painWhen), x.painImpact, x.moodHit, x.painRelief, list(x.sexy), list(x.bp?.map((b) => `${b.s}/${b.d}/${b.p ?? ''}/${b.t}`)), x.end ? 1 : '', list(Object.entries(x.tx || {}).map(([k, v]) => `${opts.names?.[k] ? opts.names[k].replace(/[#:]/g, ' ') + '#' : ''}${k}:${v.join('+')}`)), list(x.baby?.map((b) => [b.k, b.t, b.e ?? '', b.ml ?? ''].join(':'))), list(x.kicks?.map((b) => [b.t, b.n, b.s].join(':'))), list(x.contr?.map((b) => [b.s, b.e].join(':'))), x.bleedOff];
     if (opts.notes) row.push(x.note);
     if (row.slice(1).every((v) => v === undefined || v === '' || v === null)) continue; // jour sans rien d'exportable
     lines.push(row.map(q).join(','));
@@ -117,6 +117,7 @@ export function readNacreCsv(text: string, dateOf: (v: string) => string | null 
       set('baby', list(g('baby')).map((it) => it.split(':')).filter((q) => ['l', 'r', 'bo', 'wet', 'dirty', 'sleep'].includes(q[0]) && ok(n(q[1]))).map((q) => ({ k: q[0], t: n(q[1])!, ...(ok(n(q[2])) ? { e: n(q[2]) } : {}), ...(ok(n(q[3])) ? { ml: n(q[3]) } : {}) })) as Day['baby']);
       set('kicks', list(g('kicks')).map((it) => it.split(':').map(Number)).filter((q) => q.length === 3 && q.every((v) => Number.isFinite(v) && v >= 0) && q[0] > 0).map(([t, c, s]) => ({ t, n: c, s })));
       set('contr', list(g('contractions')).map((it) => it.split(':').map(Number)).filter((q) => q.length === 2 && q.every((v) => Number.isFinite(v) && v > 0)).map(([s, e]) => ({ s, e }))); }
+    set('bleedOff', lvl(g('bleed_impact')) || undefined);
     if (h.includes('note')) set('note', (r[h.indexOf('note')] ?? '').replace(/^'(?=[=+\-@])/, '') || undefined);
     if (Object.keys(x).length) days[d] = x;
   }

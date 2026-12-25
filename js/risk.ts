@@ -7,8 +7,8 @@ import type { State } from './model.ts';
 /** Une grossesse est-elle possible aujourd'hui dans l'app ? Pas enceinte, pas en projet bébé, pas après la ménopause. */
 const open = (s: State, a: Analysis): boolean => {
   const p = s.profile; if (['conception', 'pregnancy'].includes(p.mode) || a.kind === 'pregnancy' || a.ptest) return false;
-  const y = getAge(s, a.today) ?? 0, gone = a.lastStart ? diff(a.lastStart, a.today) >= 365 : y >= 55;
-  return !(gone && y >= 45 && !p.birth);
+  const y = getAge(s, a.today) ?? 0, gone = a.lastStart || a.drySince ? diff([a.lastStart || '', a.drySince || ''].sort()[1], a.today) >= 365 : y >= 55;
+  return !(gone && !a.dry && y >= 45 && !p.birth);
 };
 /** Ce rapport-là était-il couvert ? Avant l'arrêt d'une contraception, oui. Sous une contraception, oui aussi, sauf s'il était déjà signalé quand la méthode a été choisie (`riskOpen`) :
  *  la pilule commencée aujourd'hui ne couvre pas le rapport d'hier. Une pose ou une plaquette plus ancienne que lui le couvre toujours. On ne déduit rien d'autre : l'app ne sait pas depuis quand une méthode est prise. */

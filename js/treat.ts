@@ -1,4 +1,5 @@
 // « Mes traitements » (0.102, gratuit) : ce que je prends, quand, et ce que j'ai vraiment pris. Aucun conseil de dose, aucune interaction calculée.
+import { dryRow, dryTyped } from './dryview.ts';
 import { S, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable, openSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -6,7 +7,7 @@ import { t, tn, fmtDM, fmtShort, getLang, colon } from './i18n.ts';
 import type { Day, State } from './model.ts';
 import { plainQ } from './answers.ts';
 
-export interface Treat { id: string; name: string; dose?: string; times: string[]; from: string; to?: string; days?: number[]; md?: [number, number]; /** Pris une partie du cycle : on compte les prises, sans dire « sur 30 ». */ cyc?: boolean; /** Toutes les 2, 3, 4 ou 12 semaines (injection). `nx` : la prochaine date dite par la personne, et le jour où elle l'a dite ; ensuite, la date suit la dernière prise notée. */ every?: number; nx?: { d: string; at: string; /** dernière prise déjà notée à ce moment-là */ l?: string }; past?: { to: string; times: string[]; days?: number[]; md?: [number, number] }[] }
+export interface Treat { /** Ce traitement arrête les règles : ce que la personne a dit ; vide, le nom décide (js/dry.ts). */ dry?: boolean; /** Premier jour, pour une injection notée bien après la première. */ since?: string; id: string; name: string; dose?: string; times: string[]; from: string; to?: string; days?: number[]; md?: [number, number]; /** Pris une partie du cycle : on compte les prises, sans dire « sur 30 ». */ cyc?: boolean; /** Toutes les 2, 3, 4 ou 12 semaines (injection). `nx` : la prochaine date dite par la personne, et le jour où elle l'a dite ; ensuite, la date suit la dernière prise notée. */ every?: number; nx?: { d: string; at: string; /** dernière prise déjà notée à ce moment-là */ l?: string }; past?: { to: string; times: string[]; days?: number[]; md?: [number, number] }[] }
 /** Traitements de la ménopause, d'après leur nom. */
 const MENO = /(?<![a-z])(?:estradiol|oestrodose|estreva|estraderm|vivelle|climara|dermestril|utrogestan|progesterone|progesteron|thm|hrt|ths|trh|femoston|evorel|oestrogel|gynokadin|lenzetto|provames|oromone|climaston|angeliq|activelle|estramon|premarin|traitement hormonal|terapia hormonal|hormonersatz[a-z]*|hormontherapie|terapia ormonale)(?![a-z])/;
 export const isMeno = (name: string) => { const f = plainQ(name); return MENO.test(f) || (getLang() === 'it' && / tos /.test(f)); };
@@ -140,6 +141,7 @@ sheetView('treatedit', (sh) => {
     <p class="lab">${t('Certains jours du mois (facultatif)')}</p><div class="row trmd"><label>${t('du|jour')} <input class="field" id="tr-m1" type="number" inputmode="numeric" min="1" max="31" value="${sh.m ? sh.m[0] : d.md?.[0] ?? ''}" data-in="tr-md" data-i="0" data-on="change"></label><label>${t('au|jour')} <input class="field" id="tr-m2" type="number" inputmode="numeric" min="1" max="31" value="${sh.m ? sh.m[1] : d.md?.[1] ?? ''}" data-in="tr-md" data-i="1" data-on="change"></label></div>`}
     ${d.every ? '' : `<label class="lab" for="tr-a">${t('Depuis le')}</label><input class="field" type="date" id="tr-a" max="${today()}" value="${d.from}" data-in="tr-f" data-f="from" data-on="change">`}
     <label class="lab" for="tr-z">${t('Jusqu\'au (facultatif)')}</label><input class="field" type="date" id="tr-z" min="${d.from}" value="${d.to || ''}" data-in="tr-f" data-f="to" data-on="change">
+    ${IRON.test(d.name) ? '' : dryRow(sh, d)}
     ${sh.err ? `<p class="small" data-err style="color:var(--danger)">${sh.err}</p>` : ''}
     <div class="dfoot"><button class="btn" data-a="tr-save">${t('Enregistrer')}</button></div>
     ${x ? `<div class="center"><button class="link" style="color:var(--danger)" data-a="tr-del" data-id="${x.id}">${t('Supprimer ce traitement')}</button></div>` : ''}`;
@@ -164,7 +166,7 @@ onInput('tr-f', (el) => {
   const i = el as HTMLInputElement, f = el.dataset.f as 'name' | 'dose' | 'from' | 'to', d = cur().d as Treat;
   if (f === 'to' && !i.value) delete d.to; else if (i.value || f === 'name' || f === 'dose') d[f] = i.value;
   if (f === 'from' && d.to && d.to < d.from) delete d.to;
-  if (i.type === 'date') render();
+  if (i.type === 'date' || (f === 'name' && dryTyped(cur()))) render();
 });
 onInput('tr-md', (el) => {
   const sh = cur(), d = sh.d as Treat, m = (sh.m ||= [d.md?.[0] ?? '', d.md?.[1] ?? '']) as (string | number)[];

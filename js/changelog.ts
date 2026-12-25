@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.152', [
+    t('Un traitement qui arrête les règles (Zoladex, Décapeptyl, diénogest…) se dit dans sa fiche : les prévisions se mettent en pause, sans faux retard.'),
+    t('Règles abondantes : le score prévient, une journée perdue à cause du sang se note, et « Dis-le » répond sur le fer et les fibromes.'),
+  ]],
   ['0.151', [
     t('Anneau et patch : les dates du retrait et de la pose sur l\'accueil, et des réponses précises si l\'anneau est sorti ou gardé trop longtemps.'),
     t('Sous anneau, patch ou pilule, un saignement entre les règles n\'est plus compté comme des règles : le rapport le dit à part.'),

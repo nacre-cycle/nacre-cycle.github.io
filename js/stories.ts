@@ -25,7 +25,7 @@ export function moment(s: State, a: Analysis): string {
   if (m === 'pregnancy') return 'pregnancy';
   if (m === 'postpartum' || a.kind === 'postpartum') return s.profile.loss ? '' : 'postpartum';
   if (m === 'hormone') return 'hormone';
-  if (a.kind === 'pack' || a.kind === 'suppressed') return 'hormonal';
+  if (a.kind === 'pack' || (a.kind === 'suppressed' && !a.dry)) return 'hormonal';
   if (a.inPeriod) return 'period';
   if (m === 'perimenopause') return 'perimenopause';
   if (a.lost || a.late > 0) return 'late';

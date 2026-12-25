@@ -13,7 +13,7 @@ export function monthsBetween(a: string, b: string): number {
   return Math.max(0, (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0));
 }
 export function periSummary(s: State, a: Analysis, n = 6): Peri {
-  const lastEnd = a.periods.length ? a.periods[a.periods.length - 1].end : a.lastStart;
+  const bled = a.periods.length ? a.periods[a.periods.length - 1].end : a.lastStart, lastEnd = a.drySince && (!bled || bled < a.drySince) ? a.drySince : bled; // un traitement les arrêtait : les mois se comptent depuis sa fin
   const end = a.lossAt && (!lastEnd || lastEnd < a.lossAt) ? a.lossAt : lastEnd; // les mois de grossesse ne sont pas des mois sans règles
   const rows: PeriMonth[] = [];
   const [y, m] = a.today.split('-').map(Number);

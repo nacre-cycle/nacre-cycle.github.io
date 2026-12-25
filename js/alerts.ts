@@ -1,5 +1,7 @@
 // Alertes santé (cahier des charges §7) : informer sans affoler, jamais de diagnostic.
 // Chaque alerte a une clé (le début du cycle concerné) : fermée, elle ne revient pas avant le cycle suivant.
+import { dryBleed } from './dry.ts';
+import { scoreAlert } from './soak.ts';
 import { noCyc, noCycSince } from './bleeds.ts';
 import { addDays, diff, today } from './core.ts';
 import { analyze, inLoss, controlTest, getAge, isTeen, lastPositive, maxPain, periods, recentBirth, type Analysis, type Period, afterBirth } from './cycles.ts';
@@ -50,6 +52,7 @@ const covered = (closed: string | undefined, key: string) => {
   const [a, f, p] = closed.split('|'), [b, g, q] = key.split('|');
   return p !== undefined && q !== undefined && a === b && +g <= +f && +q <= +p;
 };
+const DRY_LATE = 'Elles manquaient déjà au début de ton traitement : si une grossesse est possible, fais un test. S\'il est négatif, note-le, et Nacre se mettra en pause.';
 export const IUD_LATE = 'Avec un stérilet, une grossesse est rare mais possible : fais un test. S\'il est positif, ou si tu as mal au ventre, demande un avis le jour même.'; // NHS : « you think you might be pregnant » avec un stérilet demande un avis urgent
 export const isIud = (c?: string) => c === 'hiud' || c === 'copper';
 export const IUD_FEVER = 'Avec un stérilet, une fièvre et un mal de ventre, ou une fièvre peu après la pose, peuvent être le signe d\'une infection : demande un avis médical aujourd\'hui. Douleur très forte ou soudaine, malaise ou frissons : appelle le 15 ou le 112.';
@@ -160,7 +163,7 @@ function alertsOf(s: State, a: Analysis): Alert[] {
   const maxLen = 7;
   // Saignement qui dure et continue : on n'attend pas qu'il s'arrête pour le dire. (Sous contraception hormonale, les longs saignements
   // légers sont courants : seulement au-delà de 14 jours.)
-  const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.run > (suppressed ? 14 : maxLen);
+  const now = a.periods[a.periods.length - 1], going = !!now && a.inPeriod && diff(now.end, a.today) <= 1 && now.run > (suppressed && !a.dry ? 14 : maxLen);
   if (going && !early && a.kind !== 'postpartum') out.unshift({ id: 'A4', key: now.start + (now.len > 14 ? '+' : ''), title: 'Saignement qui dure', text: 'Tu saignes depuis {n} jours. Au-delà de {m} jours, ça vaut la peine de demander un avis médical, même si le flux est léger. Si une grossesse est possible, fais un test. Si le flux est très abondant, si tu te sens faible ou si tu manques de souffle, consulte en urgence.', link: 'emergency', p: { n: now.run, m: maxLen } });
   if (!going && !early && a.kind !== 'postpartum' && lastDone && lastDone.run > maxLen && diff(lastDone.end, a.today) <= 40) {
     // Combien de fois de suite ? « Si ça se répète » n'a plus de sens quand ça s'est déjà répété.
@@ -179,6 +182,9 @@ function alertsOf(s: State, a: Analysis): Alert[] {
     out.push({ id: 'A5', key: lastP.start, title: 'Flux très abondant', more: cu, text: 'Tes règles ont l\'air très abondantes. Un flux abondant peut fatiguer (manque de fer). Ça vaut le coup d\'en parler à un ou une professionnelle de santé.', link: 'heavy' });
   }
 
+  // Protections comptées : 100 points ou plus, sans « Très abondant » coché. Une fois tous les six mois environ (js/soak.ts, 0.148).
+  if (!early && a.kind !== 'postpartum' && !out.some((x) => x.id === 'A11' || x.id === 'A5')) { const x = scoreAlert(s, a); if (x) out.push({ ...x, more: cu }); }
+
   // Retard : fin de la fourchette + 5 jours.
   // Avant 18 ans, les cycles varient beaucoup les premières années : l'accueil le dit déjà, l'alerte attend 3 mois (A7).
   if (a.kind === 'normal' && !pp && !peri && !teen && !horm && !afterBirth(s, a) && a.late >= 5 && a.lastStart && (a.daysSinceLast ?? 0) < 90) {
@@ -191,7 +197,9 @@ function alertsOf(s: State, a: Analysis): Alert[] {
   const nursing = !!p.breastfeeding && !!p.birth && diff(p.birth, a.today) <= 365 && !(a.lastStart && a.lastStart > p.birth); // règles revenues, puis plus rien : ça se dit
   // Après l'arrêt d'une contraception ou une grossesse interrompue, on compte depuis ce jour-là.
   if (a.paused && a.kind === 'none' && !a.ptest && !pp && !nursing && diff(a.paused, a.today) >= (p.contraPrev === 'injection' && a.paused === p.contraStop ? 90 + 84 : 90)) out.push({ id: 'A7', key: a.paused, title: 'Pas de règles depuis 3 mois', text: 'Tes règles ne sont pas revenues depuis 3 mois. Ça peut prendre du temps, mais un avis médical est conseillé. Si une grossesse est possible, fais un test.' });
-  if (!a.ptest && !horm && !hormonalSupp && !pp && !nursing && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
+  // Un traitement qui arrêtait les règles est fini : les 3 mois se comptent depuis cette fin (0.152).
+  if (a.dryEnd && !hormonalSupp) { if (!a.paused && !a.ptest && !pp && !nursing && !a.inPeriod && diff(a.dryEnd, a.today) >= 90) out.push({ id: 'A7', key: a.dryEnd, title: 'Pas de règles depuis 3 mois', text: 'Tes règles ne sont pas revenues depuis 3 mois. Ça peut prendre du temps, mais un avis médical est conseillé. Si une grossesse est possible, fais un test.' }); }
+  else if (!a.ptest && !horm && !hormonalSupp && !pp && !nursing && a.lastStart && (a.daysSinceLast ?? 0) >= 90 && !a.inPeriod) {
     if (peri) {
       if ((a.daysSinceLast ?? 0) < 365) {
         out.push({ id: 'A7', key: a.lastStart, title: 'Pas de règles depuis 3 mois', text: 'Ça fait plus de 3 mois sans règles. Pendant la périménopause, c\'est fréquent. On parle de ménopause après 12 mois sans règles. Si tu as un doute ou des symptômes gênants, tu peux en parler à un ou une professionnelle de santé.' });
@@ -230,6 +238,7 @@ function alertsOf(s: State, a: Analysis): Alert[] {
   // Tout saignement compte, même léger ; l'écart se mesure depuis les dernières vraies règles (un spotting isolé ne remet pas
   // le compteur à zéro), ou depuis la date déclarée si rien d'autre n'est noté avant.
   // Traitement hormonal : un saignement, traces comprises, après 90 jours ou plus sans aucun (0.141). Le seuil est un choix de Nacre.
+  { const x = dryBleed(s, a); if (x && !inLoss(s, a, x.key)) out.push(x); } // sous un traitement qui arrête les règles (0.148)
   if (horm && !a.ptest) {
     const said = p.lastStart ? addDays(p.lastStart, 4) : '', seen = Object.keys(s.days).filter((k) => k <= a.today && s.days[k].flow).sort(), bl = said && (!seen.length || said < seen[0]) ? [said, ...seen] : seen; // dites à l'accueil : cinq jours de règles
     const i = bl.findIndex((d, k) => k > 0 && diff(bl[k - 1], d) >= 90 && diff(d, a.today) <= 30 && !bl.slice(k + 1).some((x, j) => diff(bl[k + j], x) >= 90));
@@ -247,6 +256,7 @@ function alertsOf(s: State, a: Analysis): Alert[] {
       out.push({ id: 'A10', key: hit, urgent: true, title: 'Saignement après la ménopause', text: 'Tu as noté un saignement après plus d\'un an sans règles. Même léger, ça mérite d\'en parler rapidement à un ou une professionnelle de santé.' });
     }
   }
+  if (a.dryLate) for (const x of out) if (x.id === 'A6' || x.id === 'A7') x.more = DRY_LATE;
   return out;
 }
 

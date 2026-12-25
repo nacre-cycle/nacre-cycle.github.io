@@ -1,4 +1,5 @@
 // Calcul des cycles et des prévisions (cahier des charges §5 et §6). Fonctions pures, testées dans tests/run.js.
+import { BACK, drySpan } from './dry.ts';
 import { addDays, clamp, diff, median } from './core.ts';
 import { fit, fromOvulation, given, lengthDist, lutealOf, mass, quantile, shortest, type Dist, type Prior } from './predict.ts';
 import { betweenOf } from './between.ts';
@@ -61,6 +62,10 @@ export interface Analysis {
   paused: string | null; // fin de grossesse ou arrêt de contraception hormonale, sans saignement depuis : pas de prévision
   lossTo: string | null; // dernier saignement de cette grossesse interrompue
   lossAt: string | null; // début d'une grossesse interrompue (premier saignement, ou jour du changement de mode)
+  dry?: boolean; // un traitement noté arrête les règles (js/dry.ts) : prévisions en pause, sans être une contraception
+  drySince?: string; // dernier jour couvert par ce traitement (aujourd'hui s'il est en cours), si aucun saignement n'est venu depuis : une absence se compte à partir de là
+  dryLate?: boolean; // elles manquaient déjà à son début : il ne l'explique pas
+  dryEnd?: string; // dernier jour de ce traitement, s'il est terminé et qu'aucun saignement n'est venu depuis
   lost: boolean; // trop longtemps après la date prévue : plus de prévision
   ptest: string | null; // test de grossesse positif encore d'actualité : plus de prévision, plus de « retard »
   luteal: { mean: number; n: number }; // délai ovulation → règles (n cycles mesurés)
@@ -245,7 +250,7 @@ function positiveTest(s: State, a: Analysis) {
   if (real && diff(real, a.today) > 14) return;
   Object.assign(a, { ptest: last, late: 0, fertileReason: 'ptest' }, NO_DATES);
 }
-function compute(s: State, today: string, raw = false): Analysis {
+function compute(s: State, today: string, raw = false, plain = false): Analysis {
   const p = s.profile;
   // Un saignement daté après aujourd'hui (import, horloge, fuseau horaire) ne compte pas.
   const past: Record<string, Day> = {};
@@ -293,10 +298,15 @@ function compute(s: State, today: string, raw = false): Analysis {
   if (p.lastStart && !lastStart && p.lastStart <= today && !(birth && p.lastStart <= addDays(birth, LOCHIA))) lastStart = p.lastStart;
   // Grossesse interrompue, ou contraception hormonale arrêtée : tant qu'aucun saignement n'est revenu, les dernières règles ne disent rien.
   // (Un saignement de pause, jusqu'à 1 semaine avant l'arrêt d'une pilule, compte.)
-  let paused: string | null = null;
+  // Un traitement qui arrête les règles (js/dry.ts). Elles manquaient déjà à son début ? Il ne l'explique pas : le retard et les 3 mois restent dits, jusqu'à un test négatif noté après la date attendue.
+  const span = plain || p.mode === 'hormone' ? null : drySpan(s, today), was = span ? compute(s, span.from, raw, true) : null, drySince = span && !(lastStart && lastStart >= span.to) ? span.to : '';
+  const absent = !!was && !was.inPeriod && (was.kind === 'normal' ? was.lastStart === lastStart && was.late > 0 && (p.mode !== 'perimenopause' || was.daysSinceLast! >= 90) : was.kind === 'none' && !!was.paused && diff(was.paused, span!.from) >= 90 && !(lastStart && lastStart >= was.paused));
+  const already = absent && !Object.keys(past).some((d) => past[d].ptest === 'neg' && d > (was!.next?.to || was!.paused!));
+  let paused: string | null = null, dryEnd = '';
   if (p.mode !== 'pregnancy') {
     const stop = p.mode !== 'perimenopause' && p.mode !== 'hormone' && p.contraStop && p.contraStop <= today && !(birth && birth >= p.contraStop) ? p.contraStop : null;
-    for (const [end, slack] of [[lost0, 0], [stop, 7]] as [string | null, number][]) if (end && (!lastStart || lastStart < addDays(end, -slack)) && (!paused || end > paused)) paused = end;
+    if (span && !span.now && !span.late && !already && !HORMONAL.includes(p.contra) && diff(span.from, span.to) >= 28 /* moins de quatre semaines : il n'explique pas une absence */ && drySince && !(birth && birth >= span.to)) dryEnd = span.to;
+    for (const [end, slack] of [[lost0, 0], [stop, 7], [dryEnd && diff(dryEnd, today) <= BACK ? dryEnd : null, 0]] as [string | null, number][]) if (end && (!lastStart || lastStart < addDays(end, -slack)) && (!paused || end > paused)) paused = end;
     if (paused) lastStart = null;
   }
 
@@ -308,7 +318,7 @@ function compute(s: State, today: string, raw = false): Analysis {
     next: null, center: null, late: 0, upcoming: [], fertile: null, ovulation: null, fertileReason: null, fertileProvisional: false,
     ovuConfirmed: null, lhPositive: null, pack: null, pregnancyWeek: null, pregRef: null,
     daysSinceLast: lastStart ? diff(lastStart, today) : null, recentStop: false,
-    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false, paused, lossAt: lost0, lossTo: lost1,
+    dist: null, anchor: null, mean: 28, sd1: 3, sdMean: 2, signal: null, luteal: { mean: 13, n: 0 }, ptest: null, lost: false, ...(dryEnd ? { dryEnd } : {}), ...(drySince ? { drySince } : {}), ...(already ? { dryLate: true } : {}), paused, lossAt: lost0, lossTo: lost1,
   };
 
   if (between.length) { a.between = between; for (const c of all) c.mid ??= between.find((x) => x.start > c.start && x.start < c.next)?.start; }
@@ -387,6 +397,9 @@ function compute(s: State, today: string, raw = false): Analysis {
     }
     return a;
   }
+
+  // Un traitement en cours qui arrête les règles : ni date, ni retard. Terminé ou en retard, tout revient. Après une perte, les mots de la perte gardent leur place.
+  if (span?.now && !already && !(lost0 && paused === lost0)) { a.kind = 'suppressed'; a.fertileReason = 'treat'; a.dry = true; return a; }
 
   if (!lastStart) {
     a.kind = 'none';

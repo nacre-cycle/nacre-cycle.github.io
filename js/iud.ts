@@ -87,14 +87,14 @@ export const threadsSaid = (q: string): string => { const f = plainQ(q); return 
 const NOTHREAD: Record<string, string> = { fr: 'je ne sens plus les fils sterilet', en: 'can t feel the threads coil', es: 'no noto los hilos diu', pt: 'nao sinto os fios diu', de: 'spure nicht faden spirale', it: 'non sento i fili spirale' };
 const NOBLEED: Record<string, string> = { fr: 'pas de regles sterilet', en: 'no periods coil', es: 'no tengo la regla diu', pt: 'nao menstruo diu', de: 'keine periode ausgeblieben spirale', it: 'non ho le mestruazioni spirale' };
 /** Sous une contraception sans cycle, l'absence de règles est attendue (0.133). Une injection en retard, elle, laisse un doute. */
-export const noBleedNow = (): boolean => S.a?.kind === 'suppressed' && S.state.profile.mode !== 'hormone' && S.state.profile.contra !== 'copper';
+export const noBleedNow = (): boolean => S.a?.kind === 'suppressed' && !S.a.dry && S.state.profile.mode !== 'hormone' && S.state.profile.contra !== 'copper';
 /** La question toute prête à chercher à la place, ou une réponse écrite avec les dates du profil. */
 export function iudAsk(q: string, question = false): { ask?: string; title?: string; text?: string; btn?: string; art?: string; /** Montrée seulement si aucune aide urgente ne l'est. */ calm?: boolean; /** Rien d'autre à craindre dans la phrase : pas de ligne de doute en dessous. */ sure?: boolean; /** La phrase dit autre chose encore : les numéros restent (anneau, ring.ts). */ help?: boolean } | null {
   const p = S.state.profile, f = plainQ(q); if (p.mode === 'pregnancy' || S.a.ptest) return null;
   if (removeSaid(q) && !(WHENQ.test(f) && !/(?<![a-z])(?:passe|happens|pasa|acontece|passiert|succede)(?![a-z])/.test(f))) return { sure: true, title: t('Enlever un stérilet'), text: t('Une personne formée peut le retirer à tout moment, si tu le souhaites. Ne le retire pas toi-même. Une grossesse est possible aussitôt après. Si tu n\'en veux pas, utilise un préservatif dès 7 jours avant, ou commence une autre méthode.'), art: p.contra === 'hiud' ? 'c_hiud' : 'c_copper' };
   if (!calm(f)) return null;
   const mine = p.contra === 'implant' ? IMPL.test(f) : isIud(p.contra) && IUDW.test(f);
-  if (S.a.kind === 'suppressed' && p.mode !== 'hormone' && (question || /[?¿]/.test(q)) && PREGS.test(f) && dry(f)) return { ask: NOBLEED[getLang()], calm: true };
+  if (S.a.kind === 'suppressed' && !S.a.dry && p.mode !== 'hormone' && (question || /[?¿]/.test(q)) && PREGS.test(f) && dry(f)) return { ask: NOBLEED[getLang()], calm: true };
   if (IUDW.test(f) && PREGS.test(f) && !BLEEDW.test(f) && (question || /[?¿]/.test(q)) && p.contra !== 'implant') return { calm: true, title: t('Enceinte avec un stérilet ?'), text: t(IUD_LATE), art: p.contra === 'hiud' ? 'c_hiud' : 'c_copper' };
   if (PREGS.test(f) || BLEEDW.test(f)) return null; // grossesse ou saignement : les réponses habituelles
   const sure = !NONE.test(f);

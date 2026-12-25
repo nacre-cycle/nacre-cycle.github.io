@@ -58,6 +58,13 @@ export const libPages2: Record<string, () => string> = {
       t('les règles abondantes elles-mêmes se soignent : il existe des traitements, hormonaux ou non ;'),
       t('enceinte, évite le foie et le soja, même s\'ils contiennent du fer.'),
     ]) +
+    H(t('Si tu prends du fer')) +
+    UL([
+      t('selles foncées, constipation ou diarrhée, nausées, mal de ventre : c\'est fréquent ;'),
+      t('le prendre avec ou juste après un repas aide souvent, mais à un autre moment que le thé, le café, le lait ou les œufs ;'),
+      t('ne l\'arrête pas sans demander à la personne qui te l\'a prescrit, ou en pharmacie : la dose ou le rythme peut changer ;'),
+      t('selles noires, collantes et qui sentent très mauvais, ou du sang : va aux urgences, ou appelle le 15 ou le 112.'),
+    ]) +
     P(t('Aliments riches en fer : viande rouge, boudin, abats, poisson, lentilles, pois chiches, haricots, tofu, légumes verts. Le fer des végétaux s\'absorbe mieux avec un aliment riche en vitamine C (agrumes, kiwi, poivron), et moins bien avec du thé ou du café pendant le repas.')) +
     P(t('Dans Nacre, le score de flux (protections comptées) et les jours abondants donnent des éléments concrets à montrer en consultation.'))),
 
@@ -425,6 +432,8 @@ export const SOURCES2: Record<string, Src[]> = {
     S('NHS — Heavy periods', 'https://www.nhs.uk/conditions/heavy-periods/'),
   ],
   iron: [
+    S('NHS — Side effects of ferrous sulfate', 'https://www.nhs.uk/medicines/ferrous-sulfate/side-effects-of-ferrous-sulfate/'),
+    S('NHS — How and when to take ferrous sulfate', 'https://www.nhs.uk/medicines/ferrous-sulfate/how-and-when-to-take-ferrous-sulfate/'),
     S('NHS — Iron deficiency anaemia', 'https://www.nhs.uk/conditions/iron-deficiency-anaemia/'),
     S('NHS — Heavy periods', 'https://www.nhs.uk/conditions/heavy-periods/'),
     S('OMS — Anaemia', 'https://www.who.int/news-room/fact-sheets/detail/anaemia'),

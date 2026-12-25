@@ -3,7 +3,7 @@
 import { S, sheetView } from './app.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtMon, fmtMY, fmtShort, colon } from './i18n.ts';
-import { esc } from './core.ts';
+import { diff, esc } from './core.ts';
 import type { State } from './model.ts';
 import type { Analysis } from './cycles.ts';
 import { periSummary, type Peri, type PeriMonth } from './perisum.ts';
@@ -13,13 +13,14 @@ const dots = (n: number) => `<div class="pe-dots" role="img" aria-label="${t('{n
 const pausedBy = () => { const c = S.state.profile.contra; return ['pill', 'hiud', 'implant', 'injection', 'ring', 'patch', 'other_h'].includes(c); };
 function counter(p: Peri): string {
   if (p.days === null) return `<p class="muted" style="margin:0">${t('Note tes dernières règles pour lancer le compteur.')}</p>`;
+  if ((S.a.dry || (S.a.drySince && diff(S.a.drySince, S.a.today) < 90)) && !p.back) return `<p class="muted" style="margin:0">${t('Avec ton traitement, l\'absence de règles ne dit rien de la ménopause : le compteur n\'est pas utilisé.')}</p>`;
   if (pausedBy()) return `<p class="muted" style="margin:0">${t('Avec une contraception hormonale, l\'absence de règles ne dit rien de la ménopause : le compteur n\'est pas utilisé.')}</p>`;
   if (p.back) return `<h2>${t('Un saignement après 12 mois sans règles')}</h2><p class="muted" style="margin:0">${t('Ce n\'est pas un retour de règles ordinaire. C\'est souvent sans gravité, mais il faut toujours en chercher la cause : prends rendez-vous rapidement, même si le saignement était léger.')}</p>`;
   if (p.full) return `<h2>${t('12 mois sans règles, ou plus')}</h2>${dots(12)}<p class="muted" style="margin:0">${t('C\'est ce qu\'on appelle la ménopause, si rien d\'autre n\'explique l\'arrêt des règles. Un bilan avec un ou une professionnelle de santé est une bonne idée.')}</p><p class="small" style="margin:8px 0 0"><b>${t('À partir de maintenant, tout saignement, même léger, doit être signalé rapidement.')}</b></p>`;
   return `<h2>${p.months >= 3 ? tn(p.months, '{n} mois sans règles', '{n} mois sans règles|pluriel') : tn(p.days, '{n} jour sans règles', '{n} jours sans règles')}</h2>${dots(p.months)}<p class="muted" style="margin:0">${t('On parle de ménopause après 12 mois consécutifs sans règles. Si elles reviennent, le compteur repart de zéro : c\'est fréquent.')}</p>`;
 }
 /** Faut-il montrer cette carte à la place de « Prochaines règles » ? */
-export const periFirst = () => S.state.profile.mode === 'perimenopause' && (periSummary(S.state, S.a).back || (!S.a.inPeriod && (S.a.daysSinceLast ?? 0) >= 60));
+export const periFirst = () => S.state.profile.mode === 'perimenopause' && (periSummary(S.state, S.a).back || (!S.a.dry && !S.a.inPeriod && (S.a.daysSinceLast ?? 0) >= 60));
 /** Accueil : remplace « Prochaines règles » quand les règles se sont espacées (un « retard » n'a plus de sens). */
 export function periCard(): string {
   const p = periSummary(S.state, S.a);

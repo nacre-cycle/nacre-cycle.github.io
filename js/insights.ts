@@ -243,7 +243,7 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   if (a.ptest) out.push({ title: t('Test de grossesse positif'), why: s.profile.mode === 'conception' ? t('Prends rendez-vous avec une sage-femme ou un ou une médecin.') + ' ' + t('Saignement ou mal au ventre : demande un avis le jour même. S\'ils sont forts, appelle le 15 ou le 112.') : t('Que tu souhaites poursuivre cette grossesse ou non, prends rendez-vous avec une sage-femme ou un ou une médecin.'), page: 'earlypreg', id: 'ptest' });
   // Ce que l'accueil signale est toujours repris ici, même la première fois.
   const home = () => {
-    for (const [id, page] of [['A17', 'hormone'], ['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {
+    for (const [id, page] of [['A17', a.dry ? 'heavy' : 'hormone'], ['A4', 'heavy'], ['A5', 'heavy'], ['A7', 'late'], ['A14', 'missedpill'], ['A6', 'late'], ['A9', 'pain'], ['A1', 'pcos'], ['A2', 'pcos'], ['A3', 'pcos'], ['A8', 'spotting']]) {
       const x = al.find((y) => y.id === id);
       if (!x || out.some((f) => f.id === id || f.page === page || f.title === t(x.title)) || (!['A4', 'A5', 'A7', 'A14'].includes(id) && s.settings.disabledAlerts.includes(id))) continue;
       out.push({ title: t(x.title), why: t(x.text, x.p) + (x.more ? ' ' + t(x.more) : ''), page, id });

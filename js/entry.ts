@@ -1,8 +1,9 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
+import { lostChip } from './heavyday.ts';
 import { daysSaid, stepName } from './live.ts';
 import { moodHitRow } from './moodcard.ts';
 import { inLochia } from './cycles.ts';
-import { noCyc } from './bleeds.ts';
+import { justBleed } from './bleeds.ts';
 import { pbacBlock, pbacTotal } from './flow.ts';
 import { dropUndo, offerUndo, S, on, onInput, onRender, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -122,7 +123,7 @@ sheetView('day', (sh) => {
     <nav class="jumps" aria-label="${t('Aller à')}">${jump}</nav>
     ${sugHtml}
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
-    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen, pbacTotal(date)) : ''}
+    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen, pbacTotal(date)) : ''}${lostChip(d)}
     ${lochia}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
     <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${date}"`)}</div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
@@ -308,8 +309,8 @@ on('c-add', () => {
 /* ---------- Début un autre jour, fin des règles ---------- */
 sheetView('startday', () => {
   const T = today();
-  return `<h2>${noCyc(S.state, S.a) ? t('Le premier jour de ce saignement') : t('Le premier jour de tes règles')}</h2>
-  <p class="muted">${noCyc(S.state, S.a) ? t('Les jours jusqu\'à aujourd\'hui seront remplis en flux léger, modifiable ensuite.') : t('Choisis le jour où elles ont commencé.')}</p>
+  return `<h2>${justBleed(S.state, S.a) ? t('Le premier jour de ce saignement') : t('Le premier jour de tes règles')}</h2>
+  <p class="muted">${justBleed(S.state, S.a) ? t('Les jours jusqu\'à aujourd\'hui seront remplis en flux léger, modifiable ensuite.') : t('Choisis le jour où elles ont commencé.')}</p>
   <div class="chips" style="margin:14px 0">${chip('start-at', addDays(T, -1), t('Hier'), false)}${chip('start-at', addDays(T, -2), t('Avant-hier'), false)}</div>
   <label class="lab" for="start-date">${t('Autre date')}</label>
   <input class="field" type="date" id="start-date" max="${T}" value="${addDays(T, -3)}">
@@ -325,7 +326,7 @@ export function closeOld(s: typeof S.state, date: string) {
 function markStart(date: string) {
   const bad = badYear(date);
   if (bad) return toast(bad);
-  const T = today(), snap = JSON.stringify(S.state), usual = noCyc(S.state, S.a) ? 'light' as const : 'medium' as const;
+  const T = today(), snap = JSON.stringify(S.state), usual = justBleed(S.state, S.a) ? 'light' as const : 'medium' as const;
   commit((s) => {
     const d = { ...(s.days[date] || {}) };
     if (!d.flow || d.flow === 'spotting') d.flow = usual;
@@ -353,8 +354,8 @@ sheetView('endday', () => {
   const T = today();
   const a = S.a;
   const lp = a.periods[a.periods.length - 1]; // 0.70.18 : si un saignement est déjà noté aujourd'hui, la date proposée est aujourd'hui (pas hier)
-  return `<h2>${noCyc(S.state, a) ? t('Fin de ce saignement') : t('Fin de tes règles')}</h2>
-  <p class="muted">${noCyc(S.state, a) ? t('Quel a été le dernier jour ? Les jours entre le début et la fin seront remplis en flux léger, modifiable ensuite.') : t('Quel a été le dernier jour de saignement ? Les jours entre le début et la fin seront remplis (flux moyen, modifiable ensuite).')}</p>
+  return `<h2>${justBleed(S.state, a) ? t('Fin de ce saignement') : t('Fin de tes règles')}</h2>
+  <p class="muted">${justBleed(S.state, a) ? t('Quel a été le dernier jour ? Les jours entre le début et la fin seront remplis en flux léger, modifiable ensuite.') : t('Quel a été le dernier jour de saignement ? Les jours entre le début et la fin seront remplis (flux moyen, modifiable ensuite).')}</p>
   <div class="chips" style="margin:14px 0">${chip('end-at', T, t('Aujourd\'hui'), false)}${lp && lp.start > addDays(T, -1) ? '' : chip('end-at', addDays(T, -1), t('Hier'), false)}</div>
   <label class="lab" for="end-date">${t('Autre date')}</label>
   <input class="field" type="date" id="end-date" min="${lp?.start || ''}" max="${T}" value="${lp && (lp.end > addDays(T, -1) || lp.start > addDays(T, -1)) ? lp.end : addDays(T, -1)}">
@@ -367,7 +368,7 @@ function markEnd(end: string) {
   if (end < lp.start) return toast(t('La fin ne peut pas être avant le début, le {d}.', { d: fmtLong(lp.start) }));
   const snap = JSON.stringify(S.state);
   commit((s) => {
-    for (let x = lp.start; x <= end; x = addDays(x, 1)) if (!s.days[x]?.flow) s.days[x] = { ...(s.days[x] || {}), flow: noCyc(s, a) ? 'light' : 'medium', auto: true, u: Date.now() };
+    for (let x = lp.start; x <= end; x = addDays(x, 1)) if (!s.days[x]?.flow) s.days[x] = { ...(s.days[x] || {}), flow: justBleed(s, a) ? 'light' : 'medium', auto: true, u: Date.now() };
     for (let x = addDays(end, 1); x <= today(); x = addDays(x, 1)) {
       const d = s.days[x];
       // Remplis d'office, ou notés à la main dans ces mêmes règles : la fin choisie l'emporte (annulable). Des traces de sang restent.
