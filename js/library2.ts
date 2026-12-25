@@ -215,7 +215,7 @@ export const libPages2: Record<string, () => string> = {
     P(t('<b>En danger immédiat, appelle le 15, le 17 ou le 112, ou envoie un SMS au 114.</b>'));
     // Lignes du pays (js/content/<langue>/pays.ts) : [titre, [[numéro à composer, numéro écrit, ce que c'est], …]][].
     const local = (content()?.local?.help || []) as [string, [string, string, string][]][];
-    if (getLang() !== 'fr' && local.length) return page(t('Ressources d\'aide'), `<div class="telrow two">${telBtns()}</div>` + local.map(([h, xs]) => H(esc(h)) + UL(xs.map(([n, shown, what]) => `<a class="tel" href="${n.includes(':') ? esc(n) : 'tel:' + esc(n)}">${esc(shown)}</a> · ${mdLine(what)}`))).join('') + abroad);
+    if (getLang() !== 'fr' && local.length) return page(t('Ressources d\'aide'), `<div class="telrow two">${telBtns()}</div>` + local.map(([h, xs]) => H(esc(h)) + UL(xs.map(([n, shown, what]) => n === '-' ? `<b>${esc(shown)}</b> · ${mdLine(what)}` : `<a class="tel" href="${n.includes(':') ? esc(n) : 'tel:' + esc(n)}">${esc(shown)}</a> · ${mdLine(what)}`))).join('') + abroad);
     const big = ([['tel:3114', '3114', t('Le moral')], ['tel:3919', '3919', t('Violences')], ['tel:15', '15', t('Urgence')], ['tel:112', '112', t('Urgence')], ['sms:114', '114', t('Par SMS')]] as [string, string, string][]).map(([h, n, l]) => `<a class="btn soft tel-btn" href="${h}">${icon(h[0] === 's' ? 'note' : 'phone', 18)} <span><b>${n}</b> · ${l}</span></a>`).join('');
     return page(t('Ressources d\'aide'),
     (getLang() === 'fr' ? `<div class="telrow two">${big}</div>` : '') + P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +

@@ -918,7 +918,7 @@ const d: Record<string, string> = {
   "Sauvegarder maintenant": "Hacer copia ahora",
   "C'est une estimation à partir de tes cycles. Elle ne protège pas d'une grossesse : ne l'utilise pas comme contraception. En dehors de la fenêtre, il n'y a pas de « jours sûrs ».": "Es una estimación a partir de tus ciclos. No protege de un embarazo: no la uses como anticonceptivo. Fuera de la ventana no hay «días seguros».",
   "J'ai compris": "Entendido",
-  "Ne pas l'afficher": "No mostrarlo",
+  "Ne pas l'afficher": "No mostrarla",
   "Verrouiller maintenant": "Bloquear ahora",
   "Règles": "Regla",
   "Mes règles sont finies": "Mi regla ha terminado",
@@ -4038,5 +4038,13 @@ const d: Record<string, string> = {
   "Fièvre, saignement, pertes qui sentent fort ou douleur qui augmente : appelle le service le jour même. Saignement très abondant, malaise, mollet gonflé, douleur dans la poitrine ou souffle court : appelle le 15 ou le 112.": "Fiebre, sangrado, flujo con olor fuerte o dolor que aumenta: llama al servicio el mismo día. Sangrado muy abundante, desmayo, pantorrilla hinchada, dolor en el pecho o falta de aire: llama al 112.",
   "Un traitement qui arrête les règles (Zoladex, Décapeptyl, diénogest…) se dit dans sa fiche : les prévisions se mettent en pause, sans faux retard.": "Un tratamiento que quita la regla (Zoladex, Decapeptyl, dienogest…) se indica en su ficha: las previsiones se ponen en pausa, sin falsos retrasos.",
   "Règles abondantes : le score prévient, une journée perdue à cause du sang se note, et « Dis-le » répond sur le fer et les fibromes.": "Reglas abundantes: la puntuación avisa, un día perdido por el sangrado se anota, y «Díselo a Nacre» responde sobre el hierro y los miomas.",
+  "Choisis la taille qui te convient : tout Nacre change aussitôt.": "Elige el tamaño que te vaya bien: todo Nacre cambia al momento.",
+  "Ta vue a changé récemment ? Demande un avis médical. Si d'un coup tu ne vois plus, même d'un seul œil, appelle le 15 ou le 112.": "¿Te ha cambiado la vista hace poco? Pide consejo médico. Si de repente no ves, aunque sea de un solo ojo, llama al 112.",
+  "Dans la fiche du jour, note chaque protection et à quel point elle était imbibée : ça mesure ton flux.": "En la ficha del día, anota cada compresa o tampón y cuánto se había empapado: así se mide tu sangrado.",
+  "Glaire : plus foncé, plus fertile": "Moco: más oscuro, más fértil",
+  "Test : rond plein, positif": "Prueba: círculo lleno, positiva",
+  "Depuis {n} mois.|un": "Desde hace {n} mes.",
+  "« Dis-le » comprend mieux les phrases de tous les jours : la date des prochaines règles, un test positif, une erreur de jour, un texte plus gros.": "«Díselo a Nacre» entiende mejor las frases de cada día: la fecha de la próxima regla, un test positivo, un día equivocado, un texto más grande.",
+  "Dire son âge ne déclenche plus une alerte de fièvre.": "Decir tu edad ya no activa una alerta de fiebre.",
 };
 export default d;

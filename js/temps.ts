@@ -23,7 +23,7 @@ function spans(): Span[] {
 
 const MUCUS_LV: Record<string, number> = { dry: 0, sticky: 1, creamy: 2, watery: 3, eggwhite: 4 };
 
-function chart(sp: Span, forReport = false): { svg: string; info: string } {
+function chart(sp: Span, forReport = false): { svg: string; info: string; keys: string[] } {
   const s = S.state;
   const len = Math.max(diff(sp.start, sp.end) + 1, 20);
   const pts: { i: number; t: number; d: string; out: boolean }[] = [];
@@ -32,7 +32,7 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
   const shift = tempShift(s.days, sp.start, sp.end);
   let cover: number | null = null;
   if (shift) { const before = used.filter((p) => p.d < shift).slice(-6); if (before.length) cover = Math.max(...before.map((p) => p.t)); }
-  const W = 340, top = 12, plotH = 150, rows = 34, H = top + plotH + 18 + rows, L = 34, R = 8;
+  const W = 340, top = 12, plotH = 150, rows = 34, H = top + plotH + 18 + rows, big = !forReport /* à l'écran, 340 de large s'affiche en 295 : 13 y font 11 px (0.148) */, F = big ? 13 : 9, L = big ? 58 : 34, R = 8;
   const vals = pts.length ? pts.map((p) => p.t) : [36.4, 36.8];
   const lo = Math.floor((Math.min(...vals) - 0.1) * 10) / 10, hi = Math.ceil((Math.max(...vals) + 0.1) * 10) / 10;
   const x = (i: number) => L + (i + 0.5) * ((W - L - R) / len);
@@ -45,14 +45,14 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
   if (shift) { const i0 = diff(sp.start, shift); g += `<rect x="${(L + i0 * cw).toFixed(1)}" y="${top}" width="${(W - R - L - i0 * cw).toFixed(1)}" height="${plotH}" fill="var(--lilac)" opacity=".07"/>`; }
   // Grille tous les 0,1 °C, étiquettes tous les 0,2 °C.
   for (let v = lo; v <= hi + 1e-9; v = Math.round((v + 0.1) * 10) / 10) {
-    const major = Math.round(v * 10) % 2 === 0;
+    const major = Math.round(v * 10) % (big && hi - lo > 2.2 ? 5 : 2) === 0;
     g += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" stroke-width="${major ? 1 : 0.5}"/>`;
-    if (major) g += `<text x="${L - 4}" y="${(y(v) + 3).toFixed(1)}" font-size="9" fill="var(--ink3)" text-anchor="end">${fmtNum(v)}</text>`;
+    if (major) g += `<text x="${L - 4}" y="${(y(v) + F / 3).toFixed(1)}" font-size="${F}" fill="var(--ink3)" text-anchor="end">${fmtNum(v)}</text>`;
   }
   // Jours du cycle tous les 5 jours.
-  for (let i = 0; i < len; i += 5) g += `<text x="${x(i).toFixed(1)}" y="${top + plotH + 12}" font-size="9" fill="var(--ink3)" text-anchor="middle">${i + 1}</text>`;
+  for (let i = 0; i < len; i += 5) g += `<text x="${x(i).toFixed(1)}" y="${top + plotH + (big ? 15 : 12)}" font-size="${F}" fill="var(--ink3)" text-anchor="middle">${i + 1}</text>`;
   // Ligne de base.
-  if (cover !== null) g += `<line x1="${L}" x2="${W - R}" y1="${y(cover).toFixed(1)}" y2="${y(cover).toFixed(1)}" stroke="var(--lilac)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - R}" y="${(y(cover) - 4).toFixed(1)}" font-size="9" fill="var(--lilac-tx)" text-anchor="end">${t('ligne de base')}</text>`;
+  if (cover !== null) g += `<line x1="${L}" x2="${W - R}" y1="${y(cover).toFixed(1)}" y2="${y(cover).toFixed(1)}" stroke="var(--lilac)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W - R}" y="${(y(cover) - 4).toFixed(1)}" font-size="${F}" fill="var(--lilac-tx)" text-anchor="end">${t('ligne de base')}</text>`;
   // Courbe (sans les mesures exclues), points, zones de toucher.
   const path = used.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.t).toFixed(1)}`).join(' ');
   if (used.length > 1) g += `<path d="${path}" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linejoin="round"/>`;
@@ -64,7 +64,7 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
   }
   // Ligne glaire et ligne tests d'ovulation.
   const ry = top + plotH + 22;
-  g += `<text x="${L - 4}" y="${ry + 7}" font-size="8" fill="var(--ink3)" text-anchor="end">${t('Glaire|courbe')}</text><text x="${L - 4}" y="${ry + 23}" font-size="8" fill="var(--ink3)" text-anchor="end">${t('Test')}</text>`;
+  g += `<text x="${L - 4}" y="${ry + (big ? 9.5 : 7)}" font-size="${big ? F : 8}" fill="var(--ink3)" text-anchor="end">${t('Glaire|courbe')}</text><text x="${L - 4}" y="${ry + (big ? 24.5 : 23)}" font-size="${big ? F : 8}" fill="var(--ink3)" text-anchor="end">${t('Test')}</text>`;
   let nMucus = 0, nLh = 0;
   for (let d = sp.start, i = 0; d <= sp.end; d = addDays(d, 1), i++) {
     const day = s.days[d];
@@ -82,7 +82,7 @@ function chart(sp: Span, forReport = false): { svg: string; info: string } {
     pts.some((p) => tempAuto(s.days[p.d])) ? t('Les jours où la fièvre est notée ne comptent pas.') : '',
     nMucus || nLh || forReport ? '' : t('Note ta glaire et tes tests d\'ovulation dans la fiche du jour : ils s\'affichent sous la courbe.'),
   ].filter(Boolean);
-  return { svg, info: facts.map((f) => `<p class="small" style="margin:6px 0 0">${f}</p>`).join('') };
+  return { svg, keys: [nMucus ? t('Glaire : plus foncé, plus fertile') : '', nLh ? t('Test : rond plein, positif') : ''].filter(Boolean), info: facts.map((f) => `<p class="small" style="margin:6px 0 0">${f}</p>`).join('') };
 }
 const tn3 = (n: number, out: number) => out === 1 ? t('{n} mesures, dont 1 exclue.', { n }) : out ? t('{n} mesures, dont {o} exclues.', { n, o: out }) : t('{n} mesures.', { n });
 
@@ -93,11 +93,11 @@ sheetView('temps', (sh) => {
   if (!list.length) return head + `${emptyState('temp', t('Pas encore de courbe'), t('Note le début de tes règles et ta température au réveil pour voir ta courbe.'))}<button class="btn" data-a="tp-first">${t('Noter ma journée')}</button><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const ci = Math.min(Number(sh.ci || 0), list.length - 1);
   const sp = list[ci];
-  const { svg, info } = chart(sp);
+  const { svg, info, keys } = chart(sp);
   return `${head}
   <div class="tpnav"><button class="iconbtn" data-a="tp-cyc" data-v="${ci + 1}" ${ci + 1 >= list.length ? 'disabled' : ''} aria-label="${t('Cycle précédent')}">${icon('left')}</button><b>${ci === 0 && sp.end === today() ? t('Cycle en cours') : t('Cycle du {d}', { d: fmtDMs(sp.start) })}</b><button class="iconbtn" data-a="tp-cyc" data-v="${ci - 1}" ${ci === 0 ? 'disabled' : ''} aria-label="${t('Cycle suivant')}">${icon('right')}</button></div>
   <section class="card glass tpcard">${svg}
-    <div class="tpleg small"><span><i class="tpk rose"></i>${t('Règles')}</span><span><i class="tpk dash"></i>${t('Ligne de base')}</span><span><i class="tpk out"></i>${t('Exclue')}</span></div>
+    <div class="tpleg small"><span><i class="tpk rose"></i>${t('Règles')}</span><span><i class="tpk dash"></i>${t('Ligne de base')}</span><span><i class="tpk out"></i>${t('Exclue')}</span>${keys.map((k) => `<span>${k}</span>`).join('')}</div>
     ${info}
   </section>
   <p class="small" style="margin:10px 2px">${t('Touche un point pour exclure une mesure faussée (fièvre, nuit courte, réveil tardif, alcool) ; touche-le à nouveau pour la remettre.')}</p>

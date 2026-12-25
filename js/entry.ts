@@ -123,7 +123,7 @@ sheetView('day', (sh) => {
     <nav class="jumps" aria-label="${t('Aller à')}">${jump}</nav>
     ${sugHtml}
     <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
-    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac ? pbacBlock(d, !!sh.pbOpen, pbacTotal(date)) : ''}${lostChip(d)}
+    ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac || sh.pads === date ? pbacBlock(d, !!sh.pbOpen || sh.pads === date, pbacTotal(date)) : ''}${lostChip(d)}
     ${lochia}
     <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
     <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${date}"`)}</div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>

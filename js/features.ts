@@ -70,7 +70,7 @@ const FEATURES = (): Feat[] => [
   ['sos', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"', '', 'postpartum'],
   ['heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-sheet="info" data-page="help"', 'triste pleure pleurer violence suicide seule seul depression cry sad llorar chorar weinen piangere'],
   ['globe', t('Langue'), t('Réglages'), 'data-a2="tab"', 'langue language idioma lingua sprache anglais english espanol deutsch italiano portugues'],
-  ['sun', t('Apparence'), t('Réglages'), 'data-a2="tab"', 'theme sombre clair couleur dark light mode taille texte tema oscuro escuro dunkel scuro police'],
+  ['sun', t('Apparence'), t('Réglages'), 'data-a2="tab"', 'theme sombre clair couleur dark light mode taille texte tema oscuro escuro dunkel scuro police agrandir caracteres malvoyante size bigger font letra tamano ampliar grande tamanho fonte aumentar schrift textgrosse grosser carattere dimensione ingrandire'],
   ['trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-sheet="wipe"'],
   ['shield', t('Ce que Nacre voit et ne voit pas'), t('Vie privée, chiffrement'), 'data-sheet="info" data-page="privacy"', 'donnees confidentialite vie privee privacy data datos dados daten dati'],
 ];

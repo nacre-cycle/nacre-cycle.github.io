@@ -4038,5 +4038,13 @@ const d: Record<string, string> = {
   "Fièvre, saignement, pertes qui sentent fort ou douleur qui augmente : appelle le service le jour même. Saignement très abondant, malaise, mollet gonflé, douleur dans la poitrine ou souffle court : appelle le 15 ou le 112.": "Fieber, Blutung, stark riechender Ausfluss oder zunehmende Schmerzen: Ruf noch am selben Tag auf der Station an. Sehr starke Blutung, Ohnmacht, geschwollene Wade, Brustschmerzen oder Atemnot: Ruf die 112 an.",
   "Un traitement qui arrête les règles (Zoladex, Décapeptyl, diénogest…) se dit dans sa fiche : les prévisions se mettent en pause, sans faux retard.": "Eine Behandlung, die die Periode stoppt (Zoladex, Decapeptyl, Dienogest …), lässt sich dort vermerken: Die Vorhersagen pausieren, ohne falsche Verspätung.",
   "Règles abondantes : le score prévient, une journée perdue à cause du sang se note, et « Dis-le » répond sur le fer et les fibromes.": "Starke Periode: Der Score warnt, ein durch die Blutung verlorener Tag lässt sich notieren, und „Sag es Nacre“ antwortet zu Eisen und Myomen.",
+  "Choisis la taille qui te convient : tout Nacre change aussitôt.": "Wähl die Größe, die dir passt: Nacre ändert sich sofort überall.",
+  "Ta vue a changé récemment ? Demande un avis médical. Si d'un coup tu ne vois plus, même d'un seul œil, appelle le 15 ou le 112.": "Hat sich dein Sehen in letzter Zeit verändert? Hol dir ärztlichen Rat. Wenn du plötzlich nichts mehr siehst, auch nur auf einem Auge, ruf die 112 an.",
+  "Dans la fiche du jour, note chaque protection et à quel point elle était imbibée : ça mesure ton flux.": "Trag auf der Tagesseite jede Binde und jeden Tampon ein und wie voll sie waren: So misst du deine Blutung.",
+  "Glaire : plus foncé, plus fertile": "Schleim: dunkler, fruchtbarer",
+  "Test : rond plein, positif": "Test: voller Kreis, positiv",
+  "Depuis {n} mois.|un": "Seit {n} Monat.",
+  "« Dis-le » comprend mieux les phrases de tous les jours : la date des prochaines règles, un test positif, une erreur de jour, un texte plus gros.": "„Sag es Nacre“ versteht Alltagssätze besser: wann die nächste Periode kommt, ein positiver Test, ein falscher Tag, größere Schrift.",
+  "Dire son âge ne déclenche plus une alerte de fièvre.": "Dein Alter zu nennen löst keine Fieberwarnung mehr aus.",
 };
 export default d;

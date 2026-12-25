@@ -4038,5 +4038,13 @@ const d: Record<string, string> = {
   "Fièvre, saignement, pertes qui sentent fort ou douleur qui augmente : appelle le service le jour même. Saignement très abondant, malaise, mollet gonflé, douleur dans la poitrine ou souffle court : appelle le 15 ou le 112.": "Febre, sangramento, corrimento com cheiro forte ou dor que aumenta: ligue para o serviço no mesmo dia. Sangramento muito intenso, desmaio, panturrilha inchada, dor no peito ou falta de ar: ligue para o 192 (SAMU).",
   "Un traitement qui arrête les règles (Zoladex, Décapeptyl, diénogest…) se dit dans sa fiche : les prévisions se mettent en pause, sans faux retard.": "Um tratamento que para a menstruação (Zoladex, Decapeptyl, dienogeste…) se indica na ficha dele: as previsões ficam em pausa, sem falso atraso.",
   "Règles abondantes : le score prévient, une journée perdue à cause du sang se note, et « Dis-le » répond sur le fer et les fibromes.": "Menstruação intensa: a pontuação avisa, um dia perdido por causa do sangramento pode ser anotado, e “Diga ao Nacre” responde sobre ferro e miomas.",
+  "Choisis la taille qui te convient : tout Nacre change aussitôt.": "Escolha o tamanho que for melhor para você: todo o Nacre muda na hora.",
+  "Ta vue a changé récemment ? Demande un avis médical. Si d'un coup tu ne vois plus, même d'un seul œil, appelle le 15 ou le 112.": "Sua visão mudou há pouco tempo? Procure orientação médica. Se de repente você não enxergar, mesmo de um olho só, ligue para o 192 (SAMU).",
+  "Dans la fiche du jour, note chaque protection et à quel point elle était imbibée : ça mesure ton flux.": "Na ficha do dia, anote cada absorvente e o quanto estava encharcado: isso mede o seu fluxo.",
+  "Glaire : plus foncé, plus fertile": "Muco: mais escuro, mais fértil",
+  "Test : rond plein, positif": "Teste: círculo cheio, positivo",
+  "Depuis {n} mois.|un": "Há {n} mês.",
+  "« Dis-le » comprend mieux les phrases de tous les jours : la date des prochaines règles, un test positif, une erreur de jour, un texte plus gros.": "“Diga ao Nacre” entende melhor as frases do dia a dia: a data da próxima menstruação, um teste positivo, um dia errado, um texto maior.",
+  "Dire son âge ne déclenche plus une alerte de fièvre.": "Dizer a sua idade não dispara mais um alerta de febre.",
 };
 export default d;

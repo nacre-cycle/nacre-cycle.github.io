@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.153', [
+    t('« Dis-le » comprend mieux les phrases de tous les jours : la date des prochaines règles, un test positif, une erreur de jour, un texte plus gros.'),
+    t('Dire son âge ne déclenche plus une alerte de fièvre.'),
+  ]],
   ['0.152', [
     t('Un traitement qui arrête les règles (Zoladex, Décapeptyl, diénogest…) se dit dans sa fiche : les prévisions se mettent en pause, sans faux retard.'),
     t('Règles abondantes : le score prévient, une journée perdue à cause du sang se note, et « Dis-le » répond sur le fer et les fibromes.'),

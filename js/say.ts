@@ -1,5 +1,6 @@
 // « Dis-le à Nacre » (0.72) : comprend une phrase ordinaire, sur le téléphone, sans IA ni connexion.
 // Pur et testé (tests/say.js). Deux sorties : ce qu'on peut noter (par jour), ou la question posée.
+import { nextAsk } from './mots2w.ts';
 import { notHere } from './moodw.ts';
 import { addDays, diff, isIso, parse as toDate } from './core.ts';
 import { LEX, REAL, type Lex } from './saylex.ts';
@@ -128,7 +129,7 @@ const ME = /(?<![a-z])(?:j|je|moi|i|im|me|yo|tengo|estoy|eu|tenho|estou|ich|habe
 const WHENQ = /(?<![a-z])(?:quand|date|avant mes|il reste|prochain|prevu|attendu|jour du cycle|when|due|until|left|cuando|falta|proxim|quando|falta[m]?|wann|noch bis|nachst|mancano|prossim|en (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre))/;
 const DENIED = /(?<![a-z])(?:pas (?:mes|les|des|de vraies|vraiment (?:mes|des)) (?:vraies )?(?:regles|ragnagnas)|not (?:my |a |really my )?(?:real )?period|no (?:es|son|era|eran) (?:la |mi |mis )?reglas?|nao (?:e|era|sao) (?:a |minha )?menstruacao|nicht (?:meine |die )?(?:periode|regel|tage)|non (?:e|sono|era|erano) (?:il |le |il mio )?(?:ciclo|mestruazioni))(?![a-z])(?! (?:normales?|comme|habituel|normal|wie|como|come))/;
 const UNWANTED = /(?<![a-z])(?:(?:ne )?plus (?:jamais )?avoir (?:mes |de |des |les )?regles|veux (?:plus|pas) (?:avoir |de |mes |d avoir )*(?:mes |de |des )?regles|(?:deteste|hais|marre de|arreter|stopper|supprimer|sauter|decaler|eviter) (?:d avoir )?(?:mes|les|des) regles|(?:hate|(?<!non )stop|skip|delay|sick of|don t want|never want) (?:having |getting |to have |to get )?(?:my |any )?periods?|(?:odio|quitar|parar|evitar|no quiero) (?:tener )?(?:la |mi )?regla|(?:odeio|parar|nao quero) (?:de )?(?:menstruar|a menstruacao|minha menstruacao)|(?:hasse|will keine|nie wieder) (?:meine )?(?:periode|tage|regel)|(?:odio|non voglio|fermare|saltare) (?:avere )?(?:il |il mio |le )?(?:ciclo|mestruazioni))(?![a-z])/;
-const PERIODW = /(?<![a-z])(?:regle|ragnagna|menstru|period|regla|ciclo|periode|tage(?![a-z])|mestruaz)/, BLEEDW = /(?<![a-z])(?:saign|bleed|sangr|blut|sanguin)/;
+const PERIODW = /(?<![a-z])(?:regle|ragnagna|menstru|period|regla|ciclo|periode|tage(?![a-z])|mestruaz)/, BLEEDW = /(?<![a-z])(?:fluxo|saign|bleed|sangr|blut|sanguin)/;
 interface Found { k: string; neg: boolean; slight?: boolean; lvl: number } // lvl : 0 légère · 1 normale · 2 forte · 3 très forte
 interface Part { found: Found[]; nums: Partial<Record<'temp' | 'weight' | 'sleepH' | 'water', number>>; test: '' | 'pos' | 'neg' }
 
@@ -323,5 +324,6 @@ export function understand(text: string, lang: string, today: string, own: { sym
     if (ask && (ask.k === 'last' || ask.k === 'next')) days = [];
     else if (ask && ask.k !== 'item' && days.length) ask = null;
   }
+  if (nextAsk(whole, lang)) { ask = { k: 'next' }; days = []; } // « quando mi viene il ciclo? », la phrase entière (0.148)
   return { ...(hit ? { hit } : {}), days, ask, question, future, vague: vague && !question, words };
 }

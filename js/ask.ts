@@ -45,6 +45,7 @@ import { gestAfter, quitoAsk, ringAsk } from './ring.ts';
 import { bornAsk, lateTaken } from './bornsay.ts';
 import { birthSaid, tellSaid, tight } from './pregsay.ts';
 import { againOnly, checkSaid, downSaid, ttcSaid } from './ttcsay.ts';
+import { SKIPQ, bigCard, chanceSaid, nextSaid, padCard, placeSaid, shiftSaid, skipSaid } from './mots2.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
 const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
@@ -281,7 +282,7 @@ function ready(q: string, dates = false): string {
   // Projet bébé, « c'est quand mes jours fertiles ? » : les dates suffisent. « Jours sans risque », « je ne peux pas » gardent leur réponse.
   if (r && dates && /sans risque|days when I can't get|sin riesgo|sem risco|nicht schwanger werden kann|senza rischio/i.test(r.q)) r = null;
   // Projet bébé : « au bout de combien de temps consulter ? » se comprend sans redire « tomber enceinte ».
-  if (ttcSaid(q)) r = xs.find((x) => x.art === 'conceive') || r;
+  if (ttcSaid(q) || chanceSaid(q)) r = xs.find((x) => x.art === 'conceive') || r;
   // Périménopause : « est-ce que je peux encore tomber enceinte ? », « dois-je garder une contraception ? » (0.131).
   const peri = periPreg(q) ? answerTo(q + ' ' + PERIW[getLang()], xs.filter((x) => x.art === 'pericontra')) : null; // toujours sous la réponse habituelle, jamais à sa place
   // Enceinte, « je peux prendre l'avion ? » se comprend sans redire « enceinte » : seulement si rien d'autre ne répond, et pour une réponse qui parle bien de grossesse (0.128).
@@ -290,6 +291,9 @@ function ready(q: string, dates = false): string {
     if (!r && tight(q)) r = answerTo('braxton', xs);
   }
   if (peri && peri !== r) return (r ? card(r.q, r.a, r.art) : '') + card(peri.q, peri.a, peri.art);
+  if (getLang() === 'de' && shiftSaid(q)) r = answerTo(q + ' urlaub', xs) || r;
+  if (skipSaid(q)) r = answerTo(SKIPQ[getLang()] || SKIPQ.fr, xs) || r;
+  if (!r && placeSaid(q)) { const pl = c.local.place as string[]; return card(pl[1], pl[2], pl[3]); }
   if (r) return card(r.q, r.a, r.art);
   // « C'est quoi la progestérone ? » : le mot tout seul, ou une demande de définition.
   const rest = f.replace(/ (?:c est quoi|qu est ce qu?e?|que veut dire|definition|what is|what s|que es|o que e|was ist|cos e|che cos e) /, ' '), asked = rest !== f, bareAsk = rest.replace(/ (?:le|la|les|un|une|l|du|de|des|the|a|an|el|los|o|os|as|der|die|das|ein|eine|il|lo|gli) /g, ' ').trim().replace(/s$/, '');
@@ -548,6 +552,7 @@ function everyCard0(id: EveryId, q: string): string {
   if (id === 'known') return ans(t('Seulement ce que tu écris ici'), t('Tout reste sur ce téléphone, chiffré : pas de compte, pas de publicité, et rien n\'est envoyé.'), go(t('Ce que Nacre voit et ne voit pas'), 'data-sheet="info" data-page="privacy"'));
   if (id === 'browser') return ans(t('Ça dépend de ce que tu effaces'), t('Effacer seulement l\'historique n\'enlève pas tes notes. Effacer aussi les cookies et les données des sites, si : tout disparaît. Sur iPhone, Safari efface les deux ensemble. Une sauvegarde te protège.'), go(t('Sauvegarder (fichier chiffré)'), 'data-sheet="export"'));
   if (id === 'language' || id === 'dark') return ans(id === 'language' ? t('Langue') : t('Apparence'), t('C\'est dans les Réglages.'), `<button class="link" data-a="every-discreet">${t('Réglages')}</button>`);
+  if (id === 'bigtext') return bigCard(q);
   if (id === 'share') return ans(t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), go(t('Ouvrir'), 'data-sheet="partner"'));
   if (id === 'folic') return ans(t('Mes traitements'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), treatBtn(t('Acide folique')));
   if (id === 'move') return ans(t('Les premiers mouvements'), t('Ils se sentent entre 16 et 24 semaines. Pour une première grossesse, c\'est souvent après 20. Rien à 24 semaines ? Dis-le à ta sage-femme ou à ta maternité.'));
@@ -593,7 +598,7 @@ sheetView('say', (sh) => {
   else {
     // « Ma plaquette commencée en retard » ne parle pas du retard des règles.
     const said0 = read(q), said = said0.ask && ['late', 'next', 'last'].includes(said0.ask.k) && /(?<![a-z])(?:plaquettes?|blister|cartelas?|packung|pill pack|(?:my|the|new|next) pack)(?![a-z])/.test(plainQ(q)) && !/(?<![a-z])(?:regles?|period|periods|regla|menstrua\w*|periode|mestru\w*|ciclo)(?![a-z])/.test(plainQ(q)) ? { ...said0, ask: null } : said0, off: string[] = sh.off || [], fault = faultAsk(q), pq = fault ? { html: fault, alone: true } : pregAsk(q), self = pq ? '' : identAsk(q) || remOff(q) || (sad(q) ? '' : gestAsk(q) || backCard(q)) || eveningAsk(q, said.question), pub = !pq && !self && pubAsk(q), kn = pq || pub || self ? null : knownQ(q, reps(), getLang()), calm = !!kn?.exact, plainQn = calm && !guarded() && !!kn?.title && !SOS.test(kn.r.a), iud = pq || pub || self ? null : iudAsk(q, said.question) || ringAsk(q), care = pq?.alone || pub || self ? '' : careHtml(q, said, calm, plainQn) || (guarded() ? '' : badCard(q));
-    const ev0 = pq || pub || self || iud || (S.a.ptest && everySaid(q) !== 'move') || everySaid(q) === 'dry' || (everySaid(q) === 'sexlog' && said.days.some((x) => x.patch.sex)) ? null : everySaid(q), ends = ev0 === 'method' && STOPW.test(plainQ(q)), evBody = ev0 ? everyBody(ends ? (injWord(q) ? 'injBack' : 'stop') : ev0, q, care) : '';
+    const ev0 = pq || pub || self || iud || (S.a.ptest && !['move', 'bigtext'].includes(everySaid(q) || '')) || everySaid(q) === 'dry' || (everySaid(q) === 'sexlog' && said.days.some((x) => x.patch.sex)) ? null : everySaid(q), ends = ev0 === 'method' && STOPW.test(plainQ(q)), evBody = ev0 ? everyBody(ends ? (injWord(q) ? 'injBack' : 'stop') : ev0, q, care) : '';
     const bs = bits(said), keep = bs.filter((b) => !off.includes(b.id));
     const dates = [...new Set(bs.map((b) => b.date))];
     // Des jours qui se suivent et disent la même chose (« règles du 3 au 7 ») : un seul groupe.
@@ -606,7 +611,7 @@ sheetView('say', (sh) => {
       ? group(t('Du {a} au {b}', { a: fmtDM(r[0]), b: fmtDM(r[r.length - 1]) }), bs.filter((b) => b.date === r[0]), (b) => bs.filter((x) => r.includes(x.date) && x.f === b.f && x.v === b.v).map((x) => x.id).join('§'))
       : group(name(r[0]), bs.filter((b) => b.date === r[0]), (b) => b.id))).join('');
     const known = said.days.length && !bs.length;
-    const entry = bs.length ? `<section class="card glass say-card"><p class="sr" data-say>${t('Compris. À noter ?')} ${keep.map((b) => esc(b.label)).join(', ')}</p><p class="eyebrow" aria-hidden="true">${t('Compris. À noter ?')}</p>${groups}<button class="btn" data-a="say-save" ${keep.length ? '' : 'disabled'}>${t('Noter')}</button>
+    const entry = bs.length ? `<section class="card glass say-card"><p class="sr" data-say>${t('Compris. À noter ?')} ${runs.map((r) => ({ r, xs: keep.filter((b) => b.date === r[0]) })).filter((o) => o.xs.length).map(({ r, xs }) => `${r.length > 1 ? t('Du {a} au {b}', { a: fmtDM(r[0]), b: fmtDM(r[r.length - 1]) }) : name(r[0])}, ${xs.map((b) => esc(b.label)).join(', ')}`).join('. ')}</p><p class="eyebrow" aria-hidden="true">${t('Compris. À noter ?')}</p>${groups}<button class="btn" data-a="say-save" ${keep.length ? '' : 'disabled'}>${t('Noter')}</button>
       <button class="say-note" data-a="say-note" role="switch" aria-checked="${!!sh.note}"><span class="switch" aria-hidden="true" aria-checked="${!!sh.note}"></span><span>${t('Garder aussi ma phrase en note')}</span></button></section>`
       : '';
     const f1 = plainQ(q);
@@ -632,7 +637,7 @@ sheetView('say', (sh) => {
     // Un traitement noté dans la phrase : le cocher, ou quoi faire en cas d'oubli.
     const treated = !care && !pq && !rem && !self ? treatAsk(q, said.question) : '';
     const heard = !self && !evBody && notBelieved(f1) ? believeCard() : ''; // une carte de plus : l'aide et les numéros ne bougent pas
-    body = self ? self : evBody ? evBody : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (care || prep || entry ? '' : heard) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' || (!!prep && ['fibroids', 'hyster'].includes(kn?.r.art || '')) ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + hit + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (care || prep || entry ? heard : '') + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && plainWhen(q)))) ? '' : safety(q, care, (!!lost || !!iud?.help || (!care && ((mood.open && !!mood.html) || moralSaid(q) || drugLots(q) || moodMore(q))) || (!care && /(?<![a-z])trop mal(?! (?:dormi|dors|au coeur))(?![a-z])/.test(f1)) || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p || ['fibroids', 'hyster'].includes(kn?.r.art || '')))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
+    body = self ? self : evBody ? evBody : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (care || prep || entry ? '' : heard) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' || (!!prep && ['fibroids', 'hyster'].includes(kn?.r.art || '')) ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + hit + (noteIt && !care ? padCard(q, said, ans) : '') + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (care || prep || entry ? heard : '') + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && (plainWhen(q) || nextSaid(q))))) ? '' : safety(q, care, (!!lost || !!iud?.help || (!care && ((mood.open && !!mood.html) || moralSaid(q) || drugLots(q) || moodMore(q))) || (!care && /(?<![a-z])trop mal(?! (?:dormi|dors|au coeur))(?![a-z])/.test(f1)) || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p || ['fibroids', 'hyster'].includes(kn?.r.art || '')))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
     if (iud?.help && !/href="tel:(?:15|112|192|999)"/.test(body)) body += netLine('u'); // « … et mon bras est engourdi » : la réponse sur l'anneau ne remplace pas les secours
   }
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;

@@ -7,10 +7,11 @@ import { getAge } from './cycles.ts';
 import { getLang } from './i18n.ts';
 import { plainQ } from './answers.ts';
 import { noBleedNow } from './iud.ts';
+import { BIGNEED, BIGW, bigOk } from './mots2.ts';
 import { newTreat, quitPill } from './pillsay.ts';
 
 type L = Record<string, string>;
-export type EveryId = 'method' | 'sti' | 'injNext' | 'injLate' | 'injDone' | 'injBack' | 'parent' | 'leak' | 'med' | 'hide' | 'pairTest' | 'pairTalk' | 'stop' | 'dry' | 'sexlog' | 'code' | 'lostcode' | 'hello' | 'thanks' | 'free' | 'past' | 'folic' | 'move' | 'sperm' | 'alcohol' | 'known' | 'browser' | 'language' | 'dark' | 'share' | 'quitpill' | 'newtreat';
+export type EveryId = 'method' | 'sti' | 'injNext' | 'injLate' | 'injDone' | 'injBack' | 'parent' | 'leak' | 'med' | 'hide' | 'pairTest' | 'pairTalk' | 'stop' | 'dry' | 'sexlog' | 'code' | 'lostcode' | 'hello' | 'thanks' | 'free' | 'past' | 'folic' | 'move' | 'sperm' | 'alcohol' | 'known' | 'browser' | 'language' | 'dark' | 'bigtext' | 'share' | 'quitpill' | 'newtreat';
 const has = (r: string) => new RegExp(`(?<![a-z])(?:${r})(?![a-z])`);
 const mode = () => S.state.profile.mode, age = () => getAge(S.state, today()), calmTime = () => mode() !== 'pregnancy' && !S.a.ptest;
 const METHOD = has('implants?|limplant|sterilets?|diu|pilules?|patch|anneau|piqures?|injections?|contraception|coil|iud|pill|ring|shot|jab|birth control|implante|pildora|parche|anillo|inyeccion|anticoncepti\\w*|pilula|adesivo|anel|injecao|contracep\\w*|implantat|spirale|kupferspirale|hormonspirale|kupferkette|pille|pflaster|spritze|verhutung|impianto|pillola|cerotto|anello|iniezione|contraccezione'), INJ = has('piqures?|injections?|shot|jab|depo|inyeccion|injecao|spritze|iniezione|puntura');
@@ -60,6 +61,7 @@ const TABLE: { id: EveryId; on?: () => boolean; need: RegExp[]; no?: RegExp; ok?
     fr: 'si je vide vider efface effacer supprime supprimer nettoie l le la les historique navigateur du de mon cookies cache perds perdre tout toutes mes donnees notes est ce que vais et', en: 'if i clear delete erase my the browser history cookies cache will do lose everything all data notes and', es: 'si borro borrar limpio limpiar el la los mi historial del navegador cookies cache pierdo perdere todo mis datos notas y', pt: 'se eu apago apagar limpo limpar o a os meu historico do navegador cookies cache perco vou perder tudo meus dados notas e', de: 'wenn ich den die meinen browserverlauf verlauf browser im losche loschen cookies cache verliere dann alles meine daten notizen und', it: 'se cancello cancellare svuoto svuotare la i mia cronologia del browser cookies cache perdo tutto i miei dati note e' } },
   { id: 'language', need: [has('langue|language|idioma|lingua|sprache')], words: {
     fr: 'changer modifier la langue de l app appli application nacre comment je veux', en: 'change the language of app nacre how do i can want to', es: 'cambiar cambio el idioma de la app nacre como quiero', pt: 'mudar mudo trocar o idioma a lingua do app nacre como quero', de: 'sprache andern wie andere ich die der app nacre will', it: 'cambiare cambio la lingua dell app nacre come voglio' } },
+  { id: 'bigtext', need: BIGNEED, ok: bigOk, words: BIGW },
   { id: 'dark', need: [has('sombre|noir|dark|oscuro|escuro|dunkel\\w*|dunkle\\w*|scuro|scura'), has('mode|theme|app|appli|nacre|modo|tema|modus|design|modalita|passer|mettre')], words: {
     fr: 'mode theme sombre noir passer mettre activer l app appli nacre en le comment je veux', en: 'dark mode theme turn on switch to the app nacre how do i want', es: 'modo tema oscuro activar poner la app nacre en el como quiero', pt: 'modo tema escuro ativar colocar o app nacre no em como quero', de: 'dunkelmodus dunkler dunkles dunkel modus design einschalten app nacre wie ich will den', it: 'modalita tema scuro scura attivare mettere l app nacre in il come voglio' } },
   { id: 'share', on: calmTime, need: [has('envoyer|partager|send|share|enviar|compartir|compartilhar|mandar|schicken|teilen|inviare|condividere|mandare'), has('resume|cycle|cycles|regles|summary|resumen|ciclo|ciclos|resumo|zusammenfassung|zyklus|riassunto|cicli|dates|fechas|datas|daten|date'), has('copine|copain|mari|femme|conjoint|conjointe|partenaire|partner|boyfriend|girlfriend|husband|wife|novio|novia|pareja|marido|mujer|namorad[ao]|esposa|parceir[oa]|freund|freundin|mann|frau|partnerin|ragazz[ao]|marito|moglie|compagn[oa]')], words: {
@@ -110,10 +112,10 @@ export function everySaid(q: string): EveryId | null {
   if (!asked && quitPill(q)) return 'quitpill';
   if (!asked && newTreat(q)) return 'newtreat';
   if (noBleedNow() && calmTime() && drySaid(f)) return 'dry';
-  const one = f.trim().split(' ').length < 2; return TABLE.find((e) => (!one || ['hello', 'thanks'].includes(e.id)) && (!e.on || e.on()) && e.need.every((r) => r.test(f)) && !e.no?.test(f) && !(e.q === false && asked) && (!e.ok || e.ok(f)) && only(f, e.words))?.id || null;
+  const one = f.trim().split(' ').length < 2; return TABLE.find((e) => (!one || ['hello', 'thanks', 'bigtext'].includes(e.id)) && (!e.on || e.on()) && e.need.every((r) => r.test(f)) && !e.no?.test(f) && !(e.q === false && asked) && (!e.ok || e.ok(f)) && only(f, e.words))?.id || null;
 }
 /** « Je veux passer à l'implant » : ce que le calcul seul croyait entendre (une détresse, une violence) se tait. Les règles sûres, elles, parlent toujours. */
-export const everyCalm = (q: string): boolean => ['method', 'sti', 'injNext', 'injLate', 'injDone', 'injBack', 'med', 'pairTest', 'stop', 'code', 'lostcode', 'hello', 'thanks', 'free', 'past', 'folic', 'move', 'sperm', 'alcohol', 'known', 'browser', 'language', 'dark', 'share'].includes(everySaid(q) || '') && !((afraid(q) || everySaid(q) === 'sti') && (age() ?? 99) < 18); /* avant 18 ans, un dépistage ou une peur peut cacher une agression : la carte d'aide et le 119 restent */
+export const everyCalm = (q: string): boolean => ['method', 'sti', 'injNext', 'injLate', 'injDone', 'injBack', 'med', 'pairTest', 'stop', 'code', 'lostcode', 'hello', 'thanks', 'free', 'past', 'folic', 'move', 'sperm', 'alcohol', 'known', 'browser', 'language', 'dark', 'bigtext', 'share'].includes(everySaid(q) || '') && !((afraid(q) || everySaid(q) === 'sti') && (age() ?? 99) < 18); /* avant 18 ans, un dépistage ou une peur peut cacher une agression : la carte d'aide et le 119 restent */
 /** « Je veux arrêter la piqûre » : ce qui se passe après. */
 export const injWord = (q: string): boolean => INJ.test(plainQ(q));
 /** Une peur dite avec un dépistage : une infection peut suivre un rapport imposé. */

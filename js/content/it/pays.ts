@@ -1,5 +1,7 @@
 // Propre au pays : lignes d'aide et étapes du suivi de grossesse (sources dans ../src/x_it.ts).
 export default {
+  /** Un luogo del paese: [parole, titolo, testo, articolo]. Fonte: https://www.regione.toscana.it/-/i-consultori */
+  place: ["consultori[a-z]*", "Il consultorio familiare", "Ti accoglie per la contraccezione, un progetto di gravidanza, la gravidanza, il dopo parto o un colloquio, anche prima dei 18 anni. Di solito è gratuito e senza ricetta; per alcune visite servono la ricetta e il ticket. Cerca quello della tua ASL.", "firstgyn"],
   help: [
  [
   "Il morale",
@@ -37,8 +39,13 @@ export default {
   ]
  ],
  [
-  "Sesso e infezioni",
+  "Contraccezione, gravidanza, infezioni",
   [
+   [
+    "-",
+    "Consultorio familiare",
+    "contraccezione, gravidanza, dopo parto, giovani. Di solito gratuito e senza ricetta. Cerca quello della tua ASL."
+   ],
    [
     "800861061",
     "800 861 061",

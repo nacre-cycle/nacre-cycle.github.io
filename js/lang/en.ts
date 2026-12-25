@@ -4038,5 +4038,13 @@ const d: Record<string, string> = {
   "Fièvre, saignement, pertes qui sentent fort ou douleur qui augmente : appelle le service le jour même. Saignement très abondant, malaise, mollet gonflé, douleur dans la poitrine ou souffle court : appelle le 15 ou le 112.": "Fever, bleeding, strong-smelling discharge or pain that gets worse: call the ward the same day. Very heavy bleeding, feeling faint, a swollen calf, chest pain or shortness of breath: call 999 (911 in the US, 112 in the EU).",
   "Un traitement qui arrête les règles (Zoladex, Décapeptyl, diénogest…) se dit dans sa fiche : les prévisions se mettent en pause, sans faux retard.": "A treatment that stops your periods (Zoladex, Decapeptyl, dienogest…) can be marked on its page: predictions pause, with no false “late period”.",
   "Règles abondantes : le score prévient, une journée perdue à cause du sang se note, et « Dis-le » répond sur le fer et les fibromes.": "Heavy periods: the score gives a warning, a day lost to bleeding can be noted, and “Tell Nacre” answers about iron and fibroids.",
+  "Choisis la taille qui te convient : tout Nacre change aussitôt.": "Pick the size that suits you: all of Nacre changes straight away.",
+  "Ta vue a changé récemment ? Demande un avis médical. Si d'un coup tu ne vois plus, même d'un seul œil, appelle le 15 ou le 112.": "Has your sight changed recently? Get medical advice. If you suddenly can't see, even from one eye, call 999 (911 in the US, 112 in the EU).",
+  "Dans la fiche du jour, note chaque protection et à quel point elle était imbibée : ça mesure ton flux.": "On the day's page, log each pad or tampon and how soaked it was: it measures your flow.",
+  "Glaire : plus foncé, plus fertile": "Mucus: darker, more fertile",
+  "Test : rond plein, positif": "Test: filled circle, positive",
+  "Depuis {n} mois.|un": "Months so far: {n}.",
+  "« Dis-le » comprend mieux les phrases de tous les jours : la date des prochaines règles, un test positif, une erreur de jour, un texte plus gros.": "“Tell Nacre” understands everyday sentences better: when your next period is due, a positive test, a wrong day, bigger text.",
+  "Dire son âge ne déclenche plus une alerte de fièvre.": "Saying your age no longer triggers a fever warning.",
 };
 export default d;

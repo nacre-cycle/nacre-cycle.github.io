@@ -1,6 +1,7 @@
 // Phrases graves (0.100.2) : reconnues par familles de mots combinées (qui, quoi, combien), dans les 6 langues, pas seulement par tournures entières.
 // Dans le doute, l'aide s'affiche : une carte de trop gêne peu, une carte manquée peut coûter cher.
 // Textes déjà en minuscules, sans accents ni ponctuation (plain). tests/alert.js garde chaque phrase ratée un jour.
+import { ILLDE } from './mots2w.ts';
 const w = (alts: string) => new RegExp(`(?<![a-z0-9])(?:${alts})`);
 /** Langage SMS : « g mal », « jveux », « dun », « envi de »… */
 export const sms = (f: string) => ` ${f} `
@@ -180,7 +181,7 @@ export const WEEKS = /^(?:(?:je suis|j en suis|i m|i am|estoy|sono|ich bin|bin|e
 /** Un tout-petit, dit avec son âge ou comme nouveau-né. */
 export const NEWBORN = w('nouveau ne|newborn|(?:puce|loulou|petite?|minot|bout de chou|kleine[rs]?|piccol[ao]|pequen[ao])(?: \\w+){0,2} (?:\\d+) (?:jours|semaines|tagen?|tage|wochen|giorni|settimane|dias|semanas)|recien nacid|recem nascid|neugebor|neonat|(?:fils|fille|bebe|baby|bimb[ao]|bambin[ao]|figli[ao]|hij[ao]|filh[ao]|sohn|tochter|son|daughter)(?: \\w+){0,3} (?:\\d+|une?|deux|trois|one|two|three|zwei|drei|due|tre|dos|tres|duas) (?:jours|semaines?|days?|weeks?|dias?|semanas?|tagen?|tage|wochen?|giorn[io]|settiman[ae]|mois|months?|mes(?:es|i)?|monat\\w*)');
 export const BABYSOS = w('(?:ne |n )?(?:se )?reveill|wak(?:e|ing) up|won ?t wake|despiert|acord|aufwach|wach zu|(?:si )?svegli|(?:tout |est |ganz |really |e )?(?:mou(?![a-z])|floppy|limp|flojit|flacid|molinh|mole(?![a-z])|schlaff|schlapp|mosci|molle(?![a-z]))|bleu|blue|azul|blau(?![a-z])|blu(?![a-z])|rox[oa]|boca roxa|refus\\w* (?:le sein|de teter|de manger|le biberon)|purple|violet|morad|viola|(?:veut|prend|mange|tete|boit) (?:plus|pas)|plus (?:teter|manger|boire)|(?:not|won ?t|isn ?t|stopped) (?:eat|feed|drink|nurs)|no (?:quiere )?(?:come|mama|comer|mamar)|nao (?:quer )?mama|trinkt (?:nicht|kaum|nichts)|non (?:vuole )?(?:mangia|poppa|succhia)|costillas|ribs|cotes se creus|costelas|rippen|costole|(?:respir|breath|atm)\\w* (?:\\w+ )?(?:vite|mal|rapid|fast|schnell|veloc|weird|difficil)|(?:mal|peine) a respirer|convuls|seizure|krampf');
-export const BABYHOT = w('fievre|fever|fiebre|febre|fieber|febbre|(?:3[89]|40)(?: \\d)?(?![0-9a-z])|10[0-4](?: \\d)? ?f?(?![0-9a-z])');
+export const BABYHOT = w('fievre|fever|fiebre|febre|fieber|febbre|(?:3[89]|40)(?: \\d)?(?![0-9a-z])(?! (?:ans|anos|years?|yrs|jahre?|anni)(?![a-z]))|10[0-4](?: \\d)? ?f?(?![0-9a-z])');
 /** Protection interne oubliée ou malaise : le choc toxique est rare, mais il n'attend pas. */
 export const TSS = (f: string) => !/(?<![a-z])(?:hunger|faim|hambre|fome)/.test(f) && /(?<![a-z])(?:tampon|tampax|cup|coupe|copa|coletor|absorvente interno|tampone|coppetta|menstruationstasse)/.test(f) && /(?<![a-z])(?:fievre|fever|fiebre|febre|fieber|febbre|eruption|plaques|rash|mancha|ausschlag|macchie|sfogo|vomi|vomit|erbrech|malaise|faint|desmay|desmai|ohnmacht|svenut)/.test(f);
 /** Ce qui a cessé ou va bien n'est plus un signe. */
@@ -263,7 +264,7 @@ export const WENTOFF = w('came off (?:my )?period|(?:mi )?e finito il ciclo|sono
 /** Petits mots courants que le lexique ne connaît pas : [motif, champ, valeur]. */
 export const EXTRA: [RegExp, 'sym' | 'mood' | 'meds' | 'night' | 'when' | 'flow', string][] = [
   [w('splitting headache|(?:me )?(?:va a )?estalla\\w* la cabeza|cabeza (?:que )?(?:me )?va a estallar|tete (?:qui )?va exploser|kopf (?:platzt|zerspringt)|testa (?:che )?(?:mi )?scoppia'), 'sym', 'headache'],
-  [w('mir ist (?:so |total )?(?:schlecht|ubel)'), 'sym', 'nausea'], [w('(?:got |have )the runs|dunnpfiff|cagarrina|cacarella'), 'sym', 'diarrhea'],
+  [w(`(?:mir (?:ist|wird) ${ILLDE}|mir war (?:heute|gestern) ${ILLDE})(?:kotz)?(?:schlecht|ubel)(?! (?:gehen|ergehen|ergangen|gelaunt))(?![a-z])`), 'sym', 'nausea'], [w('(?:got |have )the runs|dunnpfiff|cagarrina|cacarella'), 'sym', 'diarrhea'],
   [w('itch\\w* down (?:below|there)|me pica (?:ahi abajo|la vulva)|juckt (?:da |es )?unten|prurito intimo|coceira (?:la embaixo|intima)|ca (?:me )?gratte en bas'), 'sym', 'vitch'],
   [w('vello en|(?:muchos )?pelos en la cara|poils? (?:au|sur le) (?:menton|visage)|hair on my (?:chin|face)|haare am kinn|peli sul (?:mento|viso)|pelos no (?:queixo|rosto)'), 'sym', 'hair'],
   [w('dry down there|vaginal dryness|sequedad (?:vaginal|intima)|trocken untenrum|secchezza (?:intima|vaginale)|ressecamento vaginal'), 'sym', 'dryness'],
@@ -274,6 +275,7 @@ export const EXTRA: [RegExp, 'sym' | 'mood' | 'meds' | 'night' | 'when' | 'flow'
   [w('drenched in sweat|(?:soaked|sweated through) (?:the |my )(?:sheets|pyjamas|pajamas)|night sweats|empap\\w* (?:las sabanas|el pijama)|nassgeschwitzt|sudore notturno|lenzuola bagnate|draps trempes|transpir\\w* (?:beaucoup )?(?:toute la nuit|la nuit|cette nuit)|(?:reveillee?|nuit) (?:\\w+ ){0,2}trempee?|trempee? de sueur|sweat\\w* (?:all night|at night|every night|through the night)|woke up (?:soaked|drenched)|sud(?:o|e|ado|ando) (?:toda la noche|por la noche)|su(?:o|ei|ando) (?:a noite toda|de noite|a noite)|(?:ganze nacht|nachts) (?:stark |viel )?(?:geschwitzt|schwitze)|sudat\\w* (?:tutta la notte|di notte)'), 'night', '1'],
   [w('(?:pris|took|taken|tome|tomei|genommen|preso|prendo) (?:\\w+ ){0,2}oki(?![a-z])|brufen|aulin|moment act|enantyum|dolalgial|voltaren|ponstan|buscofen'), 'meds', 'antiinflam'], [w('ho preso un moment(?! )'), 'meds', 'antiinflam'],
   [w('(?:faccio|fare) la cacca|andando (?:in bagno|di corpo)|when i (?:poo|poop)|beim (?:kacken|stuhlgang)|quand je fais caca|al hacer caca|quando faco coco'), 'when', 'stool'],
+  [w('^(?:hoje )?(?:desceu|esta descendo|ta descendo|esta vindo|ta vindo|veio|vem vindo) (?:muito|demais)(?: sangue)?(?: hoje| agora)?$'), 'flow', 'heavy'],
   [w('flood\\w* through|se me sale (?:todo|por todos lados)|vazando tudo|lauft (?:alles )?durch'), 'flow', 'xheavy'],
 ];
 
