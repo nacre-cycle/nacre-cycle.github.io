@@ -1,6 +1,8 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { tels } from './care.ts';
+import { HARD_MOODS, pmsSummary } from './pmssum.ts';
 import { noCyc, noCycSince } from './bleeds.ts';
 import { conceptionShare } from './chances.ts';
 import { pearl } from './glyphs.ts';
@@ -288,7 +290,8 @@ function consultFlags0(s: State, a: Analysis): Flag[] {
   // Humeur très basse avant les règles, cycle après cycle.
   const cs = a.cycles.filter((c) => !c.excluded && c.next >= since).slice(-3);
   if (cs.length >= 2) {
-    const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => LOW_MOODS.includes(m))) n++; return n >= 3; }).length;
+    const cyclic = !['after', 'always', 'none'].includes(pmsSummary(s, a).verdict);
+    const low = cs.filter((c) => { let n = 0; for (let d = addDays(c.next, -7); d < c.next; d = addDays(d, 1)) if (s.days[d]?.mood?.some((m) => LOW_MOODS.includes(m) || (cyclic && HARD_MOODS.includes(m)))) n++; return n >= 3; }).length;
     if (low >= 2) out.push({ title: t('Humeur difficile avant les règles'), why: t('Plusieurs jours avant {n} de tes {m} dernières règles.', { n: low, m: cs.length }), page: 'mood' });
   }
   return home();
@@ -299,7 +302,7 @@ sheetView('consult', () => {
   const fl = consultFlags(S.state, S.a);
   return `<h2>${t('Quand consulter ?')}</h2>
   <p class="muted">${t('Nacre relit ce que tu as noté et te signale ce qui mérite d\'en parler à un ou une professionnelle de santé. Ce n\'est pas un diagnostic : seul un examen peut en poser un.')}</p>
-  ${fl.length ? `<section class="list glass" style="margin-top:12px">${fl.map((f) => `<button class="li" data-a="open" ${f.page === 'bp' ? 'data-sheet="bp"' : `data-sheet="info" data-page="${f.page}"`}>${icon('info')}<span class="lt"><b>${esc(f.title)}</b><small>${esc(f.why)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>
+  ${fl.length ? `<section class="list glass" style="margin-top:12px">${fl.map((f) => `<button class="li" data-a="open" ${f.page === 'bp' ? 'data-sheet="bp"' : `data-sheet="info" data-page="${f.page}"`}>${icon('info')}<span class="lt"><b>${esc(f.title)}</b><small>${esc(f.why)}</small></span>${icon('chev', 18, 'chev')}</button>${f.id === 'dark' ? `<div style="padding:0 14px 14px">${tels('d')}</div>` : ''}`).join('')}</section>
     <p class="small">${t('Ça vaut la peine d\'en parler lors d\'une consultation. Le rapport de Nacre aide à montrer ce que tu vis.')}</p>
     <button class="btn" data-a="open" data-sheet="report">${icon('print', 20)} ${t('Préparer le rapport')}</button>`
     : `<div class="card glass" style="margin-top:12px"><b>${t('Rien de particulier dans ce que tu as noté.')}</b><p class="small" style="margin:6px 0 0">${t('Si quelque chose t\'inquiète, consulte quand même : tu connais ton corps mieux que n\'importe quelle app.')}</p></div>`}

@@ -1,4 +1,5 @@
 // Écran « Aujourd'hui » (cahier des charges §3) et cadre général (fond, onglets).
+import { hardCard } from './moodcard.ts';
 import { dueOf, injNext, lateMiss } from './when.ts';
 import { installCard } from './install.ts';
 import { telBtns } from './tel.ts';
@@ -341,7 +342,7 @@ function remindersHtml() {
       : neg === 'late' ? t('Fait après la date attendue, il est plutôt fiable. Si tes règles ne viennent pas, refais-en un dans quelques jours.')
         : neg === 'unsure' ? t('Il est fiable si ton dernier rapport non protégé date d\'au moins 3 semaines. Plus récent ? Refais-en un 3 semaines après. Un deuxième test négatif et toujours pas de règles : parles-en à un ou une professionnelle de santé.')
           : t('Fait trop tôt, il peut se tromper. Si tes règles ne viennent pas, refais-en un dans quelques jours.')}${neg !== 'early' && newerRisk(s, a) ? ' ' + t('Il ne dit rien des rapports plus récents.') : ''}</p></section>`;
-  out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
+  out += bpCard() + lossCard() + firstCard() + babyRunCard() + protimerCard() + treatCard() + ttcCard(s, a) + visitSoon() + momentSoon(a) + myRemCards() + contraReminders(s, a) + monthlyReminders(s, a) + hardCard(s, a) + (!s.settings.homeOff?.includes('forecast') && weekCard(s, a) ? '' : habitsSoon(s, a)) + postpartumOvulation(s) + postpartumMood(s);
   // Première fois que la fenêtre fertile s'affiche.
   if (a.fertile && !s.settings.fertileAck) {
     out += `<section class="card glass alert info"><b>${t('Fenêtre fertile estimée')}</b><p class="small" style="margin:4px 0 8px">${s.profile.mode === 'conception' ? t('C\'est une estimation à partir de tes cycles. Des rapports tous les 2 à 3 jours couvrent bien toute la fenêtre : pas besoin de viser un jour précis.') : t('C\'est une estimation à partir de tes cycles. Elle ne protège pas d\'une grossesse : ne l\'utilise pas comme contraception. En dehors de la fenêtre, il n\'y a pas de « jours sûrs ».')}</p><div class="row"><button class="link" data-a="fertile-ack">${t('J\'ai compris')}</button><button class="link" style="color:var(--ink2)" data-a="fertile-off">${t('Ne pas l\'afficher')}</button></div></section>`;

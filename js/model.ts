@@ -15,6 +15,7 @@ export interface Day {
   painKind?: string[]; // type de douleur (0.73)
   painWhen?: string[]; // moments : rapport, selle, urine…
   painImpact?: number; // 0 rien · 1 gêne · 2 activités annulées · 3 au lit
+  moodHit?: number; // ce que le moral a empêché, sans douleur : 0 rien · 1 gêne · 2 activités annulées · 3 au lit (0.152)
   painRelief?: number; // médicament : 1 n'a pas soulagé · 2 un peu · 3 oui
   sym?: string[];
   symHi?: string[]; // symptômes d'intensité forte (appui long, 0.67)
@@ -111,7 +112,7 @@ export interface Settings {
   autolock: number; // secondes (0 = immédiat)
   discreet: boolean;
   cover?: boolean; // page de garde neutre à l'ouverture (mode discret)
-  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean; strings: boolean; breast: boolean };
+  remind: { period: boolean; periodDays: number; pill: boolean; export: boolean; daily: boolean; contra: boolean; habits: boolean; hard: boolean; strings: boolean; breast: boolean };
   visits?: import('./visits.ts').Visit[]; // Nacre+ : carnet de consultation
   moments?: import('./moments.ts').Moment[]; // Nacre+ : événements à venir
   myRem?: import('./myrem.ts').MyRem[]; // mes rappels personnalisés
@@ -225,7 +226,7 @@ export function defaultState(lang = 'fr'): State {
       disabledAlerts: [],
       autolock: 60,
       discreet: false,
-      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false, contra: true, habits: true, strings: true, breast: false },
+      remind: { period: true, periodDays: 2, pill: true, export: true, daily: false, contra: true, habits: true, hard: false, strings: true, breast: false },
     },
     cycles: { excluded: [], kept: [] },
     alerts: { dismissed: {}, log: [] },
@@ -330,7 +331,7 @@ function typed<T extends object>(def: T, v: unknown): T {
 // 0.70.41 : une sauvegarde abîmée ou modifiée à la main (symptômes en texte, température « abc », date impossible…)
 // faisait planter l'affichage. On garde tout ce qui est lisible et on écarte seulement les valeurs du mauvais type.
 const LISTS = ['sexy', 'painAreas', 'painKind', 'painWhen', 'sym', 'symHi', 'mood', 'meds', 'tags', 'act', 'prod'];
-const NUMS = ['pain', 'painImpact', 'painRelief', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
+const NUMS = ['pain', 'moodHit', 'painImpact', 'painRelief', 'energy', 'sleep', 'temp', 'hot', 'weight', 'sleepH', 'water', 'libido', 'stress', 'u'];
 const TEXTS = ['dis', 'sex', 'pill', 'lh', 'mucus', 'ptest', 'lochia', 'note'];
 /** Horodatage plausible (de 1970 à 2096) : au-delà, l'affichage d'une heure plante. */
 const okMs = (n: unknown): n is number => typeof n === 'number' && n > 0 && n < 4e12;

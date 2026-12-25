@@ -1,5 +1,6 @@
 // « Dis-le à Nacre » (0.72) : comprend une phrase ordinaire, sur le téléphone, sans IA ni connexion.
 // Pur et testé (tests/say.js). Deux sorties : ce qu'on peut noter (par jour), ou la question posée.
+import { notHere } from './moodw.ts';
 import { addDays, diff, isIso, parse as toDate } from './core.ts';
 import { LEX, REAL, type Lex } from './saylex.ts';
 import type { Day, Flow } from './model.ts';
@@ -149,7 +150,7 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   if (m && !c.drink.test(x)) { nums.water = Math.min(20, Number(m[1])); x = x.replace(m[0], ' '); }
   // Une autre personne, ou « j'ai plus mal » (davantage ? ou plus du tout ?) : on ne devine pas.
   if ((!question && GOING.test(x)) || c.family.test(x) || (!question && /(?<!n ai )(?<![a-z])plus mal(?![a-z])/.test(x))) return { found: [], nums: {}, test: '' }; // il s'agit d'une autre personne
-  const x0 = x.replace(/[^a-z0-9]+/g, ' '), about = ABOUTP.test(x0) && !BLOODW.test(x0) && !COMEW.test(x0.replace(new RegExp(ABOUTP.source, 'g'), ' ')) && !CAMEW.test(whole); // lu avant que les mots reconnus ne soient retirés de la phrase
+  const x0 = x.replace(/[^a-z0-9]+/g, ' '), about = (notHere(x0, whole) && !BLOODW.test(x0) && !CAMEW.test(whole)) || ABOUTP.test(x0) && !BLOODW.test(x0) && !COMEW.test(x0.replace(new RegExp(ABOUTP.source, 'g'), ' ')) && !CAMEW.test(whole); // lu avant que les mots reconnus ne soient retirés de la phrase
   const lots = !!take(c.notneg);
   const over = (!question && c.over.test(x)) || (FORGOTLOG.test(x0) && !dated), nose = c.nose.test(x), almost = c.almost.test(x);
   const denied = new Set<string>(); // « je n'ai pas raté le travail » : le « pas » juste devant ; « restée au lit sans bouger » reste une journée au lit (0.145)

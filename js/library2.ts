@@ -1,6 +1,7 @@
 // Bibliothèque, deuxième lot (2026-12-21) : nouveaux articles santé, sources de chaque article et date de rédaction.
 // Contenus généraux, sourcés, sans diagnostic. À faire relire par un ou une professionnelle de santé avant la sortie publique.
 // Fichier autonome : à brancher dans library.ts (libPages, LIB) et dans la page d'article (sources + date).
+import { icon } from './icons.ts';
 import { tels } from './care.ts';
 import { content, mdLine } from './content.ts';
 import { esc } from './core.ts';
@@ -208,8 +209,9 @@ export const libPages2: Record<string, () => string> = {
     // Lignes du pays (js/content/<langue>/pays.ts) : [titre, [[numéro à composer, numéro écrit, ce que c'est], …]][].
     const local = (content()?.local?.help || []) as [string, [string, string, string][]][];
     if (getLang() !== 'fr' && local.length) return page(t('Ressources d\'aide'), `<div class="telrow two">${telBtns()}</div>` + local.map(([h, xs]) => H(esc(h)) + UL(xs.map(([n, shown, what]) => `<a class="tel" href="${n.includes(':') ? esc(n) : 'tel:' + esc(n)}">${esc(shown)}</a> · ${mdLine(what)}`))).join('') + abroad);
+    const big = ([['tel:3114', '3114', t('Le moral')], ['tel:3919', '3919', t('Violences')], ['tel:15', '15', t('Urgence')], ['tel:112', '112', t('Urgence')], ['sms:114', '114', t('Par SMS')]] as [string, string, string][]).map(([h, n, l]) => `<a class="btn soft tel-btn" href="${h}">${icon(h[0] === 's' ? 'note' : 'phone', 18)} <span><b>${n}</b> · ${l}</span></a>`).join('');
     return page(t('Ressources d\'aide'),
-    P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +
+    (getLang() === 'fr' ? `<div class="telrow two">${big}</div>` : '') + P(t('Ces numéros sont gratuits. Garde-les en tête : on en a parfois besoin pour soi, parfois pour quelqu\'un d\'autre.')) +
       (getLang() === 'fr' ? fr + abroad : H(t('Le moral')) + tels('d') + H(t('Violences et protection')) + tels('v') + abroad + `<div class="telrow"><a class="btn soft tel-btn" href="tel:112">${t('Appeler le {n}', { n: '112' })}</a></div>` + H(t('Numéros en France')) + fr));
   },
 

@@ -1,5 +1,6 @@
 // « Dis-le », ce que dit une personne sous pilule (0.120) : arrêter, gastro, reprise après la pause, migraine avec troubles de la vue.
 // Pour les deux premiers, seulement si TOUTE la phrase est faite de ces mots : le score appris y lisait une détresse ou une urgence.
+import { MOODDRUG, TAKES } from './moodw.ts';
 import { S } from './app.ts';
 import { addDays, today } from './core.ts';
 import { getLang } from './i18n.ts';
@@ -53,7 +54,7 @@ const QUIT: L = {
 const whole = (q: string, core: string) => plainQ(q).trim().match(new RegExp(`^(?:${core})(?: (?:${TAIL[getLang()] || TAIL.fr}))?$`));
 /** « J'ai arrêté la pilule », « je ne prends plus la pilule ». « Je prends plus la pilule à la même heure » n'est pas un arrêt. */
 export const quitPill = (q: string): boolean => !!whole(q, QUIT[getLang()] || QUIT.fr);
-const DRUG = '(?:dienogest\\w?|visanne|endovela|norethisteron\\w?|noretisteron\\w?|duphaston|utrogestan|progesteron\\w?|metformin\\w?|levothyrox|spironolacton\\w?|letrozol\\w?|clomid|orilissa|ryeqo|decapeptyl|enantone|fer|iron|hierro|ferro|eisen)', BAD = 'un|une|des|du|de|la|le|les|mon|ma|mes|the|some|an|my|el|los|las|una|unos|unas|uma|uns|umas|ein|eine|einen|einem|die|der|das|den|dem|il|lo|gli|uno|arrets?|repos|examens?|echo\\w*|irm|scanner|prise|bilan|analyses?|seances?|kine\\w*|regime|sport|tests?|radio\\w*|pilule|contraception|sterilet|implant|patch|anneau|rest|scans?|blood|pill|coil|exercise|reposo|pruebas?|analisis|pildora|diu|repouso|exames?|pilula|ruhe|pille|spirale|riposo|esami|pillola', DAYW = 'hier|avant|aujourd|cette|semaine|mois|matin|soir|today|yesterday|this|last|week|month|ayer|esta|semana|ontem|hoje|heute|gestern|letzte|oggi|ieri|questa|scorsa|pour|contre|for|para|contra|fur|gegen|per|contro', NAME = `((?!(?:${BAD})(?![a-z]))[a-z]{3,20}(?: (?:\\d+(?: ?mg)?|(?!(?:${BAD}|${DAYW})(?![a-z]))[a-z]{4,20}))?)`;
+const DRUG = '(?:' + MOODDRUG + '|dienogest\\w?|visanne|endovela|norethisteron\\w?|noretisteron\\w?|duphaston|utrogestan|progesteron\\w?|metformin\\w?|levothyrox|spironolacton\\w?|letrozol\\w?|clomid|orilissa|ryeqo|decapeptyl|enantone|fer|iron|hierro|ferro|eisen)', BAD = 'un|une|des|du|de|la|le|les|mon|ma|mes|the|some|an|my|el|los|las|una|unos|unas|uma|uns|umas|ein|eine|einen|einem|die|der|das|den|dem|il|lo|gli|uno|arrets?|repos|examens?|echo\\w*|irm|scanner|prise|bilan|analyses?|seances?|kine\\w*|regime|sport|tests?|radio\\w*|pilule|contraception|sterilet|implant|patch|anneau|rest|scans?|blood|pill|coil|exercise|reposo|pruebas?|analisis|pildora|diu|repouso|exames?|pilula|ruhe|pille|spirale|riposo|esami|pillola', DAYW = 'hier|avant|aujourd|cette|semaine|mois|matin|soir|today|yesterday|this|last|week|month|ayer|esta|semana|ontem|hoje|heute|gestern|letzte|oggi|ieri|questa|scorsa|pour|contre|for|para|contra|fur|gegen|per|contro', NAME = `((?!(?:${BAD})(?![a-z]))[a-z]{3,20}(?: (?:\\d+(?: ?mg)?|(?!(?:${BAD}|${DAYW})(?![a-z]))[a-z]{4,20}))?)`;
 const NEWT: L = {
   fr: `(?:on|(?:le|la|mon|ma) (?:medecin|docteur|gyneco|gynecologue|sage femme|specialiste)) m a prescrit (?:du |de la |de l |des |un |une |le |la |l )?${NAME}|j ai (?:commence|demarre|debute)(?: a prendre)? (?:le |la |du |de la |l |de l |mon |un )?(${DRUG}|nouveau traitement|traitement)|j ai change de (?:traitement|medicament)`,
   en: `i (?:was|ve been|have been|got) prescribed (?:some )?${NAME}|(?:my|the) (?:doctor|gp|gynecologist) prescribed(?: me)? (?:some )?${NAME}|i (?:ve |have )?(?:just )?started(?: taking| on)? (${DRUG}|(?:a|my) new (?:medication|treatment|medicine))|i (?:ve |have )?changed (?:my )?(?:medication|treatment|medicine)`,
@@ -64,7 +65,7 @@ const NEWT: L = {
 };
 /** « On m'a prescrit du diénogest » : le nom, tel qu'il est écrit. Rien si la phrase dit autre chose. */
 export const newTreat = (q: string): { name: string } | null => {
-  const m = whole(q, NEWT[getLang()] || NEWT.fr); if (!m) return null;
+  const m = whole(q, NEWT[getLang()] || NEWT.fr) || whole(q, TAKES[getLang()] || TAKES.fr); if (!m) return null;
   const got = m.slice(1).find(Boolean) || '', at = got && new RegExp(`^${DRUG}$`).test(got) || (got && !/(?<![a-z])(?:traitement|treatment|medication|medicine|tratamiento|tratamento|medikament|behandlung|terapia|cura)(?![a-z])/.test(got)) ? plainQ(q).trim().split(' ').join(' ').indexOf(got) : -1;
   if (at < 0) return { name: '' };
   const words = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean), i = plainQ(q).trim().slice(0, at).split(' ').filter(Boolean).length, raw = words.slice(i, i + got.split(' ').length).join(' '); return { name: raw.charAt(0).toUpperCase() + raw.slice(1) };

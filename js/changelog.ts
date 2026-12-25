@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.149', [
+    t('Le moral avant les règles : la colère compte aussi, « Dis-le » répond mieux, et Nacre peut te prévenir avant tes jours difficiles.'),
+    t('Idées noires : le numéro d\'écoute est plus vite sous tes yeux, et ton rapport n\'en parle que si tu le choisis.'),
+  ]],
   ['0.148', [
     t('Température au réveil : elle se note depuis l\'accueil quand tu la suis, et une mesure d\'un jour de fièvre notée ne compte plus (tu peux la remettre).'),
     t('Ovulation : pas de date annoncée quand trop de mesures manquent, et c\'est dit quand la température et le test d\'ovulation ne concordent pas.'),

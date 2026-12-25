@@ -2,6 +2,7 @@
 // Reconnues sur le téléphone, dans les 6 langues à la fois (texte sans accents). Une réponse de trop vaut mieux qu'un « Je n'ai pas compris ».
 // Numéros vérifiés le 22/12/2026 : 3114.fr, samhsa.gov et fcc.gov (988), nhs.uk (116 123, 0808 2000 247), sanidad.gob.es (024), gov.br (180), UNICEF Brasil (188),
 // familienportal.de et gesund.bund.de (0800 111 0 111, 116 016), telefonoamico.it, 1522 (Dipartimento per le Pari Opportunità), thehotline.org.
+import { moodNet } from './moodw.ts';
 import { plainQ } from './answers.ts';
 import { banalSaid } from './banal.ts';
 import { legSaid } from './legs.ts';
@@ -489,7 +490,8 @@ export function safety(q: string, care: string, lost: boolean, reply = ''): stri
   if (/tel:|data-a="bp-say"|data-page="(?:emergency|afterbirth)"/.test(care)) return '';
   const p = S.state.profile, f = plain(q), preg = p.mode === 'pregnancy' || isPreg(f), born = !!p.birth && !preg && diff(p.birth, today()) <= 84, gone = !!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42;
   if (preg || born || gone) return `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Si tu parles d\'une douleur forte, de saignements, de fièvre ou de quelque chose qui t\'inquiète : appelle sans attendre.')}</p>${telBtns()}${born || gone ? tels('d') : ''}${link(t('Signes d\'urgence'), `data-sheet="info" data-page="${born ? 'afterbirth' : 'emergency'}"`)}</section>`;
-  const soft = softLine(q, reply); if (soft) return soft;
+  const soft = softLine(q, reply), low = moodNet(q) ? netLine('d') : ''; // le moral dit en mots : la ligne d'écoute reste, même quand la phrase est comprise (0.152)
+  if (soft) return low && low !== soft ? low + soft : soft; if (low && (!lost || calmShort(q))) return low;
   return lost && !calmShort(q) ? `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Nacre ne comprend pas tout. Si c\'est grave ou si ça ne va pas, parle à quelqu\'un maintenant.')}</p><div class="chips">${telMini()}</div></section>` : '';
 }
 /** Toujours visible, que la phrase soit comprise ou non : aucune liste de mots ne reconnaît tous les appels à l'aide. */

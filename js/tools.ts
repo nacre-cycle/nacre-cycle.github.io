@@ -1,6 +1,7 @@
 // Bloc 1 de la 0.12 (2026-12-19) : ce que les grosses apps ont et qu'on peut faire sans serveur.
 // Notifications (best effort, Android installé), raccourcis de l'icône, export vers l'agenda,
 // partage avec un ou une partenaire (envoyé par la personne elle-même), plaquette de pilule.
+import { hardDates } from './moodcard.ts';
 import { phaseKnown } from './when.ts';
 import { likely } from './chances.ts';
 import { nextText } from './chances.ts';
@@ -55,7 +56,7 @@ export function notifPlan(s: State, a: Analysis): { d: string; b: string }[] {
   if (r.period && a.kind === 'normal' && a.next && !a.inPeriod) add(addDays(likely(a), -r.periodDays), t('Un petit rappel t\'attend dans ton carnet.'));
   // Seulement les jours où une carte attend vraiment sur l'accueil (0.94).
   const visits = isPlus() ? (s.settings.visits || []).flatMap((v) => [addDays(v.date, -1), v.date]).filter((d) => d <= addDays(T, 20)) : [];
-  for (const d of [...contraDates(s, a), ...monthlyDates(s, a), ...visits, ...myRemDates(a), ...treatDates(s, T)]) add(d, t('Un petit rappel t\'attend dans ton carnet.'));
+  for (const d of [...contraDates(s, a), ...monthlyDates(s, a), ...hardDates(s, a), ...visits, ...myRemDates(a), ...treatDates(s, T)]) add(d, t('Un petit rappel t\'attend dans ton carnet.'));
   if (r.daily) for (let i = 0; i < 21; i++) add(addDays(T, i), t('Comment s\'est passée ta journée ? Note-la en un geste.'));
   return items.sort((x, y) => (x.d < y.d ? -1 : 1));
 }

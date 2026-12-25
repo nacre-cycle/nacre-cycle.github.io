@@ -1,4 +1,5 @@
 // « Avant mes règles » (0.78, gratuit), l'écran. Des repères, jamais un diagnostic.
+import { hardLead, hardTog, hitLine } from './moodcard.ts';
 import { S, sheetView } from './app.ts';
 import { esc } from './core.ts';
 import { icon } from './icons.ts';
@@ -27,12 +28,14 @@ sheetView('pms', () => {
   return `${head}${verdict(p)}
     ${items ? `<section class="card glass"><h3>${t('Signe par signe')}</h3><p class="small pm-l"><span><i class="pre"></i>${t('semaine avant')}</span><span><i class="post"></i>${t('semaine après')}</span></p>${items}<p class="small" style="margin:10px 0 0">${t('Part des jours notés où le signe est présent.')}</p></section>` : ''}
     <section class="card glass"><h3>${t('Jours difficiles, règles par règles')}</h3><ul class="pm-c">${cyc}</ul><p class="small" style="margin:8px 0 0">${t('Jour difficile : humeur basse, irritable, anxieuse ou sensible, stress élevé, ou au moins 3 symptômes.')}</p></section>
+    ${p.verdict === 'pre' && hardLead(S.state, S.a) ? hardTog() : ''}
     <button class="btn soft" data-a="open" data-sheet="report">${icon('share', 18)} ${t('Préparer le rapport')}</button>`;
 });
 /** Partie du rapport (gratuite), seulement si la comparaison dit quelque chose. */
 export function reportPms(): string {
   const p = pmsSummary(S.state, S.a);
-  if (p.verdict === 'few' || p.verdict === 'none') return '';
+  const hit = hitLine(S.state, S.a), hitP = hit ? `<p>${esc(hit)}</p>` : '', rows = p.items.filter((x) => x.k !== 'm:dark'); // idées noires : à part, et seulement avec l'accord de la personne (moodcard.ts)
+  if (p.verdict === 'few' || p.verdict === 'none') return hit ? `<h2>${t('Humeur et symptômes, avant et après les règles')}</h2>${hitP}` : '';
   return `<h2>${t('Humeur et symptômes, avant et après les règles')}</h2><p>${p.verdict === 'pre' ? t('Jours difficiles regroupés avant les règles sur {a} cycles suivis sur {n}.', { a: p.clear, n: p.cycles.length }) : p.verdict === 'more' ? t('Jours difficiles tout au long du cycle, plus fréquents avant les règles ({n} cycles suivis).', { n: p.cycles.length }) : p.verdict === 'after' ? t('Jours difficiles plus fréquents après les règles qu\'avant ({n} cycles suivis).', { n: p.cycles.length }) : t('Jours difficiles aussi fréquents après les règles qu\'avant ({n} cycles suivis).', { n: p.cycles.length })}</p>
-  <table><thead><tr><th>${t('Signe')}</th><th>${t('7 jours avant')}</th><th>${t('Semaine après')}</th></tr></thead><tbody>${p.items.map((x) => `<tr><td>${esc(name(x.k))}</td><td>${pc(x.pre)} %</td><td>${pc(x.post)} %</td></tr>`).join('')}</tbody></table>`;
+  ${hitP}${!rows.length ? '' : `<table><thead><tr><th>${t('Signe')}</th><th>${t('7 jours avant')}</th><th>${t('Semaine après')}</th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(name(x.k))}</td><td>${pc(x.pre)} %</td><td>${pc(x.post)} %</td></tr>`).join('')}</tbody></table>`}`;
 }

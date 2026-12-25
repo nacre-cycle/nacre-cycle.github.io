@@ -9,7 +9,8 @@ export const sms = (f: string) => ` ${f} `
   .replace(/ (can|don|won|isn|hasn|haven|didn|wasn|doesn|couldn|wouldn)t /g, ' $1 t ').replace(/ im (?!ge|fe|mu|br|bau|un|na|mo|si|be|kop|ar|an |rü|ru|bus|ba)/g, ' i m ').replace(/ theres /g, ' there s ').replace(/ hes /g, ' he s ').replace(/ +/g, ' ').trim();
 
 /* ---------- Trop de médicaments ---------- */
-const MED = '(?:spasfon|lamaline|ixprim|dolipran|ansiolitic|pasticc|ansiolit|anxiolyt|benzo|calmant|tranquil|sedativ|beruhigung|schlaf(?:tablett|mittel)|ibus?(?![a-z])|medic|medoc|cachet|comprim|pilule|gelule|doliprane|dafalgan|paracet|acetamin|tylenol|ibuprof|advil|nurofen|tachipirin|dipiron|novalgina|xanax|lexomil|valium|zolpidem|rivotril|sertralin|tramadol|codein|somnif|sleeping pill|painkill|antidepress|pill|tablet|capsul|pastill|pildora|remedio|tablett|schmerzmittel|schlafmittel|pastigli|compress|farmac|aspirin|insulin)';
+import { DRUGW } from './moodw.ts';
+const MED = '(?:spasfon|lamaline|ixprim|dolipran|ansiolitic|pasticc|ansiolit|anxiolyt|benzo|calmant|tranquil|sedativ|beruhigung|schlaf(?:tablett|mittel)|ibus?(?![a-z])|medic|medoc|cachet|comprim|pilule|gelule|doliprane|dafalgan|paracet|acetamin|tylenol|ibuprof|advil|nurofen|tachipirin|dipiron|novalgina|xanax|lexomil|valium|zolpidem|rivotril|sertralin|prozac|zoloft|fluoxetin|paroxetin|citalopram|venlafaxin|seroplex|deroxat|effexor|tramadol|codein|somnif|sleeping pill|painkill|antidepress|pill|tablet|capsul|pastill|pildora|remedio|tablett|schmerzmittel|schlafmittel|pastigli|compress|farmac|aspirin|insulin)';
 const BOX = '(?:boite|plaquette|tablette|flacon|paquet|tube|packet|pack|box|bottle|blister|strip|caja|frasco|bote|cartela|caixa|packung|schachtel|flasche|scatola|flacone|confezione)';
 const TAKE = w('vide[e]?|mandat[oi] giu|buttat[oi] giu|pris|prendre|prends|aval|gobe|ingurg|took|taken|take|swallow|tome|tomei|tomado|tomar|trag|engol|genommen|nehmen|(?:ge)?schluck|preso|presi|prendere|ingoi|ingeri|vide|down(?:ed|ing)');
 const WHOLE = new RegExp(`(?<![a-z])(?:tout(?:e|es)? (?:la|le|les|une|un|ma|mon)|un[e]? \\w+ entier|whole|entire|full|all (?:the|my|of)|toda (?:la|a)|todo (?:el|o)|todas (?:las|as)|la caja entera|(?:cartela|caixa) (?:toda|inteira)|ganzen?|ganzes|tutta (?:la|una)|tutto (?:il|un)|intera)(?: \\w+){0,2} ${BOX}`);
@@ -71,7 +72,7 @@ export function overdose(f: string, pill = false): boolean {
   if (packOn(f, pill)) return false;
   if (OVER.test(f)) return true;
   if ((DOZENS.test(f) || (HASMED.test(f) && MEANT.test(f))) && TAKE.test(f)) return true;
-  if (CONTRA.test(f) && !ATONCE.test(f) && !TOOMANY.test(f)) return false;
+  if (CONTRA.test(f) && !ATONCE.test(f) && !TOOMANY.test(f) && !DRUGW.test(f)) return false;
   if (/(?<![a-z])(?:par mois|a month|per month|al mes|por mes|im monat|al mese|par an)(?![a-z])/.test(f)) return false;
   if (WHOLEBOX.test(f) && !FOODBOX.test(f)) return true;
   if (BUNCH.test(f) && GULP.test(f)) return true;

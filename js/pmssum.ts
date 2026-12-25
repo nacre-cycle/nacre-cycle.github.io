@@ -15,7 +15,7 @@ export interface Pms { cycles: PmsCycle[]; verdict: Verdict; items: { k: string;
 const logged = (x: Day | undefined) => !!x && !!(x.mood?.length || x.sym?.length || x.energy || x.stress || x.sleep || x.pain !== undefined || x.note);
 const signs = (x: Day): string[] => [...(x.mood || []).filter((m) => HARD_MOODS.includes(m)).map((m) => 'm:' + m), ...(x.sym || []).map((k) => 's:' + k)];
 /** Jour difficile : au moins une humeur difficile, un stress élevé, ou trois symptômes. */
-const hard = (x: Day) => !!x.mood?.some((m) => HARD_MOODS.includes(m)) || (x.stress || 0) >= 3 || (x.sym?.length || 0) >= 3;
+export const hard = (x: Day) => !!x.mood?.some((m) => HARD_MOODS.includes(m)) || (x.stress || 0) >= 3 || (x.sym?.length || 0) >= 3;
 
 function side(s: State, from: string, n: number): Side {
   const o: Side = { days: 0, hard: 0, count: {} };

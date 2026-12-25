@@ -1,5 +1,6 @@
 // Pages d'information : « Pourquoi ces dates ? », signes d'urgence, causes d'un retard, repères et sources,
 // ce que Nacre voit et ne voit pas, à propos, journal des alertes, rapport pour un ou une professionnelle de santé.
+import { darkAsk, repDarkOff, reportDark } from './moodcard.ts';
 import { hormoSince } from './when.ts';
 import { cover, tint } from './covers.ts';
 import { telBtns } from './tel.ts';
@@ -214,13 +215,13 @@ export function reportHtml() {
   ${cs.some((c) => c.excluded) ? `<p>* ${t('cycle exclu des prévisions par la personne (oubli de saisie probable).')}</p>` : ''}
   ${cs.some((c) => c.flagged && !c.excluded) ? `<p>** ${p.mode === 'hormone' ? t('intervalle long entre deux saignements, fréquent avec un traitement hormonal : non compté dans les moyennes.') : t('durée inhabituelle (règles oubliées, ou saignement en plus) : cycle non compté dans les moyennes.')}</p>` : ''}`}
   ${a.kind === 'pregnancy' ? reportBaby(s) : ''}${alerts ? `<h2>${t('Messages affichés par l\'app')}</h2><ul>${alerts}</ul>` : ''}
-  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc || (noCycle(a) && !b.cycles.length) ? '' : otherBleeding(s, b, a.kind === 'pregnancy' ? a.pregRef || a.ptest || addDays(today(), -21) : a.ptest)}${reportScore(s, b0)}${reportPain(s, a)}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
+  ${reportBp()}${reportTtc(s, b)}${reportPeri(s, a)}${nc || (noCycle(a) && !b.cycles.length) ? '' : otherBleeding(s, b, a.kind === 'pregnancy' ? a.pregRef || a.ptest || addDays(today(), -21) : a.ptest)}${reportScore(s, b0)}${reportPain(s, a)}${reportDark()}${reportPms()}${reportPlus()}${reportTemp()}${reportTreat()}${reportPoints()}${reportQuestions()}
   <p style="margin-top:20px;font-size:9pt">${t('Document informatif, sans valeur de diagnostic.')}</p>`;
 }
-sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>
+sheetView('report', (sh) => { if (!sh.seen) { sh.seen = true; repSexOff(); repDarkOff(); } return `<h2>${t('Rapport pour ma consultation')}</h2>
   <p class="muted">${t('Un résumé de tes cycles à montrer en consultation. Il est créé sur ton téléphone ; rien n\'est envoyé.')}</p>
   <div class="card glass" style="font-size:13px;max-height:46vh;overflow:auto">${reportHtml().replace(/<h1>/g, '<h3>').replace(/<\/h1>/g, '</h3>').replace(/<h2>/g, '<p class="eyebrow" style="margin-top:12px">').replace(/<\/h2>/g, '</p>').replace(/<table>/g, '<div class="rep-tab" tabindex="0"><table>').replace(/<\/table>/g, '</table></div>')}</div>
-  ${repSexHtml(S.state)}
+  ${repSexHtml(S.state)}${darkAsk(S.state)}
   ${isPlus() ? `<p class="small" style="margin:10px 2px">${t('Rapport complet Nacre+ : courbe des cycles, symptômes selon le moment du cycle et courbe de température inclus.')}</p>` : `<button class="li plusmini" data-a="open" data-sheet="plus">${icon('spark')}<span class="lt"><b>${t('Rapport complet')} ${plusBadge()}</b><small>${t('Courbe des cycles, symptômes selon le moment du cycle, température')}</small></span>${icon('chev', 18, 'chev')}</button>`}
   <button class="btn" data-a="pdf-report">${icon('share', 20)} ${t('Partager en PDF')}</button>
   <button class="btn soft" data-a="print-report">${icon('print', 20)} ${t('Imprimer')}</button>
