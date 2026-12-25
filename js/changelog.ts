@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.150', [
+    t('Avec un lecteur d\'écran : le nombre de chiffres du code se dit, le calendrier et la recherche annoncent ce qui change, et une réponse de « Dis-le » se lit aussitôt, même juste après « Noter ».'),
+  ]],
   ['0.149', [
     t('Le moral avant les règles : la colère compte aussi, « Dis-le » répond mieux, et Nacre peut te prévenir avant tes jours difficiles.'),
     t('Idées noires : le numéro d\'écoute est plus vite sous tes yeux, et ton rapport n\'en parle que si tu le choisis.'),

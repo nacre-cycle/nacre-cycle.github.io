@@ -879,7 +879,7 @@ i.lg.bt-lgd { background: var(--ink2); border-radius: 50%; }
 html[data-theme="dark"] .toast-undo { color: var(--rose-l); }
 
 /* Focus posé par le code sur le titre d'une feuille (lecteur d'écran) : pas de contour au toucher (0.70.3) */
-.sheet-body h2[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.sheet-body h2[tabindex="-1"]:focus:not(:focus-visible), #main h1[tabindex="-1"]:focus, .lockscreen h1[tabindex="-1"]:focus { outline: none; }
 
 /* 0.70.60 : un texte saisi fait d'un seul long mot (lien, étiquette) élargissait la page à 320 px (défilement de côté,
    barre d'onglets décalée). Coupé seulement quand il ne tient pas ; mise en page des textes normaux inchangée (mesurée). */

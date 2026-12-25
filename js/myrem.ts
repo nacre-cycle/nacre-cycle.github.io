@@ -1,6 +1,7 @@
 // Mes rappels : des rappels choisis par la personne (rendez-vous, médicament, test…), gratuits.
 // Une fois, chaque semaine, chaque mois, ou un jour donné du cycle. Le libellé reste chiffré dans le carnet :
 // les notifications n'affichent jamais que le texte neutre (voir tools.ts).
+import { stepName } from './live.ts';
 import { S, on, onInput, sheetView, commit, render } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -59,7 +60,7 @@ sheetView('myrem', (sh) => {
     <label class="lab">${t('Quand ?')}</label>
     <div class="chips">${REPS().filter(([k]) => k !== 'cycle' || canCycle).map(([k, l]) => `<button class="chip sm" data-a="mr-rep" data-v="${k}" aria-pressed="${rep === k}">${l}</button>`).join('')}</div>
     ${rep === 'cycle'
-    ? `<div class="stepper" style="margin-top:12px"><button class="glass" data-a="mr-cd" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-label="${t('Jour {n}', { n: sh.cd || 1 })}">${sh.cd || 1}</output><button class="glass" data-a="mr-cd" data-d="1" aria-label="${t('Plus')}">+</button></div>`
+    ? `<div class="stepper" style="margin-top:12px"><button class="glass" data-a="mr-cd" data-d="-1" aria-label="${stepName(t('Jour du cycle'), t('Moins'))}">−</button><output aria-live="off" aria-label="${t('Jour {n}', { n: sh.cd || 1 })}">${sh.cd || 1}</output><button class="glass" data-a="mr-cd" data-d="1" aria-label="${stepName(t('Jour du cycle'), t('Plus'))}">+</button></div>`
     : `<input class="field" type="date" id="mr-date" min="${T}" value="${sh.date || (sh.pick ? '' : T)}" data-in="mr-date" data-on="change" style="margin-top:12px" aria-label="${rep === 'none' ? t('Date') : t('À partir du')}">`}
     ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="mr-add" style="margin-top:14px">${t('Ajouter le rappel')}</button>

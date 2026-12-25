@@ -1,4 +1,5 @@
 // Réglages (cahier des charges §11) : profil, saisie, prévisions, alertes, rappels, sécurité, apparence, données, aide.
+import { stepName } from './live.ts';
 import { holeLink } from './extras.ts';
 import { injList, methodFrom, putInj } from './when.ts';
 import { keepRisk } from './risk.ts';
@@ -336,7 +337,7 @@ function stockBlock(): string {
   const left = p.pillStock ? pillLeft(p.pillStock, pk.active, today()).left : 0;
   return `<h3>${t('Plaquettes qu\'il te reste')}</h3>
   <p class="small" style="margin:0 0 8px">${t('Celle en cours comprise. Nacre te prévient quand tu entames la dernière, pour penser à l\'ordonnance ou à la pharmacie.')}</p>
-  <div class="stepper"><button class="glass" data-a="ct-stock" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-live="polite">${left > 0 ? left : t('Non suivi')}</output><button class="glass" data-a="ct-stock" data-d="1" aria-label="${t('Plus')}">+</button></div>`;
+  <div class="stepper"><button class="glass" data-a="ct-stock" data-d="-1" aria-label="${stepName(t('Plaquettes qu\'il te reste'), t('Moins'))}">−</button><output aria-live="off" aria-label="${stepName(t('Plaquettes qu\'il te reste'), left > 0 ? String(left) : t('Non suivi'))}">${left > 0 ? left : t('Non suivi')}</output><button class="glass" data-a="ct-stock" data-d="1" aria-label="${stepName(t('Plaquettes qu\'il te reste'), t('Plus'))}">+</button></div>`;
 }
 on('ct-stock', (el) => commit((s) => {
   const pk = packInfo(s.profile.regimen, s.profile.packStart, today());

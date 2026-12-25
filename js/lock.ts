@@ -12,6 +12,8 @@ import { CONTRAS, contraBody, modeHelp, dueDays, dueLabel, fromDue } from './set
 import { bg } from './today.ts';
 import { codeInput, codeValue, isPhrase } from './codefield.ts';
 import * as store from './store.ts';
+import { daysSaid, stepName, tell } from './live.ts';
+import { covered } from './cover.ts';
 import { currentMinor } from './changelog.ts';
 import { freshenDecoy } from './safety.ts';
 
@@ -21,6 +23,7 @@ let err = false;
 let busy = false;
 let forgot = false;
 
+const dots = (len: number) => Array.from({ length: len }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('');
 view('lock', () => {
   const m = store.getMeta();
   const len = m?.pin?.len || 4, phrase = isPhrase();
@@ -34,7 +37,6 @@ view('lock', () => {
       <button class="btn soft" data-a="lk-wipe">${t('Tout effacer et recommencer')}</button>
       <button class="link" data-a="lk-back">${t('Retour')}</button></div></div>`;
   }
-  const dots = Array.from({ length: len }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('');
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => `<button class="glass" data-a="lk-key" data-k="${k}">${k}</button>`).join('');
   return `${bg()}<div class="lockscreen">
     ${discreet ? '' : '<span class="pearl big" aria-hidden="true"></span>'}
@@ -42,7 +44,7 @@ view('lock', () => {
     <p style="margin:6px 0 0" class="muted${err || wait ? ' errline' : ''}">${wait ? t('Trop d\'essais. Réessaie dans {n} s.', { n: wait }) : busy ? t('Ouverture…') : err ? (phrase ? t('Phrase incorrecte') : t('Code incorrect')) : phrase ? t('Tape ta phrase de passe') : t('Tape ton code')}</p>
     ${phrase ? `<div class="lkphrase">${codeInput('lk-phrase', t('Phrase de passe'), true, `data-enter="lk-open" data-autofocus ${busy || wait ? 'disabled' : ''}`)}
       <button class="btn" data-a="lk-open" ${busy || wait ? 'disabled' : ''}>${t('Ouvrir')}</button>
-      ${store.hasBio() ? `<button class="btn soft" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}</div>` : `<div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots}</div>
+      ${store.hasBio() ? `<button class="btn soft" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}</div>` : `<div class="pins ${err ? 'err' : ''}" aria-hidden="true">${dots(len)}</div>
     <div class="keypad">${keys}
       ${store.hasBio() ? `<button class="ghost" data-a="lk-bio" aria-label="${t('Déverrouiller avec le téléphone')}">${icon('finger', 26)}</button>` : '<span></span>'}
       <button class="glass" data-a="lk-key" data-k="0">0</button>
@@ -62,14 +64,23 @@ async function unlocked(st: any) {
   err = false;
   forgot = false;
   render();
+  if (!S.sheets.length && !covered()) toTitle('#main h1, .ob h1'); // sinon le lecteur d'écran repart du haut de la page, sans rien dire
 }
 let waitTimer: any = 0;
+/** Combien de chiffres sont tapés, jamais lesquels : les ronds se voient, ils ne s'entendaient pas. */
+const tellPin = () => { const m = store.getMeta()?.pin?.len || 4, n = pin.length; tell(n < 2 ? t('{n} chiffre sur {m}', { n, m }) : t('{n} chiffres sur {m}', { n, m })); };
+/** Un chiffre de plus ou de moins : seuls les ronds sont redessinés. Le clavier reste en place, donc le lecteur d'écran aussi, et il ne relit pas la touche appuyée. */
+const typed = () => {
+  const p = document.querySelector('.lockscreen .pins');
+  if (!p || document.querySelector('.lockscreen .errline')) render(); else p.innerHTML = dots(store.getMeta()?.pin?.len || 4);
+  tellPin();
+};
 on('lk-key', async (el) => {
   if (busy || store.lockedFor() > 0) return;
   const len = store.getMeta()?.pin?.len || 4;
   err = false;
   pin += el.dataset.k;
-  if (pin.length < len) return render();
+  if (pin.length < len) return typed();
   return tryOpen();
 });
 on('lk-open', () => {
@@ -91,14 +102,16 @@ async function tryOpen() {
   try { navigator.vibrate?.([40, 60, 40]); } catch { /* pas de vibreur */ }
   render();
 }
+/** Une seconde de moins : seul le nombre change. Redessiner l'écran reprendrait la place du lecteur d'écran à chaque seconde. */
+const tick = () => { const n = store.lockedFor(), p = document.querySelector('.lockscreen .errline'); if (!n) render(); else if (p) p.textContent = t('Trop d\'essais. Réessaie dans {n} s.', { n }); };
 /** Pendant l'attente, le compte à rebours s'affiche et le champ se débloque à la fin, même si l'app vient d'être rouverte. */
 onRender(() => {
   if (waitTimer || !S.locked || forgot || store.lockedFor() <= 0) return;
-  waitTimer = setInterval(() => { if (!S.locked || !store.lockedFor()) { clearInterval(waitTimer); waitTimer = 0; } if (S.locked) render(); }, 1000);
+  waitTimer = setInterval(() => { if (!S.locked || !store.lockedFor()) { clearInterval(waitTimer); waitTimer = 0; } if (S.locked) tick(); }, 1000);
 });
 /** App quittée avec une phrase à moitié tapée : on ne la laisse pas dans le champ. */
 document.addEventListener('visibilitychange', () => { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (document.hidden && f) { f.value = ''; f.type = 'password'; } });
-on('lk-del', () => { pin = pin.slice(0, -1); err = false; render(); });
+on('lk-del', () => { pin = pin.slice(0, -1); err = false; typed(); });
 on('lk-bio', async () => { const st = await store.unlockBio(); if (st) unlocked(st); });
 on('lk-forgot', () => { forgot = true; render(); });
 onBack(() => (S.locked && forgot ? () => { forgot = false; render(); } : null));
@@ -163,10 +176,10 @@ view('onboarding', () => {
   if (step === 'durations') {
     body = `<h1>${t('Tes durées habituelles')}</h1><p class="muted">${t('Un cycle va du premier jour des règles au premier jour des suivantes.')}</p>
       <h3 style="margin-top:20px">${t('Durée du cycle')}</h3>
-      <div class="stepper"><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="-1" aria-label="${t('Moins')}">−</button><output${dr.cyc === 'known' ? '' : ' class="idle"'}>${dr.cycleLen || 28}</output><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="1" aria-label="${t('Plus')}">+</button></div>
+      <div class="stepper"><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="-1" aria-label="${stepName(t('Durée du cycle'), t('Moins'))}">−</button><output aria-live="off" aria-label="${dr.cyc === 'known' ? t('Choisi : {x}', { x: daysSaid(dr.cycleLen || 28) }) : daysSaid(dr.cycleLen || 28)}"${dr.cyc === 'known' ? '' : ' class="idle"'}>${dr.cycleLen || 28}</output><button class="glass" data-a="ob-du" data-f="cycleLen" data-d="1" aria-label="${stepName(t('Durée du cycle'), t('Plus'))}">+</button></div>
       <div class="chips" style="justify-content:center"><button class="chip" data-a="ob-cyc" data-v="unknown" aria-pressed="${!dr.cyc || dr.cyc === 'unknown'}">${t('Je ne sais pas')}</button><button class="chip" data-a="ob-cyc" data-v="var" aria-pressed="${dr.cyc === 'var'}">${t('Très variable')}</button></div>
       <h3 style="margin-top:20px">${t('Durée des règles')}</h3>
-      <div class="stepper"><button class="glass" data-a="ob-du" data-f="periodLen" data-d="-1" aria-label="${t('Moins')}">−</button><output>${dr.periodLen || 5}</output><button class="glass" data-a="ob-du" data-f="periodLen" data-d="1" aria-label="${t('Plus')}">+</button></div>`;
+      <div class="stepper"><button class="glass" data-a="ob-du" data-f="periodLen" data-d="-1" aria-label="${stepName(t('Durée des règles'), t('Moins'))}">−</button><output aria-live="off" aria-label="${daysSaid(dr.periodLen || 5)}">${dr.periodLen || 5}</output><button class="glass" data-a="ob-du" data-f="periodLen" data-d="1" aria-label="${stepName(t('Durée des règles'), t('Plus'))}">+</button></div>`;
   }
   if (step === 'contra') {
     body = `<h1>${t('Tu utilises une contraception ?')}</h1><p class="muted">${t('Ça change les prévisions. Tu pourras la modifier à tout moment.')}</p>${contraBody('ob', dr.contra || 'none', dr.regimen, dr.packStart)}`;
@@ -219,7 +232,7 @@ on('ob-zoom', () => { S.state.settings.textSize = ((S.state.settings.textSize ||
 onRender(() => { const x = S.state?.obDraft; if (!x || S.locked || S.state.onboarded || S.ob.step || Object.keys(S.ob.draft).length || S.ob.back) return; S.ob.step = Math.min(x.v === 2 ? x.step : Math.min(x.step, 3) /* brouillon d'avant la 0.127 : l'ordre des questions a changé, on reprend à la contraception, et le code se redemande */, stepsFor(x.draft).length - 1); S.ob.draft = { ...x.draft }; if (S.ob.step) setTimeout(render, 0); });
 const next = () => { S.ob.step = Math.min(stepsFor(dr()).length - 1, S.ob.step + 1); keep(); render(); window.scrollTo(0, 0); toTitle(); };
 /** Question suivante : le titre reçoit le focus, donc il est lu. */
-const toTitle = () => { const h = document.querySelector<HTMLElement>('.ob h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+const toTitle = (sel = '.ob h1') => { const h = document.querySelector<HTMLElement>(sel); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 on('ob-next', next);
 // « Plus tard » après être revenu sur ses pas : le code choisi juste avant ne doit pas être posé quand même.
 on('ob-skip', () => { if (stepsFor(dr())[S.ob.step] === 'lock') { delete dr().pin; delete dr().pinErr; } next(); });

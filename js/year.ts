@@ -1,5 +1,6 @@
 // Vue année du calendrier et prévisions sur 12 cycles (0.21.0, nuit du 2026-12-21).
 // Plus on regarde loin, plus la marge grandit : chaque cycle à venir ajoute de l'incertitude.
+import { tell } from './live.ts';
 import { S, on, render } from './app.ts';
 import { addDays, parse, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -46,7 +47,7 @@ export function yearView(): string {
   }
   const list = fc.filter((w) => w.to >= T).slice(0, 12).map((w) => `<div class="li"><span class="ydot" style="opacity:${Math.max(0.35, 1 - w.k * 0.06)}"></span><span class="lt"><b>${fmtRange(w.from, w.to)}</b><small>${w.k === 0 ? t('Prochaines règles') : tn(w.k, 'Dans {n} cycle', 'Dans {n} cycles')}</small></span></div>`).join('');
   return `<section class="card glass">
-    <div class="calhead"><button class="iconbtn" data-a="cal-year" data-v="${y - 1}" aria-label="${t('Année précédente')}">${icon('left')}</button><h2>${y}</h2><button class="iconbtn" data-a="cal-year" data-v="${y + 1}" aria-label="${t('Année suivante')}">${icon('right')}</button></div>
+    <div class="calhead"><button class="iconbtn" data-a="cal-year" data-same="year-prev" data-v="${y - 1}" aria-label="${t('Année précédente')}">${icon('left')}</button><h2>${y}</h2><button class="iconbtn" data-a="cal-year" data-same="year-next" data-v="${y + 1}" aria-label="${t('Année suivante')}">${icon('right')}</button></div>
     ${noted.length >= 3 ? `<div class="chips" style="margin:0 0 12px" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-mood" data-v="" aria-pressed="${!moody}">${t('Règles')}</button><button class="chip sm" data-a="cal-mood" data-v="1" aria-pressed="${moody}">${pearl('happy', 22)}${t('Mes humeurs')}</button></div>` : ''}
     <div class="year">${months}</div>
     ${moody ? `${yearMoods(noted)}` : `<div class="callegend"><span><i class="yk b"></i>${t('Règles notées')}</span><span><i class="yk p"></i>${t('Règles prévues')}</span><span><i class="yk m"></i>${t('Marge possible')}</span>${a.fertile ? `<span><i class="yk f"></i>${t('Fenêtre fertile estimée')}</span>` : ''}</div>`}
@@ -62,5 +63,5 @@ function yearMoods(days: string[]): string {
   return `<div class="mcount">${xs.map(([k, c]) => `<span>${pearl(k, 24)}${esc(moodLabel(k))} <b>${c}</b></span>`).join('')}</div><p class="small" style="margin:10px 0 0">${tn(days.length, '{n} jour avec une humeur notée. Une couleur par famille d\'humeurs.', '{n} jours avec une humeur notée. Une couleur par famille d\'humeurs.')}</p>`;
 }
 on('cal-mood', (el) => { S.calMood = !!el.dataset.v; render(); });
-on('cal-year', (el) => { S.calYear = Number(el.dataset.v); render(); });
+on('cal-year', (el) => { S.calYear = Number(el.dataset.v); render(); tell(String(S.calYear)); });
 on('cal-view', (el) => { S.calView = el.dataset.v as 'month' | 'year'; if (S.calView === 'year') S.calYear = Number(S.month.slice(0, 4)); render(); });

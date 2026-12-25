@@ -3966,5 +3966,10 @@ const d: Record<string, string> = {
   "{n} prises notées en 30 jours": "{n} doses logged in 30 days",
   "Le moral avant les règles : la colère compte aussi, « Dis-le » répond mieux, et Nacre peut te prévenir avant tes jours difficiles.": "Mood before your period: anger counts too, “Tell Nacre” answers better, and Nacre can tell you before your hard days.",
   "Idées noires : le numéro d'écoute est plus vite sous tes yeux, et ton rapport n'en parle que si tu le choisis.": "Dark thoughts: the helpline number is easier to see, and your report only mentions them if you choose.",
+  "{n} chiffre sur {m}": "{n} of {m} digits",
+  "{n} chiffres sur {m}": "{n} of {m} digits",
+  "Choisi : {x}": "Chosen: {x}",
+  "Touche encore ce jour pour l'ouvrir.": "Tap this day again to open it.",
+  "Avec un lecteur d'écran : le nombre de chiffres du code se dit, le calendrier et la recherche annoncent ce qui change, et une réponse de « Dis-le » se lit aussitôt, même juste après « Noter ».": "With a screen reader: the number of passcode digits is read out, the calendar and search announce what changes, and a “Tell Nacre” answer is read right away, even just after “Log”.",
 };
 export default d;

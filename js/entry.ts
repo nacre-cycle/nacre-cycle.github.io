@@ -1,4 +1,5 @@
 // Saisie d'une journée (cahier des charges §4) : toutes les catégories, n'importe quel jour passé.
+import { daysSaid, stepName } from './live.ts';
 import { moodHitRow } from './moodcard.ts';
 import { inLochia } from './cycles.ts';
 import { noCyc } from './bleeds.ts';
@@ -398,7 +399,7 @@ sheetView('pastp', (sh) => {
     <label class="lab" for="pp-start">${t('Premier jour')}</label>
     <input class="field" type="date" id="pp-start" max="${T}" value="${start}" data-in="pp-start" data-on="change">
     <label class="lab">${t('Durée des règles')}</label>
-    <div class="stepper"><button class="glass" data-a="pp-len" data-d="-1" aria-label="${t('Moins')}">−</button><output aria-live="polite">${t('{n} j', { n: len })}</output><button class="glass" data-a="pp-len" data-d="1" aria-label="${t('Plus')}">+</button></div>
+    <div class="stepper"><button class="glass" data-a="pp-len" data-d="-1" aria-label="${stepName(t('Durée des règles'), t('Moins'))}">−</button><output aria-live="off" aria-label="${daysSaid(len)}">${t('{n} j', { n: len })}</output><button class="glass" data-a="pp-len" data-d="1" aria-label="${stepName(t('Durée des règles'), t('Plus'))}">+</button></div>
     ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
     <button class="btn" data-a="pp-add" style="margin-top:14px">${t('Ajouter')}</button>
   </section>

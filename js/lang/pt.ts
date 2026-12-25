@@ -3966,5 +3966,10 @@ const d: Record<string, string> = {
   "{n} prises notées en 30 jours": "{n} doses anotadas em 30 dias",
   "Le moral avant les règles : la colère compte aussi, « Dis-le » répond mieux, et Nacre peut te prévenir avant tes jours difficiles.": "O humor antes da menstruação: a raiva também conta, “Diga ao Nacre” responde melhor e o Nacre pode avisar antes dos seus dias difíceis.",
   "Idées noires : le numéro d'écoute est plus vite sous tes yeux, et ton rapport n'en parle que si tu le choisis.": "Pensamentos sombrios: o número de apoio aparece mais rápido, e o seu relatório só fala deles se você escolher.",
+  "{n} chiffre sur {m}": "{n} de {m} dígitos",
+  "{n} chiffres sur {m}": "{n} de {m} dígitos",
+  "Choisi : {x}": "Escolhido: {x}",
+  "Touche encore ce jour pour l'ouvrir.": "Toque de novo neste dia para abrir.",
+  "Avec un lecteur d'écran : le nombre de chiffres du code se dit, le calendrier et la recherche annoncent ce qui change, et une réponse de « Dis-le » se lit aussitôt, même juste après « Noter ».": "Com um leitor de tela: o número de dígitos do código é dito, o calendário e a busca anunciam o que muda, e uma resposta do “Diga ao Nacre” é lida na hora, mesmo logo depois de “Anotar”.",
 };
 export default d;

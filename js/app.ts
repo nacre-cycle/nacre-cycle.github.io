@@ -4,6 +4,7 @@ import { analyze, type Analysis } from './cycles.ts';
 import { guessLang, setLang, t } from './i18n.ts';
 import type { State } from './model.ts';
 import * as store from './store.ts';
+import { hold, tell, tellStep, toasted, untell } from './live.ts';
 import { ensureContent, onContent, waiting } from './content.ts';
 
 export type Tab = 'today' | 'calendar' | 'explore' | 'history' | 'settings';
@@ -71,7 +72,7 @@ let toastTimer: any = 0;
 let byKey = false;
 if (typeof document !== 'undefined') document.addEventListener('click', (e) => { byKey = (e as MouseEvent).detail === 0; }, true);
 export function toast(msg: string, undo = false) {
-  S.toast = msg;
+  S.toast = msg; toasted();
   if (!undo) undoSnap = '';
   clearTimeout(toastTimer);
   // On retire seulement le message : redessiner la page ferait perdre sa place à un lecteur d'écran. « Annuler » reste 12 s, le temps de l'atteindre.
@@ -172,7 +173,8 @@ const tapSig = (el: HTMLElement) => {
 };
 
 /** Signature d'un bouton (ses data-*) : le retrouver après un nouveau rendu, pour ne pas perdre le focus (lecteur d'écran, clavier). */
-const sig = (x: Element | null) => (x instanceof HTMLElement && x.dataset.a ? JSON.stringify(Object.entries(x.dataset).filter(([k]) => !/^(reveal|hold|on)$/.test(k)).sort()) : '');
+// data-same : une flèche dont la cible change à chaque appui (mois, année) reste la même flèche.
+const sig = (x: Element | null) => (x instanceof HTMLElement && x.dataset.a ? x.dataset.same || JSON.stringify(Object.entries(x.dataset).filter(([k]) => !/^(reveal|hold|on)$/.test(k)).sort()) : '');
 const findSig = (el: HTMLElement, s: string) => (s ? [...el.querySelectorAll<HTMLElement>('[data-a]')].find((x) => sig(x) === s) || null : null);
 /** Dans la fiche du dessus d'abord : l'accueil, inerte derrière, a souvent un bouton jumeau (essai au lecteur d'écran, 0.116). */
 const findTop = (el: HTMLElement, s: string) => { const sh = [...el.querySelectorAll<HTMLElement>('.sheet')].pop(); return (sh && findSig(sh, s)) || (S.sheets.length ? null : findSig(el, s)); };
@@ -254,7 +256,8 @@ export function render() {
   const err = [...el.querySelectorAll<HTMLElement>('p[data-err], .lockscreen .errline')].map((x) => x.textContent || '').join(' ').trim();
   // Le compte à rebours du verrouillage change chaque seconde : lu une fois, pas en boucle.
   const errKey = err.replace(/\d+/g, '#');
-  if (err && (errKey !== prev.err || (!S.locked && Date.now() - prev.errAt > 1500))) { const live = document.getElementById('live'); if (live && !S.toast) { live.textContent = ''; setTimeout(() => { live.textContent = err; }, 60); } prev.errAt = Date.now(); }
+  if (err && (errKey !== prev.err || (!S.locked && Date.now() - prev.errAt > 1500))) { tell(err); prev.errAt = Date.now(); }
+  else if (!err && (prev.err || !sameView)) untell();
   prev.err = errKey;
   // Interrupteurs : ils portent le nom de leur ligne (« Activé » seul ne dit rien) ; aria-checked dit l'état.
   el.querySelectorAll('.switch:not([aria-label])').forEach((x) => { const b = x.closest('.li, .row')?.querySelector('b'); if (b?.textContent) x.setAttribute('aria-label', b.textContent); });
@@ -262,9 +265,10 @@ export function render() {
   const say = S.locked ? '' : [...el.querySelectorAll('[data-say]')].map((x) => (x as HTMLElement).innerText || x.textContent || '').join('. ').replace(/\s+/g, ' ').trim();
   if (say !== prev.say || !sameView) {
     clearTimeout(sayT);
-    if (!sameView && !S.toast) { const live = document.getElementById('live'); if (live) live.textContent = ''; }
-    // Un message bref est affiché : la réponse attend son tour, elle n'est pas perdue.
-    const speak = () => { if (S.locked) return; if (S.toast) { sayT = setTimeout(speak, 1200); return; } const live = document.getElementById('live'); if (live) live.textContent = say; };
+    if (!sameView && !hold()) { const live = document.getElementById('live'); if (live) live.textContent = ''; }
+    // Un message bref vient de s'afficher : la réponse le laisse finir. Une alerte ou un numéro d'aide n'attend pas.
+    const urgent = !!el.querySelector('.sheet .alert:not(.info)[data-say], .sheet [data-say] a[href^="tel:"]');
+    const speak = () => { if (S.locked || document.body.classList?.contains('covered')) return; /* page de garde : rien ne se dit par-dessous */ const w = urgent ? 0 : hold(); if (w) { sayT = setTimeout(speak, w); return; } const live = document.getElementById('live'); if (live) live.textContent = say; };
     if (say) sayT = setTimeout(speak, 800);
   }
   prev.say = say;
@@ -313,6 +317,8 @@ export function render() {
       target.focus({ preventScroll: true });
     }
   }
+  // Écran du code : la place reste sur la touche appuyée ; si le bouton a disparu, elle va au titre.
+  else if (!kept) { const x = findSig(el, focusSig) || (focusSig ? el.querySelector<HTMLElement>('.lockscreen h1') : null); if (x) { if (x.tagName === 'H1') x.tabIndex = -1; x.focus({ preventScroll: true }); } }
   const at = S.sheets.length + ':' + (S.ob?.step ?? ''), was = grewFrom.split(':'); // la pile de fiches grandit, ou l'étape change
   if (at !== grewFrom) { if (S.sheets.length > Number(was[0] || 0) || (was[1] !== undefined && was[1] !== at.split(':')[1])) grewAt = Date.now(); grewFrom = at; }
   scheduleBackSync();
@@ -346,6 +352,7 @@ export function listen() {
       lastTap = { sel: tapSig(el), at: Date.now() };
       ev.preventDefault();
       await fn(el, ev);
+      tellStep(el);
     }
   });
   document.addEventListener('mousedown', () => { pressing = true; setTimeout(() => { if (pressing) flushLater(); }, 1500); }, true);

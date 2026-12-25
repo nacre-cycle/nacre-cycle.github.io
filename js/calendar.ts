@@ -1,4 +1,5 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
+import { readOut, tell } from './live.ts';
 import { scoreLine } from './flow.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { yearView } from './year.ts';
@@ -96,7 +97,7 @@ screen('calendar', () => {
   return `<header class="top"><h1>${t('Calendrier')}</h1>${m !== T.slice(0, 7) ? `<button class="chip glass" data-a="cal-today">${t('Aujourd\'hui')}</button>` : ''}</header>
   ${seg}
   <section class="card glass">
-    <div class="calhead"><button class="iconbtn" data-a="cal-go" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
+    <div class="calhead"><button class="iconbtn" data-a="cal-go" data-same="cal-prev" data-m="${prev}" aria-label="${t('Mois précédent')}">${icon('left')}</button><h2>${fmtMonth(first)}</h2><button class="iconbtn" data-a="cal-go" data-same="cal-next" data-m="${next}" aria-label="${t('Mois suivant')}">${icon('right')}</button></div>
     ${S.calEdit ? `<p class="caledit-hint">${t('Touche chaque jour de saignement pour l\'ajouter ou l\'enlever.')} <button class="link" data-a="open" data-sheet="pastp">${t('Ajouter plusieurs mois d\'un coup')}</button></p>` : ''}
     <div class="cal${S.calEdit ? ' editing' : ''}" id="calgrid">${cells}</div>
     ${S.calEdit || layers.length < 2 ? '' : `<div class="chips scrollx cal-lay" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-lay" data-v="" aria-pressed="${!layer}">${t('Tout')}</button>${layers.map(([k, l]) => `<button class="chip sm" data-a="cal-lay" data-v="${esc(k)}" aria-pressed="${k === layer}">${k[1] === ':' ? pearl(k.slice(2), 22) : k === 'moods' ? pearl('happy', 22) : ''}${esc(l)}</button>`).join('')}</div>`}
@@ -116,14 +117,18 @@ screen('calendar', () => {
     <button class="li" data-a="open" data-sheet="partner">${icon('heart')}<span class="lt"><b>${t('Partager avec un ou une partenaire')}</b><small>${t('Un message que tu envoies toi-même')}</small></span>${icon('chev', 18, 'chev')}</button>
   </section>` : isPlus() && S.state.settings.moments?.some((m) => m.to >= today()) ? `<section class="list glass" style="margin-top:14px"><button class="li" data-a="open" data-sheet="moments">${icon('spark')}<span class="lt"><b>${t('Mes moments')}</b></span>${icon('chev', 18, 'chev')}</button></section>` : ''}`;
 });
-on('cal-go', (el) => { S.month = el.dataset.m!; if (el.dataset.view) S.calView = 'month'; render(); });
-on('cal-today', () => { S.month = today().slice(0, 7); S.calSel = ''; render(); });
+/** Le mois qui s'affiche, dit après une flèche. */
+const tellMonth = () => tell(fmtMonth(S.month + '-01'));
+on('cal-go', (el) => { S.month = el.dataset.m!; if (el.dataset.view) S.calView = 'month'; render(); tellMonth(); });
+on('cal-today', () => { S.month = today().slice(0, 7); S.calSel = ''; render(); tellMonth(); });
 // Toucher un jour le choisit (aperçu sous la grille) ; le toucher une deuxième fois ouvre sa fiche.
 on('cal-sel', (el) => {
   const d = el.dataset.date!, T = today();
   if ((S.calSel || T) === d && d <= T) return openSheet({ type: 'day', date: d });
   S.calSel = d === T ? '' : d;
   render();
+  // Le jour se lit déjà sur son bouton : ici, ce qui y est noté et ce que fait un deuxième appui.
+  tell([readOut('.peek-h .small, .peek .pk, .peek-c .chip, .peek > p'), d <= T ? t('Touche encore ce jour pour l\'ouvrir.') : ''].filter(Boolean).join('. '));
 });
 
 /** Ce qu'on peut isoler dans le calendrier : la douleur et les signes les plus notés (12 derniers mois). */
@@ -192,7 +197,7 @@ function dayPeek(d: string): string {
   const action = d > T
     ? `<p class="small" style="margin:10px 0 0">${t('Prévision : tu pourras noter ce jour le moment venu.')}</p><button class="btn soft peek-btn" data-a="open" data-sheet="myrem" data-date="${d}">${icon('plus', 18)} ${t('Prévoir un rendez-vous ou un rappel')}</button>`
     : `<button class="btn ${empty ? '' : 'soft'} peek-btn" data-a="open" data-sheet="day" data-date="${d}">${empty ? `${icon('plus', 18)} ${t('Noter ce jour')}` : t('Voir et modifier')}</button>`;
-  return `<div class="peek" aria-live="polite">
+  return `<div class="peek">
     <div class="peek-h"><b>${d === T ? t('Aujourd\'hui') : fmtLong(d)}</b>${a.kind === 'pack' && !(d < hormoSince(s.profile)) ? packLabel(d) : cd ? `<span class="small">${t('Jour {n} du cycle', { n: cd })}</span>` : ''}</div>
     ${status.length ? `<div class="peek-st">${status.join('')}</div>` : ''}
     ${chips ? `<div class="chips peek-c">${chips}</div>` : (d <= T && empty ? `<p class="small" style="margin:6px 0 0">${d === T ? t('Rien de noté aujourd\'hui.') : t('Rien de noté ce jour-là.')}</p>` : '')}

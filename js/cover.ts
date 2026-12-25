@@ -3,6 +3,7 @@
 import { S, onBack, onLock, onRender, syncBack } from './app.ts';
 import { esc, today } from './core.ts';
 import { fmtLong, t } from './i18n.ts';
+import { hush } from './live.ts';
 
 let el: HTMLElement | null = null;
 const wanted = () => !!S.state?.onboarded && !S.locked && !!S.state.settings.discreet && !!S.state.settings.cover;
@@ -23,7 +24,7 @@ export function cover(): void {
   const b = el.querySelector('button')!;
   b.addEventListener('click', uncover);
   document.body.append(el);
-  document.body.classList.add('covered');
+  document.body.classList.add('covered'); hush();
   document.getElementById('app')?.setAttribute('inert', '');
   b.focus({ preventScroll: true });
 }

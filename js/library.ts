@@ -249,7 +249,7 @@ sheetView('library', (sh) => {
     // Les outils et les parcours d'abord, puis les articles, les plus proches en premier.
     const ws = useful(nq.replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter((w) => w.length > 2)), feats = findFeatures(ws, 4);
     const best = ws.length ? searchArticles(ws.map((w) => (w.length > 5 ? w.slice(0, Math.max(5, w.length - 2)) : w))) : [], all = [...best, ...hits.filter((x) => !best.some((y) => y[0] === x[0]))].slice(0, 20);
-    body = all.length || feats.length ? `${feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(featRow).join('')}</section>` : ''}${all.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${all.map((x) => row(x, read)).join('')}</section>` : ''}` : `<p class="muted" style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
+    body = all.length || feats.length ? `<p class="sr" data-say>${tn(all.length + feats.length, '{n} résultat', '{n} résultats')}</p>${feats.length ? `<p class="section-title" role="heading" aria-level="3">${t('Dans Nacre')}</p><section class="list glass">${feats.map(featRow).join('')}</section>` : ''}${all.length ? `<p class="section-title" role="heading" aria-level="3">${t('À lire')}</p><section class="list glass">${all.map((x) => row(x, read)).join('')}</section>` : ''}` : `<p class="muted" data-say style="margin-top:12px">${t('Aucun article ne correspond.')}</p>`;
   } else {
     // Filtre par thème (puces), « Tout » par défaut ; « Besoin d'aide » toujours en premier.
     const all = LIBALL();
