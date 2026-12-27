@@ -555,4 +555,4 @@ export function safety(q: string, care: string, lost: boolean, reply = ''): stri
 /** Toujours visible, que la phrase soit comprise ou non : aucune liste de mots ne reconnaît tous les appels à l'aide. */
 export const helpLink = () => `<p class="center say-help"><button class="link" data-a="open" data-sheet="info" data-page="help">${icon('heart', 16)} ${t('Besoin d\'aide ? Numéros utiles')}</button></p>`;
 /** Ouvre le calendrier, prêt à corriger. */
-on('cal-fix', (el) => { const m = el.dataset.m || ''; if (/^\d{4}-\d{2}$/.test(m) && m <= today().slice(0, 7)) { S.month = m; S.calSel = ''; } /* le mois de l'erreur, pas celui d'aujourd'hui */ S.sheets = []; S.tab = 'calendar'; S.calEdit = true; render(); window.scrollTo(0, 0); });
+on('cal-fix', (el) => { const m = el.dataset.m || ''; if (/^\d{4}-\d{2}$/.test(m) && m <= today().slice(0, 7)) { S.month = m; S.calSel = ''; } /* le mois de l'erreur, pas celui d'aujourd'hui */ S.sheets = []; S.tab = 'calendar'; S.calView = 'month'; S.calEdit = true; render(); window.scrollTo(0, 0); });

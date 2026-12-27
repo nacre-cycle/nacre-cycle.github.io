@@ -26,7 +26,7 @@ const FEATURES = (): Feat[] => [
   ['temp', t('Ma périménopause'), t('Mois sans règles, bouffées de chaleur, sommeil'), 'data-sheet="perilog"', 'mes signes menopause bouffees'],
   ['sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-sheet="urgent"', 'pilule oubliee capote preservatif lendemain'],
   ['user', t('Ma situation'), t('Grossesse, post-partum, périménopause…'), 'data-sheet="mode"'],
-  ['eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'data-a2="tab"', 'cacher masquer discret secret parents hide discreet ocultar esconder discreto verstecken diskret nascondere discreta'],
+  ['eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'data-a2="safe"', 'cacher masquer discret secret parents hide discreet ocultar esconder discreto verstecken diskret nascondere discreta'],
   ['today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-sheet="home"'],
   ['note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-sheet="categories"'],
   ['print', t('Rapport pour ma consultation'), t('Résumé imprimable ou en PDF'), 'data-sheet="report"', 'consultation medecin gyneco gynecologue sage femme docteur rendez vous rdv preparer demander questions pdf exporter export imprimer print appointment prepare cita preparar termin vorbereiten appuntamento doctor report medico imprimir arzt drucken stampare'],
@@ -70,8 +70,8 @@ const FEATURES = (): Feat[] => [
   ['sos', t('Signes d\'urgence'), t('Quand appeler tout de suite'), 'data-sheet="info" data-page="emergency"'],
   ['sos', t('Après l\'accouchement : quand appeler'), t('Les signes à connaître après un accouchement'), 'data-sheet="info" data-page="afterbirth"', '', 'postpartum'],
   ['heart', t('Ressources d\'aide'), t('Numéros utiles, gratuits'), 'data-sheet="info" data-page="help"', 'triste pleure pleurer violence suicide seule seul depression cry sad llorar chorar weinen piangere'],
-  ['globe', t('Langue'), t('Réglages'), 'data-a2="tab"', 'langue language idioma lingua sprache anglais english espanol deutsch italiano portugues'],
-  ['sun', t('Apparence'), t('Réglages'), 'data-a2="tab"', 'theme sombre clair couleur dark light mode taille texte tema oscuro escuro dunkel scuro police agrandir caracteres malvoyante size bigger font letra tamano ampliar grande tamanho fonte aumentar schrift textgrosse grosser carattere dimensione ingrandire'],
+  ['globe', t('Langue'), t('Réglages'), 'data-a2="look"', 'langue language idioma lingua sprache anglais english espanol deutsch italiano portugues'],
+  ['sun', t('Apparence'), t('Réglages'), 'data-a2="look"', 'theme sombre clair couleur dark light mode taille texte tema oscuro escuro dunkel scuro police agrandir caracteres malvoyante size bigger font letra tamano ampliar grande tamanho fonte aumentar schrift textgrosse grosser carattere dimensione ingrandire'],
   ['trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-sheet="wipe"'],
   ['shield', t('Ce que Nacre voit et ne voit pas'), t('Vie privée, chiffrement'), 'data-sheet="info" data-page="privacy"', 'donnees confidentialite vie privee privacy data datos dados daten dati'],
 ];
@@ -88,4 +88,4 @@ export function findFeatures(words: string[], max = 3): Feat[] {
   const need = st.length <= 2 ? st.length : Math.ceil(st.length * 0.6), count = (x: string) => { const f = fold(x); return st.filter((w) => f.includes(' ' + w + (w.length <= 3 ? ' ' : ''))).length; };
   return [...FEATURES().filter(ok), ...ways].map((x) => ({ x, c: count(`${x[1]} ${x[2]} ${x[4] || ''}`), n: Math.max(hits(x[1]) * 2 + hits(x[2]), hits(x[4] || '') * 2) })).filter((o) => o.c >= need && o.n > 0).sort((a, b) => b.n - a.n).slice(0, max).map((o) => o.x);
 }
-export const featRow = (x: Feat) => `<button class="li" ${x[3].startsWith('data-a2') ? 'data-a="tab" data-tab="settings"' : `data-a="open" ${x[3]}`}>${icon(x[0])}<span class="lt"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span>${icon('chev', 18, 'chev')}</button>`;
+export const featRow = (x: Feat) => `<button class="li" ${x[3].startsWith('data-a2') ? `data-a="me" data-v="${x[3].slice(9, -1)}"` : `data-a="open" ${x[3]}`}>${icon(x[0])}<span class="lt"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span>${icon('chev', 18, 'chev')}</button>`;

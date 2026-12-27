@@ -6,7 +6,7 @@ import { moodHitRow } from './moodcard.ts';
 import { inLochia } from './cycles.ts';
 import { justBleed } from './bleeds.ts';
 import { pbacBlock, pbacTotal } from './flow.ts';
-import { dropUndo, offerUndo, S, on, onInput, onRender, sheetView, commit, render, replaceSheet, closeSheet, toast, scrollToId, undoable } from './app.ts';
+import { dropUndo, offerUndo, S, on, onInput, sheetView, commit, render, replaceSheet, closeSheet, toast, undoable } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
 import { t, fmtLong, fmtNum, fmtShort } from './i18n.ts';
@@ -23,6 +23,8 @@ import { NOAINS } from './library.ts';
 import { usualKeys } from './ringtouch.ts';
 import { flipTemp } from './tempera.ts';
 import { tempNote } from './tempsay.ts';
+import { obj, type Obj } from './obj.ts';
+import { bleedChance } from './when.ts';
 
 const chip = (act: string, val: string, label: string, on: boolean, extra = '', cls = '') =>
   `<button class="chip ${cls}" data-a="${act}" data-v="${esc(val)}" ${extra} aria-pressed="${on}">${label}</button>`;
@@ -56,6 +58,10 @@ function idea(sh: any, d: Day): string {
   const n = Math.floor(Date.parse((sh.date || today()) + 'T12:00') / 864e5) + (Number(sh.idea) || 0);
   return `<div class="idea"><span>${esc(xs[((n % xs.length) + xs.length) % xs.length])}</span><button class="link" data-a="d-idea">${t('Une autre')}</button></div>`;
 }
+const CAT_OF: Record<string, string> = { flow: 'flow', lochia: 'flow', pain: 'pain', sym: 'sym', mood: 'mood', note: 'note', tags: 'note' };
+/** Le flux d'abord quand des règles sont là, attendues ou en retard ; sinon les symptômes. */
+const flowDay = (date: string, d: Day) => { const a = S.a, T = today(); return !!d.flow || inLochia(S.state, date) || (date === T && (a.inPeriod || a.late > 0)) || (date !== T && a.periods.some((x) => date >= addDays(x.start, -2) && date <= addDays(x.end, 2))) || (!noWomb(S.state.profile) && bleedChance(a, date) >= 0.08); };
+on('d-cat', (el) => { Object.assign(S.sheets[S.sheets.length - 1], { cat: el.dataset.v!, picked: true }); render(); });
 on('d-cats', () => { S.sheets[S.sheets.length - 1].cats = true; render(); });
 on('d-idea', () => { const sh = S.sheets[S.sheets.length - 1]; sh.idea = (Number(sh.idea) || 0) + 1; render(); });
 sheetView('day', (sh) => {
@@ -65,7 +71,6 @@ sheetView('day', (sh) => {
   const p = S.state.profile;
   const T = today();
   const nextOk = date < T;
-  if (sh.sec && sh.sec !== 'flow' && !sh.scrolled) { sh.scrolled = true; scrollToId('sec-' + sh.sec); }
 
   const drops = (n: number) => (n ? Array.from({ length: n }, () => icon('drop', 13)).join('') : '<i class="sdot"></i>');
   const flows = FLOWS.map((f, i) => `<button class="flb" data-a="d-flow" data-v="${f}" aria-pressed="${d.flow === f}"><span class="drops">${drops(i)}</span><small>${soft(flowLabel(f), 9).replace(/ (?=[^ ]{8,}$)/, ' <br>')}</small></button>`).join('');
@@ -81,16 +86,16 @@ sheetView('day', (sh) => {
   const syms = own(symList(date), d.sym).filter((k) => k !== 'hotflash' || p.mode !== 'perimenopause' || !!d.sym?.includes(k)).map((k) => pearlBtn('d-toggle', k, esc(symLabel(k)) + (hi(k) ? `<span class="sr">${t('(intensité forte)')}</span>` : ''), !!d.sym?.includes(k), 'data-f="sym" data-hold="sym"', hi(k))).join('');
   const moods = own(moodList(date), d.mood).map((k) => pearlBtn('d-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const tags = own(tagList(date), d.tags).map((k) => chip('d-toggle', k, esc(k), !!d.tags?.includes(k), 'data-f="tags"')).join('');
-  let more = '';
-  if (st.show.sleepH && !st.show.energy) more += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
+  let more = '', nap = '', hotRow = '', meds = '';
+  if (st.show.sleepH && !st.show.energy) nap += `<h3>${icon('moon', 18)}${t('Heures de sommeil')}</h3><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>`;
   if (st.show.weight) more += `<h3>${icon('user', 18)}${t('Poids')}</h3><div class="row"><input class="field" id="w-${date}" aria-label="${t('Poids')} (kg)" type="number" inputmode="decimal" step="0.1" min="25" max="300" placeholder="60,0" value="${d.weight ?? ''}" data-in="d-weight" data-date="${date}" data-on="change" style="max-width:140px"><span class="muted">kg</span></div>`;
   if (st.show.energy) {
-    more += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="pgrid lv">${[1, 2, 3].map((n) => levelBtn('energy', n, 'lv-e' + n, [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n)).join('')}</div>`;
-    more += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="pgrid lv">${[1, 2, 3].map((n) => levelBtn('sleep', n, 'lv-s' + n, [t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][n - 1], d.sleep === n)).join('')}</div>${st.show.sleepH ? `<p class="small" style="margin:12px 0 6px">${t('Heures de sommeil')}</p><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>` : ''}`;
+    nap += `<h3>${icon('sun', 18)}${t('Énergie')}</h3><div class="pgrid lv">${[1, 2, 3].map((n) => levelBtn('energy', n, 'lv-e' + n, [t('Basse'), t('Moyenne'), t('Haute')][n - 1], d.energy === n)).join('')}</div>`;
+    nap += `<h3>${icon('moon', 18)}${t('Sommeil')}</h3><div class="pgrid lv">${[1, 2, 3].map((n) => levelBtn('sleep', n, 'lv-s' + n, [t('Mauvais'), t('Moyen|sommeil'), t('Bon|sommeil')][n - 1], d.sleep === n)).join('')}</div>${st.show.sleepH ? `<p class="small" style="margin:12px 0 6px">${t('Heures de sommeil')}</p><div class="chips">${[5, 6, 7, 8, 9].map((n) => chip('d-num', String(n), n === 5 ? t('5 h ou moins') : n === 9 ? t('9 h ou plus') : t('{n} h', { n }), d.sleepH === n, 'data-f="sleepH"')).join('')}</div>` : ''}`;
   }
   more += moreEntry(d);
   if (p.mode === 'perimenopause') {
-    more += `<h3>${icon('temp', 18)}${t('Bouffées de chaleur')}</h3><div class="chips">${[0, 1, 3, 5].map((n) => chip('d-num', String(n), n === 0 ? t('Aucune') : n === 5 ? t('5 ou plus') : n === 3 ? t('2 à 4') : t('1'), d.hot === n, 'data-f="hot"')).join('')}${chip('d-bool', 'night', t('Sueurs nocturnes'), !!d.night, 'data-f="night"')}</div>`;
+    hotRow += `<h3>${icon('temp', 18)}${t('Bouffées de chaleur')}</h3><div class="chips">${[0, 1, 3, 5].map((n) => chip('d-num', String(n), n === 0 ? t('Aucune') : n === 5 ? t('5 ou plus') : n === 3 ? t('2 à 4') : t('1'), d.hot === n, 'data-f="hot"')).join('')}${chip('d-bool', 'night', t('Sueurs nocturnes'), !!d.night, 'data-f="night"')}</div>`;
   }
   if (st.show.dis) more += `<h3>${icon('drop', 18)}${t('Pertes')}</h3><div class="chips">${DISCHARGE.map((k) => chip('d-str', k, disLabel(k), d.dis === k, 'data-f="dis"')).join('')}</div>`;
   const early = p.mode === 'postpartum' && !!p.birth && diff(p.birth, date) < 42 && !d.temp && !d.lh && !d.mucus; // trop tôt : ces mesures n'ont pas encore de sens
@@ -103,17 +108,23 @@ sheetView('day', (sh) => {
     more += `<h3>${icon('info', 18)}${t('Test de grossesse')}</h3><div class="chips">${chip('d-str', 'neg', t('Négatif'), d.ptest === 'neg', 'data-f="ptest"')}${chip('d-str', 'pos', t('Positif'), d.ptest === 'pos', 'data-f="ptest"')}</div>`;
   }
   if (st.show.sex) more += `<h3>${icon('heart', 18)}${t('Rapports')}</h3><div class="chips">${chip('d-str', 'protected', t('Protégé'), d.sex === 'protected', 'data-f="sex"')}${chip('d-str', 'unprotected', t('Non protégé'), d.sex === 'unprotected', 'data-f="sex"')}</div><div class="chips" style="margin-top:8px">${SEXY.map((k) => chip('d-toggle', k, sexyLabel(k), !!d.sexy?.includes(k), 'data-f="sexy"')).join('')}</div>${d.sex === 'unprotected' && !['conception', 'pregnancy'].includes(p.mode) && diff(date, T) <= 21 ? `<button class="link" data-a="open" data-sheet="urgent" data-what="sex">${t('Risque de grossesse ? Voir quoi faire')}</button>` : ''}`;
-  if (p.contra === 'pill') more += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
-  if (st.show.meds) more += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>${p.mode === 'pregnancy' && d.meds?.includes('antiinflam') ? `<p class="small" style="color:var(--danger)" role="status">${NOAINS()}</p>` : ''}`;
+  if (p.contra === 'pill') meds += `<h3>${icon('pill', 18)}${t('Pilule')}</h3><div class="chips">${chip('d-str', 'taken', t('Prise'), d.pill === 'taken', 'data-f="pill"')}${chip('d-str', 'missed', t('Oubliée'), d.pill === 'missed', 'data-f="pill"')}</div>`;
+  if (st.show.meds) meds += `<h3>${icon('pill', 18)}${t('Médicaments')}</h3><div class="chips">${MEDS.map((k) => chip('d-toggle', k, medLabel(k), !!d.meds?.includes(k), 'data-f="meds"')).join('')}</div>${p.mode === 'pregnancy' && d.meds?.includes('antiinflam') ? `<p class="small" style="color:var(--danger)" role="status">${NOAINS()}</p>` : ''}`;
 
   // Rubriques coupées au départ : on les ajoute d'ici, sans chercher le réglage.
   const cats: [keyof typeof st.show, string][] = ([['sex', t('Rapports')], ['dis', t('Pertes')], ['libido', t('Libido')], ['stress', t('Stress')], ['act', t('Activité physique')], ['sleepH', t('Heures de sommeil')], ['water', t('Eau')], ['weight', t('Poids')], ['temp', t('Température, tests, glaire')]] as [keyof typeof st.show, string][]).filter(([k]) => !st.show[k] && !(k === 'temp' && ['conception', 'pregnancy', 'postpartum'].includes(p.mode)));
   if (cats.length) more += sh.cats ? `<h3>${icon('plus', 18)}${t('Noter aussi')}</h3><div class="chips" data-reveal="cats">${cats.map(([k, l]) => `<button class="chip" data-a="cat" data-k="${k}">${icon('plus', 14)} ${l}</button>`).join('')}</div>` : `<div style="margin-top:14px"><button class="link" data-a="d-cats">${icon('plus', 16)} ${t('Noter autre chose : rapports, pertes, libido…')}</button></div>`;
 
-  // Le menu du haut mène à toutes les rubriques affichées, pas seulement aux premières.
-  const secs: [string, string][] = [];
-  more = more.replace(/<h3>(<svg[\s\S]*?<\/svg>)?([^<]+)/g, (_, svg, label) => { const id = 'm' + secs.length; secs.push([id, label]); return `<h3 id="sec-${id}">${svg || ''}${label}`; });
-  const jump = [['flow', t('Flux')], ...(p.mode === 'postpartum' && inLochia(S.state, date) ? [['lochia', t('Saignements après l\'accouchement')]] : []), ['pain', t('Douleur')], ['sym', t('Symptômes')], ['mood', t('Humeur')], ...secs, ['tags', t('Étiquettes')], ['note', t('Note')]].map(([k, l]) => `<button class="jp" data-a="d-jump" data-v="${k}">${l}</button>`).join('');
+  // Une rubrique à la fois (0.157). Toutes sont dans la page ; celles qu'on ne regarde pas sont cachées.
+  let ns = 0;
+  const named = (html: string) => html.replace(/<h3>/g, () => `<h3 id="sec-m${ns++}">`);
+  nap = named(nap); hotRow = named(hotRow); meds = named(meds); more = named(more);
+  const cat: string = (sh.cat ||= CAT_OF[sh.sec] || (flowDay(date, d) ? 'flow' : 'sym')); // fixée à l'ouverture : elle ne change pas sous le doigt
+  const nOf = (ks: (keyof Day)[]) => ks.filter((k) => { const v = d[k] as any; return Array.isArray(v) ? v.length : v !== undefined && v !== false && v !== 'none' && v !== ''; }).length;
+  const CATS: [string, Obj, string, number][] = [['flow', 'goutte', t('Flux'), nOf(['flow', 'lochia'])], ['pain', 'bouillotte', t('Douleur'), nOf(['pain'])], ['sym', 'lotus', t('Symptômes'), (d.sym?.length || 0) + nOf(['hot', 'night'])], ['mood', 'coeur', t('Humeur'), d.mood?.length || 0],
+    ...(nap ? [['nap', 'lune', t('Sommeil'), nOf(['energy', 'sleep', 'sleepH'])] as [string, Obj, string, number]] : []), ...(meds ? [['meds', 'pilules', t('Traitement'), nOf(['pill']) + (d.meds?.length || 0)] as [string, Obj, string, number]] : []), ['note', 'livre', t('Note'), nOf(['note']) + (d.tags?.length || 0)], ['more', st.discreet ? 'cartes' : 'perle', t('Plus'), nOf(['weight', 'temp', 'lh', 'mucus', 'ptest', 'sex', 'dis', 'libido', 'stress', 'water']) + (d.act?.length || 0) + (d.sexy?.length || 0) + ((d as any).prod?.length || 0)]];
+  const tabs = CATS.map(([k, o, l, n]) => `<button data-a="d-cat" data-v="${k}" aria-pressed="${cat === k}">${obj(o)}<span>${soft(l)}</span>${n ? `<i class="cn">${n}<span class="sr"> ${t('noté')}</span></i>` : ''}</button>`).join('');
+  const pan = (k: string, html: string) => `<div class="pan" data-cat="${k}"${k === cat ? '' : ' hidden'}>${html}</div>`;
   const lochia = p.mode === 'postpartum' && inLochia(S.state, date) ? `<h3 id="sec-lochia">${icon('baby', 18)}${t('Saignements après l\'accouchement')}</h3><div class="chips">${['red', 'pink', 'brown', 'white'].map((k) => chip('d-str', k, ({ red: t('Rouges'), pink: t('Rosés'), brown: t('Brunâtres'), white: t('Blanc-jaune') } as any)[k], d.lochia === k, 'data-f="lochia"')).join('')}</div><p class="small">${t('Pendant les 6 premières semaines, Nacre ne compte pas ces saignements comme des règles.')} <button class="link" data-a="open" data-sheet="info" data-page="afterbirth">${t('Quand appeler ?')}</button></p>` : '';
   return `<div class="shead">
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, -1)}" aria-label="${t('Jour précédent')}">${icon('left')}</button>
@@ -121,21 +132,21 @@ sheetView('day', (sh) => {
       <button class="iconbtn" data-a="d-go" data-to="${addDays(date, 1)}" ${nextOk ? '' : 'disabled style="opacity:.3"'} aria-label="${t('Jour suivant')}">${icon('right')}</button>
     </div>
     ${likeYesterday(date) ? `<button class="likey" data-a="d-copy">${icon('check', 18)}<span><b>${t('Comme hier')}</b><small>${t('Recopie les symptômes, l\'humeur et la douleur de la veille')}</small></span></button>` : ''}
-    <nav class="jumps" aria-label="${t('Aller à')}">${jump}</nav>
     ${sugHtml}
-    <h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
+    <div class="cat" role="group" aria-label="${t('Rubriques')}">${tabs}</div>
+    ${pan('flow', `<h3 id="sec-flow">${icon('drop', 18)}${t('Flux')}</h3><div class="flows">${flows}</div>
     ${(d.flow && d.flow !== 'spotting' && !inLochia(S.state, date)) || d.pbac || sh.pads === date ? pbacBlock(d, !!sh.pbOpen || sh.pads === date, pbacTotal(date)) : ''}${lostChip(d)}
-    ${lochia}
-    <h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}
-    <h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${date}"`)}</div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>
-    <h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${date}"`)}</div>${darkCard(d)}${moodHitRow(d)}
-    ${more}
-    ${readMore(d)}
-    <h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>
+    ${lochia}`)}
+    ${pan('pain', `<h3 id="sec-pain">${icon('pulse', 18)}${t('Douleur')}</h3><div class="seg pain" role="group" aria-label="${t('Douleur')}">${pains}</div>${areas}`)}
+    ${pan('sym', `<h3 id="sec-sym">${icon('spark', 18)}${t('Symptômes')}${count(d.sym?.length || 0)}</h3><div class="pgrid">${syms}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="sym" data-date="${date}"`)}</div><p class="small hold-hint">${t('Appui long sur un symptôme : intensité forte (++).')}</p>${hotRow}`)}
+    ${pan('mood', `<h3 id="sec-mood">${icon('smile', 18)}${t('Humeur')}${count(d.mood?.length || 0)}</h3><div class="pgrid">${moods}${pearlMore(icon('search', 20), t('Tout voir'), `data-sheet="pick" data-kind="mood" data-date="${date}"`)}</div>`)}
+    ${nap ? pan('nap', nap) : ''}${meds ? pan('meds', meds) : ''}${pan('more', more)}
+    ${pan('note', `<h3 id="sec-tags">${icon('spark', 18)}${t('Mes étiquettes')}${count(d.tags?.length || 0)}</h3><div class="chips">${tags}<button class="chip" data-a="open" data-sheet="custom" data-kind="tags" aria-label="${t('Ajouter une étiquette')}">${icon('plus', 16)}${tags ? '' : ' ' + t('Ajouter')}</button></div>
     ${tags ? '' : `<p class="small" style="margin-top:4px">${t('Ce que tu veux suivre en plus : sport, alcool, stress, voyage…')}</p>`}
     <h3 id="sec-note">${icon('note', 18)}${t('Note')}</h3>
     ${idea(sh, d)}<textarea class="field" id="note-${date}" data-in="d-note" data-date="${date}" aria-labelledby="sec-note" placeholder="${t('Ce que tu veux retenir de ta journée…')}" maxlength="2000">${esc(d.note || '')}</textarea>
-    <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>
+    <p class="small" style="margin-top:6px">${t('Chiffré sur ton téléphone, comme tout le reste.')}</p>`)}
+    ${darkCard(d)}${moodHitRow(d)}${readMore(d)}
     ${isEmptyDay(d) ? '' : `<div class="center" style="margin-top:12px"><button class="link" style="color:var(--danger)" data-a="d-clear" data-date="${date}">${t('Effacer ce jour')}</button>${d.flow && d.flow !== 'spotting' ? `<br><button class="link" data-a="cal-fix">${noWomb(S.state.profile) ? t('Modifier mes saignements') : t('Modifier mes règles')}</button>` : ''}</div>`}
     <div class="dfoot"><button class="btn" data-a="sheet-close">${t('Terminé')}${nNoted ? ` <span class="dcount">${nNoted}</span>` : ''}</button></div>`;
 });
@@ -151,11 +162,11 @@ const edit = (fn: (d: Day) => void, date = cur()) => {
   });
 };
 
-on('d-jump', (el) => { const id = 'sec-' + el.dataset.v; scrollToId(id); setTimeout(() => { const x = document.getElementById(id), h = (x?.matches('h2, h3') ? x : x?.querySelector('h2, h3') || x) as HTMLElement | null; if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 60); });
 on('d-go', (el) => {
   const to = el.dataset.to!;
   if (to > today()) return;
-  replaceSheet({ type: 'day', date: to, key: to });
+  const cur = S.sheets[S.sheets.length - 1]; // la rubrique suit d'un jour à l'autre seulement si on l'a choisie
+  replaceSheet({ type: 'day', date: to, key: to, ...(cur?.picked ? { cat: cur.cat, picked: true } : {}) });
 });
 on('d-flow', (el) => edit((d) => {
   const v = el.dataset.v as any;
@@ -463,7 +474,3 @@ document.addEventListener('contextmenu', (ev) => {
   else if (!swallow) holdSym(el.dataset.v!);
 });
 on('d-tempout', (el) => commit((s) => { const x = s.days[el.dataset.date!]; if (!x) return; flipTemp(x); x.u = Date.now(); }));
-/** Le menu du haut garde sa place quand la fiche se redessine. */
-let jumpX = 0;
-document.addEventListener('scroll', (e) => { const x = e.target as HTMLElement; if (x?.classList?.contains('jumps')) jumpX = x.scrollLeft; }, true);
-onRender(() => { const j = document.querySelector('.jumps'); if (j) j.scrollLeft = jumpX; else jumpX = 0; });

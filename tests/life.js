@@ -31,7 +31,7 @@ await fill('m-preg', '2026-04-20'); go('2026-06-20'); await mode('standard'); aw
 await tap('m-born'); ok(S.state.profile.birth === '2026-06-20', '« J\'ai accouché »'); await mode('pregnancy'); ok(S.state.profile.pregStart === '2026-04-20' && !S.state.profile.birth, '« J\'ai accouché » par erreur : tout revient');
 go('2026-07-01'); await mode('standard'); says(['Prévisions en pause'], ['En retard', 'Ton test est positif', 'jour de ton cycle'], 'grossesse interrompue'); go('2026-07-25'); says(['Prévisions en pause'], ['retard'], '… trois semaines après');
 await contra('implant'); go('2026-10-20'); says([], ['Pas de règles depuis 3 mois'], 'implant posé ensuite : l\'absence de règles est attendue');
-start('2026-05-10', {}, REG); await mode('pregnancy'); go('2026-05-11'); await mode('standard'); says(['Prochaines règles', 'Entre le'], ['en pause'], 'mode grossesse par erreur, corrigé le lendemain');
+start('2026-05-10', {}, REG); await mode('pregnancy'); go('2026-05-11'); await mode('standard'); says(['Règles dans'], ['en pause'], 'mode grossesse par erreur, corrigé le lendemain');
 // Après une grossesse interrompue : saignements, retour des règles, nouvelle grossesse.
 const loss = async (runs, end) => { start('2026-05-26', { mode: 'pregnancy', pregStart: '2026-04-01', pregIn: '2026-05-01' }, [['2026-02-05'], ['2026-03-04'], ['2026-04-01']]); for (const [d, k, f] of runs) if (d < end) bleed(d, k, f); go(end); await mode('standard'); for (const [d, k, f] of runs) bleed(d, k, f); };
 await loss([['2026-06-01', 26, 'heavy']], '2026-06-02'); go('2026-06-26'); says(['Saignement ou douleur après la grossesse'], ['de tes règles', 'Entre le'], 'saignement abondant 26 jours après une perte : signalé');
@@ -41,7 +41,7 @@ await loss([['2026-06-01', 3, 'light'], ['2026-06-16', 4, 'heavy'], ['2026-06-25
 await loss([['2026-06-01', 6]], '2026-06-02'); go('2026-07-08'); S.state.days['2026-07-08'] = { ptest: 'pos' }; render(); await mode('pregnancy'); ok(S.state.profile.pregStart === '2026-06-01', 'enceinte de nouveau avant le retour des règles : semaine comptée depuis la perte');
 start('2026-06-20', { mode: 'postpartum', birth: '2026-04-01', pregIn: '2026-01-01' }); await mode('pregnancy'); await mode('standard'); says([], ['fin de la grossesse'], 'grossesse tapée par erreur après un accouchement');
 /* Accouchement */
-start('2026-05-10', {}, REG); await mode('postpartum'); await mode('standard'); ok(!S.state.profile.birth, 'accouchement choisi par erreur : pas de date gardée'); says(['Entre le'], ['lochies'], '… et la prévision revient');
+start('2026-05-10', {}, REG); await mode('postpartum'); await mode('standard'); ok(!S.state.profile.birth, 'accouchement choisi par erreur : pas de date gardée'); says(['Règles dans'], ['lochies'], '… et la prévision revient');
 start('2026-06-20', { birth: '2026-06-01', contraStop: '2024-05-01' }); says(['lochies'], ['depuis l\'arrêt', '3 mois'], 'pilule arrêtée avant la grossesse : n\'a plus d\'effet après la naissance');
 // Entre deux nouveautés (0.92) : quitter un mode trop vite ne coupe pas les alertes, « Annuler » n'efface pas la suite.
 const preg = async (d) => { start(d, { mode: 'pregnancy', pregStart: '2026-01-10', pregIn: '2026-02-10' }, [['2025-12-13'], ['2026-01-10']]); };
@@ -49,7 +49,7 @@ await preg('2026-10-10'); await tap('m-born'); go('2026-10-12'); await mode('sta
 await preg('2026-04-10'); await mode('postpartum'); await mode('standard'); bleed('2026-04-10', 1, 'xheavy'); says(['Saignement ou douleur après la grossesse'], ['retard'], 'perte, puis « accouchement » tapé par erreur : alerte active');
 await preg('2026-10-10'); await mode('standard'); await mode('postpartum'); await fill('m-birth', '2026-10-07'); bleed('2026-10-10', 1, 'xheavy'); says(['après l\'accouchement'], ['après la grossesse'], 'une seule alerte pour une naissance');
 await preg('2026-04-10'); await mode('perimenopause'); says(['Prévisions en pause'], ['mois sans règles'], 'perte puis périménopause : la grossesse ne compte pas'); go('2026-04-22'); says([], ['3 mois'], '… pas d\'alerte dix jours après');
-start('2026-05-10', {}, REG); await contra('pill'); go('2026-05-11'); await contra('none'); ok(!S.state.profile.contraStop, 'pilule choisie par erreur, corrigée le lendemain : pas d\'« arrêt »'); says(['Entre le'], ['en pause'], '… la prévision reste');
+start('2026-05-10', {}, REG); await contra('pill'); go('2026-05-11'); await contra('none'); ok(!S.state.profile.contraStop, 'pilule choisie par erreur, corrigée le lendemain : pas d\'« arrêt »'); says(['Règles dans'], ['en pause'], '… la prévision reste');
 start('2026-06-10', {}, REG); { const { undoable, commit: co } = await import('../js/app.ts'); undoable('x', (s) => { delete s.days['2026-04-26']; }); co((s) => { s.days['2026-06-10'] = { flow: 'light', u: 1 }; }); await tap('undo'); ok(S.state.days['2026-06-10']?.flow === 'light', '« Annuler » après avoir noté autre chose : la saisie reste'); undoable('x', (s) => { delete s.days['2026-03-29']; }); await tap('undo'); ok(S.state.days['2026-03-29']?.flow === 'medium', '« Annuler » tout de suite : le jour revient'); }
 start('2026-05-24', {}, [...REG, ['2026-05-24', 80]]); go('2026-08-11'); says(['Jour 80 de tes règles'], ['retard', 'Dernières règles il y a'], 'saignement de 80 jours : jamais « en retard »');
 /* Contraception */

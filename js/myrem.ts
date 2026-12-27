@@ -42,6 +42,9 @@ export function myRemDates(a: Analysis | null): string[] {
   return out;
 }
 
+/** La prochaine date de chaque rappel, sur trois mois, dans l'ordre. */
+export const comingRem = (): { r: MyRem; d: string }[] => (S.state.settings.myRem || []).flatMap((r) => { for (let i = 0; i < 92; i++) { const d = addDays(today(), i); if (occursOn(r, d, S.a) && !r.done?.includes(d)) return [{ r, d }]; } return []; }).sort((x, y) => (x.d < y.d ? -1 : 1));
+
 const REPS = (): [RemRep, string][] => [['none', t('Une fois')], ['week', t('Chaque semaine')], ['month', t('Chaque mois')], ['cycle', t('Jour du cycle')]];
 
 sheetView('myrem', (sh) => {

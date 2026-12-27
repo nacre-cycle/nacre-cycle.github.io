@@ -11,6 +11,8 @@ import { storiesStrip } from './stories.ts';
 import { pathsRow } from './paths.ts';
 import { hasLoss, young } from './steps.ts';
 import { screen } from './today.ts';
+import { obj } from './obj.ts';
+import { parts, topBar } from './top.ts';
 
 /** Ce qu'on fait et ce qu'on lit. Ce que disent les notes est dans l'Historique, les réglages dans Réglages : rien en double (0.107). */
 function groups(): [string, string[]][] {
@@ -30,21 +32,30 @@ function groups(): [string, string[]][] {
     [t('Souffler et bouger'), [tool('breathe', 'leaf', 'blue', t('Un moment pour soi')), tool('stretch', 'heart', 'blue', t('Étirements doux')), tool('kegel', 'pulse', 'blue', t('Exercices du périnée')), tool('sounds', 'moon', 'blue', t('Sons apaisants'))]],
   ];
 }
+/** L'aide, toujours en haut de « Lire » et « Outils ». L'oubli ou le rapport à risque n'y est ni enceinte, ni sans utérus, ni avant 15 ans (il reste alors dans les outils). */
+function helpCard(): string {
+  const s = S.state, p = s.profile, y = getAge(s, today()), risk = p.mode !== 'pregnancy' && !noWomb(p) && !(y !== null && y < 15);
+  return `<section class="card glass help"><div class="row">${obj('bouee', 52)}<b class="grow">${t('Besoin d\'aide maintenant ?')}</b></div><div class="helps">
+    <button class="chip" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button><button class="chip" data-a="open" data-sheet="info" data-page="help">${t('Ressources d\'aide')}</button>${risk ? `<button class="chip" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button>` : ''}</div></section>`;
+}
 screen('explore', () => {
   const s = S.state, a = S.a, saved = s.settings.saved || [], m = s.profile.mode;
   const [act, calm] = groups().map(([n, xs]) => tools(n, xs));
   const learn = tools(t('Apprendre en jouant'), [...(m !== 'pregnancy' && m !== 'postpartum' && m !== 'hormone' ? [tool('cyclelab', 'today', 'gold', t('Le cycle, jour par jour'))] : []), tool('quiz', 'spark', 'gold', t('Vrai ou faux ?')), tool('words', 'book', 'gold', t('Lexique'))]);
-  return `<header class="top"><h1>${t('Explorer')}</h1></header>
+  const head = `${topBar(t('Explorer'))}${parts('exp', [['read', t('Lire')], ['calm', t('Souffler')], ['tools', t('Outils')]], t('Explorer'))}`;
+  const src = `<p class="small center" style="margin-top:18px">${t('Des repères sourcés, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>`;
+  if (S.exp === 'calm') return `${head}<section class="card glass heroc">${obj('lotus', 96)}<div><h3>${t('Une minute pour toi')}</h3><p class="muted" style="margin:0 0 10px">${t('Respirer doucement, sans rien noter.')}</p><button class="btn small-btn" data-a="open" data-sheet="breathe">${t('Commencer')}</button></div></section>${calm}${src}`;
+  if (S.exp === 'tools') return `${head}${helpCard()}${act}${src}`;
+  return `${head}
   <button class="setq xq" data-a="x-search">${icon('search', 18)}<span class="field">${t('Chercher : fer, crampes, stérilet…')}</span></button>
+  ${helpCard()}
   ${storiesStrip(s, a)}
-  ${act}
   ${pathsRow()}
   <p class="section-title" role="heading" aria-level="2">${t('Bibliothèque')}</p>
   ${themeGrid()}
   ${saved.length ? `<p class="section-title" role="heading" aria-level="2">${t('Gardés pour plus tard')}</p><section class="list glass">${saved.map(articleRow).join('')}</section>` : ''}
-  ${calm}
   ${learn}
-  <p class="small center" style="margin-top:18px">${t('Des repères sourcés, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>`;
+  ${src}`;
 });
 onRender(() => { const sh = S.sheets[S.sheets.length - 1]; if (sh?.type === 'library' && sh.focus) sh.focus = false; });
 on('x-search', () => openSheet({ type: 'library', q: '', focus: true }));

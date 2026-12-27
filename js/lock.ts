@@ -256,7 +256,7 @@ onRender(() => {
   S.state.onboarded = false; S.tab = 'today'; S.ob.step = Object.keys(S.state.days).length ? 1 : 0;
   dropUndo(); store.save(S.state); setTimeout(render, 0);
 });
-on('ob-restore', () => { S.state.onboarded = true; S.state.obPending = true; S.tab = 'settings'; S.sheets = [{ type: 'import' }]; render(); });
+on('ob-restore', () => { S.state.onboarded = true; S.state.obPending = true; S.tab = 'settings'; S.me = 'data'; S.sheets = [{ type: 'import' }]; render(); });
 onInput('ob-due', (el) => { const r = fromDue((el as HTMLInputElement).value); if (r) { S.ob.draft.lastStart = r; S.ob.draft.dueBy = (el as HTMLInputElement).value; } else toast(t('Cette date ne correspond pas à une grossesse en cours.')); render(); });
 onInput('ob-last', (el) => {
   // 0.70.51 : une date tapée dans le futur (le max du champ n'est pas toujours appliqué au clavier) était acceptée.

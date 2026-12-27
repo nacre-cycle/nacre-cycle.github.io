@@ -1,5 +1,5 @@
 // « Ce qui a changé » et « Nacre a remarqué » (0.107) : des phrases, pas seulement des chiffres. Les calculs sont dans changes.ts et links.ts.
-import { on, commit } from './app.ts';
+import { S, on, commit } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { changes, comparable, MIN, type Change } from './changes.ts';
 import type { Analysis } from './cycles.ts';
@@ -45,6 +45,10 @@ function notes(s: State, a: Analysis): Note[] {
   return out;
 }
 const SHOW = 7, REST = 60;
+/** La phrase calculée, pas encore comptée comme vue. */
+let fresh = '';
+/** À appeler quand la carte est vraiment à l'écran : c'est là que ses 7 jours commencent. */
+export function noticeShown() { if (!fresh) return; const s = S.state; s.settings.noticeSeen = { ...Object.fromEntries(Object.entries(s.settings.noticeSeen || {}).slice(-30)), [fresh]: today() }; fresh = ''; store.save(s); }
 /** La même phrase pendant 7 jours, puis une autre ; elle peut revenir deux mois après. « Pas utile » l'écarte pour de bon. */
 export function noticedCard(s: State, a: Analysis): string {
   if (a.kind === 'pregnancy' || a.ptest || a.kind === 'postpartum' || (a.lossAt && diff(a.lossAt, today()) <= 60)) return '';
@@ -52,7 +56,7 @@ export function noticedCard(s: State, a: Analysis): string {
   const age = (x: Note) => (seen[x.id] ? diff(seen[x.id], T) : -1);
   const x = xs.find((y) => age(y) >= 0 && age(y) < SHOW) || xs.find((y) => age(y) < 0) || xs.find((y) => age(y) >= REST);
   if (!x) return '';
-  if (age(x) < 0 || age(x) >= REST) { s.settings.noticeSeen = { ...Object.fromEntries(Object.entries(seen).slice(-30)), [x.id]: T }; store.save(s); }
-  return `<section class="card glass ntc"><p class="eyebrow">${t('Nacre a remarqué')}</p><div class="chg-r">${x.html}</div><div class="row between"><button class="link" data-a="${x.sheet.startsWith('tab:') ? 'tab' : 'open'}" ${x.sheet.startsWith('tab:') ? 'data-tab="history"' : `data-sheet="${x.sheet}"`}>${t('Voir le détail')}</button><button class="link" style="color:var(--ink2)" data-a="ntc-off" data-v="${esc(x.id)}">${t('Pas utile')}</button></div></section>`;
+  fresh = age(x) < 0 || age(x) >= REST ? x.id : '';
+  return `<section class="card glass ntc"><p class="eyebrow">${t('Nacre a remarqué')}</p><div class="chg-r">${x.html}</div><div class="row between"><button class="link" data-a="${x.sheet.startsWith('tab:') ? 'tab' : 'open'}" ${x.sheet.startsWith('tab:') ? 'data-tab="history" data-part="cycles"' : `data-sheet="${x.sheet}"`}>${t('Voir le détail')}</button><button class="link" style="color:var(--ink2)" data-a="ntc-off" data-v="${esc(x.id)}">${t('Pas utile')}</button></div></section>`;
 }
 on('ntc-off', (el) => commit((s) => { s.settings.noticeOff = [...new Set([...(s.settings.noticeOff || []), el.dataset.v!])].slice(-60); }));

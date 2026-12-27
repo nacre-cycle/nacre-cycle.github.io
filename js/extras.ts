@@ -7,6 +7,7 @@ import { NOAINS } from './library.ts';
 import { S, on, sheetView, closeSheet, commit, render, toast, offerUndo } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
+import { tool, tools } from './tiles.ts';
 import { t, tn, fmtDM, fmtLong, fmtShort, fmtNum, fmtTime } from './i18n.ts';
 import { moodLabel, symLabel, contraLabel } from './labels.ts';
 import { tempShift, type Analysis } from './cycles.ts';
@@ -339,12 +340,7 @@ on('contr-stop', () => {
 on('contr-clear', () => { const snap = JSON.stringify(S.state); commit((s) => { for (const x of [addDays(today(), -1), today()]) if (s.days[x]?.contr) { const shown = new Set(lately(s).map((c) => c.s)), rest = s.days[x].contr!.filter((c) => !shown.has(c.s)); /* celles d'il y a plus de 12 heures ne sont plus à l'écran : elles restent */ const d: Day = { ...s.days[x], u: Date.now() }; if (rest.length) d.contr = rest; else delete d.contr; if (isEmptyDay(d)) delete s.days[x]; else s.days[x] = d; } }); offerUndo(snap, t('Contractions effacées.')); });
 
 export function pregnancyTools(): string {
-  return `<section class="card glass"><p class="eyebrow">${t('Outils de grossesse')}</p><div class="btns ptools" style="margin-top:8px">
-    <button class="btn soft" data-a="open" data-sheet="kicks">${icon('heart', 18)} ${t('Mouvements')}</button>
-    <button class="btn soft" data-a="open" data-sheet="contr">${icon('pulse', 18)} ${t('Contractions')}</button>
-    <button class="btn soft" data-a="open" data-sheet="food">${icon('leaf', 18)} ${t('Puis-je en manger ?')}</button>
-    <button class="btn soft" data-a="open" data-sheet="bag">${icon('check', 18)} ${t('Ma valise')}</button>
-    <button class="btn soft" data-a="open" data-sheet="bp">${icon('heart', 18)} ${t('Ma tension')}</button></div></section>`;
+  return tools(t('Outils de grossesse'), [tool('kicks', 'heart', 'peach', t('Mouvements')), tool('contr', 'pulse', 'red', t('Contractions')), tool('food', 'leaf', 'mint', t('Puis-je en manger ?')), tool('bag', 'check', 'lilac', t('Ma valise')), tool('bp', 'heart', 'red', t('Ma tension'))]);
 }
 
 /* ---------- Après l'accouchement : retour possible de l'ovulation ---------- */
@@ -376,7 +372,7 @@ export const healthPages: Record<string, () => string> = {
     <p>${t('Des crampes pendant les règles sont fréquentes. La chaleur (bouillotte), le mouvement doux et certains antidouleurs en vente libre soulagent souvent.')} ${NOAINS()}</p>
     <p><b>${t('Une douleur qui t\'empêche d\'aller en cours, au travail ou de dormir n\'est pas « normale ».')}</b> ${t('Elle peut avoir une cause, comme l\'endométriose, qui touche environ une personne réglée sur dix et met souvent des années à être reconnue.')}</p>
     <p>${t('Signes qui méritent d\'en parler : douleur qui résiste aux antidouleurs habituels, douleur pendant les rapports, en allant aux toilettes pendant les règles, ou douleur qui s\'aggrave avec les années.')}</p>
-    <p>${t('Le rapport de Nacre (Historique) aide à montrer l\'intensité et la fréquence de tes douleurs.')}</p></div>`,
+    <p>${t('Le rapport de Nacre (Suivi, Santé) aide à montrer l\'intensité et la fréquence de tes douleurs.')}</p></div>`,
   heavy: () => `<h2>${t('Règles abondantes')}</h2><div class="prose">
     <p>${t('Tes règles sont peut-être trop abondantes si tu dois changer de protection toutes les 1 à 2 heures, te lever la nuit pour en changer, si tu as des caillots plus gros qu\'une pièce de 2 €, ou si elles durent plus de 7 jours. Si tu traverses une protection toutes les heures pendant plusieurs heures, consulte en urgence.')}</p>
     <p>${t('Elles peuvent fatiguer et causer un manque de fer (anémie) : essoufflement, vertiges, grande fatigue. Des solutions existent : parles-en à un ou une professionnelle de santé.')}</p>

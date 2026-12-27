@@ -5,6 +5,12 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.157', [
+    t('Nouvelle présentation : quatre onglets, et tout ce qui te concerne derrière la perle, en haut à droite.'),
+    t('L\'accueil va à l\'essentiel : le cercle, une ligne de prévision, la saisie, et une seule chose à savoir à la fois. Les alertes santé restent en premier.'),
+    t('Noter un jour : une rubrique à la fois. Calendrier, Suivi et Explorer se partagent en trois parties courtes.'),
+    t('Humeurs et symptômes ont de nouveaux boutons en relief, et chaque outil son objet.'),
+  ]],
   ['0.156.1', [
     t('« Dis-le » propose plus souvent la bonne ligne d\'aide, et comprend mieux un souffle court après une ponction.'),
     t('Au verrouillage, « Dis-le » efface davantage de phrases personnelles.'),

@@ -186,7 +186,7 @@ function answer(ask: Ask, q0 = ''): string {
   if (ask.k === 'fertile') {
     const trying = s.profile.mode === 'conception' && !NOTWANT.test(plainQ(q0));
     if (!a.fertile && a.fertileReason === 'wide' && a.signal) return ans(t('Ovulation probable vers le {d}', { d: fmtDM(a.signal.date) }), (a.signal.kind === 'lh' ? t('D\'après ton test d\'ovulation positif.') : t('D\'après ta température.')) + ' ' + t('Estimation, ne pas utiliser comme contraception.'), why);
-    if (!a.fertile) return ans(t('Pas de fenêtre fertile affichée'), a.kind === 'normal' && !s.settings.fertile ? t('Tu as choisi de ne pas l\'afficher (Réglages, Saisie et prévisions).') : a.fertileReason === 'wide' ? t('Tes cycles varient trop pour l\'estimer sans se tromper. Des tests d\'ovulation ou la température au réveil peuvent aider ; une prise de sang peut aussi le vérifier.') : t('Nacre ne peut pas l\'estimer dans ta situation actuelle.'));
+    if (!a.fertile) return ans(t('Pas de fenêtre fertile affichée'), a.kind === 'normal' && !s.settings.fertile ? t('Tu as choisi de ne pas l\'afficher (Réglages, Ce que je note).') : a.fertileReason === 'wide' ? t('Tes cycles varient trop pour l\'estimer sans se tromper. Des tests d\'ovulation ou la température au réveil peuvent aider ; une prise de sang peut aussi le vérifier.') : t('Nacre ne peut pas l\'estimer dans ta situation actuelle.'));
     const past = a.fertile.to < T;
     return ans(fmtRange(a.fertile.from, a.fertile.to), (past ? t('Fenêtre fertile estimée, déjà passée ce cycle-ci.') : T >= a.fertile.from ? t('Tu es dans ta fenêtre fertile estimée.') : t('Fenêtre fertile estimée.')) + (trying ? '' : ' ' + t('Estimation, ne pas utiliser comme contraception.')), why);
   }
@@ -564,7 +564,7 @@ function everyCard0(id: EveryId, q: string): string {
   if (id === 'past') return ans(t('Ajouter des règles passées'), t('Une date approximative suffit : les prévisions en tiennent compte.'), acts(`<button class="chip" data-a="open" data-sheet="pastp">${icon('plus', 16)} ${t('Ajouter des règles passées')}</button>`, `<button class="link" data-a="cal-fix">${t('Modifier mes règles')}</button>`));
   if (id === 'known') return ans(t('Seulement ce que tu écris ici'), t('Tout reste sur ce téléphone, chiffré : pas de compte, pas de publicité, et rien n\'est envoyé.'), go(t('Ce que Nacre voit et ne voit pas'), 'data-sheet="info" data-page="privacy"'));
   if (id === 'browser') return ans(t('Ça dépend de ce que tu effaces'), t('Effacer seulement l\'historique n\'enlève pas tes notes. Effacer aussi les cookies et les données des sites, si : tout disparaît. Sur iPhone, Safari efface les deux ensemble. Une sauvegarde te protège.'), go(t('Sauvegarder (fichier chiffré)'), 'data-sheet="export"'));
-  if (id === 'language' || id === 'dark') return ans(id === 'language' ? t('Langue') : t('Apparence'), t('C\'est dans les Réglages.'), `<button class="link" data-a="every-discreet">${t('Réglages')}</button>`);
+  if (id === 'language' || id === 'dark') return ans(id === 'language' ? t('Langue') : t('Apparence'), t('C\'est dans les Réglages.'), `<button class="link" data-a="every-discreet" data-v="look">${t('Réglages')}</button>`);
   if (id === 'bigtext') return bigCard(q);
   if (id === 'share') return ans(t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), go(t('Ouvrir'), 'data-sheet="partner"'));
   if (id === 'folic') return ans(t('Mes traitements'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), treatBtn(t('Acide folique')));
@@ -587,7 +587,7 @@ function everyBody(id: EveryId, q: string, care: string): string {
   const calm = everyCalm(q), card = everyCard(id, q); if (!card) return '';
   return (calm ? care + card : card + care) + (id === 'sti' && afraid(q) && !/tel:/.test(care) ? netLine('v') : safety(q, care, ['parent', 'hide', 'leak'].includes(id), calm ? '-' : ''));
 }
-on('every-discreet', () => { closeSheet(); S.tab = 'settings'; render(); });
+on('every-discreet', (el) => { closeSheet(); S.tab = 'settings'; S.me = el.dataset.v || 'safe'; render(); });
 
 /* ---------- La fiche ---------- */
 /** Exemples : ce sont de vraies phrases, comprises dans chaque langue (tests/say.js). */

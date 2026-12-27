@@ -24,6 +24,9 @@ import { contraLabel, modeLabel, regimenLabel } from './labels.ts';
 import type { State, Contra } from './model.ts';
 import { HORMONAL } from './model.ts';
 import { screen } from './today.ts';
+import { topBar } from './top.ts';
+import { soft } from './glyphs.ts';
+import { obj, objOf, type Obj } from './obj.ts';
 import * as store from './store.ts';
 import { codeErr } from './codeerr.ts';
 import { notifSection } from './tools.ts';
@@ -31,8 +34,9 @@ import { isPlus, paletteRow, plusBadge } from './plus.ts';
 import { eraseLabel } from './safety.ts';
 
 const sw = (act: string, on: boolean, extra = '') => `<button class="switch" role="switch" aria-checked="${on}" data-a="${act}" ${extra}><span class="sr">${on ? t('Activé') : t('Désactivé')}</span></button>`;
+const liObj = (attrs: string) => { const o = objOf(/data-sheet="(\w+)"/.exec(attrs)?.[1] || ''); return o ? obj(o, 36) : ''; };
 const li = (ic: string, title: string, sub: string, attrs: string, right = icon('chev', 18, 'chev')) =>
-  `<button class="li" ${attrs}>${icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
+  `<button class="li" ${attrs}>${liObj(attrs) || icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
 const liSw = (ic: string, title: string, sub: string, act: string, val: boolean, extra = '') =>
   `<div class="li">${icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${sw(act, val, extra)}</div>`;
 
@@ -64,7 +68,7 @@ const WORDS: Record<string, string> = {
 // Le filtre tient quand l'écran se redessine (interrupteur touché, fiche refermée) ; il s'efface en quittant l'onglet ou au verrouillage.
 let setQ = '';
 onRender(() => {
-  if (S.locked || S.tab !== 'settings') { setQ = ''; return; }
+  if (S.locked || S.tab !== 'settings' || S.me) { setQ = ''; return; }
   const el = document.getElementById('set-q') as HTMLInputElement | null;
   if (setQ && el && el.value !== setQ) { el.value = setQ; el.dispatchEvent(new Event('input', { bubbles: true })); }
 });
@@ -94,6 +98,8 @@ onInput('set-q', (el) => {
     if (title?.classList.contains('section-title')) title.hidden = !n;
     if (n) any = true;
   });
+  main.querySelectorAll<HTMLElement>('.me-hub').forEach((x) => { x.hidden = !!q; });
+  main.querySelectorAll<HTMLElement>('.me-all').forEach((x) => { x.hidden = !q && !S.me; });
   main.querySelectorAll<HTMLElement>('.shield, .plusentry').forEach((x) => { x.hidden = !!q && !(x.dataset.sheet === 'plus' && ('nacre+ ' + WORDS.plus).includes(q)); if (q && !x.hidden) any = true; });
   const none = main.querySelector<HTMLElement>('.setq-none');
   if (none) none.hidden = any;
@@ -116,28 +122,23 @@ screen('settings', () => {
   const shield = `<section class="card glass shield"><div class="sh-head"><span class="sh-ring" style="--p:${Math.round((nOk / checks.length) * 100)}">${icon('lock', 20)}</span><span><b>${t('Ta protection')}</b><small>${nOk === checks.length ? t('Tout est en place') : tn(checks.length - nOk, '{n} chose à faire', '{n} choses à faire')}</small></span></div>
     ${checks.map(([ok, label, attrs]) => ok ? `<div class="sh-row ok">${icon('check', 16)}<span>${label}</span></div>` : `<button class="sh-row todo" ${attrs}>${icon('plus', 16)}<span>${label}</span>${icon('chev', 16, 'chev')}</button>`).join('')}
   </section>`;
-  return `<header class="top"><h1>${t('Réglages')}</h1></header>
-  <div class="setq">${icon('search', 18)}<input class="field" type="search" id="set-q" data-in="set-q" placeholder="${t('Chercher un réglage')}" aria-label="${t('Chercher un réglage')}" autocomplete="off"></div>
-  <p class="setq-none small muted" hidden>${t('Aucun réglage ne correspond.')}</p>
-  ${shield}
-  <button class="card glass plusentry" data-a="open" data-sheet="plus"><span class="plusgem sm" aria-hidden="true"></span><span class="lt"><b>${t('Nacre+')}</b><small>${isPlus() ? t('Activé : merci !') : t('Couleurs, comparaison des cycles, bilans…')}</small></span>${icon('chev', 18, 'chev')}</button>
-  <p class="section-title" role="heading" aria-level="2">${t('Mon profil')}</p>
-  <section class="list glass">
+  // Six sujets (0.157). Chacun s'ouvre sur sa page ; toutes les lignes restent dans la page, cachées, pour la recherche.
+  const SEC: Record<string, [string, string]> = {
+    body: [t('Mon corps'), `
     ${li('user', t('Ma situation'), modeLabel(modeKey(p)), 'data-a="open" data-sheet="mode"')}
     ${li('heart', t('Ma santé, en clair'), conds().length ? (S.state.settings.discreet ? tn(conds().length, '{n} élément', '{n} éléments') : conds().map(condName).join(', ')) : t('Ce qu\'on m\'a déjà dit'), 'data-a="open" data-sheet="health"')}
     ${li('pill', t('Contraception'), contraLabel(p.contra) + (['pill', 'ring', 'patch'].includes(p.contra) ? ' · ' + regimenLabel(p.regimen) : ''), 'data-a="open" data-sheet="contra"')}
     ${li('calendar', t('Durées habituelles'), S.a?.kind === 'normal' && S.a.used.length >= 2 && stats(S.state, S.a).avgCycle ? t('D\'après tes cycles : {c} jours · règles de {p} jours', { c: stats(S.state, S.a).avgCycle!, p: Math.round(stats(S.state, S.a).avgPeriod || S.a.periodLen) }) : cyc + (p.periodLen ? ' · ' + t('règles de {n} jours', { n: p.periodLen }) : ''), 'data-a="open" data-sheet="durations"')}
-    ${li('user', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}
-  </section>
-  <p class="section-title" role="heading" aria-level="2">${t('Saisie et prévisions')}</p>
-  <section class="list glass">
+    ${li('user', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}`],
+    note: [t('Ce que je note'), `
     ${li('note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-a="open" data-sheet="categories"')}
-    ${liSw('spark', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}
-    ${li('bell', t('Alertes santé'), t('Activer ou désactiver chaque message'), 'data-a="open" data-sheet="alerts"')}
+    ${liSw('spark', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}`],
+    bells: [t('Rappels et alertes'), `
     ${li('bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-a="open" data-sheet="reminders"')}
-  </section>
-  <p class="section-title" role="heading" aria-level="2">${t('Sécurité et discrétion')}</p>
-  <section class="list glass">
+    ${li('bell', t('Alertes santé'), t('Activer ou désactiver chaque message'), 'data-a="open" data-sheet="alerts"')}
+    ${li('bell', t('Mes rappels à moi'), t('Un rendez-vous, une prise, une date'), 'data-a="open" data-sheet="myrem"')}
+    ${li('history', t('Journal des alertes'), t('Ce que Nacre t\'a déjà signalé'), 'data-a="open" data-sheet="alertlog"')}`],
+    safe: [t('Sécurité et discrétion'), `
     ${li('lock', t('Code de verrouillage'), prot ? t('Activé') : t('Désactivé (recommandé : l\'activer)'), 'data-a="open" data-sheet="pin"')}
     ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
     ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
@@ -145,10 +146,8 @@ screen('settings', () => {
     ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'set-discreet', st.discreet)}
     ${st.discreet ? liSw('note', t('Page de garde'), t('À l\'ouverture, rien que « Carnet » : un appui montre la suite'), 'set-cover', !!st.cover) : ''}
     ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
-    ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}
-  </section>
-  <p class="section-title" role="heading" aria-level="2">${t('Apparence')}</p>
-  <section class="list glass">
+    ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}`],
+    look: [t('Affichage'), `
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
     ${li('today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-a="open" data-sheet="home"')}
@@ -157,10 +156,8 @@ screen('settings', () => {
     <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
     <div style="padding:0 16px 14px">${paletteRow()}</div>
     <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
-    <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>
-  </section>
-  <p class="section-title" role="heading" aria-level="2">${t('Mes données')}</p>
-  <section class="list glass">
+    <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>`],
+    data: [t('Mes données'), `
     ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: fmtStamp(st.lastExport) }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
     ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip, Apple Santé'), 'data-a="open" data-sheet="import"')}
     ${li('file', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
@@ -168,12 +165,10 @@ screen('settings', () => {
     ${li('calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-a="open" data-sheet="ics"')}
     ${li('heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-a="open" data-sheet="partner"')}
     ${s.demo ? li('trash', t('Tout retirer (démonstration et mes notes)'), '', 'data-a="demo-off"') : ''}
-    ${li('trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-a="open" data-sheet="wipe"')}
-  </section>
-  <p class="section-title" role="heading" aria-level="2">${t('Aide')}</p>
-  <section class="list glass">
+    ${li('trash', t('Tout supprimer'), t('Efface tout de ce téléphone'), 'data-a="open" data-sheet="wipe"')}`],
+    help: [t('Aide et à propos'), `
     ${installed() ? '' : li('down', t('Installer Nacre sur l\'écran d\'accueil'), t('S\'ouvre comme une app, même sans connexion'), installEvt ? 'data-a="install"' : 'data-a="open" data-sheet="install"')}
-    ${li('book', t('Bibliothèque'), t('Dans l\'onglet Explorer'), 'data-a="tab" data-tab="explore"')}
+    ${li('book', t('Bibliothèque'), t('Dans l\'onglet Explorer'), 'data-a="tab" data-tab="explore" data-part="read"')}
     ${noWomb(S.state.profile) ? '' : li('sos', t('Oubli ou rapport à risque ?'), t('Oubli de pilule, contraception d\'urgence : quoi faire maintenant'), 'data-a="open" data-sheet="urgent"')}
     ${li('info', t('Questions fréquentes'), '', 'data-a="open" data-sheet="info" data-page="faq"')}
     ${li('sos', t('Signes d\'urgence'), '', 'data-a="open" data-sheet="info" data-page="emergency"')}
@@ -182,8 +177,26 @@ screen('settings', () => {
     ${li('shield', t('Ce que Nacre voit et ne voit pas'), '', 'data-a="open" data-sheet="info" data-page="privacy"')}
     ${li('spark', t('Nouveautés'), t('Ce qui a changé, version par version'), 'data-a="open" data-sheet="changelog"')}
     ${li('info', t('À propos'), '', 'data-a="open" data-sheet="info" data-page="about"')}
-    ${li('down', t('Rechercher une mise à jour'), t('Version {v}', { v: APP_VERSION }), 'data-a="check-update"', '')}
-  </section>`;
+    ${li('down', t('Rechercher une mise à jour'), t('Version {v}', { v: APP_VERSION }), 'data-a="check-update"', '')}`],
+  };
+  const group = (k: string, title = true) => `${title ? `<p class="section-title" role="heading" aria-level="2">${SEC[k][0]}</p>` : ''}<section class="list glass">${SEC[k][1]}</section>`;
+  if (S.me && SEC[S.me]) return `<header class="top"><button class="iconbtn glass" data-a="me" data-v="" aria-label="${t('Retour')}">${icon('left')}</button><div class="tt"><small class="date">${t('Moi')}</small><h1>${SEC[S.me][0]}</h1></div></header>${S.me === 'safe' ? shield : ''}${group(S.me, false)}`;
+  const tile = (k: string, o: Obj, sub: string) => `<button class="tile glass" data-a="me" data-v="${k}">${obj(o)}<b>${soft(SEC[k][0])}</b><small>${sub}</small></button>`;
+  const quick = (ic: string, o: Obj, title: string, page: string) => `<button class="li" data-a="open" data-sheet="info" data-page="${page}">${o ? obj(o, 36) : icon(ic)}<span class="lt"><b>${title}</b></span>${icon('chev', 18, 'chev')}</button>`;
+  const bells = Object.values(st.remind).filter((x) => x === true).length;
+  return `${topBar(t('Moi'), t('Réglages')).replace(/<button class="iconbtn me[\s\S]*?<\/button>/, '')}
+  <div class="setq">${icon('search', 18)}<input class="field" type="search" id="set-q" data-in="set-q" placeholder="${t('Chercher un réglage')}" aria-label="${t('Chercher un réglage')}" autocomplete="off"></div>
+  <p class="setq-none small muted" hidden>${t('Aucun réglage ne correspond.')}</p>
+  <div class="me-hub">
+  <button class="card glass meme" data-a="open" data-sheet="mode">${st.discreet ? icon('user', 28) : obj('perle', 60)}<span class="lt"><small>${t('Ma situation')}</small><b>${modeLabel(modeKey(p))}</b><small>${p.contra && p.contra !== 'none' ? contraLabel(p.contra) : t('Nacre s\'y adapte partout')}</small></span>${icon('chev', 18, 'chev')}</button>
+  ${shield}
+  <div class="tiles">
+    ${tile('body', 'coeur', t('Situation, contraception, durées'))}${tile('note', 'goutte', t('Catégories, symptômes, humeurs'))}${tile('bells', 'cloche', tn(bells, '{n} rappel actif', '{n} rappels actifs'))}${tile('safe', 'cadenas', prot ? t('Code activé') : t('Code à ajouter'))}${tile('look', 'nuancier', t('Thème, taille, langue'))}${tile('data', 'coffre', days === null ? t('Jamais sauvegardé') : t('Dernière sauvegarde : {d}', { d: fmtStamp(st.lastExport!) }))}
+  </div>
+  <div class="list glass">${quick('sos', 'bouee', t('Signes d\'urgence'), 'emergency')}${quick('heart', 'coeur', t('Ressources d\'aide'), 'help')}<button class="li" data-a="me" data-v="help">${obj('bulle', 36)}<span class="lt"><b>${SEC.help[0]}</b><small>${t('Questions, sources, nouveautés, mise à jour')}</small></span>${icon('chev', 18, 'chev')}</button></div>
+  </div>
+  <button class="card glass plusentry" data-a="open" data-sheet="plus">${obj('coquillage', 56)}<span class="lt"><b>${t('Nacre+')}</b><small>${isPlus() ? t('Activé : merci !') : t('Couleurs, comparaison des cycles, bilans…')}</small></span>${icon('chev', 18, 'chev')}</button>
+  <div class="me-all" hidden>${Object.keys(SEC).map((k) => group(k)).join('')}</div>`;
 });
 
 on('check-update', async (el) => {

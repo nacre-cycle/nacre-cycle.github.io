@@ -17,7 +17,8 @@ export const S = {
   tab: 'today' as Tab,
   sheets: [] as Sheet[], // pile : la dernière est affichée
   month: today().slice(0, 7),
-  calView: 'month' as 'month' | 'year',
+  calView: 'month' as 'month' | 'year' | 'next',
+  hist: 'cycles' as 'cycles' | 'feel' | 'health', exp: 'read' as 'read' | 'calm' | 'tools', me: '' as string, // la partie ouverte dans Suivi, Explorer et Moi
   calYear: 0,
   calEdit: false,
   calLayer: '' as string, // ce que montre le calendrier ('' = tout, 'pain', 's:crampes', 'm:humeur')
@@ -164,6 +165,8 @@ const root = () => document.getElementById('app')!;
    Tout l'écran est redessiné à chaque changement : on n'anime que ce qui vient vraiment de changer
    (onglet, fiche ouverte, mois, bloc qui se déplie, bouton touché), jamais à chaque saisie. */
 let prevView = '';
+/** L'écran affiché : l'onglet et sa partie. */
+const place = () => [S.tab, S.tab === 'settings' ? S.me : S.tab === 'history' ? S.hist : S.tab === 'explore' ? S.exp : S.tab === 'calendar' ? S.calView : ''].join('/');
 const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false, err: '', errAt: 0, say: '' };
 let sayT: any = 0;
 let lastTap: { sel: string; at: number } | null = null;
@@ -225,7 +228,7 @@ export function render() {
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   // « Lire la suite » ouvert : un nouveau rendu de la même vue ne doit pas le refermer.
-  const label = (d: Element) => d.querySelector('summary')?.textContent || '', opened = [...el.querySelectorAll('details[open]')].map(label), onSummary = focus?.tagName === 'SUMMARY' ? focus.textContent || '' : '', viewKey = S.tab + '|' + S.sheets.length + '|' + (top ? top.type + (top.key || '') + (top.tab || '') + (top.page || '') : '');
+  const label = (d: Element) => d.querySelector('summary')?.textContent || '', opened = [...el.querySelectorAll('details[open]')].map(label), onSummary = focus?.tagName === 'SUMMARY' ? focus.textContent || '' : '', viewKey = place() + '|' + S.sheets.length + '|' + (top ? top.type + (top.key || '') + (top.tab || '') + (top.page || '') : '');
   const sameDetails = viewKey === prevView; prevView = viewKey;
   el.innerHTML = html;
   if (sameDetails && opened.length) for (const d of el.querySelectorAll('details')) if (opened.includes(label(d))) d.open = true;
@@ -236,12 +239,12 @@ export function render() {
   const shell = !!S.state && !S.locked && !!S.state.onboarded;
   if (shell) {
     const main = el.querySelector('#main');
-    if (main && prev.shell && prev.tab && prev.tab !== S.tab) main.classList.add('tab-enter');
+    if (main && prev.shell && prev.tab && prev.tab !== place()) main.classList.add('tab-enter');
     if (main && !prev.shell) main.classList.add('first-enter');
-    if (S.tab === 'calendar' && prev.month && prev.month !== S.month && prev.tab === 'calendar') el.querySelector('.cal')?.classList.add(S.month > prev.month ? 'slide-l' : 'slide-r');
+    if (S.tab === 'calendar' && prev.month && prev.month !== S.month && prev.tab === place()) el.querySelector('.cal')?.classList.add(S.month > prev.month ? 'slide-l' : 'slide-r');
   }
   const animKey = top && !S.locked ? top.type + (top.key || '') + ':' + S.sheets.length : '';
-  const sameView = shell && prev.shell && animKey === prev.sheet && S.tab === prev.tab;
+  const sameView = shell && prev.shell && animKey === prev.sheet && place() === prev.tab;
   if (animKey && animKey !== prev.sheet) {
     el.querySelector('.sheet')?.classList.add(S.sheets.length < prev.depth ? 'back' : 'enter');
     if (!prev.sheet) el.querySelector('.backdrop')?.classList.add('enter');
@@ -277,7 +280,7 @@ export function render() {
     try { el.querySelectorAll(lastTap.sel).forEach((x) => x.classList.add('pop')); } catch {}
     lastTap = null;
   }
-  Object.assign(prev, { tab: S.tab, sheet: animKey, depth: S.sheets.length, month: S.month, toast: S.toast, shell });
+  Object.assign(prev, { tab: place(), sheet: animKey, depth: S.sheets.length, month: S.month, toast: S.toast, shell });
 
   const nb = el.querySelector('.sheet-body') as HTMLElement | null;
   const h2 = nb?.querySelector('h2');
@@ -432,7 +435,8 @@ export const scheduleBackSync = () => { clearTimeout(syncT); syncT = setTimeout(
 
 on('sheet-close', () => closeSheet());
 on('tab', (el) => {
-  S.tab = el.dataset.tab as Tab;
+  S.tab = el.dataset.tab as Tab; S.me = '';
+  if (el.dataset.part) (S as any)[S.tab === 'history' ? 'hist' : 'exp'] = el.dataset.part;
   S.ringSel = '';
   S.calEdit = false;
   S.sheets = [];
