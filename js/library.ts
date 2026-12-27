@@ -234,7 +234,7 @@ export const themeName = (k: string): string => LIBALL().find(([, xs]) => xs.som
 export const themeGrid = () => `<div class="cvg">${themes().map(([name, xs]) => { const f = famOf(name); return `<button class="cv cv-m glass" style="${tint(f)}" data-a="x-theme" data-v="${esc(name)}">${cover(f)}<span class="cv-t"><b>${soft(esc(name))}</b><small>${tn(xs.length, '{n} article', '{n} articles')}</small></span></button>`; }).join('')}</div>`;
 export const isArticle = (k: string) => allArticles().some((x) => x[0] === k);
 const row = ([k, title, sub]: string[], read: string[]) =>
-  `<button class="li" data-a="art-open" data-page="${k}"><span class="cv cv-s" style="${tint(famKey(k))}">${cover(famKey(k))}</span><span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
+  `<button class="li" data-a="art-open" data-page="${k}"><span class="cv cv-s" style="${tint(famKey(k))}">${cover(famKey(k), k)}</span><span class="lt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>${read.includes(k) ? `<span class="readmark" aria-label="${t('Lu')}">${icon('check', 16)}</span>` : icon('chev', 18, 'chev')}</button>`;
 
 sheetView('library', (sh) => {
   const q = String(sh.q || '').trim().toLowerCase();
@@ -317,5 +317,5 @@ export function dailyArticle(s: State, a: Analysis): string {
   const art = allArticles().find((x) => x[0] === k);
   if (!art) return '';
   const f = famKey(k);
-  return `<button class="cv cv-d glass" style="${tint(f)}" data-a="art-open" data-page="${k}">${cover(f)}<span class="cv-t"><small>${t('À lire aujourd\'hui')}</small><b>${esc(art[1])}</b><small>${esc(art[2])}</small></span></button>`;
+  return `<button class="cv cv-d glass" style="${tint(f)}" data-a="art-open" data-page="${k}">${cover(f, k)}<span class="cv-t"><small>${t('À lire aujourd\'hui')}</small><b>${esc(art[1])}</b><small>${esc(art[2])}</small></span></button>`;
 }

@@ -293,3 +293,12 @@ export function logAlerts(s: State, list: Alert[]) {
   if (s.alerts.log.length > 200) s.alerts.log = s.alerts.log.slice(-200);
   return changed;
 }
+
+/** Le saignement en cours (ou le dernier) n'est pas « des règles » : après un an sans règles, ou qui revient sous traitement. Même si l'alerte a été fermée (0.158). */
+const ODD = new WeakMap<Analysis, boolean>(); // une analyse neuve à chaque changement : le calcul ne se refait pas pour chaque dessin
+export const oddBleed = (s: State, a: Analysis) => {
+  if (!a.lastStart) return false;
+  let r = ODD.get(a);
+  if (r === undefined) { r = computeAlerts(s, a).some((x) => (x.id === 'A10' || x.id === 'A17') && (x.key || '') >= a.lastStart!); ODD.set(a, r); }
+  return r || (a.inPeriod && visibleAlerts(s, a).some((x) => x.id === 'A10' || x.id === 'A17'));
+};

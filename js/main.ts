@@ -7,6 +7,7 @@ import { OLD_HOST, NEW_HOME, today } from './core.ts';
 import { defaultState } from './model.ts';
 import * as store from './store.ts';
 import { asking, onAsk } from './asking.ts';
+import './motion.ts';
 import './today.ts';
 import './entry.ts';
 import './catalog.ts';

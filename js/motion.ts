@@ -1,0 +1,57 @@
+// Mouvements (0.158) : ce qui glisse d'un onglet à l'autre, et la fiche qu'on ferme en la tirant vers le bas. Rien ne bouge si le téléphone demande moins d'animations.
+import { S, onRender } from './app.ts';
+
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TABS = ['today', 'calendar', 'history', 'explore', 'settings'];
+/** Où était le bouton choisi, par barre : il part de là pour rejoindre sa nouvelle place. */
+const was: Record<string, number> = {};
+let tab = '';
+onRender(() => {
+  const main = document.querySelector<HTMLElement>('#main');
+  if (!main?.querySelectorAll || !S.state?.onboarded || S.locked) { tab = ''; return; }
+  let dir = tab && tab !== S.tab ? TABS.indexOf(S.tab) - TABS.indexOf(tab) : 0;
+  const same = tab === S.tab;
+  tab = S.tab;
+  document.querySelectorAll<HTMLElement>('.parts, .tabbar').forEach((bar) => {
+    const el = bar.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current="page"]'), nav = bar.classList.contains('tabbar'), key = nav ? 'nav' : bar.getAttribute('aria-label') || '';
+    if (!el) { delete was[key]; return; }
+    const x = el.offsetLeft, dx = key in was && (nav || same) ? was[key] - x : 0;
+    was[key] = x;
+    if (!dx) return;
+    el.style.setProperty('--dx', dx + 'px'); el.classList.add('slid');
+    if (!nav) dir = -dx;
+  });
+  if (dir && main.classList.contains('tab-enter')) main.classList.add(dir > 0 ? 'go-l' : 'go-r');
+});
+
+/* Fermer une fiche en la tirant vers le bas : depuis la poignée, ou depuis son contenu s'il est déjà tout en haut. */
+let g: { el: HTMLElement; x: number; y: number; at: number; dy: number; on: boolean } | null = null;
+const reset = (el: HTMLElement) => { el.style.transition = still() ? '' : 'transform .22s var(--ease)'; el.style.transform = ''; setTimeout(() => { el.style.transition = ''; }, 240); };
+document.addEventListener('touchstart', (e) => {
+  g = null;
+  const at = e.target as HTMLElement, el = at.closest?.<HTMLElement>('.sheet');
+  if (!el || e.touches.length !== 1 || S.locked) return;
+  // Un champ, un curseur ou une zone qui défile en largeur garde son geste.
+  if (at.closest('input, textarea, select, [contenteditable], [role="slider"], canvas, #ring, .stage')) return;
+  // Fiche où l'on écrit : seulement depuis la poignée, pour ne pas perdre un brouillon sur un geste vif.
+  if (!at.closest('.sheet-grip') && ((el.querySelector('.sheet-body')?.scrollTop || 0) > 0 || el.querySelector('input:not([type="range"]):not([type="search"]), textarea, select'))) return;
+  g = { el, x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(), dy: 0, on: false };
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!g) return;
+  if (e.touches.length !== 1 || !g.el.isConnected) { if (g.on) reset(g.el); g = null; return; }
+  const dy = e.touches[0].clientY - g.y, dx = Math.abs(e.touches[0].clientX - g.x);
+  if (!g.on) { if (dy < -6 || dx > 12) { g = null; return; } if (dy < 12) return; g.on = true; }
+  g.dy = Math.max(0, dy - 12);
+  g.el.style.transform = `translate(-50%, ${g.dy}px)`;
+}, { passive: true });
+const end = (cancel: boolean) => {
+  if (!g) return;
+  const { el, dy, at, on } = g;
+  g = null;
+  if (!on) return;
+  if (!cancel && (dy > 130 || (dy > 50 && dy / (Date.now() - at) > 0.55))) el.querySelector<HTMLElement>('.sheet-grip')?.click(); // le même chemin que la poignée
+  else reset(el);
+};
+document.addEventListener('touchend', () => end(false), { passive: true });
+document.addEventListener('touchcancel', () => end(true), { passive: true });

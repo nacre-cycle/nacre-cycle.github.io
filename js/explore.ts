@@ -35,8 +35,8 @@ function groups(): [string, string[]][] {
 /** L'aide, toujours en haut de « Lire » et « Outils ». L'oubli ou le rapport à risque n'y est ni enceinte, ni sans utérus, ni avant 15 ans (il reste alors dans les outils). */
 function helpCard(): string {
   const s = S.state, p = s.profile, y = getAge(s, today()), risk = p.mode !== 'pregnancy' && !noWomb(p) && !(y !== null && y < 15);
-  return `<section class="card glass help"><div class="row">${obj('bouee', 52)}<b class="grow">${t('Besoin d\'aide maintenant ?')}</b></div><div class="helps">
-    <button class="chip" data-a="open" data-sheet="info" data-page="emergency">${t('Signes d\'urgence')}</button><button class="chip" data-a="open" data-sheet="info" data-page="help">${t('Ressources d\'aide')}</button>${risk ? `<button class="chip" data-a="open" data-sheet="urgent">${t('Oubli ou rapport à risque ?')}</button>` : ''}</div></section>`;
+  return `<section class="card glass help"><b>${t('Besoin d\'aide maintenant ?')}</b><div class="helps${risk ? '' : ' two'}">
+    <button data-a="open" data-sheet="info" data-page="emergency">${obj('bouee')}${t('Signes d\'urgence')}</button><button data-a="open" data-sheet="info" data-page="help">${obj('telephone')}${t('Ressources d\'aide')}</button>${risk ? `<button data-a="open" data-sheet="urgent">${obj('horloge')}${t('Oubli ou rapport à risque ?')}</button>` : ''}</div></section>`;
 }
 screen('explore', () => {
   const s = S.state, a = S.a, saved = s.settings.saved || [], m = s.profile.mode;

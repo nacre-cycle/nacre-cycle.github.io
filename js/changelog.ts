@@ -5,6 +5,12 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.158', [
+    t('Les tailles suivent ton écran : plus de place pour l\'essentiel sur un petit téléphone.'),
+    t('Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.'),
+    t('Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».'),
+    t('De nouveaux objets, plus mats, et une image pour chaque sujet à lire.'),
+  ]],
   ['0.157', [
     t('Nouvelle présentation : quatre onglets, et tout ce qui te concerne derrière la perle, en haut à droite.'),
     t('L\'accueil va à l\'essentiel : le cercle, une ligne de prévision, la saisie, et une seule chose à savoir à la fois. Les alertes santé restent en premier.'),

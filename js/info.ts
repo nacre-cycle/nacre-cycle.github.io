@@ -170,7 +170,7 @@ const saveBtn = (k: string) => { const on = !!S.state?.settings.saved?.includes(
 /** Le lecteur (0.107) : couverture de la famille, titre, durée, premier paragraphe en grand, puis le texte. */
 function reader(k: string, html: string): string {
   const f = famKey(k), i = html.indexOf('</h2>') + 5, words = html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter((x) => x.length > 1).length, min = Math.max(1, Math.round(words / 200));
-  return `<div class="rprog" aria-hidden="true"><i></i></div><article class="art"><div class="cv cv-a" style="${tint(f)}">${cover(f)}${S.state?.onboarded ? saveBtn(k) : ''}</div><p class="art-f">${esc(themeName(k))}</p>${html.slice(0, i)}<p class="small art-m">${t('{n} min de lecture', { n: min })}</p>${html.slice(i)}</article>`;
+  return `<div class="rprog" aria-hidden="true"><i></i></div><article class="art"><div class="cv cv-a" style="${tint(f)}">${cover(f, k)}${S.state?.onboarded ? saveBtn(k) : ''}</div><p class="art-f">${esc(themeName(k))}</p>${html.slice(0, i)}<p class="small art-m">${t('{n} min de lecture', { n: min })}</p>${html.slice(i)}</article>`;
 }
 document.addEventListener('scroll', (e) => { const x = e.target as HTMLElement, b = x.querySelector?.('.rprog i') as HTMLElement | null; if (b) b.style.transform = `scaleX(${Math.min(1, x.scrollTop / Math.max(1, x.scrollHeight - x.clientHeight))})`; }, { capture: true, passive: true });
 on('art-save', (el) => commit((s) => { const k = el.dataset.page!, xs = s.settings.saved || []; s.settings.saved = xs.includes(k) ? xs.filter((x) => x !== k) : [k, ...xs]; }));

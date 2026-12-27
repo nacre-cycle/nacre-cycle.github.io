@@ -1,22 +1,34 @@
 // Toucher le cercle de l'accueil (0.16.2, 2026-12-19) : même cercle qu'avant, mais on peut glisser le doigt dessus
 // pour voir un autre jour du cycle en cours. Le centre montre la date et la phase, une carte juste dessous en dit plus.
 // Aucun calcul nouveau : tout vient de l'analyse du cycle (cycles.ts).
+import { oddBleed } from './alerts.ts';
 import { estPhase } from './more.ts';
-import { S, on, render } from './app.ts';
+import { S, on, openSheet, render, sheetView } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { phaseKnown } from './when.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDMs, fmtWd } from './i18n.ts';
 import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
-import { isTeen, type Analysis } from './cycles.ts';
+import { afterBirth, isTeen, settling, type Analysis } from './cycles.ts';
 import { BLEED, shownMood, type Day, type State } from './model.ts';
 import * as store from './store.ts';
 
 const C = 125, R = 100, VB = 250;
-type Kind = 'period' | 'predicted' | 'follicular' | 'fertile' | 'ovulation' | 'luteal' | 'none';
+type Kind = 'period' | 'bleed' | 'predicted' | 'follicular' | 'fertile' | 'ovulation' | 'luteal' | 'none';
 
-function dayKind(s: State, a: Analysis, d: string): Kind {
+/** Le moment d'un jour. Un saignement qui n'est pas des règles est dit « saignement », et rien d'autre ne se devine autour.
+ * « Ovulation » et les phases ne s'écrivent que si l'estimation est assez serrée (0.158). */
+function dayKind(s: State, a: Analysis, d: string, odd: boolean): Kind {
+  const k = rawKind(s, a, d);
+  if (odd || s.profile.mode === 'hormone') { if (k === 'period') return 'bleed'; if (odd || (k === 'predicted' && a.inPeriod && !(a.next && d >= a.next.from))) return 'none'; }
+  if (a.ovuConfirmed) return k;
+  if (k === 'ovulation' && (a.fertileProvisional || !a.used.length || diff(a.ovulation!.from, a.ovulation!.to) > 6)) return a.fertile && d >= a.fertile.from && d <= a.fertile.to ? 'fertile' : 'none';
+  return (k === 'follicular' || k === 'luteal') && (!a.used.length || settling(s, a)) ? 'none' : k;
+}
+function rawKind(s: State, a: Analysis, d: string): Kind {
   if (!a.lastStart) return 'none';
+  // Aujourd'hui, comme la carte de l'accueil : pendant les règles même si rien n'est encore noté, et jamais « prévues » une fois en retard (0.158).
+  if (d === today()) { if (a.inPeriod) return 'period'; if (a.late > 0 || a.lost) return 'none'; }
   const x = s.days[d];
   if (x?.flow && BLEED.includes(x.flow)) return 'period';
   const T = today();
@@ -32,19 +44,20 @@ function dayKind(s: State, a: Analysis, d: string): Kind {
   if (a.ovuConfirmed) return d > a.ovuConfirmed ? 'luteal' : 'follicular';
   // 0.70.26 : comme la carte de phase, pas de phase inventée quand l'ovulation n'est pas estimable
   // (périménopause, testostérone, cycles très variables, retard).
-  if (!phaseKnown(s, a)) return 'none';
+  if (!phaseKnown(s, a) || afterBirth(s, a)) return 'none'; // après une naissance : pas avant un cycle complet
   if (ovEnd) return d > ovEnd ? 'luteal' : 'follicular';
   return estPhase(diff(a.lastStart, d) + 1, a.len) || 'none'; // le même calcul que l'accueil
 }
 const KIND_NAME = (): Record<Kind, string> => ({
-  period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Phase folliculaire'), fertile: t('Fenêtre fertile estimée'),
+  period: t('Règles'), bleed: t('Saignement'), predicted: t('Règles prévues'), follicular: t('Phase folliculaire'), fertile: t('Fenêtre fertile estimée'),
   ovulation: t('Ovulation estimée'), luteal: t('Phase lutéale'), none: '',
 });
 const SHORT = (): Record<Kind, string> => ({
-  period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Folliculaire'), fertile: t('Fertile'), ovulation: t('Ovulation'), luteal: t('Lutéale'), none: '',
+  period: t('Règles'), bleed: t('Saignement'), predicted: t('Règles prévues'), follicular: t('Folliculaire'), fertile: t('Fertile'), ovulation: t('Ovulation'), luteal: t('Lutéale'), none: '',
 });
 const KIND_TEXT = (): Record<Kind, string> => ({
   period: t('Les hormones sont au plus bas. Fatigue et crampes sont fréquentes : la chaleur et le repos aident.'),
+  bleed: '',
   predicted: t('Tes règles pourraient arriver autour de ce jour. C\'est une estimation, avec une marge.'),
   follicular: t('Entre les règles et l\'ovulation, les œstrogènes remontent : beaucoup de personnes ont plus d\'énergie et de motivation.'),
   fertile: isTeen(S.state, today()) ? t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes.') : t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes, la libido plus forte.'),
@@ -52,15 +65,15 @@ const KIND_TEXT = (): Record<Kind, string> => ({
   luteal: t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
   none: '',
 });
-const DOT: Record<Kind, string> = { period: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: 'var(--dot0)', luteal: 'var(--dot0)', none: 'var(--dot0)' }; // jours ordinaires : gris neutre, pour ne pas passer pour la fenêtre fertile
+const DOT: Record<Kind, string> = { period: '#CF6585', bleed: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: 'var(--dot0)', luteal: 'var(--dot0)', none: 'var(--dot0)' }; // jours ordinaires : gris neutre, pour ne pas passer pour la fenêtre fertile
 
 /* ---------- Modèle : les jours du cycle en cours, dans le même ordre que le cercle ---------- */
 interface Model { dates: string[]; kinds: Kind[]; todayIdx: number }
 function model(s: State, a: Analysis): Model | null {
   if (a.kind !== 'normal' || a.cycleDay === null || !a.lastStart || a.cycleDay > 90) return null; // au-delà, « aujourd'hui » tomberait hors du cercle
   const L = Math.min(90, Math.max(a.len, a.cycleDay)); // même longueur que le dessin du cercle (today.ts)
-  const dates: string[] = [], kinds: Kind[] = [];
-  for (let i = 0; i < L; i++) { const d = addDays(a.lastStart, i); dates.push(d); kinds.push(dayKind(s, a, d)); }
+  const dates: string[] = [], kinds: Kind[] = [], odd = oddBleed(s, a);
+  for (let i = 0; i < L; i++) { const d = addDays(a.lastStart, i); dates.push(d); kinds.push(dayKind(s, a, d, odd)); }
   return { dates, kinds, todayIdx: Math.min(a.cycleDay, L) - 1 };
 }
 const selIndex = (m: Model) => { const i = S.ringSel ? m.dates.indexOf(S.ringSel) : -1; return i >= 0 ? i : m.todayIdx; };
@@ -74,17 +87,17 @@ function selMark(m: Model, i: number) {
 }
 /** Attributs du svg du cercle et repère du jour choisi ; null si le cercle n'est pas interactif. */
 /** Ce que dit la couleur d'un jour, en mots (lecteur d'écran). */
-const kindLabel = (k: Kind) => ({ period: t('Règles'), predicted: t('Règles prévues'), follicular: t('Phase folliculaire'), fertile: t('Fenêtre fertile estimée'), ovulation: t('Ovulation estimée'), luteal: t('Phase lutéale'), none: '' })[k];
-const dayText = (m: { dates: string[]; kinds: Kind[] }, i: number) => [fmtLong(m.dates[i]), t('jour {n} du cycle', { n: i + 1 }), kindLabel(m.kinds[i])].filter(Boolean).join(', ');
+const kindLabel = (k: Kind) => KIND_NAME()[k];
+const dayText = (m: { dates: string[]; kinds: Kind[] }, i: number) => [fmtLong(m.dates[i]), t('jour {n} du cycle', { n: i + 1 }), S.state.settings.discreet ? '' : kindLabel(m.kinds[i])].filter(Boolean).join(', ');
 
-export function ringTouch(s: State, a: Analysis): { attrs: string; mark: string; disc: string | null } | null {
+export function ringTouch(s: State, a: Analysis): { attrs: string; mark: string; disc: string } | null {
   const m = model(s, a);
   if (!m) return null;
   const i = selIndex(m);
   return {
     attrs: `class="rint" tabindex="0" role="slider" aria-label="${esc(t('Parcourir les jours du cycle'))}" aria-valuemin="1" aria-valuemax="${m.dates.length}" aria-valuenow="${i + 1}" aria-valuetext="${esc(dayText(m, i))}"`,
     mark: `<g id="rsel">${selMark(m, i)}</g>`,
-    disc: i === m.todayIdx ? null : discSel(m, i),
+    disc: i === m.todayIdx ? todayDisc(m, i) : discSel(m, i),
   };
 }
 function discSel(m: Model, i: number) {
@@ -124,7 +137,7 @@ export function weekStrip(s: State, a: Analysis): string {
   const from = Math.max(0, Math.min(n - 7, sel - 3));
   let html = '';
   for (let i = from; i < Math.min(n, from + 7); i++) {
-    const d = m.dates[i], x = s.days[d], past = i < m.todayIdx && !x?.flow && /per|pred/.test(m.kinds[i]), k = past ? 'none' as typeof m.kinds[number] : m.kinds[i];
+    const d = m.dates[i], x = s.days[d], past = i < m.todayIdx && !x?.flow && /per|pred|bleed/.test(m.kinds[i]), k = past ? 'none' as typeof m.kinds[number] : m.kinds[i];
     const noted = !!x && !!(x.flow || x.sym?.length || x.mood?.length || x.note || x.pain);
     html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc([fmtLong(d), kindLabel(k), noted ? t('Jour noté') : ''].filter(Boolean).join(', '))}">
       <small>${esc(i === m.todayIdx ? t('Auj.') : fmtWd(d))}</small><b>${Number(d.slice(8))}</b><i class="wk" style="background:${DOT[k]}"></i>${noted ? '<em class="wn"></em>' : ''}</button>`;
@@ -169,7 +182,7 @@ function panelHtml(s: State, a: Analysis, m: Model, i: number) {
     <p class="small" style="margin:0">${esc(KIND_TEXT()[k])}</p>` : ''}${prov}
     ${done.length ? `<p class="plab">${t('Noté ce jour-là')}</p>${chips(done)}` : ''}
     ${us.length ? `<p class="plab">${t('Souvent à ce moment de ton cycle')}</p>${chips(us)}` : ''}
-    ${k !== 'none' && s.profile.mode !== 'hormone' && s.profile.mode !== 'perimenopause' ? hormoneCard(a, m, i) : ''}
+    ${k !== 'none' && k !== 'bleed' && s.profile.mode !== 'hormone' && s.profile.mode !== 'perimenopause' ? hormoneCard(a, m, i) : ''}
     ${d <= T ? `<button class="link" style="margin-top:10px" data-a="open" data-sheet="day" data-date="${d}">${d === T ? t('Noter aujourd\'hui') : t('Compléter ce jour')}</button>` : ''}
   </section>`;
 }
@@ -184,7 +197,22 @@ export function daySlot(s: State, a: Analysis): string {
 
 /* ---------- Gestes : toucher ou glisser sur l'anneau, flèches, clavier ---------- */
 let drag: { m: Model; i: number } | null = null;
-const todayDisc = (i: number) => `<span class="k">${t('Jour')}</span><span class="n">${i + 1}</span><span class="k">${t('de ton cycle')}</span>`;
+/** Le moment écrit en grand au centre : seulement s'il est solide. Première estimation, prévision large, premières années, retour de couches, retard : le jour seul. */
+function centerKind(k: Kind): Kind {
+  const s = S.state, a = S.a;
+  if (s.settings.discreet) return 'none';
+  if (a.inPeriod) return k;
+  if (a.late > 0 || a.lost || !a.used.length || settling(s, a) || !phaseKnown(s, a)) return 'none';
+  return k === 'ovulation' && !a.fertile ? 'none' : k;
+}
+/** Aujourd'hui, au centre : le jour, et le moment du cycle quand Nacre peut l'estimer. Toucher ouvre le détail. En mode discret, le jour seul. */
+function todayDisc(m: Model, i: number) {
+  const k = centerKind(m.kinds[i]), est = k === 'fertile' ? t('Fertile (estimé)') : k === 'ovulation' ? t('Ovulation (estimée)') : k === 'follicular' || k === 'luteal' ? KIND_NAME()[k] : SHORT()[k];
+  return `<button class="dopen" data-a="ring-open" aria-label="${esc(`${t('Aujourd\'hui')}, ${t('jour {n} du cycle', { n: i + 1 })}${k !== 'none' ? ', ' + kindLabel(k) : ''}. ${t('Voir ce jour')}`)}"><span class="k">${t('Jour')}</span><span class="n">${i + 1}</span>${k !== 'none' ? `<span class="k kl2"><i class="kdot" style="background:${DOT[k]}"></i>${esc(est)}</span>` : `<span class="k">${t('de ton cycle')}</span>`}</button>`;
+}
+const sheetIdx = (sh: any, m: Model) => { const i = sh.d ? m.dates.indexOf(sh.d) : -1; return i >= 0 ? i : m.todayIdx; };
+on('ring-open', () => openSheet({ type: 'cycleday', d: '' }));
+sheetView('cycleday', (sh) => { const m = model(S.state, S.a); return m ? `<h2>${t('Ce jour de ton cycle')}</h2>${panelHtml(S.state, S.a, m, sheetIdx(sh, m)).replace('card glass daypanel', 'daypanel')}` : `<h2>${t('Aujourd\'hui')}</h2>`; });
 function idxAt(svg: SVGSVGElement, ev: PointerEvent, n: number) {
   const r = svg.getBoundingClientRect();
   const x = ev.clientX - (r.left + r.width / 2), y = ev.clientY - (r.top + r.height / 2);
@@ -198,7 +226,7 @@ function live(m: Model, i: number) {
   if (!svg || !disc) return;
   const g = svg.querySelector('#rsel');
   if (g) g.innerHTML = selMark(m, i);
-  disc.innerHTML = i === m.todayIdx ? todayDisc(i) : discSel(m, i);
+  disc.innerHTML = i === m.todayIdx ? todayDisc(m, i) : discSel(m, i);
   if (panel) panel.innerHTML = i === m.todayIdx ? '' : panelHtml(S.state, S.a, m, i);
   svg.setAttribute('aria-valuenow', String(i + 1));
   svg.setAttribute('aria-valuetext', dayText(m, i));
@@ -245,6 +273,9 @@ document.addEventListener('keydown', (ev) => {
 function step(dir: number) {
   const m = model(S.state, S.a);
   if (!m) return;
+  // Dans la fiche : elle seule change de jour, l'accueil reste sur aujourd'hui.
+  const sh = S.sheets[S.sheets.length - 1] as any;
+  if (sh?.type === 'cycleday') { sh.d = m.dates[Math.max(0, Math.min(m.dates.length - 1, sheetIdx(sh, m) + dir))]; render(); return; }
   const i = Math.max(0, Math.min(m.dates.length - 1, selIndex(m) + dir));
   S.ringSel = i === m.todayIdx ? '' : m.dates[i];
   render();

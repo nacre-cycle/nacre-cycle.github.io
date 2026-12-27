@@ -1,5 +1,5 @@
 // « Pour toi aujourd'hui » (0.99) : quatre cartes courtes par jour, selon le moment du cycle ou la situation. Tout est sur l'appareil.
-import { cover, tint, type Fam } from './covers.ts';
+import { coversOf, tint, type Fam } from './covers.ts';
 import { pearl, pearlBtn } from './glyphs.ts';
 import { moodLabel } from './labels.ts';
 import { moodList } from './entry.ts';
@@ -35,6 +35,7 @@ export function moment(s: State, a: Analysis): string {
 export interface Story { k: 'body' | 'tip' | 'fact' | 'ask'; t: string; b: string; art: string }
 const kinds = () => ({ body: t('Ton corps'), tip: t('À essayer'), fact: t('Le savais-tu ?'), ask: t('Et toi ?') });
 const FAMK: Record<Story['k'], Fam> = { body: 'pain', tip: 'daily', fact: 'cycle', ask: 'hard' };
+const covs = (xs: Story[]) => coversOf(xs.map((x) => ({ f: x.art ? famKey(x.art) : FAMK[x.k], art: x.art })));
 /** Les cartes du jour : les mêmes toute la journée, différentes le lendemain. */
 export function stories(s: State, a: Analysis): Story[] {
   const c = content()?.daily, m = moment(s, a);
@@ -75,16 +76,16 @@ const seen = () => S.state.settings.storySeen === today();
 export function storiesStrip(s: State, a: Analysis, home = false): string {
   const xs = stories(s, a);
   if (!xs.length || (home && seen())) return ''; // sur l'accueil jusqu'à la première lecture du jour ; ensuite, dans Explorer
-  const lab = kinds();
+  const lab = kinds(), cv = covs(xs);
   return `<section class="strs" aria-label="${t('Pour toi aujourd\'hui')}"><p class="section-title" role="heading" aria-level="2">${t('Pour toi aujourd\'hui')}</p><div class="strs-r${seen() ? ' seen' : ''}">${xs.map((x, i) =>
-    `<button class="str glass s-${x.k}" data-a="open" data-sheet="story" data-i="${i}"><span class="cv str-c" style="${tint(FAMK[x.k])}">${x.k === 'ask' ? ['happy', 'calm', 'sad'].map((m) => pearl(m, 30)).join('') : cover(x.art ? famKey(x.art) : FAMK[x.k])}</span><small>${lab[x.k]}</small><b>${typo(esc(x.t))}</b></button>`).join('')}</div></section>`;
+    `<button class="str glass s-${x.k}" data-a="open" data-sheet="story" data-i="${i}"><span class="cv str-c" style="${tint(FAMK[x.k])}">${x.k === 'ask' ? ['happy', 'calm', 'sad'].map((m) => pearl(m, 30)).join('') : cv[i]}</span><small>${lab[x.k]}</small><b>${typo(esc(x.t))}</b></button>`).join('')}</div></section>`;
 }
 sheetView('story', (sh) => {
   const xs = stories(S.state, S.a), i = Math.min(xs.length - 1, Math.max(0, Number(sh.i) || 0)), x = xs[i];
   if (!x) return `<h2>${t('Pour toi aujourd\'hui')}</h2><p class="muted">${t('Rien à lire pour l\'instant.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const title = x.art && articleTitle(x.art), last = i === xs.length - 1;
   return `<div class="stv s-${x.k}"><div class="stv-p" role="img" aria-label="${t('Carte {a} sur {b}', { a: i + 1, b: xs.length })}">${xs.map((_, j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</div>
-    ${x.k === 'ask' ? '' : `<div class="cv cv-a" style="${tint(FAMK[x.k])}">${cover(x.art ? famKey(x.art) : FAMK[x.k])}</div>`}
+    ${x.k === 'ask' ? '' : `<div class="cv cv-a" style="${tint(FAMK[x.k])}">${covs(xs)[i]}</div>`}
     <p class="eyebrow">${kinds()[x.k]}</p><h2>${typo(esc(x.t))}</h2><p class="stv-b">${mdLine(x.b)}</p>
     ${title ? `<button class="chip" data-a="art-open" data-page="${x.art}">${icon('book', 18)} ${esc(title)}</button>` : ''}
     ${x.k === 'ask' ? `<div class="pgrid" style="margin:6px 0 14px">${moodList().slice(0, 8).map((k) => pearlBtn('q-toggle', k, esc(moodLabel(k)), !!S.state.days[today()]?.mood?.includes(k), 'data-f="mood"')).join('')}</div><button class="btn" data-a="str-log">${t('Noter ma journée')}</button>` : ''}</div>

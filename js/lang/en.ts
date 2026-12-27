@@ -4255,5 +4255,12 @@ const d: Record<string, string> = {
   "L'accueil va à l'essentiel : le cercle, une ligne de prévision, la saisie, et une seule chose à savoir à la fois. Les alertes santé restent en premier.": "Home gets to the point: the circle, one prediction line, logging, and one thing to know at a time. Health alerts still come first.",
   "Humeurs et symptômes ont de nouveaux boutons en relief, et chaque outil son objet.": "Moods and symptoms have new sculpted buttons, and each tool its own object.",
   "Noter un jour : une rubrique à la fois. Calendrier, Suivi et Explorer se partagent en trois parties courtes.": "Logging a day: one section at a time. Calendar, Tracking and Explore are each split into three short parts.",
+  "Fertile (estimé)": "Fertile (estimate)",
+  "Ovulation (estimée)": "Ovulation (estimate)",
+  "Ce jour de ton cycle": "This day of your cycle",
+  "Les tailles suivent ton écran : plus de place pour l'essentiel sur un petit téléphone.": "Sizes now follow your screen: more room for what matters on a small phone.",
+  "Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.": "The circle shows each day, where you are in your cycle and the next period. Tap its centre to learn more.",
+  "Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».": "Close a sheet by pulling it down. The pearl now carries its name: “Me”.",
+  "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "New, more matte objects, and a picture for each topic to read.",
 };
 export default d;

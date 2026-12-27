@@ -4255,5 +4255,12 @@ const d: Record<string, string> = {
   "L'accueil va à l'essentiel : le cercle, une ligne de prévision, la saisie, et une seule chose à savoir à la fois. Les alertes santé restent en premier.": "O início vai ao essencial: o círculo, uma linha de previsão, as anotações e uma coisa para saber por vez. Os alertas de saúde continuam em primeiro.",
   "Humeurs et symptômes ont de nouveaux boutons en relief, et chaque outil son objet.": "Humores e sintomas têm novos botões em relevo, e cada ferramenta o seu objeto.",
   "Noter un jour : une rubrique à la fois. Calendrier, Suivi et Explorer se partagent en trois parties courtes.": "Anotar um dia: uma seção por vez. Calendário, Histórico e Explorar se dividem em três partes curtas.",
+  "Fertile (estimé)": "Fértil (estimativa)",
+  "Ovulation (estimée)": "Ovulação (estimativa)",
+  "Ce jour de ton cycle": "Este dia do seu ciclo",
+  "Les tailles suivent ton écran : plus de place pour l'essentiel sur un petit téléphone.": "Os tamanhos acompanham a sua tela: mais espaço para o essencial em um celular pequeno.",
+  "Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.": "O círculo mostra cada dia, o momento do ciclo e a próxima menstruação. Toque no centro para saber mais.",
+  "Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».": "Uma ficha se fecha puxando para baixo. A pérola agora tem nome: “Eu”.",
+  "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "Novos objetos, mais foscos, e uma imagem para cada assunto de leitura.",
 };
 export default d;

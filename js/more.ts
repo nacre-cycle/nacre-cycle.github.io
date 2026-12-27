@@ -9,7 +9,8 @@ import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtShort, fmtNum, fmtDM, fmtDMs, getLang } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
-import { isTeen, type Analysis } from './cycles.ts';
+import { afterBirth, isTeen, type Analysis } from './cycles.ts';
+import { oddBleed } from './alerts.ts';
 import { yearStats } from './extras.ts';
 import { cycleDay, phaseKnown } from './when.ts';
 import { shownMood, type Day, type State, symsOf } from './model.ts';
@@ -93,7 +94,8 @@ export function phaseLine(s: State, a: Analysis): string {
   const p = phaseOf(a);
   if (!p || s.profile.mode === 'hormone') return ''; // sous testostérone, « les hormones sont au plus bas » serait faux
   // 0.70.21 : périménopause ou cycles très variables : l'ovulation n'est pas estimable, une phase hors règles serait inventée.
-  if (p !== 'period' && !phaseKnown(s, a)) return '';
+  if (p !== 'period' && (!phaseKnown(s, a) || afterBirth(s, a) || a.late > 0)) return '';
+  if (p === 'period' && oddBleed(s, a)) return ''; // un saignement après un an sans règles n'est pas « règles »
   const [title] = p === 'fertile' && isTeen(s, today())
     ? [t(a.fertileProvisional ? 'Fenêtre fertile provisoire' : 'Fenêtre fertile estimée'), t('Autour de l\'ovulation. Les pertes peuvent devenir plus filantes.')]
     : p === 'fertile' && a.fertileProvisional
