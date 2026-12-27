@@ -31,7 +31,8 @@ import { likely, nextText, signalLine, weekChances } from './chances.ts';
 import { fineBtn, quietCard } from './fineday.ts';
 import { newerRisk, testRisk, urgentRisk, negSaid } from './risk.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
-import { oddBleed, visibleAlerts, logAlerts } from './alerts.ts';
+import { visibleAlerts, logAlerts } from './alerts.ts';
+import { noNext } from './bleedword.ts';
 import * as store from './store.ts';
 import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
 import { contraReminders, habitsSoon, postpartumMood, postpartumOvulation, pregnancyTools, yearCard, holeLink } from './extras.ts';
@@ -149,7 +150,7 @@ function mainVisual() {
     // Pendant les règles : l'arc montre la durée habituelle (sinon, au jour 1, il ferait 1 jour, caché sous le repère).
     parts += arc(1, Math.max(curPer, a.inPeriod ? Math.max(a.periodDay!, a.periodLen) : 0) || a.periodLen, L, 'url(#gr)');
     // Les règles suivantes, en clair : le cercle se referme sur elles (estimation, comme la date écrite dessous), sans jamais couvrir la fenêtre fertile.
-    if (a.next && a.lastStart && !a.late && !a.lost && !oddBleed(S.state, a)) { const from = Math.max(diff(a.lastStart, a.next.from), a.fertile ? diff(a.lastStart, a.fertile.to) + 1 : 0, a.cycleDay) + 1; if (from <= L) parts += arc(from, L, L, 'var(--gr1)', 14, '', ' soon'); }
+    if (a.next && a.lastStart && !a.late && !a.lost && !noNext(S.state, a)) { const from = Math.max(diff(a.lastStart, a.next.from), a.fertile ? diff(a.lastStart, a.fertile.to) + 1 : 0, a.cycleDay) + 1; if (from <= L) parts += arc(from, L, L, 'var(--gr1)', 14, '', ' soon'); }
     if (a.fertile && a.lastStart) parts += arc(diff(a.lastStart, a.fertile.from) + 1, diff(a.lastStart, a.fertile.to) + 1, L, 'url(#gf)');
   }
   // Un point par jour, plus marqué pour les jours passés.
@@ -420,7 +421,7 @@ screen('today', () => {
   const line = lineOk(), cyc = a.kind === 'normal' && a.cycleDay !== null && a.cycleDay <= 90 && !a.ptest;
   // Les couleurs du cercle sont dites par la ligne de prévision ; sans elle, par la légende.
   const order = homeOrder(s).filter((k) => !s.settings.homeOff?.includes(k)), first = order[0] === 'next';
-  const legend = cyc && !(line && first) ? `<div class="legend glass"><span><i class="dot rose"></i>${a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles attendues : {d}', { d: nbs(a.next.from, a.next.to) }) : a.inPeriod && !a.lost && a.next && a.next.from > T ? t('Prochaines règles : {d}', { d: nbs(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: nbs(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>` : '', strip = cyc ? weekStrip(s, a) + daySlot(s, a) : '';
+  const legend = cyc && !(line && first) ? `<div class="legend glass"><span><i class="dot rose"></i>${noNext(s, a) || (a.inPeriod && s.profile.mode === 'hormone') ? t('Saignement') : a.next && !a.inPeriod && !a.lost && !a.late ? t('Règles attendues : {d}', { d: nbs(a.next.from, a.next.to) }) : a.inPeriod && !a.lost && a.next && a.next.from > T ? t('Prochaines règles : {d}', { d: nbs(a.next.from, a.next.to) }) : t('Règles')}</span>${a.fertile ? `<span><i class="dot lilac"></i>${a.fertileProvisional ? t('Fenêtre fertile provisoire') : a.fertile.to < T ? t('Fenêtre fertile estimée') : t('Fertile (estimé) : {d}', { d: nbs(a.fertile.from, a.fertile.to) })}</span>` : ''}</div>` : '', strip = cyc ? weekStrip(s, a) + daySlot(s, a) : '';
   let mainBtn = '';
   const pop = popOnly(s, a), bare = pop || a.kind === 'suppressed' || s.profile.mode === 'hormone'; // contraception sans cycle : un saignement, pas des règles
   if (a.kind !== 'pregnancy') {

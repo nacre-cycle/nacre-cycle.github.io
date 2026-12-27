@@ -4262,5 +4262,6 @@ const d: Record<string, string> = {
   "Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.": "O círculo mostra cada dia, o momento do ciclo e a próxima menstruação. Toque no centro para saber mais.",
   "Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».": "Uma ficha se fecha puxando para baixo. A pérola agora tem nome: “Eu”.",
   "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "Novos objetos, mais foscos, e uma imagem para cada assunto de leitura.",
+  "Le calendrier dit la même chose que l'accueil : « ovulation » seulement quand l'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.": "O calendário diz o mesmo que o início: “ovulação” só quando a estimativa é bem precisa, e “sangramento” quando não é menstruação.",
 };
 export default d;

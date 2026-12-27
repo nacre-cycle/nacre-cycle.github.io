@@ -299,6 +299,6 @@ const ODD = new WeakMap<Analysis, boolean>(); // une analyse neuve à chaque cha
 export const oddBleed = (s: State, a: Analysis) => {
   if (!a.lastStart) return false;
   let r = ODD.get(a);
-  if (r === undefined) { r = computeAlerts(s, a).some((x) => (x.id === 'A10' || x.id === 'A17') && (x.key || '') >= a.lastStart!); ODD.set(a, r); }
-  return r || (a.inPeriod && visibleAlerts(s, a).some((x) => x.id === 'A10' || x.id === 'A17'));
+  if (r === undefined) { r = computeAlerts(s, a).some((x) => (x.id === 'A10' || x.id === 'A17') && (x.key || '') >= a.lastStart!) || (a.inPeriod && visibleAlerts(s, a).some((x) => x.id === 'A10' || x.id === 'A17')); ODD.set(a, r); }
+  return r;
 };

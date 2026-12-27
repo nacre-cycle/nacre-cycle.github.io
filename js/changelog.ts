@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.158.1', [
+    t('Le calendrier dit la même chose que l\'accueil : « ovulation » seulement quand l\'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.'),
+  ]],
   ['0.158', [
     t('Les tailles suivent ton écran : plus de place pour l\'essentiel sur un petit téléphone.'),
     t('Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.'),

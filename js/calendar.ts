@@ -1,17 +1,18 @@
 // Calendrier mensuel et historique des cycles avec statistiques (cahier des charges §5).
 import { cut } from './coupe.ts';
-import { afterWomb, noWomb } from './womb.ts';
+import { noWomb } from './womb.ts';
 import { readOut, tell } from './live.ts';
 import { scoreLine } from './flow.ts';
 import { isPlus, plusBadge } from './plus.ts';
 import { yearView } from './year.ts';
 import { S, on, onLock, commit, render, openSheet } from './app.ts';
 import { addDays, diff, esc, parse, today } from './core.ts';
-import { inLoss, stats, maxFlow, maxPain, isTeen } from './cycles.ts';
-import { beforeOnly, bleedDays, bleeds, byMonth, natural, noCyc, noCycSince } from './bleeds.ts';
+import { stats, maxFlow, maxPain, isTeen } from './cycles.ts';
+import { beforeOnly, bleedDays, bleeds, byMonth, natural, noCyc } from './bleeds.ts';
 import { habitsCard, painTrend, recapYear } from './extras.ts';
 import { midLine, midUndo } from './ring.ts';
-import { dueOf, hormoSince, packDayOf, bleedChance, cycleDay } from './when.ts';
+import { dueOf, hormoSince, packDayOf, bleedChance, cycleDay, ovuTight } from './when.ts';
+import { bleedKey, noForecast, noNext, notPeriod, ongoing } from './bleedword.ts';
 import { nextText, odds } from './chances.ts';
 import { icon } from './icons.ts';
 import { consultFlags } from './insights.ts';
@@ -48,10 +49,10 @@ function dayClasses(d: string) {
   const c: string[] = [];
   if (day?.flow && day.flow !== 'spotting') c.push('bleed');
   else if (day?.flow === 'spotting') c.push('spot');
-  else if (d >= T && (a.kind === 'pack' ? inWin(d, a.next) : bleedChance(a, d) >= 0.2 || (a.kind === 'normal' && !!a.next && inWin(d, a.next) && diff(a.next.from, a.next.to) <= 14))) c.push('pred');
-  if (!c.includes('bleed') && a.kind === 'normal') {
+  else if (d >= T && !noForecast(S.state, S.a, d) && (a.kind === 'pack' ? inWin(d, a.next) : bleedChance(a, d) >= 0.2 || (a.kind === 'normal' && !!a.next && inWin(d, a.next) && diff(a.next.from, a.next.to) <= 14))) c.push('pred');
+  if (!c.includes('bleed') && a.kind === 'normal' && !noNext(s, a)) {
     if (inWin(d, a.fertile)) c.push('fert');
-    if (inWin(d, a.ovulation)) c.push('ovu');
+    if (inWin(d, a.ovulation) && ovuTight(a)) c.push('ovu');
   }
   const rest = day ? { ...day, flow: undefined } : undefined;
   if (rest && !isEmptyDay(rest)) c.push('entry');
@@ -77,13 +78,13 @@ screen('calendar', () => {
     if (i >= 35 && d.slice(0, 7) !== m) break;
     const out = d.slice(0, 7) !== m;
     // Ce que les couleurs disent, aussi pour le lecteur d'écran.
-    const p = out || S.calEdit || layer ? 0 : bleedChance(S.a, d);
+    const p = out || S.calEdit || layer || noForecast(S.state, S.a, d) ? 0 : bleedChance(S.a, d);
     const on = !!layer && !out && layerHas(d, layer);
     const pk = on ? layerPearl(d, layer) : '';
     const cls = out || S.calEdit ? '' : layer ? `${S.state.days[d]?.flow && S.state.days[d].flow !== 'spotting' ? 'bleed dim ' : ''}${on ? (pk ? 'per ' : layer === 'pain' && (S.state.days[d].pain || 0) >= 3 ? 'lay full ' : 'lay ') : ''}${d === T ? 'today ' : ''}${d > T ? 'future' : ''}` : dayClasses(d);
     const has = (k: string) => (' ' + cls + ' ').includes(' ' + k + ' ');
     const label = esc([d === T ? t('Aujourd\'hui') + ', ' + fmtLong(d) : fmtLong(d),
-      has('bleed') ? t('Règles') : has('spot') ? t('Traces de sang') : has('pred') ? t('Règles prévues') : '',
+      has('bleed') ? (notPeriod(S.state, S.a, d) ? t('Saignement') : t('Règles')) : has('spot') ? t('Traces de sang') : !out && !layer && !S.calEdit && ongoing(S.state, S.a, d) ? (notPeriod(S.state, S.a, d) ? t('Saignement') : t('Règles')) : has('pred') ? (d === T ? t('Règles possibles') : t('Règles prévues')) : '',
       has('ovu') ? t('Ovulation estimée') : has('fert') ? t('Fenêtre fertile estimée') : '',
       on ? (layer === 'moods' ? shownMood(S.state.days[d].mood).map(moodLabel).join(', ') : layer === 'pain' ? `${t('Douleur')}, ${painLabel(S.state.days[d].pain || 0)}` : layers.find(([k]) => k === layer)![1]) : has('entry') ? t('Jour noté') : '', has('mom') ? plansOn(d).join(', ') : ''].filter(Boolean).join(', '));
     cells += out
@@ -93,10 +94,10 @@ screen('calendar', () => {
         : `<button class="cd ${cls}${d === sel ? ' sel' : ''}" data-a="cal-sel" data-date="${d}" data-key="${d}" aria-pressed="${d === sel}" aria-label="${label}"${p >= 0.08 && !cls.includes('bleed') ? ` style="--p:${Math.round(p * 62)}%"` : ''}>${pk}${has('mom') ? '<i class="mo" aria-hidden="true"></i>' : ''}${Number(d.slice(8))}</button>`;
   }
   const a = S.a;
-  const info: string[] = [];
-  if (a.next && a.kind === 'normal' && !(a.late > 0 && S.state.profile.mode === 'hormone')) info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Début des prochaines règles')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  const info: string[] = [], odd = noNext(S.state, a);
+  if (a.next && a.kind === 'normal' && !odd && !(a.late > 0 && S.state.profile.mode === 'hormone')) info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Début des prochaines règles')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   if (a.next && a.kind === 'pack') info.push(`<div class="row"><span class="sw pred"></span><span class="grow">${t('Saignement de pause attendu')}${colon()} ${nextText(a).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
-  if (a.fertile) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')}${colon()} ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
+  if (a.fertile && !odd) info.push(`<div class="row"><span class="sw fert"></span><span class="grow">${t('Fenêtre fertile estimée')}${colon()} ${fmtRange(a.fertile.from, a.fertile.to).replace(/^./, (c) => c.toLowerCase())}</span></div>`);
   const prev = addDays(first, -1).slice(0, 7);
   const next = addDays(first, 32).slice(0, 7);
   const seg = parts('calView', [['month', t('Mois')], ['year', t('Année')], ['next', t('À venir')]], t('Calendrier'));
@@ -111,9 +112,9 @@ screen('calendar', () => {
     ${S.calEdit || layers.length < 2 ? '' : `<div class="chips scrollx cal-lay" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-lay" data-v="" aria-pressed="${!layer}">${t('Tout')}</button>${layers.map(([k, l]) => `<button class="chip sm" data-a="cal-lay" data-v="${esc(k)}" aria-pressed="${k === layer}">${k[1] === ':' ? pearl(k.slice(2), 22) : k === 'moods' ? pearl('happy', 22) : ''}${esc(l)}</button>`).join('')}</div>`}
     ${!S.calEdit && layer === 'moods' ? moodCount(m) : ''}
     ${S.calEdit ? '' : dayPeek(sel)}
-    ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${noWomb(S.state.profile) ? t('Modifier mes saignements') : t('Modifier mes règles')}</button>`}
+    ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${bleedKey(S.state, a) ? t('Modifier mes saignements') : t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
-      <span><i class="sw bleed"></i>${noCyc(S.state, a) || a.kind === 'postpartum' || noWomb(S.state.profile) ? t('Saignement noté') : t('Règles notées')}</span>${a.kind === 'pregnancy' || noWomb(S.state.profile) ? '' : `<span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>`}
+      <span><i class="sw bleed"></i>${bleedKey(S.state, a) ? t('Saignement noté') : t('Règles notées')}</span>${a.kind === 'pregnancy' || noWomb(S.state.profile) ? '' : `<span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>`}
       <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
       ${S.state.settings.fertile && a.kind !== 'pregnancy' && !noWomb(S.state.profile) ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
@@ -122,7 +123,7 @@ screen('calendar', () => {
 /** « À venir » : ce qui est estimé, ce qui est prévu, ce qui se partage. */
 function comingUp(info: string[]): string {
   const li = (sheet: string, ic: string, title: string, sub: string, extra = '') => `<button class="li" data-a="open" data-sheet="${sheet}" ${extra}>${objOr(sheet, ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${icon('chev', 18, 'chev')}</button>`;
-  const next = !!S.a.next, mine = comingRem();
+  const next = !!S.a.next && !noNext(S.state, S.a), mine = comingRem();
   return `${info.length ? `<section class="card glass comeup">${info.join('')}<button class="link" data-a="open" data-sheet="previsions">${t('Voir le détail')} ${icon('chev', 16)}</button></section>` : `<section class="card glass"><h3>${t('Pas de prévision pour l\'instant')}</h3><p class="muted" style="margin:0">${t('Tes rendez-vous et tes rappels restent ici.')}</p></section>`}
   <p class="section-title" role="heading" aria-level="2">${t('Prévu')}</p><section class="list glass">${mine.map(({ r, d }) => li('myrem', 'bell', esc(r.label), esc(fmtLong(d)))).join('')}${li('myrem', 'bell', t('Prévoir un rendez-vous ou un rappel'), '', `data-date="${today()}"`)}
     ${next ? li('moments', 'spark', t('Un événement prévu ?') + (isPlus() ? '' : ' ' + plusBadge()), t('Vacances, examen : tes règles tomberont-elles dessus ?')) : isPlus() && S.state.settings.moments?.some((m) => m.to >= today()) ? li('moments', 'spark', t('Mes moments'), '') : ''}</section>
@@ -187,7 +188,8 @@ function dayPeek(d: string): string {
   const cls = dayClasses(d);
   const cd = a.kind === 'normal' || a.kind === 'pack' ? cycleDayOf(d) : null;
   const status: string[] = [];
-  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : inLoss(s, a, d) || afterWomb(s.profile, d) || (noCyc(s, a) && d >= noCycSince(s.profile)) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  if (day.flow) status.push(`<span class="pk rose">${day.flow === 'spotting' ? t('Traces de sang') : notPeriod(S.state, S.a, d) ? t('Saignement · {f}', { f: flowLabel(day.flow).toLowerCase() }) : t('Règles · {f}', { f: flowLabel(day.flow).toLowerCase() })}</span>`);
+  else if (ongoing(S.state, S.a, d)) status.push(`<span class="pk rose ghost">${notPeriod(S.state, S.a, d) ? t('Saignement') : t('Règles')}</span>`);
   else if (/\bpred\b/.test(cls)) status.push(`<span class="pk rose ghost">${t('Règles possibles')}${a.kind === 'normal' ? ` · ${odds(bleedChance(a, d))}` : ''}</span>`);
   if (/\bovu\b/.test(cls)) status.push(`<span class="pk lilac">${t('Ovulation estimée')}</span>`);
   else if (/\bfert\b/.test(cls)) status.push(`<span class="pk lilac ghost">${t('Fenêtre fertile estimée')}</span>`);

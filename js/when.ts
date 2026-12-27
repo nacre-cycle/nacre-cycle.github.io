@@ -15,6 +15,9 @@ export const dueOf = (p: { dueBy?: string }, ref: string): string => p.dueBy || 
 const tooSoon = (s: State, a: Analysis) => !!s.profile.birthYear && Number(a.today.slice(0, 4)) - s.profile.birthYear < 18 && (a.cycles.filter((c) => !c.flagged && !c.excluded && !c.horm && c.length <= 45).length < 4 || (a.cycleDay ?? 0) > a.len); // passé la durée habituelle, « phase lutéale » n'est plus qu'une supposition
 export const phaseKnown = (s: State, a: Analysis) => !a.ptest && !ovuClash(s, a) && (!!a.ovuConfirmed || !(tooSoon(s, a) || s.profile.mode === 'perimenopause' || s.profile.mode === 'hormone' || a.wide || a.late >= 5));
 
+/** « Ovulation estimée » ne s'écrit que si l'estimation est assez serrée ; sinon « fenêtre fertile ». La même règle pour le cercle et le calendrier (0.158.1). */
+export const ovuTight = (a: Analysis) => !!a.ovuConfirmed || (!!a.ovulation && !a.fertileProvisional && a.used.length > 0 && diff(a.ovulation.from, a.ovulation.to) <= 6);
+
 /** Fenêtres des 12 prochaines règles : l'incertitude s'accumule d'un cycle à l'autre (0.71). */
 export function forecast(a: Analysis, n = 12) {
   if (!a.center || a.kind !== 'normal') return [];

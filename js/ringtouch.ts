@@ -5,7 +5,7 @@ import { oddBleed } from './alerts.ts';
 import { estPhase } from './more.ts';
 import { S, on, openSheet, render, sheetView } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
-import { phaseKnown } from './when.ts';
+import { ovuTight, phaseKnown } from './when.ts';
 import { icon } from './icons.ts';
 import { t, tn, fmtLong, fmtDMs, fmtWd } from './i18n.ts';
 import { flowLabel, moodLabel, painLabel, symLabel } from './labels.ts';
@@ -20,9 +20,9 @@ type Kind = 'period' | 'bleed' | 'predicted' | 'follicular' | 'fertile' | 'ovula
  * « Ovulation » et les phases ne s'écrivent que si l'estimation est assez serrée (0.158). */
 function dayKind(s: State, a: Analysis, d: string, odd: boolean): Kind {
   const k = rawKind(s, a, d);
-  if (odd || s.profile.mode === 'hormone') { if (k === 'period') return 'bleed'; if (odd || (k === 'predicted' && a.inPeriod && !(a.next && d >= a.next.from))) return 'none'; }
+  if (odd || s.profile.mode === 'hormone') { if (k === 'period') return 'bleed'; if (odd || (k === 'predicted' && a.late > 0) || (k === 'predicted' && a.inPeriod && !(a.next && d >= a.next.from))) return 'none'; }
   if (a.ovuConfirmed) return k;
-  if (k === 'ovulation' && (a.fertileProvisional || !a.used.length || diff(a.ovulation!.from, a.ovulation!.to) > 6)) return a.fertile && d >= a.fertile.from && d <= a.fertile.to ? 'fertile' : 'none';
+  if (k === 'ovulation' && !ovuTight(a)) return a.fertile && d >= a.fertile.from && d <= a.fertile.to ? 'fertile' : 'none';
   return (k === 'follicular' || k === 'luteal') && (!a.used.length || settling(s, a)) ? 'none' : k;
 }
 function rawKind(s: State, a: Analysis, d: string): Kind {

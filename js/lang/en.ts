@@ -4262,5 +4262,6 @@ const d: Record<string, string> = {
   "Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.": "The circle shows each day, where you are in your cycle and the next period. Tap its centre to learn more.",
   "Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».": "Close a sheet by pulling it down. The pearl now carries its name: “Me”.",
   "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "New, more matte objects, and a picture for each topic to read.",
+  "Le calendrier dit la même chose que l'accueil : « ovulation » seulement quand l'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.": "The calendar now says the same as the home screen: “ovulation” only when the estimate is narrow enough, and “bleeding” when it is not a period.",
 };
 export default d;

@@ -4262,5 +4262,6 @@ const d: Record<string, string> = {
   "Le cercle montre chaque jour, le moment du cycle et les règles suivantes. Touche son centre pour en savoir plus.": "Il cerchio mostra ogni giorno, il momento del ciclo e le prossime mestruazioni. Tocca il centro per saperne di più.",
   "Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».": "Una scheda si chiude tirandola verso il basso. La perla ora ha il suo nome: «Io».",
   "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "Nuovi oggetti, più opachi, e un'immagine per ogni argomento da leggere.",
+  "Le calendrier dit la même chose que l'accueil : « ovulation » seulement quand l'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.": "Il calendario dice la stessa cosa della schermata iniziale: «ovulazione» solo quando la stima è abbastanza precisa, e «sanguinamento» quando non sono mestruazioni.",
 };
 export default d;
