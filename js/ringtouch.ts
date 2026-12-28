@@ -197,7 +197,7 @@ export function daySlot(s: State, a: Analysis): string {
 
 /* ---------- Gestes : toucher ou glisser sur l'anneau, flèches, clavier ---------- */
 let drag: { m: Model; i: number } | null = null;
-/** Le moment écrit en grand au centre : seulement s'il est solide. Première estimation, prévision large, premières années, retour de couches, retard : le jour seul. */
+/** Le moment dit au lecteur d'écran, au centre : seulement s'il est solide. Première estimation, prévision large, premières années, retour de couches, retard : le jour seul. */
 function centerKind(k: Kind): Kind {
   const s = S.state, a = S.a;
   if (s.settings.discreet) return 'none';
@@ -205,10 +205,10 @@ function centerKind(k: Kind): Kind {
   if (a.late > 0 || a.lost || !a.used.length || settling(s, a) || !phaseKnown(s, a)) return 'none';
   return k === 'ovulation' && !a.fertile ? 'none' : k;
 }
-/** Aujourd'hui, au centre : le jour, et le moment du cycle quand Nacre peut l'estimer. Toucher ouvre le détail. En mode discret, le jour seul. */
+/** Aujourd'hui, au centre : le jour seul, comme avant la 0.158 (choix de l'utilisateur). Toucher ouvre le détail. */
 function todayDisc(m: Model, i: number) {
-  const k = centerKind(m.kinds[i]), est = k === 'fertile' ? t('Fertile (estimé)') : k === 'ovulation' ? t('Ovulation (estimée)') : k === 'follicular' || k === 'luteal' ? KIND_NAME()[k] : SHORT()[k];
-  return `<button class="dopen" data-a="ring-open" aria-label="${esc(`${t('Aujourd\'hui')}, ${t('jour {n} du cycle', { n: i + 1 })}${k !== 'none' ? ', ' + kindLabel(k) : ''}. ${t('Voir ce jour')}`)}"><span class="k">${t('Jour')}</span><span class="n">${i + 1}</span>${k !== 'none' ? `<span class="k kl2"><i class="kdot" style="background:${DOT[k]}"></i>${esc(est)}</span>` : `<span class="k">${t('de ton cycle')}</span>`}</button>`;
+  const k = centerKind(m.kinds[i]);
+  return `<button class="dopen" data-a="ring-open" aria-label="${esc(`${t('Aujourd\'hui')}, ${t('jour {n} du cycle', { n: i + 1 })}${k !== 'none' ? ', ' + kindLabel(k) : ''}. ${t('Voir ce jour')}`)}"><span class="k">${t('Jour')}</span><span class="n">${i + 1}</span><span class="k">${t('de ton cycle')}</span></button>`;
 }
 const sheetIdx = (sh: any, m: Model) => { const i = sh.d ? m.dates.indexOf(sh.d) : -1; return i >= 0 ? i : m.todayIdx; };
 on('ring-open', () => openSheet({ type: 'cycleday', d: '' }));

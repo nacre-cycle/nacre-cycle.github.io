@@ -4263,5 +4263,6 @@ const d: Record<string, string> = {
   "Une fiche se ferme en la tirant vers le bas. La perle porte maintenant son nom : « Moi ».": "Ein Blatt schließt sich, wenn du es nach unten ziehst. Die Perle trägt jetzt ihren Namen: „Ich“.",
   "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "Neue, mattere Objekte und ein Bild für jedes Lesethema.",
   "Le calendrier dit la même chose que l'accueil : « ovulation » seulement quand l'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.": "Der Kalender sagt jetzt dasselbe wie die Startseite: „Eisprung“ nur, wenn die Schätzung eng genug ist, und „Blutung“, wenn es keine Periode ist.",
+  "Le cercle de l'accueil retrouve son dessin d'avant. Toucher son centre ouvre toujours le détail du jour.": "Der Kreis auf der Startseite sieht wieder aus wie vorher. Ein Tippen in die Mitte öffnet weiterhin die Details des Tages.",
 };
 export default d;

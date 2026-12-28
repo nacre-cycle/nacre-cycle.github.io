@@ -1391,13 +1391,9 @@ html:is([data-z="3"], [data-z="4"]) :is(.prv, .meme) { gap: 8px; padding: 12px; 
 .card h2 { font-size: calc(21.5 * var(--u)); }
 .tab { padding-block: calc(7 * var(--u)) calc(6 * var(--u)); }
 .parts { margin: 4px 0 calc(12 * var(--u)); }
-/* Le cercle prend la place qu'il y a, en largeur comme en hauteur ; tout son contenu suit. */
-.ringwrap { --d: clamp(196px, min(62vw, 33dvh), 272px); width: var(--d); height: var(--d); margin: 4px auto; }
-.disc { inset: 18.2%; } .disc .n { font-size: calc(var(--d) * .25); } .disc:has(.rback) .n { font-size: calc(var(--d) * .2); } .disc .n.md { font-size: calc(var(--d) * .19); } .disc .n.sm { font-size: calc(var(--d) * .104); } .disc .n.s2 { font-size: calc(var(--d) * .08); } .disc .n.xs { font-size: calc(var(--d) * .065); }
-.disc .k { max-width: calc(var(--d) * .54); font-size: clamp(11.5px, var(--d) * .051, 13.5px); }
-.dopen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; color: inherit; transition: transform .18s var(--ease); } .dopen .kline { font-weight: 600; margin-top: 2px; line-height: 1.2; } .dopen:active { transform: scale(.95); }
-.dt { fill: var(--ink3); opacity: .28; pointer-events: none; } .dt.p { opacity: .5; } .arc ~ .dt { fill: color-mix(in srgb, var(--ink) 70%, transparent); }
-.arc.soon { opacity: .5; } .halo { fill: none; stroke: var(--lilac); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+/* Le cercle : taille et look d'avant la 0.158 (demande de l'utilisateur) ; un peu réduit seulement sur un écran très bas. */
+@media (max-height: 620px) { html:is([data-z="0"], [data-z="1"], [data-z="2"], :not([data-z])) .ringwrap { zoom: .9; } }
+.dopen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; color: inherit; transition: transform .18s var(--ease); } .dopen:active { transform: scale(.95); }
 /* La perle : un vrai bouton, avec son nom. */
 .top .iconbtn.me { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; height: 46px; padding: 0 14px 0 8px; border-radius: 23px; background: linear-gradient(180deg, var(--g1), var(--g2)); border: 1px solid var(--gb); box-shadow: var(--gin), 0 6px 16px var(--osh); color: var(--ink); }
 .top .iconbtn.me .o3 { width: 30px; height: 30px; filter: none; } .me-l { font-size: 13.5px; font-weight: 650; } .me-dot { top: 0; right: 4px; }
@@ -1436,13 +1432,8 @@ html:is([data-z="3"], [data-z="4"]) .helps { grid-template-columns: minmax(0, 1f
 .cat button.pop .o3 { animation: hop .42s var(--spring); } @keyframes hop { 40% { transform: translateY(-5px) scale(1.14) rotate(5deg); } }
 .pbtn.pop[aria-pressed="true"] .ok { animation: tick .35s var(--spring) .06s backwards; } .wday.pop { animation: pop .3s var(--spring); }
 .pbtn.pop[aria-pressed="true"]::before { content: ''; position: absolute; left: 50%; top: 0; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; border: 2px solid var(--lilac); pointer-events: none; animation: burst .5s ease-out both; } @keyframes burst { from { transform: scale(.8); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
-/* Le cercle se dessine, puis le repère respire trois fois. */
-.tab-enter .ringwrap svg, .first-enter .ringwrap svg { animation: none; }
-:is(.tab-enter, .first-enter) .arc { animation: arcin .9s var(--ease) backwards; } @keyframes arcin { from { stroke-dasharray: 0 629; } } :is(.tab-enter, .first-enter) .arc.soon { animation: fade .6s ease .6s backwards; }
-:is(.tab-enter, .first-enter) .halo { animation: halo 1.7s ease-out .9s 3; } @keyframes halo { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
 .first-enter .me .o3 { animation: hop .7s var(--spring) .8s; }
-@media (prefers-reduced-motion: reduce) { .o3, .slid::before, .arc, .halo { animation: none !important; transition: none !important; } button:active > .o3 { transform: none; } }
-.dopen .kl2 { font-weight: 600; margin-top: 2px; line-height: 1.22; } .kl2 .kdot { display: inline-block; margin-right: 5px; vertical-align: .04em; }
+@media (prefers-reduced-motion: reduce) { .o3, .slid::before { animation: none !important; transition: none !important; } button:active > .o3 { transform: none; } }
 .helps button { letter-spacing: -.015em; } @media (max-width: 350px) { .helps { gap: 5px; margin-inline: -4px; } .helps button { font-size: 10.9px; padding-inline: 2px; letter-spacing: -.03em; } }
 .cv-h > .o3 { inset: 0 14px 0 auto; width: calc(104 * var(--u)); height: calc(104 * var(--u)); }
 /* Un mot qui tient entier passe à la ligne entier (la césure reste pour l'allemand et les grands textes). */

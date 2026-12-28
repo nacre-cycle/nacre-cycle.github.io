@@ -79,16 +79,16 @@ view('shell', () => {
 
 /* ---------- Anneau ---------- */
 const R = 100, CIRC = 2 * Math.PI * R;
-function arc(from: number, to: number, total: number, stroke: string, w = 14, dash = '', cls = '') {
+function arc(from: number, to: number, total: number, stroke: string, w = 14, dash = '') {
   const a = Math.max(0, from - 1) / total, b = Math.min(total, to) / total;
   if (b <= a) return '';
   const len = (b - a) * CIRC;
-  return `<circle class="arc${cls}" cx="125" cy="125" r="${R}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash || `${Math.max(1, len - 4)} ${CIRC}`}" stroke-dashoffset="${-a * CIRC - 2}" transform="rotate(-90 125 125)"/>`;
+  return `<circle cx="125" cy="125" r="${R}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${dash || `${Math.max(1, len - 4)} ${CIRC}`}" stroke-dashoffset="${-a * CIRC - 2}" transform="rotate(-90 125 125)"/>`;
 }
 function marker(pos: number, total: number) {
   const ang = (pos / total) * 2 * Math.PI - Math.PI / 2;
   const x = 125 + R * Math.cos(ang), y = 125 + R * Math.sin(ang);
-  return `<circle class="halo" cx="${x}" cy="${y}" r="13"/><circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
+  return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
 }
 function ring(inner: string, parts: string, touch: { attrs: string; mark: string } | null = null) {
   return `<div class="ringwrap"${touch ? ' id="ring"' : ''}>
@@ -149,12 +149,8 @@ function mainVisual() {
     const curPer = a.periods.length && a.periods[a.periods.length - 1].start === a.lastStart ? a.periods[a.periods.length - 1].len : a.periodLen;
     // Pendant les règles : l'arc montre la durée habituelle (sinon, au jour 1, il ferait 1 jour, caché sous le repère).
     parts += arc(1, Math.max(curPer, a.inPeriod ? Math.max(a.periodDay!, a.periodLen) : 0) || a.periodLen, L, 'url(#gr)');
-    // Les règles suivantes, en clair : le cercle se referme sur elles (estimation, comme la date écrite dessous), sans jamais couvrir la fenêtre fertile.
-    if (a.next && a.lastStart && !a.late && !a.lost && !noNext(S.state, a)) { const from = Math.max(diff(a.lastStart, a.next.from), a.fertile ? diff(a.lastStart, a.fertile.to) + 1 : 0, a.cycleDay) + 1; if (from <= L) parts += arc(from, L, L, 'var(--gr1)', 14, '', ' soon'); }
     if (a.fertile && a.lastStart) parts += arc(diff(a.lastStart, a.fertile.from) + 1, diff(a.lastStart, a.fertile.to) + 1, L, 'url(#gf)');
   }
-  // Un point par jour, plus marqué pour les jours passés.
-  for (let i = 0; i < L; i++) { const g = ((i + 0.5) / L) * 2 * Math.PI - Math.PI / 2; parts += `<circle class="dt${i < a.cycleDay ? ' p' : ''}" cx="${(125 + R * Math.cos(g)).toFixed(1)}" cy="${(125 + R * Math.sin(g)).toFixed(1)}" r="1.5"/>`; }
   parts += marker(Math.min(a.cycleDay, L) - 0.5, L);
   const touch = ringTouch(S.state, a);
   return ring(touch?.disc ?? `<span class="k">${t('Jour')}</span><span class="n">${a.cycleDay}</span><span class="k">${t('de ton cycle')}</span>`, parts, touch);

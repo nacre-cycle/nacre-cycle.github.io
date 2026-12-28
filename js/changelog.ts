@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.158.2', [
+    t('Le cercle de l\'accueil retrouve son dessin d\'avant. Toucher son centre ouvre toujours le détail du jour.'),
+  ]],
   ['0.158.1', [
     t('Le calendrier dit la même chose que l\'accueil : « ovulation » seulement quand l\'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.'),
   ]],
