@@ -32,6 +32,7 @@ import { fineBtn, quietCard } from './fineday.ts';
 import { newerRisk, testRisk, urgentRisk, negSaid } from './risk.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
+import { pearly } from './pearls.ts';
 import { noNext } from './bleedword.ts';
 import * as store from './store.ts';
 import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
@@ -91,7 +92,8 @@ function marker(pos: number, total: number) {
   return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
 }
 function ring(inner: string, parts: string, touch: { attrs: string; mark: string } | null = null) {
-  return `<div class="ringwrap"${touch ? ' id="ring"' : ''}>
+  const pearls = !!touch && pearly();
+  return `<div class="ringwrap${pearls ? ' pearls' : ''}"${touch ? ' id="ring"' : ''}>
   <svg viewBox="0 0 250 250" width="250" height="250" ${touch ? touch.attrs : 'aria-hidden="true"'}>
     <defs>
       <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gr1)"/><stop offset="1" style="stop-color:var(--gr2)"/></linearGradient>
@@ -101,7 +103,7 @@ function ring(inner: string, parts: string, touch: { attrs: string; mark: string
     <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>
     ${parts}${touch ? touch.mark : ''}
   </svg>
-  <div class="disc glass"${touch ? ' id="rdisc"' : ''}>${inner}</div>
+  ${pearls ? '<span class="phit"></span>' : ''}<div class="disc glass"${touch ? ' id="rdisc"' : ''}>${inner}</div>
 </div>`;
 }
 

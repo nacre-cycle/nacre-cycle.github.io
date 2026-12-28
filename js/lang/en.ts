@@ -4264,5 +4264,9 @@ const d: Record<string, string> = {
   "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "New, more matte objects, and a picture for each topic to read.",
   "Le calendrier dit la même chose que l'accueil : « ovulation » seulement quand l'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.": "The calendar now says the same as the home screen: “ovulation” only when the estimate is narrow enough, and “bleeding” when it is not a period.",
   "Le cercle de l'accueil retrouve son dessin d'avant. Toucher son centre ouvre toujours le détail du jour.": "The home circle is back to its earlier look. Tapping its centre still opens the details of the day.",
+  "Collier de perles en 3D": "3D pearl necklace",
+  "Sur l'accueil, à la place du cercle simple": "On the home screen, instead of the simple circle",
+  "Un collier de perles en 3D sur l'accueil : une perle par jour. Fais-le tourner avec le doigt, la perle de devant est le jour choisi.": "A 3D pearl necklace on the home screen: one pearl per day. Turn it with your finger; the pearl at the front is the chosen day.",
+  "Tu préfères l'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».": "Prefer the earlier circle? Me, then Display: “3D pearl necklace”.",
 };
 export default d;

@@ -132,6 +132,7 @@ export interface Settings {
   iosSnooze?: string; // « Tes notes peuvent s'effacer » : remis à plus tard ce jour-là
   lastExport?: number;
   exportSnooze?: number;
+  ring?: 'simple'; // accueil : le cercle simple à la place du collier de perles (0.159)
   ringHint?: boolean; // l'astuce « touche le cercle » a servi
   plus?: boolean; // Nacre+ activé (test, pas de paiement pour l'instant)
   palette?: 'perle' | 'lagon' | 'sauge' | 'aurore' | 'nuit'; // couleurs de l'app (Nacre+)
@@ -256,6 +257,7 @@ export function normalize(s: any): State {
   for (const k of ['read', 'health', 'saved', 'home', 'homeOff', 'noticeOff']) if (st[k] !== undefined && !Array.isArray(st[k])) delete st[k];
   for (const k of ['storySeen', 'seenLog', 'recapSeen', 'reviewSeen', 'riskSeen', 'missSeen', 'riskOpen', 'testSeen', 'gapSeen', 'dateOff', 'riskFrom', 'gestLate']) if (st[k] !== undefined && typeof st[k] !== 'string') delete st[k];
   for (const k of ['textSize', 'lastExport']) if (st[k] !== undefined && !(typeof st[k] === 'number' && isFinite(st[k]))) delete st[k];
+  if (st.ring !== undefined && st.ring !== 'simple') delete st.ring;
   for (const k of ['noDaily', 'notif', 'notifBg']) if (st[k] !== undefined && typeof st[k] !== 'boolean') delete st[k];
   if (st.ex !== undefined) { const e = st.ex; st.ex = {}; if (obj(e)) for (const k of ['pelvic', 'stretch']) if (Array.isArray(e[k])) st.ex[k] = e[k].filter(isIso); }
   if (st.sndVol !== undefined && !(typeof st.sndVol === 'number' && st.sndVol >= 0 && st.sndVol <= 100)) delete st.sndVol;

@@ -65,6 +65,22 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   at({}, [-14, -42, -70, -98, -126], {}, { fertile: true }); ok(/Ovulation estimée/.test(c()) && /Ovulation estimée/.test(three()[1]), 'cycles réguliers, J15 : ovulation estimée → ' + c());
   at({ mode: 'conception' }, [-20, -100, -125, -168, -198], {}, { fertile: true }); ok(!three().some((y) => /vulation \(?estimée/.test(y)), 'cycles de 25 à 80 jours : pas d\'ovulation affirmée → ' + c());
   at({}, undefined, {}, { fertile: true }); ok(PH.test(c()), 'cycles réguliers : le moment est écrit → ' + c()); }
+// ---------- 0.159 : le collier de perles en 3D, posé sur le cercle simple
+{ const P = await import('../js/pearls.ts'), { ringNow, ringCommit } = await import('../js/ringtouch.ts'), { normalize } = await import('../js/model.ts');
+  const has = () => /class="ringwrap pearls" id="ring"/.test(page());
+  at(); ok(!has(), 'sans 3D : le cercle simple');
+  P.setPearl(true);
+  at(); ok(has() && /role="slider"/.test(page()) && /data-a="ring-open"/.test(page()), 'avec la 3D : le collier, et le curseur reste pour le clavier et les lecteurs d\'écran');
+  at({}, undefined, {}, { ring: 'simple' }); ok(!has(), 'réglage : cercle simple');
+  at({}, undefined, {}, { textSize: 3 }); ok(!has(), 'très grand texte : cercle simple');
+  at({ mode: 'pregnancy', pregStart: '2026-02-01' }, []); ok(!has(), 'grossesse : pas de collier');
+  for (const [p, st] of [[{}, [-12, -40, -68, -96]], [{}, [-2, -30, -58, -86]], [{}, [-59, -114, -170]], [{ mode: 'perimenopause', birthYear: 1972 }, [-1, -421, -449, -477]], [{ mode: 'hormone' }, [-10, -40, -70]]]) {
+    at(p, st); const n = ringNow(); if (!n) continue;
+    for (let i = 0; i < n.kinds.length; i++) { ringCommit(i); const h = page(), w = h.slice(h.indexOf('id="week"')), k = (w.match(/class="wday (\w+) sel/) || [])[1]; ok(k === n.kinds[i] && ringNow().sel === i, `collier et bande : même couleur, J${i + 1} → ${k} / ${n.kinds[i]}`); }
+    S.ringSel = '';
+  }
+  ok(normalize({ ...S.state, settings: { ...S.state.settings, ring: 'simple' } }).settings.ring === 'simple' && normalize({ ...S.state, settings: { ...S.state.settings, ring: 7 } }).settings.ring === undefined, 'le choix du cercle est gardé, une valeur abîmée non');
+  P.setPearl(null); at(); }
 // ---------- 0.158.1 : l'accueil et le calendrier disent la même chose
 { const wipe = () => { delete S.state.days[T]; show({ tab: 'today' }); };
   const cal = () => { const m = {}; for (const mo of [-1, 0, 1]) { const h = show({ tab: 'calendar', calView: 'month', calSel: T, month: addDays(T.slice(0, 7) + '-15', mo * 30).slice(0, 7) }); for (const x of h.matchAll(/data-key="([\d-]+)"[^>]*aria-label="([^"]*)"/g)) m[x[1]] = x[2]; } return m; };

@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.159', [
+    t('Un collier de perles en 3D sur l\'accueil : une perle par jour. Fais-le tourner avec le doigt, la perle de devant est le jour choisi.'),
+    t('Tu préfères l\'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».'),
+  ]],
   ['0.158.2', [
     t('Le cercle de l\'accueil retrouve son dessin d\'avant. Toucher son centre ouvre toujours le détail du jour.'),
   ]],

@@ -4264,5 +4264,9 @@ const d: Record<string, string> = {
   "De nouveaux objets, plus mats, et une image pour chaque sujet à lire.": "Novos objetos, mais foscos, e uma imagem para cada assunto de leitura.",
   "Le calendrier dit la même chose que l'accueil : « ovulation » seulement quand l'estimation est assez serrée, et « saignement » quand ce ne sont pas des règles.": "O calendário diz o mesmo que o início: “ovulação” só quando a estimativa é bem precisa, e “sangramento” quando não é menstruação.",
   "Le cercle de l'accueil retrouve son dessin d'avant. Toucher son centre ouvre toujours le détail du jour.": "O círculo do início volta ao visual anterior. Tocar no centro continua a abrir o detalhe do dia.",
+  "Collier de perles en 3D": "Colar de pérolas em 3D",
+  "Sur l'accueil, à la place du cercle simple": "No início, em vez do círculo simples",
+  "Un collier de perles en 3D sur l'accueil : une perle par jour. Fais-le tourner avec le doigt, la perle de devant est le jour choisi.": "Um colar de pérolas em 3D no início: uma pérola por dia. Gire-o com o dedo; a pérola da frente é o dia escolhido.",
+  "Tu préfères l'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».": "Prefere o círculo de antes? Eu, depois Exibição: “Colar de pérolas em 3D”.",
 };
 export default d;

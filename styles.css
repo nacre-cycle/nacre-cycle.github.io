@@ -1393,6 +1393,12 @@ html:is([data-z="3"], [data-z="4"]) :is(.prv, .meme) { gap: 8px; padding: 12px; 
 .parts { margin: 4px 0 calc(12 * var(--u)); }
 /* Le cercle : taille et look d'avant la 0.158 (demande de l'utilisateur) ; un peu réduit seulement sur un écran très bas. */
 @media (max-height: 620px) { html:is([data-z="0"], [data-z="1"], [data-z="2"], :not([data-z])) .ringwrap { zoom: .9; } }
+/* Le collier de perles (pearls.ts) : la 3D se pose sur le cercle simple, gardé dessous pour le clavier et les lecteurs d'écran. */
+.ringwrap.pearls { --pw: clamp(272px, 43dvh, 330px); --pk: calc(var(--pw) / 300px); width: var(--pw); max-width: 100%; height: calc(var(--pw) * .98); margin: -2px auto 0; touch-action: pan-y; }
+.pearls canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .pearls svg.rint { opacity: 0; pointer-events: none; }
+.phit { position: absolute; inset: 0; border-radius: 50%; touch-action: none; cursor: grab; } .phit:active { cursor: grabbing; } .pearls:has(svg:focus-visible) .phit { outline: 2px solid var(--lilac); outline-offset: -2px; }
+.pearls .disc { --ink: #2A2530; --ink2: #4F4858; --lilac-tx: #5E49A6; --lilac-t: rgba(127, 102, 207, .16); inset: auto; left: 50%; top: 50%; width: 48%; height: 49%; transform: translate(-50%, -50%); background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); touch-action: pan-y; }
+.tab-enter .pearls canvas, .first-enter .pearls canvas { animation: fade .5s ease both; }
 .dopen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; color: inherit; transition: transform .18s var(--ease); } .dopen:active { transform: scale(.95); }
 /* La perle : un vrai bouton, avec son nom. */
 .top .iconbtn.me { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; height: 46px; padding: 0 14px 0 8px; border-radius: 23px; background: linear-gradient(180deg, var(--g1), var(--g2)); border: 1px solid var(--gb); box-shadow: var(--gin), 0 6px 16px var(--osh); color: var(--ink); }

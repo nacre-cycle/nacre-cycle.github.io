@@ -76,6 +76,22 @@ function model(s: State, a: Analysis): Model | null {
   for (let i = 0; i < L; i++) { const d = addDays(a.lastStart, i); dates.push(d); kinds.push(dayKind(s, a, d, odd)); }
   return { dates, kinds, todayIdx: Math.min(a.cycleDay, L) - 1 };
 }
+/** La couleur montrée pour un jour : un jour passé des règles où rien n'est noté reste neutre. */
+const shownKind = (s: State, m: Model, i: number): Kind => (i < m.todayIdx && !s.days[m.dates[i]]?.flow && /per|pred|bleed/.test(m.kinds[i]) ? 'none' : m.kinds[i]);
+/** Pour le collier en 3D (pearls.ts) : les mêmes jours et les mêmes couleurs que la bande de 7 jours. */
+export interface RingNow { key: string; kinds: Kind[]; today: number; sel: number }
+export function ringNow(): RingNow | null {
+  const m = S.state && S.a ? model(S.state, S.a) : null;
+  return m ? { key: m.dates[0], kinds: m.kinds.map((_, i) => shownKind(S.state, m, i)), today: m.todayIdx, sel: selIndex(m) } : null;
+}
+export const ringLive = (i: number) => { const m = model(S.state, S.a); if (m?.dates[i]) live(m, i); };
+export function ringCommit(i: number) {
+  const m = model(S.state, S.a);
+  if (!m?.dates[i]) return;
+  S.ringSel = i === m.todayIdx ? '' : m.dates[i];
+  if (!S.state.settings.ringHint) { S.state.settings.ringHint = true; store.save(S.state); }
+  render();
+}
 const selIndex = (m: Model) => { const i = S.ringSel ? m.dates.indexOf(S.ringSel) : -1; return i >= 0 ? i : m.todayIdx; };
 const pos = (i: number, n: number) => { const ang = ((i + 0.5) / n) * 2 * Math.PI - Math.PI / 2; return [C + R * Math.cos(ang), C + R * Math.sin(ang)]; };
 
@@ -137,7 +153,7 @@ export function weekStrip(s: State, a: Analysis): string {
   const from = Math.max(0, Math.min(n - 7, sel - 3));
   let html = '';
   for (let i = from; i < Math.min(n, from + 7); i++) {
-    const d = m.dates[i], x = s.days[d], past = i < m.todayIdx && !x?.flow && /per|pred|bleed/.test(m.kinds[i]), k = past ? 'none' as typeof m.kinds[number] : m.kinds[i];
+    const d = m.dates[i], x = s.days[d], k = shownKind(s, m, i);
     const noted = !!x && !!(x.flow || x.sym?.length || x.mood?.length || x.note || x.pain);
     html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc([fmtLong(d), kindLabel(k), noted ? t('Jour noté') : ''].filter(Boolean).join(', '))}">
       <small>${esc(i === m.todayIdx ? t('Auj.') : fmtWd(d))}</small><b>${Number(d.slice(8))}</b><i class="wk" style="background:${DOT[k]}"></i>${noted ? '<em class="wn"></em>' : ''}</button>`;
@@ -255,11 +271,9 @@ document.addEventListener('pointermove', (ev) => {
 });
 const endDrag = () => {
   if (!drag) return;
-  const { m, i } = drag;
+  const { i } = drag;
   drag = null;
-  S.ringSel = i === m.todayIdx ? '' : m.dates[i];
-  if (!S.state.settings.ringHint) { S.state.settings.ringHint = true; store.save(S.state); }
-  render();
+  ringCommit(i);
 };
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);

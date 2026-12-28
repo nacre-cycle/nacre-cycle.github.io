@@ -30,6 +30,7 @@ import { obj, objOf, type Obj } from './obj.ts';
 import * as store from './store.ts';
 import { codeErr } from './codeerr.ts';
 import { notifSection } from './tools.ts';
+import { canPearl } from './pearls.ts';
 import { isPlus, paletteRow, plusBadge } from './plus.ts';
 import { eraseLabel } from './safety.ts';
 
@@ -57,7 +58,7 @@ const WORDS: Record<string, string> = {
   reminders: 'notification alarme rappel reminder alarm recordatorio notificacion lembrete notificacao notificacoes erinnerung mitteilung promemoria notifica',
   pin: 'mdp mot de passe password pin code verrou contrasena clave codigo bloqueo senha bloqueio passwort sperre blocco',
   bio: 'face id empreinte visage fingerprint face huella cara digital rosto fingerabdruck gesicht impronta volto',
-  decoy: 'faux code secret fake falso falscher', 'set-discreet': 'cacher masquer nom icone hide name ocultar nombre esconder nome verstecken verbergen nascondere',
+  decoy: 'faux code secret fake falso falscher', 'set-ring': 'cercle anneau collier perle 3d accueil ring circle necklace pearl beads circulo collar perla colar perola kreis kette perlen cerchio collana perle', 'set-discreet': 'cacher masquer nom icone hide name ocultar nombre esconder nome verstecken verbergen nascondere',
   autoerase: 'effacer supprimer delete borrar apagar loschen cancellare', wipe: 'effacer supprimer reset delete erase borrar eliminar apagar excluir loschen entfernen cancellare eliminare',
   export: 'sauvegarde copie nouveau telephone changer backup new phone copia seguridad nuevo telefono backup novo celular sicherung neues handy nuovo telefono',
   import: 'sauvegarde nouveau telephone recuperer flo clue restore new phone recuperar restaurar wiederherstellen ripristina',
@@ -151,6 +152,7 @@ screen('settings', () => {
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
     ${li('today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-a="open" data-sheet="home"')}
+    ${canPearl() ? liSw('spark', t('Collier de perles en 3D'), t('Sur l\'accueil, à la place du cercle simple'), 'set-ring', st.ring !== 'simple') : ''}
     <div class="li">${icon('eye')}<span class="lt"><b>${t('Taille du texte')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${ZOOM.map((z, k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(st.textSize || 0) === k}">${fmtNum(Math.round(z * 100))} %</button>`).join('')}</div></div>
     <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
