@@ -452,7 +452,9 @@ screen('today', () => {
   if (hard) return `${top}${quickCard()}${remindersHtml()}${line ? (first ? '' : nextLine()) : nextCard()}${foot}`;
   // Cycle ordinaire : la prévision, puis les rappels. Sinon (grossesse, après une naissance, contraception sans cycle), ce qui demande un geste passe avant.
   const full = line ? '' : lead, rem = remindersHtml();
-  return `${top}${a.kind === 'normal' ? full + rem : rem + full}${installCard()}${a.kind === 'pregnancy' ? (visibleAlerts(s, a).some((x) => x.urgent) ? '' : babyWeek(a) + pregnancyWeek(a)) + pregnancyTools() : ''}${babyQuick()}${afterCard()}${more}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
+  // Dès 41 semaines, « appelle ta maternité » passe avant tout le reste, juste sous le cercle (0.169).
+  const calm = a.kind === 'pregnancy' && !visibleAlerts(s, a).some((x) => x.urgent), late = calm && (a.pregnancyWeek || 0) >= 41 ? pregnancyWeek(a) : '';
+  return `${top}${late}${a.kind === 'normal' ? full + rem : rem + full}${installCard()}${a.kind === 'pregnancy' ? (calm ? babyWeek(a) + (late ? '' : pregnancyWeek(a)) : '') + pregnancyTools() : ''}${babyQuick()}${afterCard()}${more}${a.kind === 'pregnancy' ? pregnancyPlan(a) : ''}<div class="center"><button class="link home-edit" data-a="open" data-sheet="home">${t('Organiser mon accueil')}</button></div>${foot}`;
 });
 
 /* ---------- Jour difficile ---------- */

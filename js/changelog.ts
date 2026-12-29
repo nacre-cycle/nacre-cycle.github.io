@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.169', [
+    t('« Dis-le » propose plus souvent de l\'aide quand beaucoup de médicaments ont été pris.'),
+    t('Dès 41 semaines de grossesse, l\'appel à la maternité passe en haut de l\'accueil.'),
+  ]],
   ['0.168', [
     t('L\'écran de verrouillage a sa perle en 3D. Sans toucher l\'écran, les perles s\'endorment après une minute pour ménager la batterie.'),
   ]],

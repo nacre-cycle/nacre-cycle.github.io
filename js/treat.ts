@@ -69,7 +69,7 @@ function spacedText(x: Treat, T: string): string {
   const n = nextDue(x, T), late = diff(n, T);
   if (late < 0) return t('Prochaine : le {d}.', { d: fmtDM(n) });
   if (!late) return t('Prévue aujourd\'hui.');
-  return `${tn(late, 'Prévue le {d}, il y a {n} jour.', 'Prévue le {d}, il y a {n} jours.').replace('{d}', fmtDM(n))}${(x.every === 12 && !testoName(x)) || /depo|sayana|provera|noristerat|contracep|anticoncep|verhut/.test(plainQ(x.name)) ? ` ${t('Si c\'est ta contraception, la protection peut ne plus être assurée : demande en pharmacie ou à la personne qui te suit.')}` : ''}`;
+  return `${tn(late, 'Prévue le {d}, il y a {n} jour.', 'Prévue le {d}, il y a {n} jours.').replace('{d}', fmtDM(n))}${(x.every === 12 && !testoName(x)) || /depo|sayana|provera|noristerat|noreth?ister|medro(?:xy|xi|ssi)prog|cyclofem|mesigyna|contracep|anticoncep|verhut/.test(plainQ(x.name)) ? ` ${t('Si c\'est ta contraception, la protection peut ne plus être assurée : demande en pharmacie ou à la personne qui te suit.')}` : ''}`;
 }
 /** « Dis-le » : le même texte, et quoi faire si la prise est en retard. */
 export const spacedLine = (x: Treat, T: string): string => spacedText(x, T) + (!took(T, x.id).length && diff(nextDue(x, T), T) > 0 ? ' ' + t('Si elle n\'est pas faite, demande à la personne qui te suit comment reprendre.') : '');

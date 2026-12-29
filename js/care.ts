@@ -37,7 +37,7 @@ import type { Said } from './say.ts';
 import { bpSay } from './bp.ts';
 import { NOAINS, articleTitle } from './library.ts';
 import { onlyPlain, onlyPlainBlood } from './quiet.ts';
-import { AFTERYEAR, backYear, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, overdoseSure, poison, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, KINHURTS, HURTBELOW, NOLIFE, DREAD, PAINW, NOTPREGNOW, STARES } from './signs.ts';
+import { AFTERYEAR, backYear, CAMEON, ECTAKEN, EXTRA, FAINTPAIN, NOSENSE, SPOTW, STOOLBLOOD, STRONGPAIN, WENTOFF, crampsOnly, ASPIRIN, LATE, LOWSEX, bpSaid, hurtsNow, painSaid, pregTest, WEEKS, NOTPERSON, AFTERMORE, FINE, LOTS, BABYHOT, BABYSOS, NEWBORN, NOAIR, PADS, PREGMORE, STILL, TSS, distress, muchTaken, overdoseSure, poison, noThreat, overdose, sms, violence, KIDPLAY, NOHARM, YETHARM, THROWN, byPerson, NOTREALLY, LOSSWORDS, KINHURTS, HURTBELOW, NOLIFE, DREAD, PAINW, NOTPREGNOW, STARES } from './signs.ts';
 import { CHOKE, harm, onlyTold, veiled, type Harm } from './consent.ts';
 import { ages, hear, type Ear } from './hear.ts';
 
@@ -400,7 +400,7 @@ export function careHtml(q: string, said: Said, calm = false, noSos = false): st
   const f = plain(q).replace(IDIOMS, ' ').replace(FINE, ' ').replace(NEGATED, ' ').replace(/ +/g, ' ').trim();
   if (poison(f, getLang())) out += card('', t('Un produit dangereux avalé ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Ne te fais pas vomir et ne bois rien avant d\'avoir un avis. Garde le flacon près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
   else if (childIron(plainQ(q))) out += card('', t('Un enfant a avalé du fer ?'), t('C\'est dangereux pour un enfant, même s\'il va bien pour l\'instant. Appelle le 15 ou le 112 maintenant, et garde la boîte près de toi.'), telBtns());
-  else if (ironOver(plainQ(q)) || overdose(f, S.state.profile.contra === 'pill')) out += card('', t('Trop de médicaments avalés ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d'));
+  else if (ironOver(plainQ(q)) || overdose(f, S.state.profile.contra === 'pill') || muchTaken(plainQ(q))) out += card('', t('Trop de médicaments avalés ?'), t('Appelle le 15 ou le 112 maintenant, même sans symptôme. Garde la boîte près de toi. Si c\'était pour te faire du mal, dis-le : on t\'aidera sans te juger.'), telBtns() + tels('d')).replace('<section', muchTaken(f) || muchTaken(plainQ(q)) ? '<section data-much' : '<section');
   const heard = has('distress') && !distressSure(q);
   const d0 = out.length;
   if (heard) out += card('', t('Tu n\'as pas à affronter ça sans aide'), t('Si ça ne va vraiment pas, tu peux parler à quelqu\'un maintenant, sans avoir à te justifier.'), tels('d') + link(t('Toutes les ressources d\'aide'), 'data-sheet="info" data-page="help"'));
@@ -545,10 +545,12 @@ const calmShort = (q: string): boolean => { if (q.trim().split(/\s+/).length > 1
 /** Sous « Non, ce n'est pas ta faute » : la phrase peut aussi parler d'un mal-être ou de quelqu'un qui fait du mal. Les numéros restent là. */
 export const faultNet = (q: string): string => { const c = careOf(q); return (c.includes('violence') ? netLine('v') : '') + netLine('d') + (c.includes('urgent') || (!!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42) ? netLine('u') : ''); };
 export function safety(q: string, care: string, lost: boolean, reply = ''): string {
-  if (/tel:|data-a="bp-say"|data-page="(?:emergency|afterbirth)"/.test(care)) return '';
+  // La carte « Trop de médicaments » ne fait pas taire la ligne sur le saignement ou la grossesse (0.169).
+  const rest = care.replace(/<section data-much[\s\S]*?<\/section>/, ''), much = rest !== care; if (much) lost = false;
+  if (/tel:|data-a="bp-say"|data-page="(?:emergency|afterbirth)"/.test(rest)) return '';
   const p = S.state.profile, f = plain(q), preg = p.mode === 'pregnancy' || posSaid(q) || (isPreg(f) && !chanceSaid(q)), born = !!p.birth && !preg && diff(p.birth, today()) <= 84, gone = !!S.a?.lossAt && diff(S.a.lossAt, today()) <= 42;
   if (preg || born || gone) return `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Si tu parles d\'une douleur forte, de saignements, de fièvre ou de quelque chose qui t\'inquiète : appelle sans attendre.')}</p>${telBtns()}${born || gone ? tels('d') : ''}${link(t('Signes d\'urgence'), `data-sheet="info" data-page="${born ? 'afterbirth' : 'emergency'}"`)}</section>`;
-  const soft = softLine(q, reply), low = moodNet(q) ? netLine('d') : ''; // le moral dit en mots : la ligne d'écoute reste, même quand la phrase est comprise (0.152)
+  const soft = softLine(q, reply), low = !much && moodNet(q) ? netLine('d') : ''; // le moral dit en mots : la ligne d'écoute reste, même quand la phrase est comprise (0.152)
   if (soft) return low && low !== soft ? low + soft : soft; if (low && (!lost || calmShort(q))) return low;
   return lost && !calmShort(q) ? `<section class="card glass say-net"><p class="muted" style="margin:0 0 10px">${t('Nacre ne comprend pas tout. Si c\'est grave ou si ça ne va pas, parle à quelqu\'un maintenant.')}</p><div class="chips">${telMini()}</div></section>` : '';
 }

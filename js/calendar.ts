@@ -292,7 +292,7 @@ screen('history', () => {
   const quiet = s.profile.mode === 'hormone' && (a.kind === 'suppressed' || a.lost || a.late > 0);
   const maxL = Math.max(40, ...cs.map((c) => c.length));
   const hPct = (L: number) => Math.max(12, ((L - 10) / (maxL - 10)) * 100);
-  const bars = cs.map((c) => `<div class="bar ${c.flagged || c.excluded ? 'flag' : ''}" title="${c.length}"><span>${c.length}</span><i style="height:${hPct(c.length)}%"><em style="height:${(c.period.len / c.length) * 100}%"></em></i><small>${esc(fmtMon(c.start))}</small></div>`).join('');
+  const bars = cs.map((c) => `<div class="bar ${c.flagged || c.excluded ? 'flag' : ''}${st.avgCycle && c.length < st.avgCycle ? ' low' : ''}" title="${c.length}"><span>${c.length}</span><i style="height:${hPct(c.length)}%"><em style="height:${(c.period.len / c.length) * 100}%"></em></i><small>${esc(fmtMon(c.start))}</small></div>`).join('');
   const avgLine = st.avgCycle ? `<div class="bavg" style="bottom:${(18 + hPct(st.avgCycle) * 0.92).toFixed(1)}px"></div>` : '';
   // « Ton rythme » : moyenne, régularité, et où se situent tes cycles par rapport aux repères habituels.
   const teen = isTeen(s, today());

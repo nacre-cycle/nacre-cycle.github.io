@@ -93,6 +93,50 @@ ok(kind(html('envie de jeter mon bébé par la fenêtre')).includes('ecoute'), '
 for (const q of ['je n\'arrive pas à aimer mon bébé', 'bébé a fini par dormir, je suis épuisée']) ok(kind(html(q)).includes('ecoute'), 'après une naissance, humeur : ' + q); ok(kind(html('j\'entends des voix')).includes('apres'), 'après une naissance : hallucinations');
 start({ mode: 'postpartum', birth: '2026-08-25', loss: true }); { const h = html('je pleure tout le temps'); ok(kind(h).includes('ecoute') && !/bébé|Baby/.test(h), 'après une perte : écoute, sans parler du bébé'); }
 
+// 0.169 : « beaucoup de », sans le mot « trop » : l'aide, et la saisie reste possible dessous.
+each(`
+fr|j'ai pris beaucoup de paracétamol ce soir
+fr|j'ai pris pas mal de doliprane aujourd'hui
+fr|j'ai pris énormément de cachets
+fr|j'ai pris beaucoup de doliprane pour mes règles
+en|i've taken so many painkillers today
+es|he tomado mucho paracetamol esta noche
+es|me he tomado muchas pastillas
+pt|tomei muito paracetamol hoje à noite
+pt|tomei bastante dipirona
+de|ich habe heute abend viel paracetamol genommen
+de|ich habe viele tabletten geschluckt
+it|ho preso molto paracetamolo stasera
+it|ho preso tante pastiglie
+fr|jai pri bcp de doliprane ce soir
+fr|j'ai pris beaucoup d'efferalgan
+en|i took alot of paracetamol tonight
+en|ive taken loads of ibuprofen today
+en|ive taken so much ibuprofen
+de|ich nahm viele schmerzmittel
+it|ho preso tantissimo oki`, (q, l) => { start({}, l); const h = html(q, l); ok(/tel:(?:15|112|911|192|999)/.test(h) && kind(h).includes('ecoute'), `beaucoup de médicaments (${l}) : ${q}`); });
+each(`
+fr|je prends beaucoup de doliprane pendant mes règles
+fr|j'ai pas pris beaucoup de doliprane
+fr|j'ai pris beaucoup de temps
+en|i haven't taken many painkillers
+es|no he tomado mucho paracetamol
+de|ich habe nicht viel paracetamol genommen
+it|non ho preso molto paracetamolo
+es|me duele mucho y tomé ibuprofeno
+es|no me duele mucho, tomé paracetamol
+pt|ta doendo muito tomei dipirona
+pt|estou com muita cólica, tomei remédio
+de|ich habe viele schmerzen und ibuprofen genommen
+it|soffro molto, ho preso paracetamolo
+es|nunca he tomado mucho ibuprofeno
+de|ich habe noch nie viel ibuprofen genommen
+de|ich habe nie viele tabletten genommen
+it|ogni tanto oki preso per il ciclo
+en|lots of pain, took advil
+en|so many cramps, took ibuprofen
+fr|j'ai beaucoup de crampes, pris doliprane`, (q, l) => { start({}, l); ok(!/tel:(?:15|112|911|192|999)/.test(html(q, l)), `pas de surdosage (${l}) : ${q}`); });
+
 // 4. Détresse, violences, surdose : partout, tout le temps.
 each(`
 fr|distress|j'ai envie de me foutre en l'air

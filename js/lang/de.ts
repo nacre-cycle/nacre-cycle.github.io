@@ -4296,5 +4296,7 @@ const d: Record<string, string> = {
   "En très grand texte, les listes gardent des mots entiers, et les courbes des chiffres lisibles.": "Bei sehr großer Schrift bleiben Wörter in Listen ganz und Zahlen in Kurven lesbar.",
   "{a} et {b} : rien à signaler ?": "{a} und {b}: nichts Auffälliges?",
   "L'écran de verrouillage a sa perle en 3D. Sans toucher l'écran, les perles s'endorment après une minute pour ménager la batterie.": "Der Sperrbildschirm hat jetzt seine Perle in 3D. Ohne Berührung schlafen die Perlen nach einer Minute ein, um den Akku zu schonen.",
+  "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "„Sag es Nacre“ bietet öfter Hilfe an, wenn viele Medikamente genommen wurden.",
+  "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "Ab 41 Schwangerschaftswochen steht der Anruf in der Geburtsklinik ganz oben auf der Startseite.",
 };
 export default d;
