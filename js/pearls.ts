@@ -261,7 +261,7 @@ document.addEventListener('pointercancel', done);
 const keep = () => ({ gl, G, M, sdw, fbo, ready });
 const use = (c: ReturnType<typeof keep>) => { ({ gl, G, M, sdw, fbo, ready } = c); };
 const BIG = lin('#FFF6F6');
-let big: { cv: HTMLCanvasElement; c: ReturnType<typeof keep>; ball: Mesh } | null = null, bigRaf = 0, bigAt = 0, ax = 0.35, ay = 0, wx = 0, wy = 0, hold: { id: number; x: number; y: number } | null = null, noBig = false;
+let big: { cv: HTMLCanvasElement; c: ReturnType<typeof keep>; ball: Mesh } | null = null, bigRaf = 0, bigAt = 0, bigUp = 0, ax = 0.35, ay = 0, wx = 0, wy = 0, hold: { id: number; x: number; y: number } | null = null, noBig = false;
 function bigInit(cv: HTMLCanvasElement) {
   const was = keep();
   try {
@@ -289,6 +289,8 @@ function bigTick(t: number) {
   bigRaf = 0;
   const host = big?.cv.parentElement;
   if (!host?.isConnected || document.hidden) return;
+  // Hors d'une fiche (respiration), elle s'endort après une minute sans toucher, comme le collier (0.168).
+  if (!hold && t - bigUp > 60000 && !host.closest('.sheet')) return;
   if (t - bigAt > 30) {
     const dt = Math.min(0.06, (t - bigAt) / 1000), calm = still(), e = Math.exp(-dt * 1.6); bigAt = t;
     if (!hold) { ax += wx * dt; ay += wy * dt; wx *= e; wy = calm ? wy * e : 0.32 + (wy - 0.32) * e; }
@@ -297,10 +299,10 @@ function bigTick(t: number) {
   }
   bigRaf = requestAnimationFrame(bigTick);
 }
-const bigWake = () => { if (!bigRaf && big?.cv.isConnected) bigRaf = requestAnimationFrame(bigTick); };
+const bigWake = () => { bigUp = performance.now(); if (!bigRaf && big?.cv.isConnected) bigRaf = requestAnimationFrame(bigTick); };
 onRender(() => {
   const host = document.querySelector<HTMLElement>('[data-pearl]');
-  if (!host?.prepend || noBig || !canPearl() || S.locked || S.state?.settings.ring === 'simple') { big?.cv.remove(); return; }
+  if (!host?.prepend || noBig || !canPearl() || S.state?.settings.ring === 'simple') { big?.cv.remove(); return; }
   if (!big) {
     const cv = document.createElement('canvas'); big = bigInit(cv);
     if (!big) { noBig = true; return; }

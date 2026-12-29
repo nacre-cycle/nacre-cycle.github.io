@@ -4294,5 +4294,7 @@ const d: Record<string, string> = {
   "La recherche des réglages trouve mieux ce que tu cherches.": "A busca de ajustes encontra melhor o que você procura.",
   "Mode discret : la notification a maintenant une icône neutre.": "Modo discreto: a notificação agora tem um ícone neutro.",
   "En très grand texte, les listes gardent des mots entiers, et les courbes des chiffres lisibles.": "Com texto muito grande, as listas mantêm palavras inteiras e os gráficos, números legíveis.",
+  "{a} et {b} : rien à signaler ?": "{a} e {b}: nada a relatar?",
+  "L'écran de verrouillage a sa perle en 3D. Sans toucher l'écran, les perles s'endorment après une minute pour ménager la batterie.": "A tela de bloqueio tem sua pérola em 3D. Sem tocar na tela, as pérolas adormecem após um minuto para poupar a bateria.",
 };
 export default d;

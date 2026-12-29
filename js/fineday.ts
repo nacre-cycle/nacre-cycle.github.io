@@ -22,7 +22,7 @@ export function quietGap(s: State, a: Analysis): { from: string; to: string; n: 
 }
 export function quietCard(s: State, a: Analysis): string {
   const g = quietGap(s, a); if (!g || (s.settings.gapSeen || '') >= g.to) return '';
-  return `<section class="card glass alert info"><b>${t('Du {a} au {b} : rien à signaler ?', { a: fmtDM(g.from), b: fmtDM(g.to) })}</b><p class="small" style="margin:4px 0 8px">${t('Des jours calmes notés aident à voir ce qui change vraiment avec ton cycle.')}</p><div class="chips"><button class="chip" data-a="qd-yes" data-from="${g.from}" data-to="${g.to}">${icon('check', 16)} ${t('Rien à signaler')}</button><button class="chip" data-a="qd-fill" data-date="${g.from}">${t('Compléter')}</button><button class="link" data-a="qd-hide" data-v="${g.to}">${t('Masquer')}</button></div></section>`;
+  return `<section class="card glass alert info"><b>${t(g.n === 2 ? '{a} et {b} : rien à signaler ?' : 'Du {a} au {b} : rien à signaler ?', { a: fmtDM(g.from), b: fmtDM(g.to) })}</b><p class="small" style="margin:4px 0 8px">${t('Des jours calmes notés aident à voir ce qui change vraiment avec ton cycle.')}</p><div class="chips"><button class="chip" data-a="qd-yes" data-from="${g.from}" data-to="${g.to}">${icon('check', 16)} ${t('Rien à signaler')}</button><button class="chip" data-a="qd-fill" data-date="${g.from}">${t('Compléter')}</button><button class="link" data-a="qd-hide" data-v="${g.to}">${t('Masquer')}</button></div></section>`;
 }
 /** Le bouton de l'accueil, tant que la journée est vide. */
 export const fineBtn = (d: unknown) => (isEmptyDay(d as any) ? `<button class="chip fine" data-a="q-fine">${icon('check', 16)} ${t('Rien à signaler')}</button>` : '');

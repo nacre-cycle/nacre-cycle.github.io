@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.168', [
+    t('L\'écran de verrouillage a sa perle en 3D. Sans toucher l\'écran, les perles s\'endorment après une minute pour ménager la batterie.'),
+  ]],
   ['0.167', [
     t('La recherche des réglages trouve mieux ce que tu cherches.'),
     t('Mode discret : la notification a maintenant une icône neutre.'),
