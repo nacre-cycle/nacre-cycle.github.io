@@ -2,6 +2,7 @@
 import { S, on, sheetView, commit, openSheet, toast, undoable } from './app.ts';
 import { diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
+import { obj, type Obj } from './obj.ts';
 import { t, tn } from './i18n.ts';
 import { content, md, srcHtml } from './content.ts';
 import { isTeen } from './cycles.ts';
@@ -32,6 +33,8 @@ export function paths(): Path[] {
   const h = conds(S.state); if (h.includes('endo') || h.includes('adeno')) front.push('endo'); if (h.includes('pcos')) front.push('pcos');
   return all.filter((x) => !away.includes(x.id)).sort((x, y) => Number(front.includes(y.id)) - Number(front.includes(x.id)));
 }
+const ART: Record<string, Obj> = { first: 'goutte', cycle: 'collier', pain: 'bouillotte', pms: 'nuage', sleep: 'lune', calm: 'lotus', pelvic: 'haltere', baby: 'fleur', peri: 'eventail', stop: 'pilules', consult: 'stetho', trying: 'coeur', afterloss: 'bougie', endo: 'uterus', pcos: 'etoile', teen: 'soleil', backsport: 'tapis' };
+const art = (p: Path, n: number) => (ART[p.id] ? obj(ART[p.id], n) : icon(p.i, 22));
 const prog = (id: string) => S.state.settings.paths?.[id]?.done || [];
 const nextStep = (p: Path) => { const d = prog(p.id), i = p.steps.findIndex((_, k) => !d.includes(k)); return i < 0 ? p.steps.length - 1 : i; };
 export function pathsRow(): string {
@@ -40,7 +43,7 @@ export function pathsRow(): string {
   const rank = (p: Path) => { const n = prog(p.id).length; return n && n < p.steps.length ? 0 : n ? 2 : 1; }; // en cours d'abord, finis à la fin
   return `<p class="section-title" role="heading" aria-level="2">${t('Parcours')}</p><div class="strs-r pths">${[...xs].sort((a, b) => rank(a) - rank(b)).map((p) => {
     const n = prog(p.id).length, tot = p.steps.length;
-    return `<button class="pth glass" data-a="open" data-sheet="path" data-id="${p.id}">${icon(p.i, 22)}<b>${esc(p.t)}</b><small>${esc(p.s)}</small><span class="pth-b" aria-hidden="true"><i style="width:${Math.round((n / tot) * 100)}%"></i></span><em>${n === tot ? t('Terminé') : n ? t('{a} sur {b}', { a: n, b: tot }) : tn(tot, '{n} étape', '{n} étapes')}</em></button>`;
+    return `<button class="pth glass" data-a="open" data-sheet="path" data-id="${p.id}">${art(p, 54)}<b>${esc(p.t)}</b><small>${esc(p.s)}</small><span class="pth-b" aria-hidden="true"><i style="width:${Math.round((n / tot) * 100)}%"></i></span><em>${n === tot ? t('Terminé') : n ? t('{a} sur {b}', { a: n, b: tot }) : tn(tot, '{n} étape', '{n} étapes')}</em></button>`;
   }).join('')}</div>`;
 }
 const find = (id: string) => ((content()?.paths || []) as Path[]).find((x) => x.id === id);
@@ -48,7 +51,7 @@ sheetView('path', (sh) => {
   const p = find(sh.id);
   if (!p) return `<h2>${t('Parcours')}</h2><p class="muted">${t('Ce parcours n\'est pas disponible.')}</p><button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`;
   const d = prog(p.id), all = d.length === p.steps.length, nx = nextStep(p);
-  return `<h2>${esc(p.t)}</h2><p class="muted" style="margin-top:2px">${esc(p.s)}</p>
+  return `<div class="pth-h"><div><h2>${esc(p.t)}</h2><p class="muted" style="margin-top:2px">${esc(p.s)}</p></div>${art(p, 68)}</div>
     <ol class="pst">${p.steps.map((s, i) => `<li class="${d.includes(i) ? 'done' : i === nx && !all ? 'now' : ''}"><button data-a="open" data-sheet="pstep" data-id="${p.id}" data-i="${i}"${i === nx && !all ? ' aria-current="step"' : ''}><span class="pst-n" aria-hidden="true">${d.includes(i) ? icon('check', 16) : i + 1}</span><span class="lt"><b>${esc(s.t)}</b>${d.includes(i) ? `<small>${t('Fait')}</small>` : i === nx && !all ? `<small>${t('À faire')}</small>` : ''}</span>${icon('chev', 18, 'chev')}</button></li>`).join('')}</ol>
     ${all ? `<section class="card glass"><b>${t('Parcours terminé')}</b><p class="muted" style="margin:4px 0 0">${esc(p.end)}</p></section><div class="center"><button class="link" data-a="pth-reset" data-id="${p.id}">${t('Recommencer ce parcours')}</button></div>`
       : `<button class="btn" data-a="open" data-sheet="pstep" data-id="${p.id}" data-i="${nx}">${d.length ? t('Continuer') : t('Commencer')}</button><p class="small center">${t('Une étape par jour suffit. Va à ton rythme.')}</p>`}${srcHtml('paths', PSRC[p.id])}`;

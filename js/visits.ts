@@ -33,7 +33,7 @@ sheetView('visits', (sh) => {
     <label class="lab" for="vi-date" style="margin-top:12px">${t('Quand ?')}</label>
     <input class="field" type="date" id="vi-date" value="${sh.date || T}" data-in="vi-date" data-on="change">
     ${sh.err ? `<p class="small" data-err style="color:var(--danger);margin:8px 0 0">${sh.err}</p>` : ''}
-    <button class="btn" data-a="vi-add" style="margin-top:14px">${t('Créer et préparer mes questions')}</button>
+    <button class="btn" data-a="vi-add" style="margin-top:14px;padding:8px 14px;line-height:1.25">${t('Créer et préparer mes questions')}</button>
   </section>
   <button class="btn soft" data-a="sheet-close">${t('Terminé')}</button>`;
 });

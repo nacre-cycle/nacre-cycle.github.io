@@ -4268,5 +4268,7 @@ const d: Record<string, string> = {
   "Sur l'accueil, à la place du cercle simple": "En el inicio, en lugar del círculo sencillo",
   "Un collier de perles en 3D sur l'accueil : une perle par jour. Fais-le tourner avec le doigt, la perle de devant est le jour choisi.": "Un collar de perlas en 3D en el inicio: una perla por día. Gíralo con el dedo; la perla de delante es el día elegido.",
   "Tu préfères l'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».": "¿Prefieres el círculo de antes? Yo y luego Pantalla: «Collar de perlas en 3D».",
+  "Le collier vit doucement au repos, prend moins de place, et compte aussi les semaines de grossesse et les jours de plaquette.": "El collar se mueve suavemente en reposo, ocupa menos espacio y también cuenta las semanas de embarazo y los días del blíster.",
+  "Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.": "Respiración y suelo pélvico: una perla en 3D de verdad, que puedes girar con el dedo.",
 };
 export default d;

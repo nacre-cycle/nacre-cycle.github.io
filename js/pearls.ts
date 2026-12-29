@@ -12,6 +12,12 @@ export const setPearl = (v: boolean | null) => { ok = v; };
 export const pearly = () => canPearl() && S.state?.settings.ring !== 'simple' && (S.state?.settings.textSize || 0) < 3;
 on('set-ring', () => commit((s) => { if (s.settings.ring === 'simple') delete s.settings.ring; else s.settings.ring = 'simple'; }));
 
+/** Un collier à regarder, sans jour à choisir (grossesse, plaquette) : today.ts le pose avant chaque dessin de l'accueil, ou null. */
+export interface Show { key: string; kinds: string[]; today: number }
+let show: Show | null = null;
+export const setShow = (x: Show | null) => { show = x; return !!x && pearly(); };
+type Now = Omit<RingNow, 'kinds'> & { kinds: string[]; show?: boolean };
+
 type Shape = (u: number, v: number) => number[][];
 type Mesh = { vao: WebGLVertexArrayObject; n: number };
 const TAU = Math.PI * 2, mod = (a: number, n: number) => ((a % n) + n) % n;
@@ -54,7 +60,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uEye-vW),L=uL;float nv=max(dot(N,V)
  col=col/(1.+col*.16);o=vec4(pow(clamp(col,0.,1.),vec3(.4545)),1.);}`;
 const FT=COMMON+`in vec3 vN,vW,vG,vO,vS,vNg;uniform vec4 uB[90];uniform int uN;uniform float uFloor;out vec4 o;
 void main(){vec2 q=vG.xy;float r=length(q),a=0.;for(int i=0;i<uN;i++){vec3 d=uB[i].xyz-vec3(q,uFloor);float l=dot(d,d);a+=uB[i].w*uB[i].w*d.z/(l*sqrt(l));}
- a=1.-exp(-a*.85);a+=.5*smoothstep(.71,.59,r);
+ a=1.-exp(-a*.85);a+=.5*smoothstep(.74,.62,r);
  float s=1.-shade(vS,.022,.002);float m=smoothstep(1.42,1.05,r)*smoothstep(0.,34.,gl_FragCoord.y);
  float k=clamp(s*mix(.26,.5,uDark)+a*mix(.22,.42,uDark),0.,.8)*m;
  o=vec4(mix(vec3(.30,.14,.30),vec3(.015,.008,.03),uDark)*k,k);}`;
@@ -81,12 +87,12 @@ const RX=(a: number)=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array
 const D = 5.2, HALF = 1.25, UP = 0.065, FLOOR = -0.115, TILT = 0.2, SZ = 1024;
 const lin = (h: string) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
 const ROSE = lin('#D8708F'), PEARL = lin('#F1E7E6');
-const COL: Record<string, number[]> = { period: ROSE, bleed: ROSE, predicted: lin('#EDB9C7'), fertile: lin('#A890EA'), ovulation: lin('#7D5FDB') };
+const COL: Record<string, number[]> = { period: ROSE, bleed: ROSE, predicted: lin('#EDB9C7'), fertile: lin('#A890EA'), ovulation: lin('#7D5FDB'), done: lin('#A890EA') };
 const PLATE = lin('#FDF6F5'), PLATE_D = lin('#EDE2F6'), WIRE = lin('#EFE3E6'), INK = lin('#3A3342'), WHITE = lin('#FBF3F1');
 let G: Record<string, ReturnType<typeof prog>>, M: Record<string, Mesh>, sdw: WebGLTexture, fbo: WebGLFramebuffer, ready = false;
 function init() {
   G = { a: prog(VS, FS), t: prog(VS, FT), d: prog(VS, FD) };
-  M = { s: mesh(32, 44, sph), q: mesh(1, 1, (u, v) => [[(v * 2 - 1) * 1.6, (u * 2 - 1) * 1.6, 0], [0, 0, 1]]), pl: mesh(40, 72, plate(0.61, 0.055)), st: mesh(120, 8, wire(0.009)), h: mesh(64, 12, wire(0.034)) } as any;
+  M = { s: mesh(32, 44, sph), q: mesh(1, 1, (u, v) => [[(v * 2 - 1) * 1.6, (u * 2 - 1) * 1.6, 0], [0, 0, 1]]), pl: mesh(40, 72, plate(0.64, 0.055)), st: mesh(120, 8, wire(0.009)), h: mesh(64, 12, wire(0.034)) } as any;
   sdw = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, sdw); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SZ, SZ);
   for (const [k, v] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   fbo = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, sdw, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -94,16 +100,18 @@ function init() {
 }
 
 /* ---------- État : `cur` est la position (en jours, avec décimales) de la perle de devant ---------- */
-let now: RingNow | null = null, L = 28, cur = 0, vel = 0, target = 0, yaw = 0, tY = 0, sway = 0, rx = 0, ry = 0, lean = 0, busy = -1e9, raf = 0, last = 0, seen = false, q = 0, slow = 0, frames = 0;
+let now: Now | null = null, L = 28, cur = 0, vel = 0, target = 0, yaw = 0, tY = 0, sway = 0, rx = 0, ry = 0, lean = 0, raf = 0, last = 0, seen = false, q = 0, slow = 0, frames = 0;
+/** Au repos : `clock` avance seulement quand on regarde, `awake` est le dernier geste, `tired` : ce téléphone peine, il reste immobile. */
+let clock = 0, awake = 0, drawn = 0, tired = false;
 const near = (i: number) => mod(i - cur + L / 2, L) - L / 2;
 interface Bead { i: number; r: number; x: number; y: number; z: number }
 /** Une perle par jour ; celle de devant grossit, se soulève et écarte ses voisines. Cycle long : des perles plus petites. */
 function beads(): Bead[] {
-  const step = TAU / L, k = Math.min(1, 28 / L), o: Bead[] = [];
+  const step = TAU / L, k = Math.min(1, 28 / L), o: Bead[] = [], head = (clock / 12) * L;
   for (let i = 0; i < L; i++) {
-    const d = near(i), g = Math.exp(-(d * d) / 0.42), b = (COL[now!.kinds[i]] ? 0.088 : 0.07) * k, r = b + (0.168 - b) * g;
+    const d = near(i), g = Math.exp(-(d * d) / 0.42), b = (COL[now!.kinds[i]] ? 0.088 : 0.07) * k, w = sway * Math.exp(-((mod(i - head + L / 2, L) - L / 2) ** 2) / (L * 0.16)), r = (b + (0.168 - b) * g) * (1 + 0.06 * w * (1 - g) + 0.018 * sway * g * Math.sin(clock * 1.5));
     const f = step * d + (0.224 - step * 0.42) * Math.tanh(d / 0.8) * (1 - Math.abs(d) / (L / 2));
-    o.push({ i, r, x: Math.sin(f), y: -Math.cos(f), z: g * 0.1 + (r - 0.088) * 0.35 });
+    o.push({ i, r, x: Math.sin(f), y: -Math.cos(f), z: g * 0.1 + (r - 0.088) * 0.35 + 0.05 * w * k });
   }
   return o;
 }
@@ -121,7 +129,7 @@ function draw() {
   const B = beads(), T = B[now.today], items: [Mesh, Float32Array, Float32Array, number[], number, number][] = [
     [M.pl, TS(0, 0, FLOOR + 0.052, 1), I3, dk ? PLATE_D : PLATE, 0.5, 0.3], [M.st, ID, I3, WIRE, 0, 0.6], [M.h, TS(T.x, T.y, T.z, T.r * 1.2 + 0.012), I3, dk ? WHITE : INK, 0, 0.6]];
   for (const b of B) {
-    const c = Math.cos(b.i * 2), d = Math.sin(b.i * 2), col = COL[now.kinds[b.i]];
+    const c = Math.cos(b.i * 2 + clock * 0.22), d = Math.sin(b.i * 2 + clock * 0.22), col = COL[now.kinds[b.i]];
     items.push([M.s, new Float32Array([c * b.r, d * b.r, 0, 0, -d * b.r, c * b.r, 0, 0, 0, 0, b.r, 0, b.x, b.y, b.z, 1]), new Float32Array([c, d, 0, -d, c, 0, 0, 0, 1]), col || PEARL, col ? 0.7 : 1, 0.1]);
   }
   const pass = (P: any) => { for (const [g, m, R, c, na, ro] of items) { gl.uniformMatrix4fv(P.u('uM'), false, m); if (P === G.a) { gl.uniformMatrix3fv(P.u('uR'), false, R); gl.uniform3fv(P.u('uC'), c); gl.uniform1f(P.u('uNacre'), na); gl.uniform1f(P.u('uRough'), ro); } gl.bindVertexArray(g.vao); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_SHORT, 0); } };
@@ -148,17 +156,25 @@ function tick(t: number) {
   if (!now || !cv?.isConnected) return;
   const dt = Math.min(0.033, last ? (t - last) / 1000 : 0.016), calm = still(); let live = !!g;
   // Un téléphone qui peine : une image un peu moins fine plutôt qu'un collier qui saccade.
-  if (last) { frames++; if (t - last > 30) slow++; if (frames >= 24) { if (slow > 12 && q < 2) { q++; size(); } frames = slow = 0; } }
+  if (last) { frames++; if (t - last > 40) slow++; if (frames >= 24) { if (slow > 12) { if (q < 2) { q++; size(); } else tired = true; } frames = slow = 0; } }
   last = t;
   if (g?.how !== 'ring') {
     if (calm) { cur = target; vel = 0; }
     else { for (let i = 0; i < 4; i++) { const h = dt / 4; vel += ((target - cur) * 95 - vel * 17) * h; cur += vel * h; } if (Math.abs(target - cur) < 0.0008 && Math.abs(vel) < 0.004) { cur = target; vel = 0; } else live = true; }
   }
   const e = 1 - Math.exp(-dt * (g ? 20 : 5)); yaw += (tY - yaw) * e; lean += (0 - lean) * e; if (Math.abs(tY - yaw) + Math.abs(lean) > 0.0006) live = true;
-  const idle = !calm && !g && t - busy < 4500; sway += ((idle ? 1 : 0) - sway) * (1 - Math.exp(-dt * 1.6)); rx = Math.sin(t * 0.0011) * 0.05 * sway; ry = Math.cos(t * 0.0008) * 0.012 * sway; if (idle || sway > 0.004) live = true; else sway = rx = ry = 0;
-  draw();
+  // Au repos, le collier respire : il se balance un peu et une vague douce passe de perle en perle. 30 images par seconde suffisent.
+  // Rien ne tourne caché par une fiche ou hors de l'écran ; au bout d'une minute sans geste, il s'endort jusqu'au prochain.
+  const moving = live, idle = !calm && !tired && !g && t - awake < 60000;
+  if (!moving && idle && hidden()) return;
+  clock += dt; sway += ((idle ? 1 : 0) - sway) * (1 - Math.exp(-dt * 1.4)); rx = Math.sin(clock * 0.95) * 0.065 * sway; ry = Math.cos(clock * 0.7) * 0.022 * sway;
+  if (idle || sway > 0.004) live = true; else sway = rx = ry = 0;
+  if (moving || !live || t - drawn > 30) { drawn = t; draw(); }
   if (live && !raf) raf = requestAnimationFrame(tick);
 }
+const hidden = () => { if (S.sheets.length || document.hidden) return true; const b = cv!.getBoundingClientRect(); return b.bottom < 20 || b.top > innerHeight; };
+const stir = () => { awake = performance.now(); if (cv?.isConnected) wake(); };
+for (const n of ['pointerdown', 'scroll', 'visibilitychange', 'keydown']) document.addEventListener(n, stir, { passive: true });
 function size() {
   const b = box().getBoundingClientRect(), dpr = Math.min([2.5, 1.6, 1][q], window.devicePixelRatio || 1), w = Math.max(1, Math.round(b.width * dpr)), h = Math.max(1, Math.round(b.height * dpr));
   if (cv!.width !== w || cv!.height !== h) { cv!.width = w; cv!.height = h; }
@@ -169,7 +185,7 @@ onLock(() => { off(); seen = false; if (ready) { gl.bindFramebuffer(gl.FRAMEBUFF
 onRender(() => {
   const host = document.getElementById('ring');
   if (!host?.classList?.contains('pearls') || S.locked) { if (cv) off(); return; }
-  const n = ringNow(); if (!n) { if (cv) off(); return; }
+  const n: Now | null = show ? { ...show, sel: show.today, show: true } : ringNow(); if (!n) { if (cv) off(); return; }
   if (!cv) {
     cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
     try { gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) as WebGL2RenderingContext; if (gl) init(); } catch { ready = false; }
@@ -180,7 +196,7 @@ onRender(() => {
   const same = !!now && now.key === n.key && now.kinds.length === n.kinds.length;
   now = n; L = n.kinds.length;
   host.prepend(cv); size();
-  if (!same) { vel = 0; target = n.sel; cur = !seen && !still() ? n.sel - Math.min(7, L / 4) : n.sel; if (!seen) { seen = true; lean = -0.12; yaw = -0.14; } busy = performance.now(); }
+  if (!same) { vel = 0; target = n.sel; cur = !seen && !still() ? n.sel - Math.min(7, L / 4) : n.sel; if (!seen) { seen = true; lean = -0.12; yaw = -0.14; } awake = performance.now(); }
   else if (!g) target = cur + near(n.sel);
   draw(); wake();
 });
@@ -196,15 +212,15 @@ function ray(e: PointerEvent) {
 document.addEventListener('pointerdown', (e) => {
   const at = e.target as Element;
   if (g || !now || !cv?.isConnected || !at.closest?.('#ring.pearls') || e.button > 0) return;
-  const how = at.closest('#rdisc') ? 'turn' : 'ring';
+  const how = now.show || at.closest('#rdisc') ? 'turn' : 'ring';
   if (how === 'ring' && !at.closest('.phit')) return;
   g = { id: e.pointerId, how, x: e.clientX, y: e.clientY, a: ray(e).a, m: 0, t: performance.now(), i: now.sel };
   if (how === 'ring') { e.preventDefault(); vel = 0; target = cur; try { at.setPointerCapture(e.pointerId); } catch {} }
-  busy = performance.now(); wake();
+  wake();
 });
 document.addEventListener('pointermove', (e) => {
   if (!g || e.pointerId !== g.id || !now) return;
-  g.m = Math.max(g.m, Math.hypot(e.clientX - g.x, e.clientY - g.y)); busy = performance.now();
+  g.m = Math.max(g.m, Math.hypot(e.clientX - g.x, e.clientY - g.y));
   if (g.how === 'turn') { tY = 0.2 * Math.tanh((e.clientX - g.x) / 110); wake(); return; }
   const a = ray(e).a, t = performance.now(), s = (mod(a - g.a + Math.PI, TAU) - Math.PI) / (TAU / L), h = Math.max(0.004, (t - g.t) / 1000);
   g.a = a; g.t = t; cur += s; vel = vel * 0.6 + (s / h) * 0.4;
@@ -215,7 +231,7 @@ document.addEventListener('pointermove', (e) => {
 const done = (e: PointerEvent) => {
   if (!g || e.pointerId !== g.id) return;
   const { how, m, t, i } = g, cancel = e.type === 'pointercancel';
-  g = null; tY = 0; busy = performance.now();
+  g = null; tY = 0;
   if (!now || !cv?.isConnected) return;
   if (how === 'turn') {
     // Le centre a été tourné, pas touché : le clic qui suit n'ouvre rien.
@@ -230,3 +246,60 @@ const done = (e: PointerEvent) => {
 };
 document.addEventListener('pointerup', done);
 document.addEventListener('pointercancel', done);
+
+/* ---------- Une seule grande perle (respiration, périnée) : la même matière, dans son propre canevas. Le style de la fiche la fait grandir et rétrécir ; ici elle tourne doucement, et le doigt la fait rouler. ---------- */
+const keep = () => ({ gl, G, M, sdw, fbo, ready });
+const use = (c: ReturnType<typeof keep>) => { ({ gl, G, M, sdw, fbo, ready } = c); };
+let big: { cv: HTMLCanvasElement; c: ReturnType<typeof keep>; ball: Mesh } | null = null, bigRaf = 0, bigAt = 0, ax = 0.35, ay = 0, wx = 0, wy = 0, hold: { id: number; x: number; y: number } | null = null, noBig = false;
+function bigInit(cv: HTMLCanvasElement) {
+  const was = keep();
+  try {
+    gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) as WebGL2RenderingContext;
+    if (!gl) return null;
+    init();
+    const ball = mesh(72, 96, sph);
+    // Rien ne lui fait d'ombre : la carte des ombres reste vide.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { cv, c: keep(), ball };
+  } catch { return null; } finally { use(was); }
+}
+function bigDraw(col: number[]) {
+  const was = keep(); use(big!.c);
+  const { cv, ball } = big!, half = 1.03, F = D / half, zn = 2, zf = 9, VP = new Float32Array([F, 0, 0, 0, 0, F, 0, 0, 0, 0, (zf + zn) / (zn - zf), -1, 0, 0, 2 * zf * zn / (zn - zf), 0]); VP[14] += -D * VP[10]; VP[15] = D;
+  const l = Math.hypot(0.46, 0.62, 0.64), m = mul(RX(ax), RY(ay)), P = G.a;
+  gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.bindTexture(gl.TEXTURE_2D, sdw); gl.useProgram(P.p);
+  gl.uniformMatrix4fv(P.u('uG'), false, ID); gl.uniformMatrix4fv(P.u('uVP'), false, VP); gl.uniformMatrix4fv(P.u('uSM'), false, TS(0, 0, 0, 0.5)); gl.uniform1i(P.u('uS'), 0); gl.uniform3f(P.u('uL'), -0.46 / l, 0.62 / l, 0.64 / l);
+  gl.uniform1f(P.u('uDark'), document.documentElement.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(P.u('uFloor'), -3); gl.uniform3f(P.u('uEye'), 0, 0, D);
+  gl.uniformMatrix4fv(P.u('uM'), false, m); gl.uniformMatrix3fv(P.u('uR'), false, new Float32Array([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]])); gl.uniform3fv(P.u('uC'), col); gl.uniform1f(P.u('uNacre'), 0.62); gl.uniform1f(P.u('uRough'), 0.36);
+  gl.bindVertexArray(ball.vao); gl.drawElements(gl.TRIANGLES, ball.n, gl.UNSIGNED_SHORT, 0);
+  use(was);
+}
+function bigTick(t: number) {
+  bigRaf = 0;
+  const host = big?.cv.parentElement;
+  if (!host?.isConnected || document.hidden) return;
+  if (t - bigAt > 30) {
+    const dt = Math.min(0.06, (t - bigAt) / 1000), calm = still(), e = Math.exp(-dt * 1.6); bigAt = t;
+    if (!hold) { ax += wx * dt; ay += wy * dt; wx *= e; wy = calm ? wy * e : 0.32 + (wy - 0.32) * e; }
+    bigDraw(host.dataset.pearl === 'lilac' ? COL.fertile : PEARL);
+    if (calm && !hold && Math.abs(wx) + Math.abs(wy) < 0.01) return;
+  }
+  bigRaf = requestAnimationFrame(bigTick);
+}
+const bigWake = () => { if (!bigRaf && big?.cv.isConnected) bigRaf = requestAnimationFrame(bigTick); };
+onRender(() => {
+  const host = document.querySelector<HTMLElement>('[data-pearl]');
+  if (!host?.prepend || noBig || !canPearl() || S.locked || S.state?.settings.ring === 'simple') { big?.cv.remove(); return; }
+  if (!big) {
+    const cv = document.createElement('canvas'); big = bigInit(cv);
+    if (!big) { noBig = true; return; }
+    cv.addEventListener('webglcontextlost', () => { noBig = true; cv.parentElement?.classList.remove('p3'); cv.remove(); big = null; });
+  }
+  const n = Math.round(host.offsetWidth * Math.min(2.5, window.devicePixelRatio || 1)) || 300;
+  if (big.cv.width !== n) big.cv.width = big.cv.height = n;
+  host.classList.add('p3'); host.prepend(big.cv); bigDraw(host.dataset.pearl === 'lilac' ? COL.fertile : PEARL); bigWake();
+});
+document.addEventListener('visibilitychange', bigWake);
+document.addEventListener('pointerdown', (e) => { if (!hold && (e.target as Element).closest?.('[data-pearl].p3')) { hold = { id: e.pointerId, x: e.clientX, y: e.clientY }; wx = wy = 0; bigWake(); } });
+document.addEventListener('pointermove', (e) => { if (hold?.id !== e.pointerId) return; const dx = e.clientX - hold.x, dy = e.clientY - hold.y; hold.x = e.clientX; hold.y = e.clientY; ay += dx * 0.014; ax += dy * 0.014; wy = wy * 0.5 + dx * 0.4; wx = wx * 0.5 + dy * 0.4; bigWake(); });
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, (e) => { if (hold?.id === (e as PointerEvent).pointerId) hold = null; });

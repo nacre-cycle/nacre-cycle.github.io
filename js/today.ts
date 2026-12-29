@@ -32,7 +32,7 @@ import { fineBtn, quietCard } from './fineday.ts';
 import { newerRisk, testRisk, urgentRisk, negSaid } from './risk.ts';
 import { confLabel, flowLabel, moodLabel, mucusLabel, painLabel, symLabel } from './labels.ts';
 import { visibleAlerts, logAlerts } from './alerts.ts';
-import { pearly } from './pearls.ts';
+import { pearly, setShow, type Show } from './pearls.ts';
 import { noNext } from './bleedword.ts';
 import * as store from './store.ts';
 import { HORMONAL, isEmptyDay, shownMood, type Day, type Flow } from './model.ts';
@@ -91,9 +91,9 @@ function marker(pos: number, total: number) {
   const x = 125 + R * Math.cos(ang), y = 125 + R * Math.sin(ang);
   return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
 }
-function ring(inner: string, parts: string, touch: { attrs: string; mark: string } | null = null) {
-  const pearls = !!touch && pearly();
-  return `<div class="ringwrap${pearls ? ' pearls' : ''}"${touch ? ' id="ring"' : ''}>
+function ring(inner: string, parts: string, touch: { attrs: string; mark: string } | null = null, show: Show | null = null) {
+  const pearls = setShow(touch ? null : show) || (!!touch && pearly());
+  return `<div class="ringwrap${pearls ? ' pearls' : ''}"${touch || pearls ? ' id="ring"' : ''}>
   <svg viewBox="0 0 250 250" width="250" height="250" ${touch ? touch.attrs : 'aria-hidden="true"'}>
     <defs>
       <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gr1)"/><stop offset="1" style="stop-color:var(--gr2)"/></linearGradient>
@@ -103,19 +103,22 @@ function ring(inner: string, parts: string, touch: { attrs: string; mark: string
     <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>
     ${parts}${touch ? touch.mark : ''}
   </svg>
-  ${pearls ? '<span class="phit"></span>' : ''}<div class="disc glass"${touch ? ' id="rdisc"' : ''}>${inner}</div>
+  ${pearls && touch ? '<span class="phit"></span>' : ''}<div class="disc glass"${touch || pearls ? ' id="rdisc"' : ''}>${inner}</div>
 </div>`;
 }
 
 /** Un mot au centre du cercle : plus il est long (allemand…), plus il est petit. */
 const word = (x: string) => `<span class="n sm${x.length > 13 ? ' xs' : x.length > 8 ? ' s2' : ''}">${x}</span>`;
+/** Grossesse : une perle par semaine, jusqu'à 41 ; plaquette, anneau ou patch : une perle par jour, la pause en rose pâle. */
+const weeks = (w: number): Show => ({ key: 'preg', kinds: Array.from({ length: 41 }, (_, i) => (i < w ? 'done' : 'none')), today: Math.min(w, 41) - 1 });
+const packShow = (k: { day: number; active: number }): Show => ({ key: 'pack' + k.active, kinds: Array.from({ length: Math.max(28, k.active, k.day) }, (_, i) => (i >= k.active ? 'predicted' : i < k.day ? 'done' : 'none')), today: Math.max(1, k.day) - 1 });
 function mainVisual() {
   const a = S.a;
   const p = S.state.profile;
   if (a.ptest) return ring(`<span class="k">${t('Test positif')}</span>${word(fmtDMs(a.ptest))}`, '');
   if (a.kind === 'pregnancy') {
     const w = a.pregnancyWeek;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse (SA)')}</span>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '');
+    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse (SA)')}</span>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '', null, w ? weeks(w) : null);
   }
   if (a.kind === 'postpartum') {
     // Les premiers jours en jours, puis en semaines, puis en mois : « semaine 42 » ne parle à personne.
@@ -126,7 +129,7 @@ function mainVisual() {
   if (a.kind === 'pack' && a.pack) {
     const k = a.pack;
     const parts = arc(k.active + 1, 28, 28, 'url(#gr)') + arc(1, k.active, 28, 'url(#gf)', 6) + marker(k.day - 0.5, 28);
-    return ring(k.inBreak ? `${getLang() === 'de' ? word(t('Semaine de pause')) : `<span class="k">${t('Semaine')}</span>${word(t('de pause'))}`}<span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${p.contra === 'pill' ? t('Comprimé') : t('Jour')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts);
+    return ring(k.inBreak ? `${getLang() === 'de' ? word(t('Semaine de pause')) : `<span class="k">${t('Semaine')}</span>${word(t('de pause'))}`}<span class="k">${t('jour {n}', { n: k.day - k.active })}</span>` : `<span class="k">${p.contra === 'pill' ? t('Comprimé') : t('Jour')}</span><span class="n">${k.day}</span><span class="k">${t('sur {n}', { n: k.active })}</span>`, parts, null, packShow(k));
   }
   // Sans cycle (contraception continue, traitement hormonal) : jours depuis le dernier saignement, plutôt qu'un « jour 153 du cycle ».
   if (a.kind === 'suppressed' && a.lastStart) {

@@ -73,7 +73,12 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   at(); ok(has() && /role="slider"/.test(page()) && /data-a="ring-open"/.test(page()), 'avec la 3D : le collier, et le curseur reste pour le clavier et les lecteurs d\'écran');
   at({}, undefined, {}, { ring: 'simple' }); ok(!has(), 'réglage : cercle simple');
   at({}, undefined, {}, { textSize: 3 }); ok(!has(), 'très grand texte : cercle simple');
-  at({ mode: 'pregnancy', pregStart: '2026-02-01' }, []); ok(!has(), 'grossesse : pas de collier');
+  { const show = () => has() && !/class="phit"/.test(page()) && !/role="slider"/.test(page());
+    at({ mode: 'pregnancy', pregStart: '2026-02-01' }, []); ok(show(), 'grossesse : une perle par semaine, à regarder seulement');
+    at({ mode: 'pregnancy', pregStart: '2026-02-01' }, [], {}, { ring: 'simple' }); ok(!has(), 'grossesse, cercle simple choisi : pas de perles');
+    at({ mode: 'pregnancy' }, []); ok(!has(), 'grossesse sans date : aucune semaine inventée');
+    at({ mode: 'postpartum', birth: '2026-04-01' }, []); ok(!has(), 'après une naissance : cercle simple');
+    at(); ok(has() && /class="phit"/.test(page()), 'retour au cycle : on peut de nouveau choisir un jour'); }
   for (const [p, st] of [[{}, [-12, -40, -68, -96]], [{}, [-2, -30, -58, -86]], [{}, [-59, -114, -170]], [{ mode: 'perimenopause', birthYear: 1972 }, [-1, -421, -449, -477]], [{ mode: 'hormone' }, [-10, -40, -70]]]) {
     at(p, st); const n = ringNow(); if (!n) continue;
     for (let i = 0; i < n.kinds.length; i++) { ringCommit(i); const h = page(), w = h.slice(h.indexOf('id="week"')), k = (w.match(/class="wday (\w+) sel/) || [])[1]; ok(k === n.kinds[i] && ringNow().sel === i, `collier et bande : même couleur, J${i + 1} → ${k} / ${n.kinds[i]}`); }

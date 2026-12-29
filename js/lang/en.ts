@@ -4268,5 +4268,7 @@ const d: Record<string, string> = {
   "Sur l'accueil, à la place du cercle simple": "On the home screen, instead of the simple circle",
   "Un collier de perles en 3D sur l'accueil : une perle par jour. Fais-le tourner avec le doigt, la perle de devant est le jour choisi.": "A 3D pearl necklace on the home screen: one pearl per day. Turn it with your finger; the pearl at the front is the chosen day.",
   "Tu préfères l'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».": "Prefer the earlier circle? Me, then Display: “3D pearl necklace”.",
+  "Le collier vit doucement au repos, prend moins de place, et compte aussi les semaines de grossesse et les jours de plaquette.": "The necklace moves gently at rest, takes up less space, and also counts pregnancy weeks and pill pack days.",
+  "Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.": "Breathing and pelvic floor: a real 3D pearl you can roll with your finger.",
 };
 export default d;

@@ -179,7 +179,7 @@ sheetView('breathe', (sh) => {
   const mins = Number(sh.min || 3);
   return `<h2>${t('Un moment pour soi')}</h2>
   <p class="muted">${t('Respirer lentement (inspirer 4 secondes, expirer 6) aide à relâcher les tensions, les crampes et le stress.')}</p>
-  <div class="breath ${run ? 'run' : ''}"><div class="bcircle" aria-hidden="true"></div><b id="bstep" aria-live="polite">${run ? t('Inspire…') : t('Installe-toi confortablement.')}</b><span id="bleft" class="small"></span></div>
+  <div class="breath ${run ? 'run' : ''}"><div class="bcircle" data-pearl="white" aria-hidden="true"></div><b id="bstep" aria-live="polite">${run ? t('Inspire…') : t('Installe-toi confortablement.')}</b><span id="bleft" class="small"></span></div>
   ${run ? `<button class="btn soft" data-a="breathe-stop">${t('Arrêter')}</button>` : `<div class="seg" style="margin-bottom:12px">${[1, 3, 5].map((m) => `<button data-a="breathe-min" data-v="${m}" aria-pressed="${mins === m}">${tn(m, '{n} minute', '{n} minutes')}</button>`).join('')}</div><button class="btn" data-a="breathe-go">${t('Commencer')}</button>`}
   <h3>${t('Soulager les crampes')}</h3>
   <ul class="small" style="padding-left:18px;margin:6px 0 14px;display:grid;gap:4px">

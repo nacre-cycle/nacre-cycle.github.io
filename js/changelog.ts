@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.160', [
+    t('Le collier vit doucement au repos, prend moins de place, et compte aussi les semaines de grossesse et les jours de plaquette.'),
+    t('Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.'),
+  ]],
   ['0.159', [
     t('Un collier de perles en 3D sur l\'accueil : une perle par jour. Fais-le tourner avec le doigt, la perle de devant est le jour choisi.'),
     t('Tu préfères l\'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».'),
