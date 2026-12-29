@@ -81,6 +81,12 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   }
   ok(normalize({ ...S.state, settings: { ...S.state.settings, ring: 'simple' } }).settings.ring === 'simple' && normalize({ ...S.state, settings: { ...S.state.settings, ring: 7 } }).settings.ring === undefined, 'le choix du cercle est gardé, une valeur abîmée non');
   P.setPearl(null); at(); }
+// ---------- 0.159.1 : l'écran ne s'élargit et ne grossit jamais tout seul (mesuré image par image avec docs/outils/largeur.mjs)
+{ const css = (await import('node:fs')).readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  ok(/#app \{ overflow-x: clip; \}/.test(css), 'une page qui glisse ne peut pas élargir l\'écran');
+  ok(/html \{ touch-action: pan-x pan-y; \}/.test(css), 'pas de zoom à deux doigts par accident');
+  ok(!/margin[^;}]*\s-(18|20)px/.test(css), 'une marge négative suit la marge de la page (--u), sinon elle dépasse de 2 px');
+  ok(!/43dvh|52dvh/.test(css), 'le collier garde sa taille quand la barre du navigateur se cache'); }
 // ---------- 0.158.1 : l'accueil et le calendrier disent la même chose
 { const wipe = () => { delete S.state.days[T]; show({ tab: 'today' }); };
   const cal = () => { const m = {}; for (const mo of [-1, 0, 1]) { const h = show({ tab: 'calendar', calView: 'month', calSel: T, month: addDays(T.slice(0, 7) + '-15', mo * 30).slice(0, 7) }); for (const x of h.matchAll(/data-key="([\d-]+)"[^>]*aria-label="([^"]*)"/g)) m[x[1]] = x[2]; } return m; };
