@@ -4306,5 +4306,6 @@ const d: Record<string, string> = {
   "Un vaccin en retard": "Uma vacina atrasada",
   "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "Na maioria das vezes dá para colocar em dia. Pergunte na farmácia ou a quem acompanha você.",
   "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Sem insulina, sede intensa, vômitos, dor de barriga ou respiração rápida são uma emergência: ligue agora.",
+  "« Dis-le » ouvre la carte d'urgence pour une insuline faite deux fois.": "“Diga ao Nacre” abre o cartão de emergência quando a insulina foi aplicada duas vezes.",
 };
 export default d;

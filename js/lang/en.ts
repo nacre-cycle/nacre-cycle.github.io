@@ -4306,5 +4306,6 @@ const d: Record<string, string> = {
   "Un vaccin en retard": "An overdue vaccine",
   "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "It can usually be caught up. Ask at a pharmacy or the person who looks after your care.",
   "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Without insulin, intense thirst, vomiting, stomach pain or fast breathing are an emergency: call now.",
+  "« Dis-le » ouvre la carte d'urgence pour une insuline faite deux fois.": "“Tell Nacre” opens the emergency card when insulin has been taken twice.",
 };
 export default d;

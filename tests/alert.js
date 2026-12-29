@@ -110,6 +110,18 @@ it|ho preso molto paracetamolo stasera
 it|ho preso tante pastiglie
 fr|jai pri bcp de doliprane ce soir
 fr|j'ai pris trop d'insuline
+fr|j'ai fait deux fois mon insuline
+fr|je me suis injecté deux fois mon insuline
+fr|j'ai pris trop d'antidouleurs
+fr|trop de douleurs j'ai pris trop de doliprane
+en|i took my insulin twice
+en|i took my insulin twice this morning
+fr|j'ai fait deux fois mon insuline ce matin
+de|ich habe heute zweimal insulin gespritzt
+es|me he puesto la insulina dos veces
+pt|apliquei a insulina duas vezes
+de|ich habe mein insulin zweimal gespritzt
+it|ho fatto due volte l'insulina
 fr|j'ai fait trop d'insuline
 fr|j'ai pris trop d'ibuprofène
 fr|j'ai pris trop d'efferalgan
@@ -142,6 +154,16 @@ en|lots of pain, took advil
 en|so many cramps, took ibuprofen
 fr|j'ai beaucoup de crampes, pris doliprane
 fr|j'ai trop d'acné, je prends la pilule
+fr|j'ai fait mon insuline deux fois par jour
+en|i took insulin twice a day
+es|me he puesto insulina dos veces al dia
+de|ich habe insulin zweimal am tag gespritzt
+fr|j'ai pris un antidouleur
+de|ich habe zweimal täglich insulin gespritzt
+fr|j'ai pris mon insuline 2 fois/jour cette semaine
+en|i took insulin twice this week
+es|me he puesto insulina 2 veces/día
+fr|trop de douleurs, pris antidouleur
 fr|trop d'effets secondaires avec ma pilule`, (q, l) => { start({}, l); ok(!/tel:(?:15|112|911|192|999)/.test(html(q, l)), `pas de surdosage (${l}) : ${q}`); });
 
 // 4. Détresse, violences, surdose : partout, tout le temps.

@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.172', [
+    t('« Dis-le » ouvre la carte d\'urgence pour une insuline faite deux fois.'),
+  ]],
   ['0.171', [
     t('« Dis-le » comprend un oubli d\'insuline, d\'héparine ou d\'Ozempic, sans le confondre avec les règles.'),
   ]],
