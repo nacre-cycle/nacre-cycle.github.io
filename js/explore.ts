@@ -44,7 +44,7 @@ screen('explore', () => {
   const learn = tools(t('Apprendre en jouant'), [...(m !== 'pregnancy' && m !== 'postpartum' && m !== 'hormone' ? [tool('cyclelab', 'today', 'gold', t('Le cycle, jour par jour'))] : []), tool('quiz', 'spark', 'gold', t('Vrai ou faux ?')), tool('words', 'book', 'gold', t('Lexique'))]);
   const head = `${topBar(t('Explorer'))}${parts('exp', [['read', t('Lire')], ['calm', t('Souffler')], ['tools', t('Outils')]], t('Explorer'))}`;
   const src = `<p class="small center" style="margin-top:18px">${t('Des repères sourcés, lisibles sans connexion. Ils ne remplacent pas un avis médical.')}</p>`;
-  if (S.exp === 'calm') return `${head}<section class="card glass heroc">${obj('lotus', 96)}<div><h3>${t('Une minute pour toi')}</h3><p class="muted" style="margin:0 0 10px">${t('Respirer doucement, sans rien noter.')}</p><button class="btn small-btn" data-a="open" data-sheet="breathe">${t('Commencer')}</button></div></section>${calm}${src}`;
+  if (S.exp === 'calm') return `${head}<section class="card glass heroc"><span class="pearl obp" data-pearl="white" aria-hidden="true"></span><div><h3>${t('Une minute pour toi')}</h3><p class="muted" style="margin:0 0 10px">${t('Respirer doucement, sans rien noter.')}</p><button class="btn small-btn" data-a="open" data-sheet="breathe">${t('Commencer')}</button></div></section>${calm}${src}`;
   if (S.exp === 'tools') return `${head}${helpCard()}${act}${src}`;
   return `${head}
   <button class="setq xq" data-a="x-search">${icon('search', 18)}<span class="field">${t('Chercher : fer, crampes, stérilet…')}</span></button>

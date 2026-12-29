@@ -4273,5 +4273,11 @@ const d: Record<string, string> = {
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "O resumo do ciclo mostra o seu ciclo em pérolas. Durante a gravidez, toque no centro do colar para ler a sua semana.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "As palavras sob as pérolas cabem inteiras em todos os idiomas, e cada situação tem o seu objeto.",
   "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "“Meus humores”, “Meus sintomas”, “Fazer um balanço”, “Meus exames” e o diário do bebê ganharam pérolas e objetos.",
+  "Ton injection est en retard": "Sua injeção está atrasada",
+  "Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l'accueil a aussi son collier de perles.": "Quando não há um dia para mostrar (primeira abertura, DIU, tratamento, depois de um nascimento), o início também tem seu colar de pérolas.",
+  "« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l'injection, plus des règles.": "“Diga ao Nacre” entende “minha injeção está 5 dias atrasada”: a resposta fala da injeção, não mais da menstruação.",
+  "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Ligue para a pessoa que a receita: ela vai dizer quando tomar.",
+  "Si c'est ta contraception": "Se for o seu anticoncepcional",
+  "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Tome assim que puder. Até lá, e nos 7 dias seguintes, use camisinha. Teve relação sem camisinha desde a data prevista? Peça orientação na farmácia hoje. Se o atraso passar de duas semanas, peça orientação antes da injeção: um teste de gravidez pode ser útil.",
 };
 export default d;

@@ -1474,3 +1474,7 @@ html[data-z="1"] .pgrid.p5 .prl { --s: 46px !important; } html[data-z="2"] .pgri
 
 /* 0.162 : objets et perles dans les dernières fiches plates ; un titre respire après une rangée d'étiquettes. */
 .sheet-body .chips + .section-title { margin-top: 20px; } .mrform .chips + .lab { margin-top: 16px; } .bbt .o3 { margin: -4px 0 0 -3px; } .sheet-body h3 + .pgrid { margin-top: 12px; }
+
+/* 0.163 : collier au repos, sans jour marqué : un centre plus large, ses mots plus lisibles. */
+.pearls.rest .disc { width: 61%; height: 62%; } .pearls.rest .disc .k { font-size: max(12px, calc(var(--pw) * .047)); max-width: calc(var(--pw) * .47); } .pearls.rest .disc .n.sm:not(.s2, .xs) { font-size: calc(var(--pw) * .092); } .pearls.rest .disc .n.s2 { font-size: calc(var(--pw) * .068); } .pearls.rest .disc .n.xs { font-size: calc(var(--pw) * .06); }
+.heroc .pearl.obp { width: 92px; height: 92px; margin: 0; }

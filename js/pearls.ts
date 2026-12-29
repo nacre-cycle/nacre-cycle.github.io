@@ -12,7 +12,7 @@ export const setPearl = (v: boolean | null) => { ok = v; };
 export const pearly = () => canPearl() && S.state?.settings.ring !== 'simple' && (S.state?.settings.textSize || 0) < 3;
 on('set-ring', () => commit((s) => { if (s.settings.ring === 'simple') delete s.settings.ring; else s.settings.ring = 'simple'; }));
 
-/** Un collier à regarder, sans jour à choisir (grossesse, plaquette) : today.ts le pose avant chaque dessin de l'accueil, ou null. */
+/** Un collier à regarder, sans jour à choisir (grossesse, plaquette) : today.ts le pose avant chaque dessin de l'accueil, ou null. `today` à -1 : aucun jour marqué, toutes les perles pareilles. */
 export interface Show { key: string; kinds: string[]; today: number }
 let show: Show | null = null;
 export const setShow = (x: Show | null) => { show = x; return !!x && pearly(); };
@@ -107,10 +107,10 @@ const near = (i: number) => mod(i - cur + L / 2, L) - L / 2;
 interface Bead { i: number; r: number; x: number; y: number; z: number }
 /** Une perle par jour ; celle de devant grossit, se soulève et écarte ses voisines. Cycle long : des perles plus petites. */
 function beads(): Bead[] {
-  const step = TAU / L, k = Math.min(1, 28 / L), o: Bead[] = [], head = (clock / 12) * L;
+  const step = TAU / L, plain = now!.today < 0, k = Math.min(1, 28 / L), o: Bead[] = [], head = (clock / 12) * L;
   for (let i = 0; i < L; i++) {
-    const d = near(i), g = Math.exp(-(d * d) / 0.42), b = (COL[now!.kinds[i]] ? 0.088 : 0.07) * k, w = sway * Math.exp(-((mod(i - head + L / 2, L) - L / 2) ** 2) / (L * 0.16)), r = (b + (0.168 - b) * g) * (1 + 0.06 * w * (1 - g) + 0.018 * sway * g * Math.sin(clock * 1.5));
-    const f = step * d + (0.224 - step * 0.42) * Math.tanh(d / 0.8) * (1 - Math.abs(d) / (L / 2));
+    const d = near(i), g = plain ? 0 : Math.exp(-(d * d) / 0.42), b = (COL[now!.kinds[i]] || plain ? 0.088 : 0.07) * k, w = sway * Math.exp(-((mod(i - head + L / 2, L) - L / 2) ** 2) / (L * 0.16)), r = (b + (0.168 - b) * g) * (1 + 0.06 * w * (1 - g) + 0.018 * sway * g * Math.sin(clock * 1.5));
+    const f = plain ? step * i : step * d + (0.224 - step * 0.42) * Math.tanh(d / 0.8) * (1 - Math.abs(d) / (L / 2));
     o.push({ i, r, x: Math.sin(f), y: -Math.cos(f), z: g * 0.1 + (r - 0.088) * 0.35 + 0.05 * w * k });
   }
   return o;
@@ -127,7 +127,8 @@ function draw() {
   const xl = Math.hypot(z[1], z[2]) || 1, X = [0, z[2] / xl, -z[1] / xl], Y = [z[1] * X[2] - z[2] * X[1], z[2] * X[0] - z[0] * X[2], z[0] * X[1] - z[1] * X[0]], s = 1 / 1.6, zs = -1 / 2.2;
   const SM = new Float32Array([X[0] * s, Y[0] * s, z[0] * zs, 0, X[1] * s, Y[1] * s, z[1] * zs, 0, X[2] * s, Y[2] * s, z[2] * zs, 0, 0, 0, 0, 1]);
   const B = beads(), T = B[now.today], items: [Mesh, Float32Array, Float32Array, number[], number, number][] = [
-    [M.pl, TS(0, 0, FLOOR + 0.052, 1), I3, dk ? PLATE_D : PLATE, 0.5, 0.3], [M.st, ID, I3, WIRE, 0, 0.6], [M.h, TS(T.x, T.y, T.z, T.r * 1.2 + 0.012), I3, dk ? WHITE : INK, 0, 0.6]];
+    [M.pl, TS(0, 0, FLOOR + 0.052, now.today < 0 ? 1.2 : 1), I3, dk ? PLATE_D : PLATE, 0.5, 0.3], [M.st, ID, I3, WIRE, 0, 0.6]];
+  if (T) items.push([M.h, TS(T.x, T.y, T.z, T.r * 1.2 + 0.012), I3, dk ? WHITE : INK, 0, 0.6]);
   for (const b of B) {
     const c = Math.cos(b.i * 2 + clock * 0.22), d = Math.sin(b.i * 2 + clock * 0.22), col = COL[now.kinds[b.i]];
     items.push([M.s, new Float32Array([c * b.r, d * b.r, 0, 0, -d * b.r, c * b.r, 0, 0, 0, 0, b.r, 0, b.x, b.y, b.z, 1]), new Float32Array([c, d, 0, -d, c, 0, 0, 0, 1]), col || PEARL, col ? 0.7 : 1, 0.1]);
@@ -185,7 +186,7 @@ onLock(() => { off(); seen = false; if (ready) { gl.bindFramebuffer(gl.FRAMEBUFF
 onRender(() => {
   const host = document.getElementById('ring');
   if (!host?.classList?.contains('pearls') || S.locked) { if (cv) off(); return; }
-  const n: Now | null = show ? { ...show, sel: show.today, show: true } : ringNow(); if (!n) { if (cv) off(); return; }
+  const n: Now | null = show ? { ...show, sel: Math.max(0, show.today), show: true } : ringNow(); if (!n) { if (cv) off(); return; }
   if (!cv) {
     cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
     try { gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) as WebGL2RenderingContext; if (gl) init(); } catch { ready = false; }

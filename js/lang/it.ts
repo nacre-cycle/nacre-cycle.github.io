@@ -4273,5 +4273,11 @@ const d: Record<string, string> = {
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "Il bilancio del ciclo mostra il tuo ciclo in perle. In gravidanza, tocca il centro della collana per leggere la tua settimana.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Le parole sotto le perle ora entrano per intero in tutte le lingue, e ogni situazione ha il suo oggetto.",
   "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "«I miei umori», «I miei sintomi», «Fare il punto», «I miei esami» e il diario del bebè hanno le loro perle e i loro oggetti.",
+  "Ton injection est en retard": "La tua iniezione è in ritardo",
+  "Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l'accueil a aussi son collier de perles.": "Quando non c'è un giorno da mostrare (prima apertura, spirale, terapia, dopo una nascita), anche la schermata iniziale ha la sua collana di perle.",
+  "« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l'injection, plus des règles.": "«Dillo a Nacre» capisce «la mia iniezione è in ritardo di 5 giorni»: la risposta parla dell'iniezione, non più delle mestruazioni.",
+  "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Chiama la persona che te la prescrive: ti dirà quando farla.",
+  "Si c'est ta contraception": "Se è la tua contraccezione",
+  "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Falla appena possibile. Nel frattempo, e nei 7 giorni successivi, usa un preservativo. Un rapporto senza preservativo dalla data prevista? Chiedi consiglio oggi in farmacia. Se il ritardo supera le due settimane, chiedi un parere prima dell'iniezione: un test di gravidanza può essere utile.",
 };
 export default d;

@@ -4273,5 +4273,11 @@ const d: Record<string, string> = {
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "Der Zyklus-Rückblick zeigt deinen Zyklus in Perlen. In der Schwangerschaft: Tippe in die Mitte der Kette, um deine Woche zu lesen.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Die Wörter unter den Perlen passen jetzt in jeder Sprache, und jede Situation hat ihr eigenes Objekt.",
   "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "„Meine Stimmungen“, „Meine Symptome“, „Kurz-Check“, „Meine Untersuchungen“ und das Babytagebuch haben jetzt ihre Perlen und Objekte.",
+  "Ton injection est en retard": "Deine Spritze ist überfällig",
+  "Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l'accueil a aussi son collier de perles.": "Auch wenn es keinen Tag zu zeigen gibt (erster Start, Spirale, Behandlung, nach einer Geburt), hat die Startseite jetzt ihre Perlenkette.",
+  "« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l'injection, plus des règles.": "„Sag es Nacre“ versteht „meine Spritze ist 5 Tage zu spät“: Die Antwort spricht von der Spritze, nicht mehr von der Periode.",
+  "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Ruf die Person an, die sie dir verschreibt: Sie sagt dir, wann du sie bekommen sollst.",
+  "Si c'est ta contraception": "Wenn es deine Verhütung ist",
+  "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Hol sie so bald wie möglich nach. Benutze bis dahin und in den 7 Tagen danach ein Kondom. Sex ohne Kondom seit dem geplanten Termin? Frag heute in der Apotheke um Rat. Ist sie mehr als zwei Wochen überfällig, hol dir vor der Spritze Rat: Ein Schwangerschaftstest kann sinnvoll sein.",
 };
 export default d;

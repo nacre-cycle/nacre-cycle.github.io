@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.163', [
+    t('Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l\'accueil a aussi son collier de perles.'),
+    t('« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l\'injection, plus des règles.'),
+  ]],
   ['0.162', [
     t('« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.'),
   ]],

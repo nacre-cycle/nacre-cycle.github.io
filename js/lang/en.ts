@@ -4273,5 +4273,11 @@ const d: Record<string, string> = {
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "The cycle summary shows your cycle in pearls. If you're pregnant, tap the centre of the necklace to read about your week.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Words under the pearls now fit in every language, and each situation has its own object.",
   "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "“My moods”, “My symptoms”, “Take stock”, “My check-ups” and the baby log now have their pearls and objects.",
+  "Ton injection est en retard": "Your injection is late",
+  "Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l'accueil a aussi son collier de perles.": "With no day to show (first launch, IUD, treatment, after a birth), the home screen has its pearl necklace too.",
+  "« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l'injection, plus des règles.": "“Tell Nacre” understands “my injection is 5 days late”: the answer is about the injection, no longer about your period.",
+  "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Call the person who prescribes it: they'll tell you when to have it.",
+  "Si c'est ta contraception": "If it's your contraception",
+  "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Have it as soon as you can. Until then, and for the 7 days after, use a condom. Sex without a condom since the due date? Ask a pharmacist for advice today. If it's more than two weeks late, get advice before the injection: a pregnancy test may be useful.",
 };
 export default d;

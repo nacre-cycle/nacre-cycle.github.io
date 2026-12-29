@@ -76,8 +76,8 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   { const show = () => has() && !/class="phit"/.test(page()) && !/role="slider"/.test(page());
     at({ mode: 'pregnancy', pregStart: '2026-02-01' }, []); ok(show(), 'grossesse : une perle par semaine, à regarder seulement');
     at({ mode: 'pregnancy', pregStart: '2026-02-01' }, [], {}, { ring: 'simple' }); ok(!has(), 'grossesse, cercle simple choisi : pas de perles');
-    at({ mode: 'pregnancy' }, []); ok(!has(), 'grossesse sans date : aucune semaine inventée');
-    at({ mode: 'postpartum', birth: '2026-04-01' }, []); ok(!has(), 'après une naissance : cercle simple');
+    const rest = () => /class="ringwrap pearls rest" id="ring"/.test(page()) && !/class="phit"/.test(page()) && !/role="slider"/.test(page());
+    for (const [p, st, n] of [[{ mode: 'pregnancy' }, [], 'grossesse sans date : aucune semaine inventée'], [{ mode: 'postpartum', birth: '2026-04-01' }, [], 'après une naissance'], [{ mode: 'postpartum', birth: '2026-04-01', loss: true }, [], 'après une perte'], [{}, [], 'première ouverture'], [{ contra: 'implant' }, [-100], 'implant'], [{ mode: 'hormone' }, [-200], 'traitement hormonal']]) { at(p, st); ok(rest() && !has(), n + ' : collier blanc, aucun jour marqué'); at(p, st, {}, { ring: 'simple' }); ok(!/ringwrap pearls/.test(page()), n + ' : cercle simple si choisi'); }
     at(); ok(has() && /class="phit"/.test(page()), 'retour au cycle : on peut de nouveau choisir un jour'); }
   for (const [p, st] of [[{}, [-12, -40, -68, -96]], [{}, [-2, -30, -58, -86]], [{}, [-59, -114, -170]], [{ mode: 'perimenopause', birthYear: 1972 }, [-1, -421, -449, -477]], [{ mode: 'hormone' }, [-10, -40, -70]]]) {
     at(p, st); const n = ringNow(); if (!n) continue;

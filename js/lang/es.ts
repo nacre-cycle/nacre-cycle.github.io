@@ -4273,5 +4273,11 @@ const d: Record<string, string> = {
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "El resumen del ciclo muestra tu ciclo en perlas. Durante el embarazo, toca el centro del collar para leer tu semana.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Las palabras bajo las perlas caben enteras en todos los idiomas, y cada situación tiene su objeto.",
   "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "« Mis estados de ánimo », « Mis síntomas », « Hacer balance », « Mis pruebas » y el cuaderno del bebé tienen sus perlas y objetos.",
+  "Ton injection est en retard": "Tu inyección va con retraso",
+  "Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l'accueil a aussi son collier de perles.": "Cuando no hay un día que mostrar (primera apertura, DIU, tratamiento, después de un nacimiento), el inicio también tiene su collar de perlas.",
+  "« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l'injection, plus des règles.": "«Díselo a Nacre» entiende «mi inyección tiene 5 días de retraso»: la respuesta habla de la inyección, ya no de la regla.",
+  "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Llama a la persona que te la receta: te dirá cuándo ponértela.",
+  "Si c'est ta contraception": "Si es tu anticonceptivo",
+  "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Póntela cuanto antes. Mientras tanto, y durante los 7 días siguientes, usa preservativo. ¿Una relación sin preservativo desde la fecha prevista? Pide consejo hoy en la farmacia. Si el retraso supera las dos semanas, consulta antes de ponértela: una prueba de embarazo puede ser útil.",
 };
 export default d;

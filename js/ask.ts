@@ -42,7 +42,7 @@ import { earlySaid } from './early.ts';
 import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
 import type { Treat } from './treat.ts';
 import { notBelieved } from './believe.ts';
-import { afraid, everyCalm, everySaid, injFor, injWord, type EveryId } from './everyday.ts';
+import { afraid, everyCalm, everySaid, injFor, injNamed, injWord, testoName, type EveryId } from './everyday.ts';
 import { first } from './steps.ts';
 import { MYFAULT } from './signs.ts';
 import { devicePlaced, heldSaid, iudAsk, threadsSaid } from './iud.ts';
@@ -538,6 +538,14 @@ function everyCard0(id: EveryId, q: string): string {
   if (id === 'leak') return repCard(written(['protections'], STAINW[getLang()] || STAINW.fr));
   if (id === 'injNext' || id === 'injLate' || id === 'injDone') {
     const { own, contra, sure } = injFor(q), hid = S.state.settings.discreet, nm = (x: Treat, i: number) => hid ? (own.length > 1 ? t('Traitement {n}', { n: i + 1 }) : t('Mes traitements')) : esc(x.name);
+    if (id === 'injLate') {
+      const what = injNamed(q), other = t('Appelle la personne qui te la prescrit : elle te dira quand la faire.'), mineC = acts(go(t('Voir quoi faire'), 'data-sheet="urgent" data-what="other"'), mine), treat = go(t('Mes traitements'), 'data-sheet="treat"');
+      const birth = t('Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd\'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.');
+      // La testostérone n'est pas une contraception, et une injection contraceptive ne se confond pas avec un autre traitement.
+      if (what === 'testo' && !own.some((x) => testoName(x))) return ans(t('Ton injection est en retard'), other, treat);
+      if (what === 'contra' && !contra && !own.length) return ans(t('Ton injection est en retard'), birth, mineC);
+      if (!own.length && !contra) return ans(t('Ton injection est en retard'), other, treat + `<p style="margin:14px 0 0"><b>${t('Si c\'est ta contraception')}</b></p><p style="margin:4px 0 0">${birth}</p>` + mineC);
+    }
     if (!own.length && !contra) return ans(t('Mes traitements'), t('Ajoute ton injection dans « Mes traitements » : Nacre te rappellera la date.'), go(t('Mes traitements'), 'data-sheet="treat"'));
     if (sure && !contra) return ans(nm(own[0], 0), spacedLine(own[0], T), treatChips(own[0], T));
     if (own.length && !(contra && id !== 'injDone')) { // plusieurs injections, ou un nom qui ne dit rien : chacune son nom, chacune sa date

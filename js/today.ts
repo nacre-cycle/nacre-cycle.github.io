@@ -91,9 +91,11 @@ function marker(pos: number, total: number) {
   const x = 125 + R * Math.cos(ang), y = 125 + R * Math.sin(ang);
   return `<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="rgba(80,50,90,.15)"/><circle cx="${x}" cy="${y}" r="5" fill="#2A2530"/>`;
 }
+/** Rien à placer sur le cercle (bienvenue, stérilet, traitement, après une naissance, pause) : un collier de perles blanches, sans jour marqué (0.163). */
+const REST: Show = { key: 'rest', kinds: Array(28).fill('none'), today: -1 };
 function ring(inner: string, parts: string, touch: { attrs: string; mark: string } | null = null, show: Show | null = null) {
-  const pearls = setShow(touch ? null : show) || (!!touch && pearly());
-  return `<div class="ringwrap${pearls ? ' pearls' : ''}"${touch || pearls ? ' id="ring"' : ''}>
+  const pearls = setShow(touch ? null : show || REST) || (!!touch && pearly());
+  return `<div class="ringwrap${pearls ? ' pearls' + (touch || show ? '' : ' rest') : ''}"${touch || pearls ? ' id="ring"' : ''}>
   <svg viewBox="0 0 250 250" width="250" height="250" ${touch ? touch.attrs : 'aria-hidden="true"'}>
     <defs>
       <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--gr1)"/><stop offset="1" style="stop-color:var(--gr2)"/></linearGradient>
