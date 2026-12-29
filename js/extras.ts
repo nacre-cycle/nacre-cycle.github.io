@@ -340,7 +340,9 @@ on('contr-stop', () => {
 on('contr-clear', () => { const snap = JSON.stringify(S.state); commit((s) => { for (const x of [addDays(today(), -1), today()]) if (s.days[x]?.contr) { const shown = new Set(lately(s).map((c) => c.s)), rest = s.days[x].contr!.filter((c) => !shown.has(c.s)); /* celles d'il y a plus de 12 heures ne sont plus à l'écran : elles restent */ const d: Day = { ...s.days[x], u: Date.now() }; if (rest.length) d.contr = rest; else delete d.contr; if (isEmptyDay(d)) delete s.days[x]; else s.days[x] = d; } }); offerUndo(snap, t('Contractions effacées.')); });
 
 export function pregnancyTools(): string {
-  return tools(t('Outils de grossesse'), [tool('kicks', 'heart', 'peach', t('Mouvements')), tool('contr', 'pulse', 'red', t('Contractions')), tool('food', 'leaf', 'mint', t('Puis-je en manger ?')), tool('bag', 'check', 'lilac', t('Ma valise')), tool('bp', 'heart', 'red', t('Ma tension'))]);
+  // Avant 20 semaines : ni mouvements à compter, ni contractions à chronométrer (0.166). Ce qui est déjà noté reste atteignable, comme par la recherche.
+  const w = S.a.pregnancyWeek, late = w === null || w >= 20 || Object.entries(S.state.days).some(([k, d]) => (!S.a.pregRef || k >= S.a.pregRef) && (d.kicks?.length || d.contr?.length));
+  return tools(t('Outils de grossesse'), [...(late ? [tool('kicks', 'heart', 'peach', t('Mouvements')), tool('contr', 'pulse', 'red', t('Contractions'))] : []), tool('food', 'leaf', 'mint', t('Puis-je en manger ?')), tool('bag', 'check', 'lilac', t('Ma valise')), tool('bp', 'heart', 'red', t('Ma tension'))]);
 }
 
 /* ---------- Après l'accouchement : retour possible de l'ovulation ---------- */

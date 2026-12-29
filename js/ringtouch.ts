@@ -65,7 +65,7 @@ const KIND_TEXT = (): Record<Kind, string> => ({
   luteal: t('Après l\'ovulation, la progestérone domine. En fin de phase, ballonnements, seins sensibles ou irritabilité sont fréquents.'),
   none: '',
 });
-const DOT: Record<Kind, string> = { period: '#CF6585', bleed: '#CF6585', predicted: '#E7A0B4', fertile: '#9C84E2', ovulation: '#6F52CF', follicular: 'var(--dot0)', luteal: 'var(--dot0)', none: 'var(--dot0)' }; // jours ordinaires : gris neutre, pour ne pas passer pour la fenêtre fertile
+const DOT: Record<Kind, string> = { period: 'var(--k-per)', bleed: 'var(--k-per)', predicted: 'var(--k-pre)', fertile: 'var(--k-fer)', ovulation: 'var(--k-ovu)', follicular: 'var(--dot0)', luteal: 'var(--dot0)', none: 'var(--dot0)' }; // jours ordinaires : gris neutre, pour ne pas passer pour la fenêtre fertile
 
 /* ---------- Modèle : les jours du cycle en cours, dans le même ordre que le cercle ---------- */
 interface Model { dates: string[]; kinds: Kind[]; todayIdx: number }
@@ -74,15 +74,16 @@ function model(s: State, a: Analysis): Model | null {
   const L = Math.min(90, Math.max(a.len, a.cycleDay)); // même longueur que le dessin du cercle (today.ts)
   const dates: string[] = [], kinds: Kind[] = [], odd = oddBleed(s, a);
   for (let i = 0; i < L; i++) { const d = addDays(a.lastStart, i); dates.push(d); kinds.push(dayKind(s, a, d, odd)); }
-  return { dates, kinds, todayIdx: Math.min(a.cycleDay, L) - 1 };
+  const m = { dates, kinds, todayIdx: Math.min(a.cycleDay, L) - 1 };
+  return { ...m, kinds: kinds.map((_, i) => shownKind(s, m, i)) }; // une seule lecture pour le collier, le centre, la bande et la carte (0.166)
 }
 /** La couleur montrée pour un jour : un jour passé des règles où rien n'est noté reste neutre. */
-const shownKind = (s: State, m: Model, i: number): Kind => (i < m.todayIdx && !s.days[m.dates[i]]?.flow && /per|pred|bleed/.test(m.kinds[i]) ? 'none' : m.kinds[i]);
+const shownKind = (s: State, m: Model, i: number): Kind => (i < m.todayIdx && (m.kinds[i] === 'predicted' || (!s.days[m.dates[i]]?.flow && /per|bleed/.test(m.kinds[i]))) ? 'none' : m.kinds[i]);
 /** Pour le collier en 3D (pearls.ts) : les mêmes jours et les mêmes couleurs que la bande de 7 jours. */
 export interface RingNow { key: string; kinds: Kind[]; today: number; sel: number }
 export function ringNow(): RingNow | null {
   const m = S.state && S.a ? model(S.state, S.a) : null;
-  return m ? { key: m.dates[0], kinds: m.kinds.map((_, i) => shownKind(S.state, m, i)), today: m.todayIdx, sel: selIndex(m) } : null;
+  return m ? { key: m.dates[0], kinds: m.kinds, today: m.todayIdx, sel: selIndex(m) } : null;
 }
 export const ringLive = (i: number) => { const m = model(S.state, S.a); if (m?.dates[i]) live(m, i); };
 export function ringCommit(i: number) {
@@ -153,7 +154,7 @@ export function weekStrip(s: State, a: Analysis): string {
   const from = Math.max(0, Math.min(n - 7, sel - 3));
   let html = '';
   for (let i = from; i < Math.min(n, from + 7); i++) {
-    const d = m.dates[i], x = s.days[d], k = shownKind(s, m, i);
+    const d = m.dates[i], x = s.days[d], k = m.kinds[i];
     const noted = !!x && !!(x.flow || x.sym?.length || x.mood?.length || x.note || x.pain);
     html += `<button class="wday ${k}${i === sel ? ' sel' : ''}${i === m.todayIdx ? ' today' : ''}" data-a="ring-pick" data-v="${i}" aria-pressed="${i === sel}" aria-label="${esc([fmtLong(d), kindLabel(k), noted ? t('Jour noté') : ''].filter(Boolean).join(', '))}">
       <small>${esc(i === m.todayIdx ? t('Auj.') : fmtWd(d))}</small><b>${Number(d.slice(8))}</b><i class="wk" style="background:${DOT[k]}"></i>${noted ? '<em class="wn"></em>' : ''}</button>`;

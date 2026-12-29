@@ -86,8 +86,12 @@ const RX=(a: number)=>{const c=Math.cos(a),s=Math.sin(a);return new Float32Array
 /** Distance de l'œil, demi-largeur visible, hauteur du sol, inclinaison (radians : 0 = tout à fait de face). */
 const D = 5.2, HALF = 1.25, UP = 0.065, FLOOR = -0.115, TILT = 0.2, SZ = 1024;
 const lin = (h: string) => [1, 3, 5].map((i) => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
-const ROSE = lin('#D8708F'), PEARL = lin('#F1E7E6');
-const COL: Record<string, number[]> = { period: ROSE, bleed: ROSE, predicted: lin('#EDB9C7'), fertile: lin('#A890EA'), ovulation: lin('#7D5FDB'), done: lin('#A890EA') };
+const PEARL = lin('#F1E7E6');
+const tones = (per: string, pre: string, fer: string, ovu: string): Record<string, number[]> => ({ period: lin(per), bleed: lin(per), predicted: lin(pre), fertile: lin(fer), ovulation: lin(ovu), done: lin(fer) });
+/** Les perles suivent les couleurs choisies dans Affichage, comme la bande et la légende (0.166 ; mêmes sens que --k-… dans styles.css). */
+const TONES: Record<string, Record<string, number[]>> = { perle: tones('#D8708F', '#EDB9C7', '#A890EA', '#7D5FDB'), lagon: tones('#E0675E', '#F2B8B0', '#58BBB6', '#23807E'), sauge: tones('#C46A4E', '#E9BFB0', '#8DB699', '#4C7A5B'), aurore: tones('#D2557A', '#F0B6C8', '#E0B554', '#A8760F'), nuit: tones('#D35D8A', '#F0B8CE', '#83A3EA', '#3F68C6') };
+let COL = TONES.perle;
+const tint = () => { COL = TONES[document.documentElement.dataset.palette || ''] || TONES.perle; };
 const PLATE = lin('#FDF6F5'), PLATE_D = lin('#EDE2F6'), WIRE = lin('#EFE3E6'), INK = lin('#3A3342'), WHITE = lin('#FBF3F1');
 let G: Record<string, ReturnType<typeof prog>>, M: Record<string, Mesh>, sdw: WebGLTexture, fbo: WebGLFramebuffer, ready = false;
 function init() {
@@ -199,7 +203,7 @@ onRender(() => {
   }
   const same = !!now && now.key === n.key && now.kinds.length === n.kinds.length;
   const fresh = !same && !still() && newCycle(now, n);
-  now = n; L = n.kinds.length;
+  now = n; L = n.kinds.length; tint();
   host.prepend(cv); size();
   if (fresh) { vel = 0; target = n.sel; cur = n.sel - L / 2; turning = true; g = null; awake = performance.now(); }
   else if (!same) { vel = 0; turning = false; target = n.sel; cur = !seen && !still() ? n.sel - Math.min(7, L / 4) : n.sel; if (!seen) { seen = true; lean = -0.12; yaw = -0.14; } awake = performance.now(); }

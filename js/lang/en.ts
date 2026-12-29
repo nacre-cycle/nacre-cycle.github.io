@@ -4281,5 +4281,12 @@ const d: Record<string, string> = {
   "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Have it as soon as you can. Until then, and for the 7 days after, use a condom. Sex without a condom since the due date? Ask a pharmacist for advice today. If it's more than two weeks late, get advice before the injection: a pregnancy test may be useful.",
   "En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.": "With large text, titles and buttons are no longer cut off. With the phone on its side, the bottom bar takes up less space.",
   "Quand un nouveau cycle commence, le collier fait un demi-tour et se pose sur le premier jour.": "When a new cycle starts, the necklace makes a half turn and settles on the first day.",
+  "Il y a {n} jour": "{n} day ago",
+  "Il y a {n} jours": "{n} days ago",
+  "Dans {n} jour": "In {n} day",
+  "Dans {n} jours": "In {n} days",
+  "En retard, l'onglet « À venir » ne montre plus de dates déjà passées.": "When your period is late, the “Upcoming” tab no longer shows dates that have already passed.",
+  "Enceinte : les cartes et les outils suivent la semaine.": "Pregnancy: cards and tools now follow the week.",
+  "Le collier prend les couleurs choisies dans Affichage.": "The necklace takes the colours chosen in Display.",
 };
 export default d;

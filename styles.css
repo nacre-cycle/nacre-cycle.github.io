@@ -1486,3 +1486,11 @@ html[data-z="1"] .pgrid.p5 .prl { --s: 46px !important; } html[data-z="2"] .pgri
   .tabbar { padding: 4px; bottom: calc(env(safe-area-inset-bottom) + 6px); } .tabbar button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-block: 4px; }
 }
 @media (max-width: 430px) { html[data-z="2"] .seg:has(> :nth-child(4)) { flex-wrap: wrap; } html[data-z="2"] .seg:has(> :nth-child(4)) button { flex: 1 1 40%; } }
+
+/* 0.166 : une couleur par sens, la même sur le collier (pearls.ts, TONES), la bande et la carte du jour, dans chaque ambiance. */
+:root { --k-per: #CF6585; --k-pre: #E7A0B4; --k-fer: #9C84E2; --k-ovu: #6F52CF; }
+[data-palette="lagon"] { --k-per: #E0675E; --k-pre: #F2AEA6; --k-fer: #4DB3AF; --k-ovu: #23807E; }
+[data-palette="sauge"] { --k-per: #C46A4E; --k-pre: #E9B9A8; --k-fer: #7FAB8C; --k-ovu: #4C7A5B; }
+[data-palette="aurore"] { --k-per: #D2557A; --k-pre: #F0AFC3; --k-fer: #D9A93F; --k-ovu: #9A6B0E; }
+[data-palette="nuit"] { --k-per: #D35D8A; --k-pre: #F0B3CB; --k-fer: #7296E4; --k-ovu: #3F68C6; }
+.pearls .disc .kline { white-space: nowrap; line-height: 1.15; } .pearls .disc:has(.rback) .n { line-height: 1.05; } .cat button { padding-inline: 5px; } .cat button > span:not(.sr) { max-width: 100%; overflow-wrap: normal; word-break: normal; }

@@ -224,7 +224,7 @@ export function render() {
     const key = top.type + (top.key || '');
     html += `<div class="backdrop" data-a="sheet-close"></div><section class="sheet glass" role="dialog" aria-modal="true"><button class="sheet-grip" data-a="sheet-close" aria-label="${t('Fermer')}"><i aria-hidden="true"></i></button><div class="sheet-body" data-key="${key}">${body}</div></section>`;
   }
-  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}${S.state && !S.state.onboarded ? ' up' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
+  if (S.toast) html += `<div class="toast glass${undoSnap ? ' has-undo' : ''}${S.sheets.length || (S.state && !S.state.onboarded) ? ' up' : ''}"><span>${S.toast}</span>${undoSnap ? `<button class="toast-undo" data-a="undo">${t('Annuler|défaire')}</button>` : ''}</div>`;
   const seenReveal = new Set<string>();
   el.querySelectorAll<HTMLElement>('[data-reveal]').forEach((x) => seenReveal.add(x.dataset.reveal!));
   // « Lire la suite » ouvert : un nouveau rendu de la même vue ne doit pas le refermer.

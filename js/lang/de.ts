@@ -4281,5 +4281,12 @@ const d: Record<string, string> = {
   "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Hol sie so bald wie möglich nach. Benutze bis dahin und in den 7 Tagen danach ein Kondom. Sex ohne Kondom seit dem geplanten Termin? Frag heute in der Apotheke um Rat. Ist sie mehr als zwei Wochen überfällig, hol dir vor der Spritze Rat: Ein Schwangerschaftstest kann sinnvoll sein.",
   "En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.": "Bei großer Schrift werden Titel und Schaltflächen nicht mehr abgeschnitten. Im Querformat braucht die untere Leiste weniger Platz.",
   "Quand un nouveau cycle commence, le collier fait un demi-tour et se pose sur le premier jour.": "Wenn ein neuer Zyklus beginnt, dreht sich die Kette halb herum und bleibt beim ersten Tag stehen.",
+  "Il y a {n} jour": "Vor {n} Tag",
+  "Il y a {n} jours": "Vor {n} Tagen",
+  "Dans {n} jour": "In {n} Tag",
+  "Dans {n} jours": "In {n} Tagen",
+  "En retard, l'onglet « À venir » ne montre plus de dates déjà passées.": "Bei Verspätung zeigt der Tab „Anstehend“ keine vergangenen Daten mehr.",
+  "Enceinte : les cartes et les outils suivent la semaine.": "Schwangerschaft: Karten und Werkzeuge richten sich nach der Woche.",
+  "Le collier prend les couleurs choisies dans Affichage.": "Die Kette übernimmt die unter „Anzeige“ gewählten Farben.",
 };
 export default d;

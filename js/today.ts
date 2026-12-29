@@ -488,7 +488,7 @@ function quickCard() {
   // Cinq perles : ce que tu notes le plus. Tout ce qui est déjà noté reste visible, même au-delà.
   const pick = (all: string[], sel: string[] = [], n: number) => [...sel, ...all.filter((k) => !sel.includes(k))].slice(0, Math.max(n, sel.length)).sort((x, y) => (all.indexOf(x) + 1 || 99) - (all.indexOf(y) + 1 || 99));
   const symAll = symList(T).filter((k) => k !== 'hotflash' || S.state.profile.mode !== 'perimenopause' || !!d.sym?.includes(k)), feel = shownMood(d.mood);
-  const sy = pick(symAll, d.sym, 3), mo = pick(moodList(T), feel, Math.max(2, 5 - sy.length));
+  const sy = pick(symAll, d.sym, 3), all = moodList(T), grief = S.state.profile.mode !== 'pregnancy' && (!!S.state.profile.loss && !!S.state.profile.birth && diff(S.state.profile.birth, T) <= 365) || (!!S.a.lossAt && diff(S.a.lossAt, T) <= 60) /* après une perte, « Triste » d'abord (0.166) */, moods = grief ? [...['sad', 'calm'].filter((k) => all.includes(k)), ...all.filter((k) => !['sad', 'calm'].includes(k))] : all, mo = pick(moods, feel, Math.max(2, 5 - sy.length));
   const pearls = sy.map((k) => pearlBtn('q-toggle', k, esc(symLabel(k)), !!d.sym?.includes(k), 'data-f="sym"')).join('') + mo.map((k) => pearlBtn('q-toggle', k, esc(moodLabel(k)), !!d.mood?.includes(k), 'data-f="mood"')).join('');
   const pains = [0, 1, 2, 3].map((n) => `<button data-a="q-pain" data-v="${n}" aria-pressed="${d.pain === n}">${painLabel(n)}</button>`).join('');
   const others = [d.tags?.length ? tn(d.tags.length, '{n} étiquette', '{n} étiquettes') : '', d.note ? t('une note') : '', d.temp && !homeTemp(S.state, S.a) ? `${fmtTemp(d.temp)} °C` : '', d.meds?.length ? t('médicaments') : ''].filter(Boolean);

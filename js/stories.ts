@@ -43,7 +43,8 @@ export function stories(s: State, a: Analysis): Story[] {
   const n = Math.floor(parse(today()).getTime() / 864e5), age = isTeen(s, today()), y = getAge(s, today());
   // Après une naissance, chaque carte a son temps : le baby blues à 7 semaines ou « un ventre encore rond » à 5 mois inquiètent pour rien.
   const born = s.profile.birth ? diff(s.profile.birth, today()) : -1;
-  const inTime = (xs: any[], win: [number, number][]) => (m === 'postpartum' && born >= 0 ? xs?.filter((_, i) => !win[i] || (born >= win[i][0] && born <= win[i][1])).filter((x) => x[2] !== 'breastfeeding' || s.profile.breastfeeding) : xs);
+  const wk = m === 'pregnancy' ? a.pregnancyWeek : null;
+  const inTime = (xs: any[], win: [number, number][], due: Record<number, [number, number]> = {}) => (wk !== null ? xs?.filter((_, i) => !due[i] || (wk >= due[i][0] && wk <= due[i][1])) : m === 'postpartum' && born >= 0 ? xs?.filter((_, i) => !win[i] || (born >= win[i][0] && born <= win[i][1])).filter((x) => x[2] !== 'breastfeeding' || s.profile.breastfeeding) : xs);
   // Avant 16 ans : seulement des sujets de cet âge, d'office. Le reste se trouve par la recherche. « Aucune » contraception : pas de « continue ta contraception » ni d'« après l'arrêt ».
   const young = y !== null && y < 16 && !['pregnancy', 'postpartum'].includes(s.profile.mode), noContra = s.profile.contra === 'none' && !(s.profile.contraStop && diff(s.profile.contraStop, today()) <= 180);
   const track = s.settings.show as any, trying = s.profile.mode === 'conception', has = (f: 'lh' | 'temp') => Object.values(s.days).some((d) => d[f] !== undefined);
@@ -60,8 +61,8 @@ export function stories(s: State, a: Analysis): Story[] {
   // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
   const f = age && m === 'fertile' ? 'follicular' : m;
   const some = (xs: any[], back: any[], tip = false) => { const v = (xs || []).filter((x) => fits(x, tip)); if (tip && m === 'hormonal' && v.length < 4) return [...v, ...(back || []).filter((x) => fits(x, tip))]; /* peu de conseils pour cette méthode : ceux de tous les jours en plus */ return v.length ? v : (back || []).filter((x) => fits(x, tip)); };
-  add('body', pick(some(inTime(c.body[f] || c.body.other, BODY_WIN), c.body.other)));
-  add('tip', pick(some(inTime(c.tips[f] || c.tips.other, TIP_WIN), c.tips.other, true), 1));
+  add('body', pick(some(inTime(c.body[f] || c.body.other, BODY_WIN, BODY_WEEK), c.body.other)));
+  add('tip', pick(some(inTime(c.tips[f] || c.tips.other, TIP_WIN, TIP_WEEK), c.tips.other, true), 1));
   if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(young ? c.facts.filter((x: string[]) => YOUNG_OK.has(x[2]) && !SEXUAL.includes(x[2])) : c.facts, 5));
   const q = pick(c.ask[f] || c.ask.other);
   if (q) out.push({ k: 'ask', t: q, b: t('Une minute suffit, et tes prévisions y gagnent.'), art: '' });
@@ -69,6 +70,8 @@ export function stories(s: State, a: Analysis): Story[] {
 }
 /** Jours depuis la naissance où chaque carte a un sens (même ordre que le contenu, `daily.body.postpartum` et `daily.tips.postpartum`). */
 const BODY_WIN: [number, number][] = [[0, 56], [14, 365], [0, 30], [0, 14], [60, 270], [0, 60], [14, 365]], TIP_WIN: [number, number][] = [[0, 120], [0, 90], [0, 56], [0, 60], [0, 365], [0, 56], [14, 365]];
+/** Enceinte : les semaines (SA) où une carte a un sens. « Ça tire sur les côtés » dès 14 (avant, une douleur d'un côté ne s'explique pas par les ligaments), « Un ventre qui durcit » de 20 à 36, « bouge moins que d'habitude » dès 20 (0.166). */
+const BODY_WEEK: Record<number, [number, number]> = { 4: [14, 99], 5: [20, 36] }, TIP_WEEK: Record<number, [number, number]> = { 6: [20, 99] }; // jamais de fin : après le terme, c'est la plus utile
 const YOUNG_OK = new Set(['painrelief', 'heavy', 'phases', 'pain', 'hygiene', 'pms', 'discharge', 'mood', 'sport', 'iron', 'breastpain', 'acne', 'sleep', 'migraine', 'stress', 'food', 'tampon', 'swim', 'protections', 'pantypads', 'cup', 'firstperiod', 'hairs', '-']);
 /** Sujets gardés pour plus tard dans les cartes : les articles restent lisibles par qui les cherche. */
 const SEXUAL = ['pleasure', 'periodsex', 'painsex', 'c_hiud', 'c_copper', 'malefertility', 'ec', 'postpartum', 'menopause', 'bones', 'heart'];
