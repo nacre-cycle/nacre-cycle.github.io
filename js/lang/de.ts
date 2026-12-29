@@ -4288,5 +4288,11 @@ const d: Record<string, string> = {
   "En retard, l'onglet « À venir » ne montre plus de dates déjà passées.": "Bei Verspätung zeigt der Tab „Anstehend“ keine vergangenen Daten mehr.",
   "Enceinte : les cartes et les outils suivent la semaine.": "Schwangerschaft: Karten und Werkzeuge richten sich nach der Woche.",
   "Le collier prend les couleurs choisies dans Affichage.": "Die Kette übernimmt die unter „Anzeige“ gewählten Farben.",
+  "Moyennes sur {n} cycle complet. Barre plus longue = valeur plus haute.": "Durchschnitt aus {n} vollständigen Zyklus. Längerer Balken = höherer Wert.",
+  "Moyennes sur tes {n} derniers cycles complets. Barre plus longue = valeur plus haute.": "Durchschnitt deiner letzten {n} vollständigen Zyklen. Längerer Balken = höherer Wert.",
+  "Sans code, le bouton cache l'app mais ne la verrouille pas": "Ohne Code verbirgt die Taste die App, sperrt sie aber nicht",
+  "La recherche des réglages trouve mieux ce que tu cherches.": "Die Suche in den Einstellungen findet besser, was du suchst.",
+  "Mode discret : la notification a maintenant une icône neutre.": "Diskreter Modus: Die Benachrichtigung hat jetzt ein neutrales Symbol.",
+  "En très grand texte, les listes gardent des mots entiers, et les courbes des chiffres lisibles.": "Bei sehr großer Schrift bleiben Wörter in Listen ganz und Zahlen in Kurven lesbar.",
 };
 export default d;

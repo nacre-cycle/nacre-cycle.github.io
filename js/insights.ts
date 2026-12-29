@@ -88,9 +88,10 @@ const PH_NAMES = () => ({ period: t('Règles'), follicular: t('Folliculaire'), f
 const PH_LONG = () => ({ period: t('pendant tes règles'), follicular: t('après tes règles (phase folliculaire)'), fertile: t('pendant ta fenêtre fertile estimée'), luteal: t('après l\'ovulation (phase lutéale)') } as Record<Ph, string>);
 
 type NumField = 'energy' | 'sleep' | 'stress' | 'libido' | 'pain';
+const phaseCycles = (s: State, a: Analysis) => a.cycles.filter((x) => !x.excluded && !x.flagged && ovuKnown(s, x)).slice(-6);
 function byPhase(s: State, a: Analysis, f: NumField) {
   const acc: Record<Ph, number[]> = { period: [], follicular: [], fertile: [], luteal: [] };
-  for (const c of a.cycles.filter((x) => !x.excluded && !x.flagged && ovuKnown(s, x)).slice(-6)) {
+  for (const c of phaseCycles(s, a)) {
     for (let d = c.start; d < c.next; d = addDays(d, 1)) {
       const v = s.days[d]?.[f];
       if (typeof v === 'number' && (f === 'pain' || v > 0)) acc[phaseInCycle(s, c, d)].push(v);
@@ -153,7 +154,7 @@ sheetView('trends', () => {
     any = true;
     out += `<section class="card glass"><h3>${t('Selon la phase du cycle')}</h3><div class="prow head"><b></b>${(['period', 'follicular', 'fertile', 'luteal'] as Ph[]).map((p) => `<span class="pc">${cut(PH_NAMES()[p])}</span>`).join('')}</div>${rows.join('')}
       ${facts.length ? `<ul class="small" style="margin:10px 0 0;padding-left:18px">${facts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      <p class="small" style="margin-top:8px">${t('Moyennes sur tes 6 derniers cycles complets. Barre plus longue = valeur plus haute.')}</p></section>`;
+      <p class="small" style="margin-top:8px">${tn(phaseCycles(s, a).length, 'Moyennes sur {n} cycle complet. Barre plus longue = valeur plus haute.', 'Moyennes sur tes {n} derniers cycles complets. Barre plus longue = valeur plus haute.')}</p></section>`;
   }
   // Poids.
   const from = addDays(T, -182);

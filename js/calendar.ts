@@ -117,7 +117,7 @@ screen('calendar', () => {
     ${S.calEdit ? `<button class="btn" data-a="cal-edit" style="margin-top:12px">${t('Terminé')}</button>` : `<button class="btn soft caleditbtn" data-a="cal-edit">${icon('drop', 18)} ${bleedKey(S.state, a) ? t('Modifier mes saignements') : t('Modifier mes règles')}</button>`}
     <details class="callegend-d"${S.calEdit ? ' hidden' : ''}><summary>${t('Légende')}</summary><div class="callegend">
       <span><i class="sw bleed"></i>${bleedKey(S.state, a) ? t('Saignement noté') : t('Règles notées')}</span>${a.kind === 'pregnancy' || noWomb(S.state.profile) ? '' : `<span><i class="sw pred"></i>${t('Règles prévues : plus c\'est rose, plus c\'est probable')}</span>`}
-      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
+      <span><i class="sw spot"></i>${t('Traces de sang')}</span><span class="k-entry"><i class="sw entry"></i>${t('Autre saisie')}</span>${anyPlan() ? `<span><i class="sw mo-k"></i>${t('Prévu ce jour-là')}</span>` : ''}
       ${S.state.settings.fertile && a.kind !== 'pregnancy' && !noWomb(S.state.profile) ? `<span><i class="sw fert"></i>${t('Fenêtre fertile estimée')}</span><span><i class="sw ovu"></i>${t('Ovulation estimée')}</span>` : ''}
     </div></details>
   </section>`;

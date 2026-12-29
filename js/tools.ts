@@ -10,7 +10,7 @@ import { isDecoy } from './store.ts';
 import { myRemDates } from './myrem.ts';
 import { S, on, sheetView, commit, openSheet, replaceSheet, toast, onRender } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
-import { icon } from './icons.ts';
+import { icon, noteIcon } from './icons.ts';
 import { t, tn, fmtRange, fmtDM, colon } from './i18n.ts';
 import { inLochia, type Analysis } from './cycles.ts';
 import { quantile } from './predict.ts';
@@ -68,7 +68,7 @@ function syncNotif() {
   planT = setTimeout(() => {
     if (!S.state || S.locked || !S.a || isDecoy()) return; // l'autre carnet ne touche pas aux rappels du vrai
     const st = S.state.settings;
-    const plan = st.notif ? { on: true, title: st.discreet ? t('Carnet|discret') : 'Nacre', items: notifPlan(S.state, S.a) } : { on: false, items: [] };
+    const plan = st.notif ? { on: true, title: st.discreet ? t('Carnet|discret') : 'Nacre', icon: noteIcon(!!st.discreet), items: notifPlan(S.state, S.a) } : { on: false, items: [] };
     const js = JSON.stringify(plan);
     if (js === lastPlan) return;
     lastPlan = js;
@@ -120,7 +120,7 @@ on('notif-tog', async () => {
 });
 on('notif-test', async () => {
   const title = S.state.settings.discreet ? t('Carnet|discret') : 'Nacre';
-  const opts = { body: t('Un petit rappel t\'attend dans ton carnet.'), icon: 'icons/icon-192.png', tag: 'nacre' };
+  const opts = { body: t('Un petit rappel t\'attend dans ton carnet.'), icon: noteIcon(!!S.state.settings.discreet), tag: 'nacre' };
   try {
     const reg = await swReady();
     if (reg) await reg.showNotification(title, opts); else new Notification(title, opts);

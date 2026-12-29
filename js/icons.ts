@@ -45,3 +45,5 @@ const P: Record<string, string> = {
 };
 export const icon = (name: string, size = 22, cls = '') =>
   `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+/** L'icône d'une notification : neutre en mode discret, comme promis dans les réglages (0.167). */
+export const noteIcon = (discreet: boolean): string => `icons/${discreet ? 'note' : 'icon'}-192.png`;

@@ -65,7 +65,7 @@ async function remind() {
   if (shown === day) return;
   const item = (plan.items || []).find((x) => x.d === day);
   if (!item) return;
-  await self.registration.showNotification(plan.title || 'Nacre', { body: item.b, icon: 'icons/icon-192.png', tag: 'nacre' });
+  await self.registration.showNotification(plan.title || 'Nacre', { body: item.b, icon: plan.icon || 'icons/icon-192.png', tag: 'nacre' });
   await kv('readwrite', (st) => st.put(day, 'shown'));
 }
 self.addEventListener('periodicsync', (e) => { if (e.tag === 'nacre-rappel') e.waitUntil(remind().catch(() => {})); });

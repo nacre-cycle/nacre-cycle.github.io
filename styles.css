@@ -1494,3 +1494,19 @@ html[data-z="1"] .pgrid.p5 .prl { --s: 46px !important; } html[data-z="2"] .pgri
 [data-palette="aurore"] { --k-per: #D2557A; --k-pre: #F0AFC3; --k-fer: #D9A93F; --k-ovu: #9A6B0E; }
 [data-palette="nuit"] { --k-per: #D35D8A; --k-pre: #F0B3CB; --k-fer: #7296E4; --k-ovu: #3F68C6; }
 .pearls .disc .kline { white-space: nowrap; line-height: 1.15; } .pearls .disc:has(.rback) .n { line-height: 1.05; } .cat button { padding-inline: 5px; } .cat button > span:not(.sr) { max-width: 100%; overflow-wrap: normal; word-break: normal; }
+
+/* 0.167 : second audit. Collier : en haut et en bas un geste vertical fait défiler la page, sur les côtés il tourne le collier. */
+.phit { touch-action: pan-y; } .phit i { position: absolute; top: 27%; bottom: 27%; width: 24%; left: 0; touch-action: none; } .phit i + i { left: auto; right: 0; }
+.top small.date { color: var(--ink2); } .pk.lilac:not(.ghost) { background: color-mix(in srgb, var(--lilac) 90%, #2A1A5A); } [data-theme="dark"] .pk.lilac:not(.ghost) { background: var(--lilac); }
+.sh-row.todo { min-height: 44px; } .callegend-d summary { min-height: 40px; } .horm summary { min-height: 40px; display: flex; align-items: center; gap: 4px; } .hm-mv button { min-height: 40px; }
+html:is([data-z="1"], [data-z="2"]) .cd.entry::after { bottom: 1px; width: 4px; height: 4px; } html:is([data-z="3"], [data-z="4"]) .k-entry { display: none; }
+svg text[font-size="9"] { font-size: 10.5px; } [data-z="1"] svg text[font-size="9"] { font-size: 12px; } [data-z="2"] svg text[font-size="9"] { font-size: 13.5px; } [data-z="3"] svg text[font-size="9"] { font-size: 15px; } [data-z="4"] svg text[font-size="9"] { font-size: 16px; }
+[data-z="1"] svg text[font-size="13"] { font-size: 14.5px; } [data-z="2"] svg text[font-size="13"] { font-size: 16px; } html:is([data-z="3"], [data-z="4"]) svg text[font-size="13"] { font-size: 18px; }
+/* Très grand texte sur un téléphone : la flèche au bout des listes laisse sa place au texte (toute la ligne se touche). Un mot ne se coupe plus n'importe où. */
+@media (max-width: 430px) {
+  html:is([data-z="3"], [data-z="4"]) .li > .chev { display: none; }  html:is([data-z="3"], [data-z="4"]) .li .cv-s { width: 40px; height: 40px; border-radius: 13px; } html:is([data-z="3"], [data-z="4"]) .li { gap: 10px; } html:is([data-z="3"], [data-z="4"]) .cyc.small { flex-wrap: wrap; }
+  html:is([data-z="3"], [data-z="4"]) :is(.li .lt, .chg-r > *, .sh-row span, .sh-head span:last-child, .plusentry span) { min-width: 0; overflow-wrap: break-word; }
+  html:is([data-z="3"], [data-z="4"]) .chg-r { flex-wrap: wrap; } html:is([data-z="3"], [data-z="4"]) .chg-r > div { flex: 1 1 100%; }
+  html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .cat button { padding-inline: 2px; }
+}
+@media (max-width: 350px) { html:is([data-z="1"], [data-z="2"], [data-z="3"], [data-z="4"]) .cat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

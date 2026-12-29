@@ -51,6 +51,7 @@ export function ensureContent() {
 export const typo = (s: string) => (getLang() === 'fr' ? s.replace(/« /g, '«\u00a0').replace(/ ([»:;?!%])/g, '\u00a0$1') : s);
 const inline = (s: string) => typo(esc(s))
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/([?!]\]\])\./g, '$1') // « … à risque ? » finit déjà la phrase (0.167)
   .replace(/\[\[@([\w:.-]+)\|(.+?)\]\]/g, (_, k, x) => { const [sh, page] = k.split(':'); return `<button class="link" data-a="open" data-sheet="${sh}"${page ? ` data-page="${page}"` : ''}>${x}</button>`; })
   .replace(/\[\[([\w-]+)\|(.+?)\]\]/g, '<button class="link" data-a="art-open" data-page="$1">$2</button>')
   .replace(/(?<![\d.,/+-])(0 ?800 08 11 11|3919|3114|3018|112|192|999|911)(?![\d.,/-]*\d|\s?(?:g|cm|kg|ml|€|%)(?![a-z]))/g, (n) => `<a class="tel" href="tel:${n.replace(/ /g, '')}">${n}</a>`)

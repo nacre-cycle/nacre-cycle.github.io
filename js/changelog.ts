@@ -5,6 +5,11 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.167', [
+    t('La recherche des réglages trouve mieux ce que tu cherches.'),
+    t('Mode discret : la notification a maintenant une icône neutre.'),
+    t('En très grand texte, les listes gardent des mots entiers, et les courbes des chiffres lisibles.'),
+  ]],
   ['0.166', [
     t('En retard, l\'onglet « À venir » ne montre plus de dates déjà passées.'),
     t('Enceinte : les cartes et les outils suivent la semaine.'),

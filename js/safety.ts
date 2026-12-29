@@ -90,7 +90,7 @@ on('quick-exit', async () => {
   // Une fiche ou un autre onglet avait ajouté une entrée à l'historique : on la retire d'abord, pour que « retour » ne ramène pas à Nacre.
   if (hasGuard()) { window.addEventListener('popstate', go, { once: true }); history.back(); setTimeout(go, 300); } else go();
 });
-on('set-qexit', () => commit((s) => { s.settings.quickExit = !s.settings.quickExit; }));
+on('set-qexit', () => { commit((s) => { s.settings.quickExit = !s.settings.quickExit; }); if (S.state.settings.quickExit && !store.isProtected()) toast(t('Sans code, le bouton cache l\'app mais ne la verrouille pas') + '.'); });
 
 /* ---------- Effacement automatique ---------- */
 export const ERASE = [0, 1, 2, 5]; // années (0 = jamais)

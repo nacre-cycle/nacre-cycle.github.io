@@ -1,7 +1,7 @@
 // Minuteur de protection (0.100) : depuis quand je porte ce tampon, cette coupe… Affiché sur l'accueil, et rappelé tant que Nacre est ouverte.
 import { S, on, onRender, sheetView, commit, render, replaceSheet, toast } from './app.ts';
 import { diff, today } from './core.ts';
-import { icon } from './icons.ts';
+import { icon, noteIcon } from './icons.ts';
 import { t, tn, fmtTime } from './i18n.ts';
 import { PRODS, prodLabel } from './more.ts';
 import * as store from './store.ts';
@@ -60,11 +60,11 @@ onRender(() => {
   armed = due; clearTimeout(tm);
   if (!due || due <= Date.now()) return;
   // Le titre et le réglage sont lus maintenant : une fois l'app verrouillée, les réglages ne sont plus lisibles.
-  const on = S.state.settings.notif, title = S.state.settings.discreet ? t('Carnet|discret') : 'Nacre';
+  const on = S.state.settings.notif, title = S.state.settings.discreet ? t('Carnet|discret') : 'Nacre', pic = noteIcon(!!S.state.settings.discreet);
   tm = setTimeout(async () => {
     if (!S.locked && !cur()) return;
     if (!S.locked && !S.sheets.length) render();
-    if (on && document.hidden) try { (await navigator.serviceWorker?.ready)?.showNotification(title, { body: t('Un petit rappel t\'attend dans ton carnet.'), icon: 'icons/icon-192.png', tag: 'nacre' }); } catch { /* rien */ }
+    if (on && document.hidden) try { (await navigator.serviceWorker?.ready)?.showNotification(title, { body: t('Un petit rappel t\'attend dans ton carnet.'), icon: pic, tag: 'nacre' }); } catch { /* rien */ }
   }, due - Date.now());
 });
 /** Le temps avance sur place ; l'écran entier n'est redessiné que si le message change. */

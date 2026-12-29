@@ -4288,5 +4288,11 @@ const d: Record<string, string> = {
   "En retard, l'onglet « À venir » ne montre plus de dates déjà passées.": "Com atraso, a aba “Próximas” não mostra mais datas que já passaram.",
   "Enceinte : les cartes et les outils suivent la semaine.": "Gravidez: os cartões e as ferramentas acompanham a semana.",
   "Le collier prend les couleurs choisies dans Affichage.": "O colar usa as cores escolhidas em Exibição.",
+  "Moyennes sur {n} cycle complet. Barre plus longue = valeur plus haute.": "Médias de {n} ciclo completo. Barra mais longa = valor mais alto.",
+  "Moyennes sur tes {n} derniers cycles complets. Barre plus longue = valeur plus haute.": "Médias dos seus {n} últimos ciclos completos. Barra mais longa = valor mais alto.",
+  "Sans code, le bouton cache l'app mais ne la verrouille pas": "Sem código, o botão esconde o app, mas não o bloqueia",
+  "La recherche des réglages trouve mieux ce que tu cherches.": "A busca de ajustes encontra melhor o que você procura.",
+  "Mode discret : la notification a maintenant une icône neutre.": "Modo discreto: a notificação agora tem um ícone neutro.",
+  "En très grand texte, les listes gardent des mots entiers, et les courbes des chiffres lisibles.": "Com texto muito grande, as listas mantêm palavras inteiras e os gráficos, números legíveis.",
 };
 export default d;

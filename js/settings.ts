@@ -50,12 +50,13 @@ on('install', async () => { if (!installEvt) return; installEvt.prompt(); await 
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** Autres mots pour chaque ligne, dans les 6 langues (sans accents) : on cherche « mot de passe », pas « code de verrouillage ». */
 const WORDS: Record<string, string> = {
-  mode: 'enceinte grossesse accouchement fausse couche ivg menopause pregnant pregnancy miscarriage embarazada embarazo gravida gravidez schwanger incinta gravidanza',
+  'info:privacy': 'confidentialite vie privee donnees privacy data privacidad datos privacidade dados datenschutz daten dati', 'info:help': 'violence ecoute detresse suicide aide help ayuda ajuda hilfe aiuto',
+  mode: 'allaitement allaiter breastfeeding lactancia amamentacao stillen allattamento perimenopause testosterone enceinte grossesse accouchement fausse couche ivg menopause pregnant pregnancy miscarriage embarazada embarazo gravida gravidez schwanger incinta gravidanza',
   contra: 'pilule sterilet implant anneau patch diu pill iud ring pastilla pildora anticonceptivo pilula anticoncepcional pille spirale pillola',
   birth: 'age anniversaire birthday edad idade alter eta',
   categories: 'symptome humeur poids temperature glaire rapports symptoms weight sintomas peso gewicht stimmung sintomi umore',
-  alerts: 'message alerte sante warnings avisos hinweise avvisi',
-  reminders: 'notification alarme rappel reminder alarm recordatorio notificacion lembrete notificacao notificacoes erinnerung mitteilung promemoria notifica',
+  'set-fertile': 'ovulation fecondite fertility ovulacion fertilidad ovulacao fertilidade eisprung fruchtbar ovulazione fertilita', alerts: 'message alerte sante warnings avisos hinweise avvisi',
+  reminders: 'pilule traitement medicament medicine medication pill pastilla medicamento tratamiento tratamento pilula pille medikament behandlung pillola farmaco notification alarme rappel reminder alarm recordatorio notificacion lembrete notificacao notificacoes erinnerung mitteilung promemoria notifica',
   pin: 'mdp mot de passe password pin code verrou contrasena clave codigo bloqueo senha bloqueio passwort sperre blocco',
   bio: 'face id empreinte visage fingerprint face huella cara digital rosto fingerabdruck gesicht impronta volto',
   decoy: 'faux code secret fake falso falscher', 'set-ring': 'cercle anneau collier perle 3d accueil ring circle necklace pearl beads circulo collar perla colar perola kreis kette perlen cerchio collana perle', 'set-discreet': 'cacher masquer nom icone hide name ocultar nombre esconder nome verstecken verbergen nascondere',
@@ -76,13 +77,16 @@ onRender(() => {
 onInput('set-q', (el) => {
   setQ = (el as HTMLInputElement).value;
   const q = norm((el as HTMLInputElement).value.trim());
-  const extra = (row: HTMLElement) => { const k = row.dataset.sheet || row.dataset.a || row.querySelector<HTMLElement>('[data-a]')?.dataset.a || ''; return (WORDS[k] || '') + (k === 'pin' ? ' ' + WORDS.bio : '') + (norm(row.innerText || '').startsWith(norm(t('Langue'))) ? ' anglais espagnol allemand italien portugais traduction language idioma sprache lingua' : norm(row.innerText || '').startsWith(norm(t('Thème'))) ? ' mode nuit sombre noir dark night oscuro escuro dunkel scuro notte' : ''); };
+  const extra = (row: HTMLElement) => { const k = row.dataset.sheet || row.dataset.a || row.querySelector<HTMLElement>('[data-a]')?.dataset.a || ''; return (WORDS[k] || '') + (row.dataset.page ? ' ' + (WORDS['info:' + row.dataset.page] || '') : '') + (k === 'pin' ? ' ' + WORDS.bio : '') + (norm(row.innerText || '').startsWith(norm(t('Langue'))) ? ' anglais espagnol allemand italien portugais traduction language idioma sprache lingua' : norm(row.innerText || '').startsWith(norm(t('Thème'))) ? ' mode nuit sombre noir dark night oscuro escuro dunkel scuro notte' : norm(row.innerText || '').startsWith(norm(t('Taille du texte'))) ? ' police lettre lettres gros grosse grosses petit zoom font letters bigger size letra tamano grande tamanho schrift grosse carattere caratteri' : ''); };
   const text = (row: HTMLElement) => ' ' + (norm(row.innerText || '') + ' ' + extra(row)).replace(/[^a-z0-9+]+/g, ' ');
   // La phrase entière d'abord ; sinon chaque mot utile (« changer mon code », « notifications »), sans sa terminaison.
   const all = [...(el.closest('main') || document).querySelectorAll<HTMLElement>('section.list > .li')].map(text);
-  const ws = q.split(/[^a-z0-9]+/).filter((x) => x.length > 3).map((x) => x.slice(0, Math.max(4, x.length - 2)));
-  const whole = !q || all.some((x) => x.includes(' ' + q)) || !ws.length, most = whole ? 0 : Math.max(...all.map((x) => ws.filter((y) => x.includes(' ' + y)).length));
-  const match = (row: HTMLElement | null) => { if (!row) return false; const x = text(row); return whole ? x.includes(' ' + q) : most > 0 && ws.filter((y) => x.includes(' ' + y)).length === most; };
+  const ws = q.split(/[^a-z0-9]+/).filter((x) => x.length > 3);
+  // Un mot en trouve un autre s'il en est le début, ou s'ils ne diffèrent que par la fin : « rappel » n'est pas « rapport », « contraste » n'est pas « contraseña » (0.167).
+  const same = (w: string, y: string) => { let k = 0; while (k < w.length && w[k] === y[k]) k++; return k === y.length || (k === w.length && k >= 5) || (k >= 4 && Math.max(w.length, y.length) - k <= 1) || (k >= 6 && Math.max(w.length, y.length) - k <= 2); };
+  const hits = (x: string) => { const w = x.split(/[^a-z0-9]+/); return ws.filter((y) => w.some((z) => same(z, y))).length; };
+  const whole = !q || all.some((x) => x.includes(' ' + q)) || !ws.length, most = whole ? 0 : Math.max(...all.map(hits));
+  const match = (row: HTMLElement | null) => { if (!row) return false; const x = text(row); return whole ? x.includes(' ' + q) || (ws.length === 1 && ws[0] === q && hits(x) > 0) : most > 0 && hits(x) === most; };
   const main = el.closest('main') || document;
   let any = false;
   main.querySelectorAll<HTMLElement>('section.list').forEach((sec) => {
@@ -146,7 +150,7 @@ screen('settings', () => {
     ${prot ? li('key', t('Faux code'), store.hasDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
     ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'set-discreet', st.discreet)}
     ${st.discreet ? liSw('note', t('Page de garde'), t('À l\'ouverture, rien que « Carnet » : un appui montre la suite'), 'set-cover', !!st.cover) : ''}
-    ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
+    ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : st.quickExit ? t('Sans code, le bouton cache l\'app mais ne la verrouille pas') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
     ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}`],
     look: [t('Affichage'), `
     <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>

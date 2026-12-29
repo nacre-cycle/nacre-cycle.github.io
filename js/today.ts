@@ -105,7 +105,7 @@ function ring(inner: string, parts: string, touch: { attrs: string; mark: string
     <circle cx="125" cy="125" r="${R + 16}" fill="none" stroke="var(--gb)" stroke-width="1" opacity=".8"/>
     ${parts}${touch ? touch.mark : ''}
   </svg>
-  ${pearls && touch ? '<span class="phit"></span>' : ''}<div class="disc glass"${touch || pearls ? ' id="rdisc"' : ''}>${inner}</div>
+  ${pearls && touch ? '<span class="phit"><i></i><i></i></span>' : ''}<div class="disc glass"${touch || pearls ? ' id="rdisc"' : ''}>${inner}</div>
 </div>`;
 }
 

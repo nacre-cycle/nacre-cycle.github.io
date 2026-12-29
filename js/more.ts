@@ -3,7 +3,7 @@
 // phase du jour ; analyse par symptôme ; recherche dans les notes ; grossesse semaine par semaine ; bilan en image.
 import { binomTail } from './stat.ts';
 import { content } from './content.ts';
-import { S, on, onInput, sheetView, closeAll, commit, render, toast } from './app.ts';
+import { S, on, onInput, sheetView, closeAll, commit, render, toast, onRender } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { emptyState } from './empty.ts';
 import { icon } from './icons.ts';
@@ -336,3 +336,5 @@ export const morePages: Record<string, () => string> = {
     <p><b>${t('Consulte')}</b> ${t('si tu remarques une boule, une peau qui se rétracte ou prend l\'aspect d\'une peau d\'orange, un écoulement du mamelon, ou un changement qui persiste après tes règles. La plupart des boules ne sont pas graves, mais il faut les faire examiner.')}</p>
     <p class="small">${t('L\'autopalpation ne remplace pas un examen des seins par un ou une professionnelle, chaque année dès 25 ans, ni la mammographie de dépistage de 50 à 74 ans.')}</p>`,
 };
+// La puce du symptôme choisi vient à l'écran quand la fiche s'ouvre (0.167).
+onRender(() => { const sh = S.sheets[S.sheets.length - 1] as any; if (sh?.type !== 'symstats' || sh.seen) return; sh.seen = true; const c = document.querySelector<HTMLElement>('.sheet .scrollx [aria-pressed="true"]'); if (c?.parentElement) c.parentElement.scrollLeft = c.offsetLeft - 60; });
