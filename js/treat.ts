@@ -1,4 +1,5 @@
 // « Mes traitements » (0.102, gratuit) : ce que je prends, quand, et ce que j'ai vraiment pris. Aucun conseil de dose, aucune interaction calculée.
+import { testoName } from './everyday.ts';
 import { dryRow, drySeen, dryTyped } from './dryview.ts';
 import { S, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable, openSheet } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
@@ -62,13 +63,13 @@ export function tickIron(s: State, date: string, q = '') {
 }
 const dosesText = (n: { ok: number; due: number }, cyc = false) => (cyc ? tn(n.ok, '{n} prise notée en 30 jours', '{n} prises notées en 30 jours') : n.ok === 1 ? t('1 prise notée sur {b}', { b: n.due }) : t('{a} prises notées sur {b}', { a: n.ok, b: n.due }));
 const doneChip = (x: Treat, T: string, name = '') => { const on = !!took(T, x.id).length; return `<button class="chip" data-a="tr-take" data-d="${T}" data-id="${x.id}" data-k="${took(T, x.id)[0] || x.times[0] || 'am'}"${name ? ` aria-label="${name}${colon()} ${t('C\'est fait')}"` : ''} aria-pressed="${on}">${icon('check', 15)} ${t('C\'est fait')}</button>`; };
-/** « Prévue le 24 août, il y a 10 jours » : le retard se dit. Une contraception rangée ici ne reste pas muette. */
+/** « Prévue le 24 août, il y a 10 jours » : le retard se dit. Une contraception rangée ici ne reste pas muette ; une testostérone toutes les 12 semaines n'en est pas une (0.164). */
 function spacedText(x: Treat, T: string): string {
   if (took(T, x.id).length) { const nx = nextDue(x, T, S.state, true); return `${t('Notée aujourd\'hui.')} ${live(x, nx) ? t('Prochaine : le {d}.', { d: fmtDM(nx) }) : ''}`; }
   const n = nextDue(x, T), late = diff(n, T);
   if (late < 0) return t('Prochaine : le {d}.', { d: fmtDM(n) });
   if (!late) return t('Prévue aujourd\'hui.');
-  return `${tn(late, 'Prévue le {d}, il y a {n} jour.', 'Prévue le {d}, il y a {n} jours.').replace('{d}', fmtDM(n))}${x.every === 12 || /depo|sayana|provera|noristerat|contracep|anticoncep|verhut/.test(plainQ(x.name)) ? ` ${t('Si c\'est ta contraception, la protection peut ne plus être assurée : demande en pharmacie ou à la personne qui te suit.')}` : ''}`;
+  return `${tn(late, 'Prévue le {d}, il y a {n} jour.', 'Prévue le {d}, il y a {n} jours.').replace('{d}', fmtDM(n))}${(x.every === 12 && !testoName(x)) || /depo|sayana|provera|noristerat|contracep|anticoncep|verhut/.test(plainQ(x.name)) ? ` ${t('Si c\'est ta contraception, la protection peut ne plus être assurée : demande en pharmacie ou à la personne qui te suit.')}` : ''}`;
 }
 /** « Dis-le » : le même texte, et quoi faire si la prise est en retard. */
 export const spacedLine = (x: Treat, T: string): string => spacedText(x, T) + (!took(T, x.id).length && diff(nextDue(x, T), T) > 0 ? ' ' + t('Si elle n\'est pas faite, demande à la personne qui te suit comment reprendre.') : '');

@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.164', [
+    t('En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.'),
+  ]],
   ['0.163', [
     t('Sans jour à montrer (première ouverture, stérilet, traitement, après une naissance), l\'accueil a aussi son collier de perles.'),
     t('« Dis-le » comprend « ma piqûre a 5 jours de retard » : la réponse parle de l\'injection, plus des règles.'),

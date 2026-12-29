@@ -1478,3 +1478,11 @@ html[data-z="1"] .pgrid.p5 .prl { --s: 46px !important; } html[data-z="2"] .pgri
 /* 0.163 : collier au repos, sans jour marqué : un centre plus large, ses mots plus lisibles. */
 .pearls.rest .disc { width: 61%; height: 62%; } .pearls.rest .disc .k { font-size: max(12px, calc(var(--pw) * .047)); max-width: calc(var(--pw) * .47); } .pearls.rest .disc .n.sm:not(.s2, .xs) { font-size: calc(var(--pw) * .092); } .pearls.rest .disc .n.s2 { font-size: calc(var(--pw) * .068); } .pearls.rest .disc .n.xs { font-size: calc(var(--pw) * .06); }
 .heroc .pearl.obp { width: 92px; height: 92px; margin: 0; }
+
+/* 0.164 : un titre ne se coupe plus au milieu d'un mot ; le point « noté » passe sous le jour ; téléphone couché, une barre plus fine. */
+.top h1 { overflow-wrap: normal; word-break: normal; }
+.wday .wn, html:is([data-z="3"], [data-z="4"]) .wday .wn { top: auto; right: auto; bottom: 2px; left: 50%; margin-left: -2.5px; width: 5px; height: 5px; }
+@media (max-height: 460px) and (min-width: 560px) {
+  .tabbar { padding: 4px; bottom: calc(env(safe-area-inset-bottom) + 6px); } .tabbar button { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-block: 4px; }
+}
+@media (max-width: 430px) { html[data-z="2"] .seg:has(> :nth-child(4)) { flex-wrap: wrap; } html[data-z="2"] .seg:has(> :nth-child(4)) button { flex: 1 1 40%; } }

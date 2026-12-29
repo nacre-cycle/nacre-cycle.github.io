@@ -4279,5 +4279,6 @@ const d: Record<string, string> = {
   "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Chiama la persona che te la prescrive: ti dirà quando farla.",
   "Si c'est ta contraception": "Se è la tua contraccezione",
   "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Falla appena possibile. Nel frattempo, e nei 7 giorni successivi, usa un preservativo. Un rapporto senza preservativo dalla data prevista? Chiedi consiglio oggi in farmacia. Se il ritardo supera le due settimane, chiedi un parere prima dell'iniezione: un test di gravidanza può essere utile.",
+  "En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.": "Con il testo grande, titoli e pulsanti non vengono più tagliati. Con il telefono in orizzontale, la barra in basso occupa meno spazio.",
 };
 export default d;

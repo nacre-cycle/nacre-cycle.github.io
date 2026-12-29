@@ -4279,5 +4279,6 @@ const d: Record<string, string> = {
   "Appelle la personne qui te la prescrit : elle te dira quand la faire.": "Call the person who prescribes it: they'll tell you when to have it.",
   "Si c'est ta contraception": "If it's your contraception",
   "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Have it as soon as you can. Until then, and for the 7 days after, use a condom. Sex without a condom since the due date? Ask a pharmacist for advice today. If it's more than two weeks late, get advice before the injection: a pregnancy test may be useful.",
+  "En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.": "With large text, titles and buttons are no longer cut off. With the phone on its side, the bottom bar takes up less space.",
 };
 export default d;
