@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.170', [
+    t('Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.'),
+  ]],
   ['0.169', [
     t('« Dis-le » propose plus souvent de l\'aide quand beaucoup de médicaments ont été pris.'),
     t('Dès 41 semaines de grossesse, l\'appel à la maternité passe en haut de l\'accueil.'),

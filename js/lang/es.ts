@@ -4298,5 +4298,6 @@ const d: Record<string, string> = {
   "L'écran de verrouillage a sa perle en 3D. Sans toucher l'écran, les perles s'endorment après une minute pour ménager la batterie.": "La pantalla de bloqueo tiene su perla en 3D. Si no tocas la pantalla, las perlas se duermen tras un minuto para cuidar la batería.",
   "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "«Díselo a Nacre» ofrece ayuda más a menudo cuando se han tomado muchos medicamentos.",
   "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "Desde las 41 semanas de embarazo, la llamada a la maternidad pasa arriba en el inicio.",
+  "Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.": "Algunos detalles más nítidos: la flecha de la leyenda, el candado en el tema oscuro y un informe casi vacío sin guiones.",
 };
 export default d;

@@ -4298,5 +4298,6 @@ const d: Record<string, string> = {
   "L'écran de verrouillage a sa perle en 3D. Sans toucher l'écran, les perles s'endorment après une minute pour ménager la batterie.": "The lock screen now has its 3D pearl. When you don't touch the screen, the pearls go to sleep after a minute to save battery.",
   "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "“Tell Nacre” offers help more often when a lot of medicine has been taken.",
   "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "From 41 weeks of pregnancy, calling your maternity unit moves to the top of the home screen.",
+  "Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.": "A few sharper details: the legend arrow, the padlock in dark theme, and no dashes in a nearly empty report.",
 };
 export default d;
