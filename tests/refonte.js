@@ -92,6 +92,10 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   ok(/html \{ touch-action: pan-x pan-y; \}/.test(css), 'pas de zoom à deux doigts par accident');
   ok(!/margin[^;}]*\s-(18|20)px/.test(css), 'une marge négative suit la marge de la page (--u), sinon elle dépasse de 2 px');
   ok(!/43dvh|52dvh/.test(css), 'le collier garde sa taille quand la barre du navigateur se cache'); }
+// ---------- 0.161 : le centre de la grossesse ouvre la semaine, une image par situation
+{ at({ mode: 'pregnancy', pregStart: '2026-02-01' }, []); ok(/class="dopen" data-a="open" data-sheet="pregweek" aria-label="[^"]*\d/.test(page()), 'grossesse : le centre ouvre la semaine');
+  at({ mode: 'pregnancy' }, []); ok(!/dopen[^>]*pregweek/.test(page()), 'sans date : rien à ouvrir');
+  const { modeObj } = await import('../js/obj.ts'); for (const m of ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone', 'nowomb']) ok(/class="o3"/.test(modeObj(m)), 'une image pour ' + m); at(); }
 // ---------- 0.158.1 : l'accueil et le calendrier disent la même chose
 { const wipe = () => { delete S.state.days[T]; show({ tab: 'today' }); };
   const cal = () => { const m = {}; for (const mo of [-1, 0, 1]) { const h = show({ tab: 'calendar', calView: 'month', calSel: T, month: addDays(T.slice(0, 7) + '-15', mo * 30).slice(0, 7) }); for (const x of h.matchAll(/data-key="([\d-]+)"[^>]*aria-label="([^"]*)"/g)) m[x[1]] = x[2]; } return m; };

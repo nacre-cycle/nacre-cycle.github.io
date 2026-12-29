@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.161', [
+    t('Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.'),
+    t('Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.'),
+  ]],
   ['0.160', [
     t('Le collier vit doucement au repos, prend moins de place, et compte aussi les semaines de grossesse et les jours de plaquette.'),
     t('Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.'),

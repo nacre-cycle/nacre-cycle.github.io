@@ -250,6 +250,7 @@ document.addEventListener('pointercancel', done);
 /* ---------- Une seule grande perle (respiration, périnée) : la même matière, dans son propre canevas. Le style de la fiche la fait grandir et rétrécir ; ici elle tourne doucement, et le doigt la fait rouler. ---------- */
 const keep = () => ({ gl, G, M, sdw, fbo, ready });
 const use = (c: ReturnType<typeof keep>) => { ({ gl, G, M, sdw, fbo, ready } = c); };
+const BIG = lin('#FFF6F6');
 let big: { cv: HTMLCanvasElement; c: ReturnType<typeof keep>; ball: Mesh } | null = null, bigRaf = 0, bigAt = 0, ax = 0.35, ay = 0, wx = 0, wy = 0, hold: { id: number; x: number; y: number } | null = null, noBig = false;
 function bigInit(cv: HTMLCanvasElement) {
   const was = keep();
@@ -281,7 +282,7 @@ function bigTick(t: number) {
   if (t - bigAt > 30) {
     const dt = Math.min(0.06, (t - bigAt) / 1000), calm = still(), e = Math.exp(-dt * 1.6); bigAt = t;
     if (!hold) { ax += wx * dt; ay += wy * dt; wx *= e; wy = calm ? wy * e : 0.32 + (wy - 0.32) * e; }
-    bigDraw(host.dataset.pearl === 'lilac' ? COL.fertile : PEARL);
+    bigDraw(host.dataset.pearl === 'lilac' ? COL.fertile : BIG);
     if (calm && !hold && Math.abs(wx) + Math.abs(wy) < 0.01) return;
   }
   bigRaf = requestAnimationFrame(bigTick);
@@ -297,7 +298,7 @@ onRender(() => {
   }
   const n = Math.round(host.offsetWidth * Math.min(2.5, window.devicePixelRatio || 1)) || 300;
   if (big.cv.width !== n) big.cv.width = big.cv.height = n;
-  host.classList.add('p3'); host.prepend(big.cv); bigDraw(host.dataset.pearl === 'lilac' ? COL.fertile : PEARL); bigWake();
+  host.classList.add('p3'); host.prepend(big.cv); bigDraw(host.dataset.pearl === 'lilac' ? COL.fertile : BIG); bigWake();
 });
 document.addEventListener('visibilitychange', bigWake);
 document.addEventListener('pointerdown', (e) => { if (!hold && (e.target as Element).closest?.('[data-pearl].p3')) { hold = { id: e.pointerId, x: e.clientX, y: e.clientY }; wx = wy = 0; bigWake(); } });

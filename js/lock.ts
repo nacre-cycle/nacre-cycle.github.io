@@ -1,4 +1,5 @@
 // Écran de verrouillage (code à 4-6 chiffres, ou verrou du téléphone) et premier lancement (cahier des charges §2 et §9).
+import { modeObj } from './obj.ts';
 import { gestLine } from './ring.ts';
 import { atRisk, installStep } from './install.ts';
 import { nextText } from './chances.ts';
@@ -161,7 +162,7 @@ view('onboarding', () => {
   if (step === 'welcome' && atRisk() && !S.ob.ios) return `${bg()}<div class="ob">${installStep()}</div>`;
   if (step === 'welcome') {
     return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
-      <span class="pearl big" aria-hidden="true"></span>
+      <span class="pearl big obp" data-pearl="white" aria-hidden="true"></span>
       <h1 class="center">${t('Bienvenue dans Nacre')}</h1>
       <p class="center muted" style="font-size:17px">${t('Tes données restent sur ton téléphone. Elles ne sont jamais envoyées.')}</p>
       <ul class="bullets">
@@ -196,7 +197,7 @@ view('onboarding', () => {
   if (step === 'situation') {
     const modes: Mode[] = ['standard', 'conception', 'pregnancy', 'postpartum', 'perimenopause', 'hormone'];
     body = `<h1>${t('Ta situation en ce moment')}</h1><p class="muted">${t('Nacre s\'adapte. Choisis ce qui te correspond le mieux.')}</p>
-      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>${m === 'postpartum' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change"><div class="chips" style="margin-top:10px"><button class="chip" data-a="ob-bf" aria-pressed="${!!dr.breastfeeding}">${t('J\'allaite')}</button></div></div>` : ''}${m === 'conception' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-ttc">${t('Depuis quel mois essaies-tu ?')}</label><input class="field" type="month" id="ob-ttc" placeholder="2026-09" max="${T.slice(0, 7)}" value="${dr.ttc || ''}" data-in="ob-ttc" data-on="change"><p class="small" style="margin:8px 0 0">${t('Facultatif : Nacre te dira quand demander un avis.')}</p></div>` : ''}`).join('')}`;
+      ${modes.map((m) => `<button class="choice glass" data-a="ob-mode" data-v="${m}" aria-pressed="${(dr.mode || 'standard') === m}">${modeObj(m)}<span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span></button>${m === 'postpartum' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-birth">${t('Date de l\'accouchement')}</label><input class="field" type="date" id="ob-birth" max="${T}" value="${dr.birth || ''}" data-in="ob-birth" data-on="change"><div class="chips" style="margin-top:10px"><button class="chip" data-a="ob-bf" aria-pressed="${!!dr.breastfeeding}">${t('J\'allaite')}</button></div></div>` : ''}${m === 'conception' && dr.mode === m ? `<div class="obsub"><label class="lab" for="ob-ttc">${t('Depuis quel mois essaies-tu ?')}</label><input class="field" type="month" id="ob-ttc" placeholder="2026-09" max="${T.slice(0, 7)}" value="${dr.ttc || ''}" data-in="ob-ttc" data-on="change"><p class="small" style="margin:8px 0 0">${t('Facultatif : Nacre te dira quand demander un avis.')}</p></div>` : ''}`).join('')}`;
   }
   if (step === 'age') {
     const y = Number(T.slice(0, 4));
@@ -214,7 +215,7 @@ view('onboarding', () => {
   }
   if (step === 'done') {
     return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
-      <span class="pearl big" aria-hidden="true"></span><h1 class="center">${t('C\'est prêt')}</h1>
+      <span class="pearl big obp" data-pearl="white" aria-hidden="true"></span><h1 class="center">${t('C\'est prêt')}</h1>
       ${(() => {
         // La même prévision que l'accueil, calculée de la même façon : jamais deux dates différentes à une touche d'écart.
         let a; try { const c = JSON.parse(JSON.stringify(S.state)) as State; fill(c, { ...dr }); a = analyze(c, T); } catch { return ''; }

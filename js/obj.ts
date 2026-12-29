@@ -15,3 +15,6 @@ export const objOf = (sheet: string): Obj | undefined => OF[sheet];
 export const objOr = (sheet: string, ic: string, size = 36) => { const o = OF[sheet]; return o ? obj(o, size) : icon(ic); };
 /** Pose l'objet en haut à droite d'une carte déjà écrite. */
 export const withObj = (n: Obj, card: string) => card.replace(/^\s*(<section[^>]*>)/, (_, s: string) => s + obj(n, 58, 'o3-r'));
+/** L'objet de chaque situation, le même au premier lancement et dans « Ma situation ». */
+const MODE_OBJ: Record<string, Obj> = { standard: 'collier', conception: 'fleur', pregnancy: 'coeur', postpartum: 'oreiller', perimenopause: 'eventail', hormone: 'etoile', nowomb: 'ruban' };
+export const modeObj = (m: string) => (MODE_OBJ[m] ? obj(MODE_OBJ[m], 42) : '');

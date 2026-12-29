@@ -4270,5 +4270,7 @@ const d: Record<string, string> = {
   "Tu préfères l'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».": "Prefere o círculo de antes? Eu, depois Exibição: “Colar de pérolas em 3D”.",
   "Le collier vit doucement au repos, prend moins de place, et compte aussi les semaines de grossesse et les jours de plaquette.": "O colar move-se suavemente em repouso, ocupa menos espaço e também conta as semanas de gravidez e os dias da cartela.",
   "Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.": "Respiração e assoalho pélvico: uma pérola em 3D de verdade, para girar com o dedo.",
+  "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "O resumo do ciclo mostra o seu ciclo em pérolas. Durante a gravidez, toque no centro do colar para ler a sua semana.",
+  "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "As palavras sob as pérolas cabem inteiras em todos os idiomas, e cada situação tem o seu objeto.",
 };
 export default d;

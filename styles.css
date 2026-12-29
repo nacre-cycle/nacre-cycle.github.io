@@ -1183,7 +1183,7 @@ body.veiled #app { visibility: hidden; }
 .t-mint { --p: #A9DDCF; --q: #2B7A68; } .t-blue { --p: #AFCBF0; --q: #3566A8; } .t-lilac { --p: #CDBCF5; --q: #6A4FBF; } .t-grey { --p: #CFC9D6; --q: #5A5266; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 12px 2px; }
 .pbtn { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 4px 1px 2px; border-radius: 18px; color: var(--ink2); position: relative; }
-.pbtn .pl { width: 100%; font-size: 12px; line-height: 1.2; font-weight: 500; text-align: center; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
+.pbtn .pl { width: 100%; font-size: 12px; line-height: 1.2; font-weight: 500; text-align: center; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; }
 .pbtn .prl { transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s; }
 .pbtn[aria-pressed="false"] .prl { background: radial-gradient(circle at 33% 26%, #fff 0, color-mix(in srgb, var(--p) 14%, #fff) 45%, color-mix(in srgb, var(--p) 48%, #fff) 100%); box-shadow: inset -2px -3px 6px color-mix(in srgb, var(--q) 12%, transparent), 0 3px 8px rgba(80, 50, 90, .1); }
 .pbtn[aria-pressed="true"] { color: var(--ink); }
@@ -1205,7 +1205,7 @@ body.veiled #app { visibility: hidden; }
 .mcount { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0 2px; font-size: 13px; color: var(--ink2); }
 .mcount span { display: inline-flex; align-items: center; gap: 6px; } .mcount .prl { box-shadow: inset -1px -1px 3px color-mix(in srgb, var(--q) 26%, transparent); } .mcount b { color: var(--ink); font-weight: 700; }
 .ymg i.mo { background: color-mix(in srgb, var(--p) 78%, var(--q)); border-radius: 50%; } .ymg i.no { border-radius: 50%; }
-.ptop { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 1.2; color: var(--ink2); text-align: center; } .ptop .pl { width: 100%; hyphens: manual; overflow-wrap: anywhere; } .ptop b { font-size: 13px; font-weight: 700; color: var(--ink); }
+.ptop { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 12px; line-height: 1.2; color: var(--ink2); text-align: center; } .ptop .pl { width: 100%; hyphens: manual; overflow-wrap: normal; } .ptop b { font-size: 13px; font-weight: 700; color: var(--ink); }
 .wk7-n { display: flex; align-items: center; gap: 7px; } .wk7-n .prl { box-shadow: inset -1px -1px 3px color-mix(in srgb, var(--q) 26%, transparent); }
 .pbtn.pop .prl { animation: pop .32s var(--spring); }
 
@@ -1464,3 +1464,10 @@ html:is([data-z="3"], [data-z="4"]) .callegend { grid-template-columns: minmax(0
 @media (max-width: 400px) { .mo-dates { gap: 8px; } .mo-dates .field { padding-inline: 10px 6px; font-size: 14px; letter-spacing: -.02em; } }
 .p3 { background: none !important; opacity: 1; cursor: grab; touch-action: pan-y; } .p3 canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
 .bcircle.p3 { box-shadow: 0 14px 30px rgba(110, 70, 130, .22); }
+
+/* 0.161 : premier lancement avec la perle en 3D, objets des situations et des sons, perles qui ne se chevauchent plus à 125 %. */
+.pearl.obp { width: 100px; height: 100px; margin-bottom: 12px; } .pearl.obp.p3 { box-shadow: 0 14px 32px rgba(110, 70, 130, .22); } @media (max-height: 640px) { .pearl.obp { width: 84px; height: 84px; margin-bottom: 10px; } }
+.choice > .o3 { flex: none; } .snd .tile .o3 { margin: -4px 0 2px -4px; }
+html[data-z="1"] .pgrid.p5 .prl { --s: 46px !important; } html[data-z="2"] .pgrid.p5 .prl { --s: 40px !important; } html:is([data-z="1"], [data-z="2"]) .pgrid.p5 { margin-inline: -8px; }
+.rv-nk { margin-top: 12px; }
+.bullets span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }

@@ -55,3 +55,10 @@ const end = (cancel: boolean) => {
 };
 document.addEventListener('touchend', () => end(false), { passive: true });
 document.addEventListener('touchcancel', () => end(true), { passive: true });
+
+/* Un mot sous une perle tient toujours en entier (0.161) : trop long pour sa colonne, il s'écrit un peu plus petit au lieu de perdre sa dernière lettre à la ligne. */
+onRender(() => {
+  const all = [...document.querySelectorAll<HTMLElement>('.pbtn .pl, .ptop .pl')];
+  const over = all.map((e) => (e.scrollWidth > e.clientWidth + 1 && e.clientWidth ? e.clientWidth / e.scrollWidth : 1));
+  all.forEach((e, i) => { if (over[i] < 1) e.style.fontSize = Math.max(8.6, parseFloat(getComputedStyle(e).fontSize) * over[i] * 0.98) + 'px'; });
+});

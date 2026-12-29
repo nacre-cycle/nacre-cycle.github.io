@@ -26,7 +26,7 @@ import { HORMONAL } from './model.ts';
 import { screen } from './today.ts';
 import { topBar } from './top.ts';
 import { soft } from './glyphs.ts';
-import { obj, objOf, type Obj } from './obj.ts';
+import { obj, objOf, type Obj, modeObj } from './obj.ts';
 import * as store from './store.ts';
 import { codeErr } from './codeerr.ts';
 import { notifSection } from './tools.ts';
@@ -238,7 +238,7 @@ sheetView('mode', () => {
          <div class="li" style="padding:12px 0">${icon('heart')}<span class="lt"><b>${t('J\'ai perdu mon bébé')}</b><small>${t('Nacre ne parlera plus de bébé, d\'allaitement ni de nouvelle grossesse')}</small></span>${sw('m-loss', !!p.loss)}</div>`
       : '';
   return `<h2>${t('Ma situation')}</h2><p class="muted">${t('Nacre adapte les prévisions, les alertes et ce que tu peux noter.')}</p>
-  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${modeKey(p) === m}"><span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${modeKey(p) === m ? icon('check', 20) : ''}</button>${modeKey(p) === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
+  ${MODES.map((m) => `<button class="choice glass" data-a="m-set" data-v="${m}" aria-pressed="${modeKey(p) === m}">${modeObj(m)}<span class="grow">${modeLabel(m)}<small>${modeHelp(m)}</small></span>${modeKey(p) === m ? icon('check', 20) : ''}</button>${modeKey(p) === m && extra ? `<div class="obsub">${extra}</div>` : ''}`).join('')}
   ${milkRow(p) ? `<div class="row" style="margin:10px 0 0"><span class="grow"><b>${t('J\'allaite')}</b><br><span class="small">${t('Les règles reviennent souvent plus tard')}</span></span>${sw('m-bf', !!p.breastfeeding)}</div>` : ''}
   ${p.mode !== 'pregnancy' && canStop(S.state, S.a) ? `<button class="btn soft" data-a="m-stop">${t('Ma grossesse s\'est arrêtée')}</button>` : ''}
   ${lostList(p)}

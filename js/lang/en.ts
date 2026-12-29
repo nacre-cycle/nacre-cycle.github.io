@@ -4270,5 +4270,7 @@ const d: Record<string, string> = {
   "Tu préfères l'ancien cercle ? Moi, puis Affichage : « Collier de perles en 3D ».": "Prefer the earlier circle? Me, then Display: “3D pearl necklace”.",
   "Le collier vit doucement au repos, prend moins de place, et compte aussi les semaines de grossesse et les jours de plaquette.": "The necklace moves gently at rest, takes up less space, and also counts pregnancy weeks and pill pack days.",
   "Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.": "Breathing and pelvic floor: a real 3D pearl you can roll with your finger.",
+  "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "The cycle summary shows your cycle in pearls. If you're pregnant, tap the centre of the necklace to read about your week.",
+  "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Words under the pearls now fit in every language, and each situation has its own object.",
 };
 export default d;

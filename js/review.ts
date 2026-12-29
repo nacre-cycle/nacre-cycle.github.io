@@ -5,6 +5,7 @@ import { pearlTop } from './glyphs.ts';
 import { S, on, sheetView, commit } from './app.ts';
 import { addDays, diff, esc, today } from './core.ts';
 import { icon } from './icons.ts';
+import { necklaceCard } from './necklace.ts';
 import { t, tn, fmtDMs, fmtShort, fmtNum, colon } from './i18n.ts';
 import { moodLabel, symLabel } from './labels.ts';
 import { painTold, type Cycle } from './cycles.ts';
@@ -67,6 +68,7 @@ function reviewHtml(s: State, idx: number) {
   const sy = top(cur.sym), mo = top(cur.mood);
   return `<p class="muted" style="margin-top:4px">${t('Du {a} au {b}', { a: fmtDMs(c.start), b: fmtDMs(addDays(c.next, -1)) })} · ${tn(cur.logged, '{n} jour noté', '{n} jours notés')}</p>
   <div class="stats" style="margin-top:12px">${tiles.map(([v, l]) => `<div class="stat glass"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  ${c.length <= 60 ? necklaceCard(c.start, c.next, t('Ton cycle en perles'), '').replace('<p class="eyebrow"></p>', '').replace('card glass', 'card glass rv-nk') : ''}
   ${changes.length ? `<section class="card glass" style="margin-top:12px"><h3>${t('Ce qui a changé')}</h3><ul class="rvl">${changes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
   ${sy.length ? `<section class="card glass"><h3>${t('Ce qui est revenu le plus')}</h3><div class="pgrid" style="margin-top:10px">${sy.map(([k, n]) => pearlTop(k, esc(symLabel(k)), n)).join('')}${mo.map(([k, n]) => pearlTop(k, esc(moodLabel(k)), n)).join('')}</div></section>` : ''}
   ${c.flagged ? `<p class="small">${t('Ce cycle a une durée inhabituelle : une saisie a peut-être été oubliée.')}</p>` : ''}`;

@@ -1,4 +1,5 @@
 // S'entraîner et se détendre (0.100) : périnée guidé, étirements dessinés, sons apaisants fabriqués sur l'appareil (aucun fichier, aucun réseau).
+import { obj, type Obj } from './obj.ts';
 import { S, on, onInput, onLock, onRender, sheetView, commit, render, replaceSheet, toast } from './app.ts';
 import { addDays, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -123,6 +124,7 @@ on('sx-pause', () => { const sh = top(); sh.pause = !sh.pause; if (sh.pause) sto
 
 /* ---------- Sons apaisants ---------- */
 const SOUNDS = ['rain', 'waves', 'wind', 'brown'];
+const SND_OBJ: Record<string, Obj> = { rain: 'nuage', waves: 'coquillage', wind: 'feuille', brown: 'lune' };
 const sndName = (k: string) => ({ rain: t('Pluie'), waves: t('Vagues'), wind: t('Vent'), brown: t('Bruit sourd') } as Record<string, string>)[k];
 let ctx: AudioContext | null = null, out: GainNode | null = null, playing = '', endAt = 0, endT: any = 0;
 function noise(c: AudioContext, brown: boolean) {
@@ -157,7 +159,7 @@ function halt(now = false) {
 sheetView('sounds', (sh) => {
   const min = Number(sh.min ?? 20);
   return `<h2>${t('Sons apaisants')}</h2><p class="muted">${t('Pour dormir, se concentrer ou couvrir le bruit autour. Le son est fabriqué par ton téléphone.')}</p>
-    <div class="tiles snd">${SOUNDS.map((k) => `<button class="tile glass" data-a="snd" data-v="${k}" aria-pressed="${playing === k}"><b>${sndName(k)}</b><small>${playing === k ? t('En cours, touche pour arrêter') : t('Écouter')}</small><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>
+    <div class="tiles snd">${SOUNDS.map((k) => `<button class="tile glass" data-a="snd" data-v="${k}" aria-pressed="${playing === k}">${obj(SND_OBJ[k], 44)}<b>${sndName(k)}</b><small>${playing === k ? t('En cours, touche pour arrêter') : t('Écouter')}</small><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div>
     <label class="lab" for="snd-v">${t('Volume')}</label><input id="snd-v" class="range" type="range" min="5" max="100" step="5" value="${Math.round(vol() * 100)}" data-in="snd-v">
     <p class="lab">${t('S\'arrête après')}</p><div class="seg">${[10, 20, 45, 0].map((m) => `<button data-a="snd-min" data-v="${m}" aria-pressed="${min === m}">${m ? t('{n} min', { n: m }) : t('Jamais')}</button>`).join('')}</div>
     <p class="small">${t('Garde cette fiche ouverte. Selon le téléphone, le son peut s\'arrêter quand l\'écran s\'éteint.')}</p>`;

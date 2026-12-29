@@ -118,7 +118,7 @@ function mainVisual() {
   if (a.ptest) return ring(`<span class="k">${t('Test positif')}</span>${word(fmtDMs(a.ptest))}`, '');
   if (a.kind === 'pregnancy') {
     const w = a.pregnancyWeek;
-    return ring(w !== null ? `<span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse (SA)')}</span>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '', null, w ? weeks(w) : null);
+    return ring(w !== null ? `<button class="dopen" data-a="open" data-sheet="pregweek" aria-label="${t('Semaine')} ${w} ${t('de grossesse (SA)')}. ${t('Semaine par semaine')}"><span class="k">${t('Semaine')}</span><span class="n">${w}</span><span class="k">${t('de grossesse (SA)')}</span></button>` : `${word(t('Grossesse'))}`, w !== null ? arc(1, Math.min(w, 41), 41, 'url(#gf)') : '', null, w ? weeks(w) : null);
   }
   if (a.kind === 'postpartum') {
     // Les premiers jours en jours, puis en semaines, puis en mois : « semaine 42 » ne parle à personne.
