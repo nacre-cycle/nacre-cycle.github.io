@@ -1,4 +1,5 @@
 // Grossesse et premiers mois (0.101) : semaine par semaine, aliments, valise, souhaits pour la naissance, carnet du bébé.
+import { obj, type Obj } from './obj.ts';
 import { S, dropUndo, on, onInput, sheetView, commit, render, replaceSheet, toast, undoable } from './app.ts';
 import { addDays, diff, esc, iso, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -150,11 +151,11 @@ export function babyRunCard(): string {
 sheetView('baby', (sh) => {
   const T = today(), d: string = sh.d || T, run = S.state.settings.babyRun, xs = babyDay(d), feeds = meals(xs), wet = xs.filter((x) => x.k === 'wet').length, dirty = xs.filter((x) => x.k === 'dirty').length;
   const slept = sleptOn(d), ml = xs.reduce((a, x) => a + (x.ml || 0), 0), last = [...babyDay(addDays(T, -1)), ...babyDay(T)].filter((x) => FEED.includes(x.k)).pop();
-  const btn = (k: string, ic: string) => `<button class="tile glass" data-a="bb" data-k="${k}"${TIMED.includes(k) ? ` aria-pressed="${run?.k === k}"` : ''}>${icon(ic, 20)}<b>${bLabel(k)}</b><small>${run?.k === k ? t('En cours : touche pour finir') : TIMED.includes(k) ? t('Touche pour commencer') : t('Touche pour noter')}</small></button>`;
+  const btn = (k: string, ic: Obj) => `<button class="tile glass" data-a="bb" data-k="${k}"${TIMED.includes(k) ? ` aria-pressed="${run?.k === k}"` : ''}>${obj(ic, 40)}<b>${bLabel(k)}</b><small>${run?.k === k ? t('En cours : touche pour finir') : TIMED.includes(k) ? t('Touche pour commencer') : t('Touche pour noter')}</small></button>`;
   const birth = S.state.profile.birth, age = birth ? diff(birth, T) : null;
   return `${nav('bb-d', addDays(d, -1), addDays(d, 1), t('Carnet du bébé'), d === T ? t('Aujourd\'hui') : fmtDM(d), true, d < T, t('Jour précédent'), t('Jour suivant'))}
     ${run ? `<section class="card glass alert info"><b>${bLabel(run.k)}</b><p class="small" style="margin:4px 0 8px">${t('Commencé à {h}', { h: fmtTime(run.t) })} · ${dur(Date.now() - run.t)}</p><div class="row"><button class="link" data-a="bb" data-k="${run.k}">${t('Terminer')}</button><button class="link" style="color:var(--ink2)" data-a="bb-cancel">${t('Annuler')}</button></div></section>` : last && d === T ? `<p class="muted center">${t('Dernier repas il y a {t}', { t: dur(Date.now() - (last.e || last.t)) })}${last.k === 'bo' ? '' : ' · ' + bLabel(last.k).toLowerCase()}</p>` : ''}
-    ${d === T ? `<div class="tiles bbt">${btn('l', 'left')}${btn('r', 'right')}${btn('bo', 'drop')}${btn('sleep', 'moon')}${btn('wet', 'drop')}${btn('dirty', 'leaf')}</div>` : ''}
+    ${d === T ? `<div class="tiles bbt">${btn('l', 'coeur')}${btn('r', 'coeur')}${btn('bo', 'biberon')}${btn('sleep', 'lune')}${btn('wet', 'goutte')}${btn('dirty', 'savon')}</div>` : ''}
     ${sh.bo ? `<div class="card glass" data-reveal="bo"><b>${t('Quelle quantité ?')}</b><div class="chips" style="margin-top:10px">${[30, 60, 90, 120, 150, 180, 210].map((n) => `<button class="chip" data-a="bb-ml" data-v="${n}">${n} ml</button>`).join('')}<button class="chip" data-a="bb-ml" data-v="0">${t('Sans préciser')}</button></div></div>` : ''}
     <div class="rh-mini bbs"><div><b>${feeds}</b><span>${tn(feeds, 'repas', 'repas')}${ml ? ` · ${ml} ml` : ''}</span></div><div><b>${wet} · ${dirty}</b><span>${t('mouillées · selles')}</span></div><div><b>${slept ? dur(slept) : '–'}</b><span>${t('de sommeil')}</span></div></div>
     ${xs.length ? `<section class="list glass">${[...xs].reverse().map((x) => `<div class="li"><span class="lt"><b>${bLabel(x.k)}${x.ml ? ` · ${x.ml} ml` : ''}</b><small>${fmtTime(x.t)}${x.e ? ` · ${dur(x.e - x.t)}` : ''}</small></span><button class="iconbtn sm" data-a="bb-del" data-d="${d}" data-t="${x.t}" aria-label="${t('Effacer')}${colon()} ${bLabel(x.k)}, ${fmtTime(x.t)}">${icon('close', 16)}</button></div>`).join('')}</section>` : slept ? '' : `<p class="muted center">${t('Rien de noté ce jour-là.')}</p>`}

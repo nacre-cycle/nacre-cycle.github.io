@@ -1,4 +1,5 @@
 // Apprendre et faire le point (0.100) : quiz vrai ou faux, lexique, et questions pour préparer une consultation (jamais un score ni un diagnostic).
+import { obj, type Obj } from './obj.ts';
 import { S, on, onInput, sheetView, commit, render, replaceSheet, toast } from './app.ts';
 import { esc, parse, today } from './core.ts';
 import { icon } from './icons.ts';
@@ -52,14 +53,14 @@ onInput('wd-q', (el) => { top().q = (el as HTMLInputElement).value; render(); })
 /* ---------- Faire le point ---------- */
 interface Topic { id: string; t: string; s: string; intro: string; qs: { q: string; y: string }[]; more: string; art: string; note: string }
 const topics = (): Topic[] => content()?.point || [];
-const TIC: Record<string, string> = { flow: 'drop', pain: 'pulse', pcos: 'calendar', iron: 'sun', mood: 'smile', peri: 'temp', pelvic: 'heart' };
+const TOB: Record<string, Obj> = { flow: 'goutte', pain: 'bouillotte', pcos: 'calendrier', iron: 'soleil', mood: 'nuage', peri: 'eventail', pelvic: 'haltere' };
 const saved = (id: string) => S.state.settings.points?.[id];
 /** Sujets proposés : ceux qui supposent des règles n'ont pas de sens enceinte ou juste après une naissance. */
 const shown = () => { const m = S.state.profile.mode; return topics().filter((x) => !(['pregnancy', 'postpartum'].includes(m) && ['flow', 'pain', 'pcos', 'mood', 'peri'].includes(x.id))); };
 sheetView('point', (sh) => {
   const x = topics().find((y) => y.id === sh.id);
   if (!x) return `<h2>${t('Faire le point')}</h2><p class="muted">${t('Quelques questions sur ce que tu vis, puis un résumé à montrer en consultation. Ce n\'est ni un test ni un diagnostic.')}</p>
-    <section class="list glass" style="margin-top:12px">${shown().map((y) => `<button class="li" data-a="open" data-sheet="point" data-id="${y.id}">${icon(TIC[y.id] || 'info')}<span class="lt"><b>${esc(y.t)}</b><small>${saved(y.id) ? t('Fait le {d}', { d: fmtShort(saved(y.id)!.at) }) : esc(y.s)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>
+    <section class="list glass" style="margin-top:12px">${shown().map((y) => `<button class="li" data-a="open" data-sheet="point" data-id="${y.id}">${TOB[y.id] ? obj(TOB[y.id], 36) : icon('info')}<span class="lt"><b>${esc(y.t)}</b><small>${saved(y.id) ? t('Fait le {d}', { d: fmtShort(saved(y.id)!.at) }) : esc(y.s)}</small></span>${icon('chev', 18, 'chev')}</button>`).join('')}</section>
     <p class="small">${t('Tes réponses restent chiffrées sur ton téléphone.')}</p>`;
   const was = saved(x.id), done = sh.done || (was && !sh.redo), ans: Record<string, number> = sh.ans || {};
   if (!done) {

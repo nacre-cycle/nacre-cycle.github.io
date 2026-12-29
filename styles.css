@@ -1471,3 +1471,6 @@ html:is([data-z="3"], [data-z="4"]) .callegend { grid-template-columns: minmax(0
 html[data-z="1"] .pgrid.p5 .prl { --s: 46px !important; } html[data-z="2"] .pgrid.p5 .prl { --s: 40px !important; } html:is([data-z="1"], [data-z="2"]) .pgrid.p5 { margin-inline: -8px; }
 .rv-nk { margin-top: 12px; }
 .bullets span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
+
+/* 0.162 : objets et perles dans les dernières fiches plates ; un titre respire après une rangée d'étiquettes. */
+.sheet-body .chips + .section-title { margin-top: 20px; } .mrform .chips + .lab { margin-top: 16px; } .bbt .o3 { margin: -4px 0 0 -3px; } .sheet-body h3 + .pgrid { margin-top: 12px; }

@@ -450,20 +450,20 @@ onInput('birth', (el) => commit((s) => { const v = Number((el as HTMLSelectEleme
 /* ---------- Catégories de saisie ---------- */
 sheetView('categories', () => {
   const sh = S.state.settings.show;
-  const row = (k: keyof typeof sh, ic: string, title: string, sub: string) => `<div class="li" style="padding:12px 0">${icon(ic)}<span class="lt"><b>${title}</b><small>${sub}</small></span>${sw('cat', sh[k], `data-k="${k}"`)}</div>`;
+  const row = (k: keyof typeof sh, ic: Obj, title: string, sub: string) => `<div class="li" style="padding:10px 0">${obj(ic, 36)}<span class="lt"><b>${title}</b><small>${sub}</small></span>${sw('cat', sh[k], `data-k="${k}"`)}</div>`;
   return `<h2>${t('Ce que je note')}</h2><p class="muted">${t('Affiche seulement ce qui t\'est utile. Le flux, la douleur, les symptômes, l\'humeur et la note sont toujours là.')}</p>
-  ${row('energy', 'sun', t('Énergie et sommeil'), '')}
-  ${row('sleepH', 'moon', t('Heures de sommeil'), '')}
-  ${row('weight', 'user', t('Poids'), t('Masqué par défaut'))}
-  ${row('water', 'drop', t('Eau'), t('Verres bus dans la journée'))}
-  ${row('act', 'pulse', t('Activité physique'), '')}
-  ${row('libido', 'heart', t('Libido'), '')}
-  ${row('stress', 'spark', t('Stress'), '')}
-  ${row('prod', 'drop', t('Protections'), t('Serviette, tampon, coupe… pendant les règles'))}
-  ${row('meds', 'pill', t('Médicaments'), t('Antidouleurs, fer…'))}
-  ${row('dis', 'drop', t('Pertes'), '')}
-  ${row('sex', 'heart', t('Rapports'), t('Masqué par défaut'))}
-  ${row('temp', 'temp', t('Température, tests, glaire'), t('Toujours affichés si tu souhaites une grossesse'))}
+  ${row('energy', 'soleil', t('Énergie et sommeil'), '')}
+  ${row('sleepH', 'lune', t('Heures de sommeil'), '')}
+  ${row('weight', 'courbes', t('Poids'), t('Masqué par défaut'))}
+  ${row('water', 'gourde', t('Eau'), t('Verres bus dans la journée'))}
+  ${row('act', 'haltere', t('Activité physique'), '')}
+  ${row('libido', 'coeur', t('Libido'), '')}
+  ${row('stress', 'nuage', t('Stress'), '')}
+  ${row('prod', 'serviette', t('Protections'), t('Serviette, tampon, coupe… pendant les règles'))}
+  ${row('meds', 'pilules', t('Médicaments'), t('Antidouleurs, fer…'))}
+  ${row('dis', 'goutte', t('Pertes'), '')}
+  ${row('sex', 'fleur', t('Rapports'), t('Masqué par défaut'))}
+  ${row('temp', 'thermometre', t('Température, tests, glaire'), t('Toujours affichés si tu souhaites une grossesse'))}
   <section class="list glass" style="margin-top:12px">${li('spark', t('Mes symptômes'), t('Masquer, ajouter, symptômes en plus'), 'data-a="open" data-sheet="custom" data-kind="sym"')}${li('smile', t('Mes humeurs'), t('Masquer, ajouter'), 'data-a="open" data-sheet="custom" data-kind="mood"')}${li('note', t('Mes étiquettes'), t('Tes propres mots-clés'), 'data-a="open" data-sheet="custom" data-kind="tags"')}</section>
   <button class="btn" data-a="sheet-close">${t('Terminé')}</button>`;
 });

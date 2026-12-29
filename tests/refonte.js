@@ -92,6 +92,8 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   ok(/html \{ touch-action: pan-x pan-y; \}/.test(css), 'pas de zoom à deux doigts par accident');
   ok(!/margin[^;}]*\s-(18|20)px/.test(css), 'une marge négative suit la marge de la page (--u), sinon elle dépasse de 2 px');
   ok(!/43dvh|52dvh/.test(css), 'le collier garde sa taille quand la barre du navigateur se cache'); }
+// ---------- 0.162 : choisir ses humeurs et ses symptômes avec les perles
+{ at(); for (const kind of ['mood', 'sym']) { const h = show({ sheets: [{ type: 'custom', kind }] }); ok(new RegExp(`class="pbtn" data-a="c-hide"[^>]*data-kind="${kind}"[^>]*aria-pressed="true"`).test(h), kind + ' : une perle allumée = affichée'); ok(new RegExp(`class="pbtn" data-a="c-extra"[^>]*data-kind="${kind}"[^>]*aria-pressed="false"`).test(h), kind + ' : en plus, éteinte'); } show({}); at(); }
 // ---------- 0.161 : le centre de la grossesse ouvre la semaine, une image par situation
 { at({ mode: 'pregnancy', pregStart: '2026-02-01' }, []); ok(/class="dopen" data-a="open" data-sheet="pregweek" aria-label="[^"]*\d/.test(page()), 'grossesse : le centre ouvre la semaine');
   at({ mode: 'pregnancy' }, []); ok(!/dopen[^>]*pregweek/.test(page()), 'sans date : rien à ouvrir');

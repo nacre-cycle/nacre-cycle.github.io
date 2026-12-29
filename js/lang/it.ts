@@ -4272,5 +4272,6 @@ const d: Record<string, string> = {
   "Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.": "Respirazione e pavimento pelvico: una vera perla in 3D, da far rotolare con il dito.",
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "Il bilancio del ciclo mostra il tuo ciclo in perle. In gravidanza, tocca il centro della collana per leggere la tua settimana.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Le parole sotto le perle ora entrano per intero in tutte le lingue, e ogni situazione ha il suo oggetto.",
+  "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "«I miei umori», «I miei sintomi», «Fare il punto», «I miei esami» e il diario del bebè hanno le loro perle e i loro oggetti.",
 };
 export default d;

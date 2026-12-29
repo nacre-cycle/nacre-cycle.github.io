@@ -4272,5 +4272,6 @@ const d: Record<string, string> = {
   "Respiration et périnée : une vraie perle en 3D, à faire rouler avec le doigt.": "Breathing and pelvic floor: a real 3D pearl you can roll with your finger.",
   "Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.": "The cycle summary shows your cycle in pearls. If you're pregnant, tap the centre of the necklace to read about your week.",
   "Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.": "Words under the pearls now fit in every language, and each situation has its own object.",
+  "« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.": "“My moods”, “My symptoms”, “Take stock”, “My check-ups” and the baby log now have their pearls and objects.",
 };
 export default d;

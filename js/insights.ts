@@ -1,6 +1,7 @@
 // Bloc 3 de la 0.14 (2026-12-19) : prévision des symptômes, courbes et tendances selon la phase,
 // moment pour soi (respiration guidée), chances de conception en mots, « Quand consulter ? ».
 // Tout est calculé sur le téléphone. Jamais de diagnostic, jamais de chiffre de fertilité.
+import { obj } from './obj.ts';
 import { noWomb } from './womb.ts';
 import { tels } from './care.ts';
 import { HARD_MOODS, pmsSummary } from './pmssum.ts';
@@ -214,7 +215,7 @@ on('breathe-go', () => {
 export function selfCareCard(s: State, a: Analysis): string {
   const d = s.days[today()];
   if (a.ptest || (s.profile.mode === 'pregnancy' && (d?.pain || 0) >= 2) || !(a.inPeriod || (d?.pain || 0) >= 2 || (d?.stress || 0) >= 3)) return '';
-  return `<button class="card glass selfcare" data-a="open" data-sheet="breathe"><span class="bdot" aria-hidden="true"></span><span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée et conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button>`;
+  return `<button class="card glass selfcare" data-a="open" data-sheet="breathe">${obj('lotus', 42)}<span class="lt"><b>${t('Un moment pour soi')}</b><small>${t('Respiration guidée et conseils contre les crampes')}</small></span>${icon('chev', 18, 'chev')}</button>`;
 }
 
 /* ---------- Mode conception : chances en mots, jamais en chiffre ---------- */

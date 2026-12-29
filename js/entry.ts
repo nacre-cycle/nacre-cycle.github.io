@@ -276,8 +276,8 @@ sheetView('custom', (sh) => {
   const lab = kind === 'sym' ? symLabel : moodLabel, extra = kind === 'sym' ? SYMPTOMS_MORE : MOODS_MORE;
   return `<h2>${kind === 'sym' ? t('Mes symptômes') : t('Mes humeurs')}</h2>
   <p class="muted">${t('Touche pour afficher ou masquer. Ajoute les tiens en bas.')}</p>
-  <div class="chips" style="margin-top:12px">${base.map((k) => chip('c-hide', k, lab(k), !hidden.includes(k), `data-kind="${kind}"`)).join('')}</div>
-  <h3>${kind === 'sym' ? t('Autres symptômes à suivre') : t('Autres humeurs à suivre')}</h3><div class="chips">${extra.map((k) => chip('c-extra', k, lab(k), custom.includes(k), `data-kind="${kind}"`)).join('')}</div>
+  <div class="pgrid" style="margin-top:14px">${base.map((k) => pearlBtn('c-hide', k, lab(k), !hidden.includes(k), `data-kind="${kind}"`)).join('')}</div>
+  <h3>${kind === 'sym' ? t('Autres symptômes à suivre') : t('Autres humeurs à suivre')}</h3><div class="pgrid">${extra.map((k) => pearlBtn('c-extra', k, lab(k), custom.includes(k), `data-kind="${kind}"`)).join('')}</div>
   ${custom.filter((k) => !extra.includes(k)).length ? `<h3>${t('Ajoutés par toi')}</h3><div class="chips">${custom.filter((k) => !extra.includes(k)).map((k) => `<button class="chip" data-a="c-del" data-kind="${kind}" data-v="${esc(k)}" aria-label="${t('Retirer')} ${esc(lab(k))}">${esc(lab(k))} ${icon('close', 14)}</button>`).join('')}</div>` : ''}
   <label class="lab" for="c-new">${t('Ajouter')}</label>
   <div class="row"><input class="field" id="c-new" maxlength="30" data-enter="c-add" placeholder="${kind === 'sym' ? t('Ex. : vertiges') : t('Ex. : voyage')}"><button class="btn small-btn" data-a="c-add" data-kind="${kind}">${t('Ajouter')}</button></div>

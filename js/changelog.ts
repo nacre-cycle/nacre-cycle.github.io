@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.162', [
+    t('« Mes humeurs », « Mes symptômes », « Faire le point », « Mes examens » et le carnet du bébé ont leurs perles et leurs objets.'),
+  ]],
   ['0.161', [
     t('Le bilan du cycle montre ton cycle en perles. Enceinte, touche le centre du collier pour lire ta semaine.'),
     t('Les mots sous les perles tiennent en entier dans toutes les langues, et chaque situation a son objet.'),
