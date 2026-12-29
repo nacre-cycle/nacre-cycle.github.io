@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.165', [
+    t('Quand un nouveau cycle commence, le collier fait un demi-tour et se pose sur le premier jour.'),
+  ]],
   ['0.164', [
     t('En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.'),
   ]],

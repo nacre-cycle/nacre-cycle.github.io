@@ -92,6 +92,10 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   ok(/html \{ touch-action: pan-x pan-y; \}/.test(css), 'pas de zoom à deux doigts par accident');
   ok(!/margin[^;}]*\s-(18|20)px/.test(css), 'une marge négative suit la marge de la page (--u), sinon elle dépasse de 2 px');
   ok(!/43dvh|52dvh/.test(css), 'le collier garde sa taille quand la barre du navigateur se cache'); }
+// ---------- 0.165 : le demi-tour du collier, seulement quand un cycle commence
+{ const { newCycle } = await import('../js/pearls.ts'), n = (key, today, show) => ({ key, today, sel: today, kinds: [], show });
+  ok(newCycle(n('2026-06-01', 28), n('2026-06-29', 0)), 'un nouveau cycle : le collier tourne');
+  ok(!newCycle(null, n('2026-06-29', 0)) && !newCycle(n('2026-06-28', 1), n('2026-06-29', 0)) && !newCycle(n('2026-06-29', 0), n('2026-06-01', 28)) && !newCycle(n('2026-05-01', 40), n('2026-06-01', 28)) && !newCycle(n('rest', -1, true), n('2026-06-29', 0)) && !newCycle(n('2026-06-01', 28), n('preg', 4, true)), 'ouverture, date corrigée, annulation, vieux cycle ajouté, grossesse : il ne tourne pas'); }
 // ---------- 0.162 : choisir ses humeurs et ses symptômes avec les perles
 { at(); for (const kind of ['mood', 'sym']) { const h = show({ sheets: [{ type: 'custom', kind }] }); ok(new RegExp(`class="pbtn" data-a="c-hide"[^>]*data-kind="${kind}"[^>]*aria-pressed="true"`).test(h), kind + ' : une perle allumée = affichée'); ok(new RegExp(`class="pbtn" data-a="c-extra"[^>]*data-kind="${kind}"[^>]*aria-pressed="false"`).test(h), kind + ' : en plus, éteinte'); } show({}); at(); }
 // ---------- 0.161 : le centre de la grossesse ouvre la semaine, une image par situation

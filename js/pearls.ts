@@ -103,6 +103,9 @@ function init() {
 let now: Now | null = null, L = 28, cur = 0, vel = 0, target = 0, yaw = 0, tY = 0, sway = 0, rx = 0, ry = 0, lean = 0, raf = 0, last = 0, seen = false, q = 0, slow = 0, frames = 0;
 /** Au repos : `clock` avance seulement quand on regarde, `awake` est le dernier geste, `tired` : ce téléphone peine, il reste immobile. */
 let clock = 0, awake = 0, drawn = 0, tired = false;
+/** Un nouveau cycle commence : le collier fait un demi-tour, lentement, et se pose sur le premier jour (0.165). */
+let turning = false;
+export const newCycle = (a: Now | null, b: Now): boolean => !!a && !a.show && !b.show && b.today < 7 && Date.parse(b.key) - Date.parse(a.key) >= 15 * 864e5;
 const near = (i: number) => mod(i - cur + L / 2, L) - L / 2;
 interface Bead { i: number; r: number; x: number; y: number; z: number }
 /** Une perle par jour ; celle de devant grossit, se soulève et écarte ses voisines. Cycle long : des perles plus petites. */
@@ -161,7 +164,7 @@ function tick(t: number) {
   last = t;
   if (g?.how !== 'ring') {
     if (calm) { cur = target; vel = 0; }
-    else { for (let i = 0; i < 4; i++) { const h = dt / 4; vel += ((target - cur) * 95 - vel * 17) * h; cur += vel * h; } if (Math.abs(target - cur) < 0.0008 && Math.abs(vel) < 0.004) { cur = target; vel = 0; } else live = true; }
+    else { for (let i = 0; i < 4; i++) { const h = dt / 4; vel += ((target - cur) * (turning ? 16 : 95) - vel * (turning ? 7.2 : 17)) * h; cur += vel * h; } if (Math.abs(target - cur) < 0.0008 && Math.abs(vel) < 0.004) { cur = target; vel = 0; turning = false; } else live = true; }
   }
   const e = 1 - Math.exp(-dt * (g ? 20 : 5)); yaw += (tY - yaw) * e; lean += (0 - lean) * e; if (Math.abs(tY - yaw) + Math.abs(lean) > 0.0006) live = true;
   // Au repos, le collier respire : il se balance un peu et une vague douce passe de perle en perle. 30 images par seconde suffisent.
@@ -195,9 +198,11 @@ onRender(() => {
     cv.addEventListener('webglcontextrestored', () => { try { init(); wake(); } catch { fail(); } });
   }
   const same = !!now && now.key === n.key && now.kinds.length === n.kinds.length;
+  const fresh = !same && !still() && newCycle(now, n);
   now = n; L = n.kinds.length;
   host.prepend(cv); size();
-  if (!same) { vel = 0; target = n.sel; cur = !seen && !still() ? n.sel - Math.min(7, L / 4) : n.sel; if (!seen) { seen = true; lean = -0.12; yaw = -0.14; } awake = performance.now(); }
+  if (fresh) { vel = 0; target = n.sel; cur = n.sel - L / 2; turning = true; g = null; awake = performance.now(); }
+  else if (!same) { vel = 0; turning = false; target = n.sel; cur = !seen && !still() ? n.sel - Math.min(7, L / 4) : n.sel; if (!seen) { seen = true; lean = -0.12; yaw = -0.14; } awake = performance.now(); }
   else if (!g) target = cur + near(n.sel);
   draw(); wake();
 });
@@ -215,7 +220,7 @@ document.addEventListener('pointerdown', (e) => {
   if (g || !now || !cv?.isConnected || !at.closest?.('#ring.pearls') || e.button > 0) return;
   const how = now.show || at.closest('#rdisc') ? 'turn' : 'ring';
   if (how === 'ring' && !at.closest('.phit')) return;
-  g = { id: e.pointerId, how, x: e.clientX, y: e.clientY, a: ray(e).a, m: 0, t: performance.now(), i: now.sel };
+  turning = false; g = { id: e.pointerId, how, x: e.clientX, y: e.clientY, a: ray(e).a, m: 0, t: performance.now(), i: now.sel };
   if (how === 'ring') { e.preventDefault(); vel = 0; target = cur; try { at.setPointerCapture(e.pointerId); } catch {} }
   wake();
 });

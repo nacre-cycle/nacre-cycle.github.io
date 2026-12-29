@@ -4280,5 +4280,6 @@ const d: Record<string, string> = {
   "Si c'est ta contraception": "Si es tu anticonceptivo",
   "Fais-la dès que possible. En attendant, puis pendant les 7 jours qui suivent, utilise un préservatif. Un rapport sans préservatif depuis la date prévue ? Demande conseil en pharmacie aujourd'hui. Si le retard dépasse deux semaines, demande un avis avant la piqûre : un test de grossesse peut être utile.": "Póntela cuanto antes. Mientras tanto, y durante los 7 días siguientes, usa preservativo. ¿Una relación sin preservativo desde la fecha prevista? Pide consejo hoy en la farmacia. Si el retraso supera las dos semanas, consulta antes de ponértela: una prueba de embarazo puede ser útil.",
   "En grand texte, les titres et les boutons ne se coupent plus. Téléphone couché, la barre du bas prend moins de place.": "Con texto grande, los títulos y los botones ya no se cortan. Con el móvil en horizontal, la barra inferior ocupa menos espacio.",
+  "Quand un nouveau cycle commence, le collier fait un demi-tour et se pose sur le premier jour.": "Cuando empieza un nuevo ciclo, el collar da media vuelta y se detiene en el primer día.",
 };
 export default d;
