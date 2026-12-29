@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.171', [
+    t('« Dis-le » comprend un oubli d\'insuline, d\'héparine ou d\'Ozempic, sans le confondre avec les règles.'),
+  ]],
   ['0.170', [
     t('Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.'),
   ]],

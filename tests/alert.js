@@ -109,6 +109,11 @@ de|ich habe viele tabletten geschluckt
 it|ho preso molto paracetamolo stasera
 it|ho preso tante pastiglie
 fr|jai pri bcp de doliprane ce soir
+fr|j'ai pris trop d'insuline
+fr|j'ai fait trop d'insuline
+fr|j'ai pris trop d'ibuprofène
+fr|j'ai pris trop d'efferalgan
+fr|j'ai pris trop d'advil ce soir
 fr|j'ai pris beaucoup d'efferalgan
 en|i took alot of paracetamol tonight
 en|ive taken loads of ibuprofen today
@@ -135,7 +140,9 @@ de|ich habe nie viele tabletten genommen
 it|ogni tanto oki preso per il ciclo
 en|lots of pain, took advil
 en|so many cramps, took ibuprofen
-fr|j'ai beaucoup de crampes, pris doliprane`, (q, l) => { start({}, l); ok(!/tel:(?:15|112|911|192|999)/.test(html(q, l)), `pas de surdosage (${l}) : ${q}`); });
+fr|j'ai beaucoup de crampes, pris doliprane
+fr|j'ai trop d'acné, je prends la pilule
+fr|trop d'effets secondaires avec ma pilule`, (q, l) => { start({}, l); ok(!/tel:(?:15|112|911|192|999)/.test(html(q, l)), `pas de surdosage (${l}) : ${q}`); });
 
 // 4. Détresse, violences, surdose : partout, tout le temps.
 each(`

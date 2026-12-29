@@ -4299,5 +4299,12 @@ const d: Record<string, string> = {
   "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "«Dillo a Nacre» offre aiuto più spesso quando sono stati presi molti medicinali.",
   "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "Da 41 settimane di gravidanza, la chiamata al reparto maternità passa in cima alla schermata iniziale.",
   "Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.": "Alcuni dettagli più nitidi: la freccia della legenda, il lucchetto nel tema scuro e un resoconto quasi vuoto senza trattini.",
+  "« Dis-le » comprend un oubli d'insuline, d'héparine ou d'Ozempic, sans le confondre avec les règles.": "«Dillo a Nacre» capisce una dimenticanza di insulina, eparina o Ozempic, senza confonderla con le mestruazioni.",
+  "Une dose en retard ou oubliée": "Una dose in ritardo o dimenticata",
+  "Appelle aujourd'hui la personne qui te la prescrit, ou ta pharmacie : elle te dira quand la faire. Ne double pas la dose sans avis.": "Chiama oggi chi te la prescrive o la tua farmacia: ti diranno quando farla. Non raddoppiare la dose senza un parere.",
+  "Si tu te sens mal, appelle sans attendre.": "Se ti senti male, chiama senza aspettare.",
+  "Un vaccin en retard": "Un vaccino in ritardo",
+  "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "Di solito si può recuperare. Chiedi in farmacia o a chi ti segue.",
+  "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Senza insulina, sete intensa, vomito, mal di pancia o respiro veloce sono un'emergenza: chiama ora.",
 };
 export default d;

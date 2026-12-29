@@ -4299,5 +4299,12 @@ const d: Record<string, string> = {
   "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "“Diga ao Nacre” oferece ajuda com mais frequência quando muitos remédios foram tomados.",
   "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "A partir de 41 semanas de gravidez, a ligação para a maternidade fica no topo do início.",
   "Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.": "Alguns detalhes mais nítidos: a seta da legenda, o cadeado no tema escuro e um relatório quase vazio sem traços.",
+  "« Dis-le » comprend un oubli d'insuline, d'héparine ou d'Ozempic, sans le confondre avec les règles.": "“Diga ao Nacre” entende um esquecimento de insulina, heparina ou Ozempic, sem confundir com a menstruação.",
+  "Une dose en retard ou oubliée": "Uma dose atrasada ou esquecida",
+  "Appelle aujourd'hui la personne qui te la prescrit, ou ta pharmacie : elle te dira quand la faire. Ne double pas la dose sans avis.": "Ligue hoje para quem receitou ou para a sua farmácia: vão dizer quando tomar. Não dobre a dose sem orientação.",
+  "Si tu te sens mal, appelle sans attendre.": "Se você se sentir mal, ligue sem esperar.",
+  "Un vaccin en retard": "Uma vacina atrasada",
+  "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "Na maioria das vezes dá para colocar em dia. Pergunte na farmácia ou a quem acompanha você.",
+  "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Sem insulina, sede intensa, vômitos, dor de barriga ou respiração rápida são uma emergência: ligue agora.",
 };
 export default d;

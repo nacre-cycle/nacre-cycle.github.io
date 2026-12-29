@@ -4299,5 +4299,12 @@ const d: Record<string, string> = {
   "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "„Sag es Nacre“ bietet öfter Hilfe an, wenn viele Medikamente genommen wurden.",
   "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "Ab 41 Schwangerschaftswochen steht der Anruf in der Geburtsklinik ganz oben auf der Startseite.",
   "Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.": "Ein paar klarere Details: der Pfeil der Legende, das Schloss im dunklen Design und ein fast leerer Bericht ohne Striche.",
+  "« Dis-le » comprend un oubli d'insuline, d'héparine ou d'Ozempic, sans le confondre avec les règles.": "„Sag es Nacre“ versteht eine vergessene Dosis Insulin, Heparin oder Ozempic, ohne sie mit der Periode zu verwechseln.",
+  "Une dose en retard ou oubliée": "Eine verspätete oder vergessene Dosis",
+  "Appelle aujourd'hui la personne qui te la prescrit, ou ta pharmacie : elle te dira quand la faire. Ne double pas la dose sans avis.": "Ruf heute in der Praxis, die sie dir verschreibt, oder in deiner Apotheke an: Dort erfährst du, wann du sie nehmen sollst. Verdopple die Dosis nicht ohne Rat.",
+  "Si tu te sens mal, appelle sans attendre.": "Wenn es dir schlecht geht, ruf sofort an.",
+  "Un vaccin en retard": "Eine verspätete Impfung",
+  "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "Sie lässt sich meist nachholen. Frag in der Apotheke oder in deiner Praxis nach.",
+  "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Ohne Insulin sind starker Durst, Erbrechen, Bauchschmerzen oder schnelles Atmen ein Notfall: Ruf jetzt an.",
 };
 export default d;

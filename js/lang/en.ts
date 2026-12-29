@@ -4299,5 +4299,12 @@ const d: Record<string, string> = {
   "« Dis-le » propose plus souvent de l'aide quand beaucoup de médicaments ont été pris.": "“Tell Nacre” offers help more often when a lot of medicine has been taken.",
   "Dès 41 semaines de grossesse, l'appel à la maternité passe en haut de l'accueil.": "From 41 weeks of pregnancy, calling your maternity unit moves to the top of the home screen.",
   "Quelques détails plus nets : la flèche de la légende, le cadenas en thème sombre, un rapport presque vide sans tirets.": "A few sharper details: the legend arrow, the padlock in dark theme, and no dashes in a nearly empty report.",
+  "« Dis-le » comprend un oubli d'insuline, d'héparine ou d'Ozempic, sans le confondre avec les règles.": "“Tell Nacre” understands a missed dose of insulin, heparin or Ozempic, without mixing it up with your period.",
+  "Une dose en retard ou oubliée": "A late or missed dose",
+  "Appelle aujourd'hui la personne qui te la prescrit, ou ta pharmacie : elle te dira quand la faire. Ne double pas la dose sans avis.": "Call the person who prescribes it, or your pharmacy, today: they will tell you when to take it. Don't double the dose without advice.",
+  "Si tu te sens mal, appelle sans attendre.": "If you feel unwell, call without waiting.",
+  "Un vaccin en retard": "An overdue vaccine",
+  "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "It can usually be caught up. Ask at a pharmacy or the person who looks after your care.",
+  "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Without insulin, intense thirst, vomiting, stomach pain or fast breathing are an emergency: call now.",
 };
 export default d;

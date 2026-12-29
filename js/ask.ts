@@ -42,7 +42,7 @@ import { earlySaid } from './early.ts';
 import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
 import type { Treat } from './treat.ts';
 import { notBelieved } from './believe.ts';
-import { afraid, everyCalm, everySaid, injFor, injNamed, injWord, testoName, type EveryId } from './everyday.ts';
+import { afraid, everyCalm, everySaid, injFor, injNamed, injWord, testoName, type EveryId, insulin } from './everyday.ts';
 import { first } from './steps.ts';
 import { MYFAULT } from './signs.ts';
 import { devicePlaced, heldSaid, iudAsk, threadsSaid } from './iud.ts';
@@ -54,6 +54,7 @@ import { bornDry } from './afterborn.ts';
 import { birthSaid, tellSaid, tight } from './pregsay.ts';
 import { againOnly, checkSaid, downSaid, ttcSaid } from './ttcsay.ts';
 import { SKIPQ, bigCard, chanceSaid, nextSaid, padCard, placeSaid, shiftSaid, skipSaid } from './mots2.ts';
+import { telBtns } from './tel.ts';
 
 const LISTS = ['sym', 'mood', 'act', 'meds', 'prod', 'tags', 'painAreas', 'painWhen'] as const;
 const itemLabel = (f: string, v: string): string => ({ sym: symLabel, mood: moodLabel, act: actLabel, meds: medLabel, prod: prodLabel, painAreas: areaLabel, painWhen: whenLabel } as Record<string, (k: string) => string>)[f]?.(v) ?? v;
@@ -535,6 +536,8 @@ function everyCard0(id: EveryId, q: string): string {
   if (id === 'stop') return repCard(written(['c_stop'], STOPSAY[getLang()] || STOPSAY.fr));
   if (id === 'quitpill') return repCard(written(['c_stop'], STOPSAY[getLang()] || STOPSAY.fr), HORMONAL.includes(p.contra) ? `<button class="btn soft" data-a="open" data-sheet="contra" style="margin-top:10px">${t('Mettre à jour ma contraception')}</button>` : '');
   if (id === 'newtreat') { const n = newTreat(q)?.name || '', has = (S.state.settings.treat || []).some((x) => plainQ(x.name) === plainQ(n) && (!x.to || x.to >= T)); return ans(t('Mes traitements'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), has || !n ? go(t('Mes traitements'), 'data-sheet="treat"') : treatBtn(n)); }
+  if (id === 'drugLate') return ans(t('Une dose en retard ou oubliée'), t('Appelle aujourd\'hui la personne qui te la prescrit, ou ta pharmacie : elle te dira quand la faire. Ne double pas la dose sans avis.'), `<p style="margin:10px 0">${insulin(q) ? t('Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.') : t('Si tu te sens mal, appelle sans attendre.')}</p>${telBtns()}` + go(t('Mes traitements'), 'data-sheet="treat"'));
+  if (id === 'vaxLate') return ans(t('Un vaccin en retard'), t('Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.'));
   if (id === 'leak') return repCard(written(['protections'], STAINW[getLang()] || STAINW.fr));
   if (id === 'injNext' || id === 'injLate' || id === 'injDone') {
     const { own, contra, sure } = injFor(q), hid = S.state.settings.discreet, nm = (x: Treat, i: number) => hid ? (own.length > 1 ? t('Traitement {n}', { n: i + 1 }) : t('Mes traitements')) : esc(x.name);

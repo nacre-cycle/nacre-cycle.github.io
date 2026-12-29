@@ -11,7 +11,7 @@ import { BIGNEED, BIGW, bigOk } from './mots2.ts';
 import { newTreat, quitPill } from './pillsay.ts';
 
 type L = Record<string, string>;
-export type EveryId = 'method' | 'sti' | 'injNext' | 'injLate' | 'injDone' | 'injBack' | 'parent' | 'leak' | 'med' | 'hide' | 'pairTest' | 'pairTalk' | 'stop' | 'dry' | 'sexlog' | 'code' | 'lostcode' | 'hello' | 'thanks' | 'free' | 'past' | 'folic' | 'move' | 'sperm' | 'alcohol' | 'known' | 'browser' | 'language' | 'dark' | 'bigtext' | 'share' | 'quitpill' | 'newtreat';
+export type EveryId = 'method' | 'sti' | 'injNext' | 'injLate' | 'injDone' | 'injBack' | 'parent' | 'leak' | 'med' | 'hide' | 'pairTest' | 'pairTalk' | 'stop' | 'dry' | 'sexlog' | 'code' | 'lostcode' | 'hello' | 'thanks' | 'free' | 'past' | 'folic' | 'move' | 'sperm' | 'alcohol' | 'known' | 'browser' | 'language' | 'dark' | 'bigtext' | 'share' | 'quitpill' | 'newtreat' | 'drugLate' | 'vaxLate';
 const has = (r: string) => new RegExp(`(?<![a-z])(?:${r})(?![a-z])`);
 const mode = () => S.state.profile.mode, age = () => getAge(S.state, today()), calmTime = () => mode() !== 'pregnancy' && !S.a.ptest;
 const METHOD = has('implants?|limplant|sterilets?|diu|pilules?|patch|anneau|piqures?|injections?|contraception|coil|iud|pill|ring|shot|jab|birth control|implante|pildora|parche|anillo|inyeccion|anticoncepti\\w*|pilula|adesivo|anel|injecao|contracep\\w*|implantat|spirale|kupferspirale|hormonspirale|kupferkette|pille|pflaster|spritze|verhutung|impianto|pillola|cerotto|anello|iniezione|contraccezione'), INJ = has('piqures?|injections?|shot|jab|depo|inyeccion|injecao|spritze|iniezione|puntura');
@@ -119,16 +119,27 @@ const LATEINJ: L = {
   it: `(?:(?:la )?mia|la|l) (?:iniezione|puntura)(?: contraccettiva| anticoncezionale| di testosterone)? (?:e (?:gia )?in ritardo(?: di ${NJ.it})?|ha (?:gia )?${NJ.it} di ritardo)|(?:sono in ritardo di ${NJ.it}|ho ${NJ.it} di ritardo) (?:per|con|sulla) (?:la |l )?(?:mia )?(?:iniezione|puntura)(?: contraccettiva| anticoncezionale)?`,
 };
 const lateInj = (f: string): boolean => calmTime() && new RegExp(`^(?:${LATEINJ[getLang()] || LATEINJ.fr})(?: (?:aujourd hui|today|hoy|hoje|heute|oggi))?$`).test(f.trim());
+/** « Mon injection d'Ozempic est en retard », « j'ai oublié mon insuline » (0.171) : ni les règles, ni la contraception. Toute la phrase dans la liste, sinon l'habituel reprend la main ; enceinte aussi (héparine). */
+const DRUGINJ = has('ozempic|wegovy|mounjaro|saxenda|victoza|trulicity|semaglutide?|semaglutida|tirzepatide?|lovenox|clexane|fragmin|fragmine|innohep|fraxiparine?|fraxiparina|enoxaparine?|enoxaparina|heparine?|heparina|heparinspritze|eparina|insuline?|insulina|insulinspritze|methotrexate?|metotrexato|metotressato'), VAX = has('vaccins?|vaccine|vaccination|vacuna|vacina|impfung|vaccino'), MISSED = has('retard|oublie|oubliee|late|missed|forgot|forgotten|overdue|retraso|retrasada|olvide|olvidado|tarde|atrasada|atraso|esqueci|spat|verspatet|uberfallig|vergessen|verpasst|ritardo|dimenticat[oa]');
+/** « Je suis en retard, Ozempic » : la personne parle sans doute de ses règles, et une grossesse est possible. Sans mot d'oubli ni de piqûre, la réponse sur les règles reste. */
+const GLP = has('ozempic|wegovy|mounjaro|saxenda|victoza|trulicity|semaglutide?|semaglutida|tirzepatide?'), DOSEN = has('oublie|oubliee|missed|forgot|forgotten|olvide|olvidado|esqueci|vergessen|verpasst|dimenticat[oa]|piqure|injection|dose|shot|jab|inyeccion|dosis|injecao|spritze|iniezione|puntura'), MYLATE = has('je suis|j ai|i m|i am|im|i ve|i have|tengo|llevo|estou|to|bin|sono|ho|seit (?:der|meiner|dem)');
+const DRUGW: L = {
+  fr: 'mon ma mes l le la un une d de du j ai je suis oublie oubliee en retard est a pour piqure injection dose vaccin ce matin hier soir aujourd hui jour jours heure heures semaine semaines deux trois encore', en: 'my the a an i ve have m am is s late overdue missed forgot forgotten to take do for on with injection shot jab dose vaccine this morning yesterday last night today day days hour hours week weeks two three again of', es: 'mi la el una un de he olvidado olvide se me con para retraso tengo llevo va esta atrasada retrasada tarde inyeccion dosis vacuna hoy ayer noche esta manana dia dias hora horas semana semanas dos tres voy ponerme', pt: 'a o minha meu uma de da esqueci me tomar com para atraso atrasada atrasado estou to esta ta tarde injecao dose vacina hoje ontem noite manha dia dias hora horas semana semanas dois duas tres', de: 'ich hab habe meine die mein das eine bin ist zu spat verspatet uberfallig vergessen verpasst mit fur der meiner spritze dosis impfung heute gestern morgen abend tag tage tagen stunde stunden woche wochen zwei drei seit', it: 'la il l mia mio una un di ho dimenticato dimenticata e in ritardo sono per con iniezione puntura dose vaccino oggi ieri sera stamattina giorno giorni ora ore settimana settimane due tre fare',
+};
+const drugLate = (f: string): EveryId | null => { const d = DRUGINJ.test(f), v = !d && VAX.test(f); if (!(d || v) || !MISSED.test(f) || (MYLATE.test(f) && !DOSEN.test(f) && (v || GLP.test(f)))) return null; const ok = new Set((DRUGW[getLang()] || DRUGW.fr).split(' ')); return f.trim().split(' ').every((w) => ok.has(w) || /^\d{1,2}$/.test(w) || (d ? DRUGINJ : VAX).test(w)) ? (d ? 'drugLate' : 'vaxLate') : null; };
 /** La phrase du quotidien reconnue, ou rien. */
 export function everySaid(q: string): EveryId | null {
   const f = plainQ(q).replace(/(?<![a-z])birth control(?![a-z])/g, 'contraception'), asked = /[?¿]/.test(q); if (!f.trim()) return null;
   if (moveSaid(f)) return 'move';
   if (lateInj(f)) return 'injLate';
+  const dl = drugLate(f); if (dl) return dl;
   if (!asked && quitPill(q)) return 'quitpill';
   if (!asked && newTreat(q)) return 'newtreat';
   if (noBleedNow() && calmTime() && drySaid(f)) return 'dry';
   const one = f.trim().split(' ').length < 2; return TABLE.find((e) => (!one || ['hello', 'thanks', 'bigtext'].includes(e.id)) && (!e.on || e.on()) && e.need.every((r) => r.test(f)) && !e.no?.test(f) && !(e.q === false && asked) && (!e.ok || e.ok(f)) && only(f, e.words))?.id || null;
 }
+/** L'oubli d'insuline : les signes à connaître s'ajoutent. */
+export const insulin = (q: string): boolean => /(?<![a-z])insulin/.test(plainQ(q));
 /** « Je veux passer à l'implant » : ce que le calcul seul croyait entendre (une détresse, une violence) se tait. Les règles sûres, elles, parlent toujours. */
 export const everyCalm = (q: string): boolean => ['method', 'sti', 'injNext', 'injLate', 'injDone', 'injBack', 'med', 'pairTest', 'stop', 'code', 'lostcode', 'hello', 'thanks', 'free', 'past', 'folic', 'move', 'sperm', 'alcohol', 'known', 'browser', 'language', 'dark', 'bigtext', 'share'].includes(everySaid(q) || '') && (everySaid(q) !== 'injLate' || injOn() || lateInj(plainQ(q))) && !((afraid(q) || everySaid(q) === 'sti') && (age() ?? 99) < 18); /* avant 18 ans, un dépistage ou une peur peut cacher une agression : la carte d'aide et le 119 restent */
 /** « Je veux arrêter la piqûre » : ce qui se passe après. */
