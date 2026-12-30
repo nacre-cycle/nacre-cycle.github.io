@@ -4313,5 +4313,10 @@ const d: Record<string, string> = {
   "Injection en retard, et un rapport ?": "Late injection, and you had sex?",
   "Si l'injection a plus d'une semaine de retard, tu peux ne plus être à l'abri d'une grossesse. Une contraception d'urgence est possible jusqu'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd'hui. Dans tous les cas, préservatif jusqu'à 7 jours après la prochaine piqûre.": "If the injection is more than a week late, you may no longer be protected against pregnancy. Emergency contraception is possible up to 5 days after sex, and sooner is better: call a pharmacy today. Either way, use condoms until 7 days after your next injection.",
   "« Dis-le » comprend mieux une injection en retard suivie d'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l'utérus.": "“Tell Nacre” better understands a late injection followed by sex, two boxes of medicine taken, and questions about pregnancy after the womb is removed.",
+  "« Dis-le » comprend « premier jour du cycle » et « mes règles sont finies ». Les horaires du 0800 08 11 11 sont donnés aussi pour les Antilles et l'océan Indien.": "“Tell Nacre” understands “first day of my cycle” and “my period is over”. The hours of the French helpline 0800 08 11 11 are now given for the French Caribbean and the Indian Ocean too.",
+  "Antilles : du lundi au vendredi, de 5 h à 17 h. Océan Indien : du lundi au vendredi, de 8 h à 18 h.": "French Caribbean: Monday to Friday, 5 am to 5 pm. Indian Ocean: Monday to Friday, 8 am to 6 pm.",
+  "Pas de règles en cours": "No period right now",
+  "Le dernier saignement noté s'arrête le {d}.": "The last bleeding logged ended on {d}.",
+  "Aucun saignement n'est noté pour le moment.": "No bleeding is logged yet.",
 };
 export default d;

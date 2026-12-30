@@ -117,8 +117,10 @@ const own = (s: State) => ({ sym: s.settings.customSym, mood: s.settings.customM
 // L'analyseur et son vocabulaire (6 langues) ne sont chargés qu'à l'ouverture de la fiche : l'app démarre plus vite.
 let say: typeof import('./say.ts') | null = null;
 const loadSay = () => { if (!say) Promise.all([import('./say.ts'), hearReady() ? null : import('./hearw.ts').then((w) => setWeights(w.default.w, w.default.k, w.default.b)).catch(() => {})]).then(([m]) => { say = m; if (S.sheets[S.sheets.length - 1]?.type === 'say') render(); }).catch(() => toast(t('Cette fonction demande un navigateur plus récent. Tout le reste de Nacre fonctionne.'))); };
+/** « Premier jour du cycle » vaut « premier jour de mes règles », sauf grossesse, test positif ou utérus retiré : l'aide habituelle garde la main. */
+const cycleStart = (q: string): string => S.state.profile.mode === 'pregnancy' || S.a.ptest || noWomb(S.state.profile) ? q : say!.day1(q, getLang());
 const read = (q: string): Said => {
-  const r = moodFix(q, careFix(q, say!.understand(tidy(q), getLang(), today(), own(S.state)), addDays(today(), -1), today()), today(), addDays(today(), -1));
+  const r = moodFix(q, careFix(q, say!.understand(cycleStart(tidy(q)), getLang(), today(), own(S.state)), addDays(today(), -1), today()), today(), addDays(today(), -1));
   // « J'ai plus mes règles depuis 3 mois » : une question sur le retard, même sans point d'interrogation.
   if (!r.ask && !r.days.length && getLang() === 'fr' && /(?<![a-z])(?:pas|plus|jamais) (?:eu )?(?:mes|de) r[eèé]gles?(?![a-z])/i.test(tidy(q))) r.ask = { k: 'late' };
   // « Je saigne encore, c'est normal ? » pendant ses règles : où on en est.
@@ -539,6 +541,7 @@ function everyCard0(id: EveryId, q: string): string {
   if (id === 'quitpill') return repCard(written(['c_stop'], STOPSAY[getLang()] || STOPSAY.fr), HORMONAL.includes(p.contra) ? `<button class="btn soft" data-a="open" data-sheet="contra" style="margin-top:10px">${t('Mettre à jour ma contraception')}</button>` : '');
   if (id === 'newtreat') { const n = newTreat(q)?.name || '', has = (S.state.settings.treat || []).some((x) => plainQ(x.name) === plainQ(n) && (!x.to || x.to >= T)); return ans(t('Mes traitements'), t('Ajoute-le une fois : tu cocheras tes prises sur l\'accueil, et ton rapport les montrera.'), has || !n ? go(t('Mes traitements'), 'data-sheet="treat"') : treatBtn(n)); }
   if (id === 'drugLate') return ans(t('Une dose en retard ou oubliée'), t('Appelle aujourd\'hui la personne qui te la prescrit, ou ta pharmacie : elle te dira quand la faire. Ne double pas la dose sans avis.'), `<p style="margin:10px 0">${insulin(q) ? t('Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.') : t('Si tu te sens mal, appelle sans attendre.')}</p>${telBtns()}` + go(t('Mes traitements'), 'data-sheet="treat"'));
+  if (id === 'over') { const lp = S.a.periods.at(-1); return ans(t('Pas de règles en cours'), lp ? t('Le dernier saignement noté s\'arrête le {d}.', { d: fmtDM(lp.end) }) : t('Aucun saignement n\'est noté pour le moment.'), `<button class="btn soft" data-a="open" data-sheet="day" data-date="${T}" style="margin-top:10px">${t('Noter ma journée')}</button>`); }
   if (id === 'vaxLate') return ans(t('Un vaccin en retard'), t('Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.'));
   if (id === 'leak') return repCard(written(['protections'], STAINW[getLang()] || STAINW.fr));
   if (id === 'injNext' || id === 'injLate' || id === 'injDone') {

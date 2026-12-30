@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.175', [
+    t('« Dis-le » comprend « premier jour du cycle » et « mes règles sont finies ». Les horaires du 0800 08 11 11 sont donnés aussi pour les Antilles et l\'océan Indien.'),
+  ]],
   ['0.174', [
     t('« Dis-le » comprend mieux une injection en retard suivie d\'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l\'utérus.'),
   ]],

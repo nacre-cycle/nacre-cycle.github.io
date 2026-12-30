@@ -4313,5 +4313,10 @@ const d: Record<string, string> = {
   "Injection en retard, et un rapport ?": "Iniezione in ritardo e un rapporto?",
   "Si l'injection a plus d'une semaine de retard, tu peux ne plus être à l'abri d'une grossesse. Une contraception d'urgence est possible jusqu'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd'hui. Dans tous les cas, préservatif jusqu'à 7 jours après la prochaine piqûre.": "Se l'iniezione è in ritardo di più di una settimana, potrebbe non proteggerti più da una gravidanza. La contraccezione d'emergenza è possibile fino a 5 giorni dopo il rapporto, e prima è meglio: chiama oggi una farmacia. In ogni caso, preservativo fino a 7 giorni dopo la prossima iniezione.",
   "« Dis-le » comprend mieux une injection en retard suivie d'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l'utérus.": "«Dillo a Nacre» capisce meglio un'iniezione in ritardo seguita da un rapporto, due scatole di medicinali prese e le domande sulla gravidanza dopo l'asportazione dell'utero.",
+  "« Dis-le » comprend « premier jour du cycle » et « mes règles sont finies ». Les horaires du 0800 08 11 11 sont donnés aussi pour les Antilles et l'océan Indien.": "«Dillo a Nacre» capisce «primo giorno di ciclo» e «il ciclo è finito». Gli orari del numero francese 0800 08 11 11 ci sono anche per le Antille e l'oceano Indiano.",
+  "Antilles : du lundi au vendredi, de 5 h à 17 h. Océan Indien : du lundi au vendredi, de 8 h à 18 h.": "Antille francesi: dal lunedì al venerdì, dalle 5 alle 17. Oceano Indiano: dal lunedì al venerdì, dalle 8 alle 18.",
+  "Pas de règles en cours": "Nessuna mestruazione in corso",
+  "Le dernier saignement noté s'arrête le {d}.": "L'ultimo sanguinamento annotato è finito il {d}.",
+  "Aucun saignement n'est noté pour le moment.": "Per ora non è annotato nessun sanguinamento.",
 };
 export default d;

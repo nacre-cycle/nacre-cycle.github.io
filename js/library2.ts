@@ -205,7 +205,7 @@ export const libPages2: Record<string, () => string> = {
     ]) +
     H(t('Sexualité, contraception, IVG')) +
     UL([
-      TEL('0800081111', '0800 08 11 11') + t(' — <b>Sexualités, contraception, IVG</b> : des réponses à tes questions, sans jugement. Anonyme. Du lundi au samedi, de 9 h à 20 h (métropole).'),
+      TEL('0800081111', '0800 08 11 11') + t(' — <b>Sexualités, contraception, IVG</b> : des réponses à tes questions, sans jugement. Anonyme. Du lundi au samedi, de 9 h à 20 h (métropole).') + ' ' + t('Antilles : du lundi au vendredi, de 5 h à 17 h. Océan Indien : du lundi au vendredi, de 8 h à 18 h.'),
       TEL('0800235236', '0 800 235 236') + t(' — <b>Fil Santé Jeunes</b> : pour les 12 à 25 ans, sur la santé, le corps, le moral, les relations. Anonyme. Tous les jours, de 9 h à 23 h.'),
     ]) +
     H(t('Le moral')) +

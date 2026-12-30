@@ -212,6 +212,16 @@ function toPatch(parts: Part[], test: string): Patch {
 }
 
 /** Comprend `text`. `own` : symptômes, humeurs et étiquettes créés par la personne. */
+/** « Premier jour du cycle », dit seul (0.175) : c'est le début des règles, lu comme tel. Une question ou une phrase plus longue reste comme elle est. */
+const DAY1: Record<string, [RegExp, string]> = {
+  fr: [/^(?:(?:c est|aujourd hui|je suis au?|on est au?) )*(?:le |mon )?(?:premier|1er|1) jour (?:du|de mon|d un nouveau) (?:nouveau )?cycle(?: aujourd hui)?$/, 'premier jour de mes règles'],
+  en: [/^(?:(?:it s|its|it is|today|today s|today is|i m on|is) )*(?:the |my )?(?:first|1st) day of (?:my|the|a new) (?:new )?cycle(?: today)?$/, 'first day of my period'],
+  es: [/^(?:(?:hoy|es|estoy en) )*(?:el |mi )?(?:primer|1er?|1) dia (?:del|de mi) (?:nuevo )?ciclo(?: hoy)?$/, 'primer día de regla'],
+  pt: [/^(?:(?:hoje|e|estou no) )*(?:o |meu )?(?:primeiro|1o?) dia (?:do|do meu) (?:novo )?ciclo(?: hoje)?$/, 'primeiro dia da menstruação'],
+  de: [/^(?:(?:heute|ist|es ist) )*(?:der |mein )?(?:erster?|1) (?:zyklustag|tag (?:meines|des|vom) zyklus)(?: heute)?$/, 'erster tag meiner periode'],
+  it: [/^(?:(?:oggi|e|sono al) )*(?:il |mio )?(?:primo|1o?) giorno (?:di|del|del mio) ciclo(?: oggi)?$/, 'primo giorno di mestruazioni'],
+};
+export const day1 = (s: string, l: string): string => { const d = DAY1[l]; return d && !s.includes('?') && d[0].test(fold(s).replace(/[^a-z0-9]+/g, ' ').trim()) ? d[1] : s; };
 export function understand(text: string, lang: string, today: string, own: { sym?: string[]; mood?: string[]; tags?: string[]; flare?: boolean; trying?: boolean } = {}): Said {
   const c = get(lang);
   const clean = (s: string) => fold(s).replace(/[’'\-–—_()"«»“”:¿¡]/g, ' ').replace(/\s+/g, ' ').trim();

@@ -4313,5 +4313,10 @@ const d: Record<string, string> = {
   "Injection en retard, et un rapport ?": "Spritze zu spät, und du hattest Sex?",
   "Si l'injection a plus d'une semaine de retard, tu peux ne plus être à l'abri d'une grossesse. Une contraception d'urgence est possible jusqu'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd'hui. Dans tous les cas, préservatif jusqu'à 7 jours après la prochaine piqûre.": "Wenn die Spritze mehr als eine Woche zu spät ist, schützt sie dich vielleicht nicht mehr vor einer Schwangerschaft. Notfallverhütung ist bis zu 5 Tage nach dem Sex möglich, je früher, desto besser: Ruf heute in einer Apotheke an. In jedem Fall: Kondom bis 7 Tage nach der nächsten Spritze.",
   "« Dis-le » comprend mieux une injection en retard suivie d'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l'utérus.": "„Sag es Nacre“ versteht besser: eine verspätete Spritze und danach Sex, zwei genommene Packungen Medikamente und Fragen zur Schwangerschaft nach Entfernung der Gebärmutter.",
+  "« Dis-le » comprend « premier jour du cycle » et « mes règles sont finies ». Les horaires du 0800 08 11 11 sont donnés aussi pour les Antilles et l'océan Indien.": "„Sag es Nacre“ versteht „erster Zyklustag“ und „meine Periode ist vorbei“. Die Zeiten der französischen Nummer 0800 08 11 11 stehen jetzt auch für die Antillen und den Indischen Ozean da.",
+  "Antilles : du lundi au vendredi, de 5 h à 17 h. Océan Indien : du lundi au vendredi, de 8 h à 18 h.": "Französische Antillen: Montag bis Freitag, 5 bis 17 Uhr. Indischer Ozean: Montag bis Freitag, 8 bis 18 Uhr.",
+  "Pas de règles en cours": "Gerade keine Periode",
+  "Le dernier saignement noté s'arrête le {d}.": "Die letzte eingetragene Blutung endete am {d}.",
+  "Aucun saignement n'est noté pour le moment.": "Noch ist keine Blutung eingetragen.",
 };
 export default d;
