@@ -191,7 +191,9 @@ function reportBaby(s: typeof S.state): string {
   for (let i = 0; i < 14; i++) { const d = addDays(today(), -i), x = s.days[d]; if (!x?.kicks?.length && !x?.contr?.length) continue; rows.push(`<li>${fmtShort(d)}${colon()} ${[...(x.kicks || []).map((k) => `${tn(k.n, '{n} mouvement', '{n} mouvements')} (${Math.max(1, Math.round(k.s / 60))} min)`), ...(x.contr?.length ? [tn(x.contr.length, '{n} contraction', '{n} contractions')] : [])].join(', ')}</li>`); }
   return rows.length ? `<h2>${t('Mouvements et contractions notés, 14 derniers jours')}</h2><ul>${rows.join('')}</ul>` : '';
 }
-export function reportHtml() {
+/** Le rapport, tel qu'il s'affiche, s'imprime et part en PDF. Un point médian ne commence jamais une ligne, une date de tableau reste d'un seul tenant (0.177). */
+export const reportHtml = (): string => reportBody().replace(/ · /g, '\u00a0· ').replace(/<td>([^<]{6,22} \d{4})<\/td>/g, (_, d) => `<td>${d.replace(/ /g, '\u00a0')}</td>`);
+function reportBody(): string {
   const s = S.state, a = S.a, nc = noCyc(s, a), b0 = beforePregnancy(s, a), b = nc ? beforeOnly(s, b0) : b0; // contraception sans cycle : le tableau ne garde que les cycles d'avant
   const st = stats(s, b), alone = a.kind === 'postpartum' && !b.cycles.length; // après une naissance, sans cycle complet : pas de moyennes vides
   const p = s.profile;

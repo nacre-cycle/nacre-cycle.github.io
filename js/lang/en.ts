@@ -4319,5 +4319,6 @@ const d: Record<string, string> = {
   "Le dernier saignement noté s'arrête le {d}.": "The last bleeding logged ended on {d}.",
   "Aucun saignement n'est noté pour le moment.": "No bleeding is logged yet.",
   "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "With very large text, “My check-ups”, foods during pregnancy and reviews now read without broken words. In dark mode, small text is easier to read.",
+  "Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.": "The report for your appointment is shorter: days of severe pain fit on a few lines, and dates no longer break.",
 };
 export default d;

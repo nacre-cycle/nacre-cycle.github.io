@@ -4319,5 +4319,6 @@ const d: Record<string, string> = {
   "Le dernier saignement noté s'arrête le {d}.": "El último sangrado anotado terminó el {d}.",
   "Aucun saignement n'est noté pour le moment.": "Todavía no hay ningún sangrado anotado.",
   "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "Con el texto muy grande, «Mis pruebas», los alimentos en el embarazo y los resúmenes se leen sin palabras cortadas. En modo oscuro, los textos pequeños se leen mejor.",
+  "Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.": "El informe para tu consulta es más corto: los días de dolor fuerte caben en unas líneas y las fechas ya no se cortan.",
 };
 export default d;
