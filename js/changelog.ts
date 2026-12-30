@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.183', [
+    t('« Dis-le » reconnaît plus de mots blessants, comme « il m\'appelle », suivi d\'une insulte.'),
+  ]],
   ['0.182', [
     t('« Dis-le » : si tu écris qu\'un proche te rabaisse avec des mots très durs, Nacre ajoute les numéros d\'écoute contre les violences à sa réponse.'),
   ]],
