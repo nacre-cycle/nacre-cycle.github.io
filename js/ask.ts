@@ -39,7 +39,7 @@ import type { Ask, Said } from './say.ts';
 import { momentRisk, phaseKnown } from './when.ts';
 import { ready as hearReady, setWeights } from './hear.ts';
 import { earlySaid } from './early.ts';
-import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
+import { SOS, alsoCare, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
 import type { Treat } from './treat.ts';
 import { notBelieved } from './believe.ts';
 import { afraid, everyCalm, everySaid, lateSex, injFor, injNamed, injWord, testoName, type EveryId, insulin } from './everyday.ts';
@@ -669,6 +669,7 @@ sheetView('say', (sh) => {
     body = self ? self : evBody ? evBody : (care ? '' : mineRisk) + (pq?.alone ? pq.html + (S.a.kind === 'pregnancy' ? safety('', '', false) : '') : (asksLoss ? prep + care : care) + (care || prep || entry ? '' : heard) + (pq?.html || '') + treated + plan + (plan ? '' : mine + figures + (remPure || heavyQ || kn?.r.art === 'transperiod' || (!!prep && ['fibroids', 'hyster'].includes(kn?.r.art || '')) ? '' : reply) + (asksLoss || noteIt || remPure || treated ? '' : prep1) + already) + (rem || entry) + hit + (noteIt && !care ? padCard(q, said, ans) : '') + daily + (noteIt && !asksLoss && !plan ? prep1 : '') + (pq || plan || rem || treated ? '' : (noteIt && !/data-page="(?:help|emergency)"/.test(more) ? '' : more) + (figures ? '' : lost)) + (care || prep || entry ? heard : '') + (pub || (!guarded() && ((!!iudHtml && !!iud?.sure) || remPure || (!!reply && !care && (plainWhen(q) || nextSaid(q))))) ? '' : safety(q, care, (!!lost || !!iud?.help || (!care && ((mood.open && !!mood.html) || moralSaid(q) || drugLots(q) || moodMore(q))) || (!care && /(?<![a-z])trop mal(?! (?:dormi|dors|au coeur))(?![a-z])/.test(f1)) || (((downSaid(q) || newMeno(q)) && !prep0) || (NEWSIGN.test(f1) && !calm && !nightOnly(q)) || (periPreg(q) && !answerTo(q, reps()) && !periOnly(q))) && !care /* une phrase ouverte : les numéros restent sous la phrase de soutien */ || (sad(q) && !entry && !reply && !prep) || (!!prep && !care && !calm && !entry && (someone(q, getLang()) || !!kn?.r.p || ['fibroids', 'hyster'].includes(kn?.r.art || '')))) && !pq && !plan && !figures && !(treated && (FORGOT.test(f1) ? forgotPure(q) : took(f1) && !sad(q))), calm ? (plainQn ? '-' : kn!.r.a) : ''))) + (care ? mineRisk : '');
     if (iud?.help && !/href="tel:(?:15|112|192|999)"/.test(body)) body += netLine('u'); // « … et mon bras est engourdi » : la réponse sur l'anneau ne remplace pas les secours
   }
+  if (body) body = alsoCare(q, body); // en dernier : ne fait qu'ajouter (0.178)
   sh.keep = toKeep(q, body);
   return `<h2>${t('Dis-le à Nacre')}</h2>${field}<div id="say-out">${body}</div>${helpLink()}`;
 });

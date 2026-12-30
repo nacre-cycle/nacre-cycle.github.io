@@ -4320,5 +4320,6 @@ const d: Record<string, string> = {
   "Aucun saignement n'est noté pour le moment.": "No bleeding is logged yet.",
   "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "With very large text, “My check-ups”, foods during pregnancy and reviews now read without broken words. In dark mode, small text is easier to read.",
   "Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.": "The report for your appointment is shorter: days of severe pain fit on a few lines, and dates no longer break.",
+  "« Dis-le à Nacre » reconnaît mieux des signes d'urgence (visage qui tombe d'un côté, malaise, douleur qui va vers le bras) et des phrases sur l'emprise.": "“Tell Nacre” better recognizes emergency signs (one side of the face drooping, passing out, pain spreading to the arm) and sentences about controlling behavior.",
 };
 export default d;

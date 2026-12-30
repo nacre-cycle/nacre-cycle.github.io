@@ -4320,5 +4320,6 @@ const d: Record<string, string> = {
   "Aucun saignement n'est noté pour le moment.": "Nenhum sangramento anotado por enquanto.",
   "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "Com o texto muito grande, “Meus exames”, os alimentos na gravidez e os resumos são lidos sem palavras cortadas. No modo escuro, os textos pequenos ficam mais legíveis.",
   "Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.": "O relatório para sua consulta está mais curto: os dias de dor forte cabem em poucas linhas e as datas não são mais cortadas.",
+  "« Dis-le à Nacre » reconnaît mieux des signes d'urgence (visage qui tombe d'un côté, malaise, douleur qui va vers le bras) et des phrases sur l'emprise.": "“Diga ao Nacre” reconhece melhor sinais de urgência (um lado do rosto caído, desmaio, dor que vai para o braço) e frases sobre controle na relação ou na família.",
 };
 export default d;

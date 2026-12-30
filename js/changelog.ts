@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.178', [
+    t('« Dis-le à Nacre » reconnaît mieux des signes d\'urgence (visage qui tombe d\'un côté, malaise, douleur qui va vers le bras) et des phrases sur l\'emprise.'),
+  ]],
   ['0.177', [
     t('Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.'),
   ]],

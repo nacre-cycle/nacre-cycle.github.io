@@ -3819,7 +3819,7 @@ const d: Record<string, string> = {
   "« Dis-le » : plus de réponses (rapport à noter, règles oubliées, mot de passe, premiers mouvements du bébé, acide folique…) et moins de cartes vides.": "„Sag es Nacre“: mehr Antworten (Sex eintragen, vergessene Perioden, Code, erste Bewegungen des Babys, Folsäure …) und weniger leere Karten.",
   "Seulement ce que tu écris ici": "Nur das, was du hier schreibst",
   "Tout reste sur ce téléphone, chiffré : pas de compte, pas de publicité, et rien n'est envoyé.": "Alles bleibt verschlüsselt auf diesem Handy: kein Konto, keine Werbung, und nichts wird gesendet.",
-  "C'est dans les Réglages.": "Das findest du in den Optionen.",
+  "C'est dans les Réglages.": "Das findest du in den Einstellungen.",
   "Ça dépend de ce que tu effaces": "Das kommt darauf an, was du löschst",
   "Effacer seulement l'historique n'enlève pas tes notes. Effacer aussi les cookies et les données des sites, si : tout disparaît. Sur iPhone, Safari efface les deux ensemble. Une sauvegarde te protège.": "Nur den Verlauf zu löschen entfernt deine Notizen nicht. Auch Cookies und Websitedaten zu löschen schon: Dann ist alles weg. Auf dem iPhone löscht Safari beides zusammen. Eine Sicherung schützt dich.",
   "Retire ceux qui ne servent plus.": "Entferne die, die du nicht mehr brauchst.",
@@ -3870,7 +3870,7 @@ const d: Record<string, string> = {
   "Testostérone : des mots plus justes, un mode discret qui ne dit rien du traitement, et « Dis-le » connaît la date de ton injection.": "Testosteron: passendere Worte, ein diskreter Modus, der nichts über die Behandlung verrät, und „Sag es Nacre“ kennt das Datum deiner Spritze.",
   "intervalle long entre deux saignements, fréquent avec un traitement hormonal : non compté dans les moyennes.": "langer Abstand zwischen zwei Blutungen, häufig bei Hormonbehandlung: nicht im Durchschnitt gezählt.",
   "Poitrine sensible": "Empfindliche Brust",
-  "Dans Réglages, « Ma situation », choisis « Testostérone ou transition ». Dans « Mes traitements », ajoute ton injection : Nacre te rappellera la date.": "Wähle in den Optionen unter „Meine Situation“ „Testosteron oder Transition“. Trag unter „Meine Medikamente“ deine Spritze ein: Nacre erinnert dich an das Datum.",
+  "Dans Réglages, « Ma situation », choisis « Testostérone ou transition ». Dans « Mes traitements », ajoute ton injection : Nacre te rappellera la date.": "Wähle in den Einstellungen unter „Meine Situation“ „Testosteron oder Transition“. Trag unter „Meine Medikamente“ deine Spritze ein: Nacre erinnert dich an das Datum.",
   "Noter mon traitement et recevoir un rappel": "Meine Behandlung eintragen und erinnert werden",
   "Tu prends de la testostérone : appelle aujourd'hui la personne qui te suit, avant ta prochaine dose. Elle peut nuire au développement du fœtus.": "Du nimmst Testosteron: Ruf heute die Person an, die dich betreut, vor der nächsten Dosis. Es kann der Entwicklung des Fötus schaden.",
   "Avant ta prochaine dose": "Vor deiner nächsten Dosis",
@@ -4320,5 +4320,6 @@ const d: Record<string, string> = {
   "Aucun saignement n'est noté pour le moment.": "Noch ist keine Blutung eingetragen.",
   "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "Mit sehr großer Schrift lassen sich „Meine Untersuchungen“, Essen in der Schwangerschaft und die Rückblicke ohne zerrissene Wörter lesen. Im dunklen Modus sind kleine Texte besser lesbar.",
   "Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.": "Der Bericht für deinen Termin ist kürzer: Die Tage mit starken Schmerzen passen in wenige Zeilen, und Daten werden nicht mehr getrennt.",
+  "« Dis-le à Nacre » reconnaît mieux des signes d'urgence (visage qui tombe d'un côté, malaise, douleur qui va vers le bras) et des phrases sur l'emprise.": "„Sag es Nacre“ erkennt Notfallzeichen besser (eine hängende Gesichtshälfte, Ohnmacht, Schmerzen, die in den Arm ziehen) und Sätze über Kontrolle in der Beziehung oder Familie.",
 };
 export default d;
