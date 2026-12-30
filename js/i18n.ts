@@ -55,6 +55,7 @@ export function t(key: string, p?: Record<string, string | number>): string {
   // Italien : « l'8 gennaio », « dall'11 », pas « il 8 » (0.81.3).
   else if (lang === 'it') s = elide(s);
   if (lang === 'en' || lang === 'pt' || lang === 'it') s = s.replace(/(\d) %/g, '$1%');
+  if (s.includes(' °C')) s = s.replace(/(\d) °C/g, '$1\u00a0°C'); // « 38 » et « °C » restent ensemble (0.181)
   return s;
 }
 export const elide = (s: string) => s.replace(/(^|[^\p{L}])(il|dal|al|del|nel|sul) (?=(?:8|11)(?![\d.,:/]))/giu, (_, p, w) => p + ({ il: 'l\'', dal: 'dall\'', al: 'all\'', del: 'dell\'', nel: 'nell\'', sul: 'sull\'' } as Record<string, string>)[w.toLowerCase()].replace(/^./, (c) => (w[0] === w[0].toUpperCase() ? c.toUpperCase() : c)));

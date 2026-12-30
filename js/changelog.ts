@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.181', [
+    t('Les boutons dont le texte tient sur deux lignes sont moins serrés, et une température ne se coupe plus en fin de ligne.'),
+  ]],
   ['0.180', [
     t('« Comparer mes cycles » : chaque date tient sur une ligne. L\'eau que tu dis à Nacre s\'affiche en verres.'),
   ]],
