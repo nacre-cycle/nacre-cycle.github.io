@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.179', [
+    t('« Dis-le à Nacre » note mieux les phrases de tous les jours : l\'eau en litres, une course avec sa distance, des traces marron, un rendez-vous avec sa date.'),
+  ]],
   ['0.178', [
     t('« Dis-le à Nacre » reconnaît mieux des signes d\'urgence (visage qui tombe d\'un côté, malaise, douleur qui va vers le bras) et des phrases sur l\'emprise.'),
   ]],

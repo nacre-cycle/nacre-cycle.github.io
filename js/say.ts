@@ -47,7 +47,7 @@ function compile(L: Lex, lang: string) {
   const items = Object.entries(L.items).flatMap(([k, v]) => v.split('|').map((x) => ({ k, x })));
   const r = (k: 'hi' | 'very' | 'lo' | 'neg' | 'notneg' | 'pos' | 'negat' | 'next' | 'last' | 'late' | 'fertile' | 'cycle' | 'length' | 'where' | 'count') => re(L[k]);
   return {
-    L, months, wds, nums, D: new RegExp(`(?<![a-z0-9])(?:${D})(?![a-z0-9])`),
+    lang, L, months, wds, nums, D: new RegExp(`(?<![a-z0-9])(?:${D})(?![a-z0-9])`),
     ago: mk(L.ago, D), agoW: mk(L.agoW, D), vague: mk(L.vague, D), future: mk(L.future, D), since: mk(L.since, D), range: mk(L.range, loose),
     items: items.sort((a, b) => b.x.length - a.x.length).map(({ k, x }) => ({ k, r: re(x) })),
     single: items.filter(({ x }) => !x.includes(' ') && x.replace('*', '').length >= 7).map(({ k, x }) => ({ k, x: x.replace('*', ''), open: x.endsWith('*') })),
@@ -102,7 +102,7 @@ function readDate(c: C, x: string, today: string, future: boolean, near?: string
 /** Les règles comme repère (« avant mes », « entre les », « j'attends mes ») ou celles de quelqu'un d'autre, dans les 6 langues. */
 const ABOUTP = /(?<![a-z])(?:(?:avant|apres) (?:mes|les|d avoir (?:mes|les)|l arrivee de mes|mes prochaines) regles|attend\w* (?:toujours |encore |que )?(?:mes|les) regles|entre (?:mes|les|deux|2|chaque|mes deux) regles|(?:leurs|ses) regles|(?:before|after|between) (?:my |the |two |each |getting my )?(?:next )?periods?|waiting (?:for|on) (?:my |the )?period|(?:their|her) periods?|(?:antes|despues) de (?:que me (?:baje|venga) )?(?:la |mi |tener la )?(?:regla|periodo|menstruacion)|entre (?:las |mis |dos )?(?:reglas|periodos|menstruaciones)|esper\w* (?:la |mi |a que me baje la )?(?:regla|menstruacion)|sus? reglas?|(?:antes|depois) d[ae] (?:minha )?menstruacao|antes de menstruar|entre (?:as |duas )?menstruacoes|esper\w* a (?:minha )?menstruacao|menstruacao del[ae]s?|(?:vor|nach) (?:der|meiner|den|meinen) (?:periode|regel|tagen|regelblutung)|zwischen (?:den |zwei )?(?:perioden|regelblutungen)|wart\w* auf (?:meine |die )?(?:periode|tage|regel)|(?:ihre|ihrer) (?:periode|tage|regel)|(?:prima|dopo) (?:delle |le |del |il )?(?:mie |mio )?(?:mestruazioni|ciclo)|tra (?:le |due )?mestruazioni|aspett\w* (?:le |il )?(?:mie |mio )?(?:mestruazioni|ciclo)|(?:loro|sue) mestruazioni)(?![a-z])/;
 /** La phrase entière, posée par la lecture : « j'attendais mes règles et elles sont arrivées » se lit en deux morceaux, et c'est le deuxième qui le dit. */
-let whole = '', dated = false;
+let whole0 = '', whole = '', dated = false;
 const CAMEW = /(?<![a-z])(?:ca y est|c est arrive|elles? (?:sont|est|ont|a) (?:enfin |bien )?(?:arrivee?s?|venues?|la|debarquee?s?|commencee?)|(?:it|they) (?:finally |just )?(?:came|started|arrived|showed up)|(?:me )?(?:ha |han )?(?:venido|llegado|bajado)|me (?:vino|llego|bajo)|desceu|veio hoje|chegou|(?:sie )?(?:ist|sind) (?:endlich |jetzt |heute |gestern )?(?:da|gekommen)|(?:sono|e) (?:finalmente )?(?:arrivat[aoei]|venut[aoei]))(?![a-z])/;
 /** Un autre mot de règles dans le reste de la phrase (« j'attendais mes règles et elles sont arrivées ») : là, on les note. */
 const COMEW = /(?<![a-z])(?:regles?|ragnagnas|periods?|reglas?|menstru\w*|periode|regel|tage|mestruazioni|ciclo)(?![a-z])/;
@@ -135,8 +135,30 @@ interface Part { found: Found[]; nums: Partial<Record<'temp' | 'weight' | 'sleep
 
 /** « J'ai oublié de noter mes règles » : elles sont passées. Sans date, rien à noter aujourd'hui (0.137). */
 const FORGOTLOG = /(?<![a-z])(?:(?:oublie|pas pu|pas) (?:de )?(?:noter|note)|forgot(?:ten)? to (?:log|add|note|enter|track|put)|(?:didn t|did not|haven t) (?:log|logged|track|tracked)|olvid\w* (?:de )?(?:anotar|apuntar|registrar)|no (?:he )?(?:anote|anotado|apunte|apuntado)|esqueci de (?:anotar|registrar|marcar)|nao (?:anotei|registrei)|vergessen (?:.{0,30} )?(?:einzutragen|zu notieren|aufzuschreiben)|nicht eingetragen|dimentic\w* di (?:annotare|segnare|registrare)|non ho (?:annotato|segnato)) ?/;
+/** Rien d'autre que des mots sans poids autour de ce qui est reconnu (0.179) : « 1 litro de água sanitária », « corrí 3 km para escapar de él » disent autre chose, on ne coche rien et l'aide garde la main. */
+const FILL: Record<string, Set<string>> = Object.fromEntries(Object.entries({
+  fr: 'je j ai suis me sens c est d de du des un une le la les l au aux en a et ce cet cette mon ma mes ete tres trop bien plutot assez juste quelques petites petite encore aujourd hui hier matin soir midi nuit apres journee toute depuis vers environ presque deja fait',
+  en: 'i ve have had am m my the of on in at for and this just some a about around almost today yesterday morning evening afternoon tonight noon day so far already again all was is it s f',
+  es: 'he yo hoy ayer esta este manana tarde noche por el la los las unos unas casi ya dia todo mi mis a al de del y con hice de en',
+  pt: 'eu hoje ontem o a os as uns umas esta manha tarde noite quase ja no na do da de meu minha e fiz dia todo a em',
+  de: 'ich bin habe hab heute gestern morgen fruh abend mittag etwa fast schon am den der das im ganzen tag ein eine einen und',
+  it: 'ho sono oggi ieri mattina stamattina sera stasera pomeriggio il la lo gli le circa quasi gia di mio mia nel tutto giorno fatto ieri a e',
+}).map(([l, w]) => [l, new Set(w.split(' '))]));
+/** Un pictogramme peut tout changer (« bu 2 litres d'eau 💊💊💊 ») : dans le doute, rien. */
+export const onlyThis = (s: string, core: RegExp, lang: string): boolean => !/\p{Extended_Pictographic}/u.test(s) && ` ${fold(s)} `.replace(new RegExp(core.source, 'g'), ' ').replace(/\d{1,2} ?(?:h|am|pm|uhr)?(?: ?\d{2})?(?![a-z0-9])/g, ' ').split(/[^a-z0-9]+/).every((w) => !w || (FILL[lang] || FILL.fr).has(w));
+const WATERED = /(?<![\d.,])\d(?:[.,]\d{1,2})? ?(?:l|litres?|liters?|litros?|litr[oi]) (?:(?:d|de|of|di)['’ ]? ?)?(?:eau|water|agua|acqua|wasser)(?![a-z])/;
+/** « Pleuré sans raison » : le « sans » ne dit pas qu'on n'a pas pleuré (0.179). */
+export const NOREASON = /(?<![a-z])(?:for no (?:good |particular |real )?reason|without (?:any )?reason|sans (?:aucune )?raison|sin (?:ningun )?motivo|sin razon|sem (?:nenhum )?motivo|sem razao|senza (?:alcun )?motivo|senza ragione|ohne (?:jeden )?grund|grundlos)(?![a-z])/g;
+const ALONE: [RegExp, string][] = [[/(?<![a-z])humeur (?:massacrante|de merde)(?![a-z])/, 'mood:irritable'], [/(?<![a-z])(?:(?:petites? )?traces (?:marrons?|brunes?|roses?)|pertes roses?)(?: (?:sur (?:le |mon )?(?:papier(?: toilette)?|protege slip)|(?:en|quand je) m ?.?essu(?:yant|ie)|dans ma culotte))?(?![a-z])/, 'spot'], [/(?<![a-z])(?:breaking out|breakouts?)(?: (?:on|along) my (?:chin|face|jaw(?:line)?|forehead|cheeks?|back))?(?![a-z])/, 'sym:acne'],
+  [/(?<![a-z])(?:journee|semaine) (?:tres |super |hyper )?stressante(?: (?:au (?:boulot|travail|bureau)|en cours|a l ecole))?(?![a-z])/, 'stress:3'], [/(?<![a-z])(?:mis|utilise|porte) une cup(?![a-z])/, 'prod:cup'],
+  [/(?<![a-z])ciclo (?:(?:molto|poco|piu) )?(?:abbondante|scarso|leggero)(?![a-z])/, 'flow']];
+const DRANK = /(?<![a-z])(?:bu|boire|drank|drunk|bebi|bebido|tome|tomei|getrunken|bevuto)(?![a-z])/;
+/** Une course dite avec sa distance : « couru 5 km », « ran 5k ». */
+const RAN = /(?<![a-z])(?:couru|ran|run|jogged|corri|corrido|gelaufen|gejoggt|gerannt|ho corso)(?![a-z])/, KM = /(?<![\d.,])\d{1,2}(?:[.,]\d{1,2})? ?(?:k|km|kms|kilometres?|kilometers?|kilometros?|quilometros?|kilometer|chilometri|miles?|mi)(?![a-z])/;
+/** « Des règles de 9 jours, c'est normal ? » : une durée et une question, pas un saignement d'aujourd'hui. */
+const NORMALQ = /(?<![a-z])(?:a?normal\w*|abnormal|ok|okay|grave|too long|trop long\w*|demasiado|zu lang|troppo)(?![a-z])/, LASTING = /(?<![a-z])(?:regles?|periods?|reglas?|menstruac\w+|periode|ciclo|mestruazion\w)(?: [a-z]+){0,3} \d{1,2} ?(?:jours?|days?|dias?|tagen?|tage|giorni)(?![a-z])|(?<!\d)\d{1,2}[ -]?(?:days?|tagige) (?:long )?(?:period|periode|menstruation)(?![a-z])/;
 function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], question: boolean): Part {
-  let x = ` ${text} `;
+  let x = ` ${text} `.replace(NOREASON, ' ');
   const keys: string[] = [];
   const nums: Part['nums'] = {};
   const take = (r: RegExp) => { const m = r.exec(x); if (m) x = x.slice(0, m.index) + ' ' + x.slice(m.index + m[0].length); return m; };
@@ -144,6 +166,11 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   let m = /(?<!\d)(\d{2,3}(?:[.,]\d)?) ?(?:kg|kilos?)(?![a-z])/.exec(x);
   if (m && val(m[1]) >= 25 && val(m[1]) <= 300 && !/(?<![a-z])(?:port|soulev|charg|valise|halter|lift|carr|squat|bench|dumbbell|levant|heb|gehob|sollev)/.test(x)) { nums.weight = val(m[1]); x = x.replace(m[0], ' '); }
   if (c.slept.test(x) && (m = c.hours.exec(x)) && Number(m[1]) <= 16) { nums.sleepH = Math.max(5, Math.min(9, Number(m[1]))); x = x.replace(m[0], ' '); }
+  // « 1,5 litre d'eau » bu : en verres de 25 cl. « Temp 97.9 » : en °F, converti comme dans la fiche du jour (0.179).
+  m = /(?<![\d.,])(\d(?:[.,]\d{1,2})?) ?(?:l|litres?|liters?|litros?|litr[oi]) (?:(?:d|de|of|di) )?(?:eau|water|agua|acqua|wasser)(?![a-z])/.exec(x.replace(/['’]/g, ' '));
+  if (m && !question && !c.neg.test(x) && DRANK.test(x) && onlyThis(whole0, new RegExp(`${WATERED.source}|${DRANK.source}`), c.lang) && val(m[1]) > 0 && val(m[1]) <= 4) nums.water = Math.max(1, Math.min(20, Math.round(val(m[1]) * 4)));
+  m = /(?<![\d.,])(9[5-9][.,]\d{1,2})(?!\d)/.exec(x);
+  if (m && !question && /(?<![a-z])(?:temp|temperature|bbt|basal)(?![a-z])/.test(x) && c.lang === 'en' && onlyThis(whole0, /(?<![a-z])(?:temp|temperature|bbt|basal|body|waking|reading|degrees|fahrenheit|9[5-9][.,]\d{1,2})(?![a-z])/, 'en') && val(m[1]) <= 99.6 && !c.fever.test(x) && !OUTSIDE.test(x)) { nums.temp = Math.round(((val(m[1]) - 32) * 5 / 9) * 100) / 100; x = x.replace(m[0], ' '); }
   m = /(?<!\d)(3[5-8][.,]\d{1,2})(?!\d)/.exec(x);
   if (m && c.fever.test(x)) x = x.replace(m[0], ' '); // une fièvre n'est pas une température au réveil
   else if (m && val(m[1]) >= 35 && val(m[1]) <= 37.6 && !OUTSIDE.test(x)) { /* au-delà, c'est une fièvre */ nums.temp = val(m[1]); x = x.replace(m[0], ' '); }
@@ -160,10 +187,13 @@ function readPart(c: C, text: string, custom: { k: string; r: RegExp }[], questi
   if (/^ ?(?:(?:beaucoup|tellement) )?(?:j (?:ai|avais) (?:(?:beaucoup|tellement) )?trop mal|trop mal pour (?:travailler|aller|marcher|bouger|me lever|sortir|manger)(?: [a-z]+){0,3}) ?$/.test(x0)) keys.push('pain:strong');
   else if (/(?<!(?:sens|sentais) )(?<![a-z])trop mal ?$/.test(x0) && keys.some((k) => k.startsWith('impact:'))) keys.push('pain:strong');
   if (c.fever.test(x)) keys.push('sym:fever');
+  if (!question && onlyThis(whole0, new RegExp(`${RAN.source}|${KM.source}`), c.lang) && RAN.test(x0) && KM.test(` ${text} `) && !keys.includes('act:run') && !c.neg.test(x)) keys.push('act:run');
+  // Ces mots-là ne se notent que dits seuls : « il est d'une humeur massacrante », « traces roses sur mon test » parlent d'autre chose (0.179).
+  if (!question && !keys.length && !c.neg.test(x)) for (const [r, k] of ALONE) if (r.test(x0) && onlyThis(whole0, r, c.lang)) keys.push(k);
   // « Règles finies », « en retard », « saignement de nez », « failli oublier ma pilule » : rien à noter.
   const smell = /(?<![a-z])(?:sent(?:ent)? (?:tres |trop )?(?:fort|mauvais)|odeur|smell|odou?r|huele|olor|cheir|riech|geruch|puzza|odore)/.test(x);
   // « Des boutons avant mes règles », « 50 jours entre les règles », « mes copines ont leurs règles » : on parle des règles, on ne les note pas. Sauf si la phrase dit un saignement (0.130).
-  const drop = (k: string) => nose || ((k === 'flow' || k === 'spot') && about) || (k === 'flow' && smell) || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
+  const drop = (k: string) => nose || ((k === 'flow' || k === 'spot') && about) || (k === 'flow' && smell) || (k === 'flow' && NORMALQ.test(whole || x0) && LASTING.test(whole || x0)) || ((k === 'flow' || k === 'spot') && over) || (k === 'pill:missed' && almost);
   if (keys.some(drop)) { const keep = keys.filter((k) => !drop(k)); keys.length = 0; keys.push(...keep); if (!keys.length) return { found: [], nums, test: '' }; }
   // Fautes de frappe : seulement si rien n'a été reconnu dans ce morceau.
   if (!keys.length) for (const w of x.split(/[^a-z]+/)) {
@@ -223,10 +253,12 @@ const DAY1: Record<string, [RegExp, string]> = {
 };
 export const day1 = (s: string, l: string): string => { const d = DAY1[l]; return d && !s.includes('?') && d[0].test(fold(s).replace(/[^a-z0-9]+/g, ' ').trim()) ? d[1] : s; };
 export function understand(text: string, lang: string, today: string, own: { sym?: string[]; mood?: string[]; tags?: string[]; flare?: boolean; trying?: boolean } = {}): Said {
+  // « Ciclo dal 3 all'8 » : quelques jours, ce sont les règles ; plus long, c'est peut-être tout le cycle (0.179).
+  if (lang === 'it' && onlyThis(text, /(?<![a-z])(?:avuto|avevo|dal|al|all|ciclo|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)(?![a-z])/, 'it')) text = text.replace(/(?<![a-zà-ù])ciclo (?=dal (\d{1,2})(?: [a-z]+)? al(?:l['’])? ?(\d{1,2})(?!\d))/i, (m, a, b) => ((Number(b) - Number(a) + 31) % 31 >= 1 && (Number(b) - Number(a) + 31) % 31 <= 9 ? 'mestruazioni ' : m));
   const c = get(lang);
   const clean = (s: string) => fold(s).replace(/[’'\-–—_()"«»“”:¿¡]/g, ' ').replace(/\s+/g, ' ').trim();
   const flat = clean(text.slice(0, 600));
-  whole = flat.replace(/[^a-z0-9]+/g, ' ');
+  whole0 = flat; whole = flat.replace(/[^a-z0-9]+/g, ' ');
   const question = /[?¿]/.test(text) || c.qStart.test(flat) || /^(?:prepar|quoi (?:dire|demander|faire|prendre)|que (?:dire|demander)|what (?:to|should)|que preguntar|o que perguntar|was fragen|cosa chiedere|est ce qu|peut on|on peut|puis je|y a t il|faut il|dois je|ou (?:est|sont|trouver)|a quoi sert|can i|can you|is it|does|do i|should i|where is|se puede|es normal|donde|pode se|da para|e normal|onde|darf (?:ich|man)|kann (?:ich|man)|ist es|soll ich|muss ich|wo ist|si puo|dove)(?![a-z])/.test(flat);
   const custom = (['sym', 'mood', 'tags'] as const).flatMap((f) => (own[f] || []).filter((v) => clean(v).length >= 2)
     .map((v) => ({ k: `${f}:${v}`, r: new RegExp(`(?<![a-z0-9])${clean(v).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`) })));

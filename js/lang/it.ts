@@ -4320,6 +4320,7 @@ const d: Record<string, string> = {
   "Aucun saignement n'est noté pour le moment.": "Per ora non è annotato nessun sanguinamento.",
   "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "Con il testo molto grande, «I miei esami», gli alimenti in gravidanza e i riepiloghi si leggono senza parole spezzate. In modalità scura i testi piccoli sono più leggibili.",
   "Le rapport pour ta consultation est plus court : les jours de douleur forte tiennent sur quelques lignes, et les dates ne sont plus coupées.": "Il rapporto per la tua visita è più corto: i giorni di dolore forte stanno in poche righe e le date non vengono più spezzate.",
+  "« Dis-le à Nacre » note mieux les phrases de tous les jours : l'eau en litres, une course avec sa distance, des traces marron, un rendez-vous avec sa date.": "«Dillo a Nacre» annota meglio le frasi di tutti i giorni: l'acqua in litri, una corsa con la distanza, tracce marroni, un appuntamento con la data.",
   "« Dis-le à Nacre » reconnaît mieux des signes d'urgence (visage qui tombe d'un côté, malaise, douleur qui va vers le bras) et des phrases sur l'emprise.": "«Dillo a Nacre» riconosce meglio i segni d'urgenza (un lato del viso che cade, uno svenimento, un dolore che va verso il braccio) e le frasi sul controllo nella coppia o in famiglia.",
 };
 export default d;
