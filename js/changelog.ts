@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.180', [
+    t('« Comparer mes cycles » : chaque date tient sur une ligne. L\'eau que tu dis à Nacre s\'affiche en verres.'),
+  ]],
   ['0.179', [
     t('« Dis-le à Nacre » note mieux les phrases de tous les jours : l\'eau en litres, une course avec sa distance, des traces marron, un rendez-vous avec sa date.'),
   ]],

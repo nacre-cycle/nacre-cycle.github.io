@@ -76,7 +76,7 @@ function scalar(f: string, v: any): string {
     case 'sleepH': return nv(t('Heures de sommeil'), v === 5 ? t('5 h ou moins') : v === 9 ? t('9 h ou plus') : t('{n} h', { n: v }));
     case 'temp': return `${fmtNum2(v)} °C`;
     case 'weight': return `${fmtNum(v)} kg`;
-    case 'water': return nv(t('Eau'), v);
+    case 'water': return nv(t('Eau'), tn(Number(v), '{n} verre', '{n} verres'));
     case 'sex': return nv(t('Rapports'), v === 'protected' ? t('Protégé') : t('Non protégé'));
     case 'pill': return nv(t('Pilule'), v === 'taken' ? t('Prise') : t('Oubliée'));
     case 'lh': return nv(t('Test d\'ovulation'), v === 'pos' ? t('Positif') : t('Négatif'));
