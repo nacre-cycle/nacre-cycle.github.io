@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.184', [
+    t('Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.'),
+  ]],
   ['0.183', [
     t('« Dis-le » reconnaît plus de mots blessants, comme « il m\'appelle », suivi d\'une insulte.'),
   ]],

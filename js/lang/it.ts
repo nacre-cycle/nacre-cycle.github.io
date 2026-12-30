@@ -4326,5 +4326,8 @@ const d: Record<string, string> = {
   "« Comparer mes cycles » : chaque date tient sur une ligne. L'eau que tu dis à Nacre s'affiche en verres.": "«Confronta i miei cicli»: ogni data sta su una riga. L'acqua che dici a Nacre appare in bicchieri.",
   "« Dis-le à Nacre » note mieux les phrases de tous les jours : l'eau en litres, une course avec sa distance, des traces marron, un rendez-vous avec sa date.": "«Dillo a Nacre» annota meglio le frasi di tutti i giorni: l'acqua in litri, una corsa con la distanza, tracce marroni, un appuntamento con la data.",
   "« Dis-le à Nacre » reconnaît mieux des signes d'urgence (visage qui tombe d'un côté, malaise, douleur qui va vers le bras) et des phrases sur l'emprise.": "«Dillo a Nacre» riconosce meglio i segni d'urgenza (un lato del viso che cade, uno svenimento, un dolore che va verso il braccio) e le frasi sul controllo nella coppia o in famiglia.",
+  "D'après ta fenêtre estimée et tes tests d'ovulation. Ce n'est pas une contraception.": "In base alla tua finestra stimata e ai test di ovulazione. Non è un metodo contraccettivo.",
+  "D'après ta fenêtre estimée et ta glaire. Ce n'est pas une contraception.": "In base alla tua finestra stimata e al muco cervicale. Non è un metodo contraccettivo.",
+  "Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.": "Dopo una nascita o con una terapia ormonale, le schede del giorno si ripetono meno. Le probabilità di concepimento citano solo ciò che hai annotato.",
 };
 export default d;

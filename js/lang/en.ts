@@ -4326,5 +4326,8 @@ const d: Record<string, string> = {
   "« Comparer mes cycles » : chaque date tient sur une ligne. L'eau que tu dis à Nacre s'affiche en verres.": "“Compare my cycles”: each date fits on one line. The water you tell Nacre about shows in glasses.",
   "« Dis-le à Nacre » note mieux les phrases de tous les jours : l'eau en litres, une course avec sa distance, des traces marron, un rendez-vous avec sa date.": "“Tell Nacre” logs everyday sentences better: water in liters, a run with its distance, brown spotting, an appointment with its date.",
   "« Dis-le à Nacre » reconnaît mieux des signes d'urgence (visage qui tombe d'un côté, malaise, douleur qui va vers le bras) et des phrases sur l'emprise.": "“Tell Nacre” better recognizes emergency signs (one side of the face drooping, passing out, pain spreading to the arm) and sentences about controlling behavior.",
+  "D'après ta fenêtre estimée et tes tests d'ovulation. Ce n'est pas une contraception.": "Based on your estimated window and your ovulation tests. This is not contraception.",
+  "D'après ta fenêtre estimée et ta glaire. Ce n'est pas une contraception.": "Based on your estimated window and your cervical mucus. This is not contraception.",
+  "Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.": "After a birth or with hormone treatment, the daily cards repeat less. “Chances of conception” only mentions what you logged.",
 };
 export default d;

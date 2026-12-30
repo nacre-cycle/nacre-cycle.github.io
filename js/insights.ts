@@ -231,8 +231,11 @@ export function chancesLine(s: State, a: Analysis): string {
   if (d?.mucus === 'eggwhite' || d?.mucus === 'watery' || y?.mucus === 'eggwhite') lvl = Math.max(lvl, d?.mucus === 'eggwhite' ? 2 : 1);
   if (a.ovuConfirmed && T > addDays(a.ovuConfirmed, 1)) lvl = 0;
   const name = [t('faibles'), t('moyennes'), t('élevées')][lvl];
+  // Seulement ce qui a vraiment été noté cette semaine, ou repéré ce cycle (0.184) : pas de « ta glaire » quand personne ne l'a notée.
+  const near = (f: 'mucus' | 'lh') => [0, 1, 2, 3, 4, 5, 6].some((i) => !!s.days[addDays(T, -i)]?.[f]), mu = near('mucus'), lh = near('lh') || a.signal?.kind === 'lh';
+  const from = () => mu && lh ? t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.') : lh ? t('D\'après ta fenêtre estimée et tes tests d\'ovulation. Ce n\'est pas une contraception.') : mu ? t('D\'après ta fenêtre estimée et ta glaire. Ce n\'est pas une contraception.') : t('D\'après ta fenêtre estimée. Note ta glaire ou tes tests d\'ovulation pour affiner.');
   return `<div class="sep small chances"><span>${t('Chances de conception aujourd\'hui :')} <b>${name}</b></span><span class="conf" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</span></div>
-    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${a.signal || [0, 1, 2, 3, 4, 5, 6].some((i) => { const x = s.days[addDays(T, -i)]; return !!(x?.mucus || x?.lh); }) ? t('D\'après ta fenêtre estimée, ta glaire et tes tests d\'ovulation. Ce n\'est pas une contraception.') : t('D\'après ta fenêtre estimée. Note ta glaire ou tes tests d\'ovulation pour affiner.')}</p>`;
+    <p class="small" style="margin:4px 0 0;color:var(--ink3)">${from()}</p>`;
 }
 
 /* ---------- Quand consulter ? Des repères, jamais un diagnostic ---------- */

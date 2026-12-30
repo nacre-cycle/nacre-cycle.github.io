@@ -61,8 +61,11 @@ export function stories(s: State, a: Analysis): Story[] {
   // Les premières années : pas de carte sur la fécondité, sauf si c'est demandé (mode conception).
   const f = age && m === 'fertile' ? 'follicular' : m;
   const some = (xs: any[], back: any[], tip = false) => { const v = (xs || []).filter((x) => fits(x, tip)); if (tip && m === 'hormonal' && v.length < 4) return [...v, ...(back || []).filter((x) => fits(x, tip))]; /* peu de conseils pour cette méthode : ceux de tous les jours en plus */ return v.length ? v : (back || []).filter((x) => fits(x, tip)); };
-  add('body', pick(some(inTime(c.body[f] || c.body.other, BODY_WIN, BODY_WEEK), c.body.other)));
-  add('tip', pick(some(inTime(c.tips[f] || c.tips.other, TIP_WIN, TIP_WEEK), c.tips.other, true), 1));
+  // Après deux mois de bébé, ou avec un traitement hormonal, il ne restait que 3 ou 4 cartes, qui revenaient sans cesse : des cartes de tous les jours s'y ajoutent, choisies par sujet (0.184).
+  const more = m === 'hormone' ? MORE_H : m === 'postpartum' && born > 56 ? MORE_P : null, bare = ['stress', 'nightwork', 'firstgyn'], // leurs articles parlent de règles qui manquent ou de premier rendez-vous gynéco : la carte, sans le lien
+    wider = (xs: any[], back: any[]) => (more && xs?.some((x) => fits(x)) ? [...xs, ...(back || []).filter((x) => more.includes(x[2])).map((x) => (bare.includes(x[2]) ? [x[0], x[1], ''] : x))] : xs);
+  add('body', pick(some(wider(inTime(c.body[f] || c.body.other, BODY_WIN, BODY_WEEK), (c.body.other || []).filter((x: any) => x[2] !== 'stress')), c.body.other)));
+  add('tip', pick(some(wider(inTime(c.tips[f] || c.tips.other, TIP_WIN, TIP_WEEK), c.tips.other), c.tips.other, true), 1));
   if (!['pregnancy', 'postpartum'].includes(f)) add('fact', pick(young ? c.facts.filter((x: string[]) => YOUNG_OK.has(x[2]) && !SEXUAL.includes(x[2])) : c.facts, 5));
   const q = pick(c.ask[f] || c.ask.other);
   if (q) out.push({ k: 'ask', t: q, b: t('Une minute suffit, et tes prévisions y gagnent.'), art: '' });
@@ -72,6 +75,8 @@ export function stories(s: State, a: Analysis): Story[] {
 const BODY_WIN: [number, number][] = [[0, 56], [14, 365], [0, 30], [0, 14], [60, 270], [0, 60], [14, 365]], TIP_WIN: [number, number][] = [[0, 120], [0, 90], [0, 56], [0, 60], [0, 365], [0, 56], [14, 365]];
 /** Enceinte : les semaines (SA) où une carte a un sens. « Ça tire sur les côtés » dès 14 (avant, une douleur d'un côté ne s'explique pas par les ligaments), « Un ventre qui durcit » de 20 à 36, « bouge moins que d'habitude » dès 20 (0.166). */
 const BODY_WEEK: Record<number, [number, number]> = { 4: [14, 99], 5: [20, 36] }, TIP_WEEK: Record<number, [number, number]> = { 6: [20, 99] }; // jamais de fin : après le terme, c'est la plus utile
+/** Sujets de tous les jours qui conviennent aussi après une naissance (à partir de deux mois) et avec un traitement hormonal. Rien qui parle de « tes règles ». */
+const MORE_P = ['cystitis', 'firstgyn', 'stress', 'hygiene', 'discharge', 'nightwork', 'acne'], MORE_H = ['cystitis', 'firstgyn', 'stress', 'hpv', 'nightwork', 'acne'];
 const YOUNG_OK = new Set(['painrelief', 'heavy', 'phases', 'pain', 'hygiene', 'pms', 'discharge', 'mood', 'sport', 'iron', 'breastpain', 'acne', 'sleep', 'migraine', 'stress', 'food', 'tampon', 'swim', 'protections', 'pantypads', 'cup', 'firstperiod', 'hairs', '-']);
 /** Sujets gardés pour plus tard dans les cartes : les articles restent lisibles par qui les cherche. */
 const SEXUAL = ['pleasure', 'periodsex', 'painsex', 'c_hiud', 'c_copper', 'malefertility', 'ec', 'postpartum', 'menopause', 'bones', 'heart'];
