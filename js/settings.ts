@@ -36,10 +36,12 @@ import { eraseLabel } from './safety.ts';
 
 const sw = (act: string, on: boolean, extra = '') => `<button class="switch" role="switch" aria-checked="${on}" data-a="${act}" ${extra}><span class="sr">${on ? t('Activé') : t('Désactivé')}</span></button>`;
 const liObj = (attrs: string) => { const o = objOf(/data-sheet="(\w+)"/.exec(attrs)?.[1] || ''); return o ? obj(o, 36) : ''; };
+/** « o:lune » : un objet ; sinon l'icône au trait. */
+const pic = (ic: string) => (ic.startsWith('o:') ? obj(ic.slice(2) as Obj, 36) : icon(ic));
 const li = (ic: string, title: string, sub: string, attrs: string, right = icon('chev', 18, 'chev')) =>
-  `<button class="li" ${attrs}>${liObj(attrs) || icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
+  `<button class="li" ${attrs}>${liObj(attrs) || pic(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}</button>`;
 const liSw = (ic: string, title: string, sub: string, act: string, val: boolean, extra = '') =>
-  `<div class="li">${icon(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${sw(act, val, extra)}</div>`;
+  `<div class="li">${pic(ic)}<span class="lt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${sw(act, val, extra)}</div>`;
 
 // Installation sur l'écran d'accueil (Chrome Android) : le navigateur propose l'événement, on le garde pour le bouton.
 let installEvt: any = null;
@@ -134,10 +136,10 @@ screen('settings', () => {
     ${li('heart', t('Ma santé, en clair'), conds().length ? (S.state.settings.discreet ? tn(conds().length, '{n} élément', '{n} éléments') : conds().map(condName).join(', ')) : t('Ce qu\'on m\'a déjà dit'), 'data-a="open" data-sheet="health"')}
     ${li('pill', t('Contraception'), contraLabel(p.contra) + (['pill', 'ring', 'patch'].includes(p.contra) ? ' · ' + regimenLabel(p.regimen) : ''), 'data-a="open" data-sheet="contra"')}
     ${li('calendar', t('Durées habituelles'), S.a?.kind === 'normal' && S.a.used.length >= 2 && stats(S.state, S.a).avgCycle ? t('D\'après tes cycles : {c} jours · règles de {p} jours', { c: stats(S.state, S.a).avgCycle!, p: Math.round(stats(S.state, S.a).avgPeriod || S.a.periodLen) }) : cyc + (p.periodLen ? ' · ' + t('règles de {n} jours', { n: p.periodLen }) : ''), 'data-a="open" data-sheet="durations"')}
-    ${li('user', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}`],
+    ${li('o:bougie', t('Année de naissance'), p.birthYear ? String(p.birthYear) : t('Non renseignée'), 'data-a="open" data-sheet="birth"')}`],
     note: [t('Ce que je note'), `
     ${li('note', t('Ce que je note'), t('Catégories, symptômes, humeurs'), 'data-a="open" data-sheet="categories"')}
-    ${liSw('spark', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}`],
+    ${liSw('o:fleur', t('Fenêtre fertile estimée'), HORMONAL.includes(p.contra) ? t('Masquée avec ta contraception') : t('Estimation, jamais de « jours sûrs »'), 'set-fertile', st.fertile)}`],
     bells: [t('Rappels et alertes'), `
     ${li('bell', t('Rappels'), t('Dans l\'app et en notification'), 'data-a="open" data-sheet="reminders"')}
     ${li('bell', t('Alertes santé'), t('Activer ou désactiver chaque message'), 'data-a="open" data-sheet="alerts"')}
@@ -145,28 +147,28 @@ screen('settings', () => {
     ${li('history', t('Journal des alertes'), t('Ce que Nacre t\'a déjà signalé'), 'data-a="open" data-sheet="alertlog"')}`],
     safe: [t('Sécurité et discrétion'), `
     ${li('lock', t('Code de verrouillage'), prot ? t('Activé') : t('Désactivé (recommandé : l\'activer)'), 'data-a="open" data-sheet="pin"')}
-    ${prot ? li('finger', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
-    ${prot ? li('moon', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
-    ${prot ? li('key', t('Faux code'), store.hasDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
-    ${liSw('eye', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'set-discreet', st.discreet)}
-    ${st.discreet ? liSw('note', t('Page de garde'), t('À l\'ouverture, rien que « Carnet » : un appui montre la suite'), 'set-cover', !!st.cover) : ''}
-    ${liSw('close', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : st.quickExit ? t('Sans code, le bouton cache l\'app mais ne la verrouille pas') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
-    ${li('trash', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}`],
+    ${prot ? li('o:telephone', t('Déverrouiller avec le téléphone'), store.hasBio() ? t('Activé (empreinte, visage ou code du téléphone)') : t('Secours si tu oublies ton code'), 'data-a="open" data-sheet="bio"') : ''}
+    ${prot ? li('o:horloge', t('Verrouillage automatique'), lockLabel(st.autolock), 'data-a="open" data-sheet="autolock"') : ''}
+    ${prot ? li('o:cle', t('Faux code'), store.hasDecoy() ? t('Activé') : t('Ouvre un carnet sans tes données'), 'data-a="open" data-sheet="decoy"') : ''}
+    ${liSw('o:lune', t('Mode discret'), t('Nom « Carnet », pas de logo, notifications neutres'), 'set-discreet', st.discreet)}
+    ${st.discreet ? liSw('o:livre', t('Page de garde'), t('À l\'ouverture, rien que « Carnet » : un appui montre la suite'), 'set-cover', !!st.cover) : ''}
+    ${liSw('o:valise', t('Sortie rapide'), prot ? t('Un bouton en haut cache et verrouille l\'app') : st.quickExit ? t('Sans code, le bouton cache l\'app mais ne la verrouille pas') : t('Ajoute d\'abord un code pour que Nacre se verrouille'), 'set-qexit', !!st.quickExit)}
+    ${li('o:sablier', t('Effacement automatique'), eraseLabel(st.autoErase || 0), 'data-a="open" data-sheet="autoerase"')}`],
     look: [t('Affichage'), `
-    <div class="li">${icon('sun')}<span class="lt"><b>${t('Thème')}</b></span></div>
+    <div class="li">${obj('soleil', 36)}<span class="lt"><b>${t('Thème')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${(['auto', 'light', 'dark'] as const).map((k) => `<button data-a="set-theme" data-v="${k}" aria-pressed="${st.theme === k}">${({ auto: t('Automatique'), light: t('Clair'), dark: t('Sombre') })[k]}</button>`).join('')}</div></div>
     ${li('today', t('Mon accueil'), t('Choisir et ranger les cartes'), 'data-a="open" data-sheet="home"')}
-    ${canPearl() ? liSw('spark', t('Collier de perles en 3D'), t('Sur l\'accueil, à la place du cercle simple'), 'set-ring', st.ring !== 'simple') : ''}
-    <div class="li">${icon('eye')}<span class="lt"><b>${t('Taille du texte')}</b></span></div>
+    ${canPearl() ? liSw('o:collier', t('Collier de perles en 3D'), t('Sur l\'accueil, à la place du cercle simple'), 'set-ring', st.ring !== 'simple') : ''}
+    <div class="li">${obj('loupe', 36)}<span class="lt"><b>${t('Taille du texte')}</b></span></div>
     <div style="padding:0 16px 14px"><div class="seg">${ZOOM.map((z, k) => `<button data-a="set-zoom" data-v="${k}" aria-pressed="${(st.textSize || 0) === k}">${fmtNum(Math.round(z * 100))} %</button>`).join('')}</div></div>
-    <div class="li">${icon('spark')}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
+    <div class="li">${obj('fleur', 36)}<span class="lt"><b>${t('Couleurs')} ${isPlus() ? '' : plusBadge()}</b></span></div>
     <div style="padding:0 16px 14px">${paletteRow()}</div>
-    <div class="li">${icon('globe')}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
+    <div class="li">${obj('bulle', 36)}<span class="lt"><b>${t('Langue')}</b><small>${t('Traductions autres que le français : à relire')}</small></span></div>
     <div style="padding:0 16px 14px"><select class="field" data-in="set-lang" data-on="change" aria-label="${t('Langue')}">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${st.lang === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div>`],
     data: [t('Mes données'), `
     ${li('down', t('Sauvegarder (fichier chiffré)'), st.lastExport ? t('Dernière sauvegarde : {d}', { d: fmtStamp(st.lastExport) }) : t('Jamais sauvegardé'), 'data-a="open" data-sheet="export"')}
     ${li('up', t('Restaurer ou importer'), t('Fichier .nacre, Flo, Clue, drip, Apple Santé'), 'data-a="open" data-sheet="import"')}
-    ${li('file', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
+    ${li('o:courbes', t('Exporter en tableau (CSV)'), t('Lisible, non chiffré'), 'data-a="open" data-sheet="csv"')}
     ${li('print', t('Rapport pour ma consultation'), '', 'data-a="open" data-sheet="report"')}
     ${li('calendar', t('Ajouter à mon agenda'), t('Prochaines règles dans l\'agenda du téléphone'), 'data-a="open" data-sheet="ics"')}
     ${li('heart', t('Partager avec un ou une partenaire'), t('Un message que tu envoies toi-même'), 'data-a="open" data-sheet="partner"')}

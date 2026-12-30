@@ -101,6 +101,13 @@ export function fmtRange(a: string, b: string) {
   return t('Entre le {a} et le {b}', { a: left, b: fmtDM(b) });
 }
 
+/** Les deux bouts d'une période, le mois écrit une seule fois : « 28 » et « 29 décembre », « December 28 » et « 29 » (0.173). */
+export function endsDM(a: string, b: string): { a: string; b: string } {
+  if (a.slice(0, 7) !== b.slice(0, 7)) return { a: fmtDM(a), b: fmtDM(b) };
+  const n = (d: string) => (d.endsWith('-01') && ['fr', 'it', 'pt'].includes(lang) ? ({ fr: '1er', it: '1°', pt: '1º' } as Record<string, string>)[lang] : String(parse(d).getDate()) + (lang === 'de' ? '.' : ''));
+  return lang === 'en' ? { a: fmtDM(a), b: n(b) } : { a: n(a), b: fmtDM(b) };
+}
+
 /** Nombre au format de la langue (« 4,7 » en français). */
 /** Heure « 14:05 » dans la langue de l'app (0.70.39 ; avant : langue du téléphone). */
 export const fmtTime = (ms: number) => fmt({ hour: '2-digit', minute: '2-digit' }).format(new Date(ms));

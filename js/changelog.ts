@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.173', [
+    t('En retard, la carte dit « Tes règles étaient attendues » au lieu de « Prochaines règles ».'),
+    t('Réglages : chaque ligne a son objet. Le flux du jour se range deux par deux, et les boutons restent sur une ligne sur les petits écrans.'),
+  ]],
   ['0.172', [
     t('« Dis-le » ouvre la carte d\'urgence pour une insuline faite deux fois.'),
   ]],

@@ -4307,5 +4307,8 @@ const d: Record<string, string> = {
   "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "It can usually be caught up. Ask at a pharmacy or the person who looks after your care.",
   "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Without insulin, intense thirst, vomiting, stomach pain or fast breathing are an emergency: call now.",
   "« Dis-le » ouvre la carte d'urgence pour une insuline faite deux fois.": "“Tell Nacre” opens the emergency card when insulin has been taken twice.",
+  "Tes règles étaient attendues": "Your period was expected",
+  "En retard, la carte dit « Tes règles étaient attendues » au lieu de « Prochaines règles ».": "When you're late, the card says “Your period was expected” instead of “Next period”.",
+  "Réglages : chaque ligne a son objet. Le flux du jour se range deux par deux, et les boutons restent sur une ligne sur les petits écrans.": "Settings: every row has its own object. Today's flow is laid out two by two, and buttons stay on one line on small screens.",
 };
 export default d;

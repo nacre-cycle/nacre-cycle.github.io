@@ -165,6 +165,14 @@ for (const hist of ['cycles', 'feel']) { at({}, [-1, -40, -68, -97, -125], { 0: 
   at(); ok(/Prévisions sur un an/.test(show({ tab: 'calendar', calView: 'year' })) && /Règles notées/.test(page()), 'cycles réguliers : la vue Année garde ses prévisions');
   at({}, [-2, -30, -58, -86]); wipe(); ok(/Règles/.test(peek()) && !/possibles/.test(peek()), 'J3 non noté : aperçu → ' + peek());
   at({}, [-31, -59, -87, -115]); ok(!/Règles prévues/.test(cal()[T]), 'retard : aujourd\'hui n\'est plus « prévu » → ' + cal()[T]); }
+// ---------- 0.173 : retard dit au passé, période au mois écrit une seule fois, page d'aide sans tiret long
+{ at({}, [-36, -64, -92, -127]); const h = strip(show({ tab: 'today' })); ok(/Tes règles étaient attendues/.test(h) && !/Prochaines règles/.test(h), 'en retard : la carte parle au passé'); at(); ok(!/étaient attendues/.test(strip(show({ tab: 'today' }))), 'à l\'heure : jamais au passé');
+  at({ mode: 'perimenopause', birthYear: 1976 }, [-50, -78, -106, -134]); ok(!/étaient attendues/.test(strip(show({ tab: 'today' }))), 'périménopause : pas de retard annoncé');
+  const i18n = await import('../js/i18n.ts'), l0 = i18n.getLang(), want = { fr: ['28', '29 décembre'], de: ['28.', '29. Dezember'], pt: ['28', '29 de dezembro'] };
+  ok(i18n.endsDM('2026-12-31', '2027-01-01').a === '31 décembre' && i18n.endsDM('2026-12-01', '2026-12-03').a === '1er', 'deux mois : les deux sont écrits');
+  for (const [l, w] of Object.entries(want)) { await i18n.loadLang(l); i18n.setLang(l); const e = i18n.endsDM('2026-12-28', '2026-12-29'); ok(e.a === w[0] && e.b === w[1], l + ' : ' + e.a + ' / ' + e.b); }
+  await i18n.loadLang('en'); i18n.setLang('en'); { const e = i18n.endsDM('2026-12-28', '2026-12-29'); ok(/December/.test(e.a) && e.b === '29', 'en : ' + e.a + ' / ' + e.b); } i18n.setLang(l0);
+}
 // ---------- Images : chaque dessin existe
 { const g = fs.readFileSync(new URL('../js/glyphs.ts', import.meta.url), 'utf8'), by = g.slice(g.indexOf('const BY'), g.indexOf('const G:')), ks = [...by.matchAll(/: '([^']+)'/g)].flatMap((m) => m[1].split(' ')); ok(ks.length >= 74, 'les perles'); for (const k of ks) ok(fs.existsSync(new URL(`../img/p/${k}.webp`, import.meta.url)), `image ${k}`); const o = fs.readFileSync(new URL('../js/obj.ts', import.meta.url), 'utf8'), os = [...o.slice(0, o.indexOf(';\nconst src')).matchAll(/'(\w+)'/g)].map((m) => m[1]); for (const k of os.filter((x) => /^[a-z]+$/.test(x))) ok(fs.existsSync(new URL(`../img/o/${k}.webp`, import.meta.url)), `objet ${k}`); }
 console.log(bad ? `${bad} échec(s) sur ${n}` : `Refonte OK (${n} contrôles)`); process.exit(bad ? 1 : 0);

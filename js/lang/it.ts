@@ -4307,5 +4307,8 @@ const d: Record<string, string> = {
   "Il peut le plus souvent être rattrapé. Demande en pharmacie ou à la personne qui te suit.": "Di solito si può recuperare. Chiedi in farmacia o a chi ti segue.",
   "Sans insuline, une soif intense, des vomissements, un mal de ventre ou un souffle rapide sont une urgence : appelle maintenant.": "Senza insulina, sete intensa, vomito, mal di pancia o respiro veloce sono un'emergenza: chiama ora.",
   "« Dis-le » ouvre la carte d'urgence pour une insuline faite deux fois.": "«Dillo a Nacre» apre la scheda di emergenza se l'insulina è stata fatta due volte.",
+  "Tes règles étaient attendues": "Le tue mestruazioni erano attese",
+  "En retard, la carte dit « Tes règles étaient attendues » au lieu de « Prochaines règles ».": "In ritardo, la scheda dice «Le tue mestruazioni erano attese» invece di «Prossime mestruazioni».",
+  "Réglages : chaque ligne a son objet. Le flux du jour se range deux par deux, et les boutons restent sur une ligne sur les petits écrans.": "Impostazioni: ogni riga ha il suo oggetto. Il flusso del giorno è disposto a due a due, e i pulsanti restano su una riga sugli schermi piccoli.",
 };
 export default d;

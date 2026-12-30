@@ -251,7 +251,7 @@ function nextCard() {
   else if (a.late > 0) when = `<span style="color:var(--amber-tx);font-weight:600">${tn(a.late, 'En retard de {n} jour par rapport à la fourchette', 'En retard de {n} jours par rapport à la fourchette')}</span> · <button class="link" data-a="open" data-sheet="info" data-page="late">${t('Causes possibles')}</button>`;
   else if (d1 <= 0) when = d2 >= 3 && a.dist && a.lastStart && (a.dist[diff(a.lastStart, T)] || 0) < 0.05 ? t('Elles peuvent arriver d\'ici le {d}', { d: fmtDM(a.next.to) }) : t('Elles peuvent arriver d\'un jour à l\'autre');
   else when = t('Dans {a} à {b} jours', { a: d1, b: d2 });
-  const title = a.kind === 'pack' ? t('Saignement de pause attendu') : t('Prochaines règles'), peri = a.late > 0 && a.kind === 'normal' && S.state.profile.mode === 'perimenopause' && a.daysSinceLast !== null; // des dates passées depuis des semaines se lisent comme une panne
+  const title = a.kind === 'pack' ? t('Saignement de pause attendu') : a.late > 0 && a.kind === 'normal' && S.state.profile.mode !== 'perimenopause' ? t('Tes règles étaient attendues') : t('Prochaines règles'), peri = a.late > 0 && a.kind === 'normal' && S.state.profile.mode === 'perimenopause' && a.daysSinceLast !== null; // des dates passées depuis des semaines se lisent comme une panne
   const wide = a.wide ? `<p class="small" style="margin-top:8px">${t('Cycles très variables : prévision large.')}</p>` : '';
   // Les premières années, un « retard » n'a pas le même sens : on le dit au lieu d'inquiéter.
   const young = a.late > 0 && isTeen(S.state, T) ? `<p class="small" style="margin-top:8px">${t('Les premières années, les cycles sont souvent irréguliers : de 21 à 45 jours, le temps que le corps trouve son rythme. Si tu passes 3 mois sans règles, parles-en à un ou une médecin.')}${(getAge(S.state, T) ?? 0) >= 15 ? ' ' + t('Si une grossesse est possible, un test peut te donner une réponse.') : ''}</p>` : '';
@@ -325,7 +325,7 @@ sheetView('previsions', () => {
 function flowRow(): string {
   if (!S.a.inPeriod || !lineOk()) return '';
   const cur = S.state.days[today()]?.flow;
-  return `<p class="qlab">${icon('drop', 15)}${cur ? t('Flux aujourd\'hui') : t('Toujours tes règles aujourd\'hui ?')}</p><div class="chips">${(['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('')}</div>${midUndo(S.a.lastStart)}`;
+  return `<p class="qlab">${icon('drop', 15)}${cur ? t('Flux aujourd\'hui') : t('Toujours tes règles aujourd\'hui ?')}</p><div class="chips flowq">${(['light', 'medium', 'heavy', 'xheavy'] as Flow[]).map((f) => `<button class="chip rose" data-a="flow-today" data-flow="${f}" aria-pressed="${cur === f}">${flowLabel(f)}</button>`).join('')}</div>${midUndo(S.a.lastStart)}`;
 }
 
 function alertsHtml() {

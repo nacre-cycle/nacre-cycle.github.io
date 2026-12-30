@@ -73,7 +73,7 @@ sheetView('why', () => {
 });
 
 const pages: Record<string, () => string> = {
-  emergency: () => `<h2>${icon('sos', 22)} ${t('Signes d\'urgence')}</h2><div class="telrow two">${telBtns()}</div><div class="prose">
+  emergency: () => `<h2>${t('Signes d\'urgence')}</h2><div class="telrow two">${telBtns()}</div><div class="prose">
     <p>${t('Consulte en urgence (ou appelle le 15, ou le 112 depuis n\'importe quel pays d\'Europe) si :')}</p>
     <ul><li>${t('tu traverses une protection toutes les heures pendant plusieurs heures ;')}</li>
     <li>${t('tu as des caillots plus gros qu\'une pièce de 2 € et un flux qui ne ralentit pas ;')}</li>
@@ -174,7 +174,7 @@ function reader(k: string, html: string): string {
 }
 document.addEventListener('scroll', (e) => { const x = e.target as HTMLElement, b = x.querySelector?.('.rprog i') as HTMLElement | null; if (b) b.style.transform = `scaleX(${Math.min(1, x.scrollTop / Math.max(1, x.scrollHeight - x.clientHeight))})`; }, { capture: true, passive: true });
 on('art-save', (el) => commit((s) => { const k = el.dataset.page!, xs = s.settings.saved || []; s.settings.saved = xs.includes(k) ? xs.filter((x) => x !== k) : [k, ...xs]; }));
-sheetView('info', (sh) => ((x) => (isArticle(sh.page) && sh.page !== 'help' ? reader(sh.page, x) : x))(contentPage(sh.page) || (pages[sh.page] || pages.about)()) + TOOLS(sh.page) + sourcesHtml(sh.page) + (S.state?.onboarded && isArticle(sh.page) ? related(sh.page) : '') + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
+sheetView('info', (sh) => ((x) => (isArticle(sh.page) && sh.page !== 'help' ? reader(sh.page, x) : x))((contentPage(sh.page) || (pages[sh.page] || pages.about)()).replace(/\s+—\s+(?=<b>)/g, ' ')) + TOOLS(sh.page) + sourcesHtml(sh.page) + (S.state?.onboarded && isArticle(sh.page) ? related(sh.page) : '') + `<button class="btn soft" data-a="sheet-close">${t('Fermer')}</button>`);
 
 sheetView('alertlog', () => {
   const log = [...S.state.alerts.log].reverse();
