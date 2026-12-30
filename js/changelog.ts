@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.182', [
+    t('« Dis-le » : si tu écris qu\'un proche te rabaisse avec des mots très durs, Nacre ajoute les numéros d\'écoute contre les violences à sa réponse.'),
+  ]],
   ['0.181', [
     t('Les boutons dont le texte tient sur deux lignes sont moins serrés, et une température ne se coupe plus en fin de ligne.'),
   ]],
