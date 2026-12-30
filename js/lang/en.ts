@@ -4318,5 +4318,6 @@ const d: Record<string, string> = {
   "Pas de règles en cours": "No period right now",
   "Le dernier saignement noté s'arrête le {d}.": "The last bleeding logged ended on {d}.",
   "Aucun saignement n'est noté pour le moment.": "No bleeding is logged yet.",
+  "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "With very large text, “My check-ups”, foods during pregnancy and reviews now read without broken words. In dark mode, small text is easier to read.",
 };
 export default d;

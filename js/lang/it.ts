@@ -4318,5 +4318,6 @@ const d: Record<string, string> = {
   "Pas de règles en cours": "Nessuna mestruazione in corso",
   "Le dernier saignement noté s'arrête le {d}.": "L'ultimo sanguinamento annotato è finito il {d}.",
   "Aucun saignement n'est noté pour le moment.": "Per ora non è annotato nessun sanguinamento.",
+  "Avec un texte très grand, « Mes examens », les aliments pendant la grossesse et les bilans se lisent sans mots coupés. En sombre, les petits textes sont plus lisibles.": "Con il testo molto grande, «I miei esami», gli alimenti in gravidanza e i riepiloghi si leggono senza parole spezzate. In modalità scura i testi piccoli sono più leggibili.",
 };
 export default d;

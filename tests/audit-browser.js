@@ -24,6 +24,8 @@ window.__audit = async (only) => {
       // Mot écrasé : un texte court coupé lettre par lettre sur plusieurs lignes.
       const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
       if (hasText && own.length > 3 && !/\s/.test(own) && !e.children.length) { const g = document.createRange(); g.selectNodeContents(e); const ls = new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size; if (ls > 1 && own.length / ls < 6) issues.push(`${label} | mot écrasé | ${e.tagName}.${e.className} "${own}" sur ${ls} lignes`); }
+      // Colonne étroite : une phrase tassée sur moins de 4 lettres de large (très grand texte, 0.176).
+      if (hasText && own.length > 7 && cs.display !== 'inline') { const q = [...e.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()]; }), ls = new Set(q.map((x) => Math.round(x.top))).size; if (ls > 3 && own.length / ls < 6.5) issues.push(`${label} | colonne étroite | ${e.tagName}.${e.className} "${own.slice(0, 30)}" sur ${ls} lignes`); }
       if (hasText && e.scrollWidth > e.clientWidth + 2 && cs.overflowX === 'visible' && e.clientWidth > 0 && cs.display !== 'inline' && !(getComputedStyle(e, '::after').position === 'absolute' && e.scrollWidth <= e.clientWidth + 8)) issues.push(`${label} | texte déborde | ${e.tagName}.${e.className} "${(e.innerText || '').slice(0, 40)}" ${e.scrollWidth}>${e.clientWidth}`);
     }
     const leaves = els.filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && !e.closest('.tabbar,.toast,.dfoot'));
