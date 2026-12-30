@@ -4310,5 +4310,8 @@ const d: Record<string, string> = {
   "Tes règles étaient attendues": "Deine Periode war erwartet",
   "En retard, la carte dit « Tes règles étaient attendues » au lieu de « Prochaines règles ».": "Bei Verspätung sagt die Karte „Deine Periode war erwartet“ statt „Nächste Periode“.",
   "Réglages : chaque ligne a son objet. Le flux du jour se range deux par deux, et les boutons restent sur une ligne sur les petits écrans.": "Einstellungen: Jede Zeile hat ihr eigenes Objekt. Die Blutung des Tages steht zu zweit nebeneinander, und Knöpfe bleiben auf kleinen Bildschirmen einzeilig.",
+  "Injection en retard, et un rapport ?": "Spritze zu spät, und du hattest Sex?",
+  "Si l'injection a plus d'une semaine de retard, tu peux ne plus être à l'abri d'une grossesse. Une contraception d'urgence est possible jusqu'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd'hui. Dans tous les cas, préservatif jusqu'à 7 jours après la prochaine piqûre.": "Wenn die Spritze mehr als eine Woche zu spät ist, schützt sie dich vielleicht nicht mehr vor einer Schwangerschaft. Notfallverhütung ist bis zu 5 Tage nach dem Sex möglich, je früher, desto besser: Ruf heute in einer Apotheke an. In jedem Fall: Kondom bis 7 Tage nach der nächsten Spritze.",
+  "« Dis-le » comprend mieux une injection en retard suivie d'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l'utérus.": "„Sag es Nacre“ versteht besser: eine verspätete Spritze und danach Sex, zwei genommene Packungen Medikamente und Fragen zur Schwangerschaft nach Entfernung der Gebärmutter.",
 };
 export default d;

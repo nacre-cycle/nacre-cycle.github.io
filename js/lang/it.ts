@@ -4310,5 +4310,8 @@ const d: Record<string, string> = {
   "Tes règles étaient attendues": "Le tue mestruazioni erano attese",
   "En retard, la carte dit « Tes règles étaient attendues » au lieu de « Prochaines règles ».": "In ritardo, la scheda dice «Le tue mestruazioni erano attese» invece di «Prossime mestruazioni».",
   "Réglages : chaque ligne a son objet. Le flux du jour se range deux par deux, et les boutons restent sur une ligne sur les petits écrans.": "Impostazioni: ogni riga ha il suo oggetto. Il flusso del giorno è disposto a due a due, e i pulsanti restano su una riga sugli schermi piccoli.",
+  "Injection en retard, et un rapport ?": "Iniezione in ritardo e un rapporto?",
+  "Si l'injection a plus d'une semaine de retard, tu peux ne plus être à l'abri d'une grossesse. Une contraception d'urgence est possible jusqu'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd'hui. Dans tous les cas, préservatif jusqu'à 7 jours après la prochaine piqûre.": "Se l'iniezione è in ritardo di più di una settimana, potrebbe non proteggerti più da una gravidanza. La contraccezione d'emergenza è possibile fino a 5 giorni dopo il rapporto, e prima è meglio: chiama oggi una farmacia. In ogni caso, preservativo fino a 7 giorni dopo la prossima iniezione.",
+  "« Dis-le » comprend mieux une injection en retard suivie d'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l'utérus.": "«Dillo a Nacre» capisce meglio un'iniezione in ritardo seguita da un rapporto, due scatole di medicinali prese e le domande sulla gravidanza dopo l'asportazione dell'utero.",
 };
 export default d;

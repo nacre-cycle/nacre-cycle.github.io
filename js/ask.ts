@@ -42,7 +42,7 @@ import { earlySaid } from './early.ts';
 import { SOS, careFix, faultNet, careHtml, careOf, helpLink, netLine, tidy, safety } from './care.ts';
 import type { Treat } from './treat.ts';
 import { notBelieved } from './believe.ts';
-import { afraid, everyCalm, everySaid, injFor, injNamed, injWord, testoName, type EveryId, insulin } from './everyday.ts';
+import { afraid, everyCalm, everySaid, lateSex, injFor, injNamed, injWord, testoName, type EveryId, insulin } from './everyday.ts';
 import { first } from './steps.ts';
 import { MYFAULT } from './signs.ts';
 import { devicePlaced, heldSaid, iudAsk, threadsSaid } from './iud.ts';
@@ -246,7 +246,7 @@ function found(words: string[]): string {
 }
 
 /** Les questions de puberté ne se posent plus après 20 ans, ni pendant une grossesse ou après une naissance (« du liquide dans ma culotte » y a un tout autre sens). */
-const fitsW = (w: Rep['w'], s: State, y: number | null): boolean => { const b = s.profile.birth ? diff(s.profile.birth, today()) : 9999, preg = s.profile.mode === 'pregnancy' || !!S.a?.ptest; return !w || (w === 'hiud' ? s.profile.contra !== 'copper' : w === 'give' ? (y === null || y >= 18) && !preg && b > 183 : w === 'inside' ? b > 42 : (y === null || y < 45) && s.profile.mode !== 'perimenopause'); };
+const fitsW = (w: Rep['w'], s: State, y: number | null): boolean => { const b = s.profile.birth ? diff(s.profile.birth, today()) : 9999, preg = s.profile.mode === 'pregnancy' || !!S.a?.ptest; return !w || (w === 'nopreg' ? !preg : w === 'hiud' ? s.profile.contra !== 'copper' : w === 'give' ? (y === null || y >= 18) && !preg && b > 183 : w === 'inside' ? b > 42 : (y === null || y < 45) && s.profile.mode !== 'perimenopause'); };
 const reps = (): Rep[] => {
   const s = S.state, y = getAge(s, today()), teen = ['standard', 'hormone'].includes(s.profile.mode) && !s.profile.birth && !s.profile.loss && !S.a?.ptest && !S.a?.lossAt && (y === null || y < 20);
   // Projet bébé ou grossesse : pas de contraception d'urgence en réponse à « rapport non protégé ».
@@ -529,6 +529,8 @@ function everyCard(id: EveryId, q: string): string {
 }
 function everyCard0(id: EveryId, q: string): string {
   const p = S.state.profile, T = today(), y = getAge(S.state, T) ?? 99, next = injNext(p), mine = go(t('Ma contraception'), 'data-sheet="contra"');
+  // « … et j'ai eu un rapport hier » : la contraception d'urgence d'abord, même si la date notée manque ou dit autre chose (0.174).
+  if (id === 'injLate' && lateSex(plainQ(q))) return ans(t('Injection en retard, et un rapport ?'), t('Si l\'injection a plus d\'une semaine de retard, tu peux ne plus être à l\'abri d\'une grossesse. Une contraception d\'urgence est possible jusqu\'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd\'hui. Dans tous les cas, préservatif jusqu\'à 7 jours après la prochaine piqûre.'), acts(go(t('Voir quoi faire'), 'data-sheet="urgent" data-what="other"'), mine));
   if (id === 'method' && ['none', 'condom', 'other_nh'].includes(p.contra)) return ans(t('Commencer une contraception'), t('Une sage-femme, un ou une médecin ou un centre de santé sexuelle peut t\'aider à choisir et à la commencer. Préservatif en attendant. Une fois en place, choisis-la dans Nacre.'), acts(mine, artChip('contraception')));
   if (id === 'method') return ans(t('Changer de contraception'), t('Garde celle d\'aujourd\'hui jusqu\'au rendez-vous : une sage-femme, un ou une médecin ou un centre de santé sexuelle t\'aide à passer de l\'une à l\'autre sans jour sans protection. Une fois la nouvelle en place, choisis-la dans Nacre.'), acts(mine, artChip('contraception')));
   if (id === 'sti') return repCard(written(['sti'], STIW[getLang()] || STIW.fr));

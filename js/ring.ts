@@ -77,7 +77,7 @@ const OUT: L = {
 /** Retiré par la personne elle-même. */
 const TAKEN: L = {
   fr: 'enleve|enlever|retire|retirer|ote|oter', en: 'took|take|taken|taking|removed?|removing|pull(?:ed)?', es: 'quitado|quite|quitar|quitarme|quitarmelo|quitarlo|sacado|saque|sacar|sacarme|sacarmelo|sacarlo|retirar|retirado', pt: 'tirei|tirar|tirado|retirei|retirar|removi|remover',
-  de: 'ist raus|raus ist|raus ?genommen|heraus ?genommen|raus ?nehmen|heraus ?nehmen|raus ?gemacht|raus ?machen|raus ?geholt|raus ?holen|entfernt|entfernen', it: 'tolto|togliere|toglierlo|togliermi|tolgo|levato|levare|rimosso|rimuovere',
+  de: 'ist raus|raus ist|(?:war|ist seit)(?: [a-z0-9]+){1,4} (?:raus|draussen)|raus ?genommen|heraus ?genommen|raus ?nehmen|heraus ?nehmen|raus ?gemacht|raus ?machen|raus ?geholt|raus ?holen|entfernt|entfernen', it: 'tolto|togliere|toglierlo|togliermi|tolgo|levato|levare|rimosso|rimuovere',
 };
 /** Gardé au-delà de trois semaines, ou retrait oublié. */
 const LONG: L = {

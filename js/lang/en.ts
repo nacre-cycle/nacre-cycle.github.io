@@ -4310,5 +4310,8 @@ const d: Record<string, string> = {
   "Tes règles étaient attendues": "Your period was expected",
   "En retard, la carte dit « Tes règles étaient attendues » au lieu de « Prochaines règles ».": "When you're late, the card says “Your period was expected” instead of “Next period”.",
   "Réglages : chaque ligne a son objet. Le flux du jour se range deux par deux, et les boutons restent sur une ligne sur les petits écrans.": "Settings: every row has its own object. Today's flow is laid out two by two, and buttons stay on one line on small screens.",
+  "Injection en retard, et un rapport ?": "Late injection, and you had sex?",
+  "Si l'injection a plus d'une semaine de retard, tu peux ne plus être à l'abri d'une grossesse. Une contraception d'urgence est possible jusqu'à 5 jours après le rapport, et le plus tôt est le mieux : appelle une pharmacie aujourd'hui. Dans tous les cas, préservatif jusqu'à 7 jours après la prochaine piqûre.": "If the injection is more than a week late, you may no longer be protected against pregnancy. Emergency contraception is possible up to 5 days after sex, and sooner is better: call a pharmacy today. Either way, use condoms until 7 days after your next injection.",
+  "« Dis-le » comprend mieux une injection en retard suivie d'un rapport, deux boîtes de médicaments prises, et les questions de grossesse après le retrait de l'utérus.": "“Tell Nacre” better understands a late injection followed by sex, two boxes of medicine taken, and questions about pregnancy after the womb is removed.",
 };
 export default d;
