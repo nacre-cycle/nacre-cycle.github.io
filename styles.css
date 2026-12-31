@@ -1580,3 +1580,4 @@ html:is([data-z="1"], [data-z="2"], [data-z="3"]) .exm-s { padding-inline-start:
 /* Très grand texte : les jours de « Ta semaine à venir » restent sur une ligne (0.192). */
 .wk7-g b { white-space: nowrap; } html:is([data-z="3"], [data-z="4"]) .wk7-g { gap: 3px; } html[data-z="3"] .wk7-g b { font-size: 9.5px; } html[data-z="4"] .wk7-g b { font-size: 8.5px; } html[data-z="3"] .wk7-g b.now { font-size: 8px; } html[data-z="4"] .wk7-g b.now { font-size: 7px; }
 .hrow.axis b { white-space: nowrap; }
+.seg [data-a="set-theme"] { flex: 1 1 auto; padding-inline: 8px; } /* « Automatique » respire (0.192.1) */
