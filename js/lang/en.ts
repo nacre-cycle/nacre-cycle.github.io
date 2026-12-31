@@ -4331,5 +4331,6 @@ const d: Record<string, string> = {
   "Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.": "After a birth or with hormone treatment, the daily cards repeat less. “Chances of conception” only mentions what you logged.",
   "L'app s'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.": "The app opens straight onto the right background, with no white flash in dark theme, and the background is the same everywhere: pink and lilac clouds that move very slowly.",
   "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "What opens or changes place now glides gently, and screens that scrolled a few pixels for no reason now fit in full.",
+  "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "In dark theme, panels are no longer grey: they take on the app's colours, and everything matches from one screen to the next.",
 };
 export default d;

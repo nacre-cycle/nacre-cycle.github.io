@@ -4331,5 +4331,6 @@ const d: Record<string, string> = {
   "Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.": "Nach einer Geburt oder mit einer Hormonbehandlung wiederholen sich die Tageskarten weniger. Bei den Chancen auf eine Schwangerschaft steht nur noch, was du eingetragen hast.",
   "L'app s'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.": "Die App öffnet sich gleich mit dem richtigen Hintergrund, ohne weißes Aufblitzen im dunklen Design, und der Hintergrund ist überall derselbe: rosa und lila Wolken, die sich ganz langsam bewegen.",
   "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "Was sich öffnet oder den Platz wechselt, gleitet jetzt sanft, und Seiten, die grundlos ein paar Pixel scrollten, passen jetzt ganz auf den Bildschirm.",
+  "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "Im dunklen Design sind die Karten nicht mehr grau: Sie nehmen die Farben der App an, und alles passt von Seite zu Seite zusammen.",
 };
 export default d;

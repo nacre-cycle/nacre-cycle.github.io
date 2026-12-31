@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.186', [
+    t('En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l\'app, et tout s\'accorde d\'un écran à l\'autre.'),
+  ]],
   ['0.185', [
     t('L\'app s\'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.'),
     t('Ce qui s\'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.'),

@@ -79,6 +79,9 @@ onRender(drift);
 onRender(() => {
   const ob = document.querySelector<HTMLElement>('.ob');
   if (ob?.classList && document.documentElement.scrollHeight > innerHeight) ob.classList.add('snug');
+  // Un onglet : le vide laissé sous la barre du bas suffit à rattraper ces quelques pixels (0.186).
+  const main = document.querySelector<HTMLElement>('#main'), more = main ? document.documentElement.scrollHeight - innerHeight : 0;
+  if (main?.style && more > 0 && more <= 28) main.style.paddingBottom = parseFloat(getComputedStyle(main).paddingBottom) - more + 'px';
   const b = document.querySelector<HTMLElement>('.sheet-body'), over = b ? b.scrollHeight - b.clientHeight : 0;
   if (over > 0 && over <= 44) b!.parentElement?.classList.add('snug');
 });
