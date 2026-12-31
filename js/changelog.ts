@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.191', [
+    t('Les images d\'Explorer et de Moi sont là dès le premier appui, au lieu d\'apparaître juste après.'),
+  ]],
   ['0.190', [
     t('Dans une fiche, le texte s\'efface doucement sous la poignée quand on le fait défiler. La page de garde du mode discret prend le même fond que l\'app.'),
   ]],

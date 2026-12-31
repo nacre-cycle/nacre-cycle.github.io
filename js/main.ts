@@ -1,6 +1,7 @@
 // Démarrage de Nacre : chargement chiffré, verrouillage automatique, fonctionnement hors ligne.
 import '../styles.css';
 import { cover } from './cover.ts';
+import { warm } from './obj.ts';
 import { S, dropUndo, listen, render, lockApp, onLock, toast } from './app.ts';
 import { getLang, guessLang, loadLang, onLangLoaded, setLang, t } from './i18n.ts';
 import { OLD_HOST, NEW_HOME, today } from './core.ts';
@@ -102,6 +103,7 @@ async function boot() {
   await font;
   render();
   cover(); // sans code : la page de garde d'abord ; avec un code, l'écran du code suffit
+  setTimeout(() => { const idle = (window as any).requestIdleCallback; if (idle) idle(warm); else warm(); }, 1200);
 }
 
 // Verrouillage automatique après un passage en arrière-plan.

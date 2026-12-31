@@ -18,3 +18,10 @@ export const withObj = (n: Obj, card: string) => card.replace(/^\s*(<section[^>]
 /** L'objet de chaque situation, le même au premier lancement et dans « Ma situation ». */
 const MODE_OBJ: Record<string, Obj> = { standard: 'collier', conception: 'fleur', pregnancy: 'coeur', postpartum: 'oreiller', perimenopause: 'eventail', hormone: 'etoile', nowomb: 'ruban' };
 export const modeObj = (m: string) => (MODE_OBJ[m] ? obj(MODE_OBJ[m], 42) : '');
+/** Les objets du haut des autres onglets, lus d'avance quand l'app est au repos : ils sont là dès le premier appui, au lieu d'apparaître après (0.191). Sans réseau : ils viennent du cache de l'app. */
+const SOON: Obj[] = ['bouee', 'telephone', 'horloge', 'goutte', 'calendrier', 'collier', 'bouillotte', 'tasse', 'lune', 'coeur', 'pilules', 'cartes', 'nuancier', 'cadenas', 'coffre', 'cloche', 'boussole', 'etoile', 'valise', 'lettre', 'stetho', 'rapport', 'nuage', 'loupe', 'courbes', 'livre', 'lotus', 'haltere', 'uterus'];
+const kept: HTMLImageElement[] = [];
+export function warm(): void {
+  if (kept.length || typeof Image === 'undefined') return;
+  for (const n of SOON) { const i = new Image(); i.src = src(n); kept.push(i); }
+}

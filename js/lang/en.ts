@@ -4336,5 +4336,6 @@ const d: Record<string, string> = {
   "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "In light theme, panels take on a lilac tint too, and expandable blocks are less tall.",
   "Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d'un coup d'œil. Les prévisions lointaines se déplient.": "In the Year view, expected periods are rings and logged periods are solid, so you can tell them apart at a glance. Distant forecasts now unfold.",
   "Dans une fiche, le texte s'efface doucement sous la poignée quand on le fait défiler. La page de garde du mode discret prend le même fond que l'app.": "In a panel, text now fades gently under the handle as you scroll. The discreet mode cover page has the same background as the app.",
+  "Les images d'Explorer et de Moi sont là dès le premier appui, au lieu d'apparaître juste après.": "Images in Explore and Me are there from the first tap, instead of appearing just after.",
 };
 export default d;
