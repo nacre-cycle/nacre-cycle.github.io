@@ -1441,7 +1441,7 @@ html:is([data-z="3"], [data-z="4"]) .helps { grid-template-columns: minmax(0, 1f
 .parts button[aria-pressed="true"]::before { background: var(--g1); box-shadow: inset 0 0 0 1.5px var(--ink3), 0 2px 8px rgba(0, 0, 0, .08); } [data-theme="dark"] .parts button[aria-pressed="true"]::before { background: rgba(255, 255, 255, .16); } .tab[aria-current="page"]::before { background: var(--line); }
 .slid::before { animation: slid .34s var(--ease); } @keyframes slid { from { transform: translateX(var(--dx)); } }
 .tab-enter.go-l > * { animation-name: inl; } .tab-enter.go-r > * { animation-name: inr; } .tab-enter:is(.go-l, .go-r) > :is(.top, .parts) { animation: none; }
-@keyframes inl { from { opacity: 0; transform: translateX(26px); } } @keyframes inr { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes inl { from { opacity: .2; transform: translateX(26px); } } @keyframes inr { from { opacity: .2; transform: translateX(-26px); } }
 .o3 { transition: transform .22s var(--spring); } button:active > .o3, button:active > .cv > .o3 { transform: scale(1.1) rotate(-6deg); }
 :is(.tab-enter, .first-enter) :is(.tl, .tile, .cv-m, .str, .helps) .o3 { animation: objin .5s var(--spring) .1s backwards; } :is(.tl, .tile, .cv-m, .str):nth-child(2n) .o3 { animation-delay: .16s !important; } :is(.tl, .tile, .cv-m, .str):nth-child(3n) .o3 { animation-delay: .22s !important; }
 @keyframes objin { from { opacity: 0; transform: translateY(8px) scale(.7) rotate(-10deg); } }
@@ -1560,3 +1560,7 @@ html:is([data-z="1"], [data-z="2"], [data-z="3"]) .exm-s { padding-inline-start:
 .sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 60dvh; background: var(--low, var(--bg)); pointer-events: none; }
 @supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } details::details-content { block-size: 0; overflow: clip; transition: block-size .26s var(--ease), content-visibility .26s allow-discrete; } details[open]::details-content { block-size: auto; } }
 .sheet.snug .dfoot { margin-top: 2px; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+/* Une fiche en remplace une autre (0.187) : le panneau change de hauteur (settle.ts), le contenu glisse. */
+.sheet.next { animation: none; } .sheet.next .sheet-body > * { animation: inl .28s var(--ease) both; animation-delay: 0s; } .sheet.next.back .sheet-body > * { animation-name: inr; }
+/* D'un onglet à l'autre : tout ensemble et vite, jamais un écran vide (0.187). */
+.tab-enter:is(.go-l, .go-r) > * { animation-duration: .26s; animation-delay: 0s; }

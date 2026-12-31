@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.187', [
+    t('Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.'),
+  ]],
   ['0.186', [
     t('En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l\'app, et tout s\'accorde d\'un écran à l\'autre.'),
   ]],

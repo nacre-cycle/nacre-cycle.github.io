@@ -5,12 +5,15 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TABS = ['today', 'calendar', 'history', 'explore', 'settings'];
 /** Où était le bouton choisi, par barre : il part de là pour rejoindre sa nouvelle place. */
 const was: Record<string, number> = {};
-let tab = '';
+let tab = '', wasMe = '';
 onRender(() => {
   const main = document.querySelector<HTMLElement>('#main');
   if (!main?.querySelectorAll || !S.state?.onboarded || S.locked) { tab = ''; return; }
   let dir = tab && tab !== S.tab ? TABS.indexOf(S.tab) - TABS.indexOf(tab) : 0;
   const same = tab === S.tab;
+  // « Moi » : une page s'ouvre vers la droite, le retour revient de la gauche (0.187).
+  if (same && S.tab === 'settings' && (S.me || '') !== wasMe) dir = S.me ? 1 : -1;
+  wasMe = S.me || '';
   tab = S.tab;
   document.querySelectorAll<HTMLElement>('.parts, .tabbar').forEach((bar) => {
     const el = bar.querySelector<HTMLElement>('[aria-pressed="true"], [aria-current="page"]'), nav = bar.classList.contains('tabbar'), key = nav ? 'nav' : bar.getAttribute('aria-label') || '';

@@ -4332,5 +4332,6 @@ const d: Record<string, string> = {
   "L'app s'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.": "Die App öffnet sich gleich mit dem richtigen Hintergrund, ohne weißes Aufblitzen im dunklen Design, und der Hintergrund ist überall derselbe: rosa und lila Wolken, die sich ganz langsam bewegen.",
   "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "Was sich öffnet oder den Platz wechselt, gleitet jetzt sanft, und Seiten, die grundlos ein paar Pixel scrollten, passen jetzt ganz auf den Bildschirm.",
   "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "Im dunklen Design sind die Karten nicht mehr grau: Sie nehmen die Farben der App an, und alles passt von Seite zu Seite zusammen.",
+  "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Eine Karte gleitet zur nächsten, statt nach unten und wieder nach oben zu fahren, eine bestätigte Karte gleitet sanft nach unten, und die Tabs wechseln schneller.",
 };
 export default d;

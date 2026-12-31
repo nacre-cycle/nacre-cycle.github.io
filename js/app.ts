@@ -1,5 +1,5 @@
 // Cœur de l'interface : l'état en mémoire, l'affichage, les actions (délégation d'événements) et les feuilles.
-import { after as settleAfter, before as settleBefore } from './settle.ts';
+import { after as settleAfter, before as settleBefore, height as settleHeight } from './settle.ts';
 import { today } from './core.ts';
 import { analyze, type Analysis } from './cycles.ts';
 import { guessLang, setLang, t } from './i18n.ts';
@@ -63,8 +63,10 @@ export function closeSheet() {
   const el = document.querySelector('.sheet');
   if (!el || reduced()) { S.sheets.pop(); render(); return; }
   closing = true;
+  // Une autre fiche attend dessous : on y revient tout de suite, sans faire descendre puis remonter le panneau (0.187).
+  if (S.sheets.length > 1) { S.sheets.pop(); render(); setTimeout(() => { closing = false; }, 170); return; }
   el.classList.add('leave');
-  if (S.sheets.length === 1) document.querySelector('.backdrop')?.classList.add('leave');
+  document.querySelector('.backdrop')?.classList.add('leave');
   setTimeout(() => { closing = false; S.sheets.pop(); render(); }, 170);
 }
 export function closeAll() { S.sheets = []; render(); }
@@ -235,8 +237,10 @@ export function render() {
   // « Lire la suite » ouvert : un nouveau rendu de la même vue ne doit pas le refermer.
   const label = (d: Element) => d.querySelector('summary')?.textContent || '', opened = [...el.querySelectorAll('details[open]')].map(label), onSummary = focus?.tagName === 'SUMMARY' ? focus.textContent || '' : '', viewKey = place() + '|' + S.sheets.length + '|' + (top ? top.type + (top.key || '') + (top.tab || '') + (top.page || '') : '');
   const sameDetails = viewKey === prevView; prevView = viewKey;
-  const laid = settleBefore(el);
+  const laid = settleBefore(el), left = everShown && !top && !S.locked && prev.sheet ? [...el.querySelectorAll<HTMLElement>('.backdrop:not(.leave), .sheet:not(.leave)')] : [];
   el.innerHTML = html;
+  // Fiche fermée par une action (« Valider », « Annuler ») : elle descend, au lieu de disparaître d'un coup (0.187).
+  if (left.length && !reduced()) for (const x of left) { if (!x.animate) continue; x.classList.remove('enter', 'next', 'back'); x.classList.add('leave', 'ghost'); x.setAttribute('inert', ''); x.setAttribute('aria-hidden', 'true'); for (const y of x.querySelectorAll('[id]')) y.removeAttribute('id'); el.append(x); setTimeout(() => x.remove(), 170); }
   if (sameDetails && opened.length) for (const d of el.querySelectorAll('details')) if (opened.includes(label(d))) d.open = true;
   if (typed && S.locked) { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (f) { f.value = typed; if (shown) { f.type = 'text'; f.parentElement?.querySelector('[data-a="code-show"]')?.setAttribute('aria-pressed', 'true'); } } }
   document.body.classList.toggle('noscroll', !!top);
@@ -254,7 +258,9 @@ export function render() {
   const animKey = top && !S.locked ? top.type + (top.key || '') + ':' + S.sheets.length : '';
   const sameView = shell && prev.shell && animKey === prev.sheet && place() === prev.tab;
   if (animKey && animKey !== prev.sheet) {
-    el.querySelector('.sheet')?.classList.add(S.sheets.length < prev.depth ? 'back' : 'enter');
+    const x = el.querySelector('.sheet')?.classList;
+    x?.add(S.sheets.length < prev.depth ? 'back' : 'enter');
+    if (prev.sheet) x?.add('next'); // une fiche en remplace une autre : le panneau reste, son contenu arrive d'un côté (0.187)
     if (!prev.sheet) el.querySelector('.backdrop')?.classList.add('enter');
   }
   if (S.toast && S.toast !== prev.toast) {
@@ -289,6 +295,7 @@ export function render() {
     lastTap = null;
   }
   everShown = true;
+  const swapped = !!animKey && !!prev.sheet && animKey !== prev.sheet;
   Object.assign(prev, { tab: place(), sheet: animKey, depth: S.sheets.length, month: S.month, year: S.calYear || 0, toast: S.toast, shell });
 
   const nb = el.querySelector('.sheet-body') as HTMLElement | null;
@@ -296,7 +303,7 @@ export function render() {
   if (h2) { if (!h2.id) h2.id = 'sheet-title'; el.querySelector('.sheet')?.setAttribute('aria-labelledby', h2.id); }
   if (nb && nb.dataset.key === sheetKey) nb.scrollTop = sheetScroll;
   if (!top) window.scrollTo(0, mainScroll);
-  if (sameView && everShown) settleAfter(el, laid);
+  if (sameView && everShown) settleAfter(el, laid); else if (swapped) settleHeight(el, laid);
   if (focusId) {
     const f = document.getElementById(focusId) as HTMLInputElement | null;
     if (f) {

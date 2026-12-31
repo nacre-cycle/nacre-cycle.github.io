@@ -4332,5 +4332,6 @@ const d: Record<string, string> = {
   "L'app s'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.": "L'app si apre subito con lo sfondo giusto, senza lampo bianco nel tema scuro, e lo sfondo è lo stesso ovunque: nuvole rosa e lilla che si muovono molto lentamente.",
   "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "Ciò che si apre o cambia posto ora scivola dolcemente, e le schermate che scorrevano di pochi pixel senza motivo ora stanno per intero.",
   "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "Nel tema scuro le schede non sono più grigie: prendono i colori dell'app, e tutto si accorda da una schermata all'altra.",
+  "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Una scheda scivola verso la successiva invece di scendere e risalire, una scheda confermata scende dolcemente, e le sezioni cambiano più in fretta.",
 };
 export default d;

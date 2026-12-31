@@ -47,7 +47,14 @@ export function after(root: HTMLElement, b: Before | null): void {
   try {
     const h = host(root); if (!h || h.sel !== b.sel) return;
     pair(b.blocks, read(h.el, 1), 1);
-    // Une fiche est posée en bas : plus haute, elle monte ; plus basse, elle redescend (le bas est prolongé par .sheet::after).
+    height(root, b);
+  } catch { /* un décor ne casse jamais un écran */ }
+}
+/** Une fiche est posée en bas : plus haute, elle monte ; plus basse, elle redescend (le bas est prolongé par .sheet::after). */
+export function height(root: HTMLElement, b: Before | null): void {
+  if (!b) return;
+  try {
+    const h = host(root); if (!h || h.sel !== b.sel) return;
     const box = h.el.parentElement!, d = (box.offsetHeight || 0) - b.h;
     if (b.sel === '.sheet-body' && Math.abs(d) > 1) box.animate([{ transform: `translate(-50%, ${d}px)` }, { transform: 'translate(-50%, 0)' }], { duration: MS, easing: EASE });
   } catch { /* un décor ne casse jamais un écran */ }
