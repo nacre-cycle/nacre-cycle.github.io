@@ -78,6 +78,7 @@ async function boot() {
   let l0 = '';
   try { l0 = localStorage.getItem('nacre-l') || ''; } catch {}
   const langReady = loadLang(l0 || guessLang());
+  const font = Promise.race([document.fonts?.load('400 15px Sora') ?? null, new Promise((r) => setTimeout(r, 250))]).catch(() => {});
   try {
     const r = await store.boot();
     // Ancienne adresse sans données : direction la nouvelle.
@@ -97,6 +98,8 @@ async function boot() {
   }
   if (S.state) await loadLang(S.state.settings.lang);
   await langReady;
+  // La police d'abord (un quart de seconde au plus) : sinon les textes s'écrivent deux fois et bougent sous les yeux (0.185).
+  await font;
   render();
   cover(); // sans code : la page de garde d'abord ; avec un code, l'écran du code suffit
 }

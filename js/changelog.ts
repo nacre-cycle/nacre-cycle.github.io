@@ -5,6 +5,10 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.185', [
+    t('L\'app s\'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.'),
+    t('Ce qui s\'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.'),
+  ]],
   ['0.184', [
     t('Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.'),
   ]],

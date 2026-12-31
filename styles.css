@@ -3,7 +3,7 @@
 @font-face { font-family: 'Sora'; src: url('./fonts/sora-latin-ext.woff2') format('woff2'); font-weight: 100 800; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 :root {
-  --bg: #F6F3F1; --ink: #2A2530; --ink2: #4F4858; --ink3: #6B6276;
+  --bg: #F6F3F1; --ink: #2A2530; --ink2: #4F4858; --ink3: #675E72;
   --rose: #CF6585; --rose-l: #F0A1B6; --rose-t: rgba(207, 101, 133, .14);
   --lilac: #7F66CF; --lilac-l: #C9B8F2; --lilac-t: rgba(143, 118, 218, .16);
   --mint: #3F8F7E; --amber: #B7791F; --danger: #B4344F;
@@ -32,23 +32,31 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); scrollbar-width: none; }
+::-webkit-scrollbar { display: none; } /* pas de barre de défilement, comme une vraie app (0.185) */
 body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 400 15px/1.45 'Sora', system-ui, sans-serif; font-feature-settings: 'tnum' 0; }
 body.noscroll { overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
 a { color: var(--lilac-tx); }
 :focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+#live { top: 0; left: 0; } /* sans quoi chaque écran défile d'un pixel (0.185) */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ic { flex: none; display: block; }
 
-/* Fond nacré */
-.bgfx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.bgfx i { position: absolute; border-radius: 50%; filter: blur(64px); opacity: .75; }
-.bgfx i:nth-child(1) { width: 340px; height: 340px; background: var(--b1); top: -90px; left: -110px; }
-.bgfx i:nth-child(2) { width: 320px; height: 320px; background: var(--b2); top: 28%; right: -140px; }
-.bgfx i:nth-child(3) { width: 260px; height: 260px; background: var(--b3); bottom: 8%; left: -110px; }
-.bgfx i:nth-child(4) { width: 260px; height: 260px; background: var(--b4); bottom: -100px; right: -40px; }
+/* Fond nacré (0.185) : le même sous tous les écrans, posé par index.html avant le premier affichage. Des nuages de la même famille, rose et lilas, qui dérivent très lentement ; ils se figent quand on ne touche plus l'écran (motion.ts). */
+.bgfx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --f1: #F3CBD8; --f2: #D8CDF6; --f3: #E6DDF6; --f4: #F5D9DD; }
+[data-theme="dark"] .bgfx { --f1: #48233E; --f2: #33275E; --f3: #2A2147; --f4: #40233F; }
+[data-palette]:not([data-palette="perle"]) .bgfx { --f1: var(--b1); --f2: var(--b2); --f3: var(--b3); --f4: var(--b4); }
+.bgfx i { position: absolute; width: 560px; height: 560px; border-radius: 50%; opacity: .8; background: radial-gradient(closest-side, var(--c) 0, color-mix(in srgb, var(--c) 86%, transparent) 26%, color-mix(in srgb, var(--c) 50%, transparent) 52%, color-mix(in srgb, var(--c) 16%, transparent) 78%, transparent 100%); animation: drift 40s steps(400) infinite alternate; }
+.bgfx i:nth-child(1) { --c: var(--f1); --mx: 70px; --my: 46px; top: -210px; left: -230px; }
+.bgfx i:nth-child(2) { --c: var(--f2); --mx: -84px; --my: 90px; top: 14%; right: -270px; animation-delay: -12s; }
+.bgfx i:nth-child(3) { --c: var(--f3); --mx: 96px; --my: -70px; bottom: -4%; left: -260px; animation-duration: 60s; animation-timing-function: steps(600); animation-delay: -21s; }
+.bgfx i:nth-child(4) { --c: var(--f4); --mx: -60px; --my: -64px; bottom: -250px; right: -190px; animation-duration: 60s; animation-timing-function: steps(600); animation-delay: -47s; }
+/* Dix pas par seconde, tous ensemble : à deux pixels par seconde l'œil ne voit pas la différence, et le téléphone redessine six fois moins. */
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(var(--mx), var(--my), 0) scale(1.12); } }
+.bgfx.rest i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .bgfx i { animation: none; } }
 
 /* Verre */
 .glass { background: linear-gradient(180deg, var(--g1), var(--g2)); border: 1px solid var(--gb); box-shadow: var(--gin), var(--shadow); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); }
@@ -1400,7 +1408,7 @@ html:is([data-z="3"], [data-z="4"]) :is(.prv, .meme) { gap: 8px; padding: 12px; 
 .pearls .disc { --ink: #2A2530; --ink2: #4F4858; --lilac-tx: #5E49A6; --lilac-t: rgba(127, 102, 207, .16); inset: auto; left: 50%; top: 50%; width: 51%; height: 52%; transform: translate(-50%, -50%); background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); touch-action: pan-y; }
 .pearls .disc .n { font-size: calc(var(--pw) * .19); } .pearls .disc:has(.rback) .n { font-size: calc(var(--pw) * .155); } .pearls .disc .n.sm { font-size: calc(var(--pw) * .085); } .pearls .disc .n.s2 { font-size: calc(var(--pw) * .058); } .pearls .disc .n.xs { font-size: calc(var(--pw) * .05); }
 .pearls .disc .k { font-size: max(11.5px, calc(var(--pw) * .044)); max-width: calc(var(--pw) * .37); } .pearls .rback { font-size: max(11px, calc(var(--pw) * .041)); padding: 3px 10px; margin-top: 4px; }
-.tab-enter .pearls canvas, .first-enter .pearls canvas { animation: fade .5s ease both; }
+.boot-enter { animation: fade .16s ease-out; } .tab-enter .pearls canvas, .first-enter .pearls canvas, .boot-enter .pearls canvas { animation: fade .5s ease both; }
 .dopen { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; color: inherit; transition: transform .18s var(--ease); } .dopen:active { transform: scale(.95); }
 /* La perle : un vrai bouton, avec son nom. */
 .top .iconbtn.me { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; height: 46px; padding: 0 14px 0 8px; border-radius: 23px; background: linear-gradient(180deg, var(--g1), var(--g2)); border: 1px solid var(--gb); box-shadow: var(--gin), 0 6px 16px var(--osh); color: var(--ink); }
@@ -1537,3 +1545,16 @@ html[data-z="4"] .choice { gap: 10px; padding-inline: 14px; hyphens: auto; -webk
 html[data-z="1"] .helps button { font-size: 10.6px; letter-spacing: -.03em; } html[data-z="2"] .helps { grid-template-columns: minmax(0, 1fr); } html[data-z="2"] .helps button { flex-direction: row; min-height: 48px; padding: 4px 10px; text-align: left; font-size: 13px; }
 html:is([data-z="1"], [data-z="2"], [data-z="3"]) .exm-s { padding-inline-start: 56px; margin-top: -4px; }
 .callegend > span { min-width: 0; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; } .callegend > span > .sw { flex: none; } html[data-z]:not([data-z="0"]) .callegend { grid-template-columns: minmax(0, 1fr); }
+
+/* Resserré quand il manque quelques pixels (motion.ts, 0.185). */
+.ob.snug { padding-top: calc(env(safe-area-inset-top) + 12px); padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.ob.snug h1 { font-size: 25px; margin: 4px 0 6px; } .ob.snug .obtop { margin-bottom: 8px; } .ob.snug .pearl.big { width: 64px; height: 64px; margin-bottom: 10px; }
+.ob.snug p { margin-block: 6px; } .ob.snug .bullets { margin: 8px 0; font-size: 14px; } .ob.snug .bullets li { margin: 9px 0; gap: 10px; }
+.ob.snug .chips { gap: 6px; } .ob.snug .chip { padding-inline: 12px; } .ob.snug > .btn { margin: 8px 0 0; min-height: 52px; } .ob.snug .choice { margin: 6px 0; padding-block: 9px; }
+.sheet.snug { max-height: calc(100dvh - env(safe-area-inset-top) - 14px); } .sheet.snug .sheet-body { padding-bottom: calc(env(safe-area-inset-bottom) + 14px); }
+
+/* Mouvements qui manquaient (0.185) : questions du premier démarrage, blocs à déplier, bas d'une fiche qui change de hauteur (settle.ts). */
+.ob-go.go-l > .body { animation: inl .3s var(--ease) both; } .ob-go.go-r > .body { animation: inr .3s var(--ease) both; }
+.ob-go.go-l .progress i.on:not(:has(+ i.on)) { animation: growx .4s var(--ease) both; transform-origin: left; }
+.sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 60dvh; background: var(--bg); pointer-events: none; }
+@supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } details::details-content { block-size: 0; overflow: clip; transition: block-size .26s var(--ease), content-visibility .26s allow-discrete; } details[open]::details-content { block-size: auto; } }

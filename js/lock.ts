@@ -11,7 +11,6 @@ import { t, tn, getLang, fmtDM } from './i18n.ts';
 import { modeLabel } from './labels.ts';
 import { HORMONAL, type Contra, type Mode, type State } from './model.ts';
 import { CONTRAS, contraBody, modeHelp, dueDays, dueLabel, fromDue } from './settings.ts';
-import { bg } from './today.ts';
 import { codeInput, codeValue, isPhrase } from './codefield.ts';
 import * as store from './store.ts';
 import { daysSaid, stepName, tell } from './live.ts';
@@ -36,7 +35,7 @@ view('lock', () => {
   const wait = store.lockedFor();
   const discreet = localStorage.getItem('nacre-d') === '1';
   if (forgot) {
-    return `${bg()}<div class="lockscreen"><div style="max-width:380px">
+    return `<div class="lockscreen"><div style="max-width:380px">
       <h1 style="font-size:24px">${t('Code oublié ?')}</h1>
       <p class="muted">${store.hasBio() ? t('Déverrouille avec le verrou de ton téléphone, puis choisis un nouveau code dans les réglages.') : t('Ton code protège la clé de chiffrement : sans lui, Nacre ne peut pas lire tes données. Si tu as une sauvegarde .nacre, tu peux tout effacer puis la restaurer avec son mot de passe.')}</p>
       ${store.hasBio() ? `<button class="btn" data-a="lk-bio">${icon('finger', 20)} ${t('Déverrouiller avec le téléphone')}</button>` : ''}
@@ -45,7 +44,7 @@ view('lock', () => {
       <button class="link" data-a="lk-back">${t('Retour')}</button></div></div>`;
   }
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => `<button class="glass" data-a="lk-key" data-k="${k}">${k}</button>`).join('');
-  return `${bg()}<div class="lockscreen">
+  return `<div class="lockscreen">
     ${discreet ? '' : '<span class="pearl big lkp" data-pearl="white" aria-hidden="true"></span>'}
     <h1 style="font-size:22px;margin:0">${discreet ? t('Carnet|discret') : 'Nacre'}</h1>
     <p style="margin:6px 0 0" class="muted${err || wait || bioErr ? ' errline' : ''}">${wait ? waitText(wait) : busy ? t('Ouverture…') : bioErr ? noBio() : err ? (phrase ? t('Phrase incorrecte') : t('Code incorrect')) : phrase ? t('Tape ta phrase de passe') : t('Tape ton code')}</p>
@@ -159,9 +158,9 @@ view('onboarding', () => {
   const prog = `<div class="obtop"><button class="iconbtn" data-a="ob-back" aria-label="${t('Retour')}">${icon('left')}</button><div class="progress" aria-hidden="true">${STEPS.slice(1, -1).map((_, i) => `<i class="${i < S.ob.step ? 'on' : ''}"></i>`).join('')}</div><span class="small" aria-live="polite">${t('{a} sur {b}', { a: Math.min(S.ob.step, nSteps), b: nSteps })}</span></div>`;
   const nav = (next = t('Continuer'), skip = true) => `<button class="btn" data-a="ob-next">${next}</button>${skip ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : ''}`;
   let body = '';
-  if (step === 'welcome' && atRisk() && !S.ob.ios) return `${bg()}<div class="ob">${installStep()}</div>`;
+  if (step === 'welcome' && atRisk() && !S.ob.ios) return `<div class="ob">${installStep()}</div>`;
   if (step === 'welcome') {
-    return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    return `<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
       <span class="pearl big obp" data-pearl="white" aria-hidden="true"></span>
       <h1 class="center">${t('Bienvenue dans Nacre')}</h1>
       <p class="center muted" style="font-size:17px">${t('Tes données restent sur ton téléphone. Elles ne sont jamais envoyées.')}</p>
@@ -211,10 +210,10 @@ view('onboarding', () => {
       <label class="lab" for="ob-pin2">${t('Confirme le code')}</label>
       <input class="field" id="ob-pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="font-size:24px;letter-spacing:.4em;text-align:center">
       ${dr.pinErr ? `<p class="small" data-err style="color:var(--danger)">${dr.pinErr}</p>` : ''}`;
-    return `${bg()}<div class="ob">${prog}<div class="body">${body}</div><button class="btn" data-a="ob-pin">${t('Activer le code')}</button><button class="btn soft" data-a="ob-skip">${t('Plus tard')}</button></div>`;
+    return `<div class="ob">${prog}<div class="body">${body}</div><button class="btn" data-a="ob-pin">${t('Activer le code')}</button><button class="btn soft" data-a="ob-skip">${t('Plus tard')}</button></div>`;
   }
   if (step === 'done') {
-    return `${bg()}<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
+    return `<div class="ob"><div class="body" style="display:flex;flex-direction:column;justify-content:center">
       <span class="pearl big obp" data-pearl="white" aria-hidden="true"></span><h1 class="center">${t('C\'est prêt')}</h1>
       ${(() => {
         // La même prévision que l'accueil, calculée de la même façon : jamais deux dates différentes à une touche d'écart.
@@ -230,7 +229,7 @@ view('onboarding', () => {
       <p class="center muted">${t('Une dernière chose : tes données sont seulement sur ce téléphone. Crée de temps en temps une sauvegarde chiffrée dans Réglages. Nacre te le rappellera chaque mois.')}</p></div>
       <button class="btn" data-a="ob-finish">${t('Découvrir Nacre')}</button></div>`;
   }
-  return `${bg()}<div class="ob">${prog}<div class="body">${body}</div>${step === 'last' ? (dr.lastStart === undefined ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : nav(undefined, false)) : nav(undefined, step === 'age')}</div>`; // ailleurs, une réponse est déjà choisie : « Passer » ferait doublon
+  return `<div class="ob">${prog}<div class="body">${body}</div>${step === 'last' ? (dr.lastStart === undefined ? `<button class="btn soft" data-a="ob-skip">${t('Passer')}</button>` : nav(undefined, false)) : nav(undefined, step === 'age')}</div>`; // ailleurs, une réponse est déjà choisie : « Passer » ferait doublon
 });
 
 const dr = () => S.ob.draft;

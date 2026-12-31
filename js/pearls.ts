@@ -43,7 +43,7 @@ vec3 env(vec3 d,float r){ // un studio : ciel doux, grande fenêtre, mur lilas
  c+=vec3(2.6,2.5,2.45)*(1.-r)*(1.-r)*smoothstep(.945,.965,dot(d,normalize(vec3(-.42,.62,.66))));
  return c*mix(1.,.72,uDark);}
 float ns(vec3 q){return sin(q.x*3.1+sin(q.y*4.3+q.z*2.))*.5+sin(q.y*5.2+sin(q.z*3.7+q.x*2.6)*1.4)*.5;}
-void main(){vec3 N=normalize(vN),V=normalize(uEye-vW),L=uL;float nv=max(dot(N,V),0.),nl=dot(N,L);
+void main(){vec3 N=normalize(vN),V=normalize(uEye-vW),L=uL;float nv=clamp(dot(N,V),0.,1.),nl=dot(N,L);
  float s=shade(vS,.010,.004+.006*(1.-max(nl,0.)));
  float wrap=clamp((nl+.35)/1.35,0.,1.);wrap*=wrap;float lit=wrap*mix(.18,1.,s);
  float h=clamp((vG.z-uFloor)/.22,0.,1.),ao=mix(.52,1.,smoothstep(-.9,.7,normalize(vNg).z+h*.6));
@@ -55,7 +55,7 @@ void main(){vec3 N=normalize(vN),V=normalize(uEye-vW),L=uL;float nv=max(dot(N,V)
  vec3 col=warm*amb+mix(warm*1.12,c,s)*lit*vec3(1.12,1.06,1.0)*mix(.60,.52,uDark);
  float gl=1.-uRough,F=.03+.15*gl*gl+.7*pow(1.-nv,5.);vec3 R=reflect(-V,N);
  col+=env(R,uRough)*F*ao*mix(1.,.8+.5*iri.b,uNacre);
- vec3 Hh=normalize(L+V);float nh=max(dot(N,Hh),0.);col+=(pow(nh,mix(40.,340.,gl))*mix(.1,1.5,gl*gl)+pow(nh,26.)*.16*gl)*s*vec3(1.,.98,.97);
+ vec3 Hh=normalize(L+V);float nh=clamp(dot(N,Hh),0.,1.);col+=(pow(nh,mix(40.,340.,gl))*mix(.1,1.5,gl*gl)+pow(nh,26.)*.16*gl)*s*vec3(1.,.98,.97);
  col+=(iri*.5+.5)*pow(1.-nv,2.6)*.16*uNacre*ao;
  col=col/(1.+col*.16);o=vec4(pow(clamp(col,0.,1.),vec3(.4545)),1.);}`;
 const FT=COMMON+`in vec3 vN,vW,vG,vO,vS,vNg;uniform vec4 uB[90];uniform int uN;uniform float uFloor;out vec4 o;

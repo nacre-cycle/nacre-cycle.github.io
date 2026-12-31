@@ -1,4 +1,5 @@
 // Cœur de l'interface : l'état en mémoire, l'affichage, les actions (délégation d'événements) et les feuilles.
+import { after as settleAfter, before as settleBefore } from './settle.ts';
 import { today } from './core.ts';
 import { analyze, type Analysis } from './cycles.ts';
 import { guessLang, setLang, t } from './i18n.ts';
@@ -69,6 +70,8 @@ export function closeSheet() {
 export function closeAll() { S.sheets = []; render(); }
 
 let toastTimer: any = 0;
+/** Un message ou un voile qui s'en va s'efface, au lieu de disparaître d'un coup (0.185). */
+export const gone = (x: HTMLElement | null) => { if (!x) return; if (!x.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { x.remove(); return; } x.style.pointerEvents = 'none'; x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }); setTimeout(() => x.remove(), 180); };
 /** Dernier appui fait au clavier ou par un lecteur d'écran (un clic sans pression) : « Annuler » reste alors plus longtemps. */
 let byKey = false;
 if (typeof document !== 'undefined') document.addEventListener('click', (e) => { byKey = (e as MouseEvent).detail === 0; }, true);
@@ -77,7 +80,7 @@ export function toast(msg: string, undo = false) {
   if (!undo) undoSnap = '';
   clearTimeout(toastTimer);
   // On retire seulement le message : redessiner la page ferait perdre sa place à un lecteur d'écran. « Annuler » reste 12 s, le temps de l'atteindre.
-  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; prev.toast = ''; document.querySelector('.toast')?.remove(); }, undo ? (byKey ? 45000 : 12000) : 2600);
+  toastTimer = setTimeout(() => { S.toast = ''; undoSnap = ''; prev.toast = ''; gone(document.querySelector('.toast')); }, undo ? (byKey ? 45000 : 12000) : 2600);
   render();
 }
 
@@ -167,7 +170,9 @@ const root = () => document.getElementById('app')!;
 let prevView = '';
 /** L'écran affiché : l'onglet et sa partie. */
 const place = () => [S.tab, S.tab === 'settings' ? S.me : S.tab === 'history' ? S.hist : S.tab === 'explore' ? S.exp : S.tab === 'calendar' ? S.calView : ''].join('/');
-const prev = { tab: '', sheet: '', depth: 0, month: '', toast: '', shell: false, err: '', errAt: 0, say: '' };
+/** Un premier écran a déjà été montré depuis le chargement de la page. */
+let everShown = false;
+const prev = { tab: '', sheet: '', depth: 0, month: '', year: 0, toast: '', shell: false, err: '', errAt: 0, say: '' };
 let sayT: any = 0;
 let lastTap: { sel: string; at: number } | null = null;
 const tapSig = (el: HTMLElement) => {
@@ -230,6 +235,7 @@ export function render() {
   // « Lire la suite » ouvert : un nouveau rendu de la même vue ne doit pas le refermer.
   const label = (d: Element) => d.querySelector('summary')?.textContent || '', opened = [...el.querySelectorAll('details[open]')].map(label), onSummary = focus?.tagName === 'SUMMARY' ? focus.textContent || '' : '', viewKey = place() + '|' + S.sheets.length + '|' + (top ? top.type + (top.key || '') + (top.tab || '') + (top.page || '') : '');
   const sameDetails = viewKey === prevView; prevView = viewKey;
+  const laid = settleBefore(el);
   el.innerHTML = html;
   if (sameDetails && opened.length) for (const d of el.querySelectorAll('details')) if (opened.includes(label(d))) d.open = true;
   if (typed && S.locked) { const f = document.getElementById('lk-phrase') as HTMLInputElement | null; if (f) { f.value = typed; if (shown) { f.type = 'text'; f.parentElement?.querySelector('[data-a="code-show"]')?.setAttribute('aria-pressed', 'true'); } } }
@@ -240,7 +246,9 @@ export function render() {
   if (shell) {
     const main = el.querySelector('#main');
     if (main && prev.shell && prev.tab && prev.tab !== place()) main.classList.add('tab-enter');
-    if (main && !prev.shell) main.classList.add('first-enter');
+    // À l'ouverture de l'app, tout est à sa place d'un coup, sans rien qui monte (0.185) ; l'entrée animée reste pour le code et la fin du premier démarrage.
+    if (main && !prev.shell) main.classList.add(everShown ? 'first-enter' : 'boot-enter');
+    if (S.tab === 'calendar' && prev.year && S.calYear && prev.year !== S.calYear && S.calView === 'year' && prev.tab === place()) main?.classList.add('tab-enter', S.calYear > prev.year ? 'go-l' : 'go-r');
     if (S.tab === 'calendar' && prev.month && prev.month !== S.month && prev.tab === place()) el.querySelector('.cal')?.classList.add(S.month > prev.month ? 'slide-l' : 'slide-r');
   }
   const animKey = top && !S.locked ? top.type + (top.key || '') + ':' + S.sheets.length : '';
@@ -280,13 +288,15 @@ export function render() {
     try { el.querySelectorAll(lastTap.sel).forEach((x) => x.classList.add('pop')); } catch {}
     lastTap = null;
   }
-  Object.assign(prev, { tab: place(), sheet: animKey, depth: S.sheets.length, month: S.month, toast: S.toast, shell });
+  everShown = true;
+  Object.assign(prev, { tab: place(), sheet: animKey, depth: S.sheets.length, month: S.month, year: S.calYear || 0, toast: S.toast, shell });
 
   const nb = el.querySelector('.sheet-body') as HTMLElement | null;
   const h2 = nb?.querySelector('h2');
   if (h2) { if (!h2.id) h2.id = 'sheet-title'; el.querySelector('.sheet')?.setAttribute('aria-labelledby', h2.id); }
   if (nb && nb.dataset.key === sheetKey) nb.scrollTop = sheetScroll;
   if (!top) window.scrollTo(0, mainScroll);
+  if (sameView && everShown) settleAfter(el, laid);
   if (focusId) {
     const f = document.getElementById(focusId) as HTMLInputElement | null;
     if (f) {

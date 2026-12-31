@@ -4329,5 +4329,7 @@ const d: Record<string, string> = {
   "D'après ta fenêtre estimée et tes tests d'ovulation. Ce n'est pas une contraception.": "Com base na sua janela estimada e nos seus testes de ovulação. Isto não é um método contraceptivo.",
   "D'après ta fenêtre estimée et ta glaire. Ce n'est pas une contraception.": "Com base na sua janela estimada e no seu muco cervical. Isto não é um método contraceptivo.",
   "Après une naissance ou avec un traitement hormonal, les cartes du jour se répètent moins. « Chances de conception » cite seulement ce que tu as noté.": "Depois de um nascimento ou com tratamento hormonal, os cartões do dia se repetem menos. As chances de engravidar só citam o que você anotou.",
+  "L'app s'ouvre directement sur le bon fond, sans éclair blanc en thème sombre, et le fond est le même partout : des nuages roses et lilas qui bougent très lentement.": "A app abre logo com o fundo certo, sem clarão branco no tema escuro, e o fundo é o mesmo em toda parte: nuvens rosa e lilás que se movem bem devagar.",
+  "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "O que abre ou muda de lugar desliza com suavidade, e as telas que rolavam alguns pixels sem motivo agora cabem inteiras.",
 };
 export default d;

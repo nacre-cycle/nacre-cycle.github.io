@@ -62,3 +62,32 @@ onRender(() => {
   const over = all.map((e) => (e.scrollWidth > e.clientWidth + 1 && e.clientWidth ? e.clientWidth / e.scrollWidth : 1));
   all.forEach((e, i) => { if (over[i] < 1) e.style.fontSize = Math.max(8.6, parseFloat(getComputedStyle(e).fontSize) * over[i] * 0.98) + 'px'; });
 });
+
+/* Le fond dérive tant qu'on regarde l'écran, puis se fige vingt secondes après le dernier geste, sous une fiche ou en arrière-plan : la batterie ne paie pas un décor (0.185). */
+let restT: ReturnType<typeof setTimeout> | undefined;
+const drift = () => {
+  const b = document.querySelector<HTMLElement>('.bgfx'); if (!b?.classList) return;
+  clearTimeout(restT);
+  const off = document.hidden || !!S.sheets?.length;
+  b.classList.toggle('rest', off);
+  if (!off) restT = setTimeout(() => b.classList.add('rest'), 20000);
+};
+for (const n of ['pointerdown', 'scroll', 'visibilitychange', 'keydown']) document.addEventListener(n, drift, { passive: true });
+onRender(drift);
+
+/* Un écran ou une fiche qui dépasse d'un rien se resserre, au lieu de défiler de quelques pixels (0.185). */
+onRender(() => {
+  const ob = document.querySelector<HTMLElement>('.ob');
+  if (ob?.classList && document.documentElement.scrollHeight > innerHeight) ob.classList.add('snug');
+  const b = document.querySelector<HTMLElement>('.sheet-body'), over = b ? b.scrollHeight - b.clientHeight : 0;
+  if (over > 0 && over <= 44) b!.parentElement?.classList.add('snug');
+});
+
+/* Premier démarrage : la question suivante arrive d'un côté, la précédente de l'autre, et la barre se remplit (0.185). */
+let obAt = -1;
+onRender(() => {
+  const at = S.state && !S.state.onboarded && !S.locked && S.ob ? S.ob.step : -1, was = obAt; obAt = at;
+  if (at < 0 || was < 0 || at === was) return;
+  const b = document.querySelector<HTMLElement>('.ob'); if (!b?.classList) return;
+  b.classList.add('ob-go', at > was ? 'go-l' : 'go-r');
+});

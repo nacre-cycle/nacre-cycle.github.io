@@ -67,7 +67,6 @@ const tabs = () => [
   ['history', 'history', t('Suivi')],
   ['explore', 'book', t('Explorer')],
 ];
-export const bg = () => '<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
 
 const screens: Record<string, () => string> = {};
 export const screen = (name: string, fn: () => string) => { screens[name] = fn; };
@@ -75,7 +74,7 @@ export const screen = (name: string, fn: () => string) => { screens[name] = fn; 
 view('shell', () => {
   const nav = tabs().map(([id, ic, label]) => `<button class="tab" data-a="tab" data-tab="${id}" ${S.tab === id ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></button>`).join('');
   const save = S.unsaved ? `<section class="card glass alert urgent" role="alert"><b>${t('Pas encore enregistré')}</b><p class="small" style="margin:4px 0 8px">${t('Ton téléphone a refusé l\'enregistrement (stockage plein ?). Nacre réessaie toute seule. Garde l\'app ouverte, et crée une sauvegarde pour ne rien perdre.')}</p><button class="link" data-a="open" data-sheet="export">${t('Sauvegarder maintenant')}</button></section>` : '';
-  return `${bg()}<main class="wrap" id="main">${save}${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>${quickExitBtn()}`;
+  return `<main class="wrap" id="main">${save}${screens[S.tab]?.() ?? ''}</main><nav class="tabbar glass" aria-label="${t('Navigation')}">${nav}</nav>${quickExitBtn()}`;
 });
 
 /* ---------- Anneau ---------- */
