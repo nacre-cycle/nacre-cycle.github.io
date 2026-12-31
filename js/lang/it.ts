@@ -4335,5 +4335,6 @@ const d: Record<string, string> = {
   "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Una scheda scivola verso la successiva invece di scendere e risalire, una scheda confermata scende dolcemente, e le sezioni cambiano più in fretta.",
   "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "Nel tema chiaro anche le schede prendono una tinta lilla, e i blocchi da aprire sono meno alti.",
   "Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d'un coup d'œil. Les prévisions lointaines se déplient.": "Nella vista Anno le mestruazioni previste sono un anello e quelle annotate sono piene: si distinguono a colpo d'occhio. Le previsioni lontane si aprono con un tocco.",
+  "Dans une fiche, le texte s'efface doucement sous la poignée quand on le fait défiler. La page de garde du mode discret prend le même fond que l'app.": "In una scheda il testo sfuma dolcemente sotto la maniglia quando lo fai scorrere. La copertina della modalità discreta ha lo stesso sfondo dell'app.",
 };
 export default d;

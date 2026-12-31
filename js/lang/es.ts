@@ -4335,5 +4335,6 @@ const d: Record<string, string> = {
   "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Una ficha se desliza hacia la siguiente en vez de bajar y volver a subir, una ficha confirmada baja con suavidad, y las pestañas cambian más rápido.",
   "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "En el tema claro, las fichas también toman un tono lila, y los bloques desplegables son menos altos.",
   "Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d'un coup d'œil. Les prévisions lointaines se déplient.": "En la vista Año, las reglas previstas son un anillo y las anotadas están rellenas: se distinguen de un vistazo. Las previsiones lejanas se despliegan.",
+  "Dans une fiche, le texte s'efface doucement sous la poignée quand on le fait défiler. La page de garde du mode discret prend le même fond que l'app.": "En una ficha, el texto se desvanece suavemente bajo el tirador al desplazarlo. La portada del modo discreto tiene el mismo fondo que la app.",
 };
 export default d;

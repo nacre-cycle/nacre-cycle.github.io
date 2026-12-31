@@ -1,6 +1,6 @@
 // Page de garde (0.112) : en mode discret, l'app s'ouvre sur « Carnet » et rien d'autre. Un appui montre la suite.
 // Ce n'est pas un verrou : elle cache aux regards, elle ne protège pas (c'est le rôle du code). Posée par-dessus l'app, elle ne touche à rien de ce qui est en train d'être écrit.
-import { S, onBack, onLock, onRender, syncBack } from './app.ts';
+import { S, gone, onBack, onLock, onRender, syncBack } from './app.ts';
 import { esc, today } from './core.ts';
 import { fmtLong, t } from './i18n.ts';
 import { hush } from './live.ts';
@@ -10,7 +10,7 @@ const wanted = () => !!S.state?.onboarded && !S.locked && !!S.state.settings.dis
 export const covered = () => !!el;
 export function uncover(): void {
   if (!el) return;
-  el.remove(); el = null;
+  el.setAttribute('aria-hidden', 'true'); gone(el); el = null; // elle s'efface en douceur, mais se pose toujours d'un coup (0.190)
   document.body.classList.remove('covered');
   document.getElementById('app')?.removeAttribute('inert');
   const h = document.querySelector<HTMLElement>('#app h1, #app h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } // sinon le lecteur d'écran repart du haut de la page, sans rien dire
