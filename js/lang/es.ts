@@ -4337,5 +4337,6 @@ const d: Record<string, string> = {
   "Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d'un coup d'œil. Les prévisions lointaines se déplient.": "En la vista Año, las reglas previstas son un anillo y las anotadas están rellenas: se distinguen de un vistazo. Las previsiones lejanas se despliegan.",
   "Dans une fiche, le texte s'efface doucement sous la poignée quand on le fait défiler. La page de garde du mode discret prend le même fond que l'app.": "En una ficha, el texto se desvanece suavemente bajo el tirador al desplazarlo. La portada del modo discreto tiene el mismo fondo que la app.",
   "Les images d'Explorer et de Moi sont là dès le premier appui, au lieu d'apparaître juste après.": "Las imágenes de Explorar y de Yo están ahí desde el primer toque, en vez de aparecer justo después.",
+  "En très grand texte, les jours de la semaine et les nombres des graphiques ne sont plus coupés en deux.": "Con el texto muy grande, los días de la semana y los números de los gráficos ya no se parten en dos.",
 };
 export default d;

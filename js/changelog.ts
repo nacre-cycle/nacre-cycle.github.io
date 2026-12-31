@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.192', [
+    t('En très grand texte, les jours de la semaine et les nombres des graphiques ne sont plus coupés en deux.'),
+  ]],
   ['0.191', [
     t('Les images d\'Explorer et de Moi sont là dès le premier appui, au lieu d\'apparaître juste après.'),
   ]],

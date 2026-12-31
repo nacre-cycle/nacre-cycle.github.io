@@ -1577,3 +1577,6 @@ html:is([data-z="1"], [data-z="2"], [data-z="3"]) .exm-s { padding-inline-start:
 /* Le texte qui défile s'efface sous la poignée, au lieu d'être coupé net (0.190). Collant et de la couleur du haut de la fiche : invisible au repos. */
 [data-theme="dark"] .sheet { --hi: color-mix(in srgb, var(--b2) 47%, #1B1723); } [data-theme="light"] .sheet { --hi: color-mix(in srgb, var(--b2) 32%, #fff); }
 .sheet-body::before { content: ''; display: block; position: sticky; top: -8px; height: 16px; margin: -8px calc(-20 * var(--u)) -8px; background: linear-gradient(var(--hi, var(--bg)), transparent); pointer-events: none; z-index: 1; }
+/* Très grand texte : les jours de « Ta semaine à venir » restent sur une ligne (0.192). */
+.wk7-g b { white-space: nowrap; } html:is([data-z="3"], [data-z="4"]) .wk7-g { gap: 3px; } html[data-z="3"] .wk7-g b { font-size: 9.5px; } html[data-z="4"] .wk7-g b { font-size: 8.5px; } html[data-z="3"] .wk7-g b.now { font-size: 8px; } html[data-z="4"] .wk7-g b.now { font-size: 7px; }
+.hrow.axis b { white-space: nowrap; }
