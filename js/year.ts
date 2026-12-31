@@ -47,7 +47,9 @@ export function yearView(): string {
     const name = fmtMon(first);
     months += `<button class="ym" data-a="cal-go" data-m="${m}" data-view="month"><b>${name}</b><span class="ymg">${cells}</span></button>`;
   }
-  const list = fc.filter((w) => w.to >= T).slice(0, 12).map((w) => `<div class="li"><span class="ydot" style="opacity:${Math.max(0.35, 1 - w.k * 0.06)}"></span><span class="lt"><b>${fmtRange(w.from, w.to)}</b><small>${w.k === 0 ? t('Prochaines règles') : tn(w.k, 'Dans {n} cycle', 'Dans {n} cycles')}</small></span></div>`).join('');
+  const rows = fc.filter((w) => w.to >= T).slice(0, 12).map((w) => `<div class="li"><span class="ydot" style="opacity:${Math.max(0.35, 1 - w.k * 0.06)}"></span><span class="lt"><b>${fmtRange(w.from, w.to)}</b><small>${w.k === 0 ? t('Prochaines règles') : tn(w.k, 'Dans {n} cycle', 'Dans {n} cycles')}</small></span></div>`);
+  // Les trois premières suffisent d'un coup d'œil ; la suite se déplie (0.189).
+  const list = rows.slice(0, 3).join('') + (rows.length > 3 ? `<details class="ymore"><summary>${t('Tout voir')}</summary>${rows.slice(3).join('')}</details>` : '');
   return `<section class="card glass">
     <div class="calhead"><button class="iconbtn" data-a="cal-year" data-same="year-prev" data-v="${y - 1}" aria-label="${t('Année précédente')}">${icon('left')}</button><h2>${y}</h2><button class="iconbtn" data-a="cal-year" data-same="year-next" data-v="${y + 1}" aria-label="${t('Année suivante')}">${icon('right')}</button></div>
     ${noted.length >= 3 ? `<div class="chips" style="margin:0 0 12px" role="group" aria-label="${t('Afficher dans le calendrier')}"><button class="chip sm" data-a="cal-mood" data-v="" aria-pressed="${!moody}">${bleedKey(S.state, a) ? t('Saignement') : t('Règles')}</button><button class="chip sm" data-a="cal-mood" data-v="1" aria-pressed="${moody}">${pearl('happy', 22)}${t('Mes humeurs')}</button></div>` : ''}

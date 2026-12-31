@@ -5,6 +5,9 @@ import { icon } from './icons.ts';
 import { t, tn } from './i18n.ts';
 
 const LOG = (): [string, string[]][] => [
+  ['0.189', [
+    t('Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d\'un coup d\'œil. Les prévisions lointaines se déplient.'),
+  ]],
   ['0.188', [
     t('En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.'),
   ]],

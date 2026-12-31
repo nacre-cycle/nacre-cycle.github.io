@@ -4334,5 +4334,6 @@ const d: Record<string, string> = {
   "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "No tema escuro, as fichas não são mais cinza: elas usam as cores do app, e tudo combina de uma tela para outra.",
   "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Uma ficha desliza para a seguinte em vez de descer e subir de novo, uma ficha confirmada desce com suavidade, e as abas mudam mais rápido.",
   "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "No tema claro, as fichas também ganham um tom lilás, e os blocos expansíveis ficam mais baixos.",
+  "Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d'un coup d'œil. Les prévisions lointaines se déplient.": "Na visão Ano, as menstruações previstas são um anel e as anotadas são cheias: dá para distinguir num relance. As previsões distantes se expandem.",
 };
 export default d;

@@ -4334,5 +4334,6 @@ const d: Record<string, string> = {
   "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "In dark theme, panels are no longer grey: they take on the app's colours, and everything matches from one screen to the next.",
   "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "One panel now slides to the next instead of going down and coming back up, a confirmed panel goes down gently, and tabs switch faster.",
   "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "In light theme, panels take on a lilac tint too, and expandable blocks are less tall.",
+  "Dans la vue Année, les règles prévues sont en anneau et les règles notées en plein : on les distingue d'un coup d'œil. Les prévisions lointaines se déplient.": "In the Year view, expected periods are rings and logged periods are solid, so you can tell them apart at a glance. Distant forecasts now unfold.",
 };
 export default d;
