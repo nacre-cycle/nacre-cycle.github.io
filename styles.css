@@ -1564,3 +1564,8 @@ html:is([data-z="1"], [data-z="2"], [data-z="3"]) .exm-s { padding-inline-start:
 .sheet.next { animation: none; } .sheet.next .sheet-body > * { animation: inl .28s var(--ease) both; animation-delay: 0s; } .sheet.next.back .sheet-body > * { animation-name: inr; }
 /* D'un onglet à l'autre : tout ensemble et vite, jamais un écran vide (0.187). */
 .tab-enter:is(.go-l, .go-r) > * { animation-duration: .26s; animation-delay: 0s; }
+/* 0.188 : fiches claires au ton du fond, et blocs à déplier sans double marge. */
+[data-theme="light"] .sheet { --low: #FBF9FB; background: linear-gradient(180deg, color-mix(in srgb, var(--b2) 34%, #fff), color-mix(in srgb, var(--b1) 9%, #fff) 180px, var(--low) 460px); }
+.card.fst { padding-block: 0; } .card.bpt { padding-block: 8px; } .card.bpt[open] { padding-bottom: calc(16 * var(--u)); }
+.srcs summary { list-style: none; } .srcs summary::-webkit-details-marker { display: none; } .srcs summary::before { content: '+'; display: inline-block; width: 1em; color: var(--lilac-tx); } .srcs[open] summary::before { content: '−'; }
+.bpf { margin-top: 14px; }

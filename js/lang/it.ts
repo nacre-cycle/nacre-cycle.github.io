@@ -4333,5 +4333,6 @@ const d: Record<string, string> = {
   "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "Ciò che si apre o cambia posto ora scivola dolcemente, e le schermate che scorrevano di pochi pixel senza motivo ora stanno per intero.",
   "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "Nel tema scuro le schede non sono più grigie: prendono i colori dell'app, e tutto si accorda da una schermata all'altra.",
   "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Una scheda scivola verso la successiva invece di scendere e risalire, una scheda confermata scende dolcemente, e le sezioni cambiano più in fretta.",
+  "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "Nel tema chiaro anche le schede prendono una tinta lilla, e i blocchi da aprire sono meno alti.",
 };
 export default d;

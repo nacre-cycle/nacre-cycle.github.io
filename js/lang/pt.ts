@@ -4333,5 +4333,6 @@ const d: Record<string, string> = {
   "Ce qui s'ouvre ou change de place glisse en douceur, et les écrans qui défilaient de quelques pixels pour rien tiennent en entier.": "O que abre ou muda de lugar desliza com suavidade, e as telas que rolavam alguns pixels sem motivo agora cabem inteiras.",
   "En thème sombre, les fiches ne sont plus grises : elles prennent les couleurs de l'app, et tout s'accorde d'un écran à l'autre.": "No tema escuro, as fichas não são mais cinza: elas usam as cores do app, e tudo combina de uma tela para outra.",
   "Une fiche glisse vers la suivante au lieu de redescendre puis remonter, une fiche validée descend en douceur, et les onglets changent plus vite.": "Uma ficha desliza para a seguinte em vez de descer e subir de novo, uma ficha confirmada desce com suavidade, e as abas mudam mais rápido.",
+  "En thème clair, les fiches prennent elles aussi une teinte lilas, et les blocs à déplier sont moins hauts.": "No tema claro, as fichas também ganham um tom lilás, e os blocos expansíveis ficam mais baixos.",
 };
 export default d;
